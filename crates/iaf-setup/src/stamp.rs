@@ -555,8 +555,8 @@ pub(crate) fn sim_of(step: &Step, ctx: &SimCtx) -> Result<Option<Stamp>> {
         text += &format!("built_from {}\n", sim_terrain::iran::stamp());
     }
     if step.id == "sim-airbases" {
-        // The OpenStreetMap extracts the coastline and the inland water are cut from, by their pinned hashes (one that
-        // cannot be downloaded fails the step).
+        // The OpenStreetMap extracts the coastline and the inland water are cut from, here or for the game
+        // (`sim_coast::coast_and_water`), by their pinned hashes.
         for l in sim_coast::extracts_stamp(geo) {
             text += &format!("osm {l}\n");
         }
@@ -810,7 +810,8 @@ mod tests {
             for f in set.iter().filter(|f| f.ends_with(".rs") && !f.starts_with("crates/iaf-setup/")) {
                 for dep in reaches(&root, f) {
                     // The pins say which package is on the server, and decide no step's output: in the rows, each new
-                    // package would make every step that holds sim_scenery.rs run again.
+                    // package would make every step that holds sim_scenery.rs run again. The cut beside them gives
+                    // what the extracts give, whose hashes the airbases' stamp holds.
                     let covered = dep == "crates/iaf-tools/src/progress.rs"
                         || dep.starts_with("crates/iaf-tools/data/ground/")
                         || set.iter().any(|s| dep == *s || dep.starts_with(&format!("{s}/")));
@@ -858,7 +859,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0x2fa155e3e05aef48,
+            0xf2a97a1e31f696f5,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",
@@ -872,7 +873,7 @@ mod tests {
         ),
         (
             "sim-terrain-iran",
-            0x9107deecd9c2c198,
+            0xeb1562d67f9f8ef9,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -888,7 +889,7 @@ mod tests {
         ),
         (
             "sim-airbases",
-            0x4735c2df97b62030,
+            0x7f4ad825e93a7cc1,
             &[
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",
@@ -900,7 +901,7 @@ mod tests {
         ),
         (
             "sim-scenery",
-            0xd04dd3e0da486e7a,
+            0x37c5f635428bc988,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",

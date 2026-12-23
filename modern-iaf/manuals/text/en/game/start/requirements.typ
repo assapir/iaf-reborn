@@ -33,7 +33,7 @@ On Windows, Rust also needs the C++ workload of Microsoft's Visual Studio Build 
   (auto, 1fr),
   ([], [Size or time]),
   [Download, once], [The ready-made ground: 3.7 GB.],
-  [Disk use], [About 4.2 GB],
+  [Disk use], [About 3.8 GB],
   [Download when the ground is built on your computer], [Terrain heights: 627 MB. Satellite imagery: 8.3 GB. The Survey of Israel's sheets not on the disk yet: up to 17 GB (@setup-imagery).],
   [Disk use then], [About 30 GB: 12.6 GB, and the sheets' 17 GB],
   [Time of the first setup then], [About 1 hour 42 minutes],

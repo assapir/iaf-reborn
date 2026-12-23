@@ -155,8 +155,8 @@ fn optional_outputs(assets: &Path, id: &str) -> Vec<PathBuf> {
     }
 }
 
-/// The bytes of the scenery's sources that are not on the disk: its own files and the extracts the roads read (the
-/// airbases' step fetches those first). With none missing it is built here, not fetched ready-made.
+/// The bytes of the scenery's sources that are not on the disk: its own files and the extracts the roads read. With
+/// none missing it is built here, not fetched ready-made.
 fn scenery_download(assets: &Path) -> u64 {
     let geo = iaf_tools::sim_bases::theatre_geo(sim_terrain::BOX);
     let own = sim_scenery::downloads(geo).into_iter().map(|d| (d, assets.join("source/scenery")));

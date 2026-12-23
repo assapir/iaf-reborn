@@ -4,6 +4,7 @@ Setup downloads the theatre's ground, its scenery and the optional Epic Fury map
 each player's computer. They are built once with the setup's own steps, packed by `iaf-ground pack` and served from
 `https://data.moderniaf.fly/`. When the server does not answer, setup builds them on the player's computer from the
 original sources ([terrain.md](terrain.md), [scenery.md](scenery.md)); the result is the same.
+The airbases are built on the player's computer from the game's own data, in both cases ([terrain.md](terrain.md) §12).
 
 The code is `crates/iaf-tools/src/ground.rs`; the steps that use it are in `crates/iaf-setup/src/sim.rs`.
 

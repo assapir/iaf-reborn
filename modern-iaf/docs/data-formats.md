@@ -816,10 +816,10 @@ count as sea; a cell outside every height node counts as land.
 
 The coastline and the inland water are cut from the OpenStreetMap extracts `sim_coast::water_extracts` lists (Israel and Palestine's
 in `assets/source/scenery/`, the neighbours' whose country meets the theatre in `assets/source/roads/`: Lebanon,
-Syria, Jordan, Egypt; 450 MB, the files `iaf-sim scenery` reads too); the step downloads any that is missing, and one
-that cannot be downloaded fails the step. The wizard's stamp of the step holds each extract's pinned SHA-256.
+Syria, Jordan, Egypt; 450 MB, the files `iaf-sim scenery` reads too), or, when one is not on the disk, read from the
+game's own cut of them ([terrain.md](terrain.md) §12): the step downloads nothing. The wizard's stamp of the step holds each extract's pinned SHA-256.
 
-The run takes about 47 s with the extracts there (40 s of it ogr2ogr cutting the water from them) and peaks at about 150 MB (measured 2026-11-03): the zero grid is one byte per 64 m cell
+The run takes about 47 s with the extracts there (40 s of it ogr2ogr cutting the water from them), and 17 s with the game's cut on a 4-core Windows PC beside other steps (measured 2026-12-22); it peaks at about 150 MB (measured 2026-11-03): the zero grid is one byte per 64 m cell
 (43 MB), then the sea (43 MB, filled breadth first), the water classes (43 MB) and the inland cells (43 MB); the height nodes are dropped once the sweep has passed them, and
 the masks are written into the image's bytes.
 

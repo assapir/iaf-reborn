@@ -607,8 +607,21 @@ the beach met the old navy fill in a straight-edged step; after, the sea is Sent
 |---|---|
 | ![The shore before: two blues in a step](pictures/scenery/shore_before.webp) | ![The shore after: one sea](pictures/scenery/shore.webp) |
 
-The extracts are the ones the inland water is cut from (§11), downloaded by `iaf-sim terrain` (with the Survey) and
-`iaf-sim airbases` when missing. Where an extract has no coastline (Saudi Arabia's shore of the Gulf of Aqaba is in
+The extracts are the ones the inland water is cut from (§11), downloaded by `iaf-sim terrain` (with the Survey) when
+missing. The airbases' step needs only the coastline and the lakes, so the game carries them, cut from the same extracts:
+`crates/iaf-tools/data/ground/osm_israel.zip` (0.57 MB, ODbL 1.0, with its credit inside). `iaf-sim airbases` reads that
+cut when an extract is not on the disk, and the extracts when all are there; both give the same files, byte for byte.
+The bases themselves (`modern-iaf/data/airbases`) are compiled by the step on the player's computer, so a change to one
+takes effect with the next update of the game.
+
+Make the cut again after a new pin of an extract, a new box or a change of the filters (the test
+`sim_coast::tests::the_shipped_cut_is_current` fails then), on a computer with the extracts and GDAL:
+
+```sh
+iaf-ground cut <assets> crates/iaf-tools/data/ground/osm_israel.zip
+```
+
+Where an extract has no coastline (Saudi Arabia's shore of the Gulf of Aqaba is in
 none of them) the DEM decides.
 
 Check: `cargo test -p iaf-tools --lib sim_coast` (the sides, a corner, the reach) and `sim_terrain::tests::
@@ -1135,7 +1148,9 @@ The briefing map names the towns east of the theatre from `places.json` in the t
 (`sim_scenery::places`: OpenStreetMap's cities, towns and villages, English and Hebrew names, UTM 36N), with the
 places inside today's theatre left out (its own file holds them). `iaf-sim terrain-iran` reads them from the
 extracts on disk: Iran's and Iraq's, and the theatre's that meet the box (Syria, Jordan and the others,
-`sim_coast::road_downloads`). Nothing is fetched for them; `places_made.json` lists the extracts read. Turkey,
+`sim_coast::road_downloads`). Nothing is fetched for them; `places_made.json` lists the extracts read. When the map
+is built on a computer whose ground came ready-made, the theatre's extracts are not there: the names in Syria and Jordan
+east of the theatre are then left out. The ready-made map has every name. Turkey,
 Armenia and Saudi Arabia have no extract here, so the box's corners there have no names.
 
 [^faa]: FAA, Advisory Circular 150/5300-13B "Airport Design" (2022), runway longitudinal grades: vertical curves of

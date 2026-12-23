@@ -268,7 +268,7 @@ A stamp written before 22 December 2026 holds a fingerprint of the code and ever
 counts when what the step made is what it would make now (`stamp::Old`), and the next run writes it in today's form.
 
 Inside a step the terrain resumes by its own marks (`.work/`): a cancelled or failed run keeps its finished units and DEM
-tiles. The OpenStreetMap coastline and water it cuts stay there for the airbases' step, which deletes them.
+tiles. The OpenStreetMap coastline it cuts stays there for the airbases' step, which deletes it.
 
 Downloads are never fetched again because the code changed (the rule: [../../docs/setup.md](../../docs/setup.md)
 "Running only what changed"). The stamps cover the compilers only: the GLO-30 tiles, the Sentinel-2 tiles and their listings, the Survey sheets and the OpenStreetMap extracts are found by name in
@@ -291,7 +291,8 @@ Sentinel-2 column 8 November 2026 (§7).
 |---|---|
 | download, once | GLO-30: 627 MB, kept in `assets/source/dem/`; the Sentinel-2 tiles: 8.28 GB (the 14 under the 8 m nodes), kept in `assets/source/imagery/sentinel2/`, with the edge tiles' 20 m extracts (about 0.34 GB, estimated) ([terrain.md](terrain.md) §1.1); the Survey's sheets not yet there, kept in `assets/source/imagery/mapi2015/`: 17.3 GB for all 79 (data.gov.il's sizes) |
 | theatre on disk | 3.57 GB |
-| the other steps | about 20 MB, and the OpenStreetMap extracts the airbases' inland water is cut from: 450 MB, kept in `assets/source/scenery/` and `assets/source/roads/` (the scenery reads them too) |
+| the OpenStreetMap extracts, for a ground built on this computer | 450 MB, kept in `assets/source/scenery/` and `assets/source/roads/`: the coastline, the inland water and the scenery are cut from them. With the ready-made ground none is downloaded: the game carries its cut ([terrain.md](terrain.md) §12) |
+| the other steps | about 20 MB |
 | disk use in all | about 30 GB: 12.6 GB and the sheets' 17.3 GB; during the build up to 24 GB more for the unpacked sheets, only from space beyond 35 GB free ([terrain.md](terrain.md) §4) |
 | time on the laptop | 1 h 42 min (measured before the sheets were unpacked); of it the Sentinel-2 part of the terrain about 17 min: the tiles' download about 10 min (8.28 GB at 13.8 MB/s, inferred), Sentinel-2 at 32 m and 8 m about 2 min, the coarser levels about 1 min, the DEM's 2 min beside them; a run with nothing changed takes seconds |
 | time on a faster PC | measured on 22 December 2026 on a Windows PC with 24 threads, the sources already on the disk and room to unpack every sheet: the terrain 38 min, the airbases 1 min; with less than about 59 GB free the terrain takes longer, because sheets are read from their ZIPs |

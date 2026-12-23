@@ -2023,11 +2023,11 @@ pub fn airbases(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBo
     drop(zero);
     let mut cells: Vec<u8> = sea.iter().map(|&s| if s { SEA as u8 } else { 0 }).collect();
     drop(sea);
-    // The OpenStreetMap extracts (downloaded when missing): the coastline decides the sea near it (the DEM's 0 m cells
-    // farther out), as it cuts the Survey photo (modern-iaf/docs/terrain.md §12).
-    let geo = theatre_geo(r);
-    let pbfs = crate::sim_coast::fetch_extracts(assets, geo, pr, cancel)?;
-    let coast = crate::sim_coast::Coast::load(&pbfs, geo, &theatre.join(".work"))?;
+    // OpenStreetMap's coastline decides the sea near it (the DEM's 0 m cells farther out), as it cuts the Survey photo
+    // (modern-iaf/docs/terrain.md §12); its lakes and reservoirs are the inland water.
+    let work = theatre.join(".work");
+    let (coast, water) = crate::sim_coast::coast_and_water(assets, r, &work, pr, cancel)?;
+    crate::sim_coast::forget_cuts(&work);
     for j in 0..ny {
         for i in 0..nx {
             let c = [e0 + (i as f64 + 0.5) * WATER_CELL_M, n1 - (j as f64 + 0.5) * WATER_CELL_M];
@@ -2036,10 +2036,7 @@ pub fn airbases(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBo
             }
         }
     }
-    // The inland water: OpenStreetMap's lakes and reservoirs (the sea keeps its flag where both are).
-    let water = water_polygons(&pbfs, geo, &theatre.join(".work"))?;
-    crate::sim_coast::forget_cuts(&theatre.join(".work"));
-    // The polygons themselves for the scenery (a tree tests them, not the 64 m grid: modern-iaf/docs/scenery.md §4).
+    // The inland water (the sea keeps its flag where both are): the polygons themselves for the scenery (a tree tests them, not the 64 m grid: modern-iaf/docs/scenery.md §4).
     save_water(&theatre.join(WATER_FILE), &water)?;
     let mut inland = vec![false; nx * ny];
     for wb in &water {
@@ -2081,7 +2078,7 @@ pub fn airbases(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBo
 
 /// The smallest water body kept (m²): 10 ha, about 24 of the 64 m cells (a smaller one shows as a cell or two;
 /// inferred). The lakes from this size up get their DEM level logged.
-const WATER_MIN_M2: f64 = 100_000.0;
+pub const WATER_MIN_M2: f64 = 100_000.0;
 const LEVEL_REPORT_M2: f64 = 50_000_000.0;
 /// OpenStreetMap `water` values that are not standing water: a river's outline is its bed.
 const NOT_STANDING: [&str; 5] = ["river", "stream", "canal", "ditch", "drain"];
@@ -2254,15 +2251,20 @@ pub fn theatre_geo(r: [f64; 4]) -> [f64; 4] {
     b
 }
 
+/// The standing water's features in the extracts' `multipolygons` layer.
+pub const WATER_FILTER: &str = "natural = 'water' OR landuse IN ('reservoir','salt_pond')";
+
+pub(crate) fn water_cut(pbf: &Path, geo: [f64; 4], work: &Path) -> Result<std::path::PathBuf> {
+    let select = "osm_id,osm_way_id,name,other_tags";
+    crate::sim_coast::cut(pbf, "water", "multipolygons", WATER_FILTER, select, geo, work)
+}
+
 /// OpenStreetMap's standing water over the box `geo` (lon / lat) from the extracts `pbfs` (`sim_coast::fetch_extracts`): `natural=water`, `landuse=reservoir` and
 /// `landuse=salt_pond` polygons of WATER_MIN_M2 or more (`water_from`), a body in two extracts kept once. ogr2ogr writes
 /// each cut into `work` (`sim_coast::cut`).
 pub fn water_polygons(pbfs: &[std::path::PathBuf], geo: [f64; 4], work: &Path) -> Result<Vec<Water>> {
     let one = |pbf: &std::path::PathBuf| -> Result<Vec<Water>> {
-        let filter = "natural = 'water' OR landuse IN ('reservoir','salt_pond')";
-        let select = "osm_id,osm_way_id,name,other_tags";
-        let cut = crate::sim_coast::cut(pbf, "water", "multipolygons", filter, select, geo, work)?;
-        Ok(crate::scenery::geojsonl(&cut)?.flat_map(|v| water_from(&v)).collect())
+        Ok(crate::scenery::geojsonl(&water_cut(pbf, geo, work)?)?.flat_map(|v| water_from(&v)).collect())
     };
     let all = crate::progress::par_map(pbfs, &std::sync::atomic::AtomicBool::new(false), one)?;
     Ok(drop_twin_waters(all.into_iter().flatten().collect()))

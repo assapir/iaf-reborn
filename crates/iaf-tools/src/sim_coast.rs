@@ -3,15 +3,17 @@
 //! from them, the one boundary of the sea for the colour (`sim_terrain`) and the surface flags (`sim_bases`).
 
 use std::collections::HashMap;
+use std::io::{Cursor, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use serde_json::Value;
 
 use crate::progress::{Progress, par_map};
 use crate::scenery;
-use crate::sim_bases::utm36n;
+use crate::sim_bases::{self, Water, utm36n};
+use crate::sim_terrain::BOX;
 use crate::thirdparty::{self, Download};
 
 /// The Israel and Palestine OpenStreetMap extract (`thirdparty::SCENERY`, in `assets/source/scenery`).
@@ -73,6 +75,79 @@ pub fn extracts_stamp(geo: [f64; 4]) -> Vec<String> {
     water_extracts(geo).iter().map(|(d, _)| format!("{} {}", d.file, d.sha256)).collect()
 }
 
+/// The theatre's coastline and lakes, cut from the extracts (`pack_cut`, modern-iaf/docs/terrain.md §12): what the
+/// airbases' step needs of their 450 MB, so that a player whose ground came ready-made downloads none of them.
+const CUT: &[u8] = include_bytes!("../data/ground/osm_israel.zip");
+/// Its files: what it was cut from (`cut_from`), the two layers' features as ogr2ogr writes them, the credit.
+const CUT_FROM: &str = "made_from.txt";
+const CUT_COAST: &str = "coast.geojsonl";
+const CUT_WATER: &str = "water.geojsonl";
+const CUT_LICENCE: &str = "LICENCE.txt";
+const CUT_CREDIT: &str = "The coastline and the lakes of 10 ha and more over Modern IAF's theatre, cut from OpenStreetMap.
+© OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+This database is made available under the Open Database Licence (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+The extracts it was cut from (Geofabrik, https://download.geofabrik.de), by name and SHA-256, are in made_from.txt.
+";
+
+/// What a cut of the theatre is made from: the extracts' pins, the box and the features taken.
+fn cut_from() -> String {
+    let extracts = extracts_stamp(sim_bases::theatre_geo(BOX)).join("\n");
+    let water = format!("{} of {} m2 or more", sim_bases::WATER_FILTER, sim_bases::WATER_MIN_M2);
+    format!("{extracts}\nbox {BOX:?}\ncoast {COAST_FILTER}\nwater {water}\n")
+}
+
+/// The features of the cut's file `name`.
+fn cut_lines(zip: impl Read + Seek, name: &str) -> Result<Vec<Value>> {
+    let mut text = String::new();
+    zip::ZipArchive::new(zip)?.by_name(name)?.read_to_string(&mut text)?;
+    Ok(text.lines().map(serde_json::from_str).collect::<Result<_, _>>()?)
+}
+
+/// The coastline and the inland water of the theatre rect `r`: from the extracts when they are on the disk (a ground
+/// built here fetched them) or `r` is another box, else from `CUT`, which gives the same.
+pub fn coast_and_water(
+    assets: &Path,
+    r: [f64; 4],
+    work: &Path,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<(Coast, Vec<Water>)> {
+    let geo = sim_bases::theatre_geo(r);
+    if r == BOX && !water_extracts(geo).iter().all(|(d, dir)| thirdparty::file_done(&assets.join(dir), d)) {
+        let water = cut_lines(Cursor::new(CUT), CUT_WATER)?.iter().flat_map(sim_bases::water_from).collect();
+        return Ok((Coast::new(&ways(cut_lines(Cursor::new(CUT), CUT_COAST)?)), sim_bases::drop_twin_waters(water)));
+    }
+    let pbfs = fetch_extracts(assets, geo, pr, cancel)?;
+    Ok((Coast::load(&pbfs, geo, work)?, sim_bases::water_polygons(&pbfs, geo, work)?))
+}
+
+/// Writes `CUT` from the extracts in `assets` (`iaf-ground cut`): the lines ogr2ogr cuts, extract after extract, the
+/// water's without the bodies `water_from` leaves out. None is downloaded.
+pub fn pack_cut(assets: &Path, out: &Path) -> Result<()> {
+    let geo = sim_bases::theatre_geo(BOX);
+    let work = out.with_extension("work");
+    let (mut coast, mut water) = (String::new(), String::new());
+    for (d, dir) in water_extracts(geo) {
+        let dir = assets.join(dir);
+        ensure!(thirdparty::file_done(&dir, &d), "{}: not in {}", d.file, dir.display());
+        coast += &std::fs::read_to_string(coast_cut(&dir.join(d.file), geo, &work)?)?;
+        for l in std::fs::read_to_string(sim_bases::water_cut(&dir.join(d.file), geo, &work)?)?.lines() {
+            if !sim_bases::water_from(&serde_json::from_str(l)?).is_empty() {
+                water += &format!("{l}\n");
+            }
+        }
+    }
+    std::fs::remove_dir_all(&work)?;
+    let mut z = zip::ZipWriter::new(std::fs::File::create(out)?);
+    let files = [(CUT_FROM, cut_from()), (CUT_COAST, coast), (CUT_WATER, water), (CUT_LICENCE, CUT_CREDIT.into())];
+    for (name, text) in files {
+        z.start_file(name, zip::write::SimpleFileOptions::default())?;
+        z.write_all(text.as_bytes())?;
+    }
+    z.finish()?;
+    Ok(())
+}
+
 /// How far from the coastline (m) `Coast::sea` answers; farther the DEM's sea (its 0 m cells) decides.
 pub const COAST_REACH_M: f64 = 300.0;
 /// The coastline index's cell (m).
@@ -126,6 +201,38 @@ pub(crate) fn forget_cuts(work: &Path) {
     }
 }
 
+/// The coastline's features in the extracts' `lines` layer.
+const COAST_FILTER: &str = "other_tags LIKE '%\"natural\"=>\"coastline\"%'";
+
+fn coast_cut(pbf: &Path, geo: [f64; 4], work: &Path) -> Result<PathBuf> {
+    cut(pbf, "coast", "lines", COAST_FILTER, "osm_id", geo, work)
+}
+
+/// The ways (UTM points) of coastline features (ogr2ogr's `lines`).
+fn ways(features: impl IntoIterator<Item = Value>) -> Vec<Vec<[f64; 2]>> {
+    let mut ways = Vec::new();
+    for v in features {
+        let g = &v["geometry"];
+        let lines: Vec<&Value> = match g["type"].as_str() {
+            Some("LineString") => vec![&g["coordinates"]],
+            Some("MultiLineString") => g["coordinates"].as_array().into_iter().flatten().collect(),
+            _ => continue,
+        };
+        for l in lines {
+            let pts: Vec<[f64; 2]> = l
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|p| Some(utm36n(p[0].as_f64()?, p[1].as_f64()?)))
+                .collect();
+            if pts.len() >= 2 {
+                ways.push(pts);
+            }
+        }
+    }
+    ways
+}
+
 impl Coast {
     /// From coastline ways (each a list of UTM points), a segment in two extracts kept once.
     pub fn new(ways: &[Vec<[f64; 2]>]) -> Self {
@@ -152,30 +259,7 @@ impl Coast {
 
     /// The coastline over the box `geo` (lon / lat) from the extracts (ogr2ogr's `lines`, into `work`).
     pub fn load(pbfs: &[PathBuf], geo: [f64; 4], work: &Path) -> Result<Self> {
-        let one = |pbf: &PathBuf| -> Result<Vec<Vec<[f64; 2]>>> {
-            let filter = "other_tags LIKE '%\"natural\"=>\"coastline\"%'";
-            let mut ways = Vec::new();
-            for v in scenery::geojsonl(&cut(pbf, "coast", "lines", filter, "osm_id", geo, work)?)? {
-                let g = &v["geometry"];
-                let lines: Vec<&Value> = match g["type"].as_str() {
-                    Some("LineString") => vec![&g["coordinates"]],
-                    Some("MultiLineString") => g["coordinates"].as_array().into_iter().flatten().collect(),
-                    _ => continue,
-                };
-                for l in lines {
-                    let pts: Vec<[f64; 2]> = l
-                        .as_array()
-                        .into_iter()
-                        .flatten()
-                        .filter_map(|p| Some(utm36n(p[0].as_f64()?, p[1].as_f64()?)))
-                        .collect();
-                    if pts.len() >= 2 {
-                        ways.push(pts);
-                    }
-                }
-            }
-            Ok(ways)
-        };
+        let one = |pbf: &PathBuf| Ok(ways(scenery::geojsonl(&coast_cut(pbf, geo, work)?)?));
         Ok(Coast::new(&par_map(pbfs, &AtomicBool::new(false), one)?.concat()))
     }
 
@@ -263,6 +347,33 @@ mod tests {
         forget_cuts(&d);
         assert!(!kept.exists() && pbf.exists());
         std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// The cut in the game is of today's extracts, box and rules; with the extracts here (and ogr2ogr) it is what they
+    /// give, segment for segment and lake for lake.
+    #[test]
+    fn the_shipped_cut_is_current() {
+        let mut from = String::new();
+        zip::ZipArchive::new(Cursor::new(CUT)).unwrap().by_name(CUT_FROM).unwrap().read_to_string(&mut from).unwrap();
+        assert_eq!(from, cut_from(), "make it again: iaf-ground cut (modern-iaf/docs/terrain.md §12)");
+        let (no, none) = (AtomicBool::new(false), Path::new("no-assets"));
+        let get = |a: &Path, w: &Path| coast_and_water(a, BOX, w, &crate::progress::Stdout, &no).unwrap();
+        let (coast, water) = get(none, none);
+        assert!(!none.exists(), "it reads and writes no file");
+        assert!(water.iter().any(|w| w.name == "Dead Sea") && water.len() > 100, "{} lakes", water.len());
+        assert!(coast.segments().len() > 5000, "{} segments", coast.segments().len());
+        let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let here = |(d, dir): &(Download, &str)| thirdparty::file_done(&assets.join(dir), d);
+        let gdal = std::process::Command::new("ogr2ogr").arg("--version").output().is_ok();
+        if !gdal || !water_extracts(sim_bases::theatre_geo(BOX)).iter().all(here) {
+            println!("skipped the comparison: no extracts or no ogr2ogr");
+            return;
+        }
+        let work = std::env::temp_dir().join(format!("iaf-osm-same-{}", std::process::id()));
+        let (c, w) = get(&assets, &work);
+        assert_eq!(c.segments(), coast.segments());
+        assert_eq!(format!("{w:?}"), format!("{water:?}"));
+        std::fs::remove_dir_all(&work).unwrap();
     }
 
     #[test]

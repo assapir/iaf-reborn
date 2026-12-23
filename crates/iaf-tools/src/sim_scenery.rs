@@ -82,6 +82,19 @@ pub fn places(pbfs: &[PathBuf], geo: [f64; 4], out: &Path) -> Result<usize> {
     places_in(pbfs, geo, &sim_bases::utm36n, out)
 }
 
+/// The towns' names in `out` from the road extracts `files`, whenever `out` is missing (the step's stamps leave it out)
+/// and every extract is there. Optional: a failure is logged and the step goes on.
+fn places_from(files: &[(Download, &Path)], geo: [f64; 4], out: &Path, pr: &dyn Progress) {
+    if out.is_file() || !files.iter().all(|(d, dir)| thirdparty::file_done(dir, d)) {
+        return;
+    }
+    let pbfs: Vec<PathBuf> = files.iter().map(|(d, dir)| dir.join(d.file)).collect();
+    match places(&pbfs, geo, out) {
+        Ok(n) => log!(pr, "places: {n} towns and villages"),
+        Err(e) => log!(pr, "places: not written ({e:#})"),
+    }
+}
+
 /// `places` with the position in the frame `to_engine` (lon, lat) -> (x, y) gives: the original's for its scenery step
 /// (scenery.rs `build`).
 pub fn places_in(
@@ -624,15 +637,8 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
     let [road_files, scenery_files] = layers.files();
     let (roads_out, out) = (assets.join(ROADS_DIR), assets.join(SCENERY_DIR));
     let mut s = Summary::default();
-    // The towns' names: from the road extracts, whenever the file is missing (the step's stamps leave it out) and
-    // every extract is there. Optional: a failure is logged and the step goes on.
-    if !assets.join(PLACES_FILE).is_file() && road_files.iter().all(|(d, dir)| thirdparty::file_done(dir, d)) {
-        let pbfs: Vec<PathBuf> = road_files.iter().map(|(d, dir)| dir.join(d.file)).collect();
-        match places(&pbfs, geo, &assets.join(PLACES_FILE)) {
-            Ok(n) => log!(pr, "places: {n} towns and villages"),
-            Err(e) => log!(pr, "places: not written ({e:#})"),
-        }
-    }
+    let towns = || places_from(&road_files, geo, &assets.join(PLACES_FILE), pr);
+    towns();
     let pics = pictures(&layers.theatre, cancel)?;
     let parts = |what: &str, all: bool| {
         Parts::new(&inputs, what, if what == "roads" { &road_files } else { &scenery_files }, all, &pics)
@@ -656,6 +662,8 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
     }
 
     s.missing = fetch(&scenery_files, bases, OPTIONAL_WAIT, pr, cancel)?;
+    // Again: the extracts may have come just now.
+    towns();
     let files: Vec<PathBuf> = list.iter().filter(|d| thirdparty::file_done(src, d)).map(|d| src.join(d.file)).collect();
     let pbfs: Vec<(&Download, PathBuf)> = road_files
         .iter()

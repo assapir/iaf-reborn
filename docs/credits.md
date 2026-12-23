@@ -282,6 +282,10 @@ carries its sources' credits and licence texts (`crates/iaf-tools/data/ground/LI
 `CDLA-Permissive-2.0.txt`). The buildings in them, merged from OpenStreetMap's and Microsoft's, are offered under the ODbL
 1.0. The raw source files are not shared.
 
+The repo and the game carry one cut of OpenStreetMap: the coastline and the lakes over Modern IAF's theatre
+(`crates/iaf-tools/data/ground/osm_israel.zip`, © OpenStreetMap contributors, ODbL 1.0[^osm]; its `LICENCE.txt` and the
+extracts it comes from are inside).
+
 The sim's flight data (`crates/iaf-tools/src/sim_fm0.rs`, modern-iaf/docs/flight-model.md) comes from NASA TP-1538[^tp1538], a
 work of the U.S. Government (public domain; no credit required, named anyway), and from the public figures with their
 sources in docs/real-aircraft.md, docs/f16i.md, docs/f15i.md and docs/f35i.md. The sim's 6-DoF (`crates/iaf-flight/src/sixdof/`) holds TP-1538's

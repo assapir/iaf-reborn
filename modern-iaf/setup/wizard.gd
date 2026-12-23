@@ -21,9 +21,10 @@ const S2_GB := 8.28
 ## The free space the tiles' download leaves (iaf_tools::imagery_run::S2_KEEP_FREE): a tile past it is read online.
 const KEEP_FREE_GB := 5.0
 const THEATRE_SURVEY_GB := 3.57
-## The rest: the compiled data (0.02) and the OpenStreetMap extracts the coastline and the inland water are cut from
-## (0.45: Israel and Palestine, Lebanon, Syria, Jordan, Egypt; iaf_tools::sim_coast::water_extracts), downloaded once.
-const OTHER_GB := 0.47
+## The rest: the compiled data; and for a ground built here the OpenStreetMap extracts its coastline is cut from (Israel
+## and Palestine, Lebanon, Syria, Jordan, Egypt; iaf_tools::sim_coast::water_extracts), downloaded once.
+const OTHER_GB := 0.02
+const EXTRACTS_GB := 0.45
 const TIME_SURVEY_MIN := 102
 ## What a ready-made ground's download needs beside its files (iaf_tools::ground: the parts under way, KEEP_FREE).
 const PARTS_GB := 1.3
@@ -281,7 +282,7 @@ func _page_welcome() -> Control:
 	row.add_theme_constant_override("separation", 14)
 	v.add_child(row)
 	var dl := _gb(DEM_GB + S2_GB + SURVEY_ALL_GB)
-	var disk := _gb(DEM_GB + S2_GB + OTHER_GB + THEATRE_SURVEY_GB + SURVEY_ALL_GB)
+	var disk := _gb(DEM_GB + S2_GB + EXTRACTS_GB + OTHER_GB + THEATRE_SURVEY_GB + SURVEY_ALL_GB)
 	var time := _duration(TIME_SURVEY_MIN * 60)
 	var dl_note := s("download_note") % [_gb(DEM_GB), _gb(S2_GB), _gb(SURVEY_ALL_GB)]
 	var facts := [[s("download"), dl, dl_note], [s("disk"), disk, s("disk_note")], [s("time"), time, s("time_note")]]
@@ -365,7 +366,7 @@ func _hint(parent: Control, t: String) -> Label:
 func need_gb() -> float:
 	if ground.from != "local":
 		return OTHER_GB + (ground.disk / 1e9 + PARTS_GB if ground.from == "package" else 0.0)
-	return DEM_GB + THEATRE_SURVEY_GB + OTHER_GB + ground.sheets * SURVEY_ALL_GB / SURVEY_SHEETS
+	return DEM_GB + THEATRE_SURVEY_GB + EXTRACTS_GB + OTHER_GB + ground.sheets * SURVEY_ALL_GB / SURVEY_SHEETS
 
 
 ## The Imagery page checks the free space (Welcome's free_low line; Next waits while short).

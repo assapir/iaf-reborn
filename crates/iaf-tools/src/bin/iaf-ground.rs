@@ -1,6 +1,7 @@
 //! Modern IAF's ready-made data (`iaf_tools::ground`, modern-iaf/docs/ground-package.md).
 //! `iaf-ground pack <israel|iran|scenery> <assets> <modern-iaf/data> <out>`: a finished tree as a package.
 //! `iaf-ground fetch <pin.json> <base URL> <assets>`: a package into an assets folder (`file://` works too).
+//! `iaf-ground cut <assets> <osm_israel.zip>`: the coastline and lakes the game carries (`iaf_tools::sim_coast`).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -8,6 +9,7 @@ use std::sync::atomic::AtomicBool;
 use anyhow::{Context, Result, bail};
 use iaf_tools::ground::{Got, Kind, Pin, fetch, pack};
 use iaf_tools::progress::Stdout;
+use iaf_tools::sim_coast::pack_cut;
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -24,7 +26,10 @@ fn main() -> Result<()> {
                 bail!("unavailable: {why}");
             }
         }
-        _ => bail!("usage: iaf-ground pack <israel|iran|scenery> <assets> <data> <out> | fetch <pin> <url> <assets>"),
+        ["cut", assets, out] => pack_cut(Path::new(assets), Path::new(out))?,
+        _ => bail!(
+            "usage: iaf-ground pack <israel|iran|scenery> <assets> <data> <out> | fetch <pin> <url> <assets> | cut <assets> <zip>"
+        ),
     }
     Ok(())
 }

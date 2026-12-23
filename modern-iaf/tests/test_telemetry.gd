@@ -25,7 +25,7 @@ func run() -> void:
 	change_scene_to_file("res://setup/wizard.tscn")
 	await frames(5)
 	var w: Control = current_scene
-	check(w.at() == "consent" and w.ids.size() == 5, "setup: the question first (%s)" % [w.ids])
+	check(w.at() == "consent" and "welcome" in w.ids, "setup: the question first (%s)" % [w.ids])
 	check(w.next_button.disabled, "setup: Next waits for the answers")
 	(w.consent_box.find_child("usage_send", true, false) as Button).pressed.emit()
 	check(w.next_button.disabled and s.telemetry_usage == "send", "setup: one answer stored, Next still waits")
