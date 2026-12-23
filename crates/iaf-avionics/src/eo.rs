@@ -7,7 +7,7 @@
 //! (heading, pitch).
 
 use crate::vec3::Vec3;
-use std::f64::consts::{PI, TAU};
+use std::f64::consts::PI;
 
 /// The start elevation (0xbdb2b8c2 = −5°).
 pub const EL0: f64 = -0.08726646;
@@ -57,6 +57,8 @@ pub struct Eo {
     /// Slot 1 holds the EO camera once one was started; it stays (zoom keys still act on it).
     camera: bool,
     limits: Limits,
+    /// Ours (Modern IAF): the tracking angles wrap below −π too (guided.rs `wrap`).
+    pub short_way: bool,
     aim: Aim,
     /// +0x1e0: the tracked point (a tracked unit's last position).
     point: Vec3,
@@ -86,6 +88,7 @@ impl Default for Eo {
             mode: Mode::None,
             camera: false,
             limits: POD_LIMITS,
+            short_way: false,
             aim: Aim::Free,
             point: Vec3::ZERO,
             az: 0.0,
@@ -170,7 +173,7 @@ impl Eo {
         unit_pos: &dyn Fn(&str) -> Option<Vec3>,
     ) -> (f64, f64) {
         let b = self.frozen.unwrap_or(base);
-        let wrap = |a: f64| if a > PI { a - TAU } else { a };
+        let wrap = |a: f64| crate::guided::wrap(a, self.short_way);
         let (a, e) = match &self.aim {
             Aim::Free => (self.az + self.rate.0 * (t - self.t0), self.el + self.rate.1 * (t - self.t0)),
             aim => {
@@ -475,6 +478,22 @@ mod tests {
         let far_right = Aim::Point(Vec3::new(1000.0, 0.0, 1000.0));
         eo.start(Mode::Tv, false, far_right, 0.0);
         assert_eq!(eo.angles(0.0, (0.0, 0.0), Vec3::new(0.0, 0.0, 1000.0), NONE).0, WEAPON_LIMITS.az);
+    }
+
+    #[test]
+    fn tracks_the_short_way_on_every_heading() {
+        let at = |heading: f64, off: f64, short_way: bool| {
+            let mut eo = Eo { short_way, ..Default::default() };
+            let b = (heading + off).to_radians();
+            eo.start(Mode::Flir, true, Aim::Point(Vec3::new(b.sin() * 1e4, b.cos() * 1e4, 0.0)), 0.0);
+            eo.angles(0.0, (heading.to_radians(), 0.0), Vec3::ZERO, NONE).0.to_degrees()
+        };
+        for heading in [0.0, 90.0, 176.0, 179.0, -179.0, -176.0, -90.0] {
+            for off in [-5.0, 5.0] {
+                assert!((at(heading, off, true) - off).abs() < 1e-6, "{heading} {off}: {}", at(heading, off, true));
+            }
+        }
+        assert!((at(179.0, 5.0, false) + 45.0).abs() < 1e-6, "the original's jump to the limit");
     }
 
     #[test]

@@ -942,6 +942,10 @@ byte for byte the same twice, so remaking an unchanged clip would change its fil
 The lock lies beside the sound folder, not in it: the folder is an input of `iaf-sim own`'s stamp, so a run that makes
 no clip leaves the player's setup as it is (`stamp::tests::the_voices_lock_is_no_sim_input`).
 
+**A line with no voice.** A lesson line marked `"no_voice": true` has no clip: the runs and `iaf-sim own` pass it over
+and the game shows its text alone. A line whose text changes takes the mark until the user says yes to recording it.
+Marked now: lesson 5.4's `range_f15`.
+
 ## 6. Credits the sim's wizard and credits roll need
 The credits the sim shows are the `sim` records of `shared/credits.json` (freesound.org, Kokoro, BlueTTS, Modern IAF
 music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md) "Modern IAF data".

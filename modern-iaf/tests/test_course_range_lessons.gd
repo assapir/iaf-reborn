@@ -46,9 +46,7 @@ func run() -> void:
 		var course = JSON.parse_string(IafTraining.course(unit))
 		for phase in [GA, THREATS]:
 			var lessons: Array = course.phases.filter(func(p): return p.id == phase)[0].lessons
-			# The Ra'am's phase 5 has no guided-bomb lessons yet (training.md §16.12).
-			var want := 3 if unit == "f15i" and phase == GA else 5
-			check(lessons.size() == want, "%s: phase %s's %d lessons" % [unit, phase, want])
+			check(lessons.size() == 5, "%s: phase %s's five lessons" % [unit, phase])
 			for le: Dictionary in lessons:
 				_ga_content(unit, le)
 			for le: Dictionary in lessons:

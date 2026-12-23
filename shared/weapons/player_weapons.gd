@@ -393,6 +393,7 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 		rwr.stop = host.sounds.stop
 	eo = EoSensor.new()
 	eo.pan_k = db.debug_param(8, 0.09)
+	eo.short_way = Settings.modern_mfds()
 	eo.unit_pos = func(key: String):
 		var u: Dictionary = _rwr_unit(key)
 		return u.get("pos")
@@ -412,6 +413,8 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 		and str(Settings.airframe(jet_type).get("delivery", "")) == "f15e"
 		and host.get("cockpit") != null
 	)
+	# Ours: one bomb a press on the F-15I, which has no PAIRS / SGL control (its PACS pages are not public; inferred).
+	release_pairs = release_pairs and not f15e_delivery
 	var pit = host.get("cockpit")  # the F-16's real MFDs (Settings.real_mfd: its definition's mfd) in this cockpit
 	modern_f16 = (
 		Settings.modern_mfds() and pit != null and Settings.real_mfd(Settings.cockpit_folder(pit.cockpit_dir)) != ""
@@ -1096,7 +1099,8 @@ func _eo_update() -> void:
 	eo_ae = eo.angles(now, b, eye)
 	eo_dir = eo.los(eo_ae, b)
 	var views = host.get("views")
-	if views != null and not views.cockpit_drawn() and not full_screen:
+	# Ours, Modern IAF: the pod keeps its point in every view (a release waits for it).
+	if views != null and not views.cockpit_drawn() and not full_screen and not Settings.modern_mfds():
 		eo_centre = eye + eo_dir * 1.0e7
 		eo_on_ground = false
 		return
@@ -1987,7 +1991,7 @@ func _release_tv() -> void:
 ## model, no trail (FUN_004da090 draws them for 560..635 only). Not player-specific.
 func launch_guided(w: Dictionary, pos: Vector3, vel: Vector3, point: Vector3, owner: Dictionary) -> RefCounted:
 	var g := Guided.new()
-	g.launch(w, _motion(w), now, pos, vel, point, db.debug_param)
+	g.launch(w, _motion(w).merged({"modern": Settings.modern_mfds()}), now, pos, vel, point, db.debug_param)
 	g.set_meta("owner", owner)
 	var node := _instance(String(w.get("model_path", "")), w.get("detailed", true))
 	if node != null:

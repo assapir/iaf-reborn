@@ -888,7 +888,7 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
 
 The course has 31 day lessons, 8 night lessons and 8 check rides. A jet's course is built phase by phase (a phase without its missions shows its lessons as Coming later, `front_end.gd`
 `_lesson_side`); the F-16s, the F-35I and
-the F-15I fly all eight (the F-15I's phase 5 without the guided-bomb lessons, §16.12). The F-15I's missions `f15i_<phase>_<lesson>` fly from Hatzerim: phases 3, 4 and 6 to 8 over the F-35I's areas from Nevatim, 33 km east (the northern Negev, the Ovda range), their points on Nevatim's
+the F-15I fly all eight. The F-15I's missions `f15i_<phase>_<lesson>` fly from Hatzerim: phases 3, 4 and 6 to 8 over the F-35I's areas from Nevatim, 33 km east (the northern Negev, the Ovda range), their points on Nevatim's
 runway line moved to Hatzerim's 28L at the same distance; its loads are its own (two Python 5 on each wing pylon's
 rails, AIM-120 on the conformal tanks); its systems lesson flies the F-35I's failures (the gear, a generator, the CAS) until its emergency
 generator and hydraulic systems are built. A phase has a mission for each of its lessons or for none of them (`course` test `flown`). A check ride grades the items of its phase's and the
@@ -1710,14 +1710,14 @@ shutdown; each ends `parked`, `engine_off`. The range's sites stay off.
 | 5.5 Check ride 5 | 21:00 | the F-16s three Mk 82, a GBU-31 (PRE Target 1), two GBU-12 and the pod; the F-35I two GBU-31 and four GBU-39 (PRE Targets 1, 2, 3 and 5) | Targets 1 to 6 and the strafe row | the items its mission gives occasion for (§13): the passes' with the range's targets, and `steerpoint_miss` |
 
 **The F-15I Ra'am's phase 5** (Hatzerim, runway 28L, the missions `f15i_ground_attack_<lesson>`; the instructor in the
-back seat) has three lessons: the dive bombing (5.1), the gun strafe (5.2) and the check ride. It carries no unguided
-bomb (weapons.md §10), so the dive passes drop GBU-31 on the HUD's CDIP reticle (the F-15E HUD's name for CCIP) as the
-F-35I does. The loads on its stations 1 to 9: 5.1 and the check ride four GBU-31 on the CFTs (3, 4, 6, 7); 5.2 the gun
-(M61, selected on the weapon mode select switch, key record 265). Python 5 on the rails in every one (the default load;
-no tank: the leg to Ovda needs none). Its test: `test_course_range_lessons.gd --jet f15i`.
-
-**Open for the Ra'am:** the guided-bomb lesson and its night lesson (course.json `jets` leaves the Ra'am out of them):
-the laser bomb's level release is not verified in flight ([research/f15i.md](research/f15i.md) §10).
+back seat) has five lessons. It carries no unguided bomb (weapons.md §10), so the dive passes drop GBU-31 on the HUD's
+CDIP reticle (the F-15E HUD's name for CCIP) as the F-35I does. The loads on its stations 1 to 9: 5.1 four GBU-31 on
+the CFTs (3, 4, 6, 7); 5.2 the gun (M61, selected on the weapon mode select switch, key record 265); 5.3 and 5.4 two
+GBU-31 (3, 7: PRE Targets 1 and 2) and two GBU-28 (2, 8: the laser bomb, designated by the built-in targeting pod and
+released in AUTO, [../../docs/f15i.md](../../docs/f15i.md) §4.5); the check ride's is in its mission. Python 5 on the
+rails in every one (the default load; no tank: the leg to Ovda needs none). The night lesson uses no goggles, as the
+Ra'am's pattern night lesson (the cockpit lighting and the pod's picture). Its tests:
+`test_course_range_lessons.gd --jet f15i` and `test_f15i_guided.gd` (both bombs hit).
 
 - **The standards** (`course.json`, inferred: no IAF figure is public): a dive release at 30° and 4,500 ft above the
   ground, 500 ft the lowest after a pass.

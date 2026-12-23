@@ -6,6 +6,7 @@
 //! World frame X east, Y north, Z up, metres, sim seconds. Between updates p0 + v0·dt + ½a·dt²; each update re-bases
 //! and sets a new acceleration.
 
+use crate::bombs::ground_crossing;
 use crate::vec3::Vec3;
 use std::f64::consts::{PI, TAU};
 
@@ -51,6 +52,21 @@ pub struct GuidedMotion {
     pub terminal_dist: f64,
     /// _debugParam011: the DLZ's dive angle (degrees).
     pub dive_deg: f64,
+    /// Ours (Modern IAF): the errors wrap below −π too, so it turns the short way on every heading, and it ends where it
+    /// meets the ground, not at the update after (up to PERIOD of flight past it).
+    pub modern: bool,
+}
+
+/// The angle `a`, the difference of two within ±π, wrapped above π; below −π only the `short_way` (ours): the original
+/// leaves it (`FUN_00564fe0`, `FUN_005805e0`), so across south it is a whole turn off.
+pub(crate) fn wrap(a: f64, short_way: bool) -> f64 {
+    if a > PI {
+        a - TAU
+    } else if short_way && a < -PI {
+        a + TAU
+    } else {
+        a
+    }
 }
 
 impl Default for GuidedMotion {
@@ -70,6 +86,7 @@ impl Default for GuidedMotion {
             burst_dist: 200.0,
             terminal_dist: 200.0,
             dive_deg: 70.0,
+            modern: false,
         }
     }
 }
@@ -191,11 +208,11 @@ impl Guided {
     }
 
     /// The heading / pitch errors toward the aim (`FUN_00564fe0`): heading = atan2(dx, dy) − the velocity's heading,
-    /// wrapped only above π (original quirk: below −π it turns the long way); the pitch target asin(LOS z), in the
-    /// far phase the maximum up angle, never above it; its error wrapped the same way.
+    /// wrapped only above π (original quirk: below −π it turns the long way; ours, `modern`: both ways); the pitch
+    /// target asin(LOS z), in the far phase the maximum up angle, never above it; its error wrapped the same way.
     pub fn errors(&self, p: Vec3, v: Vec3) -> (f64, f64) {
         let u = (self.aim - p).try_normalize().unwrap_or(Vec3::NORTH);
-        let wrap = |e: f64| if e > PI { e - TAU } else { e };
+        let wrap = |e: f64| wrap(e, self.motion.modern);
         let pitch = v.try_normalize().map_or(0.0, |d| d.z.clamp(-1.0, 1.0).asin());
         let target_pitch = if self.phase == Phase::Far { self.motion.max_up } else { u.z.clamp(-1.0, 1.0).asin() };
         (wrap(u.x.atan2(u.y) - v.x.atan2(v.y)), wrap(target_pitch.min(self.motion.max_up) - pitch))
@@ -207,12 +224,16 @@ impl Guided {
         let age = now - self.t_start;
         let mut p = self.position(now);
         let v = self.velocity(now);
+        let gh = terrain(p).unwrap_or(NO_TERRAIN_Z);
+        let below = p.z <= gh;
+        let met =
+            (m.modern && below && age >= m.t_co).then(|| ground_crossing(&|t| self.position(t), self.t0, now, terrain));
         self.v0 = v;
         self.t0 = now;
         self.acc = Vec3::ZERO;
-        let gh = terrain(p).unwrap_or(NO_TERRAIN_Z);
-        let below = p.z <= gh;
-        if below {
+        if let Some(q) = met {
+            p = q;
+        } else if below {
             p.z = gh;
         } else {
             self.acc = self.steer(p, v, age);
@@ -294,5 +315,49 @@ mod tests {
             assert!(t < 120.0, "never ended");
         }
         assert!(g.last_pos().distance(aim) < 1.0, "burst {:?} at {t} s", g.last_pos());
+    }
+
+    /// Dropped level on `heading` (degrees) from `h` at `speed`, `range` short of an aim `off` degrees to its right: the
+    /// distance of its end from the aim.
+    fn miss(heading: f64, (h, speed, range): (f64, f64, f64), off: f64, modern: bool) -> f64 {
+        let along = |deg: f64, r: f64, z: f64| Vec3::new(deg.to_radians().sin() * r, deg.to_radians().cos() * r, z);
+        let aim = along(heading + off, range, 0.0);
+        let motion = GuidedMotion { modern, ..Default::default() };
+        let mut g = Guided::launch(motion, 0.0, Vec3::new(0.0, 0.0, h), along(heading, speed, 0.0), aim);
+        let mut t = 0.0;
+        while !g.update(t, &|_| Some(0.0)) {
+            t = g.next_update();
+            assert!(t < 500.0, "never ended");
+        }
+        g.last_pos().distance(aim)
+    }
+
+    #[test]
+    fn turns_the_short_way_on_every_heading() {
+        let drop = (3000.0, 250.0, 8000.0);
+        for heading in [0.0, 90.0, 176.0, 179.0, -179.0, -176.0, -90.0] {
+            let m = miss(heading, drop, 5.0, true);
+            assert!(m < 1.0, "{heading}: {m} m");
+        }
+        let m = miss(179.0, drop, 5.0, false);
+        assert!(m > 1000.0, "the original's long way: {m} m");
+    }
+
+    #[test]
+    fn hits_from_a_level_release_at_any_range_near_the_fall() {
+        // Around the free fall's range from 3,100 m, 222 to 340 m/s: the end no longer hangs on where the 0.5 s updates
+        // fall. The original's ends up to 268 m off.
+        let mut original = 0.0_f64;
+        for speed in [222.0, 260.0, 300.0, 320.0, 340.0] {
+            for k in 0..12 {
+                let range = speed * (2.0 * 3100.0 / G).sqrt() * (0.85 + 0.02 * f64::from(k));
+                for off in [0.0, 3.0] {
+                    let m = miss(0.0, (3100.0, speed, range), off, true);
+                    assert!(m < 1.0, "{speed} m/s, {range:.0} m, {off} deg: {m} m");
+                    original = original.max(miss(0.0, (3100.0, speed, range), off, false));
+                }
+            }
+        }
+        assert!(original > 200.0, "the original's update-timed end: {original} m");
     }
 }

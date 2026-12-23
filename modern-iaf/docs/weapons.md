@@ -271,6 +271,9 @@ Sufa and the Barak (the F-16I carries all three and the Litening II[^sufa-at]). 
   bombs on the CCIP rules, guided onto the laser spot while the laser fires (within 60° of the line to the bomb's
   point), else to the bomb's CCIP point. Their motion is the shared guided motion's defaults (`guided.rs`
   `GuidedMotion::default`; no new performance modelling, avionics-plan.md §7).
+- **Across south and at the ground (Modern IAF).** The pod's angles and a guided bomb's heading error wrap both ways,
+  so a point across south from the nose is tracked and steered to by the short way. A guided bomb ends where its path
+  meets the ground, between the motion's 0.5 s updates. The pod keeps its point in the outside views.
 - **The flow** on the range: A-G with a GBU selected, the radar's ground map designates a hulk, the TGP the SOI
   (DMS), TMS down slaves the pod there (or TMS up / right tracks what is under its cross), LASER ARM (Shift+L), L
   fires the laser, MASTER ARM, the pickle. Test: `modern-iaf/tests/test_sim_mfd.gd` (a GBU-12 hits Target 1).

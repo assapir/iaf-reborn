@@ -1237,11 +1237,6 @@ mod tests {
             let m = check_mission(m.as_str().unwrap()).unwrap();
             let mut got = c.graded_items(p, l, m, &[]);
             got.sort();
-            // The Ra'am's phase 5 has no guided-bomb lessons yet (training.md §16.12).
-            let mut want = want.clone();
-            if jet == "f15i" && key == "ground_attack.check" {
-                want.retain(|i| *i != "guided_hits");
-            }
             assert_eq!(got, want, "{key} {jet}");
         }
     }

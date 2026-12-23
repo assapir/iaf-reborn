@@ -1076,7 +1076,8 @@
       "missions": {
         "f16d": "f16d_ground_attack_guided",
         "f16i": "f16i_ground_attack_guided",
-        "f35i": "f35i_ground_attack_guided"
+        "f35i": "f35i_ground_attack_guided",
+        "f15i": "f15i_ground_attack_guided"
       },
       "briefing": {
         "mission": [
@@ -1087,8 +1088,20 @@
         ],
         "target": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ],
             "en": "After this lesson you can release a guided bomb in level flight, a GPS bomb on its PRE target or, in the F-16s, a laser bomb on the pod's laser, and hit the target with every bomb.",
             "he": "בסיום התרגול הזה תדעו לשחרר פצצה מונחית בטיסה ישרה, פצצת GPS על מטרת ה-PRE שלה או, ב-F-16, פצצת לייזר בהארת הפוד, תוך פגיעה במטרה בכל פצצה."
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "After this lesson you can release a guided bomb in level flight, a GPS bomb on its PRE target or a laser bomb on the pod's laser, and hit the target with every bomb.",
+            "he": "בסיום התרגול הזה תדעו לשחרר פצצה מונחית בטיסה ישרה, פצצת GPS על מטרת ה-PRE שלה או פצצת לייזר בהארת הפוד, תוך פגיעה במטרה בכל פצצה."
           }
         ],
         "enemy": [
@@ -1103,7 +1116,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1147,9 +1161,29 @@
             "he": "התצורה קבועה: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The load is fixed: two GBU-31 on the conformal tanks' rear stations (GPS, planned on Targets 1 and 2) and two GBU-28 on the wing pylons (laser, for Targets 3 and 4). GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). Laser bomb: set AUTO with the auto acquisition switch aft ({key:226}), put the targeting pod's picture ({key:41}) on the target, and keep the laser ({key:44}) on until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
             "diagram": "level_release",
             "en": "The level release, one bomb a target: fly level towards the target and release ({key:69}): a GPS bomb as soon as the HUD shows IN RNG, a laser bomb (the F-16s) with the cue on the target and the laser on it. A guided bomb released in a dive does not count.",
-            "he": "שחרור בטיסה ישרה, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה ולשחרר ({key:69}): פצצת GPS ברגע שב-HUD מופיע IN RNG, פצצת לייזר (ב-F-16) כשהסמן על המטרה והלייזר מאיר אותה. פצצה מונחית ששוחררה בצלילה אינה נספרת."
+            "he": "שחרור בטיסה ישרה, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה ולשחרר ({key:69}): פצצת GPS ברגע שב-HUD מופיע IN RNG, פצצת לייזר (ב-F-16) כשהסמן על המטרה והלייזר מאיר אותה. פצצה מונחית ששוחררה בצלילה אינה נספרת.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The level release, one bomb a target: fly level towards the target and release ({key:69}): a GPS bomb as soon as the HUD shows IN RNG, a laser bomb in AUTO with the pod on the target and the laser on: hold the release until the bomb leaves by itself. A guided bomb released in a dive does not count.",
+            "he": "שחרור בטיסה ישרה, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה ולשחרר ({key:69}): פצצת GPS ברגע שבתע\"ל מופיע IN RNG, פצצת לייזר ב-AUTO, כשהפוד על המטרה והלייזר מאיר אותה: יש להחזיק את לחצן השחרור עד שהפצצה יוצאת מעצמה. פצצה מונחית ששוחררה בצלילה אינה נספרת.",
+            "diagram": "level_release"
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
@@ -1168,7 +1202,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1305,7 +1340,8 @@
       "missions": {
         "f16d": "f16d_ground_attack_night",
         "f16i": "f16i_ground_attack_night",
-        "f35i": "f35i_ground_attack_night"
+        "f35i": "f35i_ground_attack_night",
+        "f15i": "f15i_ground_attack_night"
       },
       "briefing": {
         "mission": [
@@ -1317,7 +1353,19 @@
         "target": [
           {
             "en": "After this lesson you can release a guided bomb in level flight on its target by night, on the pod's or the EOTS's picture, and hit it with every bomb.",
-            "he": "בסיום התרגול הזה תדעו לשחרר בלילה פצצה מונחית בטיסה ישרה על המטרה, לפי תמונת הפוד או ה-EOTS, תוך פגיעה במטרה בכל פצצה."
+            "he": "בסיום התרגול הזה תדעו לשחרר בלילה פצצה מונחית בטיסה ישרה על המטרה, לפי תמונת הפוד או ה-EOTS, תוך פגיעה במטרה בכל פצצה.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "After this lesson you can release a guided bomb in level flight on its target by night, on the pod's picture, and hit it with every bomb.",
+            "he": "בסיום התרגול הזה תדעו לשחרר בלילה פצצה מונחית בטיסה ישרה על המטרה, לפי תמונת הפוד, תוך פגיעה במטרה בכל פצצה."
           }
         ],
         "enemy": [
@@ -1332,7 +1380,8 @@
             "he": "כידון 1, {jet}; המדריכה במושב האחורי, באינטרקום. מגדל {base} בקשר.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1376,13 +1425,45 @@
             "he": "התצורה קבועה: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The load is fixed: two GBU-31 on the conformal tanks' rear stations (GPS, planned on Targets 1 and 2) and two GBU-28 on the wing pylons (laser, for Targets 3 and 4). GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). Laser bomb: set AUTO with the auto acquisition switch aft ({key:226}), put the targeting pod's picture ({key:41}) on the target, and keep the laser ({key:44}) on until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+          },
+          {
             "en": "What changes at night: the goggles down before the take-off ({key:255}) in the F-16s, the helmet's night camera on ({key:254}) in the F-35I. The range is dark: the targets show in the targeting pod's picture in the F-16s and in the EOTS picture in the F-35I ({key:41}).",
-            "he": "מה משתנה בלילה: ב-F-16 יש להוריד את אמר\"ל לפני ההמראה ({key:255}), וב-F-35I להפעיל את מצלמת הלילה בקסדה ({key:254}). המטווח חשוך: את המטרות רואים בתמונת הפוד ב-F-16 ובתמונת ה-EOTS ב-F-35I ({key:41})."
+            "he": "מה משתנה בלילה: ב-F-16 יש להוריד את אמר\"ל לפני ההמראה ({key:255}), וב-F-35I להפעיל את מצלמת הלילה בקסדה ({key:254}). המטווח חשוך: את המטרות רואים בתמונת הפוד ב-F-16 ובתמונת ה-EOTS ב-F-35I ({key:41}).",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "What changes at night: the range is dark, so the targets show in the targeting pod's picture ({key:41}).",
+            "he": "מה משתנה בלילה: המטווח חשוך, ולכן את המטרות רואים בתמונת הפוד ({key:41})."
           },
           {
             "diagram": "level_release",
             "en": "The level release as by day, one bomb a target: fly level towards the target and release ({key:69}): a GPS bomb as soon as the HUD shows IN RNG, a laser bomb (the F-16s) with the cue on the target and the laser on it. A guided bomb released in a dive does not count.",
-            "he": "שחרור בטיסה ישרה כמו ביום, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה ולשחרר ({key:69}): פצצת GPS ברגע שב-HUD מופיע IN RNG, פצצת לייזר (ב-F-16) כשהסמן על המטרה והלייזר מאיר אותה. פצצה מונחית ששוחררה בצלילה אינה נספרת."
+            "he": "שחרור בטיסה ישרה כמו ביום, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה ולשחרר ({key:69}): פצצת GPS ברגע שב-HUD מופיע IN RNG, פצצת לייזר (ב-F-16) כשהסמן על המטרה והלייזר מאיר אותה. פצצה מונחית ששוחררה בצלילה אינה נספרת.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i"
+            ]
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The level release as by day, one bomb a target: fly level towards the target and release ({key:69}): a GPS bomb as soon as the HUD shows IN RNG, a laser bomb in AUTO with the pod on the target and the laser on: hold the release until the bomb leaves by itself. A guided bomb released in a dive does not count.",
+            "he": "שחרור בטיסה ישרה כמו ביום, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה ולשחרר ({key:69}): פצצת GPS ברגע שבתע\"ל מופיע IN RNG, פצצת לייזר ב-AUTO, כשהפוד על המטרה והלייזר מאיר אותה: יש להחזיק את לחצן השחרור עד שהפצצה יוצאת מעצמה. פצצה מונחית ששוחררה בצלילה אינה נספרת.",
+            "diagram": "level_release"
           },
           {
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
@@ -1401,7 +1482,8 @@
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה באינטרקום.",
             "jets": [
               "f16d",
-              "f16i"
+              "f16i",
+              "f15i"
             ]
           },
           {
@@ -1424,7 +1506,19 @@
         },
         {
           "en": "Take-off; goggles or night camera; steerpoint 1, the bombing circle",
-          "he": "יש להמריא, להפעיל אמר\"ל או מצלמת לילה ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+          "he": "יש להמריא, להפעיל אמר\"ל או מצלמת לילה ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "jets": [
+            "f15i"
+          ],
+          "en": "Take-off; steerpoint 1, the bombing circle",
+          "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
         },
         {
           "diagram": "level_release",
@@ -1493,6 +1587,26 @@
               "en": "Let's take off, goggles or night camera on, and fly to steerpoint one, the bombing circle.",
               "he": "נמריא, נדליק אמר\"ל או מצלמת לילה, ונטוס לנקודת ציון 1, מעגל ההפצצה."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ]
+        },
+        {
+          "id": "lined_up_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "lined_up"
+          ],
+          "lines": [
+            {
+              "en": "Let's take off with the cockpit lights on, and fly to steerpoint one, the bombing circle.",
+              "he": "נמריא כשתאורת התא דולקת, ונטוס לנקודת ציון 1, מעגל ההפצצה."
+            }
           ]
         },
         {
@@ -1505,6 +1619,11 @@
               "en": "We're over the range, in the dark. The pod's or the EOTS picture shows us the targets. Let's arm, pick a bomb, fly level towards its target, and release once we're in range.",
               "he": "הגענו למטווח, בחושך. את המטרות נראה בתמונה של הפוד או של ה-EOTS. נחמש, נבחר פצצה, נטוס ישר ואופקי לכיוון המטרה שלה ונשחרר כשנהיה בטווח."
             }
+          ],
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
           ]
         },
         {
@@ -1531,6 +1650,22 @@
               "he": "נכבה לפי הבד\"ח. נתראה בתחקיר."
             }
           ]
+        },
+        {
+          "id": "range_f15",
+          "jets": [
+            "f15i"
+          ],
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range, in the dark. The pod's picture shows us the targets. Let's arm, pick a bomb, fly level towards its target, and release once we're in range.",
+              "he": "הגענו למטווח, בחושך. את המטרות נראה בתמונה של הפוד. נחמש, נבחר פצצה, נטוס ישר ואופקי לכיוון המטרה שלה ונשחרר כשנהיה בטווח.",
+              "no_voice": true
+            }
+          ]
         }
       ]
     },
@@ -1545,19 +1680,7 @@
         "mission": [
           {
             "en": "One {jet} from {base}, runway {runway}, by night: check ride 5. The start-up, the take-off, dive passes, guided releases and strafe passes at the Ovda range, and the landing.",
-            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה, שחרור פצצות מונחות וירי תותח במטווח עובדה, נחיתה.",
-            "jets": [
-              "f16d",
-              "f16i",
-              "f35i"
-            ]
-          },
-          {
-            "jets": [
-              "f15i"
-            ],
-            "en": "One {jet} from {base}, runway {runway}, by night: check ride 5. The start-up, the take-off, dive passes and strafe passes at the Ovda range, and the landing.",
-            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה וירי תותח במטווח עובדה, נחיתה."
+            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה, שחרור פצצות מונחות וירי תותח במטווח עובדה, נחיתה."
           }
         ],
         "target": [
@@ -1626,8 +1749,8 @@
             "jets": [
               "f15i"
             ],
-            "en": "The load is fixed: four GBU-31 on the conformal tanks' stations for the dive passes, on the CDIP reticle, and four Python 5. Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: ארבע פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים למעברי הצלילה, על כוונת ה-CDIP, וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: three GBU-31 on the conformal tanks for the dive passes, on the CDIP reticle, one GBU-31 (GPS, planned on Target 1) and two GBU-28 on the wing pylons (laser). Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שלוש פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים למעברי הצלילה, על כוונת ה-CDIP, פצצת GBU-31 אחת (GPS, מתוכננת על מטרה 1) ושתי פצצות GBU-28 על עמודי הכנף (לייזר). יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "diagram": "dive_bomb",
@@ -1661,6 +1784,13 @@
             ],
             "en": "The guided releases, in level flight, each bomb on its target: a GPS bomb on IN RNG.",
             "he": "את הפצצות המונחות יש לשחרר בטיסה ישרה, כל פצצה על מטרתה: פצצת GPS ב-IN RNG."
+          },
+          {
+            "jets": [
+              "f15i"
+            ],
+            "en": "The guided releases, in level flight, each bomb on its target: a GPS bomb on IN RNG, a laser bomb in AUTO with the pod on the target and the laser on until the hit, the release held until the bomb leaves.",
+            "he": "את הפצצות המונחות יש לשחרר בטיסה ישרה, כל פצצה על מטרתה: פצצת GPS ב-IN RNG, פצצת לייזר ב-AUTO, כשהפוד על המטרה והלייזר מאיר עד הפגיעה: יש להחזיק את לחצן השחרור עד שהפצצה יוצאת מעצמה."
           },
           {
             "diagram": "strafe",
@@ -1730,12 +1860,7 @@
           "wait": {
             "en": "the bombs gone",
             "he": "הפצצות שוחררו"
-          },
-          "jets": [
-            "f16d",
-            "f16i",
-            "f35i"
-          ]
+          }
         },
         {
           "diagram": "strafe",

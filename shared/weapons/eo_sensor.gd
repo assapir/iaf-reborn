@@ -65,6 +65,11 @@ var pan_k := 0.09:
 	set(v):
 		pan_k = v
 		_e.set_pan_k(v)
+## Ours (Modern IAF): the tracking angles wrap both ways, so a point across south stays on the short side.
+var short_way := false:
+	set(v):
+		short_way = v
+		_e.set_short_way(v)
 ## Owner: unit_pos(key) -> Vector3 (world) or null when gone.
 var unit_pos: Callable
 

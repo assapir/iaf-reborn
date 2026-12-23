@@ -26,8 +26,8 @@ The GBU-28 takes a delivery mode; the GPS bombs do not (the HUD's window 20 show
 
 === Guided bombs
 
-- *GPS bombs (GBU-31, BLU-109, SPICE 1000).* Select the bomb; the sim's keys #key("GPS bomb PRE / VIS") and #key("GPS bomb next PRE target") choose between them. Fly to the release range the HUD gives and release.
-- *Laser bombs (GBU-28).* Select the bomb. The FLIR page comes up. With TGT IR on a display, #key("FLIR page") gives it command; point the camera at the target with the cursor keys and fire the laser with #key("Laser designator"), after #key("Laser arm"). The bomb flies to the laser spot; with the laser off it falls on the delivery mode's aim. On the real jet, the throttle's laser fire button fires the targeting FLIR's laser (@hotas).
+- *GPS bombs (GBU-31, BLU-109, SPICE 1000).* Select the bomb; the sim's keys #key("GPS bomb PRE / VIS") and #key("GPS bomb next PRE target") choose between them. Fly to the release range the HUD gives and release. A press releases one bomb.
+- *Laser bombs (GBU-28).* Select the bomb. The FLIR page comes up. #key("FLIR page") gives TGT IR command (on the right display when no display shows it); point the camera at the target with the cursor keys and fire the laser with #key("Laser designator"). In level flight set AUTO with the auto acquisition switch aft and hold the release: the bomb leaves by itself at the solution. The bomb flies to the laser spot; with the laser off it falls on the delivery mode's aim. On the real jet, the throttle's laser fire button fires the targeting FLIR's laser (@hotas).
 - *Small diameter bombs (GBU-39).* Four to a rack in the sim's record; they are released as a bomb.
 
 === The gun on the ground

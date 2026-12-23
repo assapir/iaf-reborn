@@ -203,9 +203,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   and the pattern phase, their briefings, notebook steps and instructor's calls in English and Hebrew, their missions
   `f15i_ground_*` and `f15i_pattern_*` (28L), the check rides 1 and 2; the notebook's Ra'am pages (landing, weapons,
   emergencies); the card's lesson items (the night lighting, the generators OFF); the start at TO 1F-15E-1's 18 % and
-  57 %; the interior lights' CONSOLE, INST and FLOOD knobs dim the cockpit's night light. Phase 5 (air-to-ground, 22 Dec 2026): the dive bombing, the gun strafe and the check ride,
-  and missions `f15i_ground_attack_*` ([training.md](training.md) §16.12; GBU-31 on the CDIP reticle). Open: the guided-bomb lesson and its night lesson (the
-  laser bomb's level release is not verified in flight). Phases 3, 4, 6, 7 and 8 fly
+  57 %; the interior lights' CONSOLE, INST and FLOOD knobs dim the cockpit's night light. Phase 5 (air-to-ground, 22-23 Dec 2026): all five lessons
+  and missions `f15i_ground_attack_*` ([training.md](training.md) §16.12; GBU-31 on the CDIP reticle in the dive lesson;
+  GPS and laser bombs in level flight in the guided lessons, the laser bomb in AUTO). Lesson 5.4's range line (`range_f15`)
+  has no voice yet: it shows as text. In every Modern IAF jet a laser
+  bomb and the pod turn the short way to a point across south, and a guided bomb ends where its path meets the ground.
+  Phases 3, 4, 6, 7 and 8 fly
   from Hatzerim too ([training.md](training.md) §18.3), so the Ra'am has every other lesson of the course.
 - **The F-15I Ra'am's flight manual (2026-12-15, the user: "you goal for tonight: F15I in approval page with exact
   paiting, available in hanger, no training or missions yet, including cockpit and manuals"; [manuals.md](manuals.md)

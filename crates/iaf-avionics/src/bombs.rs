@@ -382,29 +382,35 @@ impl Bomb {
             if p.distance(self.aim) < HIT_AIM || p.z <= g + GROUND_BAND {
                 self.done = true;
                 if fix_burst && p.z < g {
-                    p = self.ground_crossing(t - CHECK_PERIOD, t, terrain);
+                    p = ground_crossing(&|t| self.position(t), (t - CHECK_PERIOD).max(self.t0), t, terrain);
                 }
                 return Some((p, t));
             }
         }
         None
     }
+}
 
-    /// Bisection on the last check step for the point where the bomb meets the terrain (ours).
-    fn ground_crossing(&self, t0: f64, t1: f64, terrain: &dyn Fn(Vec3) -> Option<f64>) -> Vec3 {
-        let (mut lo, mut hi) = (t0.max(self.t0), t1);
-        for _ in 0..20 {
-            let m = 0.5 * (lo + hi);
-            let p = self.position(m);
-            if p.z <= height(terrain, p) {
-                hi = m;
-            } else {
-                lo = m;
-            }
+/// Bisection between `t0` (above the terrain) and `t1` (below it) for the point where a store on the path `at` meets
+/// the terrain (ours).
+pub(crate) fn ground_crossing(
+    at: &dyn Fn(f64) -> Vec3,
+    t0: f64,
+    t1: f64,
+    terrain: &dyn Fn(Vec3) -> Option<f64>,
+) -> Vec3 {
+    let (mut lo, mut hi) = (t0, t1);
+    for _ in 0..20 {
+        let m = 0.5 * (lo + hi);
+        let p = at(m);
+        if p.z <= height(terrain, p) {
+            hi = m;
+        } else {
+            lo = m;
         }
-        let q = self.position(hi);
-        Vec3::new(q.x, q.y, q.z.max(height(terrain, q)))
     }
+    let q = at(hi);
+    Vec3::new(q.x, q.y, q.z.max(height(terrain, q)))
 }
 
 #[cfg(test)]
