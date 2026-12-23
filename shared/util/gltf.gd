@@ -340,6 +340,7 @@ const STAND_INS := {
 	"weapons/sufa/spice2000_m.gltf": "weapons/mk84lb/mk84lb_m.gltf",
 	"weapons/sufa/gbu28_m.gltf": "weapons/mk84lb/mk84lb_m.gltf",
 	"weapons/sufa/f15ftk610_m.gltf": "weapons/f16ftk/f16ftk_m.gltf",
+	"weapons/sufa/ecmpod_m.gltf": "weapons/ecmpod/ecmpod_m.gltf",
 	"weapons/sufa/litening_m.gltf": "weapons/flrpod/flrpod_m.gltf",
 	"weapons/sufa/lantirn_m.gltf": "weapons/flrpod/flrpod_m.gltf",
 }

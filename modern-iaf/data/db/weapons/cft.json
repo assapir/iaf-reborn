@@ -1,0 +1,30 @@
+{
+  "id": "cft",
+  "number": 58,
+  "name": "CFT",
+  "kind": "conformal_tank",
+  "gives": ["cft"],
+  "generation": 8,
+  "model": "",
+  "kg": 1066,
+  "power": 0,
+  "blast_m": 0,
+  "drag": 0,
+  "motion": {},
+  "sources": {
+    "kg": "to-cft",
+    "power": "inferred",
+    "blast_m": "open",
+    "drag": "to-cft"
+  },
+  "notes": {
+    "number": "ours",
+    "generation": "ours: the weapons.ibx section key (generation · 1000 + type) is one per weapon of a type",
+    "kg": "the pair empty with their missile launchers, 2,349 lb; their 9,631 lb of fuel and their drag are the 6-DoF jet's (iaf_flight::sixdof::jets::BAZ_CFT)",
+    "drag": "0 here: the 6-DoF adds the tanks' own drag",
+    "model": "none: the jet's model shows its own tanks (AircraftModel.show_conformal_tanks)"
+  },
+  "footnotes": {
+    "to-cft": "USAF, TO 1F-15A-1, fig. A1-1"
+  }
+}

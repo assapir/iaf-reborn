@@ -878,6 +878,8 @@ func jet_stores(j: Dictionary, lo = null) -> Dictionary:
 	var slots: Dictionary = arming(m, _arm_now(m) if lo == null else str(lo)).get("slots", {})
 	for st in slots:
 		var w := Settings.load_json("res://data/db/weapons/%s.json" % str(slots[st].id))
+		if str(w.get("kind", "")) == "conformal_tank":
+			out[Turntable.CFT] = {}
 		if str(w.get("model", "")) == "":
 			continue
 		var k := str(w.get("kind", ""))
@@ -1603,7 +1605,8 @@ func need_text(a: Dictionary) -> String:
 ## Station `st`'s name on the screens: arming `a`'s record label (the F-16's chin hardpoints 5R / 5L), else its number.
 func station_label(a: Dictionary, st: String) -> String:
 	var labels = a.get("labels")
-	return str(labels.get(st, st)) if labels is Dictionary else st
+	var label := str(labels.get(st, st)) if labels is Dictionary else st
+	return s("short_cft") if label == "CFT" else label  # the conformal tanks: the store's own word
 
 
 ## The mission's unit record, an absolute path (in `units_dir`).

@@ -36,6 +36,14 @@ const JETS := [
 		{"1": "aim-9x", "3": "aim-120", "5": "aim-120", "11": "aim-9x"},
 		[["AIM-9X", 2500.0], ["AIM-120", 20000.0]]
 	],
+	# The Baz's missiles by its record (the Python 4 is its own), flown on the Sufa's range and jet: the Baz has no
+	# mission or cockpit yet.
+	[
+		"ramon_range",
+		"f15c",
+		{"1": "python-4", "3": "aim-120", "7": "aim-120", "9": "python-5"},
+		[["PYTH-4", 2500.0], ["PYTH-5", 2500.0], ["AIM-120", 20000.0]]
+	],
 ]
 
 var tv: Node

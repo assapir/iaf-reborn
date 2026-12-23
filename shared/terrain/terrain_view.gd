@@ -2648,6 +2648,7 @@ func _start_flight() -> void:
 			"real_data": real_data,
 			"f16_variant": Settings.f16_variant,
 			"f15_variant": Settings.f15_variant,
+			"cft": Settings.arm_cft,
 			"sixdof_data": Settings.sixdof_data()
 		}
 	)

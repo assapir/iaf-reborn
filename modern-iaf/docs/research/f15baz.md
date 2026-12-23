@@ -21,7 +21,7 @@ there, this page links to it.
 | piece | where | state |
 |---|---|---|
 | aircraft definition | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` | Modern IAF's Baz over the family's base `f15` (`original_model` only); the 1998 Baz's behaviour is the original's type-code tables (type 110) |
-| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (open); `"pylons": {}`; no model, so not offered ([../plan.md](../plan.md) D3) |
+| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (inferred: no source gives a count); stations, loads and ready loads (§2.3); no model, so not offered ([../plan.md](../plan.md) D3) |
 | base | Tel Nof's `modern-iaf/data/airbases/llek.json` (one Baz apron spot placed by eye, no shelters) | built; `modern-iaf/data/parking.json` names four `f15c` shelter spots (S5 to S8, inferred) that `llek.json` does not define |
 | flight data | the REAL row "F-15" (`crates/iaf-flight/src/data_set.rs` l.375: the F-15C, two F100-PW-220, USAF SAC chart of February 1992) | built for reborn ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3) |
 | 6-DoF | `crates/iaf-flight/src/sixdof/jets.rs` `baz()` | its own entry for the type "F-15C" ([../flight-model.md](../flight-model.md) §9.27); an AI-flown Baz still flies the Ra'am's entry ("F-15") unless the player flies the Baz |
@@ -99,20 +99,42 @@ lacks the model it draws, the cockpit, the head-down displays and everything end
 
 | store | source | Modern IAF record |
 |---|---|---|
-| Python 4 (with DASH) | TWZ 2017, 2024[^twz-f15d][^twz-cockpit] | none (reborn's 1998 Python 4 exists) |
+| Python 4 (with DASH) | TWZ 2017, 2024[^twz-f15d][^twz-cockpit] | `python-4` |
 | Python 5 | Tel Nof's F-15 squadrons were tasked to intercept with Python 4 and 5 in April 2024 (second-hand)[^mako-telnof]; TWZ 2022 cannot tell a Python 4 from a 5[^twz-photos] | `python-5` |
 | AIM-120 | on the CFT stations[^twz-photos] | `aim-120` |
 | AIM-7 | on the CFT stations, 2021 and 2022[^twz-b52][^twz-photos] | `aim-7m` (variant open, as the Ra'am's: [f15i.md](f15i.md) §5.1) |
 | GBU-31 JDAM | from 2008/9 ([hebrew-store-names.md](hebrew-store-names.md) "ברד כבד"); three on the centreline and wing stations in October 2023, "external fuel tanks are not being used"[^avi-2023]; three on one jet in 2022[^twz-photos] | `gbu-31`, `gbu-31v3` |
 | SPICE 2000 | "a pair of 2,000-pound Rafael SPICE" under the wings, 2022[^twz-photos] | `spice-2000` |
 | Litening pod | the IDF's 2009 report on JDAM, SPICE and Litening for the Baz and Ra'am ([hebrew-store-names.md](hebrew-store-names.md), footnote `bamahane-2009`) | `litening` |
-| Elta EL/L-8222 ECM pod | on the CFTs[^twz-photos]; with the JDAMs in 2023[^avi-2023] | none |
+| Elta EL/L-8222 ECM pod | on the CFTs[^twz-photos]; with the JDAMs in 2023[^avi-2023] | `ell-8222` |
 | Popeye | the upgraded Baz can carry and launch it (Hebrew encyclopedia, no source given)[^hamichlol] | none: open |
 | M61A1 | 940 rounds (`f15c.json`) | `20mm` |
 | Derby, GBU-39, AIM-9X | no Baz source found | not offered |
 
 The stations are TO 1F-15A-1's: the wing stations 2 and 8 with their missile rails, the centreline 5, the four
-fuselage missile stations, and on a jet with conformal tanks the stations LCFT and RCFT (§10.2).
+fuselage missile stations, and on a jet with conformal tanks the stations LCFT and RCFT (§10.2). No source shows a
+store on the LCFT / RCFT bomb racks, so the tanks add no station: they are a load option, off by default (jet 802
+flies without them), and with them on the four fuselage missiles hang on the tanks.
+
+**What the loadout offers** (`modern-iaf/data/db/units/f15c.json`), each shown on a single-seat jet:
+
+| station | stores |
+|---|---|
+| 1, 9 (wing pylon rails) | Python 5, Python 4, two a side: Pythons on the rails of jets 802 and 832[^twz-photos] (a photo cannot tell a 4 from a 5; the 5 is inferred from the squadrons' 2024 tasking[^mako-telnof]) |
+| 2, 8 (wing pylons) | 610 US gal tank[^c-673], GBU-31 (jet 832[^twz-photos]) |
+| 3, 6, 7 (fuselage) | AIM-120, AIM-7[^twz-photos][^twz-b52] |
+| 4 (left forward) | AIM-120, AIM-7, EL/L-8222 (only with the conformal tanks[^twz-photos]) |
+| 5 (centreline) | 610 US gal tank[^c-673], GBU-31[^avi-2023] |
+| conformal tanks | TO 1F-15A-1's pair: 2,349 lb empty, 9,631 lb of fuel |
+
+The AIM-7 may be fired with tanks aboard: TO 1F-15A-1 p. 5-8A carries the AIM-7 with any load on stations 2, 5 and 8.
+The F-15E's limit on it is waived (`weapons.waived_needs`). Lateral asymmetry past 7,000 ft-lb is a warning (p. 5-9);
+the take-off weight is refused past 68,000 lb. SPICE 2000 is not offered: the only photo of it is on two-seat jet 979.
+AIM-9 is not offered. Litening and Popeye are open: no source places them on a single-seat jet.
+
+The loadout screen's ready loads are air patrol (the default: four AIM-120, four Python, centreline tank), interception
+(two AIM-120, two AIM-7, four Python), long range (conformal tanks, centreline tank, pod) and a GBU-31 strike as jet
+832 wears it (conformal tanks, pod, three GBU-31).
 
 ### 2.4 Paint and markings
 
@@ -200,7 +222,7 @@ under a new drawing; **new** = new logic. Where the two cockpits of §3.1 differ
 | E1 RWR | open in IAF service ([missile-warning.md](missile-warning.md) "F-15C/D Baz"); "a new EW suite"[^twz-f15d] | adapted: the Ra'am's `tews.gd` | missile-warning.md |
 | E2 MAW | open | none until sourced | missile-warning.md |
 | E3 jammer | the EL/L-8222 pod on a CFT[^twz-photos] | data: a pod record with `jammer` | §2.3 |
-| E4 chaff, flares | counts open (`f15c.json`) | data | open |
+| E4 chaff, flares | 60 / 60, inferred: no source gives a count (`f15c.json`) | data | open |
 | S1–S8 release, CCIP | the F-15C's A-G modes (TO 1F-15A-1) | data: `release.rs`, `delivery.rs` | TO 1F-15A-1 |
 | S9, S10 GPS bombs, SPICE | GBU-31, SPICE 2000 | data | §2.3 |
 | S11 TGP | Litening (2009) | data: the Litening record; on the Baz, its station is open | §2.3 |

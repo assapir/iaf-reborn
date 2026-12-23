@@ -2056,6 +2056,14 @@ points ("chart …") 127 are within 1 × their tolerance and all within 2.1 ×.
 - **The take-off run** is shorter than the TO's at heavy weights. The other public figure, the USAF's 1,250 ft for an F-15C
   at 45,713 lb with -220s (§9.10), agrees with the model (1,295 ft at 45,000 lb). The model starts the roll at full power;
   the TO's throttle technique for its distances was not found (open).
+  With the conformal tanks at 55,000 lb the gap is 20 % (open). The lift-off is not early: the model lifts off 3 to 5 %
+  faster than the TO's, with the chart's technique (full aft stick at a low speed, 12° held, figs. A3-4 and A3-6). The mean
+  acceleration to lift-off (v² / 2s) is 9.5 and 6.9 m/s² in the model at 45,000 and 55,000 lb against the TO's 7.7 and
+  5.2 m/s², about 8,000 to 9,500 lbf of net force. No tyre friction or store drag is that large at these speeds. The
+  thrust factors are fit at Mach 0.45 and above, so the roll's thrust comes from Table VI's shape alone; the TO's
+  charts are flown on F100-PW-100s, whose rating is within 2 % of the -220's. The thrust at low speed is unsettled:
+  lowering it would shorten neither figure's gap evenly and would break the clean run's agreement with the USAF's
+  1,250 ft, so it is kept.
 - **No glide chart** is in TO 1F-15A-1, so the idle descent stands in for it. The chart gives no weight: it is flown at 40,000 lb
   clean and 45,000 lb with the tanks (inferred).
 - **On its -220s** the Baz burns by the Ra'am's fit, so its range is not the TO's PW-100 figure.

@@ -1,0 +1,31 @@
+{
+  "id": "ell-8222",
+  "number": 57,
+  "name": "ECM",
+  "kind": "pod",
+  "needs": ["cft"],
+  "generation": 7,
+  "model": "weapons/sufa/ecmpod_m.gltf",
+  "kg": 100,
+  "power": 0,
+  "blast_m": 0,
+  "drag": 6.0,
+  "motion": {},
+  "sources": {
+    "kg": "elta",
+    "power": "inferred",
+    "blast_m": "open",
+    "drag": "inferred, to-alq131"
+  },
+  "notes": {
+    "number": "ours",
+    "name": "a store named ECM fits the jammer (player_weapons.gd, the J key)",
+    "needs": "the IAF's photos show it only on a conformal tank's forward station (research/f15baz.md §2.3)",
+    "drag": "the ALQ-131's drag index 6.0 on the F-15 (TO 1F-15A-1 fig. A1-1); the EL/L-8222's own is not published",
+    "model": "our ECM pod (shared/extra/models/stores/ecmpod.glb, an ALQ-131's shape), until an EL/L-8222 is made"
+  },
+  "footnotes": {
+    "elta": "ELTA Systems, EL/L-8212 / 8222 self-protection jamming pod data sheet (EL/L-8222: 100 kg), a copy at https://www.mycity-military.com/uploads2/18848_169139819_ELL-821222%20-%20Jamming%20Pod.pdf (second-hand)",
+    "to-alq131": "USAF, TO 1F-15A-1, fig. A1-1 (AN/ALQ-131: 659 lb, drag index 6.0, estimated)"
+  }
+}

@@ -329,7 +329,7 @@ var lcos = ClassDB.instantiate("IafLcos")
 ## `object` = its bdb object, `bdb` = the object database.
 func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Dictionary, desc: Dictionary) -> void:
 	host = host_node
-	descriptor = desc
+	descriptor = Stores.with_cft(desc, Settings.arm_cft)
 	jet_type = int(object.get("0x5b4", 100))
 	# Bomb release Real (docs/weapons.md §9.10): the quantity starts at RP 1 (one pair per press in PAIRS); the
 	# original's FUN_004585f0 default 2 stays with the switch off.
@@ -342,7 +342,7 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	stores.unlimited = Settings.unlimited_ammo
 	master_arm = not Settings.starts_safe()
 	var load: Array = _given_load if not _given_load.is_empty() else _arm(Stores.loadout(entity, object), entity)
-	stores.setup(load, db, desc, _pilon_of, jet_type)
+	stores.setup(load, db, descriptor, _pilon_of, jet_type)
 	stores.set_order(str(Settings.airframe(jet_type).get("weapons", {}).get("release_order", "")))
 	armt_switch = bool(Settings.airframe(jet_type).get("armt_override", false))
 	# The selection starts on a loaded station: the first loaded pylon, else the gun. On an empty station '[' never
@@ -1384,6 +1384,10 @@ func _weapons_down() -> bool:
 ## pod, the aircraft definition's `flir`), "" none. The 1998 game's records name no needs.
 func unmet_need() -> String:
 	var needs: PackedStringArray = stores.station(stores.cur).get("w", {}).get("needs", PackedStringArray())
+	for n in Settings.airframe(jet_type).get("weapons", {}).get("waived_needs", []):
+		var at := needs.find(n)
+		if at >= 0:
+			needs.remove_at(at)
 	if needs.is_empty():
 		return ""
 	var gives := PackedStringArray()
@@ -1393,6 +1397,8 @@ func unmet_need() -> String:
 			gives.append_array(st.w.get("gives", PackedStringArray()))
 	if bool(Settings.airframe(jet_type).get("flir", false)):
 		gives.append("laser")
+	if Settings.arm_cft:
+		gives.append("cft")  # on the jet's station 0, no pylon
 	var left: PackedStringArray = ClassDB.class_call_static("IafStores", "unmet", needs, gives)
 	return left[0] if not left.is_empty() else ""
 
@@ -4568,6 +4574,8 @@ func _build_visuals() -> void:
 		_flash.visible = false
 	if host.aircraft != null:
 		var att := attach_stores(stores, host.aircraft)
+		if host.aircraft.has_method("show_conformal_tanks"):
+			host.aircraft.show_conformal_tanks(Settings.arm_cft)
 		_store_nodes = att.nodes
 		_pod_nodes = att.pods
 	# The cockpit views draw the stores too, on the `_bc` model (FUN_004da090 → FUN_0053e430 after the slot-4 draw).

@@ -255,6 +255,9 @@ const KINDS: &[(&str, i64, &str, i64)] = &[
     ("ir_sam", 620, "Heat sam", -1),
     ("radar_sam", 630, "Radar sam", -1),
     ("tank", 660, "Shell", -1),
+    // Ours: the pair of conformal tanks a loadout hangs on station 0 (no pylon: the flight never carries it as a
+    // store; its fuel and drag are the 6-DoF jet's).
+    ("conformal_tank", 660, "Shell", -1),
     // Ours: the targeting pod (the original's FLIR pod is a 660 named "FLIR"; player_weapons.gd finds a pod by its
     // name) and the laser-guided bombs (650 without a GPS kit: the guided motion, docs/weapons.md §9.8).
     ("pod", 660, "Shell", -1),

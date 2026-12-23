@@ -21,6 +21,8 @@ const STORES := {
 	"mk-82": "mk82.glb",
 	"mk-83": "mk83.glb",
 	"python-5": "pyth5.glb",
+	"python-4": "pyth5.glb",
+	"ell-8222": "ecmpod.glb",
 	"aim-9x": "aim9x.glb",
 	"gbu-38": "gbu38.glb",
 	"gbu-39": "gbu39.glb",

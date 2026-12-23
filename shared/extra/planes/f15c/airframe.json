@@ -29,6 +29,12 @@
   "gear_limit": { "kcas": 300, "mach": 0.65 },
   "tail_strike": { "deg": 15, "aft_m": 7.3 },
   "gun_rounds": 940,
+  "weapons": {
+    "modern": "always",
+    "release_order": "CGEDFBH",
+    "loads": {"1002": [2, "AI"], "1003": [1, "BEH"]},
+    "waived_needs": ["!tank"]
+  },
   "receptacle": [2.3, -1.25, 0.45],
   "receptacle_door": "slipway",
   "notes": {
@@ -40,6 +46,7 @@
     "engine_spool": "F100-PW-220: idle -> military 3.0 s, military -> idle 5.0 s (NASA TM-4320); light-off 0, fill 0.9 s as the F-15I's (inferred)",
     "gear_limit": "300 KCAS with the gear extended, clean or with missiles and conformal tanks (TO fig. 5-4; 250 KCAS with other stores, not modelled); the Mach 0.65 the F-16's (inferred)",
     "tail_strike": "the 6-DoF: at most 15 deg of pitch on the runway (TO section II, landing); the tail's end 7.3 m behind the main wheels as the F-15I's (inferred)",
+    "weapons": "research/f15baz.md §2.3; AIM-7 is carried with tanks on stations 2, 5 and 8 (TO p. 5-8A), so the Ra'am's \"!tank\" (an F-15E limit) is waived",
     "gun_rounds": "M61A1: 940 rounds (TO fig. A1-1)",
     "receptacle": "the F-15I's: the slipway in the left wing root (TO pp. 1-17 to 1-18 name it; the point read off our F-15I model, inferred)",
     "receptacle_door": "the hydraulic slipway door (TO pp. 1-17 to 1-18)"

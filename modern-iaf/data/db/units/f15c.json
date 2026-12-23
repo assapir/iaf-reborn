@@ -15,15 +15,241 @@
     "chaff": 60,
     "flare": 60
   },
-  "pylons": {},
+  "max_takeoff_kg": 30844,
+  "pylons": {
+    "A": {
+      "weapon": "python-5",
+      "count": 2
+    },
+    "I": {
+      "weapon": "python-5",
+      "count": 2
+    },
+    "C": {
+      "weapon": "aim-120",
+      "count": 1
+    },
+    "D": {
+      "weapon": "aim-120",
+      "count": 1
+    },
+    "F": {
+      "weapon": "aim-120",
+      "count": 1
+    },
+    "G": {
+      "weapon": "aim-120",
+      "count": 1
+    },
+    "E": {
+      "weapon": "tank-610",
+      "count": 1
+    }
+  },
+  "lateral_limit_kgm": 968,
+  "lateral_limit_hard": false,
+  "positions": {
+    "1": "rails",
+    "2": "wing",
+    "3": "fus_rear",
+    "4": "fus_front",
+    "5": "centreline",
+    "6": "fus_front",
+    "7": "fus_rear",
+    "8": "wing",
+    "9": "rails"
+  },
+  "labels": {
+    "0": "CFT",
+    "1": "2A/B",
+    "3": "3",
+    "4": "4",
+    "6": "6",
+    "7": "7",
+    "9": "8A/B"
+  },
+  "allowed": {
+    "0": [
+      "cft"
+    ],
+    "1": [
+      {
+        "id": "python-5",
+        "count": 2
+      },
+      {
+        "id": "python-4",
+        "count": 2
+      }
+    ],
+    "2": [
+      "tank-610",
+      "gbu-31"
+    ],
+    "3": [
+      "aim-120",
+      "aim-7m"
+    ],
+    "4": [
+      "aim-120",
+      "aim-7m",
+      "ell-8222"
+    ],
+    "5": [
+      "tank-610",
+      "gbu-31"
+    ],
+    "6": [
+      "aim-120",
+      "aim-7m"
+    ],
+    "7": [
+      "aim-120",
+      "aim-7m"
+    ],
+    "8": [
+      "tank-610",
+      "gbu-31"
+    ],
+    "9": [
+      {
+        "id": "python-5",
+        "count": 2
+      },
+      {
+        "id": "python-4",
+        "count": 2
+      }
+    ]
+  },
+  "inventory": [
+    {
+      "weapon": "python-5"
+    },
+    {
+      "weapon": "python-4"
+    },
+    {
+      "weapon": "aim-120"
+    },
+    {
+      "weapon": "aim-7m"
+    },
+    {
+      "weapon": "gbu-31"
+    },
+    {
+      "weapon": "tank-610"
+    },
+    {
+      "weapon": "ell-8222"
+    },
+    {
+      "weapon": "cft"
+    }
+  ],
+  "real_loadouts": [
+    {
+      "id": "air_patrol",
+      "name": {
+        "en": "Air patrol",
+        "he": "סיור אווירי"
+      },
+      "stations": {
+        "1": {
+          "id": "python-5",
+          "count": 2
+        },
+        "9": {
+          "id": "python-5",
+          "count": 2
+        },
+        "3": "aim-120",
+        "4": "aim-120",
+        "5": "tank-610",
+        "6": "aim-120",
+        "7": "aim-120"
+      }
+    },
+    {
+      "id": "interception",
+      "name": {
+        "en": "Interception",
+        "he": "יירוט"
+      },
+      "stations": {
+        "1": {
+          "id": "python-5",
+          "count": 2
+        },
+        "9": {
+          "id": "python-5",
+          "count": 2
+        },
+        "3": "aim-7m",
+        "4": "aim-120",
+        "6": "aim-120",
+        "7": "aim-7m"
+      }
+    },
+    {
+      "id": "long_range",
+      "name": {
+        "en": "Long range",
+        "he": "טווח ארוך"
+      },
+      "stations": {
+        "0": "cft",
+        "1": {
+          "id": "python-5",
+          "count": 2
+        },
+        "9": {
+          "id": "python-5",
+          "count": 2
+        },
+        "3": "aim-120",
+        "4": "ell-8222",
+        "5": "tank-610",
+        "6": "aim-120",
+        "7": "aim-120"
+      }
+    },
+    {
+      "id": "strike",
+      "name": {
+        "en": "Strike, GBU-31",
+        "he": "תקיפה, GBU-31"
+      },
+      "stations": {
+        "0": "cft",
+        "1": {
+          "id": "python-5",
+          "count": 2
+        },
+        "9": {
+          "id": "python-5",
+          "count": 2
+        },
+        "2": "gbu-31",
+        "3": "aim-7m",
+        "4": "ell-8222",
+        "5": "gbu-31",
+        "6": "aim-120",
+        "7": "aim-7m",
+        "8": "gbu-31"
+      }
+    }
+  ],
   "sources": {
     "type": "inferred",
     "scale": "inferred",
     "radius_m": "sac-f15",
     "strength": "inferred",
     "loadout.20mm": "w-f15",
-    "loadout.chaff": "open",
-    "loadout.flare": "open"
+    "loadout.chaff": "inferred",
+    "loadout.flare": "inferred",
+    "max_takeoff_kg": "to-f15a"
   },
   "notes": {
     "type": "the F-15's type code (110), the one the shared code keys the F-15 family on; the airframe definition f15c makes it the Baz",
@@ -32,11 +258,15 @@
     "radius_m": "half the span, 42.81 ft (13.05 m)",
     "strength": "our damage scale's fighter (modern-iaf/docs/data-formats.md, damage scale)",
     "loadout.20mm": "M61A1 20 mm, 940 rounds",
-    "loadout.chaff": "no public count found; 60 held until one is",
-    "loadout.flare": "no public count found; 60 held until one is"
+    "loadout.chaff": "inferred: 60, no source gives a count",
+    "loadout.flare": "inferred: 60, no source gives a count",
+    "max_takeoff_kg": "68,000 lb",
+    "allowed": "station 0 is the pair of conformal tanks, a load option (no pylon); 2 and 8 the wing pylons, 1 and 9 their missile rails; 3, 4, 6, 7 the fuselage missile stations (on the tanks when they are on); 5 the centreline. Each store by the source that shows it on a single-seat F-15C: research/f15baz.md §2.3",
+    "lateral_limit_kgm": "7,000 ft-lb of lateral asymmetry: spin resistant below it (TO 1F-15A-1 p. 5-9); a warning, not a refusal"
   },
   "footnotes": {
     "sac-f15": "USAF Standard Aircraft Characteristics, \"F-15C Eagle, two F100-PW-220\", February 1992 (AFG 2 Vol-1 Addn 61; span 42.81 ft), alternatewars.com SAC collection; docs/real-aircraft.md §3",
-    "w-f15": "Wikipedia, \"McDonnell Douglas F-15 Eagle\", Specifications (F-15C): 1 × 20 mm M61A1 with 940 rounds, https://en.wikipedia.org/wiki/McDonnell_Douglas_F-15_Eagle"
+    "w-f15": "Wikipedia, \"McDonnell Douglas F-15 Eagle\", Specifications (F-15C): 1 × 20 mm M61A1 with 940 rounds, https://en.wikipedia.org/wiki/McDonnell_Douglas_F-15_Eagle",
+    "to-f15a": "USAF, TO 1F-15A-1, F-15A/B/C/D flight manual, section V"
   }
 }

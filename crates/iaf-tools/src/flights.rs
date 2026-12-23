@@ -155,8 +155,8 @@ mod tests {
         let b = &f[1];
         assert!(!b.player() && b.unit == "f15c" && b.count == 2 && b.task == "cap");
         assert!(b.start.is_some() && b.route.len() == 2);
-        // The F-15C's record hangs nothing on its pylons.
-        assert!(b.stores.is_empty());
+        // The F-15C record's air patrol load.
+        assert_eq!(b.stores, [("python-5", 4), ("aim-120", 4), ("tank-610", 1)].map(|(w, n)| (w.to_string(), n)));
     }
 
     #[test]

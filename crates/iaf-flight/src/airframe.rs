@@ -303,6 +303,8 @@ pub struct Weapons {
     pub modern: Option<String>,
     pub loads: Option<BTreeMap<u32, (u32, String)>>,
     pub release_order: Option<String>,
+    /// Store needs ([`Weapons::loads`]' records' `needs`) this jet does not have.
+    pub waived_needs: Option<Vec<String>>,
 }
 
 impl Airframe {

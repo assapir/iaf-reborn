@@ -590,6 +590,50 @@ mod tests {
         assert_eq!((&a["unmet"], &a["blocked"]), (&json!([]), &json!(false)));
     }
 
+    #[test]
+    fn baz_presets_hang_and_fly() {
+        // research/f15baz.md §2.3: every sourced preset and the record's default hang as written, under 68,000 lb.
+        let u = unit("f15c");
+        let presets = u["real_loadouts"].as_array().unwrap();
+        for (name, lo) in presets.iter().map(|p| (p["id"].as_str().unwrap(), parse(&u, &p["stations"]))) {
+            let want = presets.iter().find(|p| p["id"] == name).unwrap()["stations"].as_object().unwrap().len();
+            assert_eq!(lo.len(), want, "{name}");
+            assert_eq!((at(&lo, 1), at(&lo, 9)), (("python-5", 2), ("python-5", 2)), "{name}");
+            let a = crate::briefing::arming(&u, &weapons(), &lo);
+            assert_eq!(
+                (&a["blocked"], &a["unmet"], &a["imbalanced"]),
+                (&json!(false), &json!([]), &json!(false)),
+                "{name}"
+            );
+        }
+        assert_eq!(default(&u).len(), 7, "two Python rails, four AIM-120, the centreline tank");
+    }
+
+    #[test]
+    fn baz_tanks_pod_and_aim7() {
+        let u = unit("f15c");
+        let mut lo = default(&u);
+        let kg = |lo: &Loadout, k: &str| crate::briefing::arming(&u, &weapons(), lo)[k].as_f64().unwrap();
+        let (fuel, takeoff) = (kg(&lo, "fuel_kg"), kg(&lo, "takeoff_kg"));
+        // The EL/L-8222 goes only on a jet with its conformal tanks; it takes the left forward station.
+        assert!(put(&u, &mut lo, 4, "ell-8222", false) && !put(&u, &mut lo, 6, "ell-8222", false));
+        let a = crate::briefing::arming(&u, &weapons(), &lo);
+        assert_eq!((&a["unmet"][0]["need"], &a["unmet"][0]["station"]), (&json!("cft"), &json!(0)));
+        // The tanks: no pylon, 9,631 lb of fuel and 2,349 lb empty (less the AIM-120 the pod took).
+        assert!(put(&u, &mut lo, 0, "cft", true));
+        assert_eq!((mirror(&u, 0), letter(&u, 0)), (None, None));
+        assert!((kg(&lo, "fuel_kg") - fuel - 4368.5).abs() < 2.0);
+        assert!((kg(&lo, "takeoff_kg") - takeoff - 4368.5 - 1065.5 + 161.5 - 100.0).abs() < 3.0);
+        assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["unmet"], json!([]));
+        assert!(sim_load(&u, &weapons(), &lo).iter().all(|r| r[0] != 58), "the flight carries no tank store");
+        // The F-15C fires its AIM-7s with tanks aboard (TO 1F-15A-1 p. 5-8A); the F-15E does not.
+        assert!(put(&u, &mut lo, 3, "aim-7m", true) && put(&u, &mut lo, 5, "tank-610", false));
+        assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["unmet"], json!([]));
+        // Three tanks on a full jet are past 68,000 lb.
+        assert!(put(&u, &mut lo, 2, "tank-610", true));
+        assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["over"], json!(true));
+    }
+
     /// Every campaign's flight loads (its `loadouts`, a day's mission's default) hang as written on their unit and fly
     /// (the one-load rule: a mission's default is refused where it is made).
     #[test]

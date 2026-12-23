@@ -678,10 +678,11 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
                 k if k.ends_with("missile") => "air",
                 "bomb" | "laser_bomb" => "ground",
                 "pod" => "pod",
-                "tank" => "tank",
+                "tank" | "conformal_tank" => "tank",
                 _ => return None,
             };
-            let ready = r["model"].as_str().is_some_and(|m| !m.is_empty());
+            // The conformal tanks are part of the jet's model.
+            let ready = r["kind"] == "conformal_tank" || r["model"].as_str().is_some_and(|m| !m.is_empty());
             Some(json!({"id": id, "count": e["count"], "used": loadout::used(lo, id),
                         "left": loadout::left(unit, lo, id), "group": group, "ready": ready}))
         })
@@ -704,8 +705,12 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
     // The pylon stores only (the gun's rounds, chaff and flares are in the empty weight, inferred), racks too, each at
     // its arm (`arms`; 0 off the drawing): their sum, the wings' difference and the rolling moment (`loadout::weigh`).
     let arm = arms(unit, weapons);
+    // The conformal tanks' weight and fuel are the jet's ([`jets::Jet::with_cft`]), not a store's.
+    let conformal = |id: &str| kind(id).as_deref() == Some("conformal_tank");
+    let cft = lo.values().any(|(id, _)| conformal(id));
     let stores_w: Option<Vec<(f64, f64)>> = lo
         .iter()
+        .filter(|(_, (id, _))| !conformal(id))
         .map(|(&st, (id, n))| {
             let a = arm.iter().find(|x| x.0 == st).map_or(0.0, |x| x.1);
             Some((a, (kg(id)? + empty(id)) * f64::from(*n) + loadout::rack_kg(unit, st, id)))
@@ -720,6 +725,7 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
         .sum();
     use iaf_flight::sixdof::jets;
     let jet = jets::all().into_iter().chain([jets::baz()]).find(|j| Some(j.name) == unit["name"].as_str());
+    let jet = jet.map(|j| if cft { j.with_cft() } else { j });
     let fuel = jet.as_ref().map(|j| j.fuel_lb * iaf_flight::sixdof::LB);
     let empty = jet.as_ref().zip(fuel).map(|(j, f)| j.airframe.mass - f);
     let takeoff = empty.zip(fuel).zip(stores_kg).map(|((e, f), s)| e + f + s);
@@ -835,7 +841,10 @@ fn needs(unit: &Value, record: &dyn Fn(&str) -> Option<Value>, lo: &loadout::Loa
     let list = |v: &Value| -> Vec<String> {
         v.as_array().into_iter().flatten().filter_map(|s| s.as_str().map(String::from)).collect()
     };
-    let built_in = unit["airframe"].as_str().and_then(iaf_flight::airframe::get).and_then(|a| a.flir) == Some(true);
+    let airframe = unit["airframe"].as_str().and_then(iaf_flight::airframe::get);
+    let built_in = airframe.and_then(|a| a.flir) == Some(true);
+    // A need the jet's own flight manual does not have (the definition's `weapons.waived_needs`).
+    let waived = airframe.and_then(|a| a.weapons.as_ref()?.waived_needs.as_deref()).unwrap_or_default();
     let mut gives: Vec<String> = lo.values().filter_map(|(id, _)| record(id)).flat_map(|r| list(&r["gives"])).collect();
     if built_in {
         gives.push("laser".into());
@@ -847,6 +856,9 @@ fn needs(unit: &Value, record: &dyn Fn(&str) -> Option<Value>, lo: &loadout::Loa
         let wanted = list(&r["needs"]);
         let wanted: Vec<&str> = wanted.iter().map(String::as_str).collect();
         for n in iaf_avionics::stores::unmet(&wanted, &gives) {
+            if waived.iter().any(|w| w == n) {
+                continue;
+            }
             if out.iter().any(|o| o["weapon"] == id.as_str() && o["need"] == n) {
                 continue;
             }

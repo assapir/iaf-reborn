@@ -77,7 +77,7 @@ const PYTHON5_PHYS := {
 ## so a station box's "%dx%s" fits its 8 characters; arming.gd `_key_text`), type, generation, base (blast,
 ## drag), model_of (the original model standing in), model_path (ours, util/gltf.gd STAND_INS), kg, icon (ours,
 ## shared/extra/weapons/arm/<icon>.png; none: the install's icon of the model), or_base (the base where the
-## database has no "base": Modern IAF's own record of the weapon, the sim having no Python 4), and per kind: the
+## database has no "base": the 1998 game's PYTH-4 for the Python 5, which it does not have), and per kind: the
 ## missiles' mach, range_km, cone_deg, rear_km / front_km / front_ab_km (lock ranges), max_g; the bombs' gps kit,
 ## fill_kg, penetration_m, scale.
 const RECORDS := [
@@ -106,8 +106,8 @@ const RECORDS := [
 		"name": "PYTH-5",
 		"type": 570,
 		"generation": 4,
-		"base": "PYTH-4",
-		"or_base": "PYTH-5",
+		"base": "PYTH-5",
+		"or_base": "PYTH-4",
 		"model_of": "PYTH-4",
 		"model_path": "weapons/sufa/pyth5_m.gltf",
 		"kg": 105.0,

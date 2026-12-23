@@ -75,6 +75,7 @@ static func prepare(id: int) -> bool:
 ## front end never flies one) gives way to the mission's own.
 static func arm(m: Dictionary, readable: Dictionary) -> void:
 	Settings.arm_loadouts = {}
+	Settings.arm_cft = false
 	Settings.gps_targets = {}
 	var unit := str(readable.get("start", {}).get("unit", ""))
 	var unit_file := Settings.disk_path("res://data/db/units/%s.json" % unit)
@@ -94,6 +95,7 @@ static func arm(m: Dictionary, readable: Dictionary) -> void:
 	var pf: Dictionary = MissionRuntime.player_flight(m, Settings.player_flight)
 	if load is Array and not pf.is_empty():
 		Settings.arm_loadouts = {int(pf.flight): load}
+		Settings.arm_cft = JSON.parse_string(lo).has("0")
 		Settings.gps_targets = {int(pf.flight): pre_targets(unit_file, weapons, lo, mission)}
 
 

@@ -121,6 +121,10 @@ func _ready() -> void:
 	_update_mode()
 
 
+## The key of `show_jet`'s stores that puts the conformal tanks on.
+const CFT := -1
+
+
 ## Shows plane folder `plane` (AircraftModel.plane_file's) with `stores`: {pylon 0..8 (A..I): {path (the weapon record's
 ## model), count, lugged (a bomb, tank or pod, hung by its top from the station's lugs), bomb (a bomb's rack layout),
 ## racked (on a rack: Stores.place)}}. The stores of the descriptor's `internal_stations` stay out of sight, in the
@@ -134,7 +138,9 @@ func show_jet(plane: String, stores: Dictionary) -> bool:
 		_update_mode()
 		return false
 	_pivot.add_child(m)
-	var desc: Dictionary = m.desc
+	var desc := Stores.with_cft(m.desc, stores.has(CFT))
+	if m.has_method("show_conformal_tanks"):
+		m.show_conformal_tanks(stores.has(CFT))
 	var internal := "" if below else str(desc.get("internal_stations", ""))
 	_model = m
 	_stations.clear()
@@ -147,7 +153,7 @@ func show_jet(plane: String, stores: Dictionary) -> bool:
 		m.update({"bay_open": true, "on_ground": true}, 0.0)
 		m.settle()
 	for i in stores:
-		if Stores.LETTERS[i] in internal:
+		if i == CFT or Stores.LETTERS[i] in internal:
 			continue
 		var st: Dictionary = stores[i]
 		var path := str(st.path)
