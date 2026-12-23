@@ -22,6 +22,10 @@ detail area, the sheet ZIPs' names and sizes and each airbase's outline); a run 
 date"). A base's new outline makes only the units near it again (`forget_near`), and the coarser levels only over the units
 made (`.work/levels_done`, `.work/levels_todo`). To build all of it again, use the wizard's **Run again**.
 
+Players get the finished theatre ready-made ([ground-package.md](ground-package.md)); this step builds it for the package,
+and on a player's computer when the server does not answer. A theatre from the package (`ground.json` beside `meta.json`)
+is current by the same `built_from`, with the sheets it was built from instead of those on the disk.
+
 ## 1. Sources
 
 | what | source | licence | how it is read |
@@ -304,6 +308,9 @@ left" over the tiles still to fetch, a DEM tile's MB so far.
    sentence).
 
 ## 5. Credits the sim must show
+
+The package of the finished theatre carries these lines too, in its manifest and its licence text
+([ground-package.md](ground-package.md) §4).
 
 The Copernicus WorldDEM-30 licence, Article 6, asks for these lines verbatim with every distribution of modified data
 (we ship a converted copy)[^dem-licence]:

@@ -1,0 +1,49 @@
+Modern IAF: buildings, trees, roads and city lights over Israel and its neighbours
+
+This is data converted from the open sources below. Each keeps its own licence, and each asks for its credit to stay
+with the data. The makers of the sources do not endorse the game.
+
+Buildings, roads, orchards and woods, city lights and the towns' names: OpenStreetMap
+  © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+  Licence: Open Database Licence (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+  The database it comes from: the Geofabrik extracts of 1 January 2026, https://download.geofabrik.de
+    asia/israel-and-palestine-260101.osm.pbf, asia/lebanon-260101.osm.pbf, asia/syria-260101.osm.pbf,
+    asia/jordan-260101.osm.pbf, africa/egypt-260101.osm.pbf
+  The programs that made this part from them are the game's own, open source: https://github.com/assapir/iaf-reborn
+  The buildings in this data are one database, merged from OpenStreetMap's and Microsoft's: it is offered under the ODbL
+  1.0 as a whole. You may use, change and share it with this credit, and share a changed database under the ODbL too.
+
+Building footprints beside OpenStreetMap's: Microsoft Global ML Building Footprints, release of 3 February 2026
+  Source: Microsoft, https://github.com/microsoft/GlobalMLBuildingFootprints
+  Licence: Community Data License Agreement - Permissive - Version 2.0; its text is at the end of this file.
+
+Building heights: GHS-BUILT-H R2023A
+  European Commission, Joint Research Centre (JRC)
+  Source: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/
+  Licence: free re-use with the source acknowledged (Creative Commons Attribution 4.0 International).
+  Changed: read at each building, as its height.
+
+Tree cover: Global Canopy Height 2020
+  Lang, Jetz, Schindler, Wegner; ETH Zürich EcoVision Lab
+  Source: https://langnico.github.io/globalcanopyheight/
+  Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+  Changed: read on a grid, as places and heights of trees.
+
+Aerial photo over Israel: Survey of Israel, 2015, 2 m, 79 sheets
+  © Survey of Israel 2015, via data.gov.il
+  Source: https://data.gov.il (the datasets "תצלום אויר 2015 2 מטר")
+  Licence: the data.gov.il terms of use, https://data.gov.il/he/terms-of-use, read on 1 October 2026:
+    "רישיון זה מעניק לך רישיון עולמי, ללא תמלוגים, בלתי מוגבל בזמן ולא בלעדי לשימוש במידע"
+    "אתה רשאי להעתיק את המידע, להפיץ אותו, להעמיד אותו לרשות לציבור, לשדר אותו, לבצע שינויים טכניים במידע וליצור
+    ממנו יצירות נגזרות בכל מדיום או פורמט. אתה רשאי לעשות שימוש במידע באופן מסחרי ובאופן שאינו מסחרי."
+    "בשימוש במידע, עליך לציין את מקור המידע."
+    (A worldwide, royalty-free, perpetual, non-exclusive licence to copy, distribute, publish, change and build on the
+    data, for commercial and other use, with its source named.)
+  Changed: only the roofs' and trees' colours are read from it.
+
+Satellite photo: ESA WorldCover 2021, Sentinel-2 composite
+  Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; ESA WorldCover project 2021
+  Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+  Source: https://esa-worldcover.org
+  Changed: only the roofs' and trees' colours are read from it.
+

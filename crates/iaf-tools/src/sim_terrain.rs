@@ -257,7 +257,7 @@ impl HeightGrid {
 /// within GRADE_IN m of the pavement take the graded surface, fading back to the DEM at GRADE_OUT (a 64 m texel's
 /// diagonal is 91 m: every texel touching the pavement is graded whole).
 pub(crate) const GRADE: &str = "runway quadratic, smoothed apron, 96-320 m shoulder";
-const GRADE_FILE: &str = "grade.txt";
+pub(crate) const GRADE_FILE: &str = "grade.txt";
 const GRADE_IN: f64 = 96.0;
 const GRADE_OUT: f64 = 320.0;
 /// The graded surface: the base's runway surface (one quadratic fitted to the DEM on its runways, so crossing runways
@@ -2079,7 +2079,15 @@ fn built_from(out: &Path) -> serde_json::Value {
     meta.map_or(serde_json::Value::Null, |mut v: serde_json::Value| v["built_from"].take())
 }
 
-/// Whether a run of `r` has nothing to do: the ground is finished, of the same inputs and rules, and graded.
+/// Whether the ground is there, of the same inputs and rules: at most a run finishes a Sentinel-2 tile, the levels over
+/// units made since or its bases' grading (`current`), from what is on this disk.
+pub fn finished(r: &Run) -> bool {
+    let mut now = stamp(r);
+    now.as_object_mut().expect("an object").remove("s2_begun");
+    (!half_made(&r.out.join(".work")) || own_sheets_here(r)) && same_built_from(&built_from(&r.out), &now, &r.airbases)
+}
+
+/// Whether a run of `r` has nothing to do: the ground is finished and graded.
 pub fn current(r: &Run) -> bool {
     let was = built_from(&r.out);
     !half_made(&r.out.join(".work"))
@@ -2093,11 +2101,13 @@ fn half_made(work: &Path) -> bool {
     [LEVELS_TODO, OUTLINES_BEGUN].iter().any(|f| work.join(f).exists())
 }
 
-/// What a finished run was built from (`meta.json` "built_from"): the box, the detail area, the sheet ZIPs (name and
-/// size) and the airbases' outlines (file name and hash: they mask the Survey photo). A run whose inputs are the same as
-/// the stamp's (`same_built_from`) has nothing to do.
-pub fn stamp(r: &Run) -> serde_json::Value {
-    let mut zips: Vec<String> = std::fs::read_dir(&r.sheets)
+/// Beside `meta.json` of a ground that came ready-made (`crate::ground`): its package. Its colour is whole, so nothing
+/// on this disk (a sheet, a Sentinel-2 tile begun) makes it run again; a local build removes the mark.
+pub const PACKAGE_MARK: &str = "ground.json";
+
+/// The Survey sheet ZIPs in `dir`: "name size", sorted.
+fn sheet_zips(dir: &Path) -> Vec<String> {
+    let mut zips: Vec<String> = std::fs::read_dir(dir)
         .map(|d| {
             d.filter_map(|e| e.ok())
                 .filter(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("zip")))
@@ -2106,13 +2116,57 @@ pub fn stamp(r: &Run) -> serde_json::Value {
         })
         .unwrap_or_default();
     zips.sort();
+    zips
+}
+
+/// The Survey sheets the theatre in `out` was built from ("name size"), as its `meta.json` lists them.
+pub fn built_sheets(out: &Path) -> Vec<String> {
+    let from = built_from(out);
+    from["survey_zips"].as_array().into_iter().flatten().filter_map(|z| z.as_str().map(String::from)).collect()
+}
+
+/// What a finished run was built from (`meta.json` "built_from"): the box, the detail area, the sheet ZIPs (name and
+/// size) and the airbases' outlines (file name and hash: they mask the Survey photo). A run whose inputs are
+/// the same as the stamp's (`same_built_from`) has nothing to do. The sheets are those on disk, or those the theatre was built
+/// from when they hold every one on disk: a built theatre does not need its sheets, and a ready-made one had none here.
+pub fn stamp(r: &Run) -> serde_json::Value {
+    let disk = sheet_zips(&r.sheets);
+    let was = if r.sheets.as_os_str().is_empty() { Vec::new() } else { built_sheets(&r.out) };
+    let ready = r.out.join(PACKAGE_MARK).is_file();
+    let kept = !was.is_empty() && (ready || disk.iter().all(|z| was.contains(z)));
+    let mut v = stamp_of(r.area, r.detail, &r.airbases, if kept { &was } else { &disk });
+    // "s2_begun" (2026-11-24): a 10 m tile under the 8 m nodes begun and not finished (`sentinel` finishes it). Only
+    // while there is one, and never stored, so the run after the fetch is up to date.
+    if s2_pending(r) {
+        v["s2_begun"] = true.into();
+    }
+    v
+}
+
+/// What decides the theatre made from the sheets `zips`: its stamp and its bases' grading. A ready-made ground with
+/// these rules is the one a local build would make.
+pub fn rules(airbases: &Path, zips: &[String]) -> serde_json::Value {
+    serde_json::json!({ "built_from": stamp_of(BOX, DETAIL, airbases, zips), "grade": grade_text(airbases) })
+}
+
+/// The ground in `out` is the one these `rules` make, whatever form its own stamps have.
+pub fn made_by(out: &Path, rules: &serde_json::Value, airbases: &Path) -> bool {
+    let was = built_from(out);
+    rules["grade"] == grade_text(airbases)
+        && !half_made(&out.join(".work"))
+        && same_built_from(&was, &rules["built_from"], airbases)
+        && same_grade(out, &was, airbases)
+}
+
+/// `stamp` for the sheets `zips`.
+fn stamp_of(area: [f64; 4], detail: [f64; 4], airbases: &Path, zips: &[String]) -> serde_json::Value {
     let bases: Vec<String> =
-        layouts(&r.airbases).iter().map(|(n, v)| format!("{n} outline {:016x}", outline(v))).collect();
+        layouts(airbases).iter().map(|(n, v)| format!("{n} outline {:016x}", outline(v))).collect();
     // With the Survey, the coastline's extracts (the photo is cut to it).
     let osm = if zips.is_empty() {
         Vec::new()
     } else {
-        crate::sim_coast::extracts_stamp(crate::sim_bases::theatre_geo(r.area))
+        crate::sim_coast::extracts_stamp(crate::sim_bases::theatre_geo(area))
     };
     // With the Survey, its rule at the shore: 2 = the sea beyond the coastline's reach is Sentinel-2's too. "sea": the
     // open sea's fill. "survey": the photo's colours, "levels" = by its sheets' levels alone, the original game's
@@ -2125,21 +2179,22 @@ pub fn stamp(r: &Run) -> serde_json::Value {
     let base_fill = if zips.is_empty() { "" } else { BASE_FILL };
     // "border_fill": the neighbours' Sentinel-2 toned to the photo along its edge (BORDER_FILL, 2026-11-15).
     let border_fill = if zips.is_empty() { "" } else { BORDER_FILL };
-    let mut v = serde_json::json!({ "box": r.area, "detail": r.detail, "survey_zips": zips, "airbases": bases,
-        "osm": osm, "shore": shore, "sea": SEA, "survey": survey, "base_fill": base_fill, "border_fill": border_fill });
-    // "s2_begun" (2026-11-24): a 10 m tile under the 8 m nodes begun and not finished (`sentinel` finishes it). Only
-    // while there is one; `terrain` leaves it out of the stored stamp, so the run after the fetch is up to date.
-    if !zips.is_empty() && s2_begun(r) {
-        v["s2_begun"] = true.into();
-    }
-    v
+    serde_json::json!({ "box": area, "detail": detail, "survey_zips": zips, "airbases": bases,
+        "osm": osm, "shore": shore, "sea": SEA, "survey": survey, "base_fill": base_fill, "border_fill": border_fill })
 }
 
 /// With the Survey sheets, a 10 m tile under the 8 m nodes whose download began and stopped short (`tiles_begun`):
 /// the next run finishes it (`sentinel`). Setup's stamp of the terrain does not hold while there is one (iaf-setup
 /// `Stamp::pending`).
 pub fn s2_pending(r: &Run) -> bool {
-    has_zips(&r.sheets) && s2_begun(r)
+    own_sheets_here(r) && !r.out.join(PACKAGE_MARK).is_file() && s2_begun(r)
+}
+
+/// The Survey sheets are on the disk, every one the ground in `r.out` was built from too: without one a run would make
+/// the ground again without its photo.
+fn own_sheets_here(r: &Run) -> bool {
+    let disk = sheet_zips(&r.sheets);
+    !disk.is_empty() && built_sheets(&r.out).iter().all(|z| disk.contains(z))
 }
 
 fn s2_begun(r: &Run) -> bool {
@@ -3146,6 +3201,9 @@ pub fn terrain(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
         heights(r, &f, geo_bbox(r.area)?, &work, true, pr, cancel)?;
         return Ok(std::fs::write(out.join(GRADE_FILE), grade)?);
     }
+    // Built here, from the sheets on disk.
+    let made_of = stamp_of(r.area, r.detail, &r.airbases, &sheet_zips(&r.sheets));
+    let _ = std::fs::remove_file(out.join(PACKAGE_MARK));
     for l in 0..=ROOT_LEVEL {
         std::fs::create_dir_all(out.join(format!("L{l}")))?;
     }
@@ -3185,7 +3243,7 @@ pub fn terrain(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     for l in 4..=ROOT_LEVEL {
         parents(out, l, None, over.as_ref(), r.threads, cancel)?;
     }
-    write_meta(&f, out, now)?;
+    write_meta(&f, out, made_of)?;
     note_finished(r, &work)?;
     std::fs::write(out.join(GRADE_FILE), grade)?;
     let mut bytes = 0u64;
@@ -3232,6 +3290,17 @@ mod tests {
         assert!(!same_built_from(&of(&was, 2), &of(&now, 1), &dir), "another box");
         assert!(!same_built_from(&of(&was[1..], 1), &of(&now, 1), &dir), "a base more");
         assert!(!same_built_from(&serde_json::Value::Null, &of(&now, 1), &dir), "no ground");
+        // The published packages hold such a ground: with the grading's old form too it is the one today's rules make.
+        if files.iter().all(|(n, v)| known(n, v).is_some_and(|o| o.2 == pavement(v))) {
+            let out = std::env::temp_dir().join(format!("iaf-terrain-old-form-{}", std::process::id()));
+            std::fs::create_dir_all(&out).unwrap();
+            std::fs::write(out.join("meta.json"), serde_json::json!({ "built_from": of(&was, 1) }).to_string())
+                .unwrap();
+            std::fs::write(out.join(GRADE_FILE), format!("{GRADE}; furniture {:016x}", OLD_FURNITURE.1[0])).unwrap();
+            let rules = |b: i32| serde_json::json!({ "built_from": of(&now, b), "grade": grade_text(&dir) });
+            assert!(made_by(&out, &rules(1), &dir) && !made_by(&out, &rules(2), &dir));
+            std::fs::remove_dir_all(&out).unwrap();
+        }
         let mut other = was.clone();
         other[0] = format!("{} 0000000000000001", files[0].0);
         assert!(!same_built_from(&of(&other, 1), &of(&now, 1), &dir), "an unknown layout");

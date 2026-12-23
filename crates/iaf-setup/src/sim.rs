@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 use anyhow::{Context, Result};
+use iaf_tools::ground::{self, Got, Kind, Pin};
 use iaf_tools::progress::Progress;
 use iaf_tools::{sim, sim_bases, sim_fm0, sim_scenery, sim_terrain};
 
@@ -136,30 +137,74 @@ fn scenery_own_sources(assets: &Path) -> Vec<(iaf_tools::thirdparty::Download, P
         .collect()
 }
 
+/// The scenery's and the roads' trees.
+fn scenery_trees(assets: &Path) -> [PathBuf; 2] {
+    ["scenery", "roads"].map(|d| assets.join(THEATRE).join(d))
+}
+
 /// The outputs of optional step `id` under `assets`.
 fn optional_outputs(assets: &Path, id: &str) -> Vec<PathBuf> {
     match id {
-        "sim-scenery" => vec![assets.join(THEATRE).join("scenery"), assets.join(THEATRE).join("roads")],
+        "sim-scenery" => {
+            let [scenery, roads] = scenery_trees(assets);
+            vec![scenery, roads, ground::staging(Kind::Scenery, assets)]
+        }
         "sim-textures" => vec![assets.join("thirdparty/ambientcg")],
         IRAN => vec![assets.join(sim_terrain::iran::THEATRE)],
         _ => vec![],
     }
 }
 
-/// The sim's optional steps' sizes (`Optional`), in the plan's order.
-pub fn sim_optional(assets: &Path) -> Vec<Optional> {
+/// The bytes of the scenery's sources that are not on the disk: its own files and the extracts the roads read (the
+/// airbases' step fetches those first). With none missing it is built here, not fetched ready-made.
+fn scenery_download(assets: &Path) -> u64 {
+    let geo = iaf_tools::sim_bases::theatre_geo(sim_terrain::BOX);
+    let own = sim_scenery::downloads(geo).into_iter().map(|d| (d, assets.join("source/scenery")));
+    let roads = iaf_tools::sim_coast::road_downloads(geo).into_iter().map(|d| (d, assets.join("source/roads")));
+    own.chain(roads).filter(|(d, dir)| !iaf_tools::thirdparty::file_done(dir, d)).map(|(d, _)| d.bytes).sum()
+}
+
+/// What the Epic Fury map downloads and what its tree then takes: from the package `ready`, or None built here.
+fn iran_sizes(assets: &Path, ready: Option<Pin>) -> (u64, u64) {
+    use sim_terrain::iran;
+    let tree = assets.join(iran::THEATRE);
+    let on_disk = own_bytes(&tree, &[Kind::Iran], assets);
+    if iran::built(&tree) {
+        return (0, on_disk);
+    }
+    if iran::ground_built(&tree) {
+        // Its buildings too: only the surface types (from its own heights), the open sea's fill and the briefing's
+        // coarse levels (from its own colour) and the towns' names (from the extracts on disk), a few MB, nothing
+        // fetched, and the main roads, from the extracts (kept or fetched again).
+        if iran::buildings_built(&tree) {
+            return (if iran::main_roads_built(&tree) { 0 } else { iran::osm_download(assets) }, on_disk);
+        }
+        // A tree built before its buildings: only they are made, from the extracts (kept or fetched again).
+        return (iran::buildings_download(assets), on_disk + IRAN_BUILDINGS_DISK);
+    }
+    if let Some(p) = ready {
+        return (p.bytes, p.unpacked);
+    }
+    let sources: u64 = iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+    (IRAN_DOWNLOAD.saturating_sub(sources), IRAN_DISK)
+}
+
+/// The sim's optional steps' sizes (`Optional`), in the plan's order. The scenery and the Epic Fury map come ready-made
+/// when this version has their package (`ground`): its sizes then.
+pub fn sim_optional(assets: &Path, repo: &Path) -> Vec<Optional> {
+    let pin = |k: Kind| Pin::of(k).filter(|p| p.current(&repo.join("modern-iaf/data/airbases")));
     use iaf_tools::thirdparty;
     let shared = assets.join("install").is_dir();
     let out = |id| optional_outputs(assets, id).iter().map(|p| crate::disk_bytes(p)).sum::<u64>();
-    // The scenery: its own files and the extracts the roads read (the airbases' step fetches those first).
-    let geo = iaf_tools::sim_bases::theatre_geo(sim_terrain::BOX);
-    let all = sim_scenery::downloads(geo)
-        .into_iter()
-        .map(|d| (d, assets.join("source/scenery")))
-        .chain(iaf_tools::sim_coast::road_downloads(geo).into_iter().map(|d| (d, assets.join("source/roads"))));
-    let scenery_dl = all.filter(|(d, dir)| !thirdparty::file_done(dir, d)).map(|(d, _)| d.bytes).sum();
+    let scenery_dl = scenery_download(assets);
     let own = scenery_own_sources(assets);
     let scenery_built = assets.join(THEATRE).join("scenery/manifest.json").is_file();
+    let scenery_pin = pin(Kind::Scenery);
+    let scenery_dl = match &scenery_pin {
+        _ if sim_scenery::ready_made(&repo.join("modern-iaf/data"), assets) => 0,
+        Some(p) if scenery_dl > 0 => p.bytes,
+        _ => scenery_dl,
+    };
     // The textures: the zips not yet packed nor kept, a share of the whole download.
     let (src, dir) = (assets.join("source/ambientcg"), assets.join("thirdparty/ambientcg"));
     let mats: Vec<_> = thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter()).collect();
@@ -170,7 +215,7 @@ pub fn sim_optional(assets: &Path) -> Vec<Optional> {
             id: "sim-scenery",
             built: scenery_built,
             download: scenery_dl,
-            disk: if scenery_built { out("sim-scenery") } else { SCENERY_DISK },
+            disk: if scenery_built { out("sim-scenery") } else { scenery_pin.map_or(SCENERY_DISK, |p| p.unpacked) },
             sources: own.iter().map(|(d, dir)| crate::disk_bytes(&dir.join(d.file))).sum(),
             shared,
         },
@@ -183,38 +228,11 @@ pub fn sim_optional(assets: &Path) -> Vec<Optional> {
             shared,
         },
         {
-            let tree = assets.join(sim_terrain::iran::THEATRE);
-            let built = sim_terrain::iran::built(&tree);
-            let sources: u64 = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
-            // A tree built before its buildings: only they are made, from the extracts (kept or fetched again).
-            let ground = sim_terrain::iran::ground_built(&tree);
-            // Its buildings too: only the surface types (from its own heights), the open sea's fill and the briefing's
-            // coarse levels (from its own colour) and the towns' names (from the extracts on disk), a few MB, nothing
-            // fetched, and the main roads, from the extracts (kept or fetched again).
-            let houses = ground && sim_terrain::iran::buildings_built(&tree);
-            Optional {
-                id: IRAN,
-                built,
-                download: if built {
-                    0
-                } else if houses {
-                    if sim_terrain::iran::main_roads_built(&tree) { 0 } else { sim_terrain::iran::osm_download(assets) }
-                } else if ground {
-                    sim_terrain::iran::buildings_download(assets)
-                } else {
-                    IRAN_DOWNLOAD.saturating_sub(sources)
-                },
-                disk: if built || houses {
-                    out(IRAN)
-                } else if ground {
-                    out(IRAN) + IRAN_BUILDINGS_DISK
-                } else {
-                    IRAN_DISK
-                },
-                sources,
-                // Its downloads are its own (files of their own names in the shared caches): freed with it.
-                shared: false,
-            }
+            let built = sim_terrain::iran::built(&assets.join(sim_terrain::iran::THEATRE));
+            let (download, disk) = iran_sizes(assets, pin(Kind::Iran));
+            let sources = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+            // Its downloads are its own (files of their own names in the shared caches): freed with it.
+            Optional { id: IRAN, built, download, disk, sources, shared: false }
         },
     ]
 }
@@ -291,6 +309,149 @@ impl SimCtx {
             threads: iaf_tools::progress::threads(),
         }
     }
+}
+
+/// Where the theatre's ground comes from in a run.
+#[derive(Clone, Debug)]
+pub enum Ground {
+    /// Finished and current: nothing to fetch.
+    Here,
+    /// Ready-made, from the package of this version (`iaf_tools::ground`).
+    Package(Pin),
+    /// Built here, after the Survey's `sheets` still missing are downloaded.
+    Local { sheets: usize },
+}
+
+/// Where the theatre's ground comes from for `ctx`'s choices. The one rule of every step, size and page that depends on
+/// it. A ground whose sources are all here is built here: nothing to download then.
+pub fn sim_ground(ctx: &SimCtx) -> Ground {
+    let missing = ctx.inputs.survey_missing(&ctx.assets);
+    if ctx.inputs.survey_fetch != Some(&[]) {
+        return Ground::Local { sheets: missing };
+    }
+    let run = ctx.terrain();
+    if sim_terrain::finished(&run) && sim_terrain::built_sheets(&run.out).len() >= ground::SHEETS {
+        return Ground::Here;
+    }
+    if missing == 0 && sim_terrain::would_fetch(&run).is_ok_and(|v| v.is_empty()) {
+        return Ground::Local { sheets: 0 };
+    }
+    match Pin::of(Kind::Israel).filter(|p| p.current(&run.airbases)) {
+        Some(p) => Ground::Package(p),
+        None => Ground::Local { sheets: missing },
+    }
+}
+
+/// What a ground built here takes: the heights, the theatre, the compiled data, and a Survey sheet's mean size
+/// (the wizard's `need_gb`). Sentinel-2 tiles with no room are read online.
+const DEM_BYTES: u64 = 627_000_000;
+const THEATRE_BYTES: u64 = 3_570_000_000;
+const DATA_BYTES: u64 = 20_000_000;
+const SHEET_BYTES: u64 = 17_270_000_000 / 79;
+/// All the theatre's Sentinel-2 tiles, kept when the disk has room (the wizard's `S2_GB`).
+const S2_BYTES: u64 = 8_280_000_000;
+
+/// The player's line when the server fails; the wizard says it in its language by this start (wizard.gd `reason`).
+pub const NOT_READY_MADE: &str = "ready-made data unavailable";
+
+/// The free space a build on this computer needs, asked for only once the server has failed: the other steps have
+/// downloaded theirs meanwhile. None: the data is not built here instead.
+type Here<'a> = Option<&'a dyn Fn() -> u64>;
+
+/// Fetches the package `pin`; false when its server does not give it. The space `here` is checked before anything of
+/// that build is downloaded; then the player is told that it starts.
+fn ready_made(pin: &Pin, here: Here, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<bool> {
+    came(ground::fetch(pin, assets, pr, cancel)?, here, assets, pr)
+}
+
+/// `ready_made` once the server has answered `got`.
+fn came(got: Got, here: Here, assets: &Path, pr: &dyn Progress) -> Result<bool> {
+    match got {
+        Got::Ready => Ok(true),
+        Got::Unavailable(why) => {
+            pr.warn(&why);
+            if let Some(need) = here {
+                room(assets, need(), NOT_READY_MADE)?;
+                pr.notice(NOT_READY_MADE);
+            }
+            Ok(false)
+        }
+    }
+}
+
+/// Fails when `assets`' disk has less than `need` bytes free, with the space to free (wizard.gd `failure` reads it).
+fn room(assets: &Path, need: u64, why: &str) -> Result<()> {
+    let short = need.saturating_sub(iaf_tools::imagery_run::free_bytes(assets).unwrap_or(u64::MAX));
+    // Rounded up: freeing what the line says is enough.
+    anyhow::ensure!(short == 0, "disk full: {why}: free {:.1} GB more", short.div_ceil(100_000_000) as f64 / 10.0);
+    Ok(())
+}
+
+/// The bytes under `dir` without the packages under way in it.
+fn own_bytes(dir: &Path, kinds: &[Kind], assets: &Path) -> u64 {
+    let parts: u64 = kinds.iter().map(|k| crate::disk_bytes(&ground::staging(*k, assets))).sum();
+    crate::disk_bytes(dir).saturating_sub(parts)
+}
+
+/// The free space the ground built here still needs, with `sheets` to download: without what is on the disk already, so
+/// that a build that stopped goes on.
+// ponytail: the Iran map's height tiles in the same cache count as the theatre's (0.6 GB at most); count by name if
+// that ever fills a disk.
+fn ground_need(assets: &Path, sheets: usize) -> u64 {
+    let scenery: u64 = scenery_trees(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+    let theatre = own_bytes(&assets.join(THEATRE), &[Kind::Israel, Kind::Scenery], assets).saturating_sub(scenery);
+    let dem = crate::disk_bytes(&assets.join(iaf_tools::imagery_run::DEM_CACHE));
+    let extracts = iaf_tools::sim_coast::water_extracts(iaf_tools::sim_bases::theatre_geo(sim_terrain::BOX));
+    let extracts = extracts.iter().filter(|(d, dir)| !iaf_tools::thirdparty::file_done(&assets.join(dir), d));
+    DEM_BYTES.saturating_sub(dem)
+        + THEATRE_BYTES.saturating_sub(theatre)
+        + DATA_BYTES
+        + extracts.map(|(d, _)| d.bytes).sum::<u64>()
+        + sheets as u64 * SHEET_BYTES
+}
+
+/// The same for the scenery and its roads.
+fn scenery_need(assets: &Path) -> u64 {
+    let made: u64 = scenery_trees(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+    scenery_download(assets) + SCENERY_DISK.saturating_sub(made)
+}
+
+/// The same for the Epic Fury map.
+fn iran_need(assets: &Path) -> u64 {
+    let (download, disk) = iran_sizes(assets, None);
+    let made = own_bytes(&assets.join(sim_terrain::iran::THEATRE), &[Kind::Iran], assets);
+    download + disk.saturating_sub(made)
+}
+
+/// What the theatre's ground, and the scenery after it, may still take in this run when both are built here, the
+/// Sentinel-2 tiles they would keep included. The Epic Fury map builds beside them and may be left out, so its check
+/// counts this too: the disk has room for all of it, or the map is not started.
+fn beside_iran(ctx: &SimCtx) -> u64 {
+    let assets = ctx.assets.as_path();
+    let ground = |sheets| {
+        let kept = sim_terrain::s2_cached_bytes(&assets.join(iaf_tools::imagery_run::S2_CACHE));
+        ground_need(assets, sheets) + S2_BYTES.saturating_sub(kept)
+    };
+    // Without the Survey's choice (the map's step alone on the command line) a finished ground is not built again.
+    let done = ctx.inputs.survey_fetch.is_none() && sim_terrain::finished(&ctx.terrain());
+    let ground = match sim_ground(ctx) {
+        _ if done => 0,
+        Ground::Here => 0,
+        Ground::Local { sheets } => ground(sheets),
+        Ground::Package(_) => ground(ctx.inputs.survey_missing(assets)),
+    };
+    let scenery = ctx.inputs.scenery && !sim_scenery::current(&ctx.data(), assets);
+    ground + if scenery { scenery_need(assets) } else { 0 }
+}
+
+/// The parts of a package that never came whole, once the data was built here. Left behind they cost space only.
+fn forget_package(kind: Kind, assets: &Path) {
+    let _ = std::fs::remove_dir_all(ground::staging(kind, assets));
+}
+
+/// The package that mends `kind`'s data in a redo: the one it came from.
+fn repair_pin(kind: Kind, redo: bool, ctx: &SimCtx) -> Option<Pin> {
+    Pin::of(kind).filter(|p| redo && p.here(&ctx.assets) && p.current(&ctx.data().join("airbases")))
 }
 
 /// The sim's theatre under `assets/`.
@@ -436,9 +597,9 @@ fn newest(p: &Path) -> Option<std::time::SystemTime> {
 pub fn sim_preview(steps: &[Step], ctx: &SimCtx) -> Vec<(&'static str, bool)> {
     move_old_converted(ctx);
     sim_adopt(steps, ctx);
-    // The Survey's download keeps no stamp: up to date with the scope's sheets on disk; while some are missing the
+    // The Survey's download keeps no stamp: up to date with the ground finished or the scope's sheets on disk; else the
     // terrain runs too (its stamp lists the sheets it was built from).
-    let missing = ctx.inputs.survey_missing(&ctx.assets) > 0;
+    let missing = !matches!(sim_ground(ctx), Ground::Here | Ground::Local { sheets: 0 });
     let mut v = crate::preview_with(steps, &|s| stamp::sim_of(s, ctx));
     for (id, up) in &mut v {
         match *id {
@@ -472,11 +633,22 @@ fn exec(step: &Step, ctx: &SimCtx, redo: bool, pr: &dyn Progress, cancel: &Atomi
     match step.id {
         "sim-terrain" => {
             let run = ctx.terrain();
-            if redo {
+            // A finished ground whose sheets are not on this disk (ready-made, or deleted since) cannot be built again: the
+            // package mends it, and without one it stays.
+            let built = if ctx.inputs.survey { sim_terrain::built_sheets(&run.out).len() } else { 0 };
+            let gone = built.saturating_sub(survey_sheets(assets));
+            let sheets = ctx.inputs.survey_missing(assets).max(gone);
+            let again = redo || gone > 0 && !sim_terrain::finished(&run);
+            let mend = || Pin::of(Kind::Israel).filter(|p| sheets > 0 && p.current(&run.airbases));
+            if again && let Some(p) = repair_pin(Kind::Israel, redo, ctx).or_else(mend) {
+                anyhow::ensure!(ready_made(&p, None, assets, pr, cancel)?, "download failed: {NOT_READY_MADE}");
+            } else if again {
+                anyhow::ensure!(sheets == 0, "download failed: the ground's {sheets} sheets are not on this disk");
                 forget_terrain(&run.out)?;
             }
             let up = sim_terrain::current(&run);
             sim_terrain::terrain(&run, pr, cancel)?;
+            forget_package(Kind::Israel, assets);
             if up {
                 return Ok(Outcome::UpToDate);
             }
@@ -490,21 +662,58 @@ fn exec(step: &Step, ctx: &SimCtx, redo: bool, pr: &dyn Progress, cancel: &Atomi
         "sim-missions" => sim::missions(&data, assets, pr, cancel)?,
         "sim-fm" => sim_fm0::fm(assets, pr)?,
         "sim-models" => return crate::steps::raam(assets, pr, cancel),
-        "sim-scenery" => return scenery(&data, assets, pr, cancel),
+        "sim-scenery" => {
+            let repair = repair_pin(Kind::Scenery, redo, ctx);
+            let stale = || !sim_scenery::current(&data, assets) || !sim_scenery::missing(assets).is_empty();
+            let wanted = |p: &Pin| scenery_download(assets) > 0 && p.fits(&data.join("airbases"), assets) && stale();
+            let new = || Pin::of(Kind::Scenery).filter(wanted);
+            let mend = repair.is_some();
+            let need = || scenery_need(assets);
+            let here: Here = if mend { None } else { Some(&need) };
+            if let Some(p) = repair.or_else(new) {
+                if ready_made(&p, here, assets, pr, cancel)? {
+                    return Ok(Outcome::Done);
+                }
+                anyhow::ensure!(!mend, "download failed: {NOT_READY_MADE}");
+            }
+            return scenery(&data, assets, pr, cancel);
+        }
         "sim-textures" => return crate::steps::textures_into(assets, pr, cancel),
         IRAN => {
+            let tree = assets.join(sim_terrain::iran::THEATRE);
+            let came = ground::marked(Kind::Iran, assets).is_some();
+            let wanted = !sim_terrain::iran::built(&tree) && (came || !sim_terrain::iran::ground_built(&tree));
+            let new = || Pin::of(Kind::Iran).filter(|p| wanted && p.current(&data.join("airbases")));
+            let repair = repair_pin(Kind::Iran, redo, ctx);
+            let mend = repair.is_some();
+            let need = || iran_need(assets) + beside_iran(ctx);
+            let here: Here = if mend { None } else { Some(&need) };
+            if let Some(p) = repair.or_else(new) {
+                if ready_made(&p, here, assets, pr, cancel)? {
+                    return Ok(Outcome::Done);
+                }
+                anyhow::ensure!(!mend, "download failed: {NOT_READY_MADE}");
+            }
             if redo {
-                forget_terrain(&assets.join(sim_terrain::iran::THEATRE))?;
+                forget_terrain(&tree)?;
             }
             let up = sim_terrain::iran::built(&assets.join(sim_terrain::iran::THEATRE));
             sim_terrain::iran::terrain(assets, iaf_tools::progress::threads(), pr, cancel)?;
+            forget_package(Kind::Iran, assets);
             if up {
                 return Ok(Outcome::UpToDate);
             }
         }
         SURVEY_FETCH => {
-            if ctx.inputs.survey_missing(assets) == 0 {
-                return Ok(Outcome::UpToDate);
+            match sim_ground(ctx) {
+                Ground::Here | Ground::Local { sheets: 0 } => return Ok(Outcome::UpToDate),
+                Ground::Local { sheets } => room(assets, ground_need(assets, sheets), "the ground is built here")?,
+                Ground::Package(p) => {
+                    let need = || ground_need(assets, ctx.inputs.survey_missing(assets));
+                    if ready_made(&p, Some(&need), assets, pr, cancel)? {
+                        return Ok(Outcome::Done);
+                    }
+                }
             }
             let only = ctx.inputs.survey_fetch.unwrap_or_default();
             iaf_tools::mapi2015_fetch::fetch(&survey_dir(assets), only, pr, cancel)?
@@ -521,7 +730,10 @@ fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -
         return Ok(Outcome::Skipped("GDAL is needed (gdalwarp, ogr2ogr)".into()));
     }
     match sim_scenery::scenery(data, assets, pr, cancel) {
-        Ok(s) => Ok(if s.up_to_date { Outcome::UpToDate } else { Outcome::Done }),
+        Ok(s) => {
+            forget_package(Kind::Scenery, assets);
+            Ok(if s.up_to_date { Outcome::UpToDate } else { Outcome::Done })
+        }
         // Before the probe: a stop by the player is no missing connection.
         Err(e) if cancel.load(std::sync::atomic::Ordering::Relaxed) => Err(e),
         Err(_) if !crate::steps::reachable(crate::steps::SCENERY_PROBE) => Ok(Outcome::Skipped(
@@ -636,6 +848,107 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A finished ground is kept, with its sheets gone from the disk or never there (ready-made): no download, no build,
+    /// nothing to redo without them. Without the ground the sheets are asked for (no package here).
+    #[test]
+    fn a_finished_ground_needs_no_sheets() {
+        let dir = std::env::temp_dir().join(format!("iaf-sim-ground-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ctx = SimCtx { assets: dir.clone(), repo, inputs: SimInputs::default().with_survey("mapi2015") };
+        let run = ctx.terrain();
+        assert!(!matches!(sim_ground(&ctx), Ground::Here));
+        let zips: Vec<String> = (10..10 + ground::SHEETS).map(|n| format!("a{n}.zip 1")).collect();
+        let built = |zips: &[String]| {
+            let meta = serde_json::json!({ "built_from": sim_terrain::rules(&run.airbases, zips)["built_from"] });
+            std::fs::create_dir_all(&run.out).unwrap();
+            std::fs::write(run.out.join("meta.json"), meta.to_string()).unwrap();
+        };
+        built(&zips);
+        assert!(matches!(sim_ground(&ctx), Ground::Here), "built here, its sheets deleted since");
+        built(&zips[1..]);
+        assert!(!matches!(sim_ground(&ctx), Ground::Here), "one sheet short: not whole");
+        // A Sentinel-2 tile begun and not finished: that tile alone is owed, no package; not without the sheets.
+        built(&zips);
+        std::fs::create_dir_all(&run.s2_cache).unwrap();
+        std::fs::write(run.s2_cache.join("ESA_WorldCover_10m_2021_v200_N31E034_S2RGBNIR.part"), "12").unwrap();
+        assert!(!sim_terrain::s2_pending(&run) && matches!(sim_ground(&ctx), Ground::Here), "begun, no sheets");
+        std::fs::create_dir_all(&run.sheets).unwrap();
+        for n in 10..10 + ground::SHEETS {
+            std::fs::write(run.sheets.join(format!("a{n}.zip")), "z").unwrap();
+        }
+        assert!(sim_terrain::s2_pending(&run) && matches!(sim_ground(&ctx), Ground::Here), "begun, every sheet");
+        std::fs::remove_dir_all(&run.sheets).unwrap();
+        std::fs::write(run.out.join(sim_terrain::PACKAGE_MARK), r#"{"id":"x"}"#).unwrap();
+        std::fs::create_dir_all(&run.sheets).unwrap();
+        std::fs::write(run.sheets.join("new.zip"), "z").unwrap();
+        assert!(matches!(sim_ground(&ctx), Ground::Here), "ready-made: a sheet on the disk changes nothing");
+        let plan = sim_plan(&ctx.inputs);
+        let (pr, no) = (iaf_tools::progress::Stdout, AtomicBool::new(false));
+        assert!(matches!(exec(&plan[0], &ctx, false, &pr, &no), Ok(Outcome::UpToDate)), "no sheet is fetched");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A server without the package: the step goes on, and the player is told in one line. With no room for the build
+    /// here it stops before a source is asked for, and says how much to free.
+    #[test]
+    fn an_unavailable_package_is_told_and_passed_over() {
+        struct Told(Mutex<Vec<String>>);
+        impl Progress for Told {
+            fn log(&self, _: &str) {}
+            fn notice(&self, line: &str) {
+                self.0.lock().unwrap().push(line.into());
+            }
+        }
+        let dir = std::env::temp_dir().join(format!("iaf-sim-unavailable-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let told = Told(Mutex::default());
+        let get = |here: Here| came(Got::Unavailable("no answer".into()), here, &dir, &told);
+        let e = get(Some(&|| u64::MAX / 2)).unwrap_err().to_string();
+        assert!(e.starts_with("disk full: ready-made data unavailable: free ") && e.ends_with(" GB more"), "{e}");
+        assert!(!get(None).unwrap(), "a repair is not built here");
+        assert!(told.0.lock().unwrap().is_empty(), "no build here is announced");
+        assert!(!get(Some(&|| 0)).unwrap());
+        assert_eq!(*told.0.lock().unwrap(), [NOT_READY_MADE]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The space a build here needs: all of it for a new player, only the rest where a build stopped; the parts of a
+    /// package under way are no part of it.
+    #[test]
+    fn the_need_leaves_out_what_is_on_the_disk() {
+        let dir = std::env::temp_dir().join(format!("iaf-sim-need-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let put = |p: PathBuf, bytes: u64| {
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, vec![0; bytes as usize]).unwrap();
+        };
+        let new = ground_need(&dir, ground::SHEETS);
+        assert!((21_500_000_000..22_500_000_000).contains(&new), "a new player: {new}");
+        assert_eq!(new - ground_need(&dir, 0), ground::SHEETS as u64 * SHEET_BYTES);
+        let (scenery, iran) = (scenery_need(&dir), iran_need(&dir));
+        assert_eq!(iran, IRAN_DOWNLOAD + IRAN_DISK);
+        for k in [Kind::Israel, Kind::Scenery, Kind::Iran] {
+            put(ground::staging(k, &dir).join("part_001.bin"), 500);
+        }
+        assert_eq!([ground_need(&dir, ground::SHEETS), scenery_need(&dir), iran_need(&dir)], [new, scenery, iran]);
+        put(dir.join(THEATRE).join("L1/a.png"), 1000);
+        put(dir.join(iaf_tools::imagery_run::DEM_CACHE).join("a.tif"), 200);
+        put(dir.join(THEATRE).join("scenery/b.bin"), 30);
+        put(dir.join(sim_terrain::iran::THEATRE).join("L1/a.png"), 4);
+        assert_eq!(new - ground_need(&dir, ground::SHEETS), 1200, "the theatre and the heights, not the scenery");
+        assert_eq!((scenery - scenery_need(&dir), iran - iran_need(&dir)), (30, 4));
+        // The Epic Fury map leaves room for a ground and a scenery that may be built beside it.
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let inputs = SimInputs::default().with_survey("mapi2015");
+        let ctx = SimCtx { assets: dir.clone(), repo, inputs };
+        let ground = ground_need(&dir, ground::SHEETS) + S2_BYTES;
+        assert_eq!(beside_iran(&ctx), ground + scenery_need(&dir));
+        let ctx = SimCtx { inputs: ctx.inputs.without(&["sim-scenery"]), ..ctx };
+        assert_eq!(beside_iran(&ctx), ground, "the scenery left out");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// A left-out optional step is neither in the plan nor run; the choice is remembered.
     #[test]
     fn an_optional_step_left_out_is_not_planned() {
@@ -679,14 +992,14 @@ mod tests {
         let own = &scenery_own_sources(&dir)[0].0;
         put(&format!("source/scenery/{}", own.file), 7);
         put(&format!("source/scenery/{}", iaf_tools::sim_coast::osm_extract().file), 3);
-        let o = sim_optional(&dir);
+        let o = sim_optional(&dir, &dir);
         assert!(o[0].built && o[0].disk == 15 && o[0].sources == 7 && !o[0].shared, "{o:?}");
         assert_eq!(sim_remove(&dir, "sim-scenery", false).unwrap(), 16);
         assert!(
             !dir.join(THEATRE).join("scenery").exists() && !dir.join("converted/modern-iaf/sim-scenery.stamp").exists()
         );
         assert!(dir.join("source/scenery").join(own.file).exists(), "the downloads stay unless asked");
-        assert!(!sim_optional(&dir)[0].built);
+        assert!(!sim_optional(&dir, &dir)[0].built);
         std::fs::create_dir_all(dir.join("install")).unwrap();
         assert!(sim_remove(&dir, "sim-scenery", true).is_err(), "shared with another setup: kept");
         assert!(sim_remove(&dir, "sim-textures", false).is_err());

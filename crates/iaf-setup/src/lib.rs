@@ -26,8 +26,9 @@ pub use checks::{CdKind, PackInfo, Tools, check_cd, check_pack, check_patch, sca
 pub use guides::{Game, Options as GuideOptions, make as make_guides};
 pub use saved::{from_json, inputs_file, load_inputs, save_inputs, to_json};
 pub use sim::{
-    DEFAULT_OFF, IRAN, Optional, SimCtx, SimInputs, save_sim_excluded, sim_adopt, sim_excluded, sim_expected,
-    sim_optional, sim_plan, sim_preview, sim_remove, sim_run, sim_terrain_fetch, survey_sheets,
+    DEFAULT_OFF, Ground, IRAN, Optional, SimCtx, SimInputs, THEATRE, save_sim_excluded, sim_adopt, sim_excluded,
+    sim_expected, sim_ground, sim_optional, sim_plan, sim_preview, sim_remove, sim_run, sim_terrain_fetch,
+    survey_sheets,
 };
 pub use steps::{COCKPITS, KEPT, OUTPUTS, SIM_CONVERTED, disk_bytes, imagery_stale, uninstall};
 
@@ -248,6 +249,10 @@ impl State {
 pub trait Events: Sync {
     fn state(&self, step: &Step, state: &State);
     fn log(&self, step: &Step, line: &str);
+    /// A line for the player beside the running step (`Progress::notice`).
+    fn notice(&self, step: &Step, line: &str) {
+        self.log(step, line);
+    }
     fn fraction(&self, _step: &Step, _f: f32) {}
 }
 
@@ -276,6 +281,9 @@ struct StepProgress<'a> {
 impl Progress for StepProgress<'_> {
     fn log(&self, line: &str) {
         self.events.log(self.step, line);
+    }
+    fn notice(&self, line: &str) {
+        self.events.notice(self.step, line);
     }
     fn fraction(&self, f: f32) {
         self.events.fraction(self.step, f);

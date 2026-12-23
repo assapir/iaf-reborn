@@ -99,6 +99,12 @@ impl Events for Sink {
         }
         self.0.lock().unwrap().log.push(format!("{}: {}", step.id, line.replace(&self.1, "")));
     }
+    fn notice(&self, step: &Step, line: &str) {
+        self.log(step, line);
+        if let Some(r) = self.0.lock().unwrap().rows.iter_mut().find(|r| r.id == step.id) {
+            r.detail = line.into();
+        }
+    }
     fn fraction(&self, step: &Step, f: f32) {
         if let Some(r) = self.0.lock().unwrap().rows.iter_mut().find(|r| r.id == step.id) {
             r.fraction = f.clamp(0.0, 1.0);
@@ -531,8 +537,8 @@ impl IafSetup {
 
     /// The optional steps' sizes (`iaf_setup::sim_optional`): [{id, built, download, disk, sources, shared}].
     #[func]
-    fn sim_optional(assets: GString) -> VarArray {
-        iaf_setup::sim_optional(&PathBuf::from(assets.to_string()))
+    fn sim_optional(assets: GString, repo: GString) -> VarArray {
+        iaf_setup::sim_optional(&PathBuf::from(assets.to_string()), &PathBuf::from(repo.to_string()))
             .iter()
             .map(|o| {
                 vdict! { "id" => o.id, "built" => o.built, "download" => o.download as i64, "disk" => o.disk as i64,
@@ -575,11 +581,20 @@ impl IafSetup {
         iaf_setup::survey_sheets(&PathBuf::from(assets.to_string())) as i64
     }
 
-    /// The Survey sheets the imagery `survey` still has to download (`SimInputs::survey_missing`).
+    /// Where the ground comes from for the imagery `survey` (`iaf_setup::sim_ground`): {from: "here" (built, nothing to
+    /// fetch), "package" (ready-made) or "local" (built here), download, disk: the package's bytes, sheets: the Survey
+    /// sheets still to download}.
     #[func]
-    fn survey_missing(assets: GString, survey: GString) -> i64 {
+    fn sim_ground(assets: GString, repo: GString, survey: GString) -> VarDictionary {
         let inputs = SimInputs::default().with_survey(&survey.to_string());
-        inputs.survey_missing(&PathBuf::from(assets.to_string())) as i64
+        let (assets, repo) = (PathBuf::from(assets.to_string()), PathBuf::from(repo.to_string()));
+        let ctx = iaf_setup::SimCtx { assets, repo, inputs };
+        let (from, download, disk, sheets) = match iaf_setup::sim_ground(&ctx) {
+            iaf_setup::Ground::Here => ("here", 0, 0, 0),
+            iaf_setup::Ground::Package(p) => ("package", p.bytes as i64, p.unpacked as i64, 0),
+            iaf_setup::Ground::Local { sheets } => ("local", 0, 0, sheets as i64),
+        };
+        vdict! { "from" => from, "download" => download, "disk" => disk, "sheets" => sheets }
     }
 
     /// Starts Modern IAF's setup (`iaf_setup::sim_run`) on its own thread, as `start` does the original's, without the

@@ -25,6 +25,8 @@ const THEATRE_SURVEY_GB := 3.57
 ## (0.45: Israel and Palestine, Lebanon, Syria, Jordan, Egypt; iaf_tools::sim_coast::water_extracts), downloaded once.
 const OTHER_GB := 0.47
 const TIME_SURVEY_MIN := 102
+## What a ready-made ground's download needs beside its files (iaf_tools::ground: the parts under way, KEEP_FREE).
+const PARTS_GB := 1.3
 ## The Survey of Israel's sheet ZIPs (tools/imagery/mapi2015_sheets.tsv; kept in assets/source/imagery/mapi2015): all
 ## of Israel, sizes from data.gov.il. Setup always downloads the missing ones (step mapi2015-fetch).
 const SURVEY_SHEETS := 79
@@ -36,6 +38,9 @@ var strings := {}
 var sheets := 0
 ## The GB of the sim's Sentinel-2 tiles already in the cache (IafSetup.sim_s2_cached).
 var s2_cached := 0.0
+## Where the ground comes from (IafSetup.sim_ground): from "here" (built), "package" (ready-made, `download` and `disk`
+## bytes) or "local" (built here: `sheets` still to download). Only "local" asks for the Survey's sheets.
+var ground := {}
 ## The optional steps the player left out (unticked Include; remembered by IafSetup.sim_save_excluded).
 var excluded: Array = []
 ## The optional steps' sizes by id (IafSetup.sim_optional: built, download, disk, sources, shared).
@@ -80,7 +85,11 @@ func _ready() -> void:
 	sheets = IafSetup.survey_sheets(assets)
 	s2_cached = IafSetup.sim_s2_cached(assets) / 1e9
 	excluded = Array(IafSetup.sim_excluded(assets))
+	_load_ground()
 	_load_optional()
+	# The Imagery page is about the Survey's sheets: only for a ground built here.
+	if ground.from != "local":
+		ids.erase("imagery")
 	_build()
 	show_page(0)
 	_install_unattended()
@@ -164,6 +173,8 @@ func _build() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(body)
 	var makers := [_page_welcome, _page_imagery, _page_install, _page_done]
+	if not "imagery" in ids:
+		makers.erase(_page_imagery)
 	_add_pages(body, ([_page_consent] if asks_consent else []) + makers)
 	v.add_child(HSeparator.new())
 	var foot := HBoxContainer.new()
@@ -273,7 +284,15 @@ func _page_welcome() -> Control:
 	var disk := _gb(DEM_GB + S2_GB + OTHER_GB + THEATRE_SURVEY_GB + SURVEY_ALL_GB)
 	var time := _duration(TIME_SURVEY_MIN * 60)
 	var dl_note := s("download_note") % [_gb(DEM_GB), _gb(S2_GB), _gb(SURVEY_ALL_GB)]
-	for box in [[s("download"), dl, dl_note], [s("disk"), disk, s("disk_note")], [s("time"), time, s("time_note")]]:
+	var facts := [[s("download"), dl, dl_note], [s("disk"), disk, s("disk_note")], [s("time"), time, s("time_note")]]
+	if ground.from != "local":
+		# The time is the connection's: no figure.
+		var pack: bool = ground.from == "package"
+		facts = [
+			[s("download"), _gb(ground.download / 1e9), s("ground_package" if pack else "ground_here")],
+			[s("disk"), _gb((ground.disk / 1e9 if pack else THEATRE_SURVEY_GB) + OTHER_GB), s("disk_note")]
+		]
+	for box in facts:
 		var c := _vbox(4)
 		_label(c, box[0], "Muted")
 		_label(c, box[1], "Readout")
@@ -296,7 +315,7 @@ func _page_welcome() -> Control:
 	# The space the build needs (with the Survey's sheets still to download), and the Sentinel-2 tiles still to
 	# download; tiles with no room are read online (docs/imagery.md §2).
 	var need := need_gb()
-	var tiles := maxf(S2_GB - s2_cached, 0.0)
+	var tiles := maxf(S2_GB - s2_cached, 0.0) if ground.from == "local" else 0.0
 	var credits_row := HBoxContainer.new()
 	credits_row.add_theme_constant_override("separation", 14)
 	v.add_child(credits_row)
@@ -341,11 +360,12 @@ func _hint(parent: Control, t: String) -> Label:
 	return _text(parent, t, "Note")
 
 
-## The space the build needs (GB): the heights, the theatre, the rest, and the Survey's sheets still to download (by
-## the sheets' mean size).
+## The space the build needs (GB): a ready-made ground's files and the room its parts take (iaf_tools::ground), or the
+## heights, the theatre and the Survey's sheets still to download (by the sheets' mean size); and the rest.
 func need_gb() -> float:
-	var need := DEM_GB + THEATRE_SURVEY_GB + OTHER_GB
-	return need + IafSetup.survey_missing(assets, SURVEY_ID) * SURVEY_ALL_GB / SURVEY_SHEETS
+	if ground.from != "local":
+		return OTHER_GB + (ground.disk / 1e9 + PARTS_GB if ground.from == "package" else 0.0)
+	return DEM_GB + THEATRE_SURVEY_GB + OTHER_GB + ground.sheets * SURVEY_ALL_GB / SURVEY_SHEETS
 
 
 ## The Imagery page checks the free space (Welcome's free_low line; Next waits while short).
@@ -632,6 +652,7 @@ func _fill_rows(steps: Array) -> void:
 				"report": report,
 				"include": include,
 				"sizes": sizes,
+				"title": title,
 				"copy": copy,
 				"box": box,
 				"required": st.get("required", false),
@@ -646,8 +667,12 @@ func _fill_rows(steps: Array) -> void:
 		var later := ""
 		if st.id == "sim-scenery" and not running and name in ["done", "up_to_date"]:
 			later = IafSetup.sim_scenery_missing(assets)
-		r.why.visible = later != "" or (name in ["skipped", "failed"] and not running)
-		r.retry.visible = later == ""
+		# A running step's line for the player (Events::notice).
+		var told: bool = name == "running" and st.get("detail", "") != ""
+		if told and st.id == "mapi2015-fetch" and ground.from == "package":
+			_ground_built_here()
+		r.why.visible = later != "" or told or (name in ["skipped", "failed"] and not running)
+		r.retry.visible = later == "" and not told
 		r.report.visible = name == "failed"
 		var detail: String = st.get("detail", "")
 		r.reason.text = failure(detail) if name == "failed" else reason(detail)
@@ -682,6 +707,7 @@ func _plan_rows() -> void:
 			rows[id].box.queue_free()
 		rows.clear()
 	_fill_rows(plan)
+	_load_ground()
 	for id in rows:
 		_show_sizes(id)
 
@@ -700,10 +726,22 @@ func _preview_sim() -> void:
 	)
 
 
+func _load_ground() -> void:
+	ground = IafSetup.sim_ground(assets, repo, SURVEY_ID)
+
+
+## The package's server is away: the ground is built here in this run, from the sheets still to download.
+func _ground_built_here() -> void:
+	ground = {"from": "local", "download": 0, "disk": 0, "sheets": SURVEY_SHEETS - IafSetup.survey_sheets(assets)}
+	for id in ["mapi2015-fetch", "sim-terrain"]:
+		if id in rows:
+			_show_sizes(id)
+
+
 ## The optional steps' sizes, read again (after a run or a removal).
 func _load_optional() -> void:
 	optional.clear()
-	for o in IafSetup.sim_optional(assets):
+	for o in IafSetup.sim_optional(assets, repo):
 		optional[o.id] = o
 
 
@@ -714,13 +752,17 @@ func _show_sizes(id: String) -> void:
 	var o: Dictionary = optional.get(id, {})
 	if id == "sim-terrain":
 		# A built theatre rebuilt for a code change reads only the caches: said on its row (the user, 2026-11-13).
-		r.sizes.visible = IafSetup.sim_terrain_fetch(assets, repo, true).is_empty()
+		r.sizes.visible = ground.from != "local" or IafSetup.sim_terrain_fetch(assets, repo, true).is_empty()
 		r.sizes.text = s("dl_none")
 		return
 	if id == "mapi2015-fetch":
+		r.title.text = s("step_" + id if ground.from == "local" else "step_ground")
 		# The sheets still missing (an estimate from the sheets' mean size).
-		var n: int = IafSetup.survey_missing(assets, SURVEY_ID)
+		var n: int = ground.sheets
 		r.sizes.text = s("dl_none") if n == 0 else s("dl") % _gb(n * SURVEY_ALL_GB / SURVEY_SHEETS)
+		if ground.from == "package":
+			var parts := [s("dl") % _gb(ground.download / 1e9), s("disk_will") % _gb(ground.disk / 1e9)]
+			r.sizes.text = "%s · %s" % parts
 		return
 	r.sizes.visible = not o.is_empty()
 	if o.is_empty():
@@ -732,11 +774,15 @@ func _show_sizes(id: String) -> void:
 ## A failed step's line: what went wrong and what to do, by the error's class; the log and the state's tooltip keep the
 ## error itself. The Survey's expired pass keeps its own text, which names the link to open.
 func failure(detail: String) -> String:
+	if "ready-made data unavailable: free " in detail:
+		return s("fail_no_room") % _gb(detail.get_slice(": free ", 1).to_float())
 	return detail if gov_link(detail) != "" else s("fail_" + IafSetup.error_class(detail))
 
 
 ## The step's skip reason in the UI language where the text is ours, else as iaf-setup wrote it.
 func reason(detail: String) -> String:
+	if detail == "ready-made data unavailable":
+		return s("why_ready_made")
 	if detail.begins_with("GDAL is needed"):
 		return s("why_gdal")
 	if "cannot be reached (offline?)" in detail:
@@ -821,6 +867,10 @@ func report_url(id: String) -> String:
 
 
 func _run(redo: PackedStringArray) -> String:
+	# A run asks the package's server first again, also after one that went on to the sheets.
+	_load_ground()
+	for id in rows:
+		_show_sizes(id)
 	return setup.sim_start(assets, repo, SURVEY_ID, redo, PackedStringArray(excluded), log_file)
 
 

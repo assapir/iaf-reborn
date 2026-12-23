@@ -57,13 +57,13 @@ The wizard's last page adds the game's entries to the system's menu (@setup-menu
 
 #screen("setup_welcome", [The first page of setup: what it downloads and builds, and what it needs.], width: 70%)
 
-The wizard has four pages. #stp("next") goes to the next page and #stp("back") to the page before.
+The wizard has three pages, and a fourth when setup builds the ground on your computer. #stp("next") goes to the next page and #stp("back") to the page before.
 
 #grid-table(
   (auto, 1fr),
   ([Page], [What it holds]),
   [#stp("page_welcome")], [#stp("language"): English or Hebrew, for the wizard and the game. What setup downloads and builds. #stp("download"), #stp("disk") and #stp("time"). #stp("needs"): GDAL and curl, each #stp("found") or #stp("missing") (the downloaded game carries both and does not list them), and the free disk space. The #stp("credits") button opens the list of every source with its licence; #stp("close") or #keycap("Esc") closes it. #stp("next") waits until GDAL, curl and the disk space are there. In the downloaded game, the data folder and #stp("change").],
-  [#stp("page_imagery")], [What setup downloads for the ground's picture (@setup-imagery).],
+  [#stp("page_imagery")], [What setup downloads for the ground's picture (@setup-imagery). Only when setup builds the ground on your computer.],
   [#stp("page_install")], [One row for each #term("setup step"), with its progress bar and its state (@setup-steps). The #stp("install") button starts the run.],
   [#stp("page_done")], [Whether the game is set up. The tick that adds the game to the system's menu (@setup-menu); the downloaded game has none, as it is an app of its own. #stp("start_game") opens the game's first screen. #stp("close") ends the wizard.],
 )
@@ -83,8 +83,9 @@ Setup downloads the Survey of Israel 2015 sheet files that are not on the disk y
 #grid-table(
   (1.1fr, 1.5fr, 1.5fr),
   ([Step], [What it builds], [What it downloads, its size and time]),
+  [#stp("step_ground")], [The ground, ready-made. Required. It runs before the terrain step, which then has nothing to download. When the server does not answer, setup builds the ground on your computer, and the next row takes its place.], [About 3.7 GB, once. Under its name the row shows the download.],
   [#stp("step_mapi2015-fetch")], [The Survey of Israel's sheet files. Required. It runs before the other steps.], [The sheets that are not on the disk yet, up to 17 GB. Under its name the row shows the download, or #stp("dl_none") when the sheets are on the disk.],
-  [#stp("step_sim-terrain")], [The ground: its heights and its imagery. Required.], [The Copernicus GLO-30 heights (627 MB) and the Sentinel-2 imagery (8.3 GB), once. About 1 hour 42 minutes the first time. Under its name the row says #stp("dl_none") when every file is on the disk already.],
+  [#stp("step_sim-terrain")], [The ground: its heights and its imagery. Required.], [Nothing when the ground came ready-made. Otherwise the Copernicus GLO-30 heights (627 MB) and the Sentinel-2 imagery (8.3 GB), once. About 1 hour 42 minutes the first time. Under its name the row says #stp("dl_none") when every file is on the disk already.],
   [#stp("step_sim-db")], [The aircraft, the ground units and the weapons. Required.], [Nothing. Seconds.],
   [#stp("step_sim-fm")], [The jets' flight models. Required.], [Nothing. Seconds.],
   [#stp("step_sim-own")], [The sounds, the radio voices and the key table. Required.], [Nothing. Seconds.],

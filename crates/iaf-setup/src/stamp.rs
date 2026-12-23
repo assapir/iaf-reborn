@@ -809,7 +809,10 @@ mod tests {
             }
             for f in set.iter().filter(|f| f.ends_with(".rs") && !f.starts_with("crates/iaf-setup/")) {
                 for dep in reaches(&root, f) {
+                    // The pins say which package is on the server, and decide no step's output: in the rows, each new
+                    // package would make every step that holds sim_scenery.rs run again.
                     let covered = dep == "crates/iaf-tools/src/progress.rs"
+                        || dep.starts_with("crates/iaf-tools/data/ground/")
                         || set.iter().any(|s| dep == *s || dep.starts_with(&format!("{s}/")));
                     assert!(covered, "{id}: {f} reaches {dep}, not in its row");
                 }
@@ -855,7 +858,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0xde2661375c593e98,
+            0x2fa155e3e05aef48,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",
@@ -869,7 +872,7 @@ mod tests {
         ),
         (
             "sim-terrain-iran",
-            0x9b7ffe85e2a5900a,
+            0x9107deecd9c2c198,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -897,7 +900,7 @@ mod tests {
         ),
         (
             "sim-scenery",
-            0x449a84c2e7671763,
+            0xd04dd3e0da486e7a,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",

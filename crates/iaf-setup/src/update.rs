@@ -453,25 +453,29 @@ pub fn setup_stale(assets: &Path, repo: &Path, sim: bool) -> Vec<Stale> {
         }
         let ctx = SimCtx { assets: assets.into(), repo: repo.into(), inputs };
         let stamped = crate::stamped_with(&steps, &|s| crate::stamp::sim_of(s, &ctx));
-        let optional = crate::sim_optional(assets);
+        let optional = crate::sim_optional(assets, repo);
+        let all = SimInputs::default().with_survey("mapi2015").without(&out);
+        let ground = crate::sim_ground(&SimCtx { assets: assets.into(), repo: repo.into(), inputs: all });
         let bytes = |id: &str| match id {
+            // From the package its download is the fetch step's.
             "sim-terrain" => match crate::sim_terrain_fetch(assets, repo, inputs.survey) {
+                _ if matches!(ground, crate::Ground::Package(_)) => 0,
                 Ok(v) if v.is_empty() => 0,
                 _ => -1,
             },
             _ => optional.iter().find(|o| o.id == id).map_or(0, |o| o.download as i64),
         };
         let mut stale: Vec<Stale> = with_bytes(stamped, &steps, &bytes);
-        // The Survey's sheets keep no stamp: still missing ones (an install from before every sheet was fetched) make
-        // the download step stale, by the sheets' mean size (17.27 GB for 79, data.gov.il).
-        let all = SimInputs::default().with_survey("mapi2015");
-        let missing = all.survey_missing(assets);
-        if missing > 0 {
+        // The ground's download keeps no stamp: stale while the package or, for a ground built here, sheets are to come (an
+        // install from before every sheet was fetched), by the sheets' mean size (17.27 GB for 79, data.gov.il).
+        let download = match &ground {
+            crate::Ground::Package(p) => Some(p.bytes as i64),
+            crate::Ground::Local { sheets: missing @ 1.. } => Some(*missing as i64 * 17_270_000_000 / 79),
+            _ => None,
+        };
+        if let Some(download) = download {
             let title = crate::sim_plan(&all)[0].title;
-            stale.insert(
-                0,
-                Stale { id: crate::sim::SURVEY_FETCH, title, download: missing as i64 * 17_270_000_000 / 79 },
-            );
+            stale.insert(0, Stale { id: crate::sim::SURVEY_FETCH, title, download });
         }
         stale
     } else {

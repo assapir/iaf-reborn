@@ -32,12 +32,14 @@ On Windows, Rust also needs the C++ workload of Microsoft's Visual Studio Build 
 #grid-table(
   (auto, 1fr),
   ([], [Size or time]),
-  [Download, once], [Terrain heights: 627 MB. Satellite imagery: 8.3 GB. The Survey of Israel's sheets not on the disk yet: up to 17 GB (@setup-imagery).],
-  [Disk use in all], [About 30 GB: 12.6 GB, and the sheets' 17 GB],
-  [Time of the first setup], [About 1 hour 42 minutes],
+  [Download, once], [The ready-made ground: 3.7 GB.],
+  [Disk use], [About 4.2 GB],
+  [Download when the ground is built on your computer], [Terrain heights: 627 MB. Satellite imagery: 8.3 GB. The Survey of Israel's sheets not on the disk yet: up to 17 GB (@setup-imagery).],
+  [Disk use then], [About 30 GB: 12.6 GB, and the sheets' 17 GB],
+  [Time of the first setup then], [About 1 hour 42 minutes],
 )
 
-The times were measured on a laptop with 8 processor threads. Before the first setup, the game's program is built once; that took about 6.5 minutes on the same laptop.
+Setup builds the ground on your computer only when the game's download server does not answer. The times were measured on a laptop with 8 processor threads. Before the first setup, the game's program is built once; that took about 6.5 minutes on the same laptop.
 
 The optional step #stp("step_sim-textures") downloads about 310 MB more. The wizard shows each optional step's download and disk use under the step's name (@setup-steps).
 

@@ -1,0 +1,166 @@
+{
+  "bytes": 680077232,
+  "id": "1aeae3eeb124564e",
+  "manifest_bytes": 2131857,
+  "manifest_sha256": "1aeae3eeb124564ebedcc3e07b928fcc293ac643c94a96a0968c26f5bc054811",
+  "rules": {
+    "buildings": {
+      "areas": [
+        "tabriz",
+        "west",
+        "tehran"
+      ],
+      "generator": 7,
+      "ms": [
+        "8370286b4cdbc24fe9f0b736ac602000268ae01c8a39257ace445409fc70eccc",
+        "a15f244237b6890e5b1915ff6e06fe7924583caadaaa9d23d0fd9c504fba198d",
+        "85fbc85253b0cf11420146a0292ac19c10a9c2c28295115c1ceb9f6d157e0a9e",
+        "ccff61cfdc34c5038c27fe7b6a3a88821208b0e56fc790cbb16c8b0dc93709cb",
+        "11bf490837c61a820d07703493bc01fc8fed9cba3aa86265ee62d887e4a384be",
+        "b47bc0081a113994dbeaaba3097326d3349e91271b0e46566b8b6054599bd39a",
+        "d9d0429a7ff4a6603142cbe218e1bd42a2cc87efcfe1eb39e4c3b359d36b1585",
+        "30c7b58e6a97a10e5668f3bd494199a579b0536f2933e28e225f30d2b64aca2a",
+        "10fe35ab402b37ff3a8cc87f0522e11c8ec51c150ffa2cf5ecfcef81789b9576",
+        "cdc674fae170635dac39c72263a5f445553158b0a6356a7b76507850b0449b20",
+        "f2bbb7840ed2618da9883384c8b3919fe87790d5f7414146c160a883a917ee41",
+        "c7935f755b4cc5da6f3ea0f98581da2dbbe2fa0a8357454dbc1cd7d81b88084a",
+        "ba05eb238341393d4fdf56809a59e902cd86da963df364e34fcf6c0336970278",
+        "e70b5af206760633649266e122ed72b985425f98c3095deedcb999a38d0ede0c",
+        "2b70edf3e69630ab0717b4b7caa3a03c35798abf290d4b17646369a2ea527007",
+        "9417a9d4bc9403822b45cb874277516729335cf739f965d02f266e97ab741270",
+        "454068f05e3d2d71b8ef2ad11d605255be8139098386a12de94995dcef25883a",
+        "f16b20ad1fba64a3ddd1ca0de7ae09338bf8a89ee01034a5f53c226e4b4bbf8e",
+        "a38240919427624f0ed88b8ace5407f9b287ee2399ddaab58ec84ddb5b8b8248",
+        "7ae6535bda2c850eca7669b76c637049db0a10c9ab46fe43690a7521897348e3",
+        "8d446ebcbdd0962736025edf0b23cc88fa9456dd3628b9d1817136985dcee609",
+        "3db3ee992839691ea9fe2494e63f719bdb4c12a48487e3680b02efc243909486",
+        "40ef1613adce5d2eab4643ebb50b3d224406b12d4bc570ee20acee006bfde1d7",
+        "516b90521452d509bf3f7c881e12a1b8c249a9dfad2156ad7267f6d9791a5411",
+        "d59e08dad99941c30412bddbe24cf09fedde7b2829ef27c5aef7f373ebb70b06",
+        "6d66717598e367219c3fd274f0f4d522f539c7fc69e5dbc2a08d652171739b31",
+        "a4bd6a7d6730b81abfc2836b45511a83240cc18a68d26ec0bbc8e974e4c49aaf",
+        "51fdad0ce2e4cb541f90ff248f46fa4b2d17423b44d9bb398c181f84ed92acc7",
+        "1e8d37efd44196c745f86c93c5afeef8d364e136196a0bf95ea83dd899f1d942",
+        "9628c63bd4b316caf09becc52aa7742542ac5df501d660cd58e2932df8d1b2fc",
+        "e10f2bee22321fe5533f727c1868c429bd0b8f0ce4aeea10d3adbd95c0370b97",
+        "352b0212b6da503f45b014edfccf0d705df425988dcfdacf0e07ff82c336c11a",
+        "2723ee8923982e2b0188f445eb9d3c2c2014a3b7e03a5e71687280ba1eaa2d4c",
+        "30b467ccfa01317904b92144e3dfb8df3df7c351fb05171d703e14ece32e1dfb",
+        "5ba96d8f6c796cb3b9a98ccab04742686592d9e03c0ef43793021fe1f4b6c839",
+        "abb8ac4cf56894b5c6723c3bbacdb0e88ebe0ad82c030533d970d5bab8dd6c83",
+        "a1c952fd9f4a145b47c24a608cebdece34571e884c6a396448a09685941f0c8e",
+        "774ea8d714b2430e5a1cfa4c16e6aa24428e5813df7cee0b97eb8e19ce993ca7",
+        "870ec8cca00225abc8b3b1824380725dde100615717f2e2b4f3c615cc347abe5",
+        "1019fe216b89c7c371e634e128459c5ce30b7c57845d3e6f845a1abccc093e1a",
+        "fe60b09a08be3e3ca498929ba24f28990a093fb4bfe72b44c7485fd0d4141f46",
+        "e6d9187e189664988daf0d7693028645051587f0b9039953b6e7e3383c49598c",
+        "b93295e5a9d48668748617a910253715634973c2f2a1092cd32fa46eea5d0a14",
+        "e8b856487f021942980a429ea9fdfc3aae3059b70c546bb89e46ce8ca1e1284b",
+        "f452910fa8d659807ad1b28595f6a45bded2609f1804bbc13b6e163ed8996f4d",
+        "265d230aa9932b79fc698b884cd6ce984710ee9fb74af9528418058d6299051c",
+        "71a17f5b02dad04cd460f14e2243540a168532abe61a24e834b3687ec265d0be",
+        "6495e3abff19aa3ba4de83260b67cff168592128c0067ae16ef300b01f624187",
+        "11beecf2a588f374d605d2dd36bf9d221f7b768bf3b465d0f08cb7d391793691",
+        "e93e0e44edc9967be2e45497d15436e2768b066d0d23e96f3e61d93c27409062",
+        "06fe0ffcf0c3d581c8ee6b409b99aa1d85562f6736f7552a0969fadb78838366",
+        "ed7991b5c25f71c03aadc70de9361f34dbae3e83e54bb907cbf57e0d4a7d3c61",
+        "f7a9e4e943f4836bef4c06453037c06289246cd7d2ecdff446e52704fb745e91"
+      ],
+      "osm": [
+        "d2f0d6b5ff0ade58aaeb40ac0a7c78886cbf8eb905c22bba08ca5a17d838df2f",
+        "e7d2d450b0b04cb1315c41371197a2978cf55da90f29eeb910b465c79814c0a6"
+      ],
+      "version": 2
+    },
+    "ground": {
+      "box": [
+        723968.0,
+        3307520.0,
+        2493440.0,
+        4552704.0
+      ],
+      "cells": [
+        "...........wTTwwwwww",
+        "...........wTTwwwwww",
+        "...........wwwwwwwww",
+        "...mmmmmmmmwwwwwwTTw",
+        "...mmmmmmmmwwTTTTTTw",
+        "...mmmmmmmmwwTTTTTTw",
+        "...mmmmmmmmwwwwwwTTw",
+        "...mmmmmmmmwwwwwwwww",
+        "...mmmmmmmm........."
+      ],
+      "osm": [
+        "d2f0d6b5ff0ade58aaeb40ac0a7c78886cbf8eb905c22bba08ca5a17d838df2f",
+        "e7d2d450b0b04cb1315c41371197a2978cf55da90f29eeb910b465c79814c0a6"
+      ],
+      "roads": [
+        "tabriz",
+        "west",
+        "tehran"
+      ],
+      "version": 1
+    },
+    "main_roads": "{\"box\":[45.0,32.0,52.0,39.0],\"osm\":[\"d2f0d6b5ff0ade58aaeb40ac0a7c78886cbf8eb905c22bba08ca5a17d838df2f\",\"e7d2d450b0b04cb1315c41371197a2978cf55da90f29eeb910b465c79814c0a6\"],\"version\":1}",
+    "overview": {
+      "root": 11,
+      "sea": {
+        "cell_m": 1024.0,
+        "gain": 0.65,
+        "gap_min": 256,
+        "noise": 6,
+        "spread_max": 0.12,
+        "version": 2,
+        "waves": [
+          16384.0,
+          8192.0,
+          4096.0,
+          2048.0,
+          1024.0,
+          512.0,
+          256.0
+        ]
+      },
+      "version": 1
+    },
+    "places": {
+      "kinds": [
+        "city",
+        "town",
+        "village"
+      ],
+      "osm": [
+        "d2f0d6b5ff0ade58aaeb40ac0a7c78886cbf8eb905c22bba08ca5a17d838df2f",
+        "e7d2d450b0b04cb1315c41371197a2978cf55da90f29eeb910b465c79814c0a6",
+        "15dd91c776462e374a0f269789b2e3c6497f3f1eaca9869cd2ae565c8ee7862f",
+        "095f2173b160357a3524c36af99653caac3b0856edefa7174ae22f902d94934d",
+        "3fd948ca30bb663205d2376afea3d00a5242cf8908583c77865795fcaa104c91",
+        "f5096d634a69d82d65ac754291bd2f3b6e8a288595e5ac0925340604d921e219"
+      ],
+      "version": 1
+    },
+    "sea": {
+      "cell_m": 1024.0,
+      "gain": 0.65,
+      "gap_min": 256,
+      "noise": 6,
+      "spread_max": 0.12,
+      "version": 2,
+      "waves": [
+        16384.0,
+        8192.0,
+        4096.0,
+        2048.0,
+        1024.0,
+        512.0,
+        256.0
+      ]
+    },
+    "surface": {
+      "cell_m": 128.0,
+      "min_cells": 61,
+      "version": 1
+    }
+  },
+  "unpacked": 853424332
+}

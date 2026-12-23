@@ -468,9 +468,37 @@ pub fn old_current(data: &Path, assets: &Path) -> bool {
     })
 }
 
+/// What decides the scenery's and the roads' content besides the ground: the code's version, the sources by their
+/// pinned hashes and the bases' layouts, the same on every system. A ready-made one (`crate::ground`) with these rules
+/// is the one a build here would make.
+pub fn rules(airbases: &Path) -> serde_json::Value {
+    let sources = sources_stamp(sim_bases::theatre_geo(crate::sim_terrain::BOX));
+    let bases = bases_stamp(airbases.parent().unwrap_or(airbases));
+    json!({ "version": VERSION, "release": scenery::release(Kinds::BOTH), "sources": sources, "bases": bases })
+}
+
+/// The scenery on disk is a ready-made one, whole, of these rules on the ground in `assets`: its own stamp cannot hold
+/// (it lists the ground files' times on the computer that built it).
+pub fn ready_made(data: &Path, assets: &Path) -> bool {
+    let read = |f: &str| -> Option<serde_json::Value> {
+        serde_json::from_slice(&std::fs::read(assets.join(SCENERY_DIR).join(f)).ok()?).ok()
+    };
+    let Some(mark) = read(crate::sim_terrain::PACKAGE_MARK) else { return false };
+    // This version's package may write its rules in another form than the version that brought it.
+    let pin: serde_json::Value = serde_json::from_str(include_str!("../data/ground/scenery.json")).unwrap_or_default();
+    let by = if pin["id"].is_string() && pin["id"] == mark["id"] { &pin["rules"] } else { &mark["rules"] };
+    let airbases = data.join("airbases");
+    read("manifest.json").is_some()
+        && by["scenery"] == rules(&airbases)
+        && crate::sim_terrain::made_by(&assets.join(THEATRE), &by["ground"], &airbases)
+}
+
 /// Whether the scenery and the road layer on disk are up to date for `data` and `assets` (what `scenery` checks
 /// before any work): setup adopts a scenery built without its stamp (`iaf_setup::sim_adopt`).
 pub fn current(data: &Path, assets: &Path) -> bool {
+    if ready_made(data, assets) {
+        return true;
+    }
     let check = || -> Result<bool> {
         let (roads_out, out) = (assets.join(ROADS_DIR), assets.join(SCENERY_DIR));
         if !roads_out.join("manifest.json").is_file() || !out.join("manifest.json").is_file() {
@@ -578,6 +606,9 @@ pub fn missing(assets: &Path) -> Vec<String> {
 /// date when the manifests say they were made from the same inputs. Needs the theatre (`iaf-sim terrain`), its
 /// `terraintype.dat` (`iaf-sim airbases`) and GDAL.
 pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary> {
+    if ready_made(data, assets) {
+        return Ok(Summary { up_to_date: true, ..Default::default() });
+    }
     let started = std::time::Instant::now();
     let layers = Layers::load(data, assets)?;
     let (th, bases, src) = (&layers.th, &layers.bases, &layers.src);
@@ -661,6 +692,7 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
         .filter(|w| old["made_from"] == w.stamp().as_str())
         .and_then(|w| made_of.changed(&w, &keys, th.frame));
     let make = |k: (u32, u32)| todo.as_ref().is_none_or(|t| t.contains(&block_of(k)));
+    let _ = std::fs::remove_file(out.join(crate::sim_terrain::PACKAGE_MARK));
     // First, and only with it gone the cells: what is left half way is never taken for a finished scenery.
     match std::fs::remove_file(out.join("manifest.json")) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => {

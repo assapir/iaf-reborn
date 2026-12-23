@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The ground comes ready-made (2026-12-22, the user: "maybe in cloudflare behind the cdn", "both is a must";
+  [ground-package.md](ground-package.md)):** setup downloads the theatre's ground, its scenery and the optional Epic Fury
+  map as finished packages (3.75, 0.51 and 0.68 GB) with both photo sets at full quality. Without the server it builds
+  them on the computer from the original sources and says so in one line. Finished data stays as it is: nothing is
+  downloaded or built again. The packages are public at `data.moderniaf.fly` since 2026-12-23.
 - **The F-15I Ra'am's HUD control panel and TF FAIL (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there should be
   NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** INST, DAY / AUTO / NIGHT, the SYM switch at REJ, VID BRT
   and VID CONT, the test pattern, and the back-up HUD with the central computer off (the HUD format reads STBY). `TF

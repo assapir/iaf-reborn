@@ -19,6 +19,7 @@ pub mod foliage;
 pub mod georef;
 pub mod georef_measure;
 pub mod gltf;
+pub mod ground;
 pub mod guide_pdf;
 pub mod imagery;
 pub mod imagery_run;

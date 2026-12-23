@@ -21,6 +21,10 @@ Data built before 10 November 2026 sits in `assets/converted/iaf-2026` (the fold
 `assets/converted/modern-iaf` on their first run and point the steps' stamps there at the new data path, so nothing is
 built or downloaded again. After an update a step runs again when what it makes may have changed (§3).
 
+The ground, the scenery and the Epic Fury map come ready-made from our server when this version of the game has their
+packages ([ground-package.md](ground-package.md)). Setup builds them on this computer, from their sources, when the server
+does not answer; the ground and the scenery also when all their sources are on the disk already.
+
 ## 1. What it needs
 
 | need | why | Linux | macOS | Windows |
@@ -55,7 +59,8 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
 
 1. **Welcome**: the language; what setup downloads and builds; the download, the disk use and the time (§4); the
    requirements; the **Attributions** button ("קרדיטים ורישיונות").
-2. **Imagery**: what setup downloads for the ground's picture, with its disk use and time: the Survey of Israel 2 m
+2. **Imagery**, only when the ground is built on this computer (`IafSetup.sim_ground`): a ready-made or finished ground
+   needs no sheets, so the page is left out. What setup downloads for the ground's picture, with its disk use and time: the Survey of Israel 2 m
    photo over all of Israel (79 sheets, about 17 GB of downloads), with Sentinel-2 beyond it. The page offers no
    choice: Modern IAF always builds the Survey over all of Israel (`SURVEY_ID` "mapi2015" in
    `modern-iaf/setup/wizard.gd`, `SimInputs::with_survey`). Under it how to give setup Firefox's data.gov.il pass
@@ -65,7 +70,11 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
    there already, and only the missing ones download. When the build does not fit the free space (with the Survey's
    sheets still to download), the page says so in Welcome's free-space line and Next waits.
 3. **Install**: one row per step with its progress bar and state. The first row is
-   `mapi2015-fetch`, the Survey's sheets: its row gives the download still to do (the missing sheets
+   `mapi2015-fetch`. With a ready-made ground it is "Ready-made ground: heights and imagery": it downloads the package,
+   and the terrain step then finds the ground finished. When the server does not answer, a line under the row says that
+   setup builds the ground on this computer, the row takes the sheets' name and size, and the step goes on to the
+   sheets. With too little free space for that, the step stops before them and its row says how much to free. With a ground built here it is the
+   Survey's sheets: its row gives the download still to do (the missing sheets
    by their mean size), or "Nothing to download", read again each time the page shows. The terrain waits
    for it, the steps that need no sheets run meanwhile (and also when it fails), and it downloads only the missing sheets, as the original game's step of the same id does; with them all there it is up to date at once. A failure
    naming a data.gov.il link (no sheet arrived for an hour) shows "Copy the data.gov.il link above" under its reason.
@@ -170,9 +179,12 @@ The pages say only what the user decides or must know ([plan.md](plan.md) Rules)
 |---|---|---|
 | Welcome | ![Welcome](pictures/setup/welcome_en.webp) | ![Welcome, Hebrew](pictures/setup/welcome_he.webp) |
 | Attributions (over Welcome) | ![Attributions](pictures/setup/attributions_en.webp) | ![Attributions, Hebrew](pictures/setup/attributions_he.webp) |
-| Imagery | ![Imagery](pictures/setup/imagery_en.webp) | ![Imagery, Hebrew](pictures/setup/imagery_he.webp) |
+| Imagery (only when the ground is built here) | ![Imagery](pictures/setup/imagery_en.webp) | ![Imagery, Hebrew](pictures/setup/imagery_he.webp) |
 | Install | ![Install](pictures/setup/install_en.webp) | ![Install, Hebrew](pictures/setup/install_he.webp) |
-| Install, one optional step left out | ![Install, the textures left out](pictures/setup/install_left_out_en.webp) | ![Install, the textures left out, Hebrew](pictures/setup/install_left_out_he.webp) |
+| Install, the ready-made ground downloading | ![The ground downloading](pictures/setup/install_ready_en.webp) | ![The ground downloading, Hebrew](pictures/setup/install_ready_he.webp) |
+| Install, the server away: the ground is built here | ![The ground built here](pictures/setup/install_fallback_en.webp) | ![The ground built here, Hebrew](pictures/setup/install_fallback_he.webp) |
+| Install, the server away and too little room | ![No room to build here](pictures/setup/install_no_room_en.webp) | ![No room to build here, Hebrew](pictures/setup/install_no_room_he.webp) |
+| Install, one optional step left out | ![Install, the Epic Fury map left out](pictures/setup/install_left_out_en.webp) | ![Install, the Epic Fury map left out, Hebrew](pictures/setup/install_left_out_he.webp) |
 | Install, a built step unticked: Remove its data? | ![Remove its data?](pictures/setup/install_remove_en.webp) | ![Remove its data?, Hebrew](pictures/setup/install_remove_he.webp) |
 | Install, a skipped step: its reason and Retry | ![A skipped step](pictures/setup/install_skipped_en.webp) | ![A skipped step, Hebrew](pictures/setup/install_skipped_he.webp) |
 | Done | ![Done](pictures/setup/done_en.webp) | ![Done, Hebrew](pictures/setup/done_he.webp) |

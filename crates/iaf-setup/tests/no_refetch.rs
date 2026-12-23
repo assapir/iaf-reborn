@@ -44,7 +44,11 @@ fn kept_downloads_are_never_fetched_again() {
     }
     let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default());
     // SAFETY: this test binary holds this one test, so no other thread reads the environment.
-    unsafe { std::env::set_var("PATH", path) };
+    unsafe {
+        std::env::set_var("PATH", path);
+        // Kept sources: what a ground built here reads.
+        std::env::set_var("IAF_GROUND_URL", "off");
+    }
 
     // Every source of both games, under its own name.
     let src = a.join("source");

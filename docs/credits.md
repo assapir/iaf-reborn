@@ -273,6 +273,15 @@ modern-iaf/docs/scenery.md §10) come from Geofabrik's Iran and Iraq extracts of
 Microsoft's footprints over Iran and Iraq (CDLA Permissive 2.0[^ms]): the sim's Attributions and Credits page name
 both (`shared/credits.json` `sim`), and the map's `scenery/manifest.json` holds both lines in `attribution`.
 
+Where GLO-30 has no tiles, the Epic Fury map's heights come from the Copernicus DEM GLO-90 (Copernicus WorldDEM-90
+licence, the same terms): "produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved" and "The organisations in charge of
+the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM™-90".
+The project shares the converted ground, scenery and Epic Fury map as downloads (modern-iaf/docs/ground-package.md): each
+carries its sources' credits and licence texts (`crates/iaf-tools/data/ground/LICENCE_*.txt`,
+`CDLA-Permissive-2.0.txt`). The buildings in them, merged from OpenStreetMap's and Microsoft's, are offered under the ODbL
+1.0. The raw source files are not shared.
+
 The sim's flight data (`crates/iaf-tools/src/sim_fm0.rs`, modern-iaf/docs/flight-model.md) comes from NASA TP-1538[^tp1538], a
 work of the U.S. Government (public domain; no credit required, named anyway), and from the public figures with their
 sources in docs/real-aircraft.md, docs/f16i.md, docs/f15i.md and docs/f35i.md. The sim's 6-DoF (`crates/iaf-flight/src/sixdof/`) holds TP-1538's

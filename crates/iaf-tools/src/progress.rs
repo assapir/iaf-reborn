@@ -13,6 +13,10 @@ pub trait Progress: Sync {
     fn warn(&self, line: &str) {
         self.log(line);
     }
+    /// A line the player should see beside the step while it runs (the wizard's row).
+    fn notice(&self, line: &str) {
+        self.log(line);
+    }
     /// 0..1 of the current entry point's work.
     fn fraction(&self, _f: f32) {}
 }
@@ -42,6 +46,9 @@ impl Progress for Part<'_> {
     }
     fn warn(&self, line: &str) {
         self.pr.warn(line);
+    }
+    fn notice(&self, line: &str) {
+        self.pr.notice(line);
     }
     fn fraction(&self, f: f32) {
         self.pr.fraction(self.from + (self.to - self.from) * f);

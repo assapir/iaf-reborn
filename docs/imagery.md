@@ -577,8 +577,9 @@ WorldCover / Sentinel-2 at 10 m as the base. The rules for a usable source:
 
 - **Theatre**: Israel, Sinai / Egypt incl. the Nile delta and Suez, Jordan, Lebanon, Syria, western Iraq, Cyprus.
 - **Project**: an open-source game under the GPL (GNU General Public License).
-- **Delivery**: the game **downloads / converts it on the user's machine at setup (or streams it), never redistributes
-  it**.
+- **Delivery**: the game downloads and converts it on the user's machine at setup. The original game never redistributes
+  it. Modern IAF also shares its **converted** ground, with the sources' credits
+  ([ground-package.md](../modern-iaf/docs/ground-package.md)); the raw sheets are not shared.
 - **Access**: no "bring your own API key" step.
 
 Built from it: the Survey of Israel 2 m layers (§8). SPOT 5 and the other sources are not started. The clauses are
@@ -662,8 +663,8 @@ download a manual browser step.
   > Forbidden: misleading / distorting presentation, unlawful use, privacy harm, implying access to identified data.
 
   What this means for us:
-  - It is effectively CC BY. A GPL game may ship a downloader, and the user may convert the data. We could even host
-    the converted nodes (we still won't).
+  - It is effectively CC BY. A GPL game may ship a downloader, and the user may convert the data. Modern IAF's
+    converted ground is hosted this way, with the credit ([ground-package.md](../modern-iaf/docs/ground-package.md)).
   - Attribution: "Contains aerial photography © Survey of Israel 2015, via data.gov.il".
   - The licence text says changes apply from posting, and the version in force at download time governs. So the setup
     tool should record the download date.

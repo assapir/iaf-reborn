@@ -1,0 +1,30 @@
+//! Modern IAF's ready-made data (`iaf_tools::ground`, modern-iaf/docs/ground-package.md).
+//! `iaf-ground pack <israel|iran|scenery> <assets> <modern-iaf/data> <out>`: a finished tree as a package.
+//! `iaf-ground fetch <pin.json> <base URL> <assets>`: a package into an assets folder (`file://` works too).
+
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+
+use anyhow::{Context, Result, bail};
+use iaf_tools::ground::{Got, Kind, Pin, fetch, pack};
+use iaf_tools::progress::Stdout;
+
+fn main() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let kind = |n: &str| Kind::ALL.into_iter().find(|k| k.name() == n).with_context(|| format!("{n}: no package"));
+    match args[..] {
+        ["pack", name, assets, data, out] => {
+            pack(kind(name)?, Path::new(assets), Path::new(data), Path::new(out), &Stdout)?;
+        }
+        ["fetch", pin, base, assets] => {
+            let name = Path::new(pin).file_stem().unwrap_or_default().to_string_lossy();
+            let pin = Pin::parse(kind(&name)?, &std::fs::read_to_string(pin)?, base).context("not a pin")?;
+            if let Got::Unavailable(why) = fetch(&pin, Path::new(assets), &Stdout, &AtomicBool::new(false))? {
+                bail!("unavailable: {why}");
+            }
+        }
+        _ => bail!("usage: iaf-ground pack <israel|iran|scenery> <assets> <data> <out> | fetch <pin> <url> <assets>"),
+    }
+    Ok(())
+}

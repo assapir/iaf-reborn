@@ -1,0 +1,39 @@
+Modern IAF: the Epic Fury map (Jordan, Iraq and Iran)
+
+This is data converted from the open sources below. Each keeps its own licence, and each asks for its credit to stay
+with the data. The makers of the sources do not endorse the game.
+
+Terrain heights: Copernicus DEM GLO-30
+  produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+  The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30
+  Changed: resampled to a 64 m grid and coarser ones.
+  If you pass these heights on, changed or not, the same terms bind you and those you give them to: keep the two
+  sentences above, and do not suggest that the Copernicus programme or its providers endorse what you do.
+  Licence: https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf
+
+Terrain heights where GLO-30 has none: Copernicus DEM GLO-90
+  produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+  The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM™-90
+  Changed as the GLO-30 heights are, and passed on under the same conditions.
+  Licence: the document above.
+
+Satellite photo: ESA WorldCover 2021, Sentinel-2 composite
+  Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; ESA WorldCover project 2021
+  Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+  Source: https://esa-worldcover.org
+  Changed: cut to the map, projected to UTM zone 36N, its colours toned, resampled and stored as JPEG.
+
+Buildings, roads, the coastline, lakes and the towns' names: OpenStreetMap
+  © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+  Licence: Open Database Licence (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+  The database it comes from: the Geofabrik extracts of 1 January 2026, https://download.geofabrik.de
+    asia/iran-260101.osm.pbf, asia/iraq-260101.osm.pbf; the towns' names also from asia/lebanon-260101.osm.pbf,
+    asia/syria-260101.osm.pbf, asia/jordan-260101.osm.pbf, africa/egypt-260101.osm.pbf
+  The programs that made this part from them are the game's own, open source: https://github.com/assapir/iaf-reborn
+  The buildings in this data are one database, merged from OpenStreetMap's and Microsoft's: it is offered under the ODbL
+  1.0 as a whole. You may use, change and share it with this credit, and share a changed database under the ODbL too.
+
+Building footprints beside OpenStreetMap's: Microsoft Global ML Building Footprints, release of 3 February 2026
+  Source: Microsoft, https://github.com/microsoft/GlobalMLBuildingFootprints
+  Licence: Community Data License Agreement - Permissive - Version 2.0; its text is at the end of this file.
+

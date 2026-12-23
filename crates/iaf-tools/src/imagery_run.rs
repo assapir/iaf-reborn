@@ -172,7 +172,7 @@ fn tile_file(name: &str) -> String {
 
 /// Free bytes on the disk holding `dir`: `df -Pk`, and where there is no df (Windows) the system's list of disks (the
 /// longest mount point `dir` is under). None: not known.
-fn free_bytes(dir: &Path) -> Option<u64> {
+pub fn free_bytes(dir: &Path) -> Option<u64> {
     let df = || {
         let o = Command::new("df").arg("-Pk").arg(dir).output().ok()?;
         let text = String::from_utf8_lossy(&o.stdout);

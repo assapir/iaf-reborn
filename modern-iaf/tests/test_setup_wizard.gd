@@ -36,6 +36,8 @@ func run() -> void:
 		return
 	# Done's menu tick writes here, never into the player's menu.
 	OS.set_environment("IAF_LAUNCHER_ROOT", assets.path_join("xdg"))
+	# The ground built here, with its sheets; ready-made: _ready_made.
+	OS.set_environment("IAF_GROUND_URL", "off")
 	# A fresh choice: nothing left out (an earlier run's choice file goes).
 	DirAccess.remove_absolute(assets.path_join("converted/modern-iaf/setup.json"))
 	change_scene_to_file("res://setup/wizard.tscn")
@@ -122,6 +124,7 @@ func run() -> void:
 	check((w.theme.default_font as FontVariation).base_font.get_font_name() == "Heebo", "the Heebo font is loaded")
 	w.show_page(1)
 	await _survey(w, assets)
+	await _ready_made(w)
 	w._on_back()
 	check(w.page == 0, "Back goes to Welcome")
 	w.show_page(2)
@@ -238,6 +241,8 @@ func run() -> void:
 			sc.reason.text == w.s("fail_" + c[1]) and sc.why.visible and sc.state.tooltip_text == c[0],
 			"a failed step's line: " + c[1]
 		)
+	var no_room := "disk full: ready-made data unavailable: free 11.9 GB more"
+	check(w.failure(no_room) == w.s("fail_no_room") % w._gb(11.9), "no room to build here: the space to free")
 	# Its Report a problem: the step, the raw error and the log's end, the home folder as "~"; on a failed step only.
 	check(sc.report.visible, "a failed step offers the report")
 	var home := OS.get_environment("USERPROFILE" if OS.get_name() == "Windows" else "HOME")
@@ -374,7 +379,10 @@ func _survey(w: Control, assets: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	for n in ["nzr", "gdr", "rsh", "bsv", "zlm", "tmt", "hmr", "mzr", "sdb", "svt"]:
 		FileAccess.open(dir.path_join(n + ".zip"), FileAccess.WRITE).store_string("z")
-	check(IafSetup.survey_missing(assets, w.SURVEY_ID) == 69, "some sheets on disk: only the missing ones download")
+	check(
+		IafSetup.sim_ground(assets, w.repo, w.SURVEY_ID).sheets == 69,
+		"some sheets on disk: only the missing ones download"
+	)
 	# Back to Imagery and Install again: the row reads the sheets on disk anew.
 	w.show_page(1)
 	w.show_page(2)
@@ -383,7 +391,7 @@ func _survey(w: Control, assets: String) -> void:
 	var tsv := FileAccess.get_file_as_string(w.repo.path_join("tools/imagery/mapi2015_sheets.tsv"))
 	for line in tsv.split("\n", false):
 		FileAccess.open(dir.path_join(line.strip_edges().get_file()), FileAccess.WRITE).store_string("z")
-	check(IafSetup.survey_missing(assets, w.SURVEY_ID) == 0, "all 79 sheets on disk: none missing")
+	check(IafSetup.sim_ground(assets, w.repo, w.SURVEY_ID).sheets == 0, "all 79 sheets on disk: none missing")
 	w.show_page(1)
 	w.show_page(2)
 	check(sizes.text == w.s("dl_none"), "all sheets on disk: nothing to download")
@@ -392,6 +400,33 @@ func _survey(w: Control, assets: String) -> void:
 	var t := Time.get_ticks_msec()
 	while not w.jobs.is_empty() and Time.get_ticks_msec() - t < 30000:
 		await process_frame
+	w.show_page(1)
+
+
+## A ready-made ground: its size on Welcome and on its row, no word about sheets, and the line while setup builds here
+## because the server does not answer. The wizard's `ground` stands in for the package; nothing runs.
+func _ready_made(w: Control) -> void:
+	var was: Dictionary = w.ground
+	w.ground = {"from": "package", "download": 3_700_000_000, "disk": 3_760_000_000, "sheets": 0}
+	check(w.need_gb() < 7.0, "the space for a ready-made ground: %.1f GB" % w.need_gb())
+	var welcome: Control = w._page_welcome()
+	var text := " ".join(welcome.find_children("*", "Label", true, false).map(func(l): return l.text))
+	check(w._gb(3.7) in text and w.s("ground_package") in text, "Welcome shows the ready-made ground's download")
+	check(not w._gb(w.S2_GB) in text, "and no Sentinel-2 download")
+	welcome.free()
+	for id in w.rows:
+		w.rows_box.remove_child(w.rows[id].box)
+		w.rows[id].box.queue_free()
+	w.rows.clear()
+	var step := {"id": "mapi2015-fetch", "title": "", "state": "running", "fraction": 0.0, "required": true}
+	w._fill_rows([step])
+	var r: Dictionary = w.rows["mapi2015-fetch"]
+	check(w._gb(3.7) in r.sizes.text and not r.why.visible, "its row: %s" % r.sizes.text)
+	step.detail = "ready-made data unavailable"
+	w._fill_rows([step])
+	check(r.why.visible and r.reason.text == w.s("why_ready_made") and not r.retry.visible, "the fallback's line")
+	check(r.title.text == w.s("step_mapi2015-fetch") and "17.3" in r.sizes.text, "then the sheets' name and size")
+	w.ground = was
 	w.show_page(1)
 
 

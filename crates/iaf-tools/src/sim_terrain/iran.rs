@@ -704,6 +704,20 @@ pub fn stamp() -> serde_json::Value {
         "roads": ROAD_AREAS.map(|a| a.0) })
 }
 
+/// What decides the whole tree: every part's stamp. A ready-made one with these rules is the one a local build would
+/// make.
+pub fn rules() -> serde_json::Value {
+    serde_json::json!({ "ground": stamp(), "buildings": buildings_stamp(), "surface": surface_stamp(),
+        "main_roads": main_roads_stamp(), "sea": sea_stamp(), "overview": overview_stamp(), "places": places_stamp() })
+}
+
+/// The tree's names were read from every extract they may come from: no extract that arrives later makes them again.
+pub fn places_whole(out: &Path) -> bool {
+    let made = json_at(&out.join(PLACES_MADE));
+    let read: Vec<&str> = made["files"].as_array().into_iter().flatten().filter_map(|v| v.as_str()).collect();
+    place_extracts().iter().all(|d| read.contains(&d.file))
+}
+
 /// The tree in `out` was built from what [`stamp`] says, its buildings from what [`buildings_stamp`] says, its surface
 /// types from what [`surface_stamp`] says.
 pub fn built(out: &Path) -> bool {
@@ -898,7 +912,9 @@ fn ground(assets: &Path, threads: usize, pr: &dyn Progress, cancel: &AtomicBool)
     for l in 0..=LEVEL {
         std::fs::create_dir_all(out.join(format!("L{l}")))?;
     }
-    let _ = std::fs::remove_file(out.join("meta.json"));
+    for f in ["meta.json", super::PACKAGE_MARK] {
+        let _ = std::fs::remove_file(out.join(f));
+    }
     let area = Area::new(&f);
     let src = Sources::new(&f, &area)?;
     log!(
