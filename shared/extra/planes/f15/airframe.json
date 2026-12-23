@@ -2,8 +2,10 @@
   "name": "F-15C Baz",
   "doc": "docs/aircraft-models.md",
   "original_model": "f15_h.gltf",
+  "canopy_deg": 22,
   "notes": {
     "": "The F-15 family's base and the Baz itself (the 1998 type 110): everything else of the Baz is the original's type-code tables.",
-    "original_model": "the 1998 model file a variant's model replaces"
+    "original_model": "the 1998 model file a variant's model replaces",
+    "canopy_deg": "Modern IAF's cold start: the canopy's full opening about its aft hinge, measured on two photos with the canopy up, the model laid over each from its fitted camera: an F-15E from the right (F-15 at MAKS-2011 airshow.jpg by Nockson) and an F-15C from the left (F-15C Eagle at the Cape Cod Air Show and Open House in 2007.jpg by Ktr101), both on Wikimedia Commons, CC BY-SA; about 2 deg"
   }
 }

@@ -3,6 +3,9 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I's canopy opens upward (2026-12-23; [../../docs/f15i.md](../../docs/f15i.md) "The canopy"):** about its aft
+  hinge, 22° as on two photos, from outside and from the seat. `modern-iaf/tests/test_canopy_spider.gd` checks every
+  jet's canopy.
 - **The F-16s' and the F-35I's cabin air, oxygen, fog and canopy (2026-12-23, the user: "2 also need to be done for
   F16s/F35?"; [cockpit.md](cockpit.md) §5.14):** on the Sufa and the Barak the oxygen regulator, AIR SOURCE, TEMP, the
   new DEFOG lever and the new CANOPY JETTISON T-handle work: the crew can lack oxygen, the canopy can fog, and it can be

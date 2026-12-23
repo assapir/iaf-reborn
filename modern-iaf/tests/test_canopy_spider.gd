@@ -9,7 +9,8 @@
 #   - a short tap's door sound stops with the canopy; in the air the lever stays down (key, lever, switch);
 #   - an air restart (Start engine in the air) and a stop() on a door sound that freed itself print no error.
 # The F-35I and the F-15I keep one CANOPY switch: its key closes and locks at once. Every jet, up, moving and shut: no
-# canopy glass from the seat (clear), the outside model's tinted (cockpit.md §5.6).
+# canopy glass from the seat (clear), the outside model's tinted (cockpit.md §5.6); up, the canopy's edge away from its
+# hinge is higher than shut, outside and from the seat.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_canopy_spider.gd --log-file <temp>
 extends "res://tests/test_switches_click.gd"
@@ -59,6 +60,7 @@ func _f16(tv: Node, id: String) -> void:
 		"%s: cold: the canopy up, the lever up, CANOPY's condition (%s, %s)" % [id, a.canopy_open, sw.get(SPIDER)]
 	)
 	await _glass(tv, id, "up")
+	_rises(tv, id)
 	# The lever over an open canopy: it stays up.
 	var up := lever.transform
 	await _press_at(tv, lever)
@@ -182,6 +184,7 @@ func _f16(tv: Node, id: String) -> void:
 func _adir(tv: Node, id: String) -> void:
 	check(not tv.cockpit_3d.clickable.has_system("canopy_lock"), "%s: no lock lever" % id)
 	await _glass(tv, id, "up")
+	_rises(tv, id)
 	tv._command([215, 0, 0])
 	await frames(2)
 	check(tv.flight.start_on("canopy") and "canopy" in tv.addon.done, "%s: the key closes and locks at once" % id)
@@ -189,6 +192,31 @@ func _adir(tv: Node, id: String) -> void:
 	await _glass(tv, id, "moving")
 	check(await _until(tv, func(): return tv.aircraft.canopy_open <= 0.0, 12.0), "%s: the canopy comes down" % id)
 	await _glass(tv, id, "shut")
+
+
+## The canopy up, outside and in the seat's own model: the edge away from its hinge (the F-35I's aft edge, the others'
+## front one) is more than half a metre higher than shut.
+func _rises(tv: Node, id: String) -> void:
+	var a = tv.aircraft
+	var p: Dictionary = a.parts.get("Canopy", a.parts.get("canopy"))
+	var moved := {p.node: Transform3D(p.basis, p.origin)}  # each canopy node: its transform shut
+	moved.merge(tv.addon._frames)
+	check(moved.size() > 1, "%s: the seat's own canopy frame" % id)
+	for n: Node3D in moved:
+		var far := Vector3.ZERO  # from the node's origin or the named hinge, fore and aft
+		var hinge: Vector3 = moved[n].affine_inverse() * p.hinge if n == p.node and p.has("hinge") else Vector3.ZERO
+		for mi: MeshInstance3D in (
+			n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else [])
+		):
+			if mi.mesh == null:
+				continue
+			var to_n := n.global_transform.affine_inverse() * mi.global_transform
+			for i in 8:
+				var v: Vector3 = to_n * mi.get_aabb().get_endpoint(i)
+				if absf(v.z - hinge.z) > absf(far.z - hinge.z):
+					far = v
+		var up: float = (n.transform * far).y - (moved[n] * far).y
+		check(up > 0.5, "%s: up, %s's edge away from the hinge is %.2f m higher than shut" % [id, n.name, up])
 
 
 ## The canopy's glass by the viewer's side (cockpit.md §5.6): from the seat (the cockpit's own model) none is drawn, so

@@ -3,12 +3,13 @@
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- --log-file <temp> --path modern-iaf \
 #     --resolution 1600x900 -s ../modern-iaf/tests/_canopy_shot.gd
 # Writes SHOT_DIR/<jet>_<view>_{up,mid,shut}.png for each outside view (OUT_VIEWS) and seat view (SEAT_VIEWS), see
-# _both. SHOT_JETS: some of them (comma-separated: sufa,barak,adir). SHOT_MID: the canopy's opening for "mid" (0.5).
+# _both. SHOT_JETS: some of them (comma-separated: sufa,barak,adir,raam). SHOT_MID: the canopy's opening for
+# "mid" (0.5).
 # SHOT_FOV: the outside camera's field of view (deg; a long lens from afar matches a photo's camera); SHOT_NO_BASE=1:
 # the base's shelters hidden for the outside pictures.
 extends "res://../tests/godot/base.gd"
 
-const JETS := {2011: "sufa", 2021: "barak", 2031: "adir"}
+const JETS := {2011: "sufa", 2021: "barak", 2031: "adir", 2041: "raam"}
 
 
 ## Puts `cam` at `eye` looking at `at` after everything else each frame.

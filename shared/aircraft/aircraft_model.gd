@@ -69,8 +69,8 @@ var canopy_off := false  # the canopy jettisoned without an ejection (the F-15I'
 ## Ours (Modern IAF's cold start, modern-iaf/docs/training.md §7.1): the canopy open, 0 shut .. 1 up by canopy_up
 ## about its hinge (the F-16's aft, the F-35I's forward); the flight sets it, 0 elsewhere.
 var canopy_open := 0.0
-## The canopy's full opening (rad): the aircraft definition's `canopy_deg` (the F-16s' measured on a photo, 34°), else
-## 30° (FlightGear's F-16, Models/F-16.xml, canopy/position-norm × 30°; the F-35I's inferred).
+## The canopy's full opening (rad): the aircraft definition's `canopy_deg` (the F-16s' 34° and the F-15s' 22°, measured
+## on photos), else 30° (FlightGear's F-16, Models/F-16.xml, canopy/position-norm × 30°; the F-35I's inferred).
 var canopy_up := deg_to_rad(30.0)
 var _chute_angle := 0.0
 ## Rolling wheels (ours, Graphics → MORE; docs/part-animation.md §2.2): the wheel frames WheelsA..F that ride on a

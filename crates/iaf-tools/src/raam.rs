@@ -507,7 +507,8 @@ fn descriptor(glb: &[u8], points: &Value, eye: V, eye_rear: V, hinge: V) -> Resu
     );
     d["eye"] = r(eye);
     d["eye_rear"] = r(eye_rear);
-    d["parts"]["canopy"] = json!({"id": 22, "pivot": r(hinge), "axis": [-1.0, 0.0, 0.0], "hinge": r(hinge)});
+    // Hinged aft: about +x its front edge rises.
+    d["parts"]["canopy"] = json!({"id": 22, "pivot": r(hinge), "axis": [1.0, 0.0, 0.0], "hinge": r(hinge)});
     for (k, at) in [("pilot", eye), ("pilotB", eye_rear)] {
         if d["parts"].get(k).is_some() {
             d["parts"][k]["pivot"] = r(at);
