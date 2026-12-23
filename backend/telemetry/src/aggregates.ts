@@ -86,24 +86,3 @@ export const SPEED_BUCKETS: [number, string][] = [
   [250, "100–250"],
   [Infinity, "250+"],
 ];
-
-// GET /api/github: the open issues and pull requests of the public repository. Titles and names are other people's
-// text: shown as text only, and links are built from the number.
-export interface GithubItem {
-  number: number;
-  title: string;
-  author: string;
-  bot: boolean; // opened by a bot (dependabot)
-  pr: boolean;
-  created: string;
-  updated: string;
-  comments: number;
-  reply: "yes" | "no" | "own" | "unknown"; // has the project answered; "own" = the project opened it
-}
-
-export interface Github {
-  items: GithubItem[] | null; // null: never fetched, with `error` saying why
-  more: boolean; // over one page is open; only the newest are listed
-  at: string | null; // when `items` was fetched
-  error: string | null; // the latest try failed; `items` is then the last good copy
-}

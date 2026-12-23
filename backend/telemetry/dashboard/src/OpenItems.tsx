@@ -1,7 +1,7 @@
-// The open issues and pull requests, above the dashboard and apart from its filters (GET /api/github).
+// The open issues and pull requests, above the dashboard and apart from its filters (github.ts).
 import { useEffect, useState } from "react";
-import type { Github, GithubItem } from "../../src/aggregates";
 import { GITHUB } from "../../src/config";
+import { github, type Github, type GithubItem } from "./github";
 
 const REPO = `https://github.com/${GITHUB.repo}`;
 const REPLY: Record<GithubItem["reply"], string> = { yes: "Replied", no: "No reply", own: "Ours", unknown: "Reply not checked" };
@@ -19,10 +19,7 @@ const Out = ({ to, children }: { to: string; children: React.ReactNode }) => (
 export function OpenItems() {
   const [g, setG] = useState<Github | null>(null);
   useEffect(() => {
-    fetch("/api/github")
-      .then((r) => r.json())
-      .then(setG)
-      .catch(() => setG({ items: null, more: false, at: null, error: "The dashboard's server did not answer" }));
+    github().then(setG); // never rejects
   }, []);
 
   const items = g?.items && [...g.items].sort((a, b) => Number(waits(b)) - Number(waits(a)));

@@ -536,8 +536,9 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
 - **Open issues and pull requests.** The user, 22 December 2026: "make the t.moderniaf.fly/dashboard show open
   issues/PR also on top of everything". The first section lists what is open in the public repository: the title with a
   link, issue or pull request, the author, the age, the comments, and whether the project has replied. A person's item
-  without a reply is highlighted and comes first. The filters do not change it. The Worker's `/api/github` reads
-  GitHub's public API about once in 5 minutes in each Cloudflare data centre. When GitHub does not answer, the section says so and shows the last
+  without a reply is highlighted and comes first. The filters do not change it. The viewer's browser reads
+  GitHub's public API itself, without a login, at most once in 5 minutes (the user, 23 December 2026: "it's open repo,
+  why can't you just do un-auth?"). When GitHub does not answer, the section says so and shows the last
   good list with its age. Issue authors are never joined with installs.
 - **Charts.** Recharts[^recharts]: a maintained React chart library with the bar, line and area charts the fixed
   charts need, and no wrapper to write. uPlot is the fallback if a chart with very many points is slow.

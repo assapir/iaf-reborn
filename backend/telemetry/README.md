@@ -7,7 +7,6 @@ The Cloudflare Worker behind `t.moderniaf.fly` ([the plan](../../modern-iaf/docs
 | `POST /v1/batch` | a batch of events, checked against `schema/events.schema.json`; 204 stored, 400 refused whole, 413 over 16 KB, 429 over the rate limit |
 | `POST /v1/delete` | `{"v":1,"id":"<install id>"}` (`schema/delete.schema.json`): deletes every stored event of that id; 204 |
 | `GET /api/summary` | the dashboard's aggregates (`src/aggregates.ts`); only through Cloudflare Access |
-| `GET /api/github` | the repository's open issues and pull requests (`src/github.ts`), from GitHub's public API; only through Cloudflare Access |
 | `/dashboard/` | the React dashboard (`dashboard/`), static files |
 
 A daily cron (03:17 UTC) folds raw events past 90 days (crashes past 180) into the `daily` table, which holds no
@@ -26,8 +25,7 @@ npm run seed                    # in a second shell: the A175 mock's sample inst
 npm run types                   # after a schema change: regenerates src/events.d.ts and src/delete.d.ts
 ```
 
-The open issues at the top of the local dashboard are the real ones, read from GitHub without a login. The tests use a
-stand-in for GitHub (`GITHUB_API`, read under `DEV=1` only).
+The open issues at the top of the local dashboard are the real ones. The tests use a made-up GitHub.
 
 A change to `schema/` is a change to the game's side too: the game's Rust types and its test read the same files.
 
@@ -79,14 +77,12 @@ Workers Logs stay off (`[observability]` in `wrangler.toml`), and there is no `w
 
 ## The open issues
 
-The Worker asks GitHub about once in 5 minutes (`GITHUB` in `src/config.ts`) and keeps the last good list for up to 30
-days, in the cache of the Cloudflare data centre that serves the page. When GitHub does not answer, the dashboard shows that list with its age, or an
-error when there is no list. Nothing here is stored in D1 or joined with the telemetry.
+The dashboard page asks `https://api.github.com` itself (`dashboard/src/github.ts`), without a login, so GitHub's limit
+of 60 requests an hour counts on the viewer's own address. It asks for the list at most once in 5 minutes (`GITHUB` in
+`src/config.ts`), and for comments and reviews only of an item that changed. A request cut by a reload or a closed page is asked again. The browser keeps the last good list for up
+to 30 days (`localStorage`). When GitHub does not answer, the dashboard shows that list with its age, or an error when
+there is no list.
 
-GitHub allows 60 requests an hour for each IP address without a token, and Workers share their addresses with other
-Cloudflare customers. A token raises the limit. It is optional: without one, or with an expired one, the Worker asks
-without a login.
-
-1. On GitHub: Settings, Developer settings, Fine-grained tokens, Generate new token. Repository access: Public
-   repositories. Add no permissions.
-2. `env -u CLOUDFLARE_API_TOKEN npx wrangler secret put GITHUB_TOKEN`, and paste the token when it asks.
+The requests carry no referrer, cookie or telemetry data. The page's Content-Security-Policy (`dashboard/index.html`)
+lets it connect to its own host and `https://api.github.com` only. Cloudflare Access covers `/dashboard` and `/api`
+as in step 3.

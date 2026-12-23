@@ -331,7 +331,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   under `wrangler dev` (CI job `telemetry`). Live at `https://t.moderniaf.fly` since 9 Dec 2026: `/v1/batch` and
   `/v1/delete` take requests; `/dashboard` and `/api` open only through Cloudflare Access (since 10 Dec 2026),
   to the owner's login. The dashboard opens with the repository's open issues and pull requests and whether each has a
-  reply (`/api/github`, 22 Dec 2026). `https://privacy.moderniaf.fly` redirects (301) to the privacy page,
+  reply (read from GitHub by the viewer's browser, without a login, 23 Dec 2026). `https://privacy.moderniaf.fly` redirects (301) to the privacy page,
   `https://moderniaf.fly/privacy/`.
 - **Telemetry, the game's module (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md)
   §6)**: the crate `iaf-telemetry` keeps the player's two answers (Usage data, Crash reports), the install id (made at
