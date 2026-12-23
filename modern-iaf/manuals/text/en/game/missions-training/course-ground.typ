@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Training course, phase 1")#idx("Ground and start-up")Phase 1, Ground and start-up, is the first phase of each jet's course: five #term("lesson")s on the ground at the jet's home base (the Barak at Ramat David, the Sufa at Ramon, the Adir at Nevatim). Each lesson starts cold and dark on the parking spot. The briefing in the game gives the lesson's steps, and the jet's flight manual gives the procedure: the #other("f16i", "cold-start"), the #other("f16d", "cold-start") and the #other("f35i", "cold-start").
+#idx("Training course, phase 1")#idx("Ground and start-up")Phase 1, Ground and start-up, is the first phase of each jet's course: five #term("lesson")s on the ground at the jet's home base (the Barak at Ramat David, the Sufa at Ramon, the Adir at Nevatim, the Ra'am at Hatzerim). Each lesson starts cold and dark on the parking spot. The briefing in the game gives the lesson's steps, and the jet's flight manual gives the procedure: the #other("f16i", "cold-start"), the #other("f16d", "cold-start"), the #other("f35i", "cold-start") and the #other("f15i", "cold-start").
 
 #grid-table(
   (auto, 1fr, 1fr),

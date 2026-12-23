@@ -92,6 +92,9 @@
   "CNTL": "Control",
   "EXP": "Expand",
   "LSR": "Laser",
+  "NARO": "Narrow field of view",
+  "INR": "Inertial rates: the camera holds its direction",
+  "CZ": "Cursor zero",
   "LVL": "Level",
   "MAN": "Manual",
   "NAV": "Navigation",
@@ -107,7 +110,7 @@
   "PROF": "Profile"
  },
  "words": [
-  "CONTACT", "DISC", "DOOR", "OPEN",
+  "CONTACT", "DISC", "DOOR", "OPEN", "POINT", "AREA",
   "BRAKES", "DEGD", "ELEC", "FAIL", "FLAPS", "GUN", "LEAK", "RADAR", "RECOVERY", "WPN",
   "DOORS", "DOWN", "IDENT", "LEFT", "LOAD", "NEXT", "PAIR", "RIGHT", "SPICE",
   "ACTIVE",

@@ -14,7 +14,7 @@
   [The row #stp("step_mapi2015-fetch") is running. Under it: #stp-text("why_ready_made")], [The game's download server does not answer.], [Wait: setup goes on by itself and builds the ground from its sources. To wait for the server instead, select Cancel and open setup again later.],
   [A step reads #stp("state_skipped"). Under it: #stp-text("why_gdal")], [The step needs GDAL and did not find it.], [Install GDAL, then select #stp("retry").],
   [A step reads #stp("state_skipped"). Under it: #stp-text("why_offline")], [The computer is offline, or the source's server does not answer.], [Check the internet connection, then select #stp("retry").],
-  [A step reads #stp("state_skipped"). Under it a line starts with "Built, incomplete" and counts sources.], [Some of the step's files could not be downloaded. The step is built without their areas.], [Select #stp("retry") later. It downloads only the missing files and builds the step again.],
+  [#stp("step_sim-scenery") reads #stp("state_done"). Under it: #stp-text("why_heights") or #stp-text("why_areas")], [Some of the files could not be downloaded. The step is built without them.], [Carry on as usual. A later setup run downloads the missing files and builds them in.],
   [A step reads #stp("state_failed"). Under it: #stp-text("fail_download")], [The source's server refused the file, sent nothing or did not answer.], [Select #stp("retry") later. The files already downloaded are kept.],
   [A step reads #stp("state_failed"). Under it: #stp-text("fail_checksum")], [The file on the source's server is another one than the file this version of the game knows.], [Install the newest version of the game, then select #stp("retry").],
   [A step reads #stp("state_failed"). Under it: #stp-text("fail_no_write")], [Another program, for example a virus scanner, holds the file, or the data folder cannot be written.], [Wait a few minutes, then select #stp("retry").],
@@ -33,7 +33,7 @@
 #idx("Setup, skipped step")A skipped step is one that could not run or could not finish; the rest of setup went on. The game flies without an optional step. The status line counts the skipped steps.
 
 + Read the line under the step's row.
-  #then[It names the reason: GDAL is missing, the sources cannot be reached, or the step is built incomplete.]
+  #then[It names the reason: GDAL is missing, or the sources cannot be reached.]
 + Remove the cause: install GDAL, or connect the computer to the internet.
 + Select #stp("retry") under the row.
   #then[Setup runs again. The steps that finished are up to date and are passed over; the skipped step runs.]

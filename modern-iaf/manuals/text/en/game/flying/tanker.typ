@@ -19,7 +19,7 @@ The tanker is a KC-46A, called Gideon, or a Boeing 707, called Re'em. Its name i
 + Fly to the pre-contact position behind and below the tanker, then to the contact position. The boom's operator answers each step on the radio (below).
 + Disconnect when you want with #key("A/R DISC: disconnect from the boom"). With your tanks full the boom lets go by itself.
 
-The flying is the jet's procedure, with the positions, the lights and the limits: the #other("f16i", "air-refuelling"), the #other("f16d", "air-refuelling") and the #other("f35i", "air-refuelling").
+The flying is the jet's procedure, with the positions, the lights and the limits: the #other("f16i", "air-refuelling"), the #other("f16d", "air-refuelling"), the #other("f35i", "air-refuelling") and the #other("f15i", "air-refuelling").
 
 === The tanker's calls <tanker-calls>
 

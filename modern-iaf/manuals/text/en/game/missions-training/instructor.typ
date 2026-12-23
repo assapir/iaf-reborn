@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Instructor")In a #term("lesson") an instructor flies with you and tells you what comes next. You fly the jet. In the F-16D Barak and the F-16I Sufa the instructor sits in the back seat and talks on the intercom: it is always on, with no key clicks. In the F-35I Adir the instructor flies a second F-35I and talks on the radio.
+#idx("Instructor")In a #term("lesson") an instructor flies with you and tells you what comes next. You fly the jet. In the F-16D Barak, the F-16I Sufa and the F-15I Ra'am the instructor sits in the back seat and talks on the intercom: it is always on, with no key clicks. In the F-35I Adir the instructor flies a second F-35I and talks on the radio.
 
 === The calls <instructor-calls>
 

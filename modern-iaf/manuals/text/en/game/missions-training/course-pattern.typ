@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Phase 2")#idx("Pattern")Phase 2 of the training course, "Basic handling, the pattern and landing", takes you from your first take-off to the overhead pattern, the go-around and the emergencies of the take-off and the flight. It has eight #term("lesson")s: six day lessons, a night lesson and check ride 2. Each starts cold and dark on the parking spot and ends with the engine shut down on that spot. The briefing and the #term("notebook")'s Lesson tab give each lesson's steps and the figures to hold; the pattern flies to the runway's own circuit side, which the briefing names (left-hand on the lessons' runways at all three home bases); the pattern itself is in each jet's flight manual: the #other("f16i", "landing"), the #other("f16d", "landing") and the #other("f35i", "landing").
+#idx("Phase 2")#idx("Pattern")Phase 2 of the training course, "Basic handling, the pattern and landing", takes you from your first take-off to the overhead pattern, the go-around and the emergencies of the take-off and the flight. It has eight #term("lesson")s: six day lessons, a night lesson and check ride 2. Each starts cold and dark on the parking spot and ends with the engine shut down on that spot. The briefing and the #term("notebook")'s Lesson tab give each lesson's steps and the figures to hold; the pattern flies to the runway's own circuit side, which the briefing names (left-hand on the lessons' runways at all four home bases); the pattern itself is in each jet's flight manual: the #other("f16i", "landing"), the #other("f16d", "landing"), the #other("f35i", "landing") and the #other("f15i", "landing").
 
 === The lessons <pattern-lessons>
 
@@ -9,7 +9,7 @@
   (auto, 2fr, 1fr),
   ([Lesson], [What it teaches], [Graded]),
   [2.1 Take-off and first flight], [The take-off, the climb, level turns and a straight-in landing.], [the centreline on the take-off roll, the lift-off speed, the gear up after the lift-off, the touchdown point, the sink rate],
-  [2.2 The overhead break and landing], [The overhead pattern. In the F-16s the instructor flies the first one ("my controls") and hands the jet back on the runway; in the F-35I the instructor leads it from a second jet ("follow me").], [the pattern's height, the final's angle of attack, the touchdown point, the centreline at touchdown],
+  [2.2 The overhead break and landing], [The overhead pattern. In the F-16s and the F-15I the instructor flies the first one ("my controls") and hands the jet back on the runway; in the F-35I the instructor leads it from a second jet ("follow me").], [the pattern's height, the final's angle of attack, the touchdown point, the centreline at touchdown],
   [2.3 Touch-and-go and go-around], [A touch-and-go, closed patterns and a go-around from short final.], [the pattern's height, the final's angle of attack, the lowest height of the go-around],
   [2.4 High AoA and G], [Slow flight, the angle-of-attack and G limiters, and a turn at the corner speed.], [the slow flight's speed, the highest G, the speed in the turn],
   [2.5 Take-off abort and engine fire], [An engine fire on the take-off roll and the abort; after a restart and a second take-off, an engine fire in flight.], [stopped on the runway, the throttle back after the fire light, the emergency steps done],

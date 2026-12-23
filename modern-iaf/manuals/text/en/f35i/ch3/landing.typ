@@ -23,4 +23,4 @@ The public rules: land elsewhere if the landing roll worked out for the runway i
 
 #idx("Hook")The hook is lowered whenever stopping is in doubt (@emergency-abort). After the stop the engine stays running, the hook comes up on the ground crew's signal, and the jet waits to be told before it taxis#afi[paragraph 7.11].
 
-#in-sim[The HOOK switch moves only; the sim's runways have no cable.]
+#in-sim[The HOOK switch moves only; the sim's #jet.short has no hook. The cables across some runways do not stop it.]

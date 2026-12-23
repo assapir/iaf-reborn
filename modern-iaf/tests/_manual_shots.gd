@@ -54,14 +54,14 @@ const FRONT := ["p_hud_panel"]
 
 ## The throttle and the stick of the two cockpits (control-table nodes), hidden in every picture but their own, the
 ## whole cockpit's and one that marks them.
-const HIDE := ["THROTTLE", "anim000", "throttle", "side_stick"]
+const HIDE := ["THROTTLE", "anim000", "throttle", "throttle_l", "side_stick"]
 ## The panels that stand turned about their own normal to the jet's axes (the caution light panel, about 15°): the
 ## picture's top follows the grid of their marks, so their rows lie level in the picture.
 const GRID := ["p_caution"]
 ## The panels whose far rows the model's own side wall hides from the square view (the landing gear panel's GND JETT and
-## EMER JETT, the F-15I's intercom panel's outboard column, its left wall's switches): the camera turns about the
-## picture's top by these degrees, to look past it.
-const TURN := {"p_gear": 25.0, "p_left_wall": 40.0, "p_intercom": 20.0}
+## EMER JETT, the F-15I's intercom panel's outboard column, its left wall's switches, the CONF TANK EMERG TRANS
+## switch): the camera turns about the picture's top by these degrees, to look past it.
+const TURN := {"p_fuel": 25.0, "p_gear": 25.0, "p_left_wall": 40.0, "p_intercom": 20.0}
 
 var _turn := 0.0  # the next square picture's camera is turned about its top by this many degrees (TURN)
 var _front := false  # the next square picture's top is the jet's up (FRONT)

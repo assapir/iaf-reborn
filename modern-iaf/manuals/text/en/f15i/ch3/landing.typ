@@ -21,7 +21,8 @@ One engine gives enough power to land. The larger concern is the loss of electri
 
 #in-sim[
   - On one engine the jet has half its thrust. A go-around in afterburner with the gear and flaps down at 170 KCAS climbs about 8,300 ft a minute at 45,000 lb and 7,000 ft a minute at 50,000 lb, against 21,200 and 18,300 on two engines (the flight model's figures at 1,000 ft).
-  - #term("Not modelled"): the asymmetric thrust, the avionics' shutdown.
+  - The jet yaws toward the stopped engine; hold it with the rudder.
+  - #term("Not modelled"): the avionics' shutdown on the landing roll.
 ]
 
 === Flap malfunctions <emergency-flaps>

@@ -19,7 +19,7 @@
 + לטוס לעמדת טרום המגע, מאחורי מטוס התדלוק ומתחתיו, ואז לעמדת המגע. הבומר עונה על כל שלב בקשר (בהמשך).
 + להתנתק בכל רגע במקש #key("A/R DISC: disconnect from the boom"). כשהמכלים מלאים, הבום משתחרר מעצמו.
 
-הטיסה עצמה היא נוהל של המטוס, עם העמדות, הנורות והמגבלות: #other("f16i", "air-refuelling"), #other("f16d", "air-refuelling") וכן #other("f35i", "air-refuelling").
+הטיסה עצמה היא נוהל של המטוס, עם העמדות, הנורות והמגבלות: #other("f16i", "air-refuelling"), #other("f16d", "air-refuelling"), #other("f35i", "air-refuelling") וכן #other("f15i", "air-refuelling").
 
 === הקריאות של מטוס התדלוק <tanker-calls>
 

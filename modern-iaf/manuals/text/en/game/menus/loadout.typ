@@ -2,7 +2,7 @@
 
 #idx("Loadout")#idx("Arming")On this screen you choose what the jet carries on the mission: its #term("loadout"). Open it from the briefing with #scr("tab_arming") or #scr("edit") (@briefing-go).
 
-What each jet may carry on each #term("station"), and what each store is for, is in the jet's own manual: the #other("f16i", "stores"), the #other("f16d", "stores") and the #other("f35i", "stores").
+What each jet may carry on each #term("station"), and what each store is for, is in the jet's own manual: the #other("f16i", "stores"), the #other("f16d", "stores"), the #other("f35i", "stores") and the #other("f15i", "stores").
 
 #screen("loadout_f16i_inventory", [The Loadout screen of the Sufa.])
 
@@ -72,7 +72,7 @@ The switch is off when the game starts. It keeps its position until you quit.
 #idx("Saved loadouts")The list #scr("lo_loadouts") holds:
 
 - the mission's own loadout, marked #scr("lo_mission"): what the mission gives the jet;
-- the loadouts a real jet of this type was seen carrying, each marked #scr("lo_real") (the Sufa has one: air-to-air,
+- the loadouts a real jet of this type was seen carrying, each marked #scr("lo_real") (the Ra'am has one, a strike load of six penetrating GBU-31 bombs; the Sufa has one: air-to-air,
   long range);
 - your saved loadouts for this jet, each marked #scr("lo_saved").
 
@@ -112,7 +112,7 @@ The game keeps your last loadout for each jet with your pilot (@pilots). The jet
 
 A loadout you saved before a rule existed still loads whole. The screen then shows the reason, and #scr("fly") stays off until the loadout meets the rule.
 
-#note[The amber balance warning applies to the Sufa and the Barak. The Adir's track shows the difference between its wings without a warning.]
+#note[The amber balance warning applies to the Sufa, the Barak and the Ra'am. The Adir's track shows the difference between its wings without a warning.]
 
 === Leaving the screen <loadout-leave>
 

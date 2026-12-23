@@ -57,4 +57,4 @@ To leave a flight at any moment:
 + Press #key("Eject (press 3 times)") three times.
   #then[The seat leaves the jet. Every sound and the radio stop. The view stays outside, on the seat and the jet, then moves to your parachute.]
 
-The flight is over; its debrief opens about 9 seconds after the last press (@debrief). When to eject from the jet is in its manual: the #other("f16i", "ejection"), the #other("f16d", "ejection") and the #other("f35i", "ejection").
+The flight is over; its debrief opens about 9 seconds after the last press (@debrief). When to eject from the jet is in its manual: the #other("f16i", "ejection"), the #other("f16d", "ejection"), the #other("f35i", "ejection") and the #other("f15i", "ejection").

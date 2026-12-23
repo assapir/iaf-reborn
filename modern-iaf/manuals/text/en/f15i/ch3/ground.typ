@@ -67,14 +67,14 @@ On a start from the jet's own power, the emergency generator comes on line withi
 + Fire warning light (#row("lamp_eng_fire_0") or #row("lamp_eng_fire_1")): push.
 + If the light stays on: throttle OFF, fire extinguisher discharge, JFS switch OFF#to[section III, "Engine fire during start", page 3-4].
 
-#in-sim[#term("Not modelled"): a fire in the start. A fire comes from battle damage only (@emergency-fire).]
+#in-sim[#term("Not modelled"): a fire in the start. A fire comes from a hit, or is the course's engine fire on the take-off roll or in flight (@emergency-fire).]
 
 === Air conditioning on the ground <emergency-ecs-ground>
 #state("none")
 
 An #term("ECS") caution on the ground with both engines running means the cooling of the avionics has failed, and the avionics can be damaged by heat. Set the cockpit temperature control switch to AUTO and the air source knob to BOTH. If the caution stays on for 2 minutes, shut down either engine: the jet then shuts down its avionics by itself to protect them. If it does not, turn off every avionics set but the UHF radio and shut down the other engine as soon as practical#to[section III, "ECS malfunctions", page 3-4]. On one engine the cooling air can also run short; the jet's avionics then shut down, and the only sign is blank displays. Raise that engine to 73~% RPM: normal operation resumes within two minutes#to[section III, "Single engine operation (automatic avionics shutdown)", page 3-4].
 
-#in-sim[#term("Not modelled"): the air conditioning and the avionics' cooling.]
+#in-sim[#term("Not modelled"): the avionics' cooling and the ECS cautions.]
 
 === Brake overheat <emergency-brake-overheat>
 #state("part")
@@ -126,7 +126,7 @@ On the ground the jet can veer with a blown tyre, nose gear shimmy, a steering f
 
 A pressure fault is felt in the ears and read on the cabin altimeter. On the ground, if the cabin altimeter does not read the field's elevation, turn the emergency vent handle before you open the canopy: a canopy opened under pressure can tear off#to[section III, "Cabin pressurization malfunction", page 3-6].
 
-#in-sim[The cabin's pressure follows its schedule while an engine supplies the air (@ecs). #term("Not modelled"): the emergency vent.]
+#in-sim[The cabin's pressure follows its schedule while an engine supplies the air; #row("EMER_VENT") pulled dumps it and shuts off the cockpit's ECS air (@ecs).]
 
 === Ground egress <emergency-egress>
 #state("part")
@@ -138,4 +138,4 @@ Agree with the rear seat on how you leave before you start. If time is very shor
 + G-suit: disconnect.
 + Canopy: open#to[section III, "Ground egress", page 3-7].
 
-#in-sim[The canopy opens and shuts: #row("CANOPY"). #term("Not modelled"): the harness and leaving the seat.]
+#in-sim[The canopy opens and shuts: #row("CANOPY"). #row("CANOPY_JETT") throws it off. #term("Not modelled"): the harness and leaving the seat.]

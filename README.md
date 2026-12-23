@@ -37,12 +37,13 @@ open: [docs/status.md](docs/status.md).
   <img src="modern-iaf/branding/lockup_en_light.svg" alt="Modern IAF, הזרוע הארוכה: four F-35s over the two names" height="120">
 </picture>
 
-Modern IAF (in Hebrew: הזרוע הארוכה) is a flight sim of today's Israeli Air Force: three jets (F-16I Sufa, F-16D
-Barak, F-35I Adir), 3D cockpits, Israel at full scale, a training course, in Hebrew and English. Pictures from the sim: the
+Modern IAF (in Hebrew: הזרוע הארוכה) is a flight sim of today's Israeli Air Force: four jets (F-16I Sufa, F-16D
+Barak, F-35I Adir, F-15I Ra'am), 3D cockpits, Israel at full scale, a training course, in Hebrew and English. Pictures from the sim: the
 [showcase page](https://moderniaf.fly/) (its source: `site/`, built by `python3 site/src/build.py`).
 
-**It needs no data from the original game.** Setup downloads open data once (0.6 GB of heights, 8.3 GB of
-satellite colour tiles and the Survey of Israel's 17.3 GB of aerial photo sheets) and builds the sim's data into `assets/`.
+**It needs no data from the original game.** Setup downloads open data once: the ready-made ground (3.7 GB of
+heights and imagery). When the download server does not answer, it builds the ground from the sources (0.6 GB of
+heights, 8.3 GB of satellite colour tiles and the Survey of Israel's 17.3 GB of aerial photo sheets).
 
 ```sh
 ./modern-iaf-setup     # the setup wizard: downloads the open data and builds the sim's data

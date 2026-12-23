@@ -45,7 +45,7 @@ Each wing has one pylon station, 2 on the left and 8 on the right, with two miss
     [Operating weight with the CFTs: the jet and its crew], [37,000 lb],
     [Internal fuel, the CFTs included], [22,665 lb],
     [Maximum take-off weight], [81,000 lb],
-    [Stations], [The wing, conformal and centreline stations of @aircraft-stations, by the stores the Ra'am carries; the intake pods' stations are not drawn],
+    [Stations], [The wing, conformal and centreline stations of @aircraft-stations, by the stores the Ra'am carries. The two pods under the intakes show on the jet from outside and have no station on the stores screen],
   )
 
   The rear seat is #term("not modelled"): you fly from the front seat and do the rear seat's work from there.

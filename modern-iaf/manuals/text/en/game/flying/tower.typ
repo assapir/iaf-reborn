@@ -2,7 +2,7 @@
 
 #idx("Tower")#idx("Radio calls")On the ground every phase of a cold start waits for the #term("tower"): the engine start, the taxi, entering the runway and the take-off. You ask, the tower answers, and its answer is your #term("clearance"). This section gives the calls in order.
 
-Each jet's manual gives the procedure between the calls: the #other("f16i", "cold-start"), the #other("f16d", "cold-start") and the #other("f35i", "cold-start") for the start and the take-off; the #other("f16i", "landing"), the #other("f16d", "landing") and the #other("f35i", "landing") for the landing.
+Each jet's manual gives the procedure between the calls: the #other("f16i", "cold-start"), the #other("f16d", "cold-start"), the #other("f35i", "cold-start") and the #other("f15i", "cold-start") for the start and the take-off; the #other("f16i", "landing"), the #other("f16d", "landing"), the #other("f35i", "landing") and the #other("f15i", "landing") for the landing.
 
 === The Call the tower key and its menu <tower-menu>
 

@@ -22,5 +22,5 @@ The messages are listed on the ICAWS format of the #term("PCD") (@pcd).
   - *Messages the sim shows.* The warning ENG FIRE; the cautions MASTER CAUTION, RWR AIR THREAT and RWR SAM THREAT; the advisories SPEED BRAKE and ECM ON; and a line for each system hit in battle.
   - *MASTER CAUTION* lights with any battle damage.
   - *The voice* says "Pull up" (@hmd), "Caution" after battle damage, "Warning" for a fire or engine damage, "Bingo" (@fuel), and the countermeasures' "Chaff flare", "Counter", "Low" and "Out" (@ew).
-  - *#term("Not modelled").* Messages of the systems that are not modelled; faults that come by themselves: a fault comes only from battle damage.
+  - *#term("Not modelled").* Messages of the systems that are not modelled; faults that come by chance: the causes of a fault are in @emergency-general.
 ]

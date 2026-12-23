@@ -55,7 +55,7 @@ A joystick's hat turns the head to the same eight directions.
   (auto, 1fr),
   ([Key], [The head moves]),
   [#key("Lean left"), #key("Lean right")], [6 cm to the side.],
-  [#key("Lean forward")], [10 cm forward. Held for about a second, it goes on to 30 cm in the Sufa and the Barak. In the Adir it moves 2 cm.],
+  [#key("Lean forward")], [10 cm forward. Held for about a second, it goes on to 30 cm in the Sufa, the Barak and the Ra'am. In the Adir it moves 2 cm.],
   [#key("Lean back")], [10 cm back.],
   [#key("Raise the head")], [10 cm up.],
   [#key("Lower the head")], [15 cm down.],
@@ -70,8 +70,8 @@ The head stops short of the canopy and the panels. The pilot's body hides while 
 #grid-table(
   (auto, 1fr),
   ([Key], [Shows]),
-  [#key("Full view of the left MFD")], [The left display of the Sufa and the Barak. In the Adir: its one wide display.],
-  [#key("Full view of the right MFD")], [The right display of the Sufa and the Barak. In the Adir: its one wide display.],
+  [#key("Full view of the left MFD")], [The left display of the Sufa, the Barak and the Ra'am. In the Adir: its one wide display.],
+  [#key("Full view of the right MFD")], [The right display of the Sufa and the Barak. In the Ra'am: the centre display. In the Adir: its one wide display.],
 )
 
 The jet flies on, and every other key works as from the seat. Click the display's buttons with the mouse. To go back to the seat, press the same key again or #keycap("Esc"). The other display's key cuts straight to that display.

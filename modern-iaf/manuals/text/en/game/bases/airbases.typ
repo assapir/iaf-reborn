@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Air bases")The game has five Israeli Air Force bases, each at its real place, with its real runways, taxiways and aprons. Three of them are the homes of the jets you fly, and your flights start there.
+#idx("Air bases")The game has five Israeli Air Force bases, each at its real place, with its real runways, taxiways and aprons. Four of them are the homes of the jets you fly, and your flights start there.
 
 === The five bases <airbases-list>
 
@@ -10,7 +10,7 @@
   [#idx("Ramon")#scr("base_ramon")], [LLRM], [648 m (2,126 ft)], [The F-16I #scr("sufa"), 201 Squadron "The One".],
   [#idx("Ramat David")#scr("base_ramat_david")], [LLRD], [56 m (185 ft)], [The F-16D #scr("barak"), 109 Squadron "The Valley".],
   [#idx("Nevatim")#scr("base_nevatim")], [LLNV], [405 m (1,330 ft)], [The F-35I #scr("adir"), 116 Squadron "Lions of the South".],
-  [#idx("Hatzerim")#scr("base_hatzerim")], [LLHB], [221 m], [The F-15I #scr("raam"), 69 Squadron "The Hammers". This jet comes in a later version.],
+  [#idx("Hatzerim")#scr("base_hatzerim")], [LLHB], [221 m], [The F-15I #scr("raam"), 69 Squadron "The Hammers".],
   [#idx("Tel Nof")#scr("base_tel_nof")], [LLEK], [59 m], [The F-15 #scr("baz"), 133 Squadron "Knights of the Twin Tail". This jet comes in a later version.],
 )
 
@@ -45,6 +45,10 @@ The lengths are those of the pavement the game draws. At Ramat David, Nevatim, H
 
 The headings in the table are true headings. The jet's compass reads about 1° less on the same runway. The briefing and the notebook give the compass figure: 246° for Ramon's 25R, 265° for Ramat David's 27 and 256° for Nevatim's 26L.
 
+=== Arresting cables <airbases-cables>
+
+#idx("Arresting cable")Some runways at Ramon, Ramat David, Nevatim, Hatzerim and Tel Nof carry arresting cables across them. Only the Ra'am's hook catches a cable: lower the hook with #key("Arresting hook (DOWN / UP)") and roll over the cable to stop in a short distance. The speed limit and the hook's cautions are in the #other("f15i", "gear").
+
 === The runway each tower uses <airbases-takeoff>
 
 #idx("Take-off runway")Each base's #term("tower") sends departures to one runway end. Flights from the base take off from it.
@@ -63,7 +67,7 @@ The headings in the table are true headings. The jet's compass reads about 1° l
 
 #idx("Parking spot")A flight that starts cold starts with the jet on its parking spot at its home base, its wheels on the concrete (@mission-list-scramble).
 
-#idx("Shelter")At Ramon, Ramat David, Nevatim and Tel Nof, and for the Sufas at Hatzerim, the spot is inside a hardened shelter: the jet stands in the middle of the shelter with its nose to the open door. Each type has four shelters, one for each jet of a flight. At Ramon the Sufas start at the ends of the loop taxiways in the north-east of the base. At Hatzerim the Sufas start by the end of runway 28L, and the F-15Is in a row on an apron by the taxiway.
+#idx("Shelter")At every base the spot is inside a hardened shelter: the jet stands in the middle of the shelter with its nose to the open door. Each type has four shelters, one for each jet of a flight. At Ramon the Sufas start at the ends of the loop taxiways in the north-east of the base. At Hatzerim the Sufas and the Ra'ams start in shelters.
 
 From the spot a taxi route leads over the taxiways to the take-off runway. Out of a shelter it runs straight out of the door, across the shelter's concrete apron to its loop taxiway, then along the taxiways. The briefing's map draws it as a dashed line (@briefing-map). The signs along it are explained in @ground-signs-signs.
 

@@ -37,5 +37,5 @@ What each station may carry, and each store's limits of speed, g and release, ar
   - *Crosswind.* No limit. The jet keeps to the runway in a 25 kt crosswind.
   - *Centre of gravity.* The fuselage tanks' fuel moves it; the wing and external tanks and the stores sit at it. With ENG FEED left at FWD it passes the aft limit, and the jet is less stable in pitch. The tanks' positions and the limit are inferred.
   - *Brakes.* A full stop from about 150 kt at a heavy landing weight (1.4 times the #jet.short's weight with full internal fuel) takes them to their energy limit; past it they fade, and they are gone at 1.25 times it. They cool over about 15 minutes. The figures are inferred.
-  - #term("Not modelled"): the hook and the arresting gear, the stores' own limits.
+  - #term("Not modelled"): the #jet.short's hook and engagement limits, the stores' own limits.
 ]

@@ -31,7 +31,7 @@ The conformal tanks change the handling little. The jet is looser in yaw: it sho
 Stores released in pairs, and missiles fired from the wing tips, do not disturb the jet. A 300-gallon centreline tank pushes the jet to negative g as it leaves, up to −1.5 g when full and supersonic. One 370-gallon wing tank dropped alone gives up to +1 g and 15° of bank away from it#fm[section VI, "Store separation", page 6-8].
 
 #in-sim[
-  - *Weight and drag.* Each store, rack, pod and tank has its weight and its drag. The jet accelerates, climbs and turns worse with them, and burns more fuel.
+  - *Weight and drag.* Each store, rack, pod and tank has its weight and its drag. The jet accelerates, climbs and turns worse with them, and burns more fuel. A store's drag grows with speed, most near and above Mach 1 (inferred).
   - *Asymmetry.* A heavy wing rolls the jet toward it, more under g; the roll trim holds it. The side with more drag yaws the jet toward it. A store released from one wing leaves the jet rolling toward the other.
   - *#term("CAT III").* The switch changes the limits (@limits-g). A category III load lowers the directional stability above the CAT III line: at CAT I the jet yaws off near 25°.
   - #term("Not modelled"): the lower stability with category I stores, the looseness in yaw with the conformal tanks, every oscillation and buffet, the yaw from the roll trim, the push of a tank as it leaves.

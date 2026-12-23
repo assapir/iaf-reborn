@@ -2,7 +2,7 @@
 
 #layout-head
 
-The targeting pod is a camera with a laser, hung under the right side of the intake. It shows a picture of the ground, holds its aim on a point or a vehicle, and marks the target with its laser for the laser-guided bombs#dcs["Targeting/sensor pods", page 41]. In this two-seat jet the rear crew member works the pod; in the sim you do. The pod is a store: it must be loaded (@stores).
+The targeting pod is a camera with a laser, hung under the right side of the intake. Its infrared camera (FLIR) and its television camera show a black and white picture of the ground; the pod holds its aim on a point or a vehicle, and marks the target with its laser for the laser-guided bombs#dcs["Targeting/sensor pods", page 41]. In this two-seat jet the rear crew member works the pod; in the sim you do. The pod is a store: it must be loaded (@stores).
 
 === Power
 
@@ -19,6 +19,7 @@ The two pictures of the format are in @fig-d-mfd_formats.
   [#osb(1)], [STBY / A-G], [Standby: the picture, no track, no laser. A-G: the working mode.], [],
   [#osb(2)], [WIDE / NARO], [The field of view.], [],
   [#osb(3)], [LASR], [Fires the laser; inverse while it fires.], [#key("Laser designator")],
+  [#osb(6)], [WHOT / BHOT / TV], [The picture, a step at each press: the infrared picture with hot white, with hot black, or the television camera's.], [],
   [#osb(7)], [CZ], [Cursor zero: the pod back on the designated point.], [],
   [#osb(20), #osb(19)], [the zoom arrows], [The zoom: 1, 2, 4, 8.], [],
 )
@@ -34,6 +35,7 @@ Make the TGP the SOI (@mfd). Then:
   [The cursor keys], [The pod slews; the name reads INR. On release it holds the ground point: AREA.], [#key("Slew EO sensor / radar cursor up")],
   [TMS up], [POINT: the pod follows the vehicle under the cross. With none there: AREA.], [#key("Radar: bug / lock (TMS up)")],
   [TMS right], [AREA: the pod holds the ground point under the cross.], [#key("Radar: next submode, ACM 10 x 60 (TMS right)")],
+  [TMS left], [The infrared picture's polarity: hot white or hot black. From TV: hot white.], [#key("Radar: ACM slew (TMS left)")],
 )
 
 #then[Once the pod tracks, the #term("HUD")'s box sits on the pod's aim point with its slant range.] When the jet's body hides the aim point the format shows *MASK* and the laser holds.
@@ -47,6 +49,8 @@ Make the TGP the SOI (@mfd). Then:
 
 #in-sim[
   - The laser fires only in A-G, armed, with the aim point in sight. When the pod leaves A-G (STBY, or its power lost), the laser stops; fire it again once the pod works.
+  - The infrared picture shows heat, the same by night as by day: water is colder than the land by day and warmer by night, and vehicles and aircraft show warm. The television picture shows the light there is, so it is dark at night.
+  - With the Settings' volumetric clouds, a cloud hides what is behind it in the infrared picture; the television picture sees through.
   - The cooling time, the masking angle and the automatic laser's layout are inferred.
-  - #term("Not modelled"): the picture's polarity (WHOT, BHOT) and its television picture; the laser's spot search and tracking of another laser.
+  - #term("Not modelled"): the laser's spot search and tracking of another laser.
 ]

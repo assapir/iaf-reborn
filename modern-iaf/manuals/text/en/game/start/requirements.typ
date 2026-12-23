@@ -16,7 +16,7 @@ Setup downloads all its data once, under open licences. The sources and their li
   (auto, 1fr, 1.4fr),
   ([Program], [What it is for], [How to install it]),
   [Rust (cargo)], [Builds the game's program.], [Linux: with your distribution's package manager, or rustup.rs. macOS: Homebrew. Windows: winget.],
-  [Godot 4.7], [Runs the game and the setup wizard.], [Linux: with your distribution's package manager, or godotengine.org. macOS: Homebrew. Windows: winget.],
+  [Godot 4.7 or 4.8], [Runs the game and the setup wizard.], [Linux: with your distribution's package manager, or godotengine.org. macOS: Homebrew. Windows: winget.],
   [GDAL], [Reads the terrain heights and the imagery. Cuts the inland water, the buildings and the roads from the map data.], [Linux: with your distribution's package manager (GDAL's command-line tools). macOS: Homebrew. Windows: the GISInternals installer.],
   [curl], [Downloads the data.], [Linux: with your distribution's package manager. macOS and Windows 10 or later have it.],
 )
@@ -33,15 +33,17 @@ On Windows, Rust also needs the C++ workload of Microsoft's Visual Studio Build 
   (auto, 1fr),
   ([], [Size or time]),
   [Download, once], [The ready-made ground: 3.7 GB.],
+  [Download time], [About 5 minutes at 100 Mbit/s for the ready-made ground.],
   [Disk use], [About 3.8 GB],
+  [Free space the first setup needs], [About 5.1 GB],
   [Download when the ground is built on your computer], [Terrain heights: 627 MB. Satellite imagery: 8.3 GB. The Survey of Israel's sheets not on the disk yet: up to 17 GB (@setup-imagery).],
   [Disk use then], [About 30 GB: 12.6 GB, and the sheets' 17 GB],
   [Time of the first setup then], [About 1 hour 42 minutes],
 )
 
-Setup builds the ground on your computer only when the game's download server does not answer. The times were measured on a laptop with 8 processor threads. Before the first setup, the game's program is built once; that took about 6.5 minutes on the same laptop.
+Setup builds the ground on your computer when the game's download server does not answer; the other cases are in @setup-imagery. The times were measured on a laptop with 8 processor threads. Before the first setup, the game's program is built once; that took about 6.5 minutes on the same laptop.
 
-The optional step #stp("step_sim-textures") downloads about 310 MB more. The wizard shows each optional step's download and disk use under the step's name (@setup-steps).
+The optional steps download more: #stp("step_sim-scenery") 0.52 GB and #stp("step_sim-textures") about 310 MB. #stp("step_sim-models") downloads about 18 MB. The wizard shows each optional step's download and disk use under the step's name (@setup-steps).
 
 When the free space is too small for every imagery file, setup reads a part of them online during the build and keeps the rest. The first page then says how much it reads online.
 

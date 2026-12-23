@@ -17,7 +17,7 @@ Every command with its key is listed on the key card, @keys.
 #idx("Keys, changing")
 + Select the command's row.
   #then[The row's key reads #scr("press_key")]
-+ Press the new key, alone or together with one modifier key.
++ Press the new key, alone or together with up to two modifier keys.
   #then[The row shows the new key, and a #scr("default") button.]
 
 #keycap("Esc") in place of a key leaves the command as it was.

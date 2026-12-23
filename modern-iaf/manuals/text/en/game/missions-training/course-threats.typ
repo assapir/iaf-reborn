@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Training course, phase 8")Phase 8, Threats and electronic warfare, has three #term("lesson")s by day, one at night and check ride 8, each a full sortie from the jet's home base to the Ovda range and back, with Site 2, a Tor-M1, up; check ride 8 adds Site 3, a ZSU-23-4. The briefing in the game gives the lesson's steps, and the jet's flight manual gives the threat warning and the weapons: the #other("f16i", "ew"), the #other("f16d", "ew") and the #other("f35i", "ew").
+#idx("Training course, phase 8")Phase 8, Threats and electronic warfare, has three #term("lesson")s by day, one at night and check ride 8, each a full sortie from the jet's home base to the Ovda range and back, with Site 2, a Tor-M1, up; check ride 8 adds Site 3, a ZSU-23-4. The briefing in the game gives the lesson's steps, and the jet's flight manual gives the threat warning and the weapons: the #other("f16i", "ew"), the #other("f16d", "ew"), the #other("f35i", "ew") and the #other("f15i", "ew").
 
 #grid-table(
   (auto, 1fr, 1fr),

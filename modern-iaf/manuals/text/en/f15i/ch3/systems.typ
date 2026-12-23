@@ -22,7 +22,7 @@ Treat any odour you cannot name as toxic, and do not take the air conditioning's
 
 The CANOPY UNLOCKED caution means the lock has moved to unlocked, or the canopy's initiator lanyard has come off: slow below 250 kt, turn the emergency vent handle below 25,000 ft, and move the canopy control handle fully forward. With the canopy gone the radio may still work up to about 400 kt, but slow as much as you can and keep inside the cockpit's shelter; the rear seat has the worst of the wind. Slow to 200 kt at most, descend as low as practical, and land as soon as practical#to[section III, "Canopy unlocked inflight/loss of canopy", page 3-20].
 
-#in-sim[#term("Not modelled"): the canopy's lock and its loss.]
+#in-sim[The CAN UNLKD light is on while the canopy is not closed and locked; #row("CANOPY_JETT") throws it off (@canopy-seat). #term("Not modelled"): a canopy lost by itself.]
 
 === Air conditioning and bleed air <emergency-ecs>
 #state("none")
@@ -31,7 +31,7 @@ The CANOPY UNLOCKED caution means the lock has moved to unlocked, or the canopy'
 - *Bleed air.* A leak of the engines' hot air can show in many ways and needs action at once. One BLEED AIR caution: air source knob to the other engine; if it stays on, that throttle IDLE. Both: air source knob OFF, below 25,000 ft#to[section III, "Bleed air caution", page 3-20].
 - *#term("ECS") caution.* Low flow or high temperature of the avionics' cooling air: the avionics can be damaged by heat. Hold 250 to 450 kt (75 to 85~% #term("RPM")); if it stays on, non-essential avionics OFF and the emergency vent handle turned and pulled below 25,000 ft; if it still stays on, cabin temperature switch OFF. The radar suffers first. With this caution on at the landing, the avionics may shut themselves down on the roll: the #term("HUD") and the displays go blank#to[section III, "ECS caution", pages 3-20 and 3-20A].
 
-#in-sim[#term("Not modelled"): the air conditioning, the bleed air and the avionics' cooling.]
+#in-sim[#term("Not modelled"): the bleed air's and the avionics' cooling faults. The air conditioning's controls work (@ecs).]
 
 === Fuel boost pumps <emergency-boost-pumps>
 #state("none")
@@ -53,8 +53,8 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 
 #in-sim[
   - A leak after a hit #sym.arrow.r *the console says "Fuel leak - reduce throttle", and the jet loses a quarter of its full-afterburner fuel flow on top of what the engines burn,* with the engines running or not.
-  - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). A failed transfer pump leaves the left wing tank's fuel to gravity: it transfers slower. #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. FUEL LOW lights its light; FUEL LOW, the bingo caution and XFER PUMP light MASTER CAUTION (@fuel).
-  - #term("Not modelled"): an external or conformal tank that will not transfer, the venting.
+  - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. FUEL LOW lights its light; FUEL LOW and the bingo caution light MASTER CAUTION (@fuel).
+  - #term("Not modelled"): a transfer pump's failure, an external or conformal tank that will not transfer, the venting.
 ]
 
 === Generator failure <emergency-generator>
@@ -101,7 +101,7 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
   - #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems' pressures, each on its engine's pump; the damage empties #term("PC1").
   - A utility pump low lights L PUMP or R PUMP, and a pump low the HYD light, with MASTER CAUTION (@hydraulic).
   - The course's hydraulic emergency takes PC1, or shuts utility circuit A: the gear by #row("ALT_GEAR"), the brakes and steering by #row("EMER_BRAKE").
-  - #term("Not modelled"): the other circuits' failures and their reservoir level sensing.
+  - #term("Not modelled"): a failure of the other circuits.
 ]
 
 === Flight control failures <emergency-flight-controls>
@@ -116,9 +116,9 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
 + *Runaway trim.* There is enough control to land with a runaway trim in any direction. Leave the ratio switches in AUTO; the take-off trim button may bring the trim back near neutral; the AFCS ESS AC circuit breakers cut the trim's power and leave the rest#to[section III, "Runaway trim", page 3-24].
 
 #in-sim[
-  - #row("CAS_PITCH"), #row("CAS_ROLL"), #row("CAS_YAW"), #row("PITCH_RATIO") and #row("TO_TRIM") work as in @flight-controls. A trim runaway (a failure of the sim's failure list) drives the roll trim to its stop; #row("TO_TRIM") does not bring it back.
+  - #row("CAS_PITCH"), #row("CAS_ROLL"), #row("CAS_YAW"), #row("PITCH_RATIO") and #row("TO_TRIM") work as in @flight-controls.
   - Damage to the flight controls #sym.arrow.r *the console says "Total flight control": the control surfaces stay where they are, and the stick does nothing.* Eject.
-  - #term("Not modelled"): the CAS's three channels and their failures, the rudder cables, the pitch trim's runaway.
+  - #term("Not modelled"): the CAS's three channels and their failures, the rudder cables, a trim runaway.
 ]
 
 === Speed brake and boarding steps <emergency-speed-brake>

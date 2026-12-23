@@ -47,5 +47,5 @@ The steering mode chosen on the HSI (NAV, TACAN, ILS, ground track and others) d
     + Press the TDC's full action. #then[With INS, the INS takes the radar's velocity and its position stops drifting (inferred); the position error it has built up stays, for an UPDT submenu to correct. The steering shows it only with the INS as the present position source. With MN, the page's MN error is zero for 5 minutes. The errors settle again.]
     + Press push button 6, PVU, to return to the ground map.
     The MN's velocity error is on this page only: the sim's MN position stays exact. The page is not offered on the ground, and it closes when the radar leaves the air-to-ground modes or no display shows the air-to-ground radar. The 8 seconds and the MN's error are inferred#footnote[TO 1F-15E-1, figure 1-45 and pages 2-25, 2-26 and 2-100.].
-  - The TACAN submenu and its PROGRAM (twelve stations, the bases' five loaded) are built; the TACAN shows on the HSI. The AHRS and its compass panel have no panel: #nig
+  - The TACAN submenu and its PROGRAM (twelve stations, the bases' five loaded) are built; the TACAN shows on the HSI. The compass control panel works the AHRS heading (@instruments). #nig
 ]

@@ -209,7 +209,13 @@
   [ #ctl-ref(node)]
 }
 /// What the sim does with what a section describes: a paragraph led by the layout's words.
-#let in-sim(body) = block(width: 100%, inset: (x: 9pt, y: 7pt), radius: 2pt, fill: paper, stroke: 0.5pt + rule-c, [#strong(ui.in_sim)#h(0.6em)#body])
+// A list body: the title is sticky, so that a page break never leaves it alone above the list.
+#let in-sim(body) = block(width: 100%, inset: (x: 9pt, y: 7pt), radius: 2pt, fill: paper, stroke: 0.5pt + rule-c, {
+  if body.has("children") and body.children.any(c => c.func() == list.item) {
+    block(sticky: true, strong(ui.in_sim))
+    body
+  } else [#strong(ui.in_sim)#h(0.6em)#body]
+})
 
 // ---- The game's own words (the game manual) ----
 // A screen's, a button's or an option's name is drawn from the game's string tables, so the manual writes it as the

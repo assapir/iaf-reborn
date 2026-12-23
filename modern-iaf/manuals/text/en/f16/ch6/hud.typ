@@ -48,7 +48,7 @@ The helmet sight puts an aiming cross on the visor. Look at a target to point a 
 #in-sim[
   - #row("test-step-switch") moves only: the HUD's four test patterns#d34[page 1-158] are not drawn.
   - #row("drift") at DRIFT C/O (#key("DRIFT C/O (DRIFT C/O / NORM)")) #then[centres the flight path marker and the ladder.] At WARN RESET (#key("WARN RESET")) #then[the flashing FUEL cue and the repeating "Altitude" call stop.]
-  - #row("cont") (#key("HUD CONT (contrast): next step")) is partly modelled: #then[the symbols' edges wash out as it turns down.] The HUD draws no infrared picture for it to set.
+  - #row("cont") (#key("HUD CONT (contrast): next step")) is partly modelled: #then[the symbols' edges wash out as it turns down.] The navigation pod's picture has its own GAIN and LVL (@nav-pod).
   - The release modes' cues (TD box, steering line, solution and pull-up cues, the manual reticle, LOW) are described with the modes (@ag-weapons).
 ]
 

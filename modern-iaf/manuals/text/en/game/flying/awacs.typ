@@ -45,9 +45,9 @@ Read it part by part:
 + Set the radar's range above the distance in the call.
 + Look for the contact on the radar.
 
-How to work the radar and lock a target is in each jet's manual: the #other("f16i", "radar-aa"), the #other("f16d", "radar-aa") and the #other("f35i", "radar-aa").
+How to work the radar and lock a target is in each jet's manual: the #other("f16i", "radar-aa"), the #other("f16d", "radar-aa"), the #other("f35i", "radar-aa") and the #other("f15i", "radar").
 
-The calls are spoken in the AWACS's own voice, in the game's language, and show as lines at the top of the screen, like the #term("tower")'s (@tower-subtitles). Setting the jet's radios is in the #other("f16i", "radios"), the #other("f16d", "radios") and the #other("f35i", "radios"); the AWACS's calls reach you whatever the radios are set to.
+The calls are spoken in the AWACS's own voice, in the game's language, and show as lines at the top of the screen, like the #term("tower")'s (@tower-subtitles). Setting the jet's radios is in the #other("f16i", "radios"), the #other("f16d", "radios"), the #other("f35i", "radios") and the #other("f15i", "radios"); the AWACS's calls reach you whatever the radios are set to, except in the Ra'am: there you hear them on a radio tuned to #term("Preset", shown: "preset") 6, the Eitam's, so turn UHF 1 to 6 after take-off (#other("f15i", "radios")).
 
 === Asking the AWACS <awacs-requests>
 

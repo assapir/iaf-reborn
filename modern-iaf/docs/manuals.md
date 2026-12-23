@@ -26,7 +26,7 @@ arrangement with every panel and item numbered, 1.3 to 1.12 the systems; §2) an
 (3.1 to 3.8; §2 "Chapter 3"), chapter 4 "Limits" whole (4.1 to 4.4) and chapter 5 "Flight characteristics" whole (5.1 to
 5.5; §2 "Chapters 4 and 5"). The
 appendices (checklist, key card, controls, abbreviations, attributions, index) are drawn from the game's data, so they
-are whole. The Hangar's Manuals entry opens the four manuals, the game manual in the game's language
+are whole. The Hangar's Manuals entry opens the five manuals, the game manual in the game's language
 ([front-end.md](front-end.md) §1).
 
 Chapter 6 "Weapons and avionics" is written whole in the three jet manuals (§2 "Chapter 6"), with its pictures (the
@@ -71,10 +71,9 @@ chapter 6 holds section I's avionics and armament: the stick and throttle switch
 displays (MPD / MPCD frame, menus, rotation, take command), the UFC, the HUD, the INS, AHRS, TACAN and ILS, the radios,
 the IFF and the interference blanker, and the stores jettison systems with the armament panel. Where the flight manual
 holds only a reference (radar, the LANTIRN pods, TEWS, PACS, the weapons: "Refer to TO 1F-15E-34-1-1", which is not
-public), the section says so, gives what the project's own sources record (docs/f15i.md) and marks the rest open. The
-Ra'am's displays, radar format, UFC and navigation formats are not built (docs/f15i.md §4,
-research/f15i.md §10 phases 4a to 4h and 5): each section's "In the sim" box says "not in the game yet" and lists
-what is not modelled; chapter 6 therefore describes the real jet's controls first and the sim's keys after. Pictures
+public), the section says so, gives what the project's own sources record (docs/f15i.md) and marks the rest open. Each section's "In the sim" box
+says what the sim does with the displays, the radar, the UFC, navigation and the rest (docs/f15i.md §4) and lists what
+is not modelled; chapter 6 describes the real jet's controls first and the sim's keys after. Pictures
 of the cockpit show it as the player sees it, the shell setup makes from the FlightGear F-15 included (the user, 19
 December 2026: Ra'am pictures may be published with the FlightGear F-15's credit); "About this manual" credits it from
 `shared/credits.json` (the outline's `picture_credits`). The pictures were taken on the approved cockpit (A193) on 19

@@ -2,7 +2,7 @@
 
 #idx("מגדל")#idx("קריאות קשר")על הקרקע כל שלב בהתנעה קרה ממתין ל#term("מגדל"): התנעת המנוע, ההסעה, הכניסה למסלול וההמראה. הטייס מבקש, המגדל עונה, ותשובתו היא ה#term("אישור"). הסעיף הזה מפרט את הקריאות לפי הסדר.
 
-המדריך של כל מטוס מפרט את הנוהל שבין הקריאות. להתנעה ולהמראה: #other("f16i", "cold-start"), #other("f16d", "cold-start") וכן #other("f35i", "cold-start"). לנחיתה: #other("f16i", "landing"), #other("f16d", "landing") וכן #other("f35i", "landing").
+המדריך של כל מטוס מפרט את הנוהל שבין הקריאות. להתנעה ולהמראה: #other("f16i", "cold-start"), #other("f16d", "cold-start"), #other("f35i", "cold-start") וכן #other("f15i", "cold-start"). לנחיתה: #other("f16i", "landing"), #other("f16d", "landing"), #other("f35i", "landing") וכן #other("f15i", "landing").
 
 === מקש הקריאה למגדל והתפריט שלו <tower-menu>
 

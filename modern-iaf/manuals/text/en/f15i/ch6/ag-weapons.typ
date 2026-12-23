@@ -37,5 +37,5 @@ Weapon mode select aft, as in the air; the A-G HUD shows the gun's mode in windo
 #in-sim[
   - The jet's loads are the sim's records (@stores). The weapon keys above are the sim's; that they act as the real switches is inferred. The CDIP reticle works as the sim's CCIP and AUTO as its CCRP; DIRECT and MANUAL behave alike. The order the switch steps the modes in, and that they act on the GBU-28 alone, are inferred.
   - The A/G RDR format draws the ground map in its RBM and HRM modes and the ground moving target (@radar); the ARMT format shows the stations and the selected bomb (@stores).
-  - #term("Not modelled"): the WPN 1 and WPN 2 formats (none of the sim's stores for the #jet.short is a video weapon), the radar's beacon update, the programmable armament control set, and the LADD delivery (the jet carries no retarded bomb). #nig
+  - #term("Not modelled"): the WPN 1 and WPN 2 formats (none of the sim's stores for the #jet.short is a video weapon), the radar's beacon update, and the LADD delivery (the jet carries no retarded bomb). #nig
 ]

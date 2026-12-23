@@ -42,7 +42,7 @@ The HUD shows LIMIT beside the TF box when the climb needed is past the ride, an
 *Fly-ups.* The TFR pulls up at 2 g below half the clearance (FLY UP), at a slope too steep ahead (OBSTACLE) and when the climb has been past the ride for a second (G-LIMIT). The name flashes on the HUD and the voice calls "Pull up". In manual TF a fly-up comes only with MANUAL TF FLYUP at ENABLE (#key("MANUAL TF FLYUP switch")). Hold #key("Paddle switch: autopilot interrupted (hold)"), the one paddle switch on the stick, to hold a fly-up off. If the TFR stops under automatic TF (the RF switch at SILENT, the power lost), TF FAIL flashes on the HUD, rolls the wings level and pulls up until ADV MODE is let go.
 
 #in-sim[
-  - The FLIR's heat is drawn from the view: the brightness, with the sky and the water cold.
+  - The FLIR shows heat, the same by night as by day: the ground, the buildings, the trees and the water each have their own, and vehicles and aircraft show warm. With the Settings' volumetric clouds, a cloud hides what is behind it.
   - The warm-up time, the speed band, the ride's limits, the fly-up's share and the formats' layouts are inferred.
   - #term("Not modelled"): the TFR's weather and low-emission modes' own effects; LO TF.
 ]

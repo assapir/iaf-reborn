@@ -45,7 +45,7 @@ Before landing with a tyre known to be blown: jettison the stores but keep empty
 
 #idx("Hook")The hook under the tail catches a cable across the runway and stops the jet in a short distance. It is used whenever stopping on the runway left is in doubt: no brakes, an abort, a wet runway. Put #row("SW_HOOK") down at least 1,500 ft before the cable, slow as much as you can, and cross the cable in its middle, nosewheel on the runway, brakes off, aligned with the runway#fm[section III, "Cable arrestment", page 3-134].
 
-#in-sim[The switch lights the HOOK caution only; the sim's jets and runways have no hook and no cable.]
+#in-sim[The switch lights the HOOK caution only; the sim's #jet.short has no hook. The cables across some runways do not stop it.]
 
 === Landing with damage <emergency-damage-landing>
 #state("part")

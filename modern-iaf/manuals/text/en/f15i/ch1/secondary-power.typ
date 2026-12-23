@@ -31,5 +31,6 @@ During a start on the jet's own power the starter's generator powers the interco
 #in-sim[
   - *The start.* #row("JFS") at ON or #row("JFS_HANDLE") pulled starts the JFS; #row("lamp_jfs_ready_0") lights while it runs. The JFS turns one engine at a time, the right first, and only with that engine's #row("ENG_MASTER_R") or #row("ENG_MASTER_L") at ON (the F-16’s times with the #jet.short's own speeds): to 18~% #term("RPM") in about 13.5 seconds; with the throttle out of OFF the engine lights 5 seconds later and reaches idle about 15 seconds after that; then the JFS turns the left engine and lights it by itself, and stops once it runs (the speeds are the flight manual's, the times inferred). The finger lifts are drawn and do not move: #key("Left throttle OFF / IDLE") and #key("Right throttle OFF / IDLE") lift them.
   - *Sounds.* The starter's whine is heard while it runs.
-  - *#term("Not modelled").* The accessory gearboxes and the central gearbox as systems; the accumulators' pressure and JFS LOW; the hand pump; the starter's generator.
+  - *The starter's generator.* On a start without a generator or external power it lights #row("EMD") with each engine's RPM and temperature, and powers the voice's calls for the AMAD fire and the overtemperatures (inferred).
+  - *#term("Not modelled").* The accessory gearboxes and the central gearbox as systems; the accumulators' pressure and JFS LOW; the hand pump; the other systems that the starter's generator powers.
 ]

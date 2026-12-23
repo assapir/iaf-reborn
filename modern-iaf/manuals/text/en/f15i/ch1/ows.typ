@@ -28,5 +28,5 @@ From 85~% of the design limit, each overload is stored: the g, the percentage of
   - *HUD.* The HUD shows the present g and, as the allowed g, the overload warning system's: from the gross weight, the Mach number and the stores, read off the flight manual's charts, 9 g at most.
   - *Over-g.* Past 8.55 or −2.13 g the over-g is counted; past 9.3 or −2.3 g the structure is damaged; past 12.15 or −3.0 g the airframe fails (10.5 or −2.6 g once damaged). The margins over the limits are inferred. Past the damage load #sym.arrow.r *the structure is damaged: the master caution and more drag*; past the failure load the airframe fails.
   - *Tones and voice.* The 900 Hz tone from 85~% of the allowed g (or 1 g below it), beeping 4 times a second, 10 times from 92~%, and "Over G" from 100~%, as above.
-  - *#term("Not modelled").* The record of overloads and the OWS page.
+  - *Overloads.* The OWS format lists the stored overloads (@displays).
 ]

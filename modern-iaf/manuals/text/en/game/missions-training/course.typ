@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Training course")Each jet has its own training course: 47 #term("lesson")s in eight phases, from the first start-up to a full sortie. The course is the same in the F-16D Barak, the F-16I Sufa and the F-35I Adir, and each jet flies it from its home base: the Barak from Ramat David, the Sufa from Ramon, the Adir from Nevatim. You open it with #scr("sec_training") on the #scr("missions") screen (@mission-list-training).
+#idx("Training course")Each jet has its own training course: 47 #term("lesson")s in eight phases, from the first start-up to a full sortie. The course is the same in the F-16D Barak, the F-16I Sufa, the F-35I Adir and the F-15I Ra'am, and each jet flies it from its home base: the Barak from Ramat David, the Sufa from Ramon, the Adir from Nevatim, the Ra'am from Hatzerim. You open it with #scr("sec_training") on the #scr("missions") screen (@mission-list-training).
 
 #grid-table(
   (auto, 1fr, auto),

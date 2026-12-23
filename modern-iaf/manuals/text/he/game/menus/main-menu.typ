@@ -18,7 +18,7 @@
   ("JetCard", [הכרטיס], [#scr("squadron_l"), #scr("base_l") ו#scr("tail_number") של המטוס שנבחר.]),
   ("Fly", [#scr("fly")], [פותח את המסך #scr("missions") למטוס שנבחר: אימונים ושאר החלקים (@mission-list). הלחצן נבחר מראש כשהדת"ק נפתח, ולכן לחיצה על #keycap("Enter") ממשיכה ישר הלאה.]),
   ("credits", [#scr("credits")], [פותח את רשימת המקורות של המשחק והרישיונות שלהם, עם גרסת המשחק מתחת לכותרת. מקשי החצים גוללים אותה. אותה רשימה נמצאת ב@attributions.]),
-  ("manuals", [#scr("manuals")], [פותח את רשימת ארבעת המדריכים (@manuals-screen).]),
+  ("manuals", [#scr("manuals")], [פותח את רשימת חמשת המדריכים (@manuals-screen).]),
   ("quit", [#scr("quit")], [שואל #scr("quit_q"), ואז סוגר את המשחק (@start-game-quit).]),
 )
 

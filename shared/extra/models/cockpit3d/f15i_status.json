@@ -3,11 +3,11 @@
 "controls": {
 "GEN_L": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "GEN_R": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones (docs/f15i.md §4.1). The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "EMER_GEN": {
 "status": "works",
@@ -55,7 +55,7 @@
 },
 "INS": {
 "status": "works",
-"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob, with the F-15E's titling, HOLD while moving and the INS's drift (docs/f15i.md §4.5)."
+"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob, with the F-15E's titling, HOLD while moving and the INS's drift."
 },
 "RADAR": {
 "status": "works",
@@ -83,11 +83,11 @@
 },
 "RDR_ALT": {
 "status": "works",
-"note": "OFF, ON and OVERRIDE (TO Fig 1-44): ON powers the radar altimeter, its altitude on the HUD; OFF and OVERRIDE turn it off and, with the low altitude warning enabled, call \"Low altitude\" (docs/f15i.md §4.1)."
+"note": "OFF, ON and OVERRIDE (TO Fig 1-44): ON powers the radar altimeter, its altitude on the HUD; OFF and OVERRIDE turn it off and, with the low altitude warning enabled, call \"Low altitude\"."
 },
 "JTIDS": {
 "status": "works",
-"note": "Turns through OFF, POLL, NORM, SIL and HOLD: any position but OFF turns the data link on, its tracks on the TSD; NORM refreshes them every 4 s, POLL every 12 s, SIL receives only, HOLD keeps the last picture (inferred; docs/f15i.md §4.3). The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
+"note": "Turns through OFF, POLL, NORM, SIL and HOLD: any position but OFF turns the data link on, its tracks on the TSD; NORM refreshes them every 4 s, POLL every 12 s, SIL receives only, HOLD keeps the last picture (inferred). The targeting pod's power (the rear cockpit's TGT FLIR, the WSO's) comes with the generators."
 },
 "HUD_SYM": {
 "status": "works",
@@ -245,15 +245,15 @@
 },
 "emis_lmt": {
 "status": "works",
-"note": "EMIS LMT: lit while the UFC's EMIS LMT is selected; it does not light MASTER CAUTION (TO p. 1-38). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "EMIS LMT: lit while the UFC's EMIS LMT is selected; it does not light MASTER CAUTION (TO p. 1-38). The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "wca_0_0": {
 "status": "works",
-"note": "AI (the upper half of the row's first lens): the RWR's air intercept threat light. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "AI (the upper half of the row's first lens): the RWR's air intercept threat light. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "wca_0_1": {
 "status": "works",
-"note": "SAM (the lower half): the RWR's SAM threat light. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md \u00a74.1)."
+"note": "SAM (the lower half): the RWR's SAM threat light. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "wca_2": {
 "status": "partly",
@@ -261,63 +261,63 @@
 },
 "wca_3": {
 "status": "works",
-"note": "TF FAIL: lit by a terrain-following failure. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "TF FAIL: lit by a terrain-following failure. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_0_0": {
 "status": "works",
-"note": "Caution lights panel, row 1 left: PROGRAM: lit while the CMDS runs a program (the cause inferred). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 1 left: PROGRAM: lit while the CMDS runs a program (the cause inferred). The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_0_1": {
 "status": "works",
-"note": "Caution lights panel, row 1 right: MINIMUM: the chaff or flares at or under the CMDS's BINGO quantity. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 1 right: MINIMUM: the chaff or flares at or under the CMDS's BINGO quantity. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_1_0": {
 "status": "works",
-"note": "Caution lights panel, row 2 left: CHAFF: flashes for 1 s after a release, steady with the chaff gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 2 left: CHAFF: flashes for 1 s after a release, steady with the chaff gone. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_1_1": {
 "status": "works",
-"note": "Caution lights panel, row 2 right: FLARE: flashes for 1 s after a release, steady with the flares gone. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 2 right: FLARE: flashes for 1 s after a release, steady with the flares gone. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_2_0": {
 "status": "works",
-"note": "Caution lights panel, row 3 left: EMER BST ON: the emergency boost pump runs. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 3 left: EMER BST ON: the emergency boost pump runs. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_2_1": {
 "status": "works",
-"note": "Caution lights panel, row 3 right: BST SYS MAL: a boost pump fault. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 3 right: BST SYS MAL: a boost pump fault. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_3_0": {
 "status": "partly",
-"note": "Caution lights panel, row 4 left: NUCLEAR: the sim carries no nuclear stores, so it lights on the lamp test only. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 4 left: NUCLEAR: the sim carries no nuclear stores, so it lights on the lamp test only. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_3_1": {
 "status": "works",
-"note": "Caution lights panel, row 4 right: FUEL LOW: the jet's fuel low caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 4 right: FUEL LOW: the jet's fuel low caution. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_4_0": {
 "status": "works",
-"note": "Caution lights panel, row 5 left: L GEN: the left generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 5 left: L GEN: the left generator off line. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_4_1": {
 "status": "works",
-"note": "Caution lights panel, row 5 right: R GEN: the right generator off line. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 5 right: R GEN: the right generator off line. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_5_0": {
 "status": "works",
-"note": "Caution lights panel, row 6 left: ENGINE: an engine caution (the engine controls and oil). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 6 left: ENGINE: an engine caution (the engine controls and oil). The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_5_1": {
 "status": "works",
-"note": "Caution lights panel, row 6 right: FLT CONTR: a flight control caution (CAS and the ratios). The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 6 right: FLT CONTR: a flight control caution (CAS and the ratios). The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_6_0": {
 "status": "works",
-"note": "Caution lights panel, row 7 left: HYD: a hydraulic caution. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 7 left: HYD: a hydraulic caution. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "caution_6_1": {
 "status": "works",
-"note": "Caution lights panel, row 7 right: AV BIT: a BIT ended NO GO, until MASTER CAUTION is pressed; it does not light MASTER CAUTION. The legend's place is the DCS F-15E manual's (second-hand; docs/f15i.md §4.1)."
+"note": "Caution lights panel, row 7 right: AV BIT: a BIT ended NO GO, until MASTER CAUTION is pressed; it does not light MASTER CAUTION. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "LT_TEST": {
 "status": "works",
@@ -341,7 +341,7 @@
 },
 "HOOK": {
 "status": "works",
-"note": "DOWN lowers the hook, UP raises it on utility pressure (the HOOK caution in the systems' data). Down on the runway it catches a cable (docs/f15i.md §4.1)."
+"note": "DOWN lowers the hook, UP raises it on utility pressure (the HOOK caution in the systems' data). Down on the runway it catches a cable."
 },
 "PITCH_RATIO": {
 "status": "works",
@@ -385,15 +385,15 @@
 },
 "ANTI_ICE_WSHLD": {
 "status": "moves",
-"note": "The sim has no icing (an icing model waits on the user's word)."
+"note": "The sim has no icing."
 },
 "ANTI_ICE_PITOT": {
 "status": "moves",
-"note": "The sim has no icing (an icing model waits on the user's word)."
+"note": "The sim has no icing."
 },
 "ANTI_ICE_ENG": {
 "status": "moves",
-"note": "The sim has no icing (an icing model waits on the user's word)."
+"note": "The sim has no icing."
 },
 "LT_CONSOLE": {
 "status": "works",
@@ -419,20 +419,20 @@
 "note": "Three pulls within a second eject, as the E key."
 },
 "MPD_L": {
-"status": "partly",
-"note": "The F-15E's display formats through MENU 1 and 2 (docs/f15i.md §4.2-4.6): the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; the ENG, BIT, HUD repeater, VTRS, OWS and DTM formats are not built yet; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
+"status": "works",
+"note": "The F-15E's display formats through MENU 1 and 2: the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; ENG, OWS, BIT, VTRS, DTM and the HUD repeater; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
 },
 "MPD_R": {
-"status": "partly",
-"note": "The F-15E's display formats through MENU 1 and 2 (docs/f15i.md §4.2-4.6): the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; the ENG, BIT, HUD repeater, VTRS, OWS and DTM formats are not built yet; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
+"status": "works",
+"note": "The F-15E's display formats through MENU 1 and 2: the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; ENG, OWS, BIT, VTRS, DTM and the HUD repeater; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
 },
 "MPCD": {
-"status": "partly",
-"note": "The F-15E's display formats through MENU 1 and 2 (docs/f15i.md §4.2-4.6): the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; the ENG, BIT, HUD repeater, VTRS, OWS and DTM formats are not built yet; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
+"status": "works",
+"note": "The F-15E's display formats through MENU 1 and 2: the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; ENG, OWS, BIT, VTRS, DTM and the HUD repeater; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
 },
 "EMD": {
 "status": "works",
-"note": "Each engine's RPM, TEMP, FF, nozzle and oil pressure as TO figure 1-3 lays them out (IafFlight.instruments \"emd\", f15_emd.gd); RPM and TEMP only without a main generator or external power."
+"note": "Each engine's RPM, TEMP, FF, nozzle and oil pressure as TO figure 1-3 lays them out; RPM and TEMP only without a main generator or external power."
 },
 "ASI": {
 "status": "works"
@@ -484,11 +484,11 @@
 },
 "UFC_LCD": {
 "status": "works",
-"note": "The F-15E's UFC rows on the LCD (docs/f15i.md §4.5): the radios, the navigation and the update submenus; the F-15I's own LCD pages are not public, the F-15E's stand in."
+"note": "The F-15E's UFC rows on the LCD: the radios, the navigation and the update submenus; the F-15I's own LCD pages are not public, the F-15E's stand in."
 },
 "CAS_BIT": {
 "status": "works",
-"note": "Held on the ground with the holding brake on: the AFCS BIT runs 20 s, passed with every axis engaged (shown with the displays' slice)."
+"note": "Held on the ground with the holding brake on: the AFCS BIT runs 20 s, passed with every axis engaged."
 },
 "ROLL_RATIO": {
 "status": "works",
@@ -692,7 +692,7 @@
 },
 "COMPASS_SLAVE": {
 "status": "works",
-"note": "COMP, DG or SLAVED: the AHRS heading's mode (shown on the HSI with the displays' slice)."
+"note": "COMP, DG or SLAVED: the AHRS heading's mode (shown on the HSI)."
 },
 "COMPASS_NS": {
 "status": "works",
@@ -728,7 +728,7 @@
 },
 "ANTI_FOG": {
 "status": "works",
-"note": "COLD, NORMAL, HOT: the windshield's fog (docs/f15i.md §4.1)."
+"note": "COLD, NORMAL, HOT: the windshield's fog."
 },
 "TEMP_MODE": {
 "status": "works",
@@ -752,7 +752,7 @@
 },
 "FLYUP_ENABLE_GUARD": {
 "status": "moves",
-"note": "The guard lifts and closes; the switch under it does nothing in the sim."
+"note": "The guard lifts and closes over the FLYUP ENABLE switch."
 },
 "EWWS_ENABLE_GUARD": {
 "status": "works",

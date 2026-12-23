@@ -44,7 +44,7 @@ These steps are the front cockpit's interior check, in the order of its panels: 
   notes: (
     anti_ice: [A warm engine restarted without the anti-ice's air can start hot#to[section II, "Starting engines", page 2-7].],
     main_power: [The F-15 has no battery switch: the generators' switches are set ON before the start, and the jet's power comes once the engines turn the generators#to[section II, "Front cockpit interior check", the engine control panel, page 2-7].],
-    eng_master: [Each engine master switch opens its engine's fuel shut-off valve and powers the fuel transfer pumps; an engine couples to the JFS only with its switch ON#to[section I, "Engine master switches"]. In the sim both move and do nothing.],
+    eng_master: [Each engine master switch opens its engine's fuel shut-off valve and powers the fuel transfer pumps; an engine couples to the JFS only with its switch ON#to[section I, "Engine master switches"]. In the sim ON lets the JFS turn the engine; OFF cuts its fuel.],
   ),
 )
 
@@ -66,7 +66,7 @@ The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fue
   ),
   notes: (
     starter: [If the JFS does not start, set its switch to OFF and wait 30 seconds before the next try, so that it runs down#to[section II, "JFS start", the note, page 2-7].],
-    engine: [In the real jet the finger lift on the throttle couples the JFS to its engine; the engine turns, and the throttle goes to IDLE at 18~% RPM. The right engine is started first, so that the utility hydraulic pressure is checked on the right pump alone#to[section II, "Starting engines" and "Engine start", page 2-7]. In the sim one throttle step starts both engines together: the finger lifts are drawn on the throttles and do not move.],
+    engine: [In the real jet the finger lift on the throttle couples the JFS to its engine; the engine turns, and the throttle goes to IDLE at 18~% RPM. The right engine is started first, so that the utility hydraulic pressure is checked on the right pump alone#to[section II, "Starting engines" and "Engine start", page 2-7]. In the sim one press of #key("Throttle idle") does both: the right engine starts first, then the left by itself. The finger lifts are drawn on the throttles and do not move.],
     engine_gauges: [Abort the start if no oil pressure shows within one minute#to[section II, "Engine start", the caution, page 2-7].],
     jfs_off: [After the first engine the JFS uncouples by itself and is ready for the second; after the second it shuts down by itself#to[section II, "Starting engines", page 2-7].],
     other_engine: [The sim starts both engines in one sequence: this step is read only.],
@@ -90,9 +90,9 @@ This section of the card gathers the items of the flight manual's "Before taxiin
   ),
   notes: (
     avionics: [The F-15 has no avionics master switch: each system has its own; each display has its own power rocker#to[section I, "Multi-purpose display", figure 1-24, page 1-84]. #key("Avionics power") turns the three displays, the HUD and the sensor control panel's RADAR, RDR ALT and NAV FLIR on together.],
-    hud_on: [The BRT knob's detented OFF removes the HUD's power; turned clockwise it powers the HUD and sets the symbols' brightness#to[section I, "HUD controls", figure 1-21, page 1-68]. In the sim the knob has OFF and on.],
-    ins_align: [In the real jet GC, the full alignment, takes about 4 minutes and STOR, the stored-heading alignment, about 30 seconds; the INS may go to NAV once it reads OK#to[section II, "Before taxiing (front cockpit)", item 7e, page 2-8].],
-    to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the T/O trim light comes on#to[section II, "Before taxiing (front cockpit)", item 9, page 2-9]. In the sim the button moves only.],
+    hud_on: [The BRT knob's detented OFF removes the HUD's power; turned clockwise it powers the HUD and sets the symbols' brightness#to[section I, "HUD controls", figure 1-21, page 1-68]. In the sim a click turns the #term("HUD") off and on, and the wheel sets its brightness.],
+    ins_align: [In the real jet GC, the full alignment, takes about 4 minutes and STOR, the stored-heading alignment, about 30 seconds; the INS may go to NAV once it reads OK#to[section II, "Before taxiing (front cockpit)", item 7e, page 2-8]. In the sim GC takes 8 minutes and STOR 90 seconds (@navigation).],
+    to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the T/O trim light comes on#to[section II, "Before taxiing (front cockpit)", item 9, page 2-9]. In the sim, held, the button runs the roll trim to its take-off position and the T/O TRIM light comes on; the sim has no pitch trim.],
     flight_controls: [The real check is made twice, with the #term("CAS") off and on, and watches the stabilators and the rudders from the cockpit#to[section II, "Before taxiing (front cockpit)", items 8 and 25, pages 2-8 to 2-11].],
   ),
 )

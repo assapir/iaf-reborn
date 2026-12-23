@@ -10,9 +10,9 @@
 
 === Downloading the game <setup-download>
 
-#idx("Download")#idx("Nightly")The game is also offered ready to run, built each day the source changed, on the "nightly" release of the game's GitHub page. Take the file for your system: the `.tar.gz` for Linux, the `.dmg` for macOS (Apple silicon), the `.zip` for Windows.
+#idx("Download")#idx("Nightly")The game is also offered ready to run, built each day the source changed, on the "nightly" release of the game's GitHub page. Take the file for your system: the `.tar.gz` for Linux, the `.dmg` for macOS (Apple silicon), the `.zip` for Windows, or the installer (`-setup.exe`).
 
-+ Unpack it: on Linux and Windows into a folder of your choice; on macOS open the `.dmg` and drag the app into Applications.
++ Unpack it: on Linux and Windows into a folder of your choice; on macOS open the `.dmg` and drag the app into Applications. On Windows the installer does this for you: it installs for your user account only and adds the game to the Start menu and, unless you clear its box, to the desktop.
 + Start the game: `Modern IAF.x86_64` on Linux, the app on macOS, `Modern IAF.exe` on Windows.
   #then[The game has no data yet, so it opens the setup wizard on its first page.]
 
@@ -25,7 +25,7 @@ The downloaded game keeps its data in a folder of your user account (@start-game
 #idx("Updates")#idx("Setup, after a change")On each start the game looks for two things, and shows a dialog in the middle of the screen with #strong(upd("update")), #strong(upd("later")) and #strong(upd("dont_ask")) when it finds one:
 
 #grid-table(
-  (auto, 1fr),
+  (1fr, 2fr),
   ([What], [What #strong(upd("update")) does]),
   [A newer version of the downloaded game, on the "nightly" release (the downloaded game only).], [Downloads it, with its progress in the dialog, and checks its size and checksum against the release. The game then closes, puts the new version in its folder and starts again. The old version stays on the disk until the new one has started; when the new one does not start, the old one comes back. When the old one cannot be put back either, the dialog names the folder to move back and where; #strong(upd("close")) closes the game. The data folder stays as it is.],
   [Setup steps to run again: a new version changed what they build, or added a step.], [Opens the setup wizard on #stp("page_install") and runs those steps at once, with their progress. When the run finishes, the game's first screen opens. A step downloads only a source that is not on the disk yet; the dialog gives its size first.],
@@ -57,13 +57,14 @@ The wizard's last page adds the game's entries to the system's menu (@setup-menu
 
 #screen("setup_welcome", [The first page of setup: what it downloads and builds, and what it needs.], width: 70%)
 
-The wizard has three pages, and a fourth when setup builds the ground on your computer. #stp("next") goes to the next page and #stp("back") to the page before.
+The wizard has three pages, and at times a fourth, #stp("page_imagery") (@setup-imagery). A page of two questions comes before them on the first run. #stp("next") goes to the next page and #stp("back") to the page before.
 
 #grid-table(
   (auto, 1fr),
   ([Page], [What it holds]),
-  [#stp("page_welcome")], [#stp("language"): English or Hebrew, for the wizard and the game. What setup downloads and builds. #stp("download"), #stp("disk") and #stp("time"). #stp("needs"): GDAL and curl, each #stp("found") or #stp("missing") (the downloaded game carries both and does not list them), and the free disk space. The #stp("credits") button opens the list of every source with its licence; #stp("close") or #keycap("Esc") closes it. #stp("next") waits until GDAL, curl and the disk space are there. In the downloaded game, the data folder and #stp("change").],
-  [#stp("page_imagery")], [What setup downloads for the ground's picture (@setup-imagery). Only when setup builds the ground on your computer.],
+  [The two questions], [On the first run only: #scr("telemetry_q_usage") and #scr("telemetry_q_crash") Each takes #scr("telemetry_send") or #scr("telemetry_dont"). #stp("next") waits until both are answered.],
+  [#stp("page_welcome")], [#stp("language"): English or Hebrew, for the wizard and the game. What setup downloads and builds. #stp("download") and #stp("disk"), and #stp("time") when setup builds the ground on your computer. #stp("needs"): GDAL and curl, each #stp("found") or #stp("missing") (the downloaded game carries both and does not list them), and the free disk space. The #stp("credits") button opens the list of every source with its licence; #stp("close") or #keycap("Esc") closes it. #stp("next") waits until GDAL, curl and the disk space are there. In the downloaded game, the data folder and #stp("change").],
+  [#stp("page_imagery")], [What setup downloads for the ground's picture (@setup-imagery). Only when the wizard finds at its start that setup builds the ground on your computer.],
   [#stp("page_install")], [One row for each #term("setup step"), with its progress bar and its state (@setup-steps). The #stp("install") button starts the run.],
   [#stp("page_done")], [Whether the game is set up. The tick that adds the game to the system's menu (@setup-menu); the downloaded game has none, as it is an app of its own. #stp("start_game") opens the game's first screen. #stp("close") ends the wizard.],
 )
@@ -72,28 +73,29 @@ The wizard has three pages, and a fourth when setup builds the ground on your co
 
 #screen("setup_imagery", [The Imagery page.], width: 70%)
 
-#idx("Imagery")#idx("Survey of Israel photo")The imagery is the picture of the ground that the terrain wears. The #stp("page_imagery") page shows what setup downloads for it, with its disk use and its time: the Survey of Israel's aerial photo at 2 m a pixel over Israel, and Sentinel-2 satellite imagery beyond it (8 m a pixel near Israel, 32 m farther out). The photo comes in 79 sheet files from data.gov.il, 17 GB in all. The terrain takes about 3.57 GB on the disk, and its build about 1 hour 42 minutes.
+#idx("Imagery")#idx("Survey of Israel photo")#stp("page_imagery") shows only when the wizard finds at its start that setup builds the ground on your computer: the ground's sources are on the disk already, or this version of the game has no ready-made ground. When the download server does not answer during the run, setup goes on by itself and downloads the sources, with no such page. The imagery is the picture of the ground that the terrain wears. The #stp("page_imagery") page shows what setup downloads for it, with its disk use and its time: the Survey of Israel's aerial photo at 2 m a pixel over Israel, and Sentinel-2 satellite imagery beyond it (8 m a pixel near Israel, 32 m farther out). The photo comes in 79 sheet files from data.gov.il, 17 GB in all. The terrain takes about 3.57 GB on the disk, and its build about 1 hour 42 minutes.
 
-Setup downloads the Survey of Israel 2015 sheet files that are not on the disk yet and keeps them. When some are there already, the page counts them and names their folder. The download is faster with data.gov.il's pass from Firefox: before #stp("install"), select #stp("survey_copy"), paste the link into Firefox's address bar and cancel the download. Without the pass, setup opens the sheets in the web browser a few at a time; let them finish.
+Setup downloads the Survey of Israel 2015 sheet files that are not on the disk yet and keeps them. When some are there already, the page counts them and names their folder. The other steps run while the sheets download; only the terrain step waits for them. The download is faster with data.gov.il's pass from Firefox: before #stp("install"), select #stp("survey_copy"), paste the link into Firefox's address bar and cancel the download. Without the pass, setup opens the sheets in the web browser a few at a time; let them finish.
 
 === The steps <setup-steps>
 
-#idx("Setup steps")The #stp("page_install") page lists nine steps. Seven are required: the game cannot start or fly a mission without them. Two are optional and are on by default.
+#idx("Setup steps")The #stp("page_install") page lists eleven steps. Eight are required: the game cannot start or fly a mission without them. Three are optional: two are on by default, and the Epic Fury map is off.
 
 #grid-table(
   (1.1fr, 1.5fr, 1.5fr),
   ([Step], [What it builds], [What it downloads, its size and time]),
   [#stp("step_ground")], [The ground, ready-made. Required. It runs before the terrain step, which then has nothing to download. When the server does not answer, setup builds the ground on your computer, and the next row takes its place.], [About 3.7 GB, once. Under its name the row shows the download.],
-  [#stp("step_mapi2015-fetch")], [The Survey of Israel's sheet files. Required. It runs before the other steps.], [The sheets that are not on the disk yet, up to 17 GB. Under its name the row shows the download, or #stp("dl_none") when the sheets are on the disk.],
+  [#stp("step_mapi2015-fetch")], [The Survey of Israel's sheet files, in place of the row above when setup builds the ground on your computer. Required. Only the terrain step waits for it.], [The sheets that are not on the disk yet, up to 17 GB. Under its name the row shows the download, or #stp("dl_none") when the sheets are on the disk.],
   [#stp("step_sim-terrain")], [The ground: its heights and its imagery. Required.], [Nothing when the ground came ready-made. Otherwise the Copernicus GLO-30 heights (627 MB) and the Sentinel-2 imagery (8.3 GB), once. About 1 hour 42 minutes the first time. Under its name the row says #stp("dl_none") when every file is on the disk already.],
   [#stp("step_sim-db")], [The aircraft, the ground units and the weapons. Required.], [Nothing. Seconds.],
   [#stp("step_sim-fm")], [The jets' flight models. Required.], [Nothing. Seconds.],
   [#stp("step_sim-own")], [The sounds, the radio voices and the key table. Required.], [Nothing. Seconds.],
+  [#stp("step_sim-models")], [The F-15I #scr-text("raam") and its cockpit, made from the FlightGear F-15. Required. Without an internet connection the step is skipped, and neither is built; run setup again online.], [The FlightGear F-15, about 18 MB, once.],
   [#stp("step_sim-airbases")], [The air bases on the terrain, with the coast and the inland water. Required. It waits for the terrain step.], [Nothing. Seconds.],
   [#stp("step_sim-missions")], [The missions on the bases. Required. It waits for the air bases and for the units and weapons.], [Nothing. Seconds.],
-  [#stp("step_sim-scenery")], [The buildings, the trees, the roads and the city lights at night. Without it the game flies over the photo ground alone, and the setting #scr("scenery") is greyed (@settings-graphics). It waits for the air bases.], [The buildings' data. The row shows the download size and the disk use under the step's name.],
+  [#stp("step_sim-scenery")], [The buildings, the trees, the roads and the city lights at night. Without it the game flies over the photo ground alone, and the setting #scr("scenery") is greyed (@settings-graphics). It waits for the air bases. When the download server does not answer, setup builds it on your computer from the sources.], [Ready-made: 0.52 GB, about 1.2 GB on the disk, once. The row shows the sizes under the step's name.],
   [#stp("step_sim-textures")], [Close-up textures for the ground, the models and the trees. Without it the game draws them with their plain surfaces.], [The ambientCG materials, about 310 MB. The row shows the sizes under the step's name.],
-  [#stp("step_sim-terrain-iran")], [The ground east of Israel along the Epic Fury route: Jordan, Iraq and Iran, the target areas at full detail and the rest coarser. Off until its box is ticked.], [The heights, the imagery, and the roads and buildings of the target areas, about 15 GB, once; about 0.81 GB on the disk. The row shows the sizes under the step's name.],
+  [#stp("step_sim-terrain-iran")], [The ground east of Israel along the Epic Fury route: Jordan, Iraq and Iran, the target areas at full detail and the rest coarser. Off until its box is ticked.], [Ready-made: 0.68 GB, about 0.85 GB on the disk, once. When the download server does not answer, setup builds it on your computer from about 15 GB of sources. The row shows the sizes under the step's name.],
 )
 
 Steps that do not wait for each other run at the same time. A failed step stops the steps that wait for it.
@@ -146,7 +148,7 @@ When a change does not work, a line under the tick says why.
   [#stp("state_running")], [The step is working. Its bar shows how far it is.],
   [#stp("state_done")], [The step ran and its data is built.],
   [#stp("state_skipped")], [The step could not run or could not finish. The reason stands under the row, with #stp("retry") (@setup-faults).],
-  [#stp("state_failed")], [The step stopped on an error. The log has the details (@setup-log).],
+  [#stp("state_failed")], [The step stopped on an error. Under the row stand what to do, #stp("retry") and #stp("report_problem"), which opens a filled-in report on the game's GitHub page. The log has the details (@setup-log).],
   [#stp("state_blocked")], [A step this one waits for failed, so this one did not run.],
   [#stp("state_cancelled")], [You cancelled the run while the step was working.],
   [#stp("state_excluded")], [An optional step that you unticked.],

@@ -24,8 +24,8 @@ A flight starts with the notebook stowed.
   [#scr("nb_radio")], [Your callsign, the base's frequencies, and each call with the frequency to make it on and the #term("tower")'s answer (@tower-radio).],
   [#scr("nb_landing")], [The landing in five lines: the call, the gear, the final approach, the touchdown, the engine off on the parking spot.],
   [#scr("nb_weapons")], [Arming, air-to-ground and air-to-air as short steps, each with its switch, the switch's place and its key.],
-  [#scr("nb_refuel")], [Only when the flight has a #term("tanker") (@tanker): the jet's air refuelling checklist, before contact, contact and after refuelling, ticked as you work like the checklist card. The procedure is in each jet's manual: the #other("f16i", "air-refuelling"), the #other("f16d", "air-refuelling") and the #other("f35i", "air-refuelling").],
-  [#scr("nb_emergency")], [A red tab: an engine fire on the ground and in flight, the air start after a flameout, the generator and control failures, and the ejection; in the Sufa and the Barak also the #term("hot start"), the fire on take-off and the hydraulic failures. The steps are those a training mission's failures answer to.],
+  [#scr("nb_refuel")], [Only when the flight has a #term("tanker") (@tanker): the jet's air refuelling checklist, before contact, contact and after refuelling, ticked as you work like the checklist card. The procedure is in each jet's manual: the #other("f16i", "air-refuelling"), the #other("f16d", "air-refuelling"), the #other("f35i", "air-refuelling") and the #other("f15i", "air-refuelling").],
+  [#scr("nb_emergency")], [A red tab: an engine fire on the ground and in flight, the air start after a flameout, the generator and control failures, and the ejection; in the Sufa and the Barak also the #term("hot start"), the fire on take-off and the hydraulic failures; in the Ra'am also the fire on take-off and the hydraulic failures. The steps are those a training mission's failures answer to.],
   [#scr("nb_data")], [The mission, the base and its code, the flight's start time (in a Scramble, the one you set or the one drawn) and in a Scramble its date, the wind, the jet, the runway and the route's first point.],
 )
 
@@ -46,7 +46,7 @@ Past a tab's last page the next tab's first page opens.
 
 === The CHECKLIST tab <notebook-checklist>
 
-#idx("Checklist")The #scr("nb_startup") tab shows the jet's checklist card: the same card in every mission. The procedures themselves are in each jet's manual: the cold start in the #other("f16i", "cold-start"), the #other("f16d", "cold-start") and the #other("f35i", "cold-start"); the whole card with the other normal procedures in the #other("f16i", "normal"), the #other("f16d", "normal") and the #other("f35i", "normal").
+#idx("Checklist")The #scr("nb_startup") tab shows the jet's checklist card: the same card in every mission. The procedures themselves are in each jet's manual: the cold start in the #other("f16i", "cold-start"), the #other("f16d", "cold-start"), the #other("f35i", "cold-start") and the #other("f15i", "cold-start"); the whole card with the other normal procedures in the #other("f16i", "normal"), the #other("f16d", "normal"), the #other("f35i", "normal") and the #other("f15i", "normal").
 
 Each item of the card shows its line, how to do it (the clicks, the waits), and its switch with the switch's place. The notebook follows the cockpit:
 

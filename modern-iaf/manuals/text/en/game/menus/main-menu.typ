@@ -18,7 +18,7 @@
   ("JetCard", [The card], [The picked jet's #scr("squadron_l"), #scr("base_l") and #scr("tail_number").]),
   ("Fly", [#scr("fly")], [Opens the #scr("missions") screen for the picked jet: Training and the other sections (@mission-list). It is picked when the Hangar opens, so #keycap("Enter") goes straight on.]),
   ("credits", [#scr("credits")], [Opens the list of the game's sources and their licences, with the game's version under the title. The arrow keys scroll it. The same list is in @attributions.]),
-  ("manuals", [#scr("manuals")], [Opens the list of the four manuals (@manuals-screen).]),
+  ("manuals", [#scr("manuals")], [Opens the list of the five manuals (@manuals-screen).]),
   ("quit", [#scr("quit")], [Asks #scr("quit_q"), then closes the game (@start-game-quit).]),
 )
 
