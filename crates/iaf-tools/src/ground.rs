@@ -496,9 +496,10 @@ fn install(pin: &Pin, tree: &Path, stage: &Path, files: &[&Entry]) -> Result<()>
 
 /// Packs `kind`'s finished data in `assets` into `out`: `ground/<name>/<id>/` as the server holds it, `<name>.json` (the
 /// pin, for `data/ground/`) and `upload_<name>.tsv` (each file's path, content type and cache header). Refuses data that
-/// this version's code would build again.
-pub fn pack(kind: Kind, assets: &Path, data: &Path, out: &Path, pr: &dyn Progress) -> Result<Value> {
-    let (tree, airbases, no) = (assets.join(kind.tree()), data.join("airbases"), AtomicBool::new(false));
+/// this version's code would build again. `on`: the manifest of the package it follows, whose parts it keeps
+/// (`write_package`).
+pub fn pack(kind: Kind, assets: &Path, data: &Path, out: &Path, on: Option<&Path>, pr: &dyn Progress) -> Result<Value> {
+    let (tree, airbases) = (assets.join(kind.tree()), data.join("airbases"));
     let theatre = assets.join(Kind::Israel.tree());
     let zips = sim_terrain::built_sheets(&theatre);
     let rules = kind.rules(&airbases, &zips);
@@ -522,18 +523,21 @@ pub fn pack(kind: Kind, assets: &Path, data: &Path, out: &Path, pr: &dyn Progres
             "the scenery is not this version's, or lacks a source: run iaf-sim scenery"
         ),
     }
-    write_package(kind, &tree, rules, out, pr, &no)
+    write_package(kind, &tree, rules, out, on, pr)
 }
 
-/// `pack` without its checks of the data.
+/// `pack` without its checks of the data. A part of the package `on` stays as it is on the server, listed with those
+/// of its files that are still the same (the others in it are never read); only the new files go into new parts. So a
+/// change of a few files is a small upload, and a small download for who has the package before.
 fn write_package(
     kind: Kind,
     tree: &Path,
     rules: Value,
     out: &Path,
+    on: Option<&Path>,
     pr: &dyn Progress,
-    no: &AtomicBool,
 ) -> Result<Value> {
+    let no = &AtomicBool::new(false);
     let root = out.join("ground").join(kind.name());
     let new = root.join("new");
     remove(&new)?;
@@ -561,6 +565,26 @@ fn write_package(
         }
     }
     ensure!(paths.contains_key(kind.last()), "{}: not finished (no {})", tree.display(), kind.last());
+    let mut kept = Vec::new();
+    for p in on.map(|m| parts_of(&std::fs::read(m)?)).transpose()?.unwrap_or_default() {
+        let same = par_map(&p.files, no, |e| {
+            Ok(match paths.get(&e.path) {
+                Some(f) => std::fs::metadata(f)?.len() == e.bytes && sha256_file(f)? == e.sha256,
+                None => false,
+            })
+        })?;
+        let files: Vec<&Entry> = p.files.iter().zip(same).filter(|(_, s)| *s).map(|(e, _)| e).collect();
+        if files.is_empty() {
+            continue;
+        }
+        files.iter().for_each(|e| {
+            paths.remove(&e.path);
+        });
+        let list: Vec<Value> = files.iter().map(|e| json!([e.path, e.bytes, e.sha256])).collect();
+        let part = json!({ "file": p.file, "bytes": p.bytes, "sha256": p.sha256, "files": list });
+        kept.push((part, p.bytes, files.iter().map(|e| e.bytes).sum::<u64>()));
+    }
+    ensure!(!paths.is_empty(), "{}: nothing new to publish", kind.name());
     // Whole files up to PART_BYTES a part, in path order, the tree's own few files last: a new `meta.json` changes the last
     // part alone.
     let mut paths: Vec<(String, PathBuf)> = paths.into_iter().collect();
@@ -597,8 +621,9 @@ fn write_package(
         place(&path, &root.join("parts").join(&name))?;
         Ok((json!({ "file": name, "bytes": len, "sha256": sum, "files": list }), len, bytes))
     })?;
-    let (bytes, unpacked) = parts.iter().fold((0, 0), |a, p| (a.0 + p.1, a.1 + p.2));
     let names: Vec<String> = parts.iter().filter_map(|p| p.0["file"].as_str().map(String::from)).collect();
+    let parts: Vec<(Value, u64, u64)> = kept.into_iter().chain(parts).collect();
+    let (bytes, unpacked) = parts.iter().fold((0, 0), |a, p| (a.0 + p.1, a.1 + p.2));
     let manifest = json!({ "format": FORMAT, "name": kind.name(), "bytes": bytes, "unpacked": unpacked,
         "licence": "LICENCE.txt", "attribution": attribution(kind),
         "parts": parts.into_iter().map(|p| p.0).collect::<Vec<_>>() });
@@ -623,7 +648,7 @@ fn write_package(
     std::fs::write(out.join(format!("upload_{}.tsv", kind.name())), list)?;
     log!(
         pr,
-        "{}: {} files, {} MB in {} parts -> {id}",
+        "{}: {} files, {} MB, {} new parts -> {id}",
         kind.name(),
         manifest["parts"]
             .as_array()
@@ -749,8 +774,7 @@ mod tests {
         std::fs::write(src.join("meta.json"), r#"{"built_from":{}}"#).unwrap();
         // Another step's file: not packed.
         std::fs::write(src.join("airbases.json"), "[]").unwrap();
-        let no = AtomicBool::new(false);
-        let pin = write_package(Kind::Israel, &src, json!({}), &dir.join("www"), &Quiet, &no).unwrap();
+        let pin = write_package(Kind::Israel, &src, json!({}), &dir.join("www"), None, &Quiet).unwrap();
         let pin = Pin::parse(Kind::Israel, &pin.to_string(), "http://127.0.0.1:9").unwrap();
         Fixture { dir, pin }
     }
@@ -805,6 +829,35 @@ mod tests {
         std::fs::write(f.tree().join("L1/c_0_0.jpg"), "damaged").unwrap();
         assert_eq!(f.run(&pin).unwrap(), Got::Ready);
         f.whole();
+    }
+
+    /// A package that follows another keeps its part for the files that stayed: only the new file's part is written and
+    /// listed for upload; who has the package before downloads that part alone, a new player both, each whole.
+    #[test]
+    fn a_new_package_keeps_the_old_ones_parts() {
+        let mut f = fixture("next");
+        let old = f.part();
+        let (pin, _) = f.served(|_, _| Answer::Good);
+        assert_eq!(f.run(&pin).unwrap(), Got::Ready);
+        std::fs::write(f.dir.join("src/L6/h_0_0.png"), "new heights").unwrap();
+        let (www, src) = (f.dir.join("www"), f.dir.join("src"));
+        let was = www.join("ground/israel").join(&f.pin.id).join("manifest.json");
+        let next = write_package(Kind::Israel, &src, json!({}), &www, Some(&was), &Quiet).unwrap();
+        f.pin = Pin::parse(Kind::Israel, &next.to_string(), "http://127.0.0.1:9").unwrap();
+        let list = std::fs::read_to_string(www.join("upload_israel.tsv")).unwrap();
+        assert!(!list.contains(&old) && list.matches(".zip").count() == 1, "{list}");
+        for (tree_there, first) in [(true, 0), (false, 1)] {
+            if !tree_there {
+                std::fs::remove_dir_all(f.tree()).unwrap();
+            }
+            let (pin, hits) = f.served(|_, _| Answer::Good);
+            assert_eq!(f.run(&pin).unwrap(), Got::Ready);
+            f.whole();
+            let hits = hits.lock().unwrap();
+            assert_eq!(hits.iter().filter(|h| h.0 == old).count(), first, "the old part");
+            assert_eq!(hits.iter().filter(|h| h.0.ends_with(".zip")).count(), first + 1);
+        }
+        assert!(write_package(Kind::Israel, &src, json!({}), &www, Some(&www.join("none")), &Quiet).is_err());
     }
 
     /// A part and a manifest marked as checked whose bytes a power cut emptied: both are fetched again.

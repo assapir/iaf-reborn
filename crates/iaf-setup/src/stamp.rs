@@ -240,7 +240,7 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
 /// The steps whose stamp holds a number, not their code's fingerprint: the ground, the bases and the scenery take an
 /// hour or more, and most changes of their files change nothing they make. **A change that makes another output raises the
 /// step's number**; a test holds a fingerprint of the files that decide it, so none goes by unseen.
-const RULES: &[(&str, u32)] = &[("sim-terrain", 1), (crate::sim::IRAN, 1), ("sim-airbases", 1), ("sim-scenery", 1)];
+const RULES: &[(&str, u32)] = &[("sim-terrain", 1), (crate::sim::IRAN, 1), ("sim-airbases", 1), ("sim-scenery", 2)];
 
 /// The first line of step `id`'s stamp: its rules' number, else its code's fingerprint.
 fn head(id: &str) -> String {
@@ -859,7 +859,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0xf2a97a1e31f696f5,
+            0xa1ead65049f774cd,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",
@@ -873,7 +873,7 @@ mod tests {
         ),
         (
             "sim-terrain-iran",
-            0xeb1562d67f9f8ef9,
+            0x3fe2ebaed71f9609,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -889,7 +889,7 @@ mod tests {
         ),
         (
             "sim-airbases",
-            0x7f4ad825e93a7cc1,
+            0xd6370e9edea357cd,
             &[
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",
@@ -901,7 +901,7 @@ mod tests {
         ),
         (
             "sim-scenery",
-            0x37c5f635428bc988,
+            0x6f56b8c6ef5cbf3c,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",

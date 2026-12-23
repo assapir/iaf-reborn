@@ -90,6 +90,20 @@ How a cell is made is the original's (docs/scenery.md §1.2), with these differe
 - **Paved ground** (the original's rule): no tree and no Microsoft footprint on OSM's roads, railways, runways,
   taxiways and aprons; OSM's own buildings stay.
 
+- **Ancient sites** (`scenery::NodeIn::drop_ruins`). Microsoft's tracer takes the walls of an excavation for houses.
+  An ancient site is an area that OpenStreetMap maps with `historic=archaeological_site`, or with `historic=ruins` and a
+  name, up to 1 km². No Microsoft footprint smaller than 600 m² stands on it. The larger ones are halls and greenhouses
+  (inferred from the photo), and OSM's own buildings there are mapped by hand: both stay.
+
+  Where people live, the houses stay: on residential land (`landuse=residential`: Jerash, the City of David) and on a
+  site that a residential street enters (Hebron's old town). Three things are no ancient site: an area larger than 1 km²,
+  which is a park or a town (Petra, Quneitra); a ruins area without a name, which can be a neighbourhood hit in the war
+  (Gaza); and a single building marked as a ruin (`building=ruins`), which is often war damage in a living town.
+
+  The rule takes 535 of the theatre's 5,523,811 buildings, all from Microsoft, in 100 of its 19,329 cells: 44 on Masada, 42 at
+  Gadara, 42 at Shivta, 38 at Mamshit, 30 at Ir Ovot, 20 at Susita, and 13 or fewer at each of 101 other sites. In the
+  Gaza Strip it takes 2, both on the ruins of Saint Hilarion's monastery.
+
 The road layer's pieces over the same zones keep the off-ground flag (the map draws them, the ground does not).
 
 The sim's ground units outside the bases (the Ovda range's hulks and sites, [data-formats.md](data-formats.md) §5.2)
@@ -103,7 +117,7 @@ open: a clearance for units placed among buildings.
 1. Reads the theatre's `meta.json` (it must be the UTM theatre), the sim's `terraintype.dat` and the five bases.
 2. Downloads what the shared cache lacks (§1).
 3. The stamps (`Parts`): the road layer's and the cells' `made_from` each hash
-   - the rules: the scenery's release, this step's version (`sim_scenery::VERSION`), the SHA-256 of each file that layer
+   - the rules: the scenery's release, that layer's version (`sim_scenery::version`), the SHA-256 of each file that layer
      reads (one that failed to download counts as missing, so the next run tries it again), the theatre's frame, `water.json`;
    - `terraintype.dat`;
    - each base's outline, pavement, shelters and parking spots;
@@ -116,7 +130,7 @@ open: a clearance for units placed among buildings.
 4. The road layer (`roads::make`, the original's), cut to the theatre's box.
 5. The cells: the original's `scenery::sources` (ogr2ogr per OSM extract, the Microsoft files, GHS-BUILT-H, the canopy
    VRT) gathered per node, then per block of 16 × 16 nodes on every core `scenery::build_cell` and
-   `scenery::fill_lights`. The cut extracts (`scenery/.work`) are removed at the end.
+   `scenery::fill_lights` (which counts a town's footprints before the ruins lose theirs). The cut extracts (`scenery/.work`) are removed at the end.
 
 `iaf-sim all` runs it after `iaf-sim airbases` when the terrain is built; a failure there (no GDAL, offline) is
 logged and the rest goes on: the sim flies without scenery. Nothing of the original game's data is read; the
@@ -494,6 +508,7 @@ the same code as the theatre's (`scenery::sources`, `scenery::build_cell`), in `
   as `ms-<region>-<quadkey>.csv.gz`). Both are cut to the three areas.
 - **Merge:** the theatre's rule (`scenery::build_cell`): every OpenStreetMap building, then each Microsoft footprint
   whose centre lies in no OpenStreetMap footprint and that crosses no road, railway or paved area.
+- **Ancient sites:** the theatre's rule for them (§4) is not part of this map: Microsoft's footprints stand there too.
 - **Heights:** an OpenStreetMap `height` or `building:levels` tag; else `scenery::default_height` by the footprint
   (3 to 12 m). Microsoft's files over Iran and Iraq carry no height estimate (every `height` is −1), and GHS-BUILT-H
   has no tile on disk here. Only the trees OpenStreetMap maps one by one stand; there is no canopy.

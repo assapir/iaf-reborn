@@ -16,12 +16,12 @@ The code is `crates/iaf-tools/src/ground.rs`; the steps that use it are in `crat
 | `scenery` | `israel/scenery`, `israel/roads`, `israel/places.json` | `iaf-sim scenery`, with every source |
 | `iran` | `iran/`: the Epic Fury map with its buildings, roads, water and towns' names | `iaf-sim terrain-iran` |
 
-Their sizes (packed 22 December 2026):
+Their sizes (`israel` and `iran` packed 22 December 2026, `scenery` 23 December):
 
 | package | download | parts | on the disk | files |
 |---|---|---|---|---|
 | `israel` | 3.75 GB | 59 | 3.75 GB | 10,814 |
-| `scenery` | 0.51 GB | 19 | 1.17 GB | 23,540 |
+| `scenery` | 0.52 GB | 20 | 1.17 GB | 23,537 |
 | `iran` | 0.68 GB | 14 | 0.85 GB | 21,031 |
 
 On the server a package is these files under `ground/<name>/`:
@@ -34,8 +34,9 @@ On the server a package is these files under `ground/<name>/`:
   `LICENCE_<name>.txt`.
 
 The `id` is the start of the manifest's own SHA-256, and a part's name the start of the part's. New content always has a
-new path, so a file on the server never changes and may be cached for ever. A new package reuses the parts that stayed
-the same: only the others are uploaded.
+new path, so a file on the server never changes and may be cached for ever. A new package keeps the parts of the one
+before it and lists in each only the files that are still the same; the changed files are in new parts. So an old part
+can hold files that no list names: setup does not read them.
 
 The game knows its packages by a pin, `crates/iaf-tools/data/ground/<name>.json`, compiled in: the id, the manifest's
 SHA-256, the sizes and the **rules** the data was made by (the sheets, the box, the airbases' layouts, the code's
@@ -97,7 +98,12 @@ rules that the test prints into the pin instead: the package stays.
    iaf-ground pack iran    <assets> modern-iaf/data <out>
    ```
 
+   When few files changed, give the manifest of the package before (`<id>/manifest.json` on the server) as a last
+   argument: its parts stay, and only the new parts are written and listed for upload. After a change of most files leave
+   it out, or players would download many bytes that nothing reads.
+
 3. Try it from the folder before it is uploaded: `iaf-ground fetch <out>/israel.json file:///<out> <empty assets folder>`.
+   With an older manifest, put the parts it keeps into the folder first.
 4. Upload `<out>/ground/` to the storage under the same paths. `<out>/upload_<name>.tsv` lists each file with its content
    type and its `Cache-Control` (`public, max-age=31536000, immutable`). A part that is on the server already needs no upload.
    Upload the manifest last.

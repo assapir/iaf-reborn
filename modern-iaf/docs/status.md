@@ -5,7 +5,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 ## Works
 - **The ground comes ready-made (2026-12-22, the user: "maybe in cloudflare behind the cdn", "both is a must";
   [ground-package.md](ground-package.md)):** setup downloads the theatre's ground, its scenery and the optional Epic Fury
-  map as finished packages (3.75, 0.51 and 0.68 GB) with both photo sets at full quality. Without the server it builds
+  map as finished packages (3.75, 0.52 and 0.68 GB) with both photo sets at full quality. Without the server it builds
   them on the computer from the original sources and says so in one line. Finished data stays as it is: nothing is
   downloaded or built again. The airbases' step downloads nothing: the coastline and the lakes it needs of OpenStreetMap's
   450 MB are in the game (0.57 MB). The packages are public at `data.moderniaf.fly` since 2026-12-23.
@@ -2093,7 +2093,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Detailed, On by default, greyed without the step, 2026-11-08); `iaf-sim airbases` flags the Dead Sea, the Sea of
   Galilee, the evaporation pans and the reservoirs as inland water ([terrain.md](terrain.md) §11). Since 2026-11-12
   the sim draws its own road layer (Roads Detailed on by default when the step made it; the probe asked for the
-  original game's path before, [scenery.md](scenery.md)).
+  original game's path before, [scenery.md](scenery.md)). On Masada and the other
+  ancient sites the walls of the excavations are no houses ([scenery.md](scenery.md) §4).
 - **[E3b](plan.md#e3-the-training-missions), the training missions in the game (2026-11-03):** `./start-modern-iaf -- --mission 2011` (… 2032) flies a start-up or
   take-off mission without the front end: parked cold, the start command (Ctrl+E) runs the jet's start sequence on
   the 6-DoF, the screens and the HUD come alive at the real moments; the radio menu (Ctrl+T) asks the base's

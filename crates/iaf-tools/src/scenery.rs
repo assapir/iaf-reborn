@@ -18,7 +18,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::{Context, Result, bail};
 use iaf_avionics::scenery::{Building, Cell, Roof, SOURCE_MS, SOURCE_OSM, Tree, TreeKind};
@@ -250,6 +251,28 @@ pub const AREA_FIELD: u8 = 2;
 pub const AREA_ORCHARD: u8 = 3;
 pub const AREA_FOREST: u8 = 4;
 
+/// Ground that holds ruins, not houses: OpenStreetMap's outline of an ancient site (`ancient_site`), engine metres.
+#[derive(Debug)]
+pub struct Site {
+    pub pts: Vec<[f64; 2]>,
+    /// A residential street comes into the site: people live there.
+    pub lived: AtomicBool,
+}
+/// A larger site (m²) is a park or a reserve with villages in it (Petra's: 269 km²).
+const SITE_MAX_M2: f64 = 1e6;
+/// A Microsoft footprint this large (m²) on a site is a hall or a greenhouse that stands there, not a ruin's walls:
+/// Masada's largest is 316 m², Mamshit's 500 m², the greenhouses on Beit Sama 750 m² and more (inferred).
+const HALL_M2: f64 = 600.0;
+
+impl Site {
+    /// A residential street's piece from `a` to `b`.
+    fn street(&self, a: [f64; 2], b: [f64; 2]) {
+        if (Clear { a, b, building: ROAD_CROSS_M, tree: 0.0 }).hits_building(&self.pts) {
+            self.lived.store(true, Ordering::Relaxed);
+        }
+    }
+}
+
 /// A mapped tree (OpenStreetMap `natural=tree`, or a point of a `natural=tree_row`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct MappedTree {
@@ -413,6 +436,26 @@ pub struct NodeIn {
     pub roads: Vec<Clear>,
     /// Aprons, runway and taxiway areas: no tree, no Microsoft footprint on them.
     pub paved: Vec<Vec<[f64; 2]>>,
+    /// The ancient sites (`drop_ruins`: Modern IAF only).
+    pub sites: Vec<Arc<Site>>,
+}
+
+impl NodeIn {
+    /// Takes the houses off the ancient sites: every Microsoft footprint there smaller than HALL_M2 (its tracer takes
+    /// the walls of an excavation for houses); OpenStreetMap's buildings are mapped by hand and stay. Where people live
+    /// nothing goes: a site with a residential street (`Site::lived`), residential land.
+    pub fn drop_ruins(&mut self) {
+        let sites: Vec<&Site> = self.sites.iter().map(|s| &**s).filter(|s| !s.lived.load(Ordering::Relaxed)).collect();
+        if sites.is_empty() {
+            return;
+        }
+        let areas = &self.areas;
+        let settled = |p| areas.iter().any(|a| a.kind == AREA_SETTLEMENT && contains(&a.pts, p));
+        self.ms.retain(|f| {
+            let c = centroid(&f.pts);
+            signed_area(&f.pts) >= HALL_M2 || !sites.iter().any(|s| contains(&s.pts, c)) || settled(c)
+        });
+    }
 }
 
 /// A footprint's roof colours: (1998 look, modern look).
@@ -708,6 +751,12 @@ pub fn road_half_width(highway: &str, railway: &str, tags: &BTreeMap<String, Str
         }
     };
     Some((half, ROAD_CROSS_M))
+}
+
+/// Whether an OpenStreetMap area is a `Site`. One building marked as a ruin is none: it is often war damage in a living
+/// town. Nor is a ruins area without a name: in Gaza such an outline holds a neighbourhood hit in the war.
+fn ancient_site(building: &str, historic: &str, named: bool) -> bool {
+    matches!(building, "" | "no") && (historic == "archaeological_site" || historic == "ruins" && named)
 }
 
 fn in_jerusalem(geo: [f64; 2]) -> bool {
@@ -1119,6 +1168,24 @@ impl Gather<'_> {
         }
     }
 
+    fn site(&mut self, pts: Vec<[f64; 2]>) {
+        if signed_area(&pts) > SITE_MAX_M2 {
+            return;
+        }
+        let (b, s) = (bbox(&pts), Arc::new(Site { pts, lived: AtomicBool::new(false) }));
+        for n in self.nodes_in(b) {
+            n.sites.push(s.clone());
+        }
+    }
+
+    // ponytail: marks the sites read before it and gathered in this run, so a street in an earlier extract, or in a block
+    // that a partial build leaves out, is missed. No site of today's extracts has one; else read all areas first.
+    fn street(&mut self, a: [f64; 2], b: [f64; 2]) {
+        for n in self.nodes_in([a[0].min(b[0]), a[1].min(b[1]), a[0].max(b[0]), a[1].max(b[1])]) {
+            n.sites.iter().for_each(|s| s.street(a, b));
+        }
+    }
+
     fn tree(&mut self, t: MappedTree) {
         if let Some(n) = self.nodes.get_mut(&node_of(self.frame, t.p)) {
             n.trees.push(t);
@@ -1151,8 +1218,8 @@ fn osm_extract(pbf: &Path, geo: [f64; 4], work: &Path, pr: &dyn Progress) -> Res
     let jobs = [
         (
             "multipolygons",
-            "building IS NOT NULL OR landuse IN ('forest','orchard','farmland','vineyard','plant_nursery','residential') OR natural = 'wood' OR aeroway IN ('apron','runway','taxiway')",
-            "building,landuse,natural,aeroway,other_tags",
+            "building IS NOT NULL OR landuse IN ('forest','orchard','farmland','vineyard','plant_nursery','residential') OR natural = 'wood' OR aeroway IN ('apron','runway','taxiway') OR historic IN ('archaeological_site','ruins')",
+            "name,building,landuse,natural,aeroway,historic,other_tags",
         ),
         ("points", &*tag("natural", "tree"), "other_tags"),
         (
@@ -1220,6 +1287,9 @@ fn read_osm(files: &[PathBuf; 3], g: &mut Gather, cancel: &AtomicBool) -> Result
         };
         for r in outer_rings(&v["geometry"]) {
             let Some((pts, geo)) = g.ring(&r) else { continue };
+            if ancient_site(building, s("historic"), !s("name").is_empty()) {
+                g.site(pts.clone());
+            }
             if !building.is_empty() && building != "no" {
                 let (height, levels, roof, wall) = osm_building(building, &tags, signed_area(&pts), geo);
                 g.building(Footprint { pts, geo, height, levels, roof, wall, source: SOURCE_OSM });
@@ -1254,6 +1324,9 @@ fn read_osm(files: &[PathBuf; 3], g: &mut Gather, cancel: &AtomicBool) -> Result
                 .collect();
             for w in line.windows(2) {
                 g.road(Clear { a: w[0], b: w[1], building, tree: half + ROAD_TREE_MARGIN_M });
+                if s("highway") == "residential" {
+                    g.street(w[0], w[1]);
+                }
             }
             continue;
         }
@@ -2771,6 +2844,41 @@ mod tests {
         n.ms = vec![f; 3];
         assert_eq!(fill_lights(&n, &heights, g, &warp, &|_| true).len(), FILL_PER_CELL - 3, "up to the count");
         assert!(fill_lights(&n, &heights, g, &warp, &|_| false).is_empty(), "only on open ground");
+    }
+
+    /// The ancient sites lose their houses, the places people live in do not (`NodeIn::drop_ruins`).
+    #[test]
+    fn no_house_on_an_ancient_site() {
+        assert!(ancient_site("", "archaeological_site", false) && ancient_site("no", "ruins", true));
+        assert!(!ancient_site("", "ruins", false), "no name");
+        assert!(!ancient_site("ruins", "", true) && !ancient_site("yes", "ruins", true), "one building");
+        assert!(!ancient_site("yes", "archaeological_site", true), "one building");
+
+        // A site 200 m wide: a wall traced as a house, a hall, a mapped building; beside it a house.
+        let site = Site { pts: square(at(300.0, 300.0), 100.0, SOURCE_OSM).pts, lived: AtomicBool::new(false) };
+        let n = NodeIn {
+            key: KEY,
+            rect: node_rect(KEY.0, KEY.1),
+            ms: vec![
+                square(at(300.0, 300.0), 5.0, SOURCE_MS),
+                square(at(350.0, 350.0), 13.0, SOURCE_MS),
+                square(at(420.0, 300.0), 5.0, SOURCE_MS),
+            ],
+            osm: vec![square(at(260.0, 260.0), 5.0, SOURCE_OSM)],
+            sites: vec![Arc::new(site)],
+            ..NodeIn::default()
+        };
+        let left = |mut n: NodeIn| {
+            n.drop_ruins();
+            (n.ms.len(), n.osm.len())
+        };
+        assert_eq!(left(n.clone()), (2, 1), "the wall alone goes");
+        let town = Area { kind: AREA_SETTLEMENT, pts: square(at(500.0, 500.0), 490.0, SOURCE_OSM).pts };
+        assert_eq!(left(NodeIn { areas: vec![town], ..n.clone() }), (3, 1), "residential land");
+        n.sites[0].street(at(440.0, 0.0), at(440.0, 900.0));
+        assert_eq!(left(n.clone()), (2, 1), "a street past the site");
+        n.sites[0].street(at(0.0, 300.0), at(250.0, 300.0));
+        assert_eq!(left(n), (3, 1), "a street into the site");
     }
 
     #[test]

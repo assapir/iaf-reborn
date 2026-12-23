@@ -9,7 +9,8 @@
 //! The sources are the original's downloads, shared in `assets/source/scenery` and `assets/source/roads` (only what
 //! is missing is downloaded). Nothing stands on water or a runway (the sim's `terraintype.dat`, `iaf-sim airbases`)
 //! or inside an airbase's OpenStreetMap outline; no tree and no Microsoft footprint on OpenStreetMap's roads, railways,
-//! runways, taxiways and aprons (`scenery::build_cell`). Over the Survey of Israel's 2 m nodes the trees come from the
+//! runways, taxiways and aprons (`scenery::build_cell`); no house on an ancient site
+//! (`scenery::NodeIn::drop_ruins`). Over the Survey of Israel's 2 m nodes the trees come from the
 //! 10 m canopy, elsewhere from the 20 m one, as the original's rest of the theatre (docs/scenery.md §1.7).
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -32,7 +33,15 @@ use crate::thirdparty::{self, Download, is_heights};
 use crate::{log, roads, sim_bases, sim_coast};
 
 /// The version of these rules: part of `made_from`.
-pub const VERSION: u32 = 5;
+pub const VERSION: u32 = 6;
+/// The road layer's own: a new rule for the cells leaves the roads as they are.
+const ROADS_VERSION: u32 = 5;
+
+/// Layer `what`'s version.
+fn version(what: &str) -> u32 {
+    if what == "roads" { ROADS_VERSION } else { VERSION }
+}
+
 /// The width (m) of the ring around a footprint whose photo pixels (the wall tops, the street beside it) colour the
 /// walls (modern-iaf/docs/scenery.md §7).
 const RING_M: f64 = 2.0;
@@ -267,7 +276,7 @@ impl Parts {
         pictures: &BTreeMap<(u32, u32), u32>,
     ) -> Self {
         let mut h = Sha256::new();
-        h.update(format!("sim {what} {VERSION} {}\n", scenery::release(Kinds::BOTH)).as_bytes());
+        h.update(format!("sim {what} {} {}\n", version(what), scenery::release(Kinds::BOTH)).as_bytes());
         for (d, dir) in files {
             let here = all || thirdparty::file_done(dir, d);
             h.update(format!("{} {}\n", d.file, if here { d.sha256 } else { "missing" }).as_bytes());
@@ -366,7 +375,7 @@ fn block_of(k: (u32, u32)) -> (u32, u32) {
 /// one without a build.
 fn old_stamp(i: &StampInputs, what: &str, files: &[(Download, &Path)], all: bool) -> String {
     let mut h = Sha256::new();
-    h.update(format!("sim {what} {VERSION} {}\n", scenery::release(Kinds::BOTH)).as_bytes());
+    h.update(format!("sim {what} {} {}\n", version(what), scenery::release(Kinds::BOTH)).as_bytes());
     for (d, dir) in files {
         let here = all || thirdparty::file_done(dir, d);
         h.update(format!("{} {}\n", d.file, if here { d.sha256 } else { "missing" }).as_bytes());
@@ -771,8 +780,13 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
     // The colour nodes the roofs read: a 2 m node is a node's own (dropped after it), the 8 m and 32 m ones are shared
     // by the block (16 and 1 of them at most): about 60 MB a worker.
     let cell_of =
-        |images: &mut HashMap<(u32, u32, u32), Option<Arc<RgbImage>>>, node: NodeIn| -> Result<(Cell, Cell)> {
+        |images: &mut HashMap<(u32, u32, u32), Option<Arc<RgbImage>>>, mut node: NodeIn| -> Result<(Cell, Cell)> {
             images.retain(|k, _| k.0 > 1);
+            // The city lights' stand-ins where a town's footprints are sparse (docs/rendering.md §5.1), counted before the
+            // ruins lose theirs: no stand-in takes their place.
+            let lights =
+                Cell { buildings: scenery::fill_lights(&node, &heights, geos[&node.key], &w, &open), trees: vec![] };
+            node.drop_ruins();
             // The roofs' colour: the theatre's own colour node under the footprint (both looks: the sim has one).
             for f in node.osm.iter().chain(&node.ms) {
                 let c = scenery::centroid(&f.pts);
@@ -822,9 +836,6 @@ pub fn scenery(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
                 let c = img.get_pixel((x as u32).min(img.width() - 1), (y as u32).min(img.height() - 1)).0;
                 !photo_water(c)
             });
-            // The city lights' stand-ins where a town's footprints are sparse (docs/rendering.md §5.1).
-            let lights =
-                Cell { buildings: scenery::fill_lights(&node, &heights, geos[&node.key], &w, &open), trees: vec![] };
             Ok((cell, lights))
         };
     let results = scenery::write_blocks(&blocks, step, cell_of, pr, cancel)?;
