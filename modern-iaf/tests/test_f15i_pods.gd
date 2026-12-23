@@ -178,6 +178,18 @@ func _tgt_ir(tv: Node, w, c) -> void:
 	check(heat[0] < 0.1 and heat[1] > 0.9, "the ground's heat: the night's, the midday's (%s)" % [heat])
 	check(tv.get_node("Sun").layers == layer, "the sun is visible light")
 	check(tv.get_viewport().get_camera_3d().cull_mask & layer != 0, "the main view sees it")
+	# The water around the camera for it (render_options.gd _update_ir_water): the Dead Sea is water, the
+	# bluish land in the Jordan valley is not.
+	var ro = tv.RenderOptions
+	check(ro._irw_shown, "the infrared's water raster is made")
+	if ro._irw_shown:
+		var img: Image = ro._irw_tex.get_image()
+		var nw: Vector2 = tv.terrain.shader_origin() + ro._irw_centre * Vector2(1, -1)
+		nw += Vector2(-0.5, 0.5) * ro.IRW_N * ro.IRW_CELL
+		for q in [[736423.0, 3492241.0, true], [733312.0, 3522432.0, false]]:
+			var px := Vector2i(int((q[0] - nw.x) / ro.IRW_CELL), int((nw.y - q[1]) / ro.IRW_CELL))
+			var inside := Rect2i(0, 0, ro.IRW_N, ro.IRW_N).has_point(px)
+			check(inside and (img.get_pixelv(px).r > 0.5) == q[2], "water %s at %d, %d" % [q[2], q[0], q[1]])
 	w.tgp_video = 2
 	await frames(3)
 	check(

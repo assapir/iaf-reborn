@@ -51,6 +51,21 @@ const SURF_MOVE := 4000.0
 static var _surf_img: Image
 static var _surf_tex: ImageTexture
 static var _surf_origin := Vector2(INF, INF)  # x0, z0 of the texture shown
+## Its water alone for the infrared pictures (global `ir_water`): IRW_N² texels of IRW_CELL m around the camera (196 km
+## across: past the infrared's haze, terrain_view.gd IR_RANGE), made afresh once the camera is IRW_MOVE m from its
+## centre, a tile of IRW_TILE² a frame (the first time IRW_FIRST of them). Only once an infrared picture was drawn
+## (`ir_drawn`).
+const IRW_N := 1536
+const IRW_CELL := 128.0
+const IRW_MOVE := 8000.0
+const IRW_TILE := 96
+const IRW_FIRST := 8
+static var ir_drawn := false
+static var _irw_img: Image  # the raster in the making, its tiles so far
+static var _irw_tiles := 0
+static var _irw_tex: ImageTexture
+static var _irw_shown := false  # the texture is this flight's
+static var _irw_centre := Vector2(INF, INF)  # of the raster shown or in the making
 ## The winter green's texture (far_ground.gdshaderinc terrain_green_tex): its texel (m) and what it was made for (the
 ## terrain node and its shaders' origin).
 const GREEN_CELL := 1000.0
@@ -203,6 +218,11 @@ static func apply(vp: Viewport, env: Environment) -> void:
 	if Scenery.wanted(ImageryLayers.selected()):
 		Scenery.walls()
 	_surf_origin = Vector2(INF, INF)  # rebuilt around the camera (a new flight has its own world origin)
+	_irw_img = null
+	_irw_shown = false
+	_irw_centre = Vector2(INF, INF)
+	ir_drawn = false
+	RenderingServer.global_shader_parameter_set("ir_water_rect", Vector4.ZERO)
 	if not close and not Settings.water and ground_tex == 0.0 and _surf_tex != null:
 		RenderingServer.global_shader_parameter_set("terrain_surface", null)
 		_surf_tex = null
@@ -336,6 +356,8 @@ static func update_view(env: Environment, cam: Vector3, terrain: Node) -> void:
 			env.fog_density = float(env.get_meta("original_sky").fog_density) * haze_factor(cam.y)
 	if (terrain_detail > 0.0 or terrain_water > 0.0 or ground_tex > 0.0) and terrain != null:
 		_update_surface(Vector2(cam.x, cam.z), terrain)
+	if ir_drawn and terrain != null:
+		_update_ir_water(Vector2(cam.x, cam.z), terrain)
 	if TimeOfDay.green > 0.0 and terrain != null:
 		_update_green(terrain)
 
@@ -363,6 +385,40 @@ static func _update_green(terrain: Node) -> void:
 	RenderingServer.global_shader_parameter_set(
 		"terrain_green_rect", Vector4(west - o.x, o.y - north, 1.0 / (w * GREEN_CELL), 1.0 / (h * GREEN_CELL))
 	)
+
+
+static func _update_ir_water(c: Vector2, terrain: Node) -> void:
+	var side := IRW_N * IRW_CELL
+	if _irw_img == null:
+		if c.distance_to(_irw_centre) < IRW_MOVE:
+			return
+		_irw_shown = _irw_shown and c.distance_to(_irw_centre) < side / 4.0  # a jump: fast, as the first
+		_irw_centre = (c / IRW_CELL).round() * IRW_CELL
+		if terrain.surface_types_file() == "":
+			return  # no water known: the shader goes by the photo's colour and the level ground alone
+		_irw_img = Image.create_empty(IRW_N, IRW_N, false, Image.FORMAT_R8)
+		_irw_tiles = 0
+	var at := _irw_centre - Vector2(0.5, 0.5) * side
+	var o: Vector2 = terrain.shader_origin()  # as _update_surface
+	var row := IRW_N / IRW_TILE
+	for i in 1 if _irw_shown else IRW_FIRST:
+		var t := Vector2i(_irw_tiles % row, _irw_tiles / row) * IRW_TILE
+		var rg := IafSurface.raster_rg8(o.x + at.x + t.x * IRW_CELL, o.y - at.y - t.y * IRW_CELL, IRW_CELL, IRW_TILE)
+		var tile := Image.create_from_data(IRW_TILE, IRW_TILE, false, Image.FORMAT_RG8, rg)
+		tile.convert(Image.FORMAT_R8)
+		_irw_img.blit_rect(tile, Rect2i(0, 0, IRW_TILE, IRW_TILE), t)
+		_irw_tiles += 1
+	if _irw_tiles < row * row:
+		return
+	_irw_img.generate_mipmaps()
+	if _irw_tex == null:
+		_irw_tex = ImageTexture.create_from_image(_irw_img)
+		RenderingServer.global_shader_parameter_set("ir_water", _irw_tex)
+	else:
+		_irw_tex.update(_irw_img)
+	_irw_img = null
+	_irw_shown = true
+	RenderingServer.global_shader_parameter_set("ir_water_rect", Vector4(at.x, at.y, 1.0 / side, 0.0))
 
 
 static func _update_surface(c: Vector2, terrain: Node) -> void:

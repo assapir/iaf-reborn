@@ -50,6 +50,10 @@ global uniform sampler2D terrain_detail_normal : hint_normal, filter_linear_mipm
 // terraintype.dat around the camera (render_options.gd): R = water, G = airbase; rect = (x0, z0, 1 / side).
 global uniform sampler2D terrain_surface : filter_linear, repeat_disable;
 global uniform vec4 terrain_surface_rect;
+// terraintype.dat's water around the camera to the infrared haze's end, for the infrared pictures (render_options.gd
+// _update_ir_water); rect = (x0, z0, 1 / side), side 0: none.
+global uniform sampler2D ir_water : filter_linear_mipmap, repeat_disable;
+global uniform vec4 ir_water_rect;
 // Preferences "Water" (render_options.gd, docs/rendering.md §1.3): 0 = the original flat-shaded water. 1 = waves (six
 // waves plus two ripple layers), sun glint and the sky's reflection with Fresnel on the generated sea and on the
 // photo's water inside terraintype.dat's water within ≈ 12 km of the camera.
@@ -1013,13 +1017,25 @@ void fragment() {
 		EMISSION = city_glow_emission(ALBEDO);
 	}
 	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
-		// The far sea, past the imagery's own colour: blue at or under sea level.
+		// The far sea, past the imagery's own colour: blue at or under sea level, on or beside large known water (the
+		// Jordan valley has bluish land, also around its ponds).
 		float blue = smoothstep(0.0, 0.01, ALBEDO.b - ALBEDO.r) * (1.0 - smoothstep(0.5, 1.5, elev));
+		// A known lake or pond, whatever its colour and slope; its dry shores, pale or reddish, stay land. Not the large
+		// water below the sea (the Dead Sea and its pans, whose dikes the rules above keep).
+		float lake = 0.0;
+		vec2 wuv = (world_xz - ir_water_rect.xy) * ir_water_rect.z;
+		if (ir_water_rect.z > 0.0 && all(equal(wuv, clamp(wuv, vec2(0.0), vec2(1.0))))) {
+			float large = smoothstep(0.15, 0.4, textureLod(ir_water, wuv, 3.0).r);
+			blue *= large;
+			lake = smoothstep(0.35, 0.65, textureGrad(ir_water, wuv, wdx * ir_water_rect.z, wdy * ir_water_rect.z).r)
+					* max(smoothstep(1.0, 3.0, elev), 1.0 - large) * (1.0 - smoothstep(0.45, 0.6, ir_luma(ALBEDO)))
+					* (1.0 - smoothstep(1.05, 1.2, ALBEDO.r / max(ALBEDO.g, 1e-3)));
+		}
 		vec2 h = ir_ground(ALBEDO) * (1.0 - 0.7 * snow);
 		// The slopes toward the sun are hotter by day, level ground and the night as they are.
 		vec3 sun = vec3(scenery_sun.x, sqrt(max(1.0 - dot(scenery_sun, scenery_sun), 0.0)), scenery_sun.z);
 		h.y += (dot((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, sun) - sun.y) * step(1e-4, length(scenery_sun)) * sqrt(sun.y);
 		h = mix(h, IR_PAVED, max(road_k, paved_k));
-		ir_surface(mix(h, IR_WATER, max(max(sea, wm), blue)), ALBEDO, SPECULAR, EMISSION);
+		ir_surface(mix(h, IR_WATER, max(max(sea, wm), max(blue, lake))), ALBEDO, SPECULAR, EMISSION);
 	}
 }

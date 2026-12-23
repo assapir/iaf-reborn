@@ -102,7 +102,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [../../docs/rendering.md](../../docs/rendering.md) §8.4):** the targeting pods' FLIR, the navigation pods' picture on
   the HUD and the F-35I's DAS draw the surfaces' heat by the hour, with no lamps or stars and a cold sky; the TV mode
   keeps the lit scene. Water is warm by night also where the photo shows it near black or brown (the sea off
-  Eilat, the Dead Sea's pans); open: some reservoirs from afar.
+  Eilat, the Dead Sea's pans) and in the reservoirs from afar; bluish land in the Jordan valley shows as land. Single
+  clouds hide the ground behind them (Clouds Volumetric). Known limit: flames and smoke show through clouds in the
+  infrared picture.
 - **The targeting pods' picture in black and white (2026-12-21, the user, 21 Dec: "pods: ok";
   [research/pods.md](research/pods.md) §3.5, [weapons.md](weapons.md) §7.2):** the F-16s' TGP and the F-35I's TFLIR
   show the pod's video monochrome, through the F-15I TGT IR's pass (`pod_video.gdshader`). The F-16s' Litening steps

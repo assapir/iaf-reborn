@@ -77,6 +77,14 @@ terrain_surface_rect={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+ir_water={
+"type": "sampler2D",
+"value": ""
+}
+ir_water_rect={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 terrain_airbases={
 "type": "float",
 "value": 0.0

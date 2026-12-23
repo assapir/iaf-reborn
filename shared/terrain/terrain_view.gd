@@ -1324,6 +1324,9 @@ func _sensor_look(cam: Camera3D, infrared: bool) -> void:
 	var near := minf(1.0, 3.0 / maxf(haze * IR_RANGE.y, 1e-6))  # 3 / haze: where 5 % comes through
 	_ir_env.fog_depth_begin = IR_RANGE.x * near
 	_ir_env.fog_depth_end = IR_RANGE.y * near
+	RenderOptions.ir_drawn = true
+	if vclouds != null:
+		vclouds.ir_mat.set_shader_parameter("haze", IR_RANGE * near)
 	cam.cull_mask &= ~NightLights.LAYER
 	cam.environment = _ir_env
 	cam.attributes = _ir_attributes

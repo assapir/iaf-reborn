@@ -4,7 +4,8 @@
 # unit on the ground; PART=nav: its navigation pod's picture on the HUD; PART=main: the main view alone.
 # SCENE=<name>: the pod over one scene.
 # PART=water: the pod over the gulf, the lakes, the pans and the coasts, at night (heat) and by day from the same camera
-# (<scene>_heat.png, <scene>_normal.png); WATER=0: with Preferences "Water" off.
+# (<scene>_heat.png, <scene>_heat_day.png, <scene>_normal.png); WATER=0: with Preferences "Water" off.
+# PART=clouds: the same with single clouds between the jet and the ground, the clouds in the normal picture too.
 # PART=das: the F-35I's DAS format and the helmet's DAS video. Prints each picture's GPU ms. YEAR_DAY=<day> flies on
 # another night (another moon). A real render: run it hidden, one at a time,
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 PART=pod SHOT_DIR=<dir> -- \
@@ -19,6 +20,7 @@ const SCENES := {
 	"desert": [685500.0, 3389800.0, 1500.0, 45.0, 0.0, -9.0, 1],
 	"coast": [673000.0, 3560000.0, 1100.0, 235.0, 0.0, -9.0, 1],
 	"edge": [689000.0, 3275000.0, 1500.0, 190.0, 0.0, -9.0, 1],  # the terrain's data ends 20 km south
+	"clouds": [684000.0, 3541000.0, 5000.0, 300.0, 0.0, -14.0, 1],  # above the single clouds
 }
 ## The pictures of PART=water, as SCENES.
 const WATERS := {
@@ -32,6 +34,18 @@ const WATERS := {
 	"galilee_far": [735000.0, 3664000.0, 3000.0, 175.0, 0.0, -7.0, 1],
 	"gaza": [640000.0, 3496000.0, 1100.0, 235.0, 0.0, -9.0, 1],
 	"lebanon": [706000.0, 3690000.0, 1100.0, 215.0, 0.0, -9.0, 1],
+	"wehda": [770500.0, 3641800.0, 7000.0, 180.0, 0.0, -21.5, 4],
+	"golan": [772000.0, 3611000.0, 6500.0, 0.0, 0.0, -14.0, 2],
+	"qaraoun": [750500.0, 3695000.0, 7000.0, 0.0, 0.0, -14.0, 4],
+	"valley": [738000.0, 3552000.0, 1200.0, 180.0, 0.0, -9.0, 1],
+	"valley_far": [737000.0, 3562000.0, 4000.0, 180.0, 0.0, -8.0, 2],
+}
+## The pictures of PART=clouds, as SCENES: from above the clouds (their tops 2,500 m over the ground), and from below.
+const CLOUDS := {
+	"above": [684000.0, 3541000.0, 5000.0, 300.0, 0.0, -14.0, 1],
+	"abovezoom": [684000.0, 3541000.0, 5000.0, 300.0, 0.0, -14.0, 4],
+	"level": [685500.0, 3389800.0, 3600.0, 45.0, 0.0, -4.0, 1],
+	"below": [684000.0, 3541000.0, 900.0, 300.0, 0.0, 6.0, 1],
 }
 
 var tv: Node
@@ -114,6 +128,8 @@ func run() -> void:
 	for k in p:
 		s.set(k, p[k])
 	s.water = OS.get_environment("WATER") != "0"
+	if OS.get_environment("PART") == "water":
+		s.clouds = "original"  # none in the infrared: the water stays in sight
 	s.show_info = false
 	s.invulnerable = true
 	var das := OS.get_environment("PART") == "das"
@@ -144,7 +160,9 @@ func run() -> void:
 			"main":
 				await _main()
 			"water":
-				await _water()
+				await _water(WATERS)
+			"clouds":
+				await _water(CLOUDS)
 			"nav":
 				await _nav()
 			_:
@@ -178,13 +196,13 @@ func _pod() -> void:
 			print("MS %s %s pod %.2f main %.2f" % [n, h, ms, await _ms(root.get_viewport_rid())])
 
 
-func _water() -> void:
+func _water(scenes: Dictionary) -> void:
 	tv.cockpit.mpd.show(1, "TGT_IR")
 	var only := OS.get_environment("SCENE")
-	for n in WATERS:
+	for n in scenes:
 		if only != "" and n != only:
 			continue
-		var c: Array = WATERS[n]
+		var c: Array = scenes[n]
 		_put(c)
 		await ground_streamed(tv, 60000, 10)
 		for h in ["night", "day"]:
@@ -197,9 +215,11 @@ func _water() -> void:
 			tv.frozen = true
 			_put(c)
 			_look(c[3] + c[4], c[5])
+			if tv.vclouds != null:
+				tv.vclouds._wind = Vector3.ZERO  # the same clouds on every run
 			await frames(20)
+			await _grab(tv.eo_video, n + ("_heat" if h == "night" else "_heat_day"))
 			if h == "night":
-				await _grab(tv.eo_video, n + "_heat")
 				var pod := await _ms(tv.eo_viewport.get_viewport_rid())
 				print("MS %s pod %.2f main %.2f" % [n, pod, await _ms(root.get_viewport_rid())])
 			else:
@@ -223,9 +243,15 @@ func _normal(name: String) -> void:
 	cam.far = tv.eo_camera.far
 	cam.global_transform = tv.eo_camera.global_transform
 	cam.current = true
+	var clouds: bool = tv.vclouds != null and OS.get_environment("PART") == "clouds"
+	if clouds:
+		tv.vclouds.attach([cam] as Array[Camera3D], 1 << tv.VolumetricClouds.VIEW_LAYER_0, false)
+		cam.cull_mask |= 1 << tv.VolumetricClouds.VIEW_LAYER_0
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	await frames(5)
+	await frames(24 if clouds else 5)
 	await _grab(vp, name)
+	if clouds:
+		tv.vclouds.views.pop_back().quad.queue_free()
 	vp.queue_free()
 
 
@@ -274,6 +300,7 @@ func _main() -> void:
 				_put(SCENES[n])
 				await frames(40)
 				await _grab(root, "main_%s_%s_%s" % [n, h, view])
+				print("MS main %s %s %s %.2f" % [n, h, view, await _ms(root.get_viewport_rid())])
 				tv.frozen = false
 
 
@@ -284,7 +311,7 @@ func _nav() -> void:
 	while not tv.cockpit.up("l_hdpt"):
 		await fly(tv, 1.0)  # the pod's power
 	await fly(tv, 0.5)
-	for n in ["city", "desert", "coast"]:
+	for n in ["city", "desert", "coast", "clouds"]:
 		_put(SCENES[n])
 		await ground_streamed(tv, 60000, 10)
 		for h in HOURS:
@@ -305,7 +332,7 @@ func _nav() -> void:
 
 func _das() -> void:
 	tv.cockpit.pcd._show(2, "DAS")
-	for n in ["city", "desert", "coast"]:
+	for n in ["city", "desert", "coast", "clouds"]:
 		_put(SCENES[n])
 		await ground_streamed(tv, 60000, 10)
 		for h in HOURS:

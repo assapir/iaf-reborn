@@ -44,6 +44,11 @@ const CityLights := preload("res://shared/terrain/city_lights.gd")
 ## draws only in a 3D view of its effect's size: another viewport of the same world (a screenshot's) would show the
 ## wrong clouds.
 var views: Array[Dictionary] = []
+## The infrared pictures' clouds (clouds_ir.gdshader): one quad for all their cameras,
+## with the first view's shape noise.
+var ir_mat := ShaderMaterial.new()
+var _ir_quad: MeshInstance3D
+var _ir_shape := Texture3DRD.new()
 var _wind := Vector3.ZERO
 ## The floating origin (terrain_view.gd render_shift): the clouds and the towns' glow stay put in the scene frame.
 var shift := Vector3.ZERO
@@ -105,20 +110,45 @@ func attach(cams: Array[Camera3D], layer := LAYER, effects := true) -> void:
 		RenderingServer.global_shader_parameter_set("clouds_light", v.color)
 		RenderingServer.global_shader_parameter_set("clouds_dist", v.dist)
 		RenderingServer.global_shader_parameter_set("clouds_on", 1.0)
-	v.quad = MeshInstance3D.new()
-	v.quad.mesh = QuadMesh.new()
-	v.quad.material_override = v.mat
-	v.quad.layers = layer
-	v.quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	v.quad.custom_aabb = AABB(Vector3.ONE * -1e7, Vector3.ONE * 2e7)
-	v.quad.visible = false
-	add_child(v.quad)
+	v.quad = _screen_quad(v.mat, layer)
 	for c in cams:
 		c.compositor = v.comp
 	views.append(v)
 
 
+## A quad over the whole picture of the cameras that see `layer` (its shader places it), hidden.
+func _screen_quad(mat: ShaderMaterial, layer: int) -> MeshInstance3D:
+	var q := MeshInstance3D.new()
+	q.mesh = QuadMesh.new()
+	q.material_override = mat
+	q.layers = layer
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.custom_aabb = AABB(Vector3.ONE * -1e7, Vector3.ONE * 2e7)
+	q.visible = false
+	add_child(q)
+	return q
+
+
+## The infrared pictures' clouds this frame: `deck` the layer's base and top (m), the cumulus only (the rain's deck has
+## its floor, weather.gd).
+func _update_ir(row: Dictionary, deck: Vector2, dry: bool) -> void:
+	if _ir_quad == null:
+		if not Settings.modern_mfds():
+			return  # the 1998 game has no infrared pictures
+		if views.is_empty() or not views[0].effect._shape.is_valid():
+			return
+		_ir_shape.texture_rd_rid = views[0].effect._shape
+		ir_mat.shader = load("res://shared/terrain/clouds_ir.gdshader")
+		ir_mat.render_priority = Material.RENDER_PRIORITY_MIN
+		ir_mat.set_shader_parameter("shape_tex", _ir_shape)
+		_ir_quad = _screen_quad(ir_mat, 1)
+	_ir_quad.visible = dry
+	ir_mat.set_shader_parameter("layer", Vector4(deck.x, deck.y, row.cover, row.ext))
+	ir_mat.set_shader_parameter("offset", Vector2(_wind.x + shift.x, _wind.z + shift.z))
+
+
 func _exit_tree() -> void:
+	_ir_shape.texture_rd_rid = RID()
 	RenderingServer.global_shader_parameter_set("clouds_on", 0.0)
 	for v in views:
 		v.color.texture_rd_rid = RID()
@@ -167,6 +197,7 @@ func update(env: Environment, sun: DirectionalLight3D, wind: Vector3, delta: flo
 	if not l.is_empty():
 		row = DECK[Settings.rain if Settings.flight_weather.is_empty() else Settings.flight_weather]
 		deck = Weather.deck()
+	_update_ir(row, deck, l.is_empty())
 	var atmo := env.sky != null and env.sky.sky_material is ShaderMaterial
 	var e := env.ambient_light_energy
 	var fog := env.fog_light_color.srgb_to_linear()

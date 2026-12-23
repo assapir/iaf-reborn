@@ -2699,11 +2699,20 @@ alone.
   inferred from these). The pass raises the contrast between them, as a camera's automatic gain does (inferred).
 - **Roads.** A US Air Force photo of an F-15E's navigation pod picture on its HUD shows the roads bright, the bushes
   dark and the sky darker than the ground[^ir-lantirn]. Its hour is not given.
-- **Open: single clouds.** The infrared and television cameras do not draw the volumetric clouds, so these pictures see
-  through a cloud between the jet and the ground. Tried on 22 Dec 2026: a cloud pass per sensor camera
-  (`volumetric_clouds.gd` `attach`) with the clouds' heat in `clouds_composite.gdshader`. It hid the ground, but added
-  0.5 to 1.4 ms to most of the pod's pictures, and thin cloud showed as a dot pattern at the pod's 171 pixels. It needs
-  that time in the budget and a smoother march for small pictures.
+- **Single clouds** (with Clouds Volumetric) hide what lies behind them: cold (the table's cloud deck), in the same
+  places as in the window. `clouds_ir.gdshader` draws them in each infrared picture, in one full-screen pass at the
+  picture's own pixels: the same shape noise, wind, coverage and heights as `clouds_march.glsl`, their edges eroded by
+  one amount for the detail noise, so smooth where the window's are ragged. A heat picture needs only how much of the ground a cloud lets
+  through, so the pass has no light, no random start and no earlier frames to blend, and a small picture stays free of
+  dots. The steps are finer when the pod zooms in; the clouds fade out over the ground's haze. In the rain the deck's
+  floor (`deck_floor.gdshader`) hides the ground from above. The 1998 flat layer (Clouds Original), 7 km up, is not
+  drawn, and the pod's television sees through the clouds.
+  A limit: flames, smoke and missile trails show through a cloud in the infrared pictures. They draw after the clouds,
+  and fading them by the cloud before each would need the clouds' march in every effect's shader; the window's effects
+  read its cloud image instead, which these pictures do not have.
+  Tried and dropped on 22 Dec 2026: the window's own cloud pass per sensor camera (`volumetric_clouds.gd` `attach`)
+  with the clouds' heat. It cost 0.5 to 1.4 ms for most of the pod's pictures, and thin cloud showed as a dot pattern
+  at the pod's 171 pixels.
 - **Water** (`terrain.gdshader`) is what the water shading or the photo's blue shows as water, and ground that is dead
   level in the height data, whatever its colour: GLO-30 edits every water body to one flat height
   (modern-iaf/docs/terrain.md §18.6). The photo's sea is near black off Eilat and the brine in the Dead Sea's
@@ -2717,10 +2726,17 @@ alone.
   own per vertex, the pod's picture 0.1 to 0.3 ms.
   The far nodes' vertices are 256 m to 2 km apart, so there the water's edge spreads over the shore (estimated at 1 %
   of the land around the Dead Sea; not visible in the pictures from 16 to 70 km).
-- **Open: reservoirs above sea level** whose surface is not level in the height data show as land far from the camera:
-  most of Al-Wehda, about half of Qaraoun.
-- **Open: bluish land below sea level.** The photo's blue counts as water at and below 0 m, so some grey-blue ground in
-  the Jordan valley and beside the Dead Sea shows warm by night (about 7 % of the land around the Dead Sea).
+- **Known water.** The surface types' water (`terraintype.dat`: OpenStreetMap's lakes and reservoirs, the sea) around
+  the camera, 128 m a texel over 196 km (`render_options.gd` `_update_ir_water`), settles two cases the rules above
+  cannot. A known lake or pond is water whatever its colour and slope, except where the photo shows
+  a dry shore, pale or reddish (Al-Wehda's reservoir is green and slopes in the height data; Qaraoun's outline is the
+  full lake, the photo's is lower); the Dead Sea and its pans keep the rules above, which know their dikes. And the
+  photo's blue at or below sea level is water only on or within about 500 m of large known water: 394 km² of land in the Jordan valley and beside the Dead Sea has
+  that blue (counted at 64 m, 23 Dec 2026). A lake's edge follows the surface types' cells, so a narrow arm looks square
+  from near. Outside the 196 km, or without the file, the photo's blue alone decides. The raster is made on
+  the CPU in 256 tiles, one a frame, each time the camera has moved 8 km: 0.4 to 0.5 ms a tile (at most 1.1), then
+  about 1.3 ms once for its smaller sizes. For the first infrared picture of a flight, after a change of the
+  graphics options and after a jump of 49 km or more, it takes eight tiles a frame (about 4 ms) for 32 frames, and until then the photo's blue decides.
 - **Street lights** are not drawn: a lamp's heat is far smaller than a pixel (inferred).
 - **Inferred:** every heat value; which ground is soil, crop or paved, taken from the aerial photo's colour; the
   warmth of vehicles and aircraft, engine running or not; the haze (10 to 90 km; nearer
@@ -2736,6 +2752,14 @@ alone.
 | The DAS format | 4.0 to 5.1 ms | 2.3 to 2.6 ms |
 | The navigation pod on the HUD | in the main view | 1.0 to 1.4 ms more |
 | The DAS in the helmet | 34 to 36 ms, the whole view | 12 to 14 ms, the whole view: the main camera draws only the cockpit |
+
+Measured apart on the same laptop and settings, 23 Dec 2026 (each switched on and off in turns in one flight, the
+picture frozen; medians, the spread in brackets):
+
+| Added by | The pod's video | The DAS format | The navigation pod on the HUD | The DAS in the helmet | The main view |
+|---|---|---|---|---|---|
+| The single clouds | 0.2 to 0.35 ms (0.2 to 0.45) | 0.15 to 0.25 ms (0.1 to 0.4) | 0.55 to 0.7 ms (0.35 to 0.9) | 1.0 to 1.5 ms (0.75 to 1.6) | none |
+| The known water | under 0.05 ms | as the pod's (inferred) | as the pod's (inferred) | as the pod's a pixel (inferred) | −1.5 to 0.1 ms: none measurable (−2.9 to 2.2) |
 
 ## 9. Model detail (built: shared/util/model_detail.gd, model_detail.gdshaderinc)
 
