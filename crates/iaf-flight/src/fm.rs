@@ -18,7 +18,14 @@ impl Fm {
     /// ([`Params::model_6dof`], read with the section: no extra file read) and the 6-DoF has the jet
     /// ([`jets::by_type`]), else the original model.
     pub fn start(name: &str, params: Params, envelope: Envelope, st: Start) -> Fm {
-        match jets::by_type(name).filter(|_| params.model_6dof) {
+        Fm::start_with(name, params, envelope, st, false)
+    }
+
+    /// [`Fm::start`], with `cft` the jet's optional conformal tanks on ([`jets::Jet::with_cft`]; a jet without the
+    /// option, and the original model, fly as they are).
+    pub fn start_with(name: &str, params: Params, envelope: Envelope, st: Start, cft: bool) -> Fm {
+        let jet = jets::by_type(name).filter(|_| params.model_6dof);
+        match jet.map(|j| if cft { j.with_cft() } else { j }) {
             Some(jet) => Fm::SixDof(Box::new(SixDof::start(params, envelope, jet, st))),
             None => Fm::Original(Box::new(Aircraft::start(params, envelope, st))),
         }

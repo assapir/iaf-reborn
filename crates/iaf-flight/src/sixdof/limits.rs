@@ -67,6 +67,9 @@ pub const F35: Limits = Limits { kcas: 700.0, mach: 1.6, categories: false, ..F1
 /// "brake energies in excess of 48 million foot pounds" (its hot brakes from 23 million; the fade past 48 inferred). A jet's aircraft definition `gear_limit` is the gear's one
 /// source: the flight sets it over the `gear` here ([`crate::sixdof::flight::SixDof::set_gear_limit`]).
 pub const F15: Limits = Limits { kcas: 800.0, mach: 2.5, brake_kt: 161.0, categories: false, ..F16 };
+/// The F-15C (TO 1F-15A-1 fig. 5-3A): 800 KCAS, and Mach 2.5 for a minute (about 2.3 without the limit). The brakes:
+/// the F-15E's energy at the F-15C's reference weight (inferred: TO 1F-15A-1 gives no energy figure).
+pub const F15C: Limits = Limits { brake_kt: 192.0, ..F15 };
 /// The MiG-29A: its published top speeds as its limits, 1,500 km/h (810 kt) low down and Mach 2.3 (Wikipedia; as
 /// placards inferred); the gear, the tyres and the brakes the F-16's (inferred); no load categories.
 pub const MIG29: Limits = Limits { kcas: 810.0, mach: 2.3, categories: false, ..F16 };

@@ -1,0 +1,11 @@
+{
+  "plane": "f15c",
+  "cockpit_3d": "res://shared/extra/models/cockpit3d/f15c.glb",
+  "exterior_lights": {"formation": [[-6.45, 0.168, 4.12, 0.44, 0.03, 0.0], [6.45, 0.168, 4.12, 0.44, 0.03, 0.0], [-0.64, -0.45, -6.1, 0.9, 0.09, 0.0], [0.64, -0.45, -6.1, 0.9, 0.09, 0.0], [-1.85, 0.3, 5.7, 0.9, 0.1, 0.0], [1.85, 0.3, 5.7, 0.9, 0.1, 0.0]], "anti_collision": [[-2.3, 0.42, -0.48], [2.3, 0.42, -0.48], [1.82, 3.05, 7.8]], "tail_flood": [[[-1.2, 0.55, 5.2], [-1.75, 2.1, 7.2]], [[1.2, 0.55, 5.2], [1.75, 2.1, 7.2]]]},
+  "notes": {
+    "": "Modern IAF's F-15C Baz (merged over shared/extra/planes/f15c/airframe.json by sim_settings.gd airframe_def). The cockpit's and the avionics' keys come with those parts (modern-iaf/docs/research/f15baz.md).",
+    "plane": "its own plane folder, assets/converted/own/planes/f15c (made by the exterior's setup step, phase 2)",
+    "cockpit_3d": "the 3D cockpit, Modern IAF only: ours, made in phase 3 (without the file the jet has no 3D cockpit); its instruments and switches are the folder modern-iaf/data/planes/f15c/cockpit, which makes the unit a flyable plane (sim_settings.gd _planes)",
+    "exterior_lights": "the F-15I's points and strips to start with (shared/extra/planes/f15i/airframe.json; the F-15's places in TO 1F-15E-1 p. 1-137, the exact spots inferred)"
+  }
+}

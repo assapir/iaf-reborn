@@ -202,12 +202,14 @@ impl Tanks {
     }
 }
 
-/// A jet's tank set and its feed rules: the F-16's two systems ([`Tanks::feed`]) or the F-15E's ([`Tanks::feed_f15`]).
+/// A jet's tank set and its feed rules: the F-16's two systems ([`Tanks::feed`]) or the F-15's ([`Tanks::feed_f15`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TankSet {
     #[default]
     F16,
     F15e,
+    /// The F-15C's: the F-15E's feed rules over its own tanks ([`Tanks::f15c`]).
+    F15c,
 }
 
 /// The F-15E's columns: the left and right engines' feed systems.
@@ -225,6 +227,10 @@ pub const F15_EXT_TANK_LB: f64 = 3_950.0;
 /// The internal and conformal tanks together, lb (figure 1-6's rows; its rounded sum is 22,600). A jet's own
 /// `fuel_lb` is shared out in these proportions.
 const F15_INTERNAL: f64 = F15_FEED[0] + F15_FEED[1] + F15_TANK1 + 2.0 * F15_WING + 2.0 * F15_CFT;
+/// The F-15C's tank 1 and an internal wing tank, lb of JP-4 (TO 1F-15A-1 figure 1-4: 4,250 in tank 1 and 13,450 in
+/// all, its wing row rounded to 3,200; the feed tanks are the F-15E's).
+const F15C_TANK1: f64 = 4_250.0;
+const F15C_WING: f64 = 3_225.0;
 /// The FUEL LOW sensors in the left and right feed tanks, lb (TO 1F-15E-1 p. 1-15).
 const F15_LOW_LB: [f64; 2] = [540.0, 960.0];
 /// Tank 1 transfers alone until it has given this much, lb: the "CG kick" (p. 1-10).
@@ -368,14 +374,19 @@ impl Tanks {
     /// The F-15E's tanks holding `total_lb` full, internal and conformal, in figure 1-6's proportions; no external
     /// tanks.
     pub fn f15e(total_lb: f64) -> Tanks {
-        let k = total_lb / F15_INTERNAL;
-        let cap = [
-            [F15_FEED[L] * k, F15_FEED[R] * k],
-            [F15_TANK1 * k / 2.0; 2],
-            [F15_WING * k; 2],
-            [F15_CFT * k; 2],
-            [0.0; 2],
-        ];
+        Tanks::f15(total_lb / F15_INTERNAL, F15_TANK1, F15_WING, F15_CFT)
+    }
+
+    /// The F-15C's tanks: `total_lb` full, `cft_lb` of it in the conformal tanks (0: not fitted), the internal tanks in
+    /// figure 1-4's proportions; no external tanks.
+    pub fn f15c(total_lb: f64, cft_lb: f64) -> Tanks {
+        let k = (total_lb - cft_lb) / (F15_FEED[0] + F15_FEED[1] + F15C_TANK1 + 2.0 * F15C_WING);
+        Tanks::f15(k, F15C_TANK1, F15C_WING, cft_lb / 2.0 / k)
+    }
+
+    /// An F-15's tanks, full: the feed tanks, tank 1, a wing tank and a conformal tank, each × `k`, lb.
+    fn f15(k: f64, tank1: f64, wing: f64, cft: f64) -> Tanks {
+        let cap = [[F15_FEED[L] * k, F15_FEED[R] * k], [tank1 * k / 2.0; 2], [wing * k; 2], [cft * k; 2], [0.0; 2]];
         Tanks { cap, lb: cap, ..Tanks::default() }
     }
 

@@ -1978,3 +1978,96 @@ behind the consoles":
 They run on the twin's buses and hydraulics (`twin.rs`, §9.25): the transfer pumps on the main buses, the CFT
 emergency transfer on the emergency generator; the ratios on PC1 or PC2 and the hook on the utility system, each above
 a pump's low pressure, 1,000 psi (the supplies inferred).
+
+### 9.27 The F-15C Baz (phase 1, 2026-12-23)
+
+Phase 1 of [research/f15baz.md](research/f15baz.md) §9: the Baz is `sixdof::jets::baz()`, the flight-model type "F-15C".
+It is the Ra'am's entry (§9.24) with the F-15C's data. The definition is `shared/extra/planes/f15c/airframe.json` with
+`modern-iaf/data/planes/f15c.json`. The figures come from TO 1F-15A-1[^to-f15a], whose facts are in research/f15baz.md
+§10.
+
+**Which jet flies it.** The player's Baz: `sim_settings.gd` `set_jet` sets the F-15 switch to `f15c`. An AI-flown Baz
+flies the Ra'am's entry (the type "F-15") unless the player flies the Baz. The switch holds for every F-15 of the flight,
+so beside a player's Baz an AI-flown Ra'am flies the Baz's entry. The 1998 game's Baz (definition `f15`) is
+unchanged.
+
+| part | the Baz | source |
+|---|---|---|
+| weight, fuel | 42,000 lb with 13,450 lb of internal fuel; tank 1 4,250 lb, feed tanks 1,500 and 1,250 lb, wings 3,225 lb each (`BAZ_LB`, `Tanks::f15c`) | TO fig. A1-1, fig. 1-4; the wings from the total (the figure prints 3,200) |
+| conformal tanks | an option of the load, off by default (`Jet::with_cft`, `BAZ_CFT`): 2,349 lb empty with their launchers, 9,631 lb of fuel, their own drag by Mach, their own limits | TO fig. A1-1; the drag fit (below) |
+| engines | two F100-PW-220, 14,370 / 23,450 lbf, with the Ra'am's installed shares; its own thrust factors (`BAZ_THRUST`); the Ra'am's fuel consumption, which was fit on -220s | the rating: the SAC F-15C's; the engine: second-hand (research/f15baz.md §4); the factors fit |
+| idle thrust | Table VI's + 400 lbf an engine from Mach 0.35, none at rest (`EngineSpec::idle_lbf`) | fit: the idle descent (below); its rise with Mach inferred |
+| lift, chord, approach α, flaps | the Ra'am's | the same wing; the stall and the approach speeds below agree |
+| drag | a table by Mach (0.45 to 2.5) and lift coefficient (0 to 1.1) (`BAZ_DRAG`); stores by Mach (`BAZ_STORES`); one TO index is ΔCD 2.0 × 10⁻⁴ | fit (below) |
+| inertia | TP-1538's × weight × (42.8 / 30)² (§9.9) | inferred |
+| limits | 800 KCAS, Mach 2.5; with conformal tanks 700 KCAS, Mach 2.0; gear 300 KCAS | TO figs. 5-3A, 5-4 |
+| load factor | the control system holds +9 / −3 g, +8 g with conformal tanks | the turn charts' structural limit (TO figs. A9-31, A9-36). The real jet has no limiter; its limit without the overload warning system is 7.33 g (TO fig. 5-5) |
+| starter | the JFS as the Ra'am's; the generators come on line at 44 % rpm | TO section I |
+
+**What the Baz leaves out.** `Jet::f15e_systems` is false: no thrust departure prevention (ATDPS), no coupled steering
+and no radar altitude hold; its own autopilot modes hold attitude and altitude. The game's NAV steering, which every jet
+has, is not switched off for it (open: the cockpit's autopilot panel, research/f15baz.md §9, phase 3). It has no terrain following and no overload
+warning system (whether the IAF's jets have it is open). The F-15's hydromechanical controls and CAS are the Ra'am's (§9.26).
+
+**The conformal tanks' switch.** `IafFlight.start` takes the flag `cft` (true: the tanks are on, for the whole flight). No
+screen sets it: it is there for the load's option (research/f15baz.md §9, phase 5).
+
+**The fit** (`fit_baz`, an ignored test in `crates/iaf-flight/tests/sixdof.rs`) is §9.24's method on 278 figures read
+off TO 1F-15A-1's appendix A, with and without the conformal tanks. The TO's engines are F100-PW-100s trimmed to
+97.7 %; their ratings are the -220's to 0.3 %, so the thrust is fit directly. The -100's fuel consumption is
+its own, so the fuel-flow figures use a factor by height that lives in the test only (`BAZ_100_TSFC`). The tolerances were
+set before the fit: 3 % of a ceiling, a fuel flow or a speed, 2 % of a Mach number, 5 % of a time (1.5 s at least) or a load
+factor (0.15 g at least), 0.015 g of an excess, 0.3–0.4 min of a climb. One figure was corrected after it, on a second
+reading of the chart: Mach 0.82 to 1.0 at 40,000 ft takes 21.5 s, first read as 26 s.
+
+**Results** (`baz_flies_the_f15c_figures`; a standard day; a clean jet, then one with conformal tanks):
+
+| figure | TO 1F-15A-1 | the model | difference |
+|---|---|---|---|
+| 1 g stall, 45,000 lb, power off, flaps up (fig. A1-4) | 136 kt | 134.7 kt | −0.9 % |
+| approach, flaps down, 35,000 / 45,000 / 55,000 lb (fig. A8-1) | 142.5 / 164 / 183.5 kt | 145.3 / 164.7 / 182.0 kt | +1.9 / +0.4 / −0.8 % |
+| combat ceiling, 40,000 lb, maximum / military (fig. A4-7) | 56,200 / 47,500 ft | 56,540 / 47,650 ft | +0.6 / +0.3 % |
+| combat ceiling, 60,000 lb, maximum | 49,000 ft | 48,600 ft | −0.8 % |
+| climb to 30,000 ft, military, 40,000 / 60,000 lb (fig. A4-1) | 2.9 / 5.7 min | 3.15 / 5.4 min | +9 / −5 % |
+| 10,000 ft, 38,000 lb, maximum, Mach 0.45 to 0.8 / 1.0 / 1.2 (fig. A9-17) | 13.6 / 23.0 / 48.0 s | 14.6 / 22.8 / 48.2 s | +1.0 / −0.2 / +0.2 s |
+| 40,000 ft, 38,000 lb, maximum, Mach 0.82 to 1.0 / 1.6 / 2.0 | 21.5 / 127 / 236 s | 20.3 / 128.7 / 247.8 s | −1.2 / +1.7 / +11.8 s |
+| 10,000 ft, 48,000 lb, conformal tanks, Mach 0.45 to 0.8 / 1.0 / 1.1 (fig. A9-22) | 18.7 / 30.5 / 43.0 s | 19.2 / 30.2 / 43.3 s | +0.5 / −0.3 / +0.3 s |
+| 40,000 ft, 48,000 lb, conformal tanks, Mach 0.82 to 1.2 / 1.6 | 83 / 275 s | 82.6 / 267.1 s | −0.4 / −7.9 s |
+| sustained turn, 35,000 lb, sea level, Mach 0.4 / 0.7 (fig. A9-31) | 4.35 / 8.7 g | 4.58 / 8.61 g | +5.2 / −1.1 % |
+| sustained turn, 35,000 lb, 20,000 ft, Mach 0.6 / 0.93 / 1.4 | 3.7 / 6.3 / 4.3 g | 3.68 / 6.31 / 4.29 g | −0.5 / +0.1 / −0.2 % |
+| sustained turn, 42,000 lb, conformal tanks, 10,000 ft, Mach 0.6 / 0.93 (fig. A9-36) | 4.35 / 7.15 g | 4.37 / 6.97 g | +0.6 / −2.5 % |
+| top speed, 35,000 lb, sea level / 20,000 / 36,000 ft (fig. A9-1) | Mach 1.155 / 1.47 / 2.23 | Mach 1.160 / 1.470 / 2.229 | +0.4 / 0 / 0 % |
+| **top speed, 35,000 lb, 30,000 ft** | Mach 1.87 | Mach 1.943 | **+3.9 %** |
+| top speed, 42,000 lb, conformal tanks, sea level / 20,000 / 36,000 ft (fig. A9-1E) | Mach 1.105 / 1.33 / 1.90 | Mach 1.104 / 1.324 / 1.894 | −0.1 / −0.5 / −0.3 % |
+| idle descent, 220 KCAS from 30,000 ft, clean (fig. A7-1) | 66 NM, 14.2 min | 65.4 NM, 14.1 min | −1 % |
+| idle descent, conformal tanks | 62 NM, 13.5 min | 57.9 NM, 12.5 min | −7 % |
+| lift-off, maximum, 45,000 lb; 55,000 lb with conformal tanks (fig. A3-6) | 155; 160 kt | 163; 165 kt | +5; +3 % |
+| take-off run, maximum, 45,000 / 55,000 lb with conformal tanks, sea level, 15 °C (fig. A3-4) | 1,350 / 2,140 ft | 1,220 / 1,710 ft | −10 / **−20 %** |
+
+Of the 121 performance figures 117 are within their tolerance. Three are at the edge (1.02, 1.00 and 1.05 ×): the military
+ceiling at index 80, Mach 2.0 at 40,000 ft and the turn at Mach 0.4 at sea level. Of the 157 cruise and military fuel-flow
+points ("chart …") 127 are within 1 × their tolerance and all within 2.1 ×.
+
+**Known differences**
+
+- **The clean top speed at 30,000 ft** is Mach 0.07 high. The chart gives Mach 1.87 at 1 g and 1.90 in a 2 g turn
+  (fig. A9-31); a drag that rises with the lift cannot fly faster in the turn. The neighbouring heights fit.
+- **Cruise fuel** runs up to 6 % low at 40,000 lb and up to 6 % high at 50,000 lb around 20,000–35,000 ft.
+- **The take-off run** is shorter than the TO's at heavy weights. The other public figure, the USAF's 1,250 ft for an F-15C
+  at 45,713 lb with -220s (§9.10), agrees with the model (1,295 ft at 45,000 lb). The model starts the roll at full power;
+  the TO's throttle technique for its distances was not found (open).
+- **No glide chart** is in TO 1F-15A-1, so the idle descent stands in for it. The chart gives no weight: it is flown at 40,000 lb
+  clean and 45,000 lb with the tanks (inferred).
+- **On its -220s** the Baz burns by the Ra'am's fit, so its range is not the TO's PW-100 figure.
+
+**Tested and dropped (2026-12-23):**
+
+- The Ra'am's thrust factors kept: sea-level top speed Mach 1.31 against 1.155, the turn at Mach 1.4 and 20,000 ft 1.7 g
+  against 4.3 g, and military fuel flow off by −19 to +4 % with height.
+- One drag value at every lift below Mach 0.55, as the Ra'am's table has: the fit met the slow turns with a 25 % dip of the
+  afterburner's thrust at Mach 0.4.
+- A penalty on a drag that falls with the lift, and a lift axis that ends at 0.75: the slow turns, at a lift coefficient of about 1.06,
+  came out up to 11 % high.
+
+[^to-f15a]: USAF, TO 1F-15A-1, *F-15A/B/C/D Aircraft, Block 7 and up*, 15 January 1984, change 5 of 1 March 1986, Internet
+    Archive: https://archive.org/details/f-15-a-b-c-d-block7-flight-manual

@@ -428,7 +428,7 @@ fn braking_to_a_stop() {
 
 // --- Stage (c): the control system, the whole flight -------------------------------------------------------------
 
-use iaf_flight::sixdof::flight::SixDof;
+use iaf_flight::sixdof::flight::{SixDof, approach_speed, level_trim, stall_speed};
 use iaf_flight::{Envelope, Params, Start};
 
 /// A 6-DoF flight of `jet` without flight data files (the envelope empty: no autopilot speeds).
@@ -738,7 +738,6 @@ fn fit_wave_drag() {
     // w from the sea-level figure (only w acts below Mach 1.2), then k from the 40,000 ft one. The Ra'am has no
     // sea-level figure, and the Adir's 700 kt is the F-35A's placard (its 40,000 ft Mach 1.6 is the
     // thrust-limited figure, inferred): both take the Barak's k, w from 40,000 ft.
-    let sound = |alt: f64| air(alt as f32).sound as f64;
     let mach = |j: &Jet, alt: f64| iaf_flight::sixdof::flight::top_speed(j, alt, 0.0) / sound(alt);
     let bisect = |lo: f64, hi: f64, f: &dyn Fn(f64) -> f64| {
         // f decreasing in x; the root of f(x) = 0.
@@ -866,7 +865,7 @@ fn stores_drag_follows_the_drag_index() {
     // Two 370 gal tanks (modern-iaf/data/db/weapons/tank-370.json's drag index, §9.18) cost each jet the same drag
     // force at the same speed: q̄ × the F-16's 300 ft² × the index × 10⁻⁴ × the store curve's factor at that Mach,
     // whatever its own wing. The Sufa's top speed and its cruise fuel flow follow.
-    use iaf_flight::sixdof::flight::{level_trim, top_speed};
+    use iaf_flight::sixdof::flight::top_speed;
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../modern-iaf/data/db/weapons/tank-370.json");
     let tank: serde_json::Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
     let di = tank["drag"].as_f64().unwrap();
@@ -1963,32 +1962,44 @@ const DI_8_MISSILES: f64 = CFT_DI + 4.0 * 2.3 + 4.0 * 2.1;
 /// One TO drag index as ΔCD on the F-15's wing at Mach 0.8 (`fit_raam`).
 const RAAM_DI_UNIT: f64 = 2.0387e-4;
 
-/// The Ra'am's figures against TO 1F-15E-1's appendix A (two F100-PW-220s, a standard day; modern-iaf/docs/
-/// flight-model.md §9.24), each quasi-steady on the level trim. `jet` flies the TO's engines; one TO drag index is
-/// `di_unit` of ΔCD on the F-15's wing. "sample": the TO's own sample answer; "read": read off the chart's scan, the
-/// tolerance the reading's.
-fn raam_to_checks(jet: &Jet, di_unit: f64) -> Vec<ToCheck> {
-    use iaf_flight::sixdof::flight::{approach_speed, level_trim, stall_speed};
-    let sound = |alt: f64| air(alt as f32).sound as f64;
-    let stores = |di: f64| (di - CFT_DI) * di_unit * jet.airframe.s / jets::DI_AREA;
-    let both = |p: f64, v: f64, alt: f64| {
+/// A jet flown on a flight manual's charts: one drag index is `di_unit` of ΔCD on the F-15's wing, counted from the
+/// index `di0` the model's own drag holds. Each figure is quasi-steady on the level trim, a standard day.
+struct ToJet<'a> {
+    jet: &'a Jet,
+    di_unit: f64,
+    di0: f64,
+}
+
+fn sound(alt: f64) -> f64 {
+    air(alt as f32).sound as f64
+}
+
+impl ToJet<'_> {
+    fn stores(&self, di: f64) -> f64 {
+        (di - self.di0) * self.di_unit * self.jet.airframe.s / jets::DI_AREA
+    }
+
+    /// Both engines' thrust (N) and fuel flow (kg/s) at `p` percent power.
+    fn both(&self, p: f64, v: f64, alt: f64) -> (f64, f64) {
         let e = Engine { power: p };
-        let t = e.thrust(&jet.engine, v / sound(alt), alt);
-        (2.0 * t, 2.0 * e.fuel_flow(&jet.engine, t, v / sound(alt), alt))
-    };
-    // The excess thrust over the weight (g) at `p` percent power.
-    let excess = |w_lb: f64, di: f64, p: f64, alt: f64, mach: f64| {
-        let j = jet.at_weight(w_lb);
+        let t = e.thrust(&self.jet.engine, v / sound(alt), alt);
+        (2.0 * t, 2.0 * e.fuel_flow(&self.jet.engine, t, v / sound(alt), alt))
+    }
+
+    /// The excess thrust over the weight (g) at `p` percent power.
+    fn excess(&self, w_lb: f64, di: f64, p: f64, alt: f64, mach: f64) -> f64 {
+        let j = self.jet.at_weight(w_lb);
         let v = mach * sound(alt);
-        let d = level_trim(&j, &j.airframe, alt, v, stores(di)).thrust_needed;
-        (both(p, v, alt).0 - d) / (j.airframe.mass * 9.806_65)
-    };
-    // Fig. A4-7: the altitude (ft) where the best subsonic Ps is 500 ft/min.
-    let ceiling = |w_lb: f64, di: f64, p: f64| {
+        let d = level_trim(&j, &j.airframe, alt, v, self.stores(di)).thrust_needed;
+        (self.both(p, v, alt).0 - d) / (j.airframe.mass * 9.806_65)
+    }
+
+    /// The altitude (ft) where the best subsonic Ps is 500 ft/min (the combat ceiling charts, fig. A4-7).
+    fn ceiling(&self, w_lb: f64, di: f64, p: f64) -> f64 {
         let ps = |h: f64| {
             (25..=49)
                 .map(|m| m as f64 * 0.02)
-                .map(|m| excess(w_lb, di, p, h * FT, m) * m * sound(h * FT))
+                .map(|m| self.excess(w_lb, di, p, h * FT, m) * m * sound(h * FT))
                 .fold(f64::MIN, f64::max)
         };
         let (mut lo, mut hi) = (20_000.0, 70_000.0);
@@ -1997,20 +2008,21 @@ fn raam_to_checks(jet: &Jet, di_unit: f64) -> Vec<ToCheck> {
             if ps(mid) > 2.54 { lo = mid } else { hi = mid }
         }
         lo
-    };
-    // The level top speed (Mach) at `p` percent power, from Mach `from` down: the first Mach with an excess, in 0.01
-    // steps, then to 1e-5 by bisection. With no excess at any Mach (no level flight at that power), the Mach of the
-    // least deficit less 5 × that deficit (g), so a fit sees the figure move smoothly.
-    let vmax = |w_lb: f64, di: f64, p: f64, alt: f64, from: f64| {
+    }
+
+    /// The level top speed (Mach) at `p` percent power, from Mach `from` down: the first Mach with an excess, in 0.01
+    /// steps, then to 1e-5 by bisection. With no excess at any Mach (no level flight at that power), the Mach of the
+    /// least deficit less 5 × that deficit (g), so a fit sees the figure move smoothly.
+    fn vmax(&self, w_lb: f64, di: f64, p: f64, alt: f64, from: f64) -> f64 {
         let mut m = from;
         let mut least = (f64::MIN, m);
         while m > 0.3 {
-            let e = excess(w_lb, di, p, alt, m);
+            let e = self.excess(w_lb, di, p, alt, m);
             if e >= 0.0 {
                 let (mut lo, mut hi) = (m, m + 0.01);
                 while hi - lo > 1e-5 {
                     let mid = 0.5 * (lo + hi);
-                    if excess(w_lb, di, p, alt, mid) >= 0.0 { lo = mid } else { hi = mid }
+                    if self.excess(w_lb, di, p, alt, mid) >= 0.0 { lo = mid } else { hi = mid }
                 }
                 return lo;
             }
@@ -2020,53 +2032,84 @@ fn raam_to_checks(jet: &Jet, di_unit: f64) -> Vec<ToCheck> {
             m -= 0.01;
         }
         least.1 + 5.0 * least.0
-    };
-    // Fig. A9-40: 58,100 lb, eight missiles, maximum thrust, 10,000 ft, from 250 KCAS (Mach 0.44): seconds to `to`.
-    let accel = |to: f64| {
-        let alt = 10_000.0 * FT;
-        let (mut m, mut t) = (0.44, 0.0);
+    }
+
+    /// Seconds of level acceleration from Mach `from` to `to` at `p` percent power, in steps of `dt` s.
+    fn accel(&self, w_lb: f64, di: f64, p: f64, alt: f64, (from, to): (f64, f64), dt: f64) -> f64 {
+        let (mut m, mut t) = (from, 0.0);
         while t < 600.0 {
-            let dm = excess(58_100.0, DI_8_MISSILES, 100.0, alt, m) * 9.806_65 * 0.02 / sound(alt);
+            let dm = self.excess(w_lb, di, p, alt, m) * 9.806_65 * dt / sound(alt);
             if m + dm >= to {
                 // The last step's share to `to`.
-                return t + 0.02 * (to - m) / dm;
+                return t + dt * (to - m) / dm;
             }
             m += dm;
-            t += 0.02;
+            t += dt;
         }
         t
-    };
-    // Fig. A4-1: military thrust, 60,000 lb, drag index 120, sea level to 20,000 ft at 310 KCAS / Mach 0.74 (the
-    // schedule for indexes over 100), by energy height in 100 ft steps, the weight held.
-    let climb = || {
-        let j60 = jet.at_weight(60_000.0);
+    }
+
+    /// Minutes of military climb from sea level to `top_ft` at `kcas` / `mach`, by energy height in 100 ft steps, the
+    /// weight held (fig. A4-1).
+    fn climb(&self, w_lb: f64, di: f64, kcas: f64, mach: f64, top_ft: f64) -> f64 {
+        let j = self.jet.at_weight(w_lb);
         let tas = |h: f64| {
             let a = air(h as f32);
-            (310.0 * KT * (1.225 / a.rho as f64).sqrt()).min(0.74 * a.sound as f64)
+            (kcas * KT * (1.225 / a.rho as f64).sqrt()).min(mach * a.sound as f64)
         };
         let mut time = 0.0;
-        for i in 0..200 {
+        for i in 0..(top_ft / 100.0) as usize {
             let (h0, h1) = (i as f64 * 100.0 * FT, (i + 1) as f64 * 100.0 * FT);
             let (v0, v1) = (tas(h0), tas(h1));
             let (hm, vm) = (0.5 * (h0 + h1), 0.5 * (v0 + v1));
-            let d = level_trim(&j60, &j60.airframe, hm, vm, stores(120.0)).thrust_needed;
-            let ps = (both(50.0, vm, hm).0 - d) * vm / (j60.airframe.mass * 9.806_65);
+            let d = level_trim(&j, &j.airframe, hm, vm, self.stores(di)).thrust_needed;
+            let ps = (self.both(50.0, vm, hm).0 - d) * vm / (j.airframe.mass * 9.806_65);
             time += ((h1 - h0) + (v1 * v1 - v0 * v0) / (2.0 * 9.806_65)) / ps;
         }
         time / 60.0
-    };
-    // Both engines' fuel flow (lb/h) in level flight at `w_lb`, `alt_ft`, true airspeed `ktas`.
-    let cruise = |w_lb: f64, di: f64, alt_ft: f64, ktas: f64| {
-        let j = jet.at_weight(w_lb);
+    }
+
+    /// Both engines' fuel flow (lb/h) in level flight at `w_lb`, `alt_ft`, true airspeed `ktas`.
+    fn cruise(&self, w_lb: f64, di: f64, alt_ft: f64, ktas: f64) -> f64 {
+        let j = self.jet.at_weight(w_lb);
         let (alt, v) = (alt_ft * FT, ktas * KT);
-        let t = level_trim(&j, &j.airframe, alt, v, stores(di)).thrust_needed;
-        2.0 * Engine { power: 50.0 }.fuel_flow(&jet.engine, t / 2.0, v / sound(alt), alt) / 0.453_592_37 * 3600.0
-    };
+        let t = level_trim(&j, &j.airframe, alt, v, self.stores(di)).thrust_needed;
+        2.0 * Engine { power: 50.0 }.fuel_flow(&self.jet.engine, t / 2.0, v / sound(alt), alt) / 0.453_592_37 * 3600.0
+    }
+
+    /// The load factor `p` percent power sustains at `mach`, up to `max`: the level trim at n × the weight.
+    fn turn(&self, w_lb: f64, p: f64, alt: f64, mach: f64, max: f64) -> f64 {
+        let v = mach * sound(alt);
+        let t = self.both(p, v, alt).0;
+        let (mut lo, mut hi) = (0.5, max);
+        for _ in 0..24 {
+            let n = 0.5 * (lo + hi);
+            let j = self.jet.at_weight(w_lb * n);
+            if level_trim(&j, &j.airframe, alt, v, self.stores(self.di0)).thrust_needed < t { lo = n } else { hi = n }
+        }
+        lo
+    }
+}
+
+/// The Ra'am's figures against TO 1F-15E-1's appendix A (two F100-PW-220s, a standard day; modern-iaf/docs/
+/// flight-model.md §9.24), each quasi-steady on the level trim. `jet` flies the TO's engines; one TO drag index is
+/// `di_unit` of ΔCD on the F-15's wing. "sample": the TO's own sample answer; "read": read off the chart's scan, the
+/// tolerance the reading's.
+fn raam_to_checks(jet: &Jet, di_unit: f64) -> Vec<ToCheck> {
+    let to = ToJet { jet, di_unit, di0: CFT_DI };
+    let excess = |w_lb: f64, di: f64, p: f64, alt: f64, mach: f64| to.excess(w_lb, di, p, alt, mach);
+    let ceiling = |w_lb: f64, di: f64, p: f64| to.ceiling(w_lb, di, p);
+    // Fig. A9-40: 58,100 lb, eight missiles, maximum thrust, 10,000 ft, from 250 KCAS (Mach 0.44): seconds to `to`.
+    let accel = |m: f64| to.accel(58_100.0, DI_8_MISSILES, 100.0, 10_000.0 * FT, (0.44, m), 0.02);
+    // Fig. A4-1: military thrust, 60,000 lb, drag index 120, sea level to 20,000 ft at 310 KCAS / Mach 0.74 (the
+    // schedule for indexes over 100).
+    let climb = || to.climb(60_000.0, 120.0, 310.0, 0.74, 20_000.0);
+    let cruise = |w_lb: f64, di: f64, alt_ft: f64, ktas: f64| to.cruise(w_lb, di, alt_ft, ktas);
     let j50 = jet.at_weight(50_000.0);
     let pct = |name, model, to, p: f64| ToCheck { name, model, to, tol: to * p };
     let abs = |name, model, to, tol| ToCheck { name, model, to, tol };
     // The level top speed (m/s) at `p` percent power, from Mach `from` down.
-    let vmax_v = |w_lb: f64, di: f64, p: f64, alt: f64, from: f64| vmax(w_lb, di, p, alt, from) * sound(alt);
+    let vmax_v = |w_lb: f64, di: f64, p: f64, alt: f64, from: f64| to.vmax(w_lb, di, p, alt, from) * sound(alt);
     let mut checks = vec![
         pct("1 g stall, 59,665 lb, power off, KCAS (fig. A1-6)", stall_speed(jet) / KT, 155.0, 0.03),
         pct(
@@ -2159,7 +2202,7 @@ fn raam_to_checks(jet: &Jet, di_unit: f64) -> Vec<ToCheck> {
             checks.push(pct(leak(name), top / sound(alt), vmax[c] * KT / sound(alt), 0.02));
             let name = format!("A5-28 military fuel flow at the TO's top speed, {alt_ft} ft, DI {di}, lb/h");
             let v = vmax[c] * KT;
-            let t = both(50.0, v, alt);
+            let t = to.both(50.0, v, alt);
             checks.push(pct(leak(name), t.1 / 0.453_592_37 * 3600.0, mil[c], 0.03));
         }
     }
@@ -2225,7 +2268,6 @@ fn raam_flies_the_f15e_figures() {
     }
     // The level top speeds, printed: on the TO's -220s at the envelope sample's 35,000 ft (Mach 1.52), and on the jet's
     // own -229s (no published chart): what the player flies.
-    let sound = |alt: f64| air(alt as f32).sound as f64;
     let on_220 = raam_on_220(&raam).at_weight(52_500.0);
     let di = (DI_8_MISSILES - CFT_DI) * RAAM_DI_UNIT * raam.airframe.s / jets::DI_AREA;
     let v = iaf_flight::sixdof::flight::top_speed(&on_220, 35_000.0 * FT, di);
@@ -2295,7 +2337,6 @@ fn raam_manual_figures() {
     // put them), then flies 3 s free with the stick neutral (the control system's 1 g): the energy height's rate, the
     // climb the jet has at that speed.
     let raam = jets::all()[3];
-    let sound = |alt: f64| air(alt as f32).sound as f64;
     let tas = |kcas: f64, alt: f64| kcas * KT * (1.225 / rho(alt)).sqrt();
     let ps = |w_lb: f64, alt: f64, v: f64, throttle: f32, flags: u32, gear: bool, flaps: f32| {
         let mut f = flight(raam.at_weight(w_lb), alt, v, true);
@@ -2399,6 +2440,136 @@ fn raam_manual_figures() {
     }
 }
 
+/// The smoothness and the pulls of a fit's table at `p[o..]` (rows `xr` by columns `xc`): its second derivatives over σ
+/// `sr` along the rows and `sc` along the columns, and each cell's distance from its start `p0` over σ `pull`.
+fn smooth_grid(
+    r: &mut Vec<f64>,
+    (p, p0): (&[f64], &[f64]),
+    o: usize,
+    (xr, xc): (&[f64], &[f64]),
+    (sr, sc): (f64, f64),
+    pull: f64,
+) {
+    // The second derivative through three points (x, y).
+    let d2 = |x: [f64; 3], y: [f64; 3]| {
+        2.0 * ((y[2] - y[1]) / (x[2] - x[1]) - (y[1] - y[0]) / (x[1] - x[0])) / (x[2] - x[0])
+    };
+    let k = |i: usize, j: usize| p[o + i * xc.len() + j];
+    for i in 0..xr.len() {
+        for j in 0..xc.len() {
+            if i > 0 && i + 1 < xr.len() {
+                r.push(d2([xr[i - 1], xr[i], xr[i + 1]], [k(i - 1, j), k(i, j), k(i + 1, j)]) / sr);
+            }
+            if j > 0 && j + 1 < xc.len() {
+                r.push(d2([xc[j - 1], xc[j], xc[j + 1]], [k(i, j - 1), k(i, j), k(i, j + 1)]) / sc);
+            }
+            r.push((k(i, j) - p0[o + i * xc.len() + j]) / pull);
+        }
+    }
+}
+
+/// Least squares of `resid` over the parameters `free`, by Levenberg–Marquardt from `p`: `scale` each parameter's step,
+/// `tie` applied after every move, `rounds` rounds on `threads` threads; `errors` the figures' errors in tolerances,
+/// printed each round.
+fn least_squares(
+    mut p: Vec<f64>,
+    scale: &[f64],
+    free: &[usize],
+    tie: &(impl Fn(&mut Vec<f64>) + Sync),
+    resid: &(impl Fn(&[f64]) -> Vec<f64> + Sync),
+    (rounds, threads): (usize, usize),
+    errors: impl Fn(&[f64]) -> Vec<f64>,
+) -> Vec<f64> {
+    let ss = |r: &[f64]| r.iter().map(|e| e * e).sum::<f64>();
+    let mut r = resid(&p);
+    let mut lambda = 1e-2;
+    for round in 0..rounds {
+        // The Jacobian by forward differences of one scale step, its columns over the threads.
+        let cols: Vec<Vec<f64>> = std::thread::scope(|s| {
+            let hs: Vec<_> = (0..threads)
+                .map(|t| {
+                    let (p, r) = (&p, &r);
+                    s.spawn(move || {
+                        (t..free.len())
+                            .step_by(threads)
+                            .map(|f| {
+                                let i = free[f];
+                                let mut q = p.clone();
+                                q[i] += scale[i];
+                                tie(&mut q);
+                                let rq = resid(&q);
+                                (f, rq.iter().zip(r).map(|(a, b)| a - b).collect::<Vec<f64>>())
+                            })
+                            .collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            let mut cols = vec![vec![]; free.len()];
+            for h in hs {
+                for (i, c) in h.join().unwrap() {
+                    cols[i] = c;
+                }
+            }
+            cols
+        });
+        let n = free.len();
+        let a: Vec<Vec<f64>> =
+            (0..n).map(|i| (0..n).map(|j| cols[i].iter().zip(&cols[j]).map(|(x, y)| x * y).sum()).collect()).collect();
+        let g: Vec<f64> = (0..n).map(|i| cols[i].iter().zip(&r).map(|(x, y)| x * y).sum()).collect();
+        let s0 = ss(&r);
+        loop {
+            // (A + λ diag A) δ = −g, by Gaussian elimination with partial pivoting.
+            let mut m: Vec<Vec<f64>> = (0..n)
+                .map(|i| {
+                    let mut row = a[i].clone();
+                    row[i] += lambda * a[i][i] + 1e-9;
+                    row.push(-g[i]);
+                    row
+                })
+                .collect();
+            for c in 0..n {
+                let piv = (c..n).max_by(|&x, &y| m[x][c].abs().total_cmp(&m[y][c].abs())).unwrap();
+                m.swap(c, piv);
+                for rr in c + 1..n {
+                    let f = m[rr][c] / m[c][c];
+                    for k in c..=n {
+                        m[rr][k] -= f * m[c][k];
+                    }
+                }
+            }
+            let mut d = vec![0.0; n];
+            for c in (0..n).rev() {
+                d[c] = (m[c][n] - (c + 1..n).map(|k| m[c][k] * d[k]).sum::<f64>()) / m[c][c];
+            }
+            let mut q = p.clone();
+            for (f, &i) in free.iter().enumerate() {
+                q[i] += d[f] * scale[i];
+            }
+            tie(&mut q);
+            let rq = resid(&q);
+            if ss(&rq) < s0 {
+                (p, r) = (q, rq);
+                lambda = (lambda / 3.0).max(1e-6);
+                break;
+            }
+            lambda *= 4.0;
+            if lambda > 1e6 {
+                break;
+            }
+        }
+        let e = errors(&p);
+        let (figs, worst) = (ss(&e), e.iter().fold(0.0f64, |a, e| a.max(e.abs())));
+        println!(
+            "round {round}: sum {:.2} (was {s0:.2}), figures {figs:.2}, worst {worst:.2} tol, λ {lambda:.1e}",
+            ss(&r)
+        );
+        if lambda > 1e6 {
+            break;
+        }
+    }
+    p
+}
+
 #[test]
 #[ignore = "the Ra'am's fit, run once: cargo test --release -p iaf-flight --test sixdof fit_raam -- --ignored --nocapture"]
 fn fit_raam() {
@@ -2482,25 +2653,8 @@ fn fit_raam() {
         let r: Vec<f64> =
             checks(p)[2..].iter().map(|c| (c.model - c.to) / c.tol * if c.primary() { wp } else { 1.0 }).collect();
         let mut r = r;
-        // The second derivative through three points (x, y).
-        let d2 = |x: [f64; 3], y: [f64; 3]| {
-            2.0 * ((y[2] - y[1]) / (x[2] - x[1]) - (y[1] - y[0]) / (x[1] - x[0])) / (x[2] - x[0])
-        };
-        let grid = |r: &mut Vec<f64>, o: usize, (xr, xc): (&[f64], &[f64]), (sr, sc): (f64, f64), pull: f64| {
-            let k = |i: usize, j: usize| p[o + i * xc.len() + j];
-            for i in 0..xr.len() {
-                for j in 0..xc.len() {
-                    if i > 0 && i + 1 < xr.len() {
-                        let y = [k(i - 1, j), k(i, j), k(i + 1, j)];
-                        r.push(d2([xr[i - 1], xr[i], xr[i + 1]], y) / (sr * smooth));
-                    }
-                    if j > 0 && j + 1 < xc.len() {
-                        let y = [k(i, j - 1), k(i, j), k(i, j + 1)];
-                        r.push(d2([xc[j - 1], xc[j], xc[j + 1]], y) / (sc * smooth));
-                    }
-                    r.push((k(i, j) - p0[o + i * xc.len() + j]) / pull);
-                }
-            }
+        let grid = |r: &mut Vec<f64>, o: usize, x: (&[f64], &[f64]), s: (f64, f64), pull: f64| {
+            smooth_grid(r, (p, &p0), o, x, (s.0 * smooth, s.1 * smooth), pull);
         };
         // The drag rises with the lift at every Mach, and with Mach to 1.2 at every lift (σ 0.0005 on a fall).
         for i in 0..nm {
@@ -2540,95 +2694,9 @@ fn fit_raam() {
             p[j] = p[0];
         }
     };
-    let ss = |r: &[f64]| r.iter().map(|e| e * e).sum::<f64>();
-    let mut p = p0.clone();
-    let mut r = resid(&p);
-    let mut lambda = 1e-2;
-    for round in 0..rounds {
-        // The Jacobian by forward differences of one scale step, its columns over the threads.
-        let cols: Vec<Vec<f64>> = std::thread::scope(|s| {
-            let hs: Vec<_> = (0..threads)
-                .map(|t| {
-                    let (p, r, resid, scale, free, tie) = (&p, &r, &resid, &scale, &free, &tie);
-                    s.spawn(move || {
-                        (t..free.len())
-                            .step_by(threads)
-                            .map(|f| {
-                                let i = free[f];
-                                let mut q = p.clone();
-                                q[i] += scale[i];
-                                tie(&mut q);
-                                let rq = resid(&q);
-                                (f, rq.iter().zip(r).map(|(a, b)| a - b).collect::<Vec<f64>>())
-                            })
-                            .collect::<Vec<_>>()
-                    })
-                })
-                .collect();
-            let mut cols = vec![vec![]; free.len()];
-            for h in hs {
-                for (i, c) in h.join().unwrap() {
-                    cols[i] = c;
-                }
-            }
-            cols
-        });
-        let n = free.len();
-        let a: Vec<Vec<f64>> =
-            (0..n).map(|i| (0..n).map(|j| cols[i].iter().zip(&cols[j]).map(|(x, y)| x * y).sum()).collect()).collect();
-        let g: Vec<f64> = (0..n).map(|i| cols[i].iter().zip(&r).map(|(x, y)| x * y).sum()).collect();
-        let s0 = ss(&r);
-        loop {
-            // (A + λ diag A) δ = −g, by Gaussian elimination with partial pivoting.
-            let mut m: Vec<Vec<f64>> = (0..n)
-                .map(|i| {
-                    let mut row = a[i].clone();
-                    row[i] += lambda * a[i][i] + 1e-9;
-                    row.push(-g[i]);
-                    row
-                })
-                .collect();
-            for c in 0..n {
-                let piv = (c..n).max_by(|&x, &y| m[x][c].abs().total_cmp(&m[y][c].abs())).unwrap();
-                m.swap(c, piv);
-                for rr in c + 1..n {
-                    let f = m[rr][c] / m[c][c];
-                    for k in c..=n {
-                        m[rr][k] -= f * m[c][k];
-                    }
-                }
-            }
-            let mut d = vec![0.0; n];
-            for c in (0..n).rev() {
-                d[c] = (m[c][n] - (c + 1..n).map(|k| m[c][k] * d[k]).sum::<f64>()) / m[c][c];
-            }
-            let mut q = p.clone();
-            for (f, &i) in free.iter().enumerate() {
-                q[i] += d[f] * scale[i];
-            }
-            tie(&mut q);
-            let rq = resid(&q);
-            if ss(&rq) < s0 {
-                (p, r) = (q, rq);
-                lambda = (lambda / 3.0).max(1e-6);
-                break;
-            }
-            lambda *= 4.0;
-            if lambda > 1e6 {
-                break;
-            }
-        }
-        let c = checks(&p);
-        let figs: f64 = c[2..].iter().map(|c| ((c.model - c.to) / c.tol).powi(2)).sum();
-        let worst = c[2..].iter().map(|c| ((c.model - c.to) / c.tol).abs()).fold(0.0, f64::max);
-        println!(
-            "round {round}: sum {:.2} (was {s0:.2}), figures {figs:.2}, worst {worst:.2} tol, λ {lambda:.1e}",
-            ss(&r)
-        );
-        if lambda > 1e6 {
-            break;
-        }
-    }
+    let p = least_squares(p0.clone(), &scale, &free, &tie, &resid, (rounds, threads), |p| {
+        checks(p)[2..].iter().map(|c| (c.model - c.to) / c.tol).collect()
+    });
     let (cd, stores, k) = tables(&p);
     println!("RAAM_DRAG cd:");
     for (i, m) in drag0.mach.iter().enumerate() {
@@ -2649,6 +2717,412 @@ fn fit_raam() {
     // The figures over their tolerance (all of them: RAAM_FIT_ALL).
     let all = std::env::var("RAAM_FIT_ALL").is_ok();
     print_checks(&checks(&p).into_iter().filter(|c| all || ((c.model - c.to) / c.tol).abs() > 1.0).collect::<Vec<_>>());
+}
+
+/// One TO 1F-15A-1 drag index as ΔCD on the F-15's wing at Mach 0.8 (`fit_baz`): that TO's index is a larger unit than
+/// TO 1F-15E-1's (an AIM-7 is 1.8 against 2.3 with the same drag rows below them).
+const BAZ_DI_UNIT: f64 = 2.0071e-4;
+
+/// The TSFC of TO 1F-15A-1's F100-PW-100s × these at 0, 10,000 … 50,000 ft, for its fuel flow charts only (`fit_baz`):
+/// the jet's own F100-PW-220s burn as the Ra'am's fit to TO 1F-15E-1's PW-220 charts (`RAAM_TSFC_ALT`).
+const BAZ_100_TSFC: [f64; 6] = [1.000, 1.002, 0.958, 0.923, 0.882, 0.884];
+
+/// The Baz on the TO's engines: its own thrust (the PW-100s trimmed to 97.7 % give the PW-220's ratings to 0.3 %), the
+/// PW-100's fuel consumption `tsfc`.
+fn baz_on_100(clean_jet: &Jet, tsfc: &'static [f64; 6]) -> Jet {
+    Jet { engine: EngineSpec { tsfc_alt: Some(tsfc), ..clean_jet.engine }, ..*clean_jet }
+}
+
+/// The conformal tanks' own index with their missile launchers (TO 1F-15A-1 fig. A1-1).
+const BAZ_CFT_DI: f64 = 4.0;
+
+/// TO 1F-15A-1 fig. A5-24 (A5-33, A5-34), level flight at 40,000 lb, and fig. A5-26 at 50,000 lb: (lb, ft, KTAS, drag
+/// index, lb/h of both engines).
+#[rustfmt::skip]
+const BAZ_CRUISE: &[(f64, f64, f64, f64, f64)] = &[
+    (40e3, 0.0, 440.0, 0.0, 9799.0), (40e3, 0.0, 480.0, 0.0, 11446.0), (40e3, 0.0, 520.0, 0.0, 13253.0),
+    (40e3, 0.0, 560.0, 0.0, 15644.0), (40e3, 0.0, 600.0, 0.0, 18935.0),
+    (40e3, 0.0, 440.0, 40.0, 12002.0), (40e3, 0.0, 480.0, 40.0, 14313.0), (40e3, 0.0, 520.0, 40.0, 17148.0),
+    (40e3, 0.0, 560.0, 40.0, 21051.0), (40e3, 0.0, 600.0, 40.0, 26300.0),
+    (40e3, 4e3, 360.0, 0.0, 6377.0), (40e3, 4e3, 440.0, 0.0, 8684.0), (40e3, 4e3, 520.0, 0.0, 11713.0),
+    (40e3, 4e3, 600.0, 0.0, 16544.0),
+    (40e3, 8e3, 360.0, 0.0, 5715.0), (40e3, 8e3, 440.0, 0.0, 7686.0), (40e3, 8e3, 520.0, 0.0, 10374.0),
+    (40e3, 8e3, 600.0, 0.0, 14827.0),
+    (40e3, 12e3, 360.0, 0.0, 5148.0), (40e3, 12e3, 440.0, 0.0, 6809.0), (40e3, 12e3, 480.0, 0.0, 7896.0),
+    (40e3, 12e3, 520.0, 0.0, 9176.0), (40e3, 12e3, 560.0, 0.0, 10970.0), (40e3, 12e3, 600.0, 0.0, 13520.0),
+    (40e3, 20e3, 360.0, 0.0, 4243.0), (40e3, 20e3, 400.0, 0.0, 4756.0), (40e3, 20e3, 440.0, 0.0, 5406.0),
+    (40e3, 20e3, 480.0, 0.0, 6156.0), (40e3, 20e3, 520.0, 0.0, 7162.0), (40e3, 20e3, 560.0, 0.0, 8484.0),
+    (40e3, 20e3, 600.0, 0.0, 12086.0),
+    (40e3, 20e3, 360.0, 120.0, 6316.0), (40e3, 20e3, 400.0, 120.0, 7521.0), (40e3, 20e3, 440.0, 120.0, 9082.0),
+    (40e3, 20e3, 480.0, 120.0, 11234.0), (40e3, 20e3, 520.0, 120.0, 14315.0), (40e3, 20e3, 560.0, 80.0, 15252.0),
+    (40e3, 20e3, 600.0, 20.0, 14796.0),
+    (40e3, 25e3, 360.0, 0.0, 3879.0), (40e3, 25e3, 400.0, 0.0, 4238.0), (40e3, 25e3, 440.0, 0.0, 4714.0),
+    (40e3, 25e3, 480.0, 0.0, 5319.0), (40e3, 25e3, 520.0, 0.0, 6181.0), (40e3, 25e3, 560.0, 0.0, 7312.0),
+    (40e3, 25e3, 600.0, 0.0, 11867.0),
+    (40e3, 25e3, 360.0, 120.0, 5634.0), (40e3, 25e3, 400.0, 120.0, 6570.0), (40e3, 25e3, 440.0, 120.0, 7882.0),
+    (40e3, 25e3, 480.0, 120.0, 9665.0), (40e3, 25e3, 520.0, 120.0, 12415.0), (40e3, 25e3, 560.0, 80.0, 13376.0),
+    (40e3, 30e3, 360.0, 0.0, 3639.0), (40e3, 30e3, 400.0, 0.0, 3855.0), (40e3, 30e3, 440.0, 0.0, 4194.0),
+    (40e3, 30e3, 480.0, 0.0, 4649.0), (40e3, 30e3, 520.0, 0.0, 5382.0), (40e3, 30e3, 560.0, 0.0, 6689.0),
+    (40e3, 30e3, 600.0, 0.0, 11814.0),
+    (40e3, 30e3, 360.0, 120.0, 5156.0), (40e3, 30e3, 400.0, 120.0, 5864.0), (40e3, 30e3, 440.0, 120.0, 6895.0),
+    (40e3, 30e3, 480.0, 120.0, 8388.0), (40e3, 30e3, 520.0, 100.0, 9824.0), (40e3, 30e3, 560.0, 60.0, 10838.0),
+    (40e3, 35e3, 360.0, 0.0, 3614.0), (40e3, 35e3, 400.0, 0.0, 3616.0), (40e3, 35e3, 440.0, 0.0, 3799.0),
+    (40e3, 35e3, 480.0, 0.0, 4146.0), (40e3, 35e3, 520.0, 0.0, 4900.0), (40e3, 35e3, 560.0, 0.0, 6335.0),
+    (40e3, 35e3, 360.0, 120.0, 4991.0), (40e3, 35e3, 400.0, 120.0, 5423.0), (40e3, 35e3, 440.0, 120.0, 6184.0),
+    (40e3, 35e3, 480.0, 120.0, 7418.0), (40e3, 35e3, 520.0, 80.0, 7983.0), (40e3, 35e3, 560.0, 40.0, 8899.0),
+    (40e3, 40e3, 400.0, 0.0, 3740.0), (40e3, 40e3, 440.0, 0.0, 3677.0), (40e3, 40e3, 480.0, 0.0, 3844.0),
+    (40e3, 40e3, 520.0, 0.0, 4444.0), (40e3, 40e3, 560.0, 0.0, 5769.0),
+    (40e3, 40e3, 440.0, 100.0, 5414.0), (40e3, 40e3, 480.0, 100.0, 6137.0), (40e3, 40e3, 520.0, 60.0, 6349.0),
+    (40e3, 40e3, 560.0, 20.0, 6804.0),
+    (40e3, 45e3, 480.0, 0.0, 3861.0), (40e3, 45e3, 520.0, 0.0, 4362.0), (40e3, 45e3, 560.0, 0.0, 5711.0),
+    (40e3, 45e3, 480.0, 40.0, 4654.0), (40e3, 45e3, 520.0, 20.0, 4905.0),
+    (50e3, 20e3, 480.0, 0.0, 6419.0), (50e3, 20e3, 520.0, 0.0, 7361.0), (50e3, 20e3, 560.0, 0.0, 8646.0),
+    (50e3, 20e3, 600.0, 0.0, 12248.0),
+    (50e3, 25e3, 360.0, 0.0, 4551.0), (50e3, 25e3, 440.0, 0.0, 5152.0), (50e3, 25e3, 520.0, 0.0, 6429.0),
+    (50e3, 25e3, 560.0, 0.0, 7648.0),
+    (50e3, 30e3, 360.0, 0.0, 4605.0), (50e3, 30e3, 400.0, 0.0, 4534.0), (50e3, 30e3, 440.0, 0.0, 4729.0),
+    (50e3, 30e3, 480.0, 0.0, 5094.0), (50e3, 30e3, 520.0, 0.0, 5809.0), (50e3, 30e3, 560.0, 0.0, 7095.0),
+    (50e3, 35e3, 440.0, 0.0, 4540.0), (50e3, 35e3, 480.0, 0.0, 4760.0), (50e3, 35e3, 520.0, 0.0, 5506.0),
+    (50e3, 35e3, 560.0, 0.0, 6944.0),
+    (50e3, 40e3, 480.0, 0.0, 4712.0), (50e3, 40e3, 520.0, 0.0, 5341.0), (50e3, 40e3, 560.0, 0.0, 6994.0),
+];
+
+/// The same charts' military top speed (KTAS) and its fuel flow (lb/h): (lb, ft, drag index, lb/h, KTAS).
+#[rustfmt::skip]
+const BAZ_MIL: &[(f64, f64, f64, f64, f64)] = &[
+    (40e3, 0.0, 0.0, 26877.0, 633.4), (40e3, 0.0, 120.0, 24669.0, 512.0), (40e3, 4e3, 0.0, 24644.0, 629.9),
+    (40e3, 8e3, 0.0, 22403.0, 626.9), (40e3, 12e3, 0.0, 20355.0, 625.4), (40e3, 12e3, 120.0, 19087.0, 530.2),
+    (40e3, 20e3, 0.0, 16667.0, 622.4), (40e3, 20e3, 60.0, 15943.0, 576.1), (40e3, 20e3, 120.0, 15319.0, 532.2),
+    (40e3, 25e3, 0.0, 14562.0, 616.6), (40e3, 25e3, 120.0, 13078.0, 528.6),
+    (40e3, 30e3, 0.0, 12356.0, 605.2), (40e3, 30e3, 60.0, 11702.0, 564.5), (40e3, 30e3, 120.0, 10840.0, 523.0),
+    (40e3, 35e3, 0.0, 9994.0, 590.4), (40e3, 35e3, 60.0, 9124.0, 546.6), (40e3, 35e3, 120.0, 8237.0, 498.6),
+    (40e3, 40e3, 0.0, 7747.0, 579.9), (40e3, 40e3, 60.0, 6947.0, 531.1),
+    (40e3, 45e3, 0.0, 5866.0, 561.8), (50e3, 20e3, 0.0, 16657.0, 621.9), (50e3, 30e3, 0.0, 12288.0, 600.8),
+    (50e3, 40e3, 0.0, 7488.0, 565.1),
+];
+
+/// A turn chart's readings: conformal tanks, ft, [(Mach, g)].
+type Turn = (bool, f64, &'static [(f64, f64)]);
+
+/// The load factor maximum thrust sustains, read off TO 1F-15A-1's turn charts: 35,000 lb without the tanks, 42,000 lb
+/// with them (fig. A9-36).
+const BAZ_TURN: &[Turn] = &[
+    (false, 0.0, &[(0.4, 4.35), (0.5, 5.7), (0.6, 7.1), (0.7, 8.7)]),
+    (false, 10e3, &[(0.6, 5.35), (0.8, 7.55), (1.0, 7.6), (1.2, 5.2)]),
+    (false, 20e3, &[(0.6, 3.7), (0.8, 5.3), (0.93, 6.3), (1.0, 5.85), (1.1, 5.1), (1.2, 4.8), (1.4, 4.3)]),
+    (false, 30e3, &[(0.6, 2.4), (0.8, 3.65), (0.93, 4.4), (1.0, 4.2), (1.2, 3.95), (1.4, 4.1), (1.6, 4.0), (1.8, 3.1)]),
+    (
+        false,
+        40e3,
+        &[(0.8, 2.25), (1.0, 2.7), (1.2, 2.55), (1.4, 2.72), (1.6, 2.9), (1.8, 3.0), (2.0, 2.87), (2.2, 2.3)],
+    ),
+    (true, 0.0, &[(0.4, 3.7), (0.5, 4.75), (0.6, 5.9), (0.7, 7.1), (1.05, 5.6)]),
+    (true, 10e3, &[(0.4, 2.65), (0.6, 4.35), (0.8, 6.2), (0.93, 7.15), (1.0, 6.1), (1.1, 4.2)]),
+    (true, 20e3, &[(0.6, 3.05), (0.8, 4.4), (0.93, 5.2), (1.0, 4.75), (1.1, 3.85), (1.2, 3.25)]),
+    (true, 30e3, &[(0.6, 2.0), (0.8, 3.0), (0.95, 3.6), (1.0, 3.5), (1.2, 3.0), (1.4, 2.75), (1.5, 2.4)]),
+    (true, 40e3, &[(0.8, 1.8), (1.0, 2.2), (1.2, 1.97), (1.4, 1.97), (1.6, 1.9), (1.8, 1.65)]),
+];
+
+/// The F-15C's figures against TO 1F-15A-1's appendix A (F100-PW-100s trimmed to 97.7 %, whose thrust is the PW-220's
+/// to 0.3 %; modern-iaf/docs/flight-model.md §9.27), the tolerances set before the fit. The first four are the lift's.
+fn baz_to_checks(clean_jet: &Jet, di_unit: f64) -> Vec<ToCheck> {
+    let cft_jet = clean_jet.with_cft();
+    let clean = ToJet { jet: clean_jet, di_unit, di0: 0.0 };
+    let cft = ToJet { jet: &cft_jet, di_unit, di0: BAZ_CFT_DI };
+    let pct = |name: String, model, to: f64, p: f64| ToCheck { name: leak(name), model, to, tol: to * p };
+    let abs = |name: String, model, to, tol| ToCheck { name: leak(name), model, to, tol };
+    let approach = |lb: f64| {
+        let j = clean_jet.at_weight(lb);
+        approach_speed(&j, 0.0, clean_jet.final_alpha, 3.0, clean_jet.tef_deg, 0.0).0 / KT
+    };
+    let mut c = vec![pct(
+        "1 g stall, 45,000 lb, power off, flaps up, KCAS (fig. A1-4)".into(),
+        stall_speed(&clean_jet.at_weight(45_000.0)) / KT,
+        136.0,
+        0.03,
+    )];
+    for (lb, kt) in [(35_000.0, 142.5), (45_000.0, 164.0), (55_000.0, 183.5)] {
+        c.push(pct(format!("approach, {lb} lb, flaps down, KCAS (fig. A8-1)"), approach(lb), kt, 0.03));
+    }
+    for (lb, di, p, ft) in [
+        (40e3, 0.0, 100.0, 56_200.0),
+        (40e3, 40.0, 100.0, 54_800.0),
+        (40e3, 120.0, 100.0, 50_900.0),
+        (60e3, 0.0, 100.0, 49_000.0),
+        (60e3, 120.0, 100.0, 44_000.0),
+        (40e3, 0.0, 50.0, 47_500.0),
+        (40e3, 40.0, 50.0, 43_800.0),
+        (40e3, 80.0, 50.0, 38_300.0),
+        (55e3, 0.0, 50.0, 41_700.0),
+    ] {
+        let name = format!("ceiling, {lb} lb, DI {di}, power {p}, ft (fig. A4-7)");
+        c.push(pct(name, clean.ceiling(lb, di, p), ft, 0.03));
+    }
+    for (lb, min, tol) in [(40e3, 2.9, 0.3), (60e3, 5.7, 0.4)] {
+        let name = format!("climb to 30,000 ft, military, {lb} lb, min (fig. A4-1)");
+        c.push(abs(name, clean.climb(lb, 0.0, 350.0, 0.9, 30_000.0), min, tol));
+    }
+    // Level acceleration (figs. A9-17, A9-22): (tanks, lb, power, ft, from Mach, [(Mach, s)]).
+    type Accel = (bool, f64, f64, f64, f64, &'static [(f64, f64)]);
+    const ACCEL: &[Accel] = &[
+        (false, 38e3, 100.0, 10e3, 0.45, &[(0.8, 13.6), (0.9, 18.0), (1.0, 23.0), (1.1, 31.5), (1.2, 48.0)]),
+        (false, 38e3, 50.0, 10e3, 0.45, &[(0.8, 33.5), (0.9, 49.5)]),
+        (
+            false,
+            38e3,
+            100.0,
+            40e3,
+            0.82,
+            &[(1.0, 21.5), (1.2, 50.0), (1.4, 85.0), (1.6, 127.0), (1.8, 176.0), (2.0, 236.0)],
+        ),
+        (true, 48e3, 100.0, 10e3, 0.45, &[(0.6, 8.5), (0.8, 18.7), (0.9, 23.8), (1.0, 30.5), (1.1, 43.0)]),
+        (true, 48e3, 50.0, 10e3, 0.45, &[(0.6, 18.5), (0.8, 46.5), (0.9, 69.5)]),
+        (true, 48e3, 100.0, 40e3, 0.82, &[(1.0, 30.0), (1.2, 83.0), (1.4, 155.0), (1.6, 275.0)]),
+    ];
+    let of = |tanks: bool| if tanks { &cft } else { &clean };
+    for &(tanks, lb, p, ft, from, points) in ACCEL {
+        for &(m, s) in points {
+            let name =
+                format!("Mach {from} to {m}, {ft} ft, power {p}, {lb} lb, tanks {tanks}, s (figs. A9-17, A9-22)");
+            let j = of(tanks);
+            c.push(abs(name, j.accel(lb, j.di0, p, ft * FT, (from, m), 0.1), s, f64::max(1.5, 0.05 * s)));
+        }
+    }
+    for (tanks, lb, p, ft, m) in [
+        (false, 38e3, 100.0, 10e3, 1.255),
+        (false, 38e3, 50.0, 10e3, 0.977),
+        (false, 38e3, 100.0, 40e3, 2.18),
+        (true, 48e3, 100.0, 10e3, 1.165),
+        (true, 48e3, 50.0, 10e3, 0.96),
+        (true, 48e3, 100.0, 40e3, 1.68),
+    ] {
+        let j = of(tanks);
+        let name = format!("excess at Mach {m}, {ft} ft, power {p}, {lb} lb, tanks {tanks}, g (figs. A9-17, A9-22)");
+        c.push(abs(name, j.excess(lb, j.di0, p, ft * FT, m), 0.03, 0.015));
+    }
+    for &(tanks, ft, points) in BAZ_TURN {
+        let (j, lb) = (of(tanks), if tanks { 42e3 } else { 35e3 });
+        for &(m, g) in points {
+            let name = format!("sustained g at Mach {m}, {ft} ft, {lb} lb, tanks {tanks}");
+            c.push(abs(name, j.turn(lb, 100.0, ft * FT, m, 12.0), g, f64::max(0.15, 0.05 * g)));
+        }
+    }
+    // The turn charts' 1 g ends and the envelopes (figs. A9-1, A9-1E): the level top speed.
+    for (tanks, p, ft, m, from) in [
+        (false, 100.0, 0.0, 1.155, 1.6),
+        (false, 100.0, 10e3, 1.265, 1.7),
+        (false, 100.0, 20e3, 1.47, 2.0),
+        (false, 100.0, 30e3, 1.87, 2.4),
+        (false, 100.0, 36e3, 2.23, 2.6),
+        (false, 50.0, 0.0, 0.975, 1.2),
+        (false, 50.0, 30e3, 1.04, 1.3),
+        (true, 100.0, 0.0, 1.105, 1.6),
+        (true, 100.0, 10e3, 1.185, 1.7),
+        (true, 100.0, 20e3, 1.33, 2.0),
+        (true, 100.0, 30e3, 1.60, 2.4),
+        (true, 100.0, 36e3, 1.90, 2.6),
+        (true, 50.0, 0.0, 0.94, 1.2),
+        (true, 50.0, 30e3, 1.0, 1.3),
+    ] {
+        let (j, lb) = (of(tanks), if tanks { 42e3 } else { 35e3 });
+        let name = format!("level top speed, {ft} ft, power {p}, {lb} lb, tanks {tanks}, Mach (figs. A9-1, A9-1E)");
+        c.push(pct(name, j.vmax(lb, j.di0, p, ft * FT, from), m, 0.02));
+    }
+    for &(lb, ft, kt, di, ff) in BAZ_CRUISE {
+        let name = format!("chart cruise, {lb} lb, {ft} ft, {kt} KTAS, DI {di}, lb/h");
+        c.push(pct(name, clean.cruise(lb, di, ft, kt), ff, 0.03));
+    }
+    for &(lb, ft, di, ff, kt) in BAZ_MIL {
+        let (alt, v) = (ft * FT, kt * KT);
+        let name = format!("chart military top speed, {lb} lb, {ft} ft, DI {di}, Mach");
+        c.push(pct(name, clean.vmax(lb, di, 50.0, alt, 1.3), v / sound(alt), 0.02));
+        let name = format!("chart military fuel flow, {lb} lb, {ft} ft, DI {di}, lb/h");
+        c.push(pct(name, clean.both(50.0, v, alt).1 / 0.453_592_37 * 3600.0, ff, 0.03));
+    }
+    c
+}
+
+#[test]
+fn baz_flies_the_f15c_figures() {
+    // The F-15C's drag, with and without its conformal tanks, against TO 1F-15A-1's appendix A (`baz_to_checks`,
+    // modern-iaf/docs/flight-model.md §9.27): the performance figures within 1.1 × their tolerance, the cruise charts'
+    // points ("chart …") and the clean top speed at 30,000 ft (+3.9 %, the known miss) within 2.75 ×.
+    let bound = |name: &str| {
+        let known = name.starts_with("chart") || name.starts_with("level top speed, 30000 ft, power 100, 35000 lb");
+        if known { 2.75 } else { 1.1 }
+    };
+    let checks = baz_to_checks(&baz_on_100(&jets::baz(), &BAZ_100_TSFC), BAZ_DI_UNIT);
+    print_checks(&checks);
+    let bad: Vec<_> =
+        checks.iter().filter(|c| ((c.model - c.to) / c.tol).abs() > bound(c.name)).map(|c| c.name).collect();
+    assert!(bad.is_empty(), "{} of {} figures outside: {bad:#?}", bad.len(), checks.len());
+}
+
+#[test]
+fn baz_with_conformal_tanks() {
+    // The tanks are an option of the load: off, the jet is TO 1F-15A-1's 42,000 lb with 13,450 lb of fuel; on, they add
+    // 2,349 lb and 9,631 lb of fuel, drag, and the lower limits, in the flight too.
+    let clean = jets::baz();
+    let on = clean.with_cft();
+    let lb = |kg: f64| kg / 0.453_592_37;
+    assert!((lb(clean.airframe.mass) - 42_000.0).abs() < 0.1 && clean.fuel_lb == 13_450.0 && !clean.cft_on);
+    assert!((lb(on.airframe.mass) - 53_980.0).abs() < 0.1 && on.fuel_lb == 23_081.0);
+    assert_eq!(on.with_cft(), on, "fitted once");
+    assert_eq!((on.g_limits, on.limits.kcas, on.limits.mach), ((8.0, -3.0), 700.0, 2.0));
+    assert_eq!(jets::all()[3].with_cft(), jets::all()[3], "the Ra'am's tanks are its own");
+    let (a, b) = (flight(clean, 3048.0, 180.0, true), flight(on, 3048.0, 180.0, true));
+    assert!((lb(b.mass() - a.mass()) - 11_980.0).abs() < 1.0, "{} {}", a.mass(), b.mass());
+    let drag = |j: &Jet| level_trim(&j.at_weight(45_000.0), &j.at_weight(45_000.0).airframe, 3048.0, 250.0, 0.0);
+    assert!(drag(&on).thrust_needed > 1.02 * drag(&clean).thrust_needed);
+    // The F-15C's autopilot holds attitude and altitude; the F-15E's radar altitude hold and coupled steering are not
+    // there.
+    let mut f = flight(clean, 3048.0, 180.0, true);
+    assert!(f.f15_ap(1, 0.0) && !f.f15_ap(2, 0.0) && !f.f15_ap(3, 0.0));
+    // Nor its thrust departure prevention: one afterburner lost at high dynamic pressure leaves the other's
+    // afterburner alone; on the Ra'am it goes to the secondary mode.
+    let prevented = |j: Jet| {
+        let mut f = flight(j, 300.0, 340.0, true);
+        f.set_controls(iaf_flight::Controls { throttle: 1.0, ..f.controls() });
+        (0..120).for_each(|_| f.step(1.0 / 60.0));
+        f.set_damage(1 << 8, true); // the left afterburner out
+        f.step(1.0 / 60.0);
+        f.twin_sys.atdps
+    };
+    assert!(prevented(jets::all()[3]) && !prevented(clean));
+}
+
+#[test]
+fn baz_take_off() {
+    // TO 1F-15A-1 figs. A3-6 (lift-off KCAS, normal, pull at the nose-wheel speed) and A3-4 (the ground run, sea level,
+    // 15 °C, maximum thrust, the shorter maximum-performance pull): (tanks, lb, throttle, nose wheel kt, lift-off kt).
+    let baz = jets::baz();
+    for (tanks, lb, throttle, nose, lift) in [
+        (false, 40e3, 1.0, 136.0, 153.0),
+        (false, 45e3, 1.0, 137.0, 155.0),
+        (false, 45e3, 0.74, 130.0, 148.0),
+        (true, 50e3, 1.0, 134.0, 154.0),
+        (true, 55e3, 1.0, 134.0, 160.0),
+        (true, 55e3, 0.74, 128.0, 164.0),
+    ] {
+        let j = if tanks { baz.with_cft() } else { baz }.at_weight(lb);
+        let (roll, kt) = take_off_at(j, throttle, nose);
+        println!(
+            "take-off, tanks {tanks}, {lb} lb, throttle {throttle}: lift-off {kt:.0} kt (TO {lift}), run {roll:.0} ft"
+        );
+        assert!((kt - lift).abs() <= 12.0, "{kt} against {lift}");
+    }
+    for (lb, ft) in [(45e3, 1_350.0), (55e3, 2_140.0)] {
+        let (roll, kt) = take_off_at(baz.with_cft().at_weight(lb), 1.0, 110.0);
+        println!("take-off run, tanks on, {lb} lb, maximum thrust: {roll:.0} ft at {kt:.0} kt (TO {ft} ± 200)");
+        // The model's run is the shorter, by the known −20 % at 55,000 lb (§9.27).
+        assert!((-0.22..=0.05).contains(&(roll / ft - 1.0)), "{roll} against {ft}");
+    }
+}
+
+#[test]
+fn baz_idle_descent() {
+    // TO 1F-15A-1 fig. A7-1: idle at 220 KCAS from 30,000 ft to sea level, 66 NM and 14.2 min without the tanks, 62 NM
+    // and 13.5 min with them (the chart gives no weight: flown at 40,000 lb and 45,000 lb, inferred). The TO has no
+    // glide chart.
+    let baz = jets::baz();
+    for (tanks, lb, nm, min) in [(false, 40e3, 66.0, 14.2), (true, 45e3, 62.0, 13.5)] {
+        let j = if tanks { baz.with_cft() } else { baz }.at_weight(lb);
+        let tas = |h: f64| 220.0 * KT * (1.225 / rho(h)).sqrt();
+        let (mut t, mut x) = (0.0, 0.0);
+        for i in 0..300 {
+            let (h0, h1) = (i as f64 * 100.0 * FT, (i + 1) as f64 * 100.0 * FT);
+            let (h, v) = (0.5 * (h0 + h1), tas(0.5 * (h0 + h1)));
+            let d = level_trim(&j, &j.airframe, h, v, 0.0).thrust_needed;
+            let idle = 2.0 * Engine { power: 0.0 }.thrust(&j.engine, v / sound(h), h);
+            let e = (h1 - h0) + (tas(h1).powi(2) - tas(h0).powi(2)) / (2.0 * 9.806_65);
+            let dt = e * j.airframe.mass * 9.806_65 / ((d - idle) * v);
+            (t, x) = (t + dt, x + v * dt);
+        }
+        println!("idle descent, tanks {tanks}: {:.1} NM, {:.1} min (TO {nm}, {min})", x / 1852.0, t / 60.0);
+        assert!((x / 1852.0 / nm - 1.0).abs() < 0.08 && (t / 60.0 / min - 1.0).abs() < 0.08);
+    }
+}
+
+#[test]
+#[ignore = "the Baz's fit, run once: cargo test --release -p iaf-flight --test sixdof fit_baz -- --ignored --nocapture"]
+fn fit_baz() {
+    // The Baz's drag table (BAZ_DRAG), its conformal tanks' drag by Mach (BAZ_CFT), its stores' drag by Mach
+    // (BAZ_STORES) TO 1F-15A-1's index unit (BAZ_DI_UNIT), its thrust table (BAZ_THRUST) and the PW-100's TSFC by
+    // height (BAZ_100_TSFC) against `baz_to_checks`, by `least_squares` as `fit_raam`, with its smoothness and pulls.
+    // Held: the thrust at Mach 0.2 at sea level (the ratings) and the TSFC at sea level. The stores' factor is 1 at
+    // Mach 0.8. The performance figures weigh 3. BAZ_FIT_ROUNDS (12), BAZ_FIT_THREADS (4), BAZ_FIT_SMOOTH (1).
+    let env = |k: &str, d: f64| std::env::var(k).ok().and_then(|r| r.parse().ok()).unwrap_or(d);
+    let smooth = env("BAZ_FIT_SMOOTH", 1.0);
+    let (base, drag0) = (jets::baz(), jets::BAZ_DRAG);
+    let (nm, ncl, ns, nc) = (drag0.mach.len(), drag0.cl.len(), jets::BAZ_STORES.len(), jets::BAZ_CFT.drag.len());
+    let (o_s, o_c, o_u) = (nm * ncl, nm * ncl + ns, nm * ncl + ns + nc);
+    let (mut p0, mut scale) = (drag0.cd.to_vec(), vec![2e-4; nm * ncl]);
+    p0.extend(jets::BAZ_STORES.iter().map(|s| s.1));
+    p0.extend(jets::BAZ_CFT.drag.iter().map(|s| s.1));
+    p0.push(BAZ_DI_UNIT);
+    let (o_k, o_t) = (o_u + 1, o_u + 61);
+    let k0 = *base.engine.thrust_k.unwrap();
+    p0.extend(k0.mil.iter().chain(&k0.max).flatten());
+    p0.extend(BAZ_100_TSFC);
+    scale.extend([vec![0.02; ns], vec![1e-4; nc], vec![2e-6], vec![0.01; 60], vec![0.005; 6]].concat());
+    let table = |t: jets::MachTable, p: &[f64]| -> jets::MachTable {
+        Box::leak(t.iter().zip(p).map(|(t, &v)| (t.0, v)).collect::<Vec<_>>().into_boxed_slice())
+    };
+    let thrust = |p: &[f64]| {
+        let t = |o: usize| std::array::from_fn(|i| std::array::from_fn(|j| p[o + 6 * i + j]));
+        iaf_flight::sixdof::engine::ThrustK { mil: t(o_k), max: t(o_k + 30) }
+    };
+    let jet = |p: &[f64]| {
+        let cd: &'static [f64] = Box::leak(p[..o_s].to_vec().into_boxed_slice());
+        Jet {
+            drag: Some(Box::leak(Box::new(jets::DragTable { cd, ..drag0 }))),
+            stores_mach: Some(table(jets::BAZ_STORES, &p[o_s..o_c])),
+            cft: Some(Box::leak(Box::new(jets::Cft {
+                drag: table(jets::BAZ_CFT.drag, &p[o_c..o_u]),
+                ..jets::BAZ_CFT
+            }))),
+            engine: EngineSpec {
+                thrust_k: Some(Box::leak(Box::new(thrust(p)))),
+                tsfc_alt: Some(Box::leak(Box::new(std::array::from_fn(|i| p[o_t + i])))),
+                ..base.engine
+            },
+            ..base
+        }
+    };
+    // The lift's four figures stay out.
+    let errors = |p: &[f64]| -> Vec<(bool, f64)> {
+        let c = baz_to_checks(&jet(p), p[o_u]);
+        c[4..].iter().map(|c| (c.name.starts_with("chart"), (c.model - c.to) / c.tol)).collect()
+    };
+    let start = p0.clone();
+    let resid = |p: &[f64]| {
+        let mut r: Vec<f64> = errors(p).iter().map(|&(chart, e)| if chart { e } else { 3.0 * e }).collect();
+        smooth_grid(&mut r, (p, &start), 0, (drag0.mach, drag0.cl), (5.0 * smooth, smooth), 0.02);
+        r.extend((o_c..o_u).map(|i| p[i].min(0.0) / 1e-5));
+        r.extend((o_c + 1..o_u - 1).map(|i| (p[i - 1] - 2.0 * p[i] + p[i + 1]) / (0.003 * smooth)));
+        let (mach, height) = ([0.2, 0.4, 0.6, 0.8, 1.0], [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]);
+        for o in [o_k, o_k + 30] {
+            smooth_grid(&mut r, (p, &start), o, (&mach, &height), (smooth, 0.1 * smooth), 0.25);
+        }
+        smooth_grid(&mut r, (p, &start), o_t, (&[0.0], &height), (1.0, 0.05 * smooth), 0.25);
+        r
+    };
+    let free: Vec<usize> = (0..p0.len()).filter(|i| ![o_s + 2, o_k, o_k + 30, o_t].contains(i)).collect();
+    let runs = (env("BAZ_FIT_ROUNDS", 12.0) as usize, env("BAZ_FIT_THREADS", 4.0) as usize);
+    let p = least_squares(p0, &scale, &free, &|_| (), &resid, runs, |p| errors(p).iter().map(|e| e.1).collect());
+    println!("BAZ_DRAG cd:");
+    for row in p[..o_s].chunks(ncl) {
+        println!("        {}", row.iter().map(|v| format!("{v:.5},")).collect::<Vec<_>>().join(" "));
+    }
+    let list = |t: jets::MachTable, p: &[f64]| {
+        t.iter().zip(p).map(|(t, v)| format!("({:?}, {v:.5})", t.0)).collect::<Vec<_>>().join(", ")
+    };
+    println!("BAZ_STORES: {}", list(jets::BAZ_STORES, &p[o_s..o_c]));
+    println!("BAZ_CFT drag: {}", list(jets::BAZ_CFT.drag, &p[o_c..o_u]));
+    println!("BAZ_DI_UNIT: {:.4e}", p[o_u]);
+    println!("BAZ_THRUST: {:.3?}", thrust(&p));
+    println!("BAZ_100_TSFC: {:.3?}", &p[o_t..]);
+    print_checks(&baz_to_checks(&jet(&p), p[o_u]));
 }
 
 /// One altitude of [`A5_28`].

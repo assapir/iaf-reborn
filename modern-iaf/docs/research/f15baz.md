@@ -11,20 +11,20 @@ one, start with the F15I Raam", "don't forget guides etc" and "don't forget the 
 the F-15I finished: "fix everything and move on". The Baz is the next F-15 ([f15i.md](f15i.md) l.14; plan item
 [D3](../plan.md#d3-f-15c-baz-at-tel-nof)).
 
-This page is research only. It changes no code and decides nothing. It says what Modern IAF needs to fly the Baz at
-the level of the F-16I Sufa, what already exists for it, and what each missing piece costs. §9 is a proposed plan;
-every row in it is a proposal. The F-15I's page [f15i.md](f15i.md) is the model: where a fact or a system is already
+This page says what Modern IAF needs to fly the Baz at the level of the F-16I Sufa, what already exists for it, and
+what each missing piece costs. §9 is a proposed plan; its phase 1, the flight model and the definition, is built
+([../flight-model.md](../flight-model.md) §9.27). §10 holds the flight manual's facts for the other phases. The F-15I's page [f15i.md](f15i.md) is the model: where a fact or a system is already
 there, this page links to it.
 
 ## 1. What exists today
 
 | piece | where | state |
 |---|---|---|
-| aircraft definition | `shared/extra/planes/f15/airframe.json` | the F-15 family's base (`original_model` only); the 1998 Baz's behaviour is the original's type-code tables (type 110) |
+| aircraft definition | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` | Modern IAF's Baz over the family's base `f15` (`original_model` only); the 1998 Baz's behaviour is the original's type-code tables (type 110) |
 | unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (open); `"pylons": {}`; no model, so not offered ([../plan.md](../plan.md) D3) |
 | base | Tel Nof's `modern-iaf/data/airbases/llek.json` (one Baz apron spot placed by eye, no shelters) | built; `modern-iaf/data/parking.json` names four `f15c` shelter spots (S5 to S8, inferred) that `llek.json` does not define |
 | flight data | the REAL row "F-15" (`crates/iaf-flight/src/data_set.rs` l.375: the F-15C, two F100-PW-220, USAF SAC chart of February 1992) | built for reborn ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3) |
-| 6-DoF | `crates/iaf-flight/src/sixdof/jets.rs` l.684: `"F-15I" \| "F-15"` both resolve to the Ra'am's entry | the Baz flies the F-15E's weights, CFT drag and -229s today |
+| 6-DoF | `crates/iaf-flight/src/sixdof/jets.rs` `baz()` | its own entry for the type "F-15C" ([../flight-model.md](../flight-model.md) §9.27); an AI-flown Baz still flies the Ra'am's entry ("F-15") unless the player flies the Baz |
 | Real HUD | `crates/iaf-avionics/src/real_hud/f15.rs` (TO 1F-15A-1 HUD, LCOS, ASE, IN RNG) and `dash.rs` | built for reborn's 2D view ([../../../docs/guides/f15.md](../../../docs/guides/f15.md)) |
 | radar | `real_weapons.gd` type 110: 135 km (AN/APG-63); the 1998 F-15 mode table, row 0 ([../../../docs/radar.md](../../../docs/radar.md) §1) | reborn only; no Modern IAF row of its own |
 | head-down displays | [../../../docs/real-mfd.md](../../../docs/real-mfd.md) "F-15C/D Baz": the VSD, TEWS, HSI, ADI and MPCD ARMT layouts researched | research only; not drawn |
@@ -34,8 +34,8 @@ there, this page links to it.
 | missile warning | [missile-warning.md](missile-warning.md) "F-15C/D Baz" | research: RWR and MAW open |
 | reborn pilot guide | [../../../docs/guides/f15.md](../../../docs/guides/f15.md) (the 1998 Baz with the realistic options) | reborn's; no Modern IAF guide |
 
-So the Baz has its data, its HUD and its paint in reborn. Modern IAF lacks its own flight-model entry, the model it
-draws, the cockpit, the head-down displays and everything end to end (§8).
+So the Baz has its data, its HUD and its paint in reborn, and its flight model and definition in Modern IAF. Modern IAF
+lacks the model it draws, the cockpit, the head-down displays and everything end to end (§8).
 
 ## 2. The jet as the IAF flies it
 
@@ -111,8 +111,8 @@ draws, the cockpit, the head-down displays and everything end to end (§8).
 | M61A1 | 940 rounds (`f15c.json`) | `20mm` |
 | Derby, GBU-39, AIM-9X | no Baz source found | not offered |
 
-The station chart is TO 1F-15A-1's (wing stations 2 and 8 with their missile rails, the centreline 5, the four
-fuselage missile stations, and the CFT stations; open until read: the TO is not on disk, §7).
+The stations are TO 1F-15A-1's: the wing stations 2 and 8 with their missile rails, the centreline 5, the four
+fuselage missile stations, and on a jet with conformal tanks the stations LCFT and RCFT (§10.2).
 
 ### 2.4 Paint and markings
 
@@ -167,15 +167,16 @@ No free photo of an upgraded Baz cockpit was found (Commons categories "F-15A Ba
 
 ## 4. Flight model
 
-- **Figures:** reborn's F-15C row (SAC 1992: 13,455 lb internal fuel, 180°/s roll, 130 kt stall, the -220) is the
-  public set ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3). The Ra'am's 6-DoF entry
-  ([../flight-model.md](../flight-model.md) §9.24) carries the F-15's aerodynamics fitted to TO 1F-15E-1's appendix A.
-- **Proposed:** the Baz gets its own 6-DoF entry. It keeps the Ra'am's aerodynamic tables (the same wing and the same
-  tails; inferred) and takes the F-15C's weights and the -220's thrust. It adds the two CFTs' drag, which the Ra'am's
-  entry already holds (drag number 20.1, TO 1F-15E-1 fig. A1-1; the Baz's CFTs are an earlier model, so this is
-  inferred). It drops the Ra'am's OWS, which the F-15C does not have (open: TO 1F-15A-1 not yet read for it). This
-  is a data difference.
-- **To read:** TO 1F-15A-1's appendix (performance charts) for the F-15C with CFTs. Its parts are listed in §7.
+Built: [../flight-model.md](../flight-model.md) §9.27. The Baz is a data difference over the Ra'am's 6-DoF entry: the
+F-15C's weights, fuel, drag, limits and starter, fit to TO 1F-15A-1's charts with and without the conformal tanks.
+
+- **Engines: two F100-PW-220.** The IAF's own page on the Baz lists two F100-PW-220 of 10,637 kg (23,450 lbf) each
+  (second-hand: the site refuses automated access, so this is a search engine's quote of it)[^iaf-baz]. The
+  jets were delivered with F100-PW-100s[^jvl]; no source for the date of the change was found (open).
+- **The overload warning system (OWS)** is a modification on the US jets, TO 1F-15-655 (TO p. 1-57). Whether the IAF's
+  jets have it is open, so the Baz flies without it.
+- **The conformal tanks are an option of the load**, off by default: photos show 802 without them and other Baz jets
+  with them.
 
 ## 5. Avionics at F-16I level
 
@@ -231,7 +232,8 @@ reuses the Ra'am's display frame and UFC with inferred formats.
   - 15 January 1984: a 347 MB scan, a 35.8 MB PDF with a text layer, and a 0.80 MB text layer[^to-a1].
 
   The uploader marks both public domain. The cover still carries the US distribution statement ("Distribution is
-  limited to US Government agencies"). Neither is on disk. No later TO 1F-15C-1 was found. Reborn's docs already cite
+  limited to US Government agencies"). Both text layers and both text PDFs are on
+  disk in `assets/source/research/f15/` (never committed); §10 holds what was read from them. No later TO 1F-15C-1 was found. Reborn's docs already cite
   the 1984 copy ([../../../docs/real-hud.md](../../../docs/real-hud.md)).
 - **Manual:** a flight manual for the Baz in TO 1F-15A-1's order, built as the Ra'am's ([../manuals.md](../manuals.md)).
   Its outline is agreed with the user first.
@@ -244,7 +246,7 @@ reuses the Ra'am's display frame and UFC with inferred formats.
 
 | piece | the Ra'am's (built) | the Baz today |
 |---|---|---|
-| definition and sim override | `shared/extra/planes/f15i/airframe.json`, `modern-iaf/data/planes/f15i.json` | `f15` base only; no sim override |
+| definition and sim override | `shared/extra/planes/f15i/airframe.json`, `modern-iaf/data/planes/f15i.json` | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` |
 | unit record with stores | `f15i.json` (stations, racks, real load) | `f15c.json`, no pylons |
 | exterior, tail numbers | `raam.rs`, `f15i.tail.json` | reborn's `f15.rs` (no CFTs, one tail number) |
 | 3D cockpit | `shared/extra/models/cockpit3d/f15i.glb`, `modern-iaf/data/planes/f15i/cockpit/` | none |
@@ -260,14 +262,14 @@ reuses the Ra'am's display frame and UFC with inferred formats.
 
 ## 9. Proposed plan
 
-Every row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
+Phase 1 is built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
 ends playable and testable. Each one updates [../status.md](../status.md), the controls doc and this page. Each
 visible phase (2, 3, 4 drawings, the front end) waits on its own branch with before / after pictures on the Approvals
 page until the user says yes. A model or cockpit look is matched to its reference photo from the same camera.
 
 | phase | scope (proposed) | reuse level | size |
 |---|---|---|---|
-| 1 Flight model and airframe | the Baz's 6-DoF entry (§4) in place of the Ra'am's for "F-15"; a sim override in `modern-iaf/data/planes/` (`f15c`); the definition's fields (Jet list name, model, HUD `f15`, radar, gun) | data difference | S |
+| 1 Flight model and airframe (built, 23 December 2026) | the Baz's 6-DoF entry (§4) as the type "F-15C"; the definition `f15c` with its sim file in `modern-iaf/data/planes/` (cabin and oxygen, engine spool, gear limit, tail, gun rounds, receptacle, lights). The model, the HUD and the radar fields come with phases 2 to 4 | data difference | S |
 | 2 Exterior | the F-15C from `f15.rs` with the CFTs kept, our paint by `raam.rs`'s path (§6), tail numbers, LODs, hangar still, front drawing, Arming art; Tel Nof parking spots | data difference over the Ra'am's pipeline | M |
 | 3 Cockpit | era A or B (§3.1): A from Zaretto's front panel and TO 1F-15A-1's foldout; B ours after the 2024 photo; every control clickable or keyed; the HUD on its glass; the Jet list card leaves `SOON` | A: reuse of Zaretto plus the 3D cockpit machinery; B: new model, reused machinery | A: M; B: L |
 | 4a Displays | A: VSD, TEWS, armament panel from the Ra'am's scripts redrawn after real-mfd.md, ADI and HSI animated; B: the Ra'am's `mpd.rs` frame and formats on the Elbit displays, inferred | adapted | M |
@@ -281,6 +283,158 @@ page until the user says yes. A model or cockpit look is matched to its referenc
 | 8 Missions, campaign, front end | Tel Nof's Scramble start, 133 / 106 Squadron flights in the campaign (§2.5), strings and terms, credits, the showcase and Approvals pictures | the campaign planner | M |
 | later | the F-15D (two seats, the satcom dome; flown from the front); the F-15A/B | data difference | M |
 
+## 10. What TO 1F-15A-1 says
+
+The facts the cockpit, weapons, training and manual phases need, with the page of TO 1F-15A-1 with change 5[^to-a1-b7].
+The manual covers the F-15A, B, C and D of the US Air Force up to 1986. **The IAF's upgraded jet may differ** in its
+displays, its navigation set, its countermeasures, its radios and every item marked "after TO …" (a later modification).
+
+### 10.1 The jet
+
+| item | figure | page |
+|---|---|---|
+| span, length, height, track | 42 ft 10 in, 63 ft 9 in, 18 ft 8 in, 9 ft | 1-1 |
+| operating weight, F-15A / B / C / D | 27,500 / 28,000 / 28,500 / 29,000 lb | A1-5 |
+| with full internal fuel, F-15A / B / C / D | 39,000 / 39,500 / 42,000 / 42,500 lb | A1-5 |
+| maximum weight | F-15A/B 56,000 lb; F-15C/D 68,000 lb | 5-7 |
+| internal fuel, F-15C/D (JP-4) | 13,450 lb: tank 1 4,250, right feed tank 1,500, left feed tank 1,250, wings about 3,225 each | 1-15 |
+| internal fuel, F-15A/B | 11,500 lb | 1-15 |
+| a 610-gallon external tank; a conformal tank | 3,950 lb; 4,900 lb | 1-15 |
+| the two conformal tanks with missile launchers | 2,349 lb empty, 11,980 lb full, drag index 4.0 | A1-5 |
+| centre of gravity | forward limit 22 % MAC, 23 % with wing pylons and no conformal tanks; aft 29.0–29.9 % | 5-7 |
+
+### 10.2 Stores
+
+Bombs and external tanks hang on stations 2, 5 and 8 and on the conformal tanks (LCFT, RCFT); the limits by store are
+fig. 5-6 (p. 5-11 to 5-14). Weights and drag indexes (p. A1-5; centreline / wing / wing with conformal tanks):
+
+| item | weight, lb | drag index |
+|---|---|---|
+| AIM-9L/M; its adapter and launcher | 195; 79 | 2.1; 1.2 |
+| AIM-7F/M | 510 | 1.8 |
+| centreline pylon; wing pylon | 296; 345 | 3.3; 3.3 |
+| 610-gallon tank | 320 empty, 4,285 full | 12.2 / 5.5 / 6.0 |
+| MK-84 | 1,970 | 3.0 / 2.1 / 2.3 |
+| GBU-10 | 2,053 | 10.5 / 7.5 / 8.2 |
+| MK-82; Snakeye | 505; 550 | 1.6 / 1.2 / 1.3; 2.3 / 1.6 / 1.8 |
+| multiple ejector rack (BRU-26A/A) | 523 | 15.2 / 11.3 / 12.4 |
+| ALQ-119; ALQ-131 pod | 580 or 406; 659 | 6.0; 6.0 (estimated in the TO) |
+| 940 rounds, live / spent | 531 / 249 | — |
+
+The chaff and flare dispenser (ALE-45) came to US F-15Cs by a modification or on the production line from 83-0028. The
+manual gives no count for the IAF's jets (open).
+
+### 10.3 Engines, starter, fire
+
+- **F100-PW-220:** a digital control (DEEC) with a backup mode (SEC). ENG CONTR OFF gives the backup mode: no
+  afterburner, about 80 % rpm at most, the nozzle nearly closed (p. 1-4). The DEEC relights the afterburner by itself,
+  three tries in about 12 s (p. 3-9). The PW-100 has EEC switches and a fuel flow switch HIGH / AUTO / LOW in its place.
+- **Inlets:** ramp switches AUTO / EMERG, INLET lights. No automatic thrust departure prevention (ATDPS) is described.
+- **Jet fuel starter (JFS):** two hydraulic accumulators; the handle pulled uses one, turned 45° and pulled uses both;
+  READY within 10 s (15 s below 0 °F); engage for 90 s at most; it stops by itself when the second engine passes about
+  50 % rpm. The start needs no external power (p. 1-7 to 1-9, 5-9). No light: wait 30 s before another try (p. 3-2).
+- **Start:** the right engine first; IDLE at 18 % rpm; the generator comes on line at about 44 % rpm (p. 2-6). The
+  start's FTIT limit is 680 °C. A hot start shows as FTIT above 500 °C below 40 % rpm. With no light-off in 30 s:
+  throttle OFF, 10 s of windmilling, IDLE again (p. 3-4).
+- **Fire:** L and R ENG FIRE PUSH lights, an AMAD FIRE PUSH light, one bottle, a DISCHARGE / TEST switch. Drill: push the
+  light, throttle OFF, DISCHARGE (p. 3-2, 3-17).
+
+### 10.4 Fuel system (p. 1-9 to 1-18)
+
+Two feed tanks, one for each engine. FUEL LOW comes from sensors at 960 lb (right) and 540 lb (left). A bingo bug sets
+BINGO FUEL. The dump at the right wing tip stops at the bingo setting. External transfer: WING / CTR or CONF; the
+conformal tanks: STOP / NORM, and an emergency transfer switch L / NORM / R. A slipway receptacle for the boom.
+
+### 10.5 Electrics and hydraulics
+
+- **Two AC generators**, each able to carry everything; L and R GEN OUT lights. The emergency generator runs on the
+  utility hydraulic system, its switch AUTO / MAN / ISOLATE. Lights EMER BST ON and BST SYS MAL. External power NORM / OFF
+  / RESET. Five ground power switches: 1, 2, 3, 4 and CC (the F-15E has seven) (p. 1-18A to 1-21).
+- **Three hydraulic systems**, 3,000 psi: PC1, PC2 and utility, each with circuits A and B and reservoir level sensing.
+  Normal 2,750–3,250 psi, 3,400 at most (p. 1-22, 5-3). A failure of utility circuit A is the only single one that needs
+  the pilot's hand: the emergency gear and brake handles (p. 3-30).
+
+### 10.6 Gear, flaps, speed brake (p. 1-22 to 1-25)
+
+- The gear warning sounds below 10,000 ft and 200 kt in a descent over 250 ft/min with the gear up. An emergency gear
+  handle; an emergency brake and steering handle; anti-skid NORM / PULSER / OFF; steering ±15°, ±45° with the
+  manoeuvring button; an arresting hook.
+- The flap switch is up or down; the flaps blow up at about 250 kt and return at about 240 kt. The speed brake
+  retracts by itself above about 25 units of angle of attack.
+
+### 10.7 Flight controls and autopilot (p. 1-26 to 1-31)
+
+- Hydromechanical controls with a three-axis, dual-channel control augmentation (CAS), one switch an axis. Pitch and
+  roll ratio switches AUTO / EMERG; pitch trim compensator; aileron-rudder interconnect; a rudder limiter above Mach
+  1.5; a T/O TRIM button. The F-15C has no fly-by-wire and no limiter of load factor or angle of attack.
+- The autopilot holds attitude (±45° of pitch, ±60° of roll) and altitude, and leaves above +4 g or below 0 g. It has
+  no coupled steering and no radar altitude hold. No terrain following.
+- **Warnings:** a tone at about 30 units with the gear down; a departure tone from 30°/s of yaw, at its fastest at 60°/s.
+- **After TO 1F-15-655,** the overload warning system: a 900 Hz tone at 85 % (4 a second) and 92 % (10 a second) of the
+  limit, "OVER G, OVER G" at 100 % (p. 1-57).
+- **After TO 1F-15-857,** a voice: ENGINE FIRE LEFT / RIGHT, AMAD FIRE, FTIT OVERTEMP (above 1,000 °C), BINGO FUEL, FUEL
+  LOW.
+
+### 10.8 Limits (section V)
+
+| limit | figure | page |
+|---|---|---|
+| speed, clean (PW-220) | 800 KCAS to about 35,000 ft, then Mach 2.3; Mach 2.5 for 1 minute | 5-8 |
+| speed with conformal tanks | 700 KCAS or Mach 2.0 | 5-8 |
+| load factor without the overload warning system | +7.33 g to 37,400 lb, 6.1 at 45,000, 5.5 at 50,000, 4.55 at 60,000, 4.0 at 68,000 lb; −3 g; rolling 5.8 falling to 3.3 | 5-10 |
+| gear down | 300 kt at up to 1.25 g, clean or with missiles; 250 kt and 2 g with any load | 5-9 |
+| flaps down | 250 kt, 3 g | 5-9 |
+| negative g | 10 s | section V |
+| angle of attack | 30 units with an asymmetric load over 600 lb, wing stores or the gear down | section V |
+| canopy open | 60 kt, the wind included | 5-9 |
+
+### 10.9 Flying it (sections II and VI)
+
+- **Take-off:** half aft stick at 120 kt to 10° of pitch, 12° for the shortest run. Climb at 350 kt, then Mach 0.90 in
+  military power or 0.95 in maximum. Cruise at 12 units, endurance at 14.5; holding 250 kt, penetration 300 kt.
+- **Landing:** on speed at 20–22 units; 13° of pitch for the aerodynamic brake, 15° at most (the tail).
+- **High angle of attack:** buffet at about 18 units; no departure was met below 30 units; the full stall is above 45
+  units at 100 kt or less.
+- **Out of control:** controls neutral, throttles to military if in afterburner. A spin: full lateral stick with the
+  yaw. Eject by 10,000 ft above the ground (p. 3-10). The seat's envelope is 0–600 kt.
+
+### 10.10 Air, oxygen, lights, alignment
+
+- **Air conditioning (p. 1-39 to 1-42):** the air source knob BOTH / L ENG / R ENG / OFF; cabin temperature AUTO /
+  MANUAL / OFF with a knob; an emergency vent handle that dumps the pressure when turned 45° and gives ram air when
+  pulled; anti-fog NORMAL / HOT / COLD; windshield anti-ice; engine anti-ice ON / OFF / TEST. Lights ECS, L and R BLEED
+  AIR, WINDSHLD HOT, INLET ICE. The seat is the ACES II.
+- **Oxygen (p. 1-55, 1-56):** liquid oxygen, supply ON / OFF, NORMAL / 100 %, EMERGENCY / NORMAL / TEST MASK; 55–90 psi;
+  OXY LOW below 2 litres on a single-seat jet (4 on a two-seat). The two-seater's gauge is singled out for reading to
+  10 litres, so the single-seater's holds 5 (inferred). A 10-minute emergency bottle.
+- **Lights (p. 1-54):** a LDG / TAXI switch that needs the nose gear down; dimmers for the flight, engine and auxiliary
+  instruments and both consoles; storm flood; a utility light; a lamp test.
+- **Inertial navigation (p. 3-5, 3-6):** OFF / STOR / GC / INS; gyrocompass alignment about 9 minutes, stored heading about
+  3. The jet stays still during it. The IAF's jets navigate with a GPS-aided set (§2.2), whose alignment is open.
+
+### 10.11 Emergencies (section III)
+
+| case | action or figure | page |
+|---|---|---|
+| engine failure on take-off | military power on the other should sustain flight | 3-8 |
+| abort | IDLE, brakes, hook | 3-8 |
+| stall, stagnation | IDLE (military if in afterburner); FTIT still rising: OFF and restart; above 1,000 °C the engine is damaged | 3-11 |
+| air start, PW-220 | 30–50 % rpm, FTIT below 800 °C; at least 12 % rpm (up to 450 kt to regain it) | 3-12, 3-13 |
+| both engines out | 350 kt keeps 12 % rpm; 210 kt glide with the JFS | 3-12, 3-13 |
+| air start on the JFS | begin below 45 % rpm, at 200 kt or more, the centreline store dropped; engage the JFS only below 30 % rpm (above, its shaft may shear) | 3-13 |
+| INLET light | EMERG, below Mach 1.0, +4 / −1 g above Mach 0.95 | 3-14 |
+| smoke | 100 % oxygen, the vent handle below 25,000 ft, generators off with EMER GEN at MAN | 3-18 |
+| oil pressure | below 8 psi: IDLE; 0 or 100 psi: OFF | 3-19 |
+| boost pump failure | descend; military power for 3 minutes at least | 3-20 |
+| transfer failure | below 3,500 lb/h an engine, 250 kt | 3-21 |
+| both generators out | the emergency generator runs the essential systems; the HUD is blank; the standby attitude reads for 9 minutes | 3-23, 3-24 |
+| pitch ratio at EMERG | below 250 kt, a flat approach at 18 units | 3-25 |
+| emergency gear extension | on the JFS accumulator's pressure | 3-32 |
+
+The emergency power tables are figs. 3-5, the hydraulic diagram fig. 3-2 and the light tables the end of section III.
+
+[^iaf-baz]: Israeli Air Force, the F-15 Baz's page, second-hand from a search engine's quote (the site refuses automated
+    access), read 23 December 2026: https://www.iaf.org.il/185-he/IAF.aspx
 [^hamichlol]: Hamichlol (Hebrew encyclopedia), "מקדונל דאגלס F-15 איגל" (the Baz's squadrons, Baz 2000 dates and
     contents, the first deliveries; the first 100,000 characters read), read 21 December 2026:
     https://www.hamichlol.org.il/מקדונל_דאגלס_F-15_איגל

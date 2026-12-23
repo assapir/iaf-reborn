@@ -895,10 +895,12 @@ func sync_bases() -> bool:
 	return false
 
 
-## The F-16 switch from the player's jet: the aircraft definition of its Objects row ("airframe",
-## modern-iaf/docs/data-formats.md §3). f16i flies as the Sufa, any other as the Barak (f16).
+## The F-16 and F-15 switches from the player's jet: the aircraft definition of its Objects row ("airframe",
+## modern-iaf/docs/data-formats.md §3). f16i flies as the Sufa, any other as the Barak (f16); f15c as the Baz, any
+## other as the Ra'am (f15i), and every F-15 of the flight with it.
 func set_jet(airframe_id: String) -> void:
 	f16_variant = "sufa" if airframe_id == "f16i" else "barak"
+	f15_variant = "f15c" if airframe_id == "f15c" else "raam"
 
 
 ## The shared definition with the sim's own file (data/planes/<id>.json) merged over it, key by key, and the

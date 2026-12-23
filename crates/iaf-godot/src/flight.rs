@@ -87,7 +87,8 @@ impl IafFlight {
     /// definition's flight-model type (`data_set::variant`: an F-16 as the F-16I on Sufa, docs/f16i.md), whatever the
     /// data set. `sixdof_data` (Physics "Flight model" on 6-DoF, docs/deviations.md §2): Modern IAF's own data
     /// folder, which a modern jet (`data_set::sixdof`) loads from in place of `install`, so its `Model = 6dof`
-    /// sections fly the 6-DoF; "" or a 1998 jet: `install`. Returns an error string or "" on success.
+    /// sections fly the 6-DoF; "" or a 1998 jet: `install`. `cft` puts on the conformal tanks of a jet that has them as
+    /// an option (the F-15C), full. Returns an error string or "" on success.
     #[func]
     fn start(
         &mut self,
@@ -124,7 +125,7 @@ impl IafFlight {
                     airborne,
                     engine_on,
                 };
-                self.aircraft = Some(Fm::start(name, params, envelope, st));
+                self.aircraft = Some(Fm::start_with(name, params, envelope, st, flag("cft")));
                 self.g_max = 0.0;
                 GString::new()
             }

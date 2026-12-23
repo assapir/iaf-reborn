@@ -324,6 +324,7 @@ fn strip_nulls(v: &mut Value) {
 /// Every definition: its id (the folder) and the file's text.
 const FILES: &[(&str, &str)] = &[
     ("f15", include_str!("../../../shared/extra/planes/f15/airframe.json")),
+    ("f15c", include_str!("../../../shared/extra/planes/f15c/airframe.json")),
     ("f15i", include_str!("../../../shared/extra/planes/f15i/airframe.json")),
     ("f16", include_str!("../../../shared/extra/planes/f16/airframe.json")),
     ("f16i", include_str!("../../../shared/extra/planes/f16i/airframe.json")),
@@ -342,12 +343,16 @@ pub struct Switches<'a> {
 
 /// The adapter: the definition a jet of bdb type `type_code` flies as with the Extras switches `s`, None for a 1998
 /// jet without one (its tables decide). The F-16 (100): its base `f16` (the Barak), the F-16I `f16i` on Sufa; the F-15
-/// (110): its base `f15` (the Baz), the F-15I `f15i` on Ra'am; 1000 the F-35I, 1020 Modern IAF's MiG-29A, 1021
-/// its Eitam, 1030 its Yak-130.
+/// (110): its base `f15` (the 1998 Baz), the F-15I `f15i` on Ra'am, Modern IAF's Baz `f15c` on "f15c"; 1000 the
+/// F-35I, 1020 Modern IAF's MiG-29A, 1021 its Eitam, 1030 its Yak-130.
 pub fn id_for(type_code: i64, s: Switches) -> Option<&'static str> {
     match type_code {
         100 => Some(if s.f16 == "sufa" { "f16i" } else { "f16" }),
-        110 => Some(if s.f15 == "raam" { "f15i" } else { "f15" }),
+        110 => Some(match s.f15 {
+            "raam" => "f15i",
+            "f15c" => "f15c",
+            _ => "f15",
+        }),
         1000 => Some("f35i"),
         // Ours: Modern IAF's MiG-29A, an AI jet (the 1998 MiG-29, 180, keeps its tables).
         1020 => Some("mig29a"),
@@ -509,6 +514,7 @@ mod tests {
         assert_eq!(id_for(100, Switches { f16: "junk", f15: "" }), Some("f16"));
         assert_eq!(id_for(110, off), Some("f15"));
         assert_eq!(id_for(110, Switches { f16: "barak", f15: "raam" }), Some("f15i"));
+        assert_eq!(id_for(110, Switches { f16: "barak", f15: "f15c" }), Some("f15c"));
         // Every other 1998 jet has no definition: its tables decide.
         for code in [120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230] {
             assert_eq!(id_for(code, off), None, "{code}");

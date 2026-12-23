@@ -5,7 +5,7 @@
   "label": "F-15C",
   "class": "fighter",
   "type": 110,
-  "airframe": "f15",
+  "airframe": "f15c",
   "model": "",
   "scale": 1.0,
   "radius_m": 6.52,
@@ -26,8 +26,8 @@
     "loadout.flare": "open"
   },
   "notes": {
-    "type": "the F-15's type code (110), the one the shared code keys the F-15 family on; the airframe definition f15 makes it the Baz",
-    "model": "none: the player's jet is drawn from its airframe definition (shared/extra/planes/f15/airframe.json); the sim has no F-15 model or 3D cockpit of its own yet, so its front end does not offer the Baz (plan.md, item D3)",
+    "type": "the F-15's type code (110), the one the shared code keys the F-15 family on; the airframe definition f15c makes it the Baz",
+    "model": "none: the player's jet is drawn from its airframe definition (shared/extra/planes/f15c/airframe.json); its 3D cockpit is not made yet, so the front end does not offer the Baz",
     "scale": "1: our models are built true size",
     "radius_m": "half the span, 42.81 ft (13.05 m)",
     "strength": "our damage scale's fighter (modern-iaf/docs/data-formats.md, damage scale)",

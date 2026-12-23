@@ -225,6 +225,9 @@ pub const RAAM_JFS: StartSpec = StartSpec {
     ..JFS
 };
 
+/// The F-15C's: the F-15I's with the generators on line at about 44 % RPM (TO 1F-15A-1, "Starting engines").
+pub const BAZ_JFS: StartSpec = StartSpec { generator_rpm: 44.0, ..RAAM_JFS };
+
 /// The F-35I's: battery, the IPP (10 s to run, inferred), the engine start button; the displays on the IPP's power;
 /// the aircraft declares itself ready 90 s after the start (AIR International, 2012). The engine's own steps are the
 /// F-16's (inferred: none published).

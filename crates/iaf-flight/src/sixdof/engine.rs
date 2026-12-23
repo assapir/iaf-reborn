@@ -122,11 +122,16 @@ pub struct EngineSpec {
     /// §9.24).
     pub tsfc_lapse: Option<(f64, f64)>,
     /// Table VI's military and maximum cells × these: this engine's own thrust by Mach and altitude, which the fuel
-    /// flow follows too. None (Table VI's shape) but on the Ra'am (modern-iaf/docs/flight-model.md §9.24).
+    /// flow follows too. None: Table VI's shape (every jet but the F-15s; modern-iaf/docs/flight-model.md §9.24,
+    /// §9.27).
     pub thrust_k: Option<&'static ThrustK>,
     /// The TSFC × these at 0, 10,000 … 50,000 ft (linear between, held above): this engine's own fuel consumption with
-    /// height over [`EngineSpec::tsfc_lapse`]'s. None (1) but on the Ra'am (modern-iaf/docs/flight-model.md §9.24).
+    /// height over [`EngineSpec::tsfc_lapse`]'s. None: 1 (every jet but the F-15s; modern-iaf/docs/flight-model.md
+    /// §9.24).
     pub tsfc_alt: Option<&'static [f64; 6]>,
+    /// Thrust added to Table VI's idle in flight, lbf: none at rest, all of it from Mach 0.35 (inferred), so the taxi
+    /// keeps Table VI's. 0 but on the Baz, fit to its idle descent (modern-iaf/docs/flight-model.md §9.27).
+    pub idle_lbf: f64,
 }
 
 /// Mattingly's TSFC for a low-bypass mixed-flow turbofan, (0.9 + 0.30 M)√θ at military and (1.6 + 0.27 M)√θ at
@@ -157,6 +162,7 @@ impl EngineSpec {
             tsfc_lapse: None,
             thrust_k: None,
             tsfc_alt: None,
+            idle_lbf: 0.0,
         }
     }
 
@@ -175,6 +181,7 @@ impl EngineSpec {
             tsfc_lapse: None,
             thrust_k: None,
             tsfc_alt: None,
+            idle_lbf: 0.0,
         }
     }
 }
@@ -220,7 +227,8 @@ impl Engine {
         let k = spec.thrust_k;
         let mil = table(&T_MIL, mach, alt_ft, k.map(|k| &k.mil)) * spec.mil_scale * i_mil;
         let lbf = if self.power < 50.0 {
-            let idle = table(&T_IDLE, mach, alt_ft, None) * spec.mil_scale * i_mil;
+            let idle = table(&T_IDLE, mach, alt_ft, None) * spec.mil_scale * i_mil
+                + spec.idle_lbf * (mach / 0.35).clamp(0.0, 1.0);
             idle + (mil - idle) * self.power / 50.0
         } else if !spec.afterburner {
             mil

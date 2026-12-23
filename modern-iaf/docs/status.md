@@ -2300,8 +2300,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [../../docs/release.md](../../docs/release.md) "Baked shaders"). Open: the Mac's numbers with one material at a time
   and a timed front-end start of the baked macOS bundle; both need the Mac's screen unlocked (locked, a hidden Godot
   window draws no frame).
-- **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz is not flyable:** it has no 3D cockpit and no model of its own,
-  so the front end does not offer it and no mission flies it; type 110 flies the F-15I's flight-model row. Tel Nof's
+- **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz is not flyable:** it has its own flight model and definition ([flight-model.md](flight-model.md) §9.27,
+  [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts), and no 3D cockpit, displays or
+  loads yet, so the Jet list shows it as SOON and no mission flies it; an AI-flown Baz flies the F-15I's entry. Open:
+  whether the IAF's jets have the overload warning system, their chaff and flare counts, and a first-hand source for
+  their F100-PW-220 engines. Tel Nof's
   apron is placed by eye ([airbases.md](airbases.md) §5).
 - **The Ra'am in the Hangar:** the FlightGear F-15 made by setup, with 69 Squadron's
   paint (docs/f15i.md §7.1), flyable from the Hangar and its Scramble start at Hatzerim, in the course and in

@@ -13,7 +13,7 @@ use super::engine::{
 use super::fcs::F16_ALPHA_MAX;
 use super::gear::{Anchors, Gear, TYRES, Wheels};
 use super::limits::{self, Limits};
-use super::start::{IPP, JFS, RAAM_JFS, StartSpec};
+use super::start::{BAZ_JFS, IPP, JFS, RAAM_JFS, StartSpec};
 use crate::Vec3;
 use crate::airframe::{EcsSpec, TailStrike};
 use crate::atmosphere::air;
@@ -95,13 +95,21 @@ pub struct Jet {
     pub fuel_lb: f64,
     /// The jet's tanks and their feed rules ([`super::fuel::TankSet`]).
     pub tank_set: super::fuel::TankSet,
+    /// Conformal fuel tanks as an option of its load ([`Jet::with_cft`]); None: none, or always on it (the Ra'am's, in
+    /// its own weight, fuel and drag).
+    pub cft: Option<&'static Cft>,
+    /// The optional conformal tanks are on.
+    pub cft_on: bool,
+    /// The F-15E's systems the F-15C lacks (TO 1F-15A-1): the asymmetric thrust departure prevention system
+    /// (`twin.rs`), and the autopilot's coupled steering and radar altitude modes ([`super::SixDof::f15_ap`]).
+    pub f15e_systems: bool,
     /// The wave drag (w, k) of `aero::compressibility`: ΔCD `w` at Mach 1.2, × (M / 1.2)^k above. Fit to public
     /// performance, not a sourced table (2026-11-03, `fit_wave_drag` in tests/sixdof.rs): each jet's level top speed
     /// at its reference weight meets its published figures (modern-iaf/docs/flight-model.md §9.15).
     pub wave_drag: (f64, f64),
     /// The drag added to TP-1538's along the flow by Mach and lift coefficient ([`DragTable`]), in place of the wave
-    /// drag (0 there): a jet's own drag rise and drag due to lift fit to its flight manual's charts. None (the wave
-    /// drag) but on the Ra'am (modern-iaf/docs/flight-model.md §9.24).
+    /// drag (0 there): a jet's own drag rise and drag due to lift fit to its flight manual's charts. None: the
+    /// wave drag (every jet but the F-15s; modern-iaf/docs/flight-model.md §9.24, §9.27).
     pub drag: Option<&'static DragTable>,
     /// A store's drag by Mach: the factor on its drag index's ΔCD ([`MachTable`], 1 at Mach 0.8, where a drag index
     /// is its ΔCD); None: the index's ΔCD at every Mach (§9.18).
@@ -152,6 +160,20 @@ pub struct Jet {
     /// 19.43 m length, EngineL / EngineR at −0.68 / +0.74 m; inferred, the TO's drawings carry no figure). 0: a
     /// single engine, and the AI twins, whose engines never run apart.
     pub engine_y: f64,
+}
+
+/// A jet's optional pair of conformal fuel tanks: what they change on it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Cft {
+    /// Both, empty, with their missile launchers, lb.
+    pub empty_lb: f64,
+    /// The fuel in both, lb.
+    pub fuel_lb: f64,
+    /// Their ΔCD on the jet's wing by Mach.
+    pub drag: MachTable,
+    /// The jet's load factors and limits with them on.
+    pub g_limits: (f64, f64),
+    pub limits: Limits,
 }
 
 /// The airframe definition `id`'s tail strike (`shared/extra/planes/<id>/airframe.json`).
@@ -290,6 +312,9 @@ pub fn mig29a() -> Jet {
         nws_deg: 32.0,
         fuel_lb,
         tank_set: super::fuel::TankSet::F16,
+        cft: None,
+        cft_on: false,
+        f15e_systems: false,
         // Fit: Mach 1.225 (1,500 km/h) at sea level, 2.3 at 40,000 ft (`fit_wave_drag`, 2026-11-22).
         wave_drag: (0.0434, -0.427),
         drag: None,
@@ -354,6 +379,9 @@ pub fn yak130() -> Jet {
         nws_deg: 32.0,
         fuel_lb,
         tank_set: super::fuel::TankSet::F16,
+        cft: None,
+        cft_on: false,
+        f15e_systems: false,
         // Fit: Mach 0.93 at 20,000 ft on its fitted thrust (`fit_yak130`, 2026-12-10); it never reaches Mach 1.2: no k.
         wave_drag: (YAK130_WAVE_DRAG, 0.0),
         drag: None,
@@ -425,6 +453,9 @@ pub fn g550() -> Jet {
         nws_deg: 32.0,
         fuel_lb: G550_FUEL_LB,
         tank_set: super::fuel::TankSet::F16,
+        cft: None,
+        cft_on: false,
+        f15e_systems: false,
         wave_drag: (0.05, 0.0),
         drag: None,
         stores_mach: None,
@@ -458,6 +489,9 @@ pub fn tp1538() -> Jet {
         nws_deg: 32.0,
         fuel_lb: 5_800.0,
         tank_set: super::fuel::TankSet::F16,
+        cft: None,
+        cft_on: false,
+        f15e_systems: false,
         // The Barak's fit (inferred: the same airframe).
         wave_drag: (0.0509, 0.195),
         drag: None,
@@ -562,6 +596,82 @@ pub const RAAM_TSFC_ALT: [f64; 6] = [1.000, 0.912, 0.877, 0.950, 0.898, 0.849];
 /// §9.24).
 pub const RAAM_FINAL_ALPHA: f64 = 10.83;
 
+/// The Baz's drag added to TP-1538's, as [`RAAM_DRAG`], without conformal tanks: fit to TO 1F-15A-1's appendix A
+/// (`fit_baz`; modern-iaf/docs/flight-model.md §9.27).
+pub const BAZ_DRAG: DragTable = DragTable {
+    mach: &[0.45, 0.55, 0.65, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.3, 1.45, 1.6, 1.8, 2.0, 2.2, 2.5],
+    cl: &[0.0, 0.15, 0.3, 0.45, 0.6, 0.8, 1.1],
+    #[rustfmt::skip]
+    cd: &[
+        0.00142, 0.00355, 0.00254, 0.00287, 0.01058, 0.04894, 0.07515,
+        0.00119, 0.00556, 0.00497, 0.00178, 0.00618, 0.04007, 0.06490,
+        -0.00016, 0.00535, 0.00525, 0.00283, 0.00596, 0.03738, 0.05778,
+        -0.00160, 0.00527, 0.00671, 0.00575, 0.01028, 0.03555, 0.05295,
+        -0.00171, 0.00518, 0.00863, 0.00747, 0.01599, 0.03605, 0.04774,
+        -0.00131, 0.00572, 0.00938, 0.00876, 0.01824, 0.03522, 0.04553,
+        -0.00089, 0.00631, 0.01355, 0.01254, 0.01943, 0.03827, 0.05073,
+        0.00204, 0.00740, 0.01960, 0.02065, 0.02461, 0.04757, 0.06190,
+        0.01133, 0.01959, 0.02981, 0.03644, 0.04189, 0.06076, 0.07247,
+        0.02401, 0.03085, 0.03497, 0.04502, 0.05630, 0.07305, 0.08285,
+        0.02834, 0.03232, 0.04356, 0.05051, 0.06470, 0.08180, 0.09128,
+        0.03241, 0.03376, 0.04429, 0.05470, 0.06795, 0.08269, 0.09094,
+        0.03241, 0.03222, 0.05805, 0.06685, 0.06755, 0.06719, 0.06767,
+        0.03184, 0.03309, 0.03708, 0.03862, 0.03895, 0.03930, 0.03958,
+        0.02450, 0.03248, 0.04123, 0.04130, 0.04058, 0.04007, 0.03981,
+        0.01740, 0.03262, 0.03682, 0.03684, 0.03653, 0.03645, 0.03648,
+        0.02271, 0.03038, 0.03167, 0.03151, 0.03150, 0.03165, 0.03174,
+        0.01346, 0.02714, 0.03062, 0.03056, 0.03034, 0.03027, 0.03026,
+        0.01417, 0.02069, 0.02523, 0.02585, 0.02569, 0.02563, 0.02563,
+    ],
+};
+
+/// The Baz's own thrust over Table VI's ([`ThrustK`]), fit with [`BAZ_DRAG`] to TO 1F-15A-1's appendix A (`fit_baz`;
+/// modern-iaf/docs/flight-model.md §9.27).
+pub const BAZ_THRUST: ThrustK = ThrustK {
+    mil: [
+        [1.000, 0.947, 0.876, 0.792, 0.696, 0.594],
+        [0.979, 0.961, 0.914, 0.856, 0.789, 0.726],
+        [0.959, 0.966, 0.948, 0.923, 0.883, 0.862],
+        [0.951, 0.953, 0.978, 0.995, 0.993, 1.012],
+        [0.974, 0.956, 1.008, 1.052, 1.136, 1.168],
+    ],
+    max: [
+        [1.000, 0.890, 0.855, 0.877, 0.931, 1.006],
+        [0.889, 0.892, 0.876, 0.890, 0.941, 0.997],
+        [0.892, 0.918, 0.904, 0.910, 0.958, 0.981],
+        [0.913, 0.952, 0.952, 0.965, 0.975, 0.949],
+        [0.950, 0.964, 0.950, 0.937, 0.945, 0.907],
+    ],
+};
+
+/// The Baz's stores' drag with Mach, as [`RAAM_STORES`], fit with [`BAZ_DRAG`].
+pub const BAZ_STORES: MachTable = &[(0.55, 0.68057), (0.7, 0.83029), (0.8, 1.0), (0.9, 1.27112), (1.0, 1.89129)];
+
+/// The Baz's conformal tanks (TO 1F-15A-1 fig. A1-1): the pair 2,349 lb empty with their missile launchers and 11,980
+/// lb full; their drag by Mach fit with [`BAZ_DRAG`] to the charts flown with them. The g limit is the acceleration
+/// and turn charts' 8 g (figs. A9-22, A9-36), the speeds fig. 5-3A's 700 KCAS and Mach 2.0; the brakes' energy is the
+/// clean jet's ([`limits::F15C`]) at the heavier reference weight.
+pub const BAZ_CFT: Cft = Cft {
+    empty_lb: 2_349.0,
+    fuel_lb: 9_631.0,
+    drag: &[
+        (0.6, 0.00278),
+        (0.8, 0.00203),
+        (0.9, 0.00287),
+        (1.0, 0.00366),
+        (1.1, 0.00519),
+        (1.2, 0.00683),
+        (1.4, 0.00672),
+        (1.6, 0.00686),
+        (1.9, 0.00435),
+    ],
+    g_limits: (8.0, -3.0),
+    limits: Limits { kcas: 700.0, mach: 2.0, brake_kt: 169.0, ..limits::F15C },
+};
+
+/// The F-15C Baz's weight with full internal fuel and its internal fuel, lb (TO 1F-15A-1 fig. A1-1, fig. 1-4).
+pub const BAZ_LB: (f64, f64) = (42_000.0, 13_450.0);
+
 /// The heavy jet's final α, deg ([`Jet::final_alpha_at`]).
 pub const HEAVY_FINAL_ALPHA: f64 = 12.0;
 
@@ -578,6 +688,9 @@ pub fn all() -> [Jet; 4] {
             nws_deg: 32.0,
             fuel_lb: 5_800.0,
             tank_set: super::fuel::TankSet::F16,
+            cft: None,
+            cft_on: false,
+            f15e_systems: false,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's public figures, tests/validation.rs REFS).
             wave_drag: (0.0509, 0.195),
             drag: None,
@@ -610,6 +723,9 @@ pub fn all() -> [Jet; 4] {
             nws_deg: 32.0,
             fuel_lb: 8_850.0,
             tank_set: super::fuel::TankSet::F16,
+            cft: None,
+            cft_on: false,
+            f15e_systems: false,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89 sustained to 2.05).
             wave_drag: (0.0513, 0.212),
             drag: None,
@@ -644,6 +760,9 @@ pub fn all() -> [Jet; 4] {
             nws_deg: 32.0,
             fuel_lb: 18_250.0,
             tank_set: super::fuel::TankSet::F16,
+            cft: None,
+            cft_on: false,
+            f15e_systems: false,
             // Fit: Mach 1.6 at 40,000 ft (Lockheed Martin), with the Barak's k; the 700 kt at sea level is the F-35A's
             // placard (inferred), not fitted: Mach 1.14 there.
             wave_drag: (0.0682, 0.195),
@@ -690,6 +809,9 @@ pub fn all() -> [Jet; 4] {
             nws_deg: 45.0,
             fuel_lb: 22_665.0,
             tank_set: super::fuel::TankSet::F15e,
+            cft: None,
+            cft_on: false,
+            f15e_systems: true,
             // Its drag a table by Mach (RAAM_DRAG), not the wave drag.
             wave_drag: (0.0, 0.0),
             drag: Some(&RAAM_DRAG),
@@ -719,9 +841,47 @@ pub fn all() -> [Jet; 4] {
     ]
 }
 
+/// The F-15C Baz: the Ra'am's entry with the F-15C's data (TO 1F-15A-1; modern-iaf/docs/flight-model.md §9.27). Its
+/// engines are F100-PW-220s, 14,370 / 23,450 lbf (the SAC F-15C's), the engines the Ra'am's installation and fuel
+/// tables were fit on, with its own thrust table ([`BAZ_THRUST`]); its lift is the Ra'am's
+/// (`baz_flies_the_f15c_figures`: the stall and the approach speeds).
+pub fn baz() -> Jet {
+    let [.., raam] = all();
+    let (weight_lb, fuel_lb) = BAZ_LB;
+    let r = EngineSpec::rated("F100-PW-220", 14_370.0, 23_450.0, 3.0, raam.engine.tsfc);
+    Jet {
+        name: "F-15C Baz",
+        airframe: Airframe { aero: raam.airframe.aero, cbar: raam.airframe.cbar, ..scaled(weight_lb, 42.8, 608.0) },
+        engine: EngineSpec {
+            name: r.name,
+            mil_scale: r.mil_scale,
+            max_scale: r.max_scale,
+            h_mil: r.h_mil,
+            thrust_k: Some(&BAZ_THRUST),
+            idle_lbf: 400.0,
+            ..raam.engine
+        },
+        gear: gear(17.78, 9.0, 2.1, weight_lb),
+        fuel_lb,
+        tank_set: super::fuel::TankSet::F15c,
+        cft: Some(&BAZ_CFT),
+        f15e_systems: false,
+        drag: Some(&BAZ_DRAG),
+        stores_mach: Some(BAZ_STORES),
+        // The structural limit of the turn charts, 9 g at 35,000 lb (TO 1F-15A-1 fig. A9-31). The control system holds
+        // it here; the F-15's has no limiter, and its limit without the overload warning system is 7.33 g (fig. 5-5).
+        g_limits: (9.0, -3.0),
+        start: BAZ_JFS,
+        limits: limits::F15C,
+        tail_strike: tail_strike("f15c"),
+        ecs: ecs("f15c"),
+        ..raam
+    }
+}
+
 /// The 6-DoF jet flying as the flight-model type `name` (`data_set::TYPES`): the F-16 as the Barak, the F-16I as the
-/// Sufa, the F-35I as the Adir, the F-15I (and an F-15 on the own data) as the Ra'am, the MiG-29A (an AI jet) as
-/// [`mig29a`], the Yak-130 as [`yak130`].
+/// Sufa, the F-35I as the Adir, the F-15C as the Baz, the F-15I (and an F-15 on the own data) as the Ra'am, the MiG-29A
+/// (an AI jet) as [`mig29a`], the Yak-130 as [`yak130`].
 pub fn by_type(name: &str) -> Option<Jet> {
     let [barak, sufa, adir, raam] = all();
     // (A type's model folder names it too, as the AI's pilots do: "f16" is the F-16; on that name alone the Barak's AI
@@ -732,6 +892,7 @@ pub fn by_type(name: &str) -> Option<Jet> {
         "F-16I" => Some(sufa),
         "F-35I" => Some(adir),
         "F-15I" | "F-15" => Some(raam),
+        "F-15C" => Some(baz()),
         "MIG-29A" => Some(mig29a()),
         "G550" => Some(g550()),
         "YAK-130" => Some(yak130()),
@@ -807,6 +968,19 @@ impl Jet {
         self
     }
 
+    /// The jet with its optional conformal tanks on, full: their weight, fuel, drag and limits (the inertia × the
+    /// weight, [`Jet::at_weight`]). A jet without the option is unchanged.
+    pub fn with_cft(self) -> Jet {
+        let Some(c) = self.cft.filter(|_| !self.cft_on) else { return self };
+        Jet {
+            fuel_lb: self.fuel_lb + c.fuel_lb,
+            cft_on: true,
+            g_limits: c.g_limits,
+            limits: Limits { gear: self.limits.gear, ..c.limits },
+            ..self.at_weight(self.airframe.mass / LB + c.empty_lb + c.fuel_lb)
+        }
+    }
+
     /// The final's α at `mass_kg`, deg: [`Jet::final_alpha`] at a landing weight (30 % of the internal fuel), down to
     /// [`HEAVY_FINAL_ALPHA`] at full internal fuel and above (the F-16 manual's two αs, "arrive on final at 11 or 13
     /// degrees AOA", T.O. GR1F-16CJ-1 p. 2-23; the heavier jet at the lower one, inferred: its flare needs the pitch
@@ -832,6 +1006,9 @@ impl Jet {
     pub fn own_drag(&self, c: &mut Coeffs, mach: f64, alpha: f64) {
         if let Some(t) = self.drag {
             add_drag(c, t.at(mach, lift_coeff(c, alpha)), alpha);
+        }
+        if let Some(t) = self.cft.filter(|_| self.cft_on) {
+            add_drag(c, at_mach(t.drag, mach), alpha);
         }
     }
 

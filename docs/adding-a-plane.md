@@ -52,6 +52,7 @@ the §1 type-code tables stay for the 1998 jets.
 | `f16` | F-16D Barak, the 1998 F-16 (type 100) | — | the F-16 family's base: `original_model`, `cockpit_3d`, `hud_3d`, `drag_chute`, `gear_limit`, `tail_strike`, `cg_aft_m`, `canopy_deg`, `front_seat_delay`, `rcs`, `receptacle`, `course` |
 | `f16i` | F-16I Sufa | `f16` | Jet list name, flight-model type, `sixdof`, model, radar, stations, Arming art, guide, TSD label, info tag, 3D HUD and its tint, MFD colours, `ews`, `jammer`, `course` |
 | `f15` | F-15C Baz, the 1998 F-15 (type 110) | — | the F-15 family's base: `original_model`, `canopy_deg` |
+| `f15c` | F-15C Baz, Modern IAF's (its unit `f15c`; not in the 1998 game) | `f15` | flight-model type, `sixdof`, and the other fields of the file; its conformal tanks are an option of the load in the flight model (modern-iaf/docs/flight-model.md §9.27) |
 | `f15i` | F-15I Ra'am | `f15` | Jet list name, flight-model type, `sixdof`, `wso`, `front_seat_delay`, `canopy_sound`, engine spool, gear limit, model, HUD, radar range, gun rounds, built-in FLIR, stations, Arming art, guide, TSD label, info tag |
 | `f35i` | F-35I Adir | — | Jet list name, `flyable`, `sixdof`, cockpit, 3D cockpit, HUD, voice, radar, `ews`, gun, built-in FLIR, fly-by-wire, engine spool, goggles, stations, Arming art, and the 6-DoF, radar-signature, jammer, refuelling and course fields |
 | `mig29a` | MiG-29A, Modern IAF's AI fighter (type 1020) | — | flight-model type, `sixdof`, `engines`, gun rounds, gun, `flyable` false (modern-iaf/docs/flight-model.md §9.21) |

@@ -61,7 +61,7 @@ fn model_key_picks_the_sixdof() {
     );
     assert!(a.model_6dof && !b.model_6dof);
     let env = || iaf_flight::Envelope::parse(b"");
-    for name in ["F-16", "F-16I", "F-35I", "F-15I"] {
+    for name in ["F-16", "F-16I", "F-35I", "F-15I", "F-15C"] {
         assert!(matches!(Fm::start(name, a.clone(), env(), start()), Fm::SixDof(_)), "{name}");
         assert!(matches!(Fm::start(name, b.clone(), env(), start()), Fm::Original(_)), "{name}");
     }
@@ -78,7 +78,7 @@ fn the_sims_own_data_flies_the_sixdof() {
     if !dir.join("resource/md/bd.ibx").is_file() {
         return println!("skipped: no assets/converted/own (iaf-sim fm)");
     }
-    for name in ["F-16", "F-16I", "F-35I", "F-15I"] {
+    for name in ["F-16", "F-16I", "F-35I", "F-15I", "F-15C"] {
         let (p, e) = iaf_flight::load_with(&dir, name, DataSet::Original).unwrap();
         assert!(p.model_6dof, "{name}");
         assert!(matches!(Fm::start(name, p, e, start()), Fm::SixDof(_)), "{name}");
@@ -296,7 +296,7 @@ fn sixdof_g_follows_a_command() {
     // The lag the circuit's path law is made for (`autopilot::PATH_TAU` = twice the slowest): the time the 6-DoF's g
     // takes to reach 63 % of a 0.3 g step of the autopilot's g command, at full internal fuel.
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own") };
-    for name in ["F-16", "F-16I", "F-35I", "F-15I"] {
+    for name in ["F-16", "F-16I", "F-35I", "F-15I", "F-15C"] {
         let (p, e) = iaf_flight::load_with(&dir, name, DataSet::Original).unwrap();
         for (kt, gear) in [(220.0, true), (300.0, false), (450.0, false)] {
             let st =
@@ -339,10 +339,10 @@ fn landing_circuit_on_the_sixdof() {
     // 6-DoF (docs/deviations.md §2): the player's modern jet on the same 6-DoF data, the install's bases and
     // [Autopilot]; its runway 27 starts 672 m behind the lineup and ends 3,592 m past it (`autopilot.rs` RD_ENDS).
     // Each world: (name, iaf.ibx, the laws, the jets, the runway's start and end from the lineup in m).
-    let all = &["F-16", "F-16I", "F-35I", "F-15I"][..];
+    let all = &["F-16", "F-16I", "F-35I", "F-15I", "F-15C"][..];
     let mut worlds = vec![("Modern IAF", dir.join("iaf.ibx"), Config::default(), all, (-100.0, 2834.0))];
     match install() {
-        Some(i) => worlds.push(("1998", i.join("iaf.ibx"), Config::load(&i), &all[1..], (-672.0, 3592.0))),
+        Some(i) => worlds.push(("1998", i.join("iaf.ibx"), Config::load(&i), &all[1..4], (-672.0, 3592.0))),
         None => println!("the 1998 game's bases skipped: no assets/install"),
     }
     for (world, ibx, cfg, names, runway) in worlds {

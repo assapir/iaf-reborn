@@ -718,7 +718,8 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
         .filter(|(id, _)| kind(id).as_deref() == Some("tank"))
         .map(|(id, n)| Some(kg(id)? * f64::from(*n)))
         .sum();
-    let jet = iaf_flight::sixdof::jets::all().into_iter().find(|j| Some(j.name) == unit["name"].as_str());
+    use iaf_flight::sixdof::jets;
+    let jet = jets::all().into_iter().chain([jets::baz()]).find(|j| Some(j.name) == unit["name"].as_str());
     let fuel = jet.as_ref().map(|j| j.fuel_lb * iaf_flight::sixdof::LB);
     let empty = jet.as_ref().zip(fuel).map(|(j, f)| j.airframe.mass - f);
     let takeoff = empty.zip(fuel).zip(stores_kg).map(|((e, f), s)| e + f + s);

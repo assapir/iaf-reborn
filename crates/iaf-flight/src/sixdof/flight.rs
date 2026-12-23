@@ -230,7 +230,7 @@ pub struct SixDof {
     gear_overspeed: bool,
     /// The brakes' heat.
     brakes: Brakes,
-    /// The F-15E's own systems (a jet with its tank set, [`TankSet::F15e`]).
+    /// The F-15's own systems (a jet with an F-15's tank set).
     f15: Option<F15Systems>,
     /// The cabin's air and the oxygen (a jet whose definition has them: [`Jet::ecs`]).
     ecs: Option<Ecs>,
@@ -324,8 +324,9 @@ impl SixDof {
             tanks: match jet.tank_set {
                 TankSet::F16 => Tanks::new(jet.fuel_lb),
                 TankSet::F15e => Tanks::f15e(jet.fuel_lb),
+                TankSet::F15c => Tanks::f15c(jet.fuel_lb, jet.cft.filter(|_| jet.cft_on).map_or(0.0, |c| c.fuel_lb)),
             },
-            f15: (jet.tank_set == TankSet::F15e).then(F15Systems::default),
+            f15: (jet.tank_set != TankSet::F16).then(F15Systems::default),
             ecs: jet.ecs.map(Ecs::new),
             arrest: Arrest::default(),
             stores_kg: 0.0,
@@ -593,7 +594,8 @@ impl SixDof {
             let on = if i == RIGHT { self.engine_on } else { self.engine2_on };
             !on || bits & if i == RIGHT { 0x100 } else { 0x80 } != 0 || self.twin_sys.sec(i)
         };
-        let thrust_loss = (self.engine.power > 50.0 && lost(LEFT)) || (self.engine2.power > 50.0 && lost(RIGHT));
+        let thrust_loss = self.jet.f15e_systems
+            && ((self.engine.power > 50.0 && lost(LEFT)) || (self.engine2.power > 50.0 && lost(RIGHT)));
         let jfs = self.start_seq.cranking() || self.left_seq.cranking() || self.start_seq.on("starter");
         self.twin_sys.step(&twin::Inputs {
             t: self.t,
@@ -1388,8 +1390,12 @@ impl SixDof {
     /// The F-15E's autopilot modes beyond the 1998 loops' level and NAV (TO 1F-15E-1 pp. 1-30 to 1-33), flown by the
     /// same controller as the F-16's: 0 off; 1 the basic engagement in a bank (attitude hold, heading hold within 7°);
     /// 2 coupled steering ([`SixDof::f15_ap_steer`]); 3 radar altitude hold (400–50,000 ft, not beyond 55° of bank);
-    /// 4 radar altitude select of `ft` (1,000–50,000; flown from below 950 ft it is radar altitude hold).
+    /// 4 radar altitude select of `ft` (1,000–50,000; flown from below 950 ft it is radar altitude hold). The F-15C has
+    /// neither steering nor radar altitude (TO 1F-15A-1 section I): false.
     pub fn f15_ap(&mut self, mode: u8, ft: f64) -> bool {
+        if mode > 1 && !self.jet.f15e_systems {
+            return false;
+        }
         let s = self.ap_sensed();
         if mode == 0 {
             (self.autopilot.pitch_sw, self.autopilot.roll_sw) = (0, 0);

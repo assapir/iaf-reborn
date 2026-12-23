@@ -72,6 +72,9 @@ pub const TYPES: &[Type] = &[
     // Ours: the F-15I Ra'am, type 110 with the Extras switch "F-15 version" on Ra'am (docs/f15i.md). No 1998 data: it
     // always flies its Real row, on the F-15's section.
     ty("F-15I", "f15i", "F-15", 110),
+    // Ours: Modern IAF's F-15C Baz, type 110 with the F-15 switch on "f15c" (modern-iaf/docs/flight-model.md §9.27):
+    // the F-15's Real row and section, and the 6-DoF's `sixdof::jets::baz`. The 1998 Baz is "F-15".
+    ty("F-15C", "f15c", "F-15", 110),
     // Ours: Modern IAF's MiG-29A (9.12), an AI jet (modern-iaf/docs/ai-plan.md K2), type 1020; its model folder is the
     // sim's own `mig29a` (iaf-sim own). No 1998 data: it always flies its Real row, on the F-16's section, and the 6-DoF
     // (`sixdof::jets::mig29a`). The 1998 MiG-29 (180) below is another type and is unchanged.
@@ -100,7 +103,7 @@ pub const TYPES: &[Type] = &[
 ];
 
 /// Types the original never had: no Original data, so they always fly their Real row.
-const NO_ORIGINAL: &[&str] = &["F-35I", "F-16I", "F-15I", "MiG-29A", "G550", "Yak-130"];
+const NO_ORIGINAL: &[&str] = &["F-35I", "F-16I", "F-15I", "F-15C", "MiG-29A", "G550", "Yak-130"];
 
 /// The data set a type flies with: `set`, except that a type without original data always takes Real.
 pub fn effective(set: DataSet, name: &str) -> DataSet {
@@ -340,6 +343,30 @@ const NONE: Real = Real {
     afterburner: None,
 };
 
+/// F-15C Baz, 2 x F100-PW-220: USAF Standard Aircraft Characteristics (SAC) chart, Feb 1992.
+const F15C: Real = Real {
+    aircraft: "F-15",
+    empty_lb: 28_476.0,
+    fuel_lb: Some(13_455.0),
+    thrust: Thrust::StaticAb(46_900.0),
+    mil_ratio: Some(28_740.0 / 46_900.0),
+    // Fit: Mach 1.22 at SL, Mach 2.16 at 40k ft when the internal fuel runs out (SAC: ~800 KCAS at
+    // SL, 1,309 kt / Mach 2.28 at 35k ft).
+    alt_thrust: Some(2.4),
+    cd0: Some(0.040),
+    wave_drag: 0.016,
+    // Military: TSFC 0.73 → ~21,000 lb/h; max AB ~2.1 (uncertain) → ~98,000 lb/h.
+    ff_ab_lb_s: Some(98_000.0 / 3600.0),
+    ff_mil_lb_h: Some(21_000.0),
+    // SAC: power-off stall, flaps up, 135 kt at 45,713 lb → ~130 kt at full internal fuel (41,900 lb).
+    stall_kt: Some(130.0),
+    // NWS ±45° in manoeuvre mode (±15° normal); wheelbase 17.78 ft (SAC).
+    nose_wheel: Some(Nws { angle_deg: 45.0, wheelbase_ft: 17.78, grip_g: 0.3 }),
+    // Service ceiling: USAF F-15 fact sheet: 65,000 ft.
+    ceiling_ft: Some(65_000.0),
+    ..NONE
+};
+
 const REAL: &[Real] = &[
     // F-16D Block 30/40 with F110-GE-100 (public figures, approximate): the game's F-16 is the two-seater (its model,
     // and the Reference text: F-16D Brakeet). The D differs from the C in its smaller aft fuel cell.
@@ -372,29 +399,9 @@ const REAL: &[Real] = &[
         ceiling_ft: Some(50_000.0),
         ..NONE
     },
-    // F-15C Baz, 2 x F100-PW-220: USAF Standard Aircraft Characteristics (SAC) chart, Feb 1992.
-    Real {
-        aircraft: "F-15",
-        empty_lb: 28_476.0,
-        fuel_lb: Some(13_455.0),
-        thrust: Thrust::StaticAb(46_900.0),
-        mil_ratio: Some(28_740.0 / 46_900.0),
-        // Fit: Mach 1.22 at SL, Mach 2.16 at 40k ft when the internal fuel runs out (SAC: ~800 KCAS at
-        // SL, 1,309 kt / Mach 2.28 at 35k ft).
-        alt_thrust: Some(2.4),
-        cd0: Some(0.040),
-        wave_drag: 0.016,
-        // Military: TSFC 0.73 → ~21,000 lb/h; max AB ~2.1 (uncertain) → ~98,000 lb/h.
-        ff_ab_lb_s: Some(98_000.0 / 3600.0),
-        ff_mil_lb_h: Some(21_000.0),
-        // SAC: power-off stall, flaps up, 135 kt at 45,713 lb → ~130 kt at full internal fuel (41,900 lb).
-        stall_kt: Some(130.0),
-        // NWS ±45° in manoeuvre mode (±15° normal); wheelbase 17.78 ft (SAC).
-        nose_wheel: Some(Nws { angle_deg: 45.0, wheelbase_ft: 17.78, grip_g: 0.3 }),
-        // Service ceiling: USAF F-15 fact sheet: 65,000 ft.
-        ceiling_ft: Some(65_000.0),
-        ..NONE
-    },
+    F15C,
+    // Modern IAF's Baz: the same jet under its own type.
+    Real { aircraft: "F-15C", base: Some("F-15"), ..F15C },
     // F-4E Kurnass, 2 x J79-GE-17 (the Kurnass 2000 kept the engines and airframe: same row).
     Real {
         aircraft: "F-4",
@@ -1146,6 +1153,11 @@ mod tests {
         assert_eq!(variant("f15", raam), "F-15I");
         assert_eq!(variant("F-15", baz), "F-15");
         assert_eq!(variant("F-16", raam), "F-16");
+        // Modern IAF's Baz: its own type on the F-15's row, with the 6-DoF; the 1998 Baz stays "F-15".
+        let sim = Switches { f16: "barak", f15: "f15c" };
+        assert_eq!((variant("F-15", sim), sixdof("F-15", sim)), ("F-15C", true));
+        assert_eq!((section(DataSet::Real, "F-15C"), effective(DataSet::Original, "F-15C")), ("F-15", DataSet::Real));
+        assert!(crate::spool::of_type("F-15C", 110).is_some());
         assert_eq!(effective(DataSet::Original, "F-15I"), DataSet::Real);
         assert_eq!(section(DataSet::Real, "F-15I"), "F-15");
         assert_eq!(find_type("F-15I").map(|t| t.type_code), Some(110));

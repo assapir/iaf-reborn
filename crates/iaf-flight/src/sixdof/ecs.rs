@@ -489,7 +489,7 @@ mod tests {
     /// way, a start on the ground with the engine off: nobody passes out, nothing mists, no OXY LOW.
     #[test]
     fn a_normal_flight_never_punishes_the_crew() {
-        for id in ["f16", "f16i", "f35i", "f15i"] {
+        for id in ["f16", "f16i", "f35i", "f15i", "f15c"] {
             let mut e = jet(id);
             let run = |e: &mut Ecs, s: u32, alt_ft: f64, on: bool| {
                 let i = EcsInputs { alt_ft, engines: [on; 2], oat_c: 15.0 - 0.00198 * alt_ft, g: 1.0 };
@@ -508,7 +508,7 @@ mod tests {
             assert!(e.cabin_ft > 29_000.0, "{id}: no bleed air, no pressure");
             // An engine out leaves the F-16s' and the F-35I's glass clear.
             run(&mut e, 120, 2_000.0, false);
-            assert!(e.fog == 0.0 || id == "f15i", "{id}");
+            assert!(e.fog == 0.0 || id.starts_with("f15"), "{id}");
         }
     }
 

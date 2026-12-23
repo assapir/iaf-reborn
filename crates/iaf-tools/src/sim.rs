@@ -2001,11 +2001,11 @@ mod tests {
         // The Sufa and the Barak (both type 100) tell their aircraft definitions apart.
         let airframe = |id: &str| rows("objects").iter().find(|o| o["0x514"] == id).unwrap()["airframe"].clone();
         assert_eq!((airframe("f16i"), airframe("f16d")), (json!("f16i"), json!("f16")));
-        // The F-15C Baz (item D3): the F-15's type code, the shared F-15C definition, the M61A1's 940 rounds.
+        // The F-15C Baz (item D3): the F-15's type code, the sim's F-15C definition, the M61A1's 940 rounds.
         let baz = rows("objects").into_iter().find(|o| o["0x514"] == "f15c").unwrap();
         assert_eq!(
             (baz["0x5aa"].as_i64(), baz["0x5b4"].as_i64(), baz["airframe"].as_str()),
-            (Some(0x1c), Some(110), Some("f15"))
+            (Some(0x1c), Some(110), Some("f15c"))
         );
         assert_eq!(baz["armament"]["hardpoints"][2 * 9 + 1], 940);
         // The names the modern weapons base on (modern_weapons.gd RECORDS "base").
