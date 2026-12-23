@@ -593,14 +593,18 @@ fn newest(p: &Path) -> Option<std::time::SystemTime> {
     std::fs::read_dir(p).ok()?.flatten().filter_map(|e| newest(&e.path())).max()
 }
 
-/// Which of the sim's steps a run would find up to date ([`crate::preview`]).
+/// Which of the sim's steps a run would find up to date ([`crate::preview`]). With no step's output on disk (a new
+/// player) none is, and no stamp is worked out: that hashes about 150 MB of authored files.
 pub fn sim_preview(steps: &[Step], ctx: &SimCtx) -> Vec<(&'static str, bool)> {
     move_old_converted(ctx);
-    sim_adopt(steps, ctx);
+    let built = steps.iter().any(|s| stamp::sim_io(s.id, ctx).is_some_and(|(out, _)| out.exists()));
+    if built {
+        sim_adopt(steps, ctx);
+    }
     // The Survey's download keeps no stamp: up to date with the ground finished or the scope's sheets on disk; else the
     // terrain runs too (its stamp lists the sheets it was built from).
     let missing = !matches!(sim_ground(ctx), Ground::Here | Ground::Local { sheets: 0 });
-    let mut v = crate::preview_with(steps, &|s| stamp::sim_of(s, ctx));
+    let mut v = crate::preview_with(steps, &|s| if built { stamp::sim_of(s, ctx) } else { Ok(None) });
     for (id, up) in &mut v {
         match *id {
             SURVEY_FETCH => *up = !missing,
@@ -843,6 +847,7 @@ mod tests {
         assert!(matches!(exec(&p[0], &ctx, false, &pr, &AtomicBool::new(false)), Ok(Outcome::UpToDate)));
         let up = |c: &SimCtx| sim_preview(&p, c).into_iter().find(|x| x.0 == SURVEY_FETCH).unwrap().1;
         assert!(up(&ctx), "the scope's sheets on disk: the download is up to date");
+        assert!(sim_preview(&p, &ctx).iter().all(|x| !x.1 || x.0 == SURVEY_FETCH), "nothing built: every step runs");
         let all = SimCtx { inputs: SimInputs::default().with_survey("mapi2015"), ..ctx };
         assert!(!up(&all), "sheets missing: it will run");
         let _ = std::fs::remove_dir_all(&dir);

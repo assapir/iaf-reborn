@@ -78,7 +78,8 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
    by their mean size), or "Nothing to download", read again each time the page shows. The terrain waits
    for it, the steps that need no sheets run meanwhile (and also when it fails), and it downloads only the missing sheets, as the original game's step of the same id does; with them all there it is up to date at once. A failure
    naming a data.gov.il link (no sheet arrived for an hour) shows "Copy the data.gov.il link above" under its reason.
-   Before a run the rows say which steps are up to date (a background check; the Survey's download row is up to
+   Before a run the rows say which steps are up to date (a background check, which compares the game's data files with the
+   steps' stamps and ends at once when no step has an output yet; the Survey's download row is up to
    date with all 79 sheets on disk, and the terrain row says it runs while some are missing); during a run the page shows two estimates (see "Time left" below). Back becomes Cancel: the running steps
    stop at their next item. "Show the log" opens the log; the whole run is also in `assets/logs/modern-iaf-setup-<date>-<time>.log`.
    An optional step's row starts with its **Include** tick. A required step (`required` in `iaf_setup::sim_plan`:
