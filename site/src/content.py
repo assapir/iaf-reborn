@@ -283,18 +283,20 @@ MANUALS = {
     "id": "manuals", "nav_en": "Manuals", "nav_he": "מדריכים", "en": "Manuals", "he": "מדריכים",
     "text": [
         (
-            "Full flight manuals for the F-16I Sufa, the F-16D Barak and the F-35I Adir, in the order of a real "
-            "aircraft manual: description and systems, normal procedures, emergency procedures, limits, flight "
-            "characteristics, weapons and avionics. A game manual covers the rest. The flight manuals are in English, the "
-            "game manual in English and Hebrew; the PDFs are rebuilt automatically whenever the game changes.",
-            "ספרי טיסה מלאים לסופה (F-16I), לברק (F-16D) ולאדיר (F-35I), בסדר של ספר מטוס אמיתי: תיאור ומערכות, "
-            "נהלים רגילים, נהלי חירום, מגבלות, תכונות טיסה, חימוש ואוויוניקה. מדריך המשחק מכסה את השאר. ספרי הטיסה "
-            "באנגלית, ומדריך המשחק באנגלית ובעברית; קובצי ה־PDF נבנים מחדש אוטומטית בכל שינוי במשחק.",
+            "Full flight manuals for the F-16I Sufa, the F-16D Barak, the F-15I Ra'am and the F-35I Adir, in the "
+            "order of a real aircraft manual: description and systems, normal procedures, emergency procedures, "
+            "limits, flight characteristics, weapons and avionics. A game manual covers the rest. The flight manuals "
+            "are in English, the game manual in English and Hebrew; the PDFs are rebuilt automatically whenever the "
+            "game changes.",
+            "ספרי טיסה מלאים לסופה (F-16I), לברק (F-16D), לרעם (F-15I) ולאדיר (F-35I), בסדר של ספר מטוס אמיתי: תיאור "
+            "ומערכות, נהלים רגילים, נהלי חירום, מגבלות, תכונות טיסה, חימוש ואוויוניקה. מדריך המשחק מכסה את השאר. ספרי "
+            "הטיסה באנגלית, ומדריך המשחק באנגלית ובעברית; קובצי ה־PDF נבנים מחדש אוטומטית בכל שינוי במשחק.",
         ),
     ],
     "links": [
         (_PDF + "f16i-sufa-flight-manual.pdf", "F-16I Sufa", "סופה (F-16I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_sufa"),
         (_PDF + "f16d-barak-flight-manual.pdf", "F-16D Barak", "ברק (F-16D)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_barak"),
+        (_PDF + "f15i-raam-flight-manual.pdf", "F-15I Ra'am", "רעם (F-15I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_raam"),
         (_PDF + "f35i-adir-flight-manual.pdf", "F-35I Adir", "אדיר (F-35I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_adir"),
         ((_PDF + "game-manual.pdf", _PDF + "game-manual-he.pdf"), "Modern IAF", "הזרוע הארוכה", "Game manual, PDF", "מדריך המשחק, PDF", ("cover_game", "cover_game_he")),
     ],

@@ -203,7 +203,7 @@ section ul{padding-inline-start:22px;margin:6px 0 10px}
 figcaption{color:var(--dim);font-size:14.5px;margin-top:6px}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:13.5px;padding:22px 0 0;margin-top:40px}
 footer p{max-width:none}footer a{color:var(--accent)}
-.links{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.links{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
 table.dl{width:100%;border-collapse:separate;border-spacing:0;margin:18px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .dl th,.dl td{padding:12px 16px;text-align:start;vertical-align:top;border-top:1px solid var(--line)}
 .dl th{border-top:0;color:var(--dim);font-size:14px;font-weight:400}
