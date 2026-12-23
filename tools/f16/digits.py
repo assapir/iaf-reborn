@@ -4,6 +4,8 @@
 #
 #   python3 -I tools/f16/digits.py shared/extra/models/tail_digits.png
 #   python3 -I tools/f16/digits.py shared/extra/models/tail_digits_thin.png thin
+#   python3 -I tools/f16/digits.py shared/extra/planes/f15c/digits_fin.png block
+#   python3 -I tools/f16/digits.py shared/extra/planes/f15c/digits_nose.png block-narrow
 #
 # numpy only (no Blender), so the atlas can be made without the model build.
 import struct
@@ -54,6 +56,32 @@ THIN_WIDTH, THIN_STROKE = 0.12 / 0.31, 0.024 / 0.31
 THIN = dict(GLYPHS, **{"0": [ellipse(0.5, 0.75, 0.5, 0.25, 0, 180) + ellipse(0.5, 0.25, 0.5, 0.25, 180, 360)
                              + [(1.0, 0.75)]]})
 
+# The F-15C's block digits, their corners cut (802's fin and nose, modern-iaf/docs/research/f15baz.md §2.4: 8, 0 and
+# 2 traced, the others ours in the same hand): wide on the fin (0.16 m for 0.29 m), narrow on the nose.
+BLOCK_WIDTH, BLOCK_NARROW, BLOCK_STROKE = 0.55, 0.42, 0.125
+OCT = [(0.0, 0.14), (0.25, 0.0), (0.75, 0.0), (1.0, 0.14), (1.0, 0.86), (0.75, 1.0), (0.25, 1.0), (0.0, 0.86)]
+BLOCK_SIX = [[(1.0, 0.8), (1.0, 0.86), (0.75, 1.0), (0.25, 1.0), (0.0, 0.86), (0.0, 0.14), (0.25, 0.0), (0.75, 0.0),
+              (1.0, 0.14), (1.0, 0.42), (0.75, 0.55), (0.0, 0.55)]]
+BLOCK = {
+    "0": [OCT + OCT[:1]],
+    "1": [[(0.15, 0.82), (0.5, 1.0), (0.5, 0.0)]],
+    "2": [[(0.0, 0.8), (0.0, 0.86), (0.25, 1.0), (0.75, 1.0), (1.0, 0.86), (1.0, 0.62), (0.0, 0.14), (0.0, 0.0),
+           (1.0, 0.0)]],
+    "3": [[(0.0, 0.8), (0.0, 0.86), (0.25, 1.0), (0.75, 1.0), (1.0, 0.86), (1.0, 0.64), (0.8, 0.53), (0.4, 0.53)],
+          [(0.8, 0.53), (1.0, 0.42), (1.0, 0.14), (0.75, 0.0), (0.25, 0.0), (0.0, 0.14), (0.0, 0.2)]],
+    "4": [[(0.75, 0.0), (0.75, 1.0), (0.0, 0.3), (1.0, 0.3)]],
+    "5": [[(1.0, 1.0), (0.0, 1.0), (0.0, 0.58), (0.75, 0.58), (1.0, 0.44), (1.0, 0.14), (0.75, 0.0), (0.25, 0.0),
+           (0.0, 0.14), (0.0, 0.2)]],
+    "6": BLOCK_SIX,
+    "7": [[(0.0, 1.0), (1.0, 1.0), (1.0, 0.86), (0.35, 0.0)]],
+    "8": [[(0.14, 0.53), (0.0, 0.64), (0.0, 0.86), (0.25, 1.0), (0.75, 1.0), (1.0, 0.86), (1.0, 0.64), (0.86, 0.53),
+           (1.0, 0.42), (1.0, 0.14), (0.75, 0.0), (0.25, 0.0), (0.0, 0.14), (0.0, 0.42), (0.14, 0.53), (0.86, 0.53)]],
+    "9": [[(1.0 - u, 1.0 - v) for u, v in line] for line in BLOCK_SIX],
+}
+# The styles by name: width, stroke, glyphs.
+STYLES = {"": (WIDTH, STROKE, GLYPHS), "thin": (THIN_WIDTH, THIN_STROKE, THIN),
+          "block": (BLOCK_WIDTH, BLOCK_STROKE, BLOCK), "block-narrow": (BLOCK_NARROW, BLOCK_STROKE, BLOCK)}
+
 
 def text_ink(uv, text, height, width, pitch, stroke, glyphs=GLYPHS):
     """The points uv [n, 2] (m, across and up from the middle of the text's foot) on the text's strokes."""
@@ -66,13 +94,15 @@ def text_ink(uv, text, height, width, pitch, stroke, glyphs=GLYPHS):
     return out
 
 
-def atlas(cell_h=128, ss=4, width=WIDTH, stroke=STROKE, glyphs=GLYPHS):
-    """0..9 left to right, each in a cell `width` × 1 of the height, white with the strokes' coverage as alpha
+def atlas(cell_h=128, ss=4, width=WIDTH, stroke=STROKE, glyphs=GLYPHS, pad=0.0):
+    """0..9 left to right, each in a cell `width` × 1 of the height, white with the strokes' coverage as alpha,
+    `pad` clear on each side (a stroke on a decal's edge smears)
     (ss × ss samples a pixel): rows of RGBA bytes."""
-    cw = round(cell_h * width)
+    cell = width + 2 * pad
+    cw = round(cell_h * cell)
     h, w = cell_h * ss, cw * ss
     yy, xx = np.mgrid[0:h, 0:w]
-    uv = np.column_stack([((xx.ravel() + 0.5) / w - 0.5) * width, 1.0 - (yy.ravel() + 0.5) / h]).astype(np.float32)
+    uv = np.column_stack([((xx.ravel() + 0.5) / w - 0.5) * cell, 1.0 - (yy.ravel() + 0.5) / h]).astype(np.float32)
     cells = []
     for ch in "0123456789":
         ink = text_ink(uv, ch, 1.0, width, 0.0, stroke, glyphs).reshape(h, w).astype(np.float32)
@@ -95,5 +125,5 @@ def write_png(path, rgba):
 
 
 if __name__ == "__main__":
-    thin = sys.argv[2:] == ["thin"]
-    write_png(sys.argv[1], atlas(width=THIN_WIDTH, stroke=THIN_STROKE, glyphs=THIN) if thin else atlas())
+    style = " ".join(sys.argv[2:])
+    write_png(sys.argv[1], atlas(128, 4, *STYLES[style], pad=0.04 if style.startswith("block") else 0.0))

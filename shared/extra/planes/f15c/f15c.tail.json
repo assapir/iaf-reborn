@@ -1,0 +1,39 @@
+{
+  "number": "802",
+  "others": ["810", "818", "583", "560"],
+  "marks": [
+    { "foot": [0.56, 6.67], "height": 0.33, "pitch": 0.204, "x": [1.6, 2.0], "colour": [0.09, 0.09, 0.1], "atlas": "res://shared/extra/planes/f15c/digits_fin.png" },
+    { "foot": [0.02, -6.82], "height": 0.2, "pitch": 0.104, "x": [0.35, 0.85], "colour": [0.1, 0.3, 0.55], "atlas": "res://shared/extra/planes/f15c/digits_nose.png" }
+  ],
+  "squadrons": [
+    {
+      "squadron": 133,
+      "tails": ["802"],
+      "marks": [
+        { "foot": [0.56, 6.67], "height": 0.33, "pitch": 0.204, "x": [1.6, 2.0], "colour": [0.09, 0.09, 0.1], "atlas": "res://shared/extra/planes/f15c/digits_fin.png" },
+        { "foot": [0.02, -6.82], "height": 0.2, "pitch": 0.104, "x": [0.35, 0.85], "colour": [0.1, 0.3, 0.55], "atlas": "res://shared/extra/planes/f15c/digits_nose.png" },
+        { "art": "res://shared/extra/planes/f15c/name_802.png", "foot": [0.26, -7.65], "height": 0.2, "x": [0.35, 0.85], "mirror": false },
+        { "art": "res://shared/extra/planes/f15c/kills.png", "foot": [0.465, -7.05], "height": 0.19, "x": [0.35, 0.85], "mirror": false },
+        { "art": "res://shared/extra/planes/f15c/badge_133.png", "foot": [2.64, 7.45], "height": 0.29, "x": [1.55, 2.0] },
+        { "art": "res://shared/extra/planes/f15c/band_133.png", "foot": [2.3, 7.21], "height": 0.72, "x": [1.45, 1.9], "inner": true }
+      ]
+    },
+    {
+      "squadron": 106,
+      "tails": ["810", "818", "583", "560"],
+      "marks": [
+        { "foot": [0.56, 6.67], "height": 0.33, "pitch": 0.204, "x": [1.6, 2.0], "colour": [0.09, 0.09, 0.1], "atlas": "res://shared/extra/planes/f15c/digits_fin.png" },
+        { "foot": [0.02, -6.82], "height": 0.2, "pitch": 0.104, "x": [0.35, 0.85], "colour": [0.1, 0.3, 0.55], "atlas": "res://shared/extra/planes/f15c/digits_nose.png" },
+        { "art": "res://shared/extra/planes/f15c/radome.png", "foot": [-0.8, -9.13], "height": 1.5, "x": [0.0, 0.8], "colour": [0.36, 0.385, 0.41], "fade": 0.0 },
+        { "art": "res://shared/extra/planes/f15c/badge_106.png", "foot": [2.54, 7.38], "height": 0.34, "x": [1.55, 2.0] },
+        { "art": "res://shared/extra/planes/f15c/stripes_106.png", "foot": [0.34, 6.66], "height": 2.82, "x": [1.45, 1.9], "inner": true }
+      ]
+    }
+  ],
+  "notes": {
+    "": "The Baz's tail numbers and squadron art (shared/aircraft/tail_number.gd, docs/aircraft-models.md §1.6): setup copies this file beside the f15c.glb it makes (crates/iaf-tools/src/raam.rs), whose paint holds what every jet wears.",
+    "number": "F-15C 802 of 133 Squadron, \"Panther\", with its name and four Syrian kill marks (Commons, 2 May 2017 and PikiWiki 77274; modern-iaf/docs/research/f15baz.md §2.4)",
+    "others": "the F-15Cs a free photo shows, all of 106 Squadron, Tel Nof: 810, 818 and 583 on 28 August 2019, 560 on 2 May 2017; the fleet's full list is open",
+    "marks": "traced and measured by tools/f15baz/trace.py: the fin's block digits 0.33 m tall, the nose's narrow blue ones 0.2 m; 133's red badge on the outer face and its black band with the eagle's head on the inner one (802); 106's badge, two red stripes and dark radome (818)"
+  }
+}

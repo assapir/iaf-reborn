@@ -31,8 +31,8 @@
 //! build, shipped in the repo; docs/aircraft-models.md §7).
 //! `iaf-convert yak130-detailed <src-dir> <mig29-src-dir> <out.glb>` — Modern IAF's Yak-130 (a developer build,
 //! shipped in the repo; modern-iaf/docs/campaign-plan.md §16.2).
-//! `iaf-convert raam <assets-dir>` — Modern IAF's F-15I Ra'am (`iaf-sim models`): the FlightGear F-15 in our paint
-//! and parts, with its pictures, into `converted/own/planes/f15i` (crate::raam).
+//! `iaf-convert raam <assets-dir>` — Modern IAF's F-15I Ra'am and F-15C Baz (`iaf-sim models`): the FlightGear F-15 in
+//! our paint and parts, with their pictures, into `converted/own/planes/f15i` and `f15c` (crate::raam).
 //! `iaf-convert f15-detailed <assets-dir>` — the detailed F-15: downloads the pinned FlightGear files into
 //! `source/f15` (kept) and converts them into `converted/models/f15/f15c.glb` and the F-15I's `f15i.glb`
 //! (docs/aircraft-models.md §6, §6.7).

@@ -7,7 +7,8 @@ extends "res://../tests/godot/base.gd"
 
 ## Node name's start -> why it is hidden without a part.
 const HIDDEN := {
-	"Pylon": "the store pylons: shown with a store on their station (player_weapons.gd, the unit's `pylons`)",
+	"conformal_tanks": "the F-15C's tanks: shown when the loadout has them (show_conformal_tanks)",
+	"Pylon": "the store pylons: shown with a store on their station (player_weapons.gd station_pylon)",
 	"Panel_": "the exterior lights: shown by their switches at night (night_lights.gd)",
 	"NavLights": "the navigation lights: at night",
 	"Strobe": "the strobe: in its flash",

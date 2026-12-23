@@ -1,43 +1,43 @@
 {
-  "_doc": "The Baz's stations on the Ra'am's front drawing (the same airframe): briefing::arming reads each station's distance from the jet's middle (the wings' balance) here.",
-  "image": "converted/own/planes/f15i/front.png",
+  "_doc": "The Baz's stations on its front drawing (made by setup: iaf-sim models): briefing::arming reads each station's distance from the jet's middle (the wings' balance) here.",
+  "image": "converted/own/planes/f15c/front.png",
   "px_per_m": 90.0,
   "stations": {
     "1": [
-      895.0,
-      331.2
+      916.2,
+      324.7
     ],
     "2": [
       879.8,
       338.4
     ],
     "3": [
-      776.3,
-      414.0
+      753.8,
+      410.4
     ],
     "4": [
-      776.3,
-      414.0
+      753.8,
+      410.4
     ],
     "5": [
       614.3,
       433.8
     ],
     "6": [
-      452.3,
-      414.0
+      474.8,
+      410.4
     ],
     "7": [
-      452.3,
-      414.0
+      474.8,
+      410.4
     ],
     "8": [
       348.8,
       338.4
     ],
     "9": [
-      333.5,
-      331.2
+      312.3,
+      324.7
     ]
   }
 }

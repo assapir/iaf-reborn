@@ -24,6 +24,7 @@ use image::{Rgba, RgbaImage};
 use rayon::prelude::*;
 use serde_json::{Value, json};
 
+use crate::baz_paint;
 use crate::f15::{self, Assembled, Mat, Node, Original, Tri, V, Variant, add, cross, dot, norm, scale, sub};
 use crate::progress::Progress;
 use crate::raam_paint;
@@ -47,10 +48,79 @@ macro_rules! cockpit_file {
 
 /// Where the Ra'am is made, under `assets/`: the plane folder Modern IAF reads (`own/planes`, sim_settings.gd).
 pub const DIR: &str = "converted/own/planes/f15i";
-/// Our parts and points (tools/f15i/raam.py).
+/// Our parts (tools/f15i/raam.py): the Ra'am's gear and pods, and the HUD both jets wear.
 const PARTS: &[u8] = include_bytes!("../data/raam/parts.glb");
-const POINTS: &str = include_str!("../data/raam/aircraft.json");
-const TAIL: &str = include_str!("../../../shared/extra/planes/f15i/f15i.tail.json");
+
+/// What one jet is made with, its folder [`Jet::dir`]: the Ra'am ([`RAAM`]) and the F-15C Baz ([`BAZ`]) differ in
+/// these alone.
+pub struct Jet {
+    /// The folder, the model's file and its root node.
+    name: &'static str,
+    /// What the log says it makes.
+    makes: &'static str,
+    /// Who the pictures and credits name.
+    who: &'static str,
+    /// Two seats (the rear cockpit, the back-seater his own part `pilotB`), else one.
+    two_seat: bool,
+    /// The gear and pods of [`PARTS`]; else FlightGear's F-15C gear, without pods.
+    our_gear: bool,
+    /// FlightGear's missile launchers on the wing pylons ([`f15::LAUNCHER`]).
+    launchers: bool,
+    /// The conformal tanks part of the airframe; else their own node ([`f15::TANKS_NODE`]), not shown.
+    tanks_fixed: bool,
+    points: &'static str,
+    tail: &'static str,
+    marks: &'static [f15::Mark],
+    /// The paint at a place and its normal ([`paint_frame`]).
+    colour: fn(V, V, &raam_paint::Fit) -> [f32; 3],
+    /// Blade antennas FlightGear's model lacks: the root's leading corner, chord, height (down when negative; m).
+    blades: &'static [(V, f32, f32)],
+    /// The descriptor's `source` and the credit after FlightGear's names.
+    source: &'static str,
+    credit: &'static str,
+}
+
+impl Jet {
+    /// Where it is made, under `assets/`.
+    pub fn dir(&self) -> String {
+        format!("converted/own/planes/{}", self.name)
+    }
+}
+
+pub const RAAM: Jet = Jet {
+    name: "f15i",
+    makes: "the F-15I Ra'am: the FlightGear F-15 in 69 Squadron's paint, with the F-15E gear and the pods",
+    who: "Ra'am",
+    two_seat: true,
+    our_gear: true,
+    launchers: false,
+    tanks_fixed: true,
+    points: include_str!("../data/raam/aircraft.json"),
+    tail: include_str!("../../../shared/extra/planes/f15i/f15i.tail.json"),
+    marks: MARKS,
+    colour: raam_paint::colour,
+    blades: &[],
+    source: "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint, with our gear and pods (tools/f15i/raam.py)",
+    credit: "the Ra'am's paint, gear and pods: Modern IAF",
+};
+
+/// Modern IAF's F-15C Baz (modern-iaf/docs/research/f15baz.md §6): 133 Squadron's single-seat jet as 802 wears it.
+pub const BAZ: Jet = Jet {
+    name: "f15c",
+    makes: "the F-15C Baz: the FlightGear F-15 in 133 Squadron's paint",
+    who: "Baz",
+    two_seat: false,
+    our_gear: false,
+    launchers: true,
+    tanks_fixed: false,
+    points: include_str!("../data/baz/aircraft.json"),
+    tail: include_str!("../../../shared/extra/planes/f15c/f15c.tail.json"),
+    marks: baz_paint::MARKS,
+    colour: baz_paint::colour,
+    blades: baz_paint::BLADES,
+    source: "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint",
+    credit: "the Baz's paint: Modern IAF",
+};
 
 /// The airframe's length and its nose tip (glTF metres: nose towards -z; TO 1F-15E-1 §I).
 const LENGTH: f32 = 19.43;
@@ -70,6 +140,10 @@ const AXES: &[(&str, V)] = &[
     ("Rudde", [0.0, 1.0, 0.0]),
     ("SpdbrU", [1.0, 0.0, 0.0]),
     ("Hook", [1.0, 0.0, 0.0]),
+    // FlightGear's gear (the Baz's), the legs' bottoms going forward as they fold.
+    ("LdgF", [1.0, 0.0, 0.0]),
+    ("LdgL", [-1.0, 0.0, 0.0]),
+    ("LdgR", [1.0, 0.0, 0.0]),
 ];
 
 /// The front seat's eye in FlightGear's AC3D frame (x aft, y up, z left; m), measured on the model: over the seat,
@@ -106,9 +180,9 @@ const LENS_QUAD: [V; 4] =
 /// above and below, 5.15 m out, ahead of the aileron, 0.62 m across, the star's points outboard (the 2016 plan view
 /// from above, a 2021 photo from below). Their centres on the skin of setup's model.
 const MARKS: &[f15::Mark] = &[
-    f15::mark!("roundel_f16", 0.60, [-0.632, 0.06, -6.01], f15::LEFT, true),
-    f15::mark!("roundel_f16", 0.62, [-5.15, 0.32, 3.3], f15::UP, true, true),
-    f15::mark!("roundel_f16", 0.62, [-5.15, 0.20, 3.3], f15::DOWN, true, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.60, [-0.632, 0.06, -6.01], f15::LEFT, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.62, [-5.15, 0.32, 3.3], f15::UP, true, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.62, [-5.15, 0.20, 3.3], f15::DOWN, true, true),
 ];
 
 /// The atlas's size (px a side) and the margin round each chart (px).
@@ -148,32 +222,41 @@ pub const COCKPIT_SOURCE: &[crate::thirdparty::Download] = &[
     },
 ];
 
-/// The FlightGear cockpit made at setup, in [`DIR`]: every object of all-interior.ac its own node, in the Ra'am's
-/// glTF frame (the exterior's fit).
+/// The FlightGear cockpit made at setup in each jet's folder ([`cockpit`]), in the exterior's frame and fit, under
+/// the jet's own canopy frame.
 pub const COCKPIT_FG: &str = "cockpit_fg.glb";
 
 /// Setup's step (Modern IAF's `sim-models`, and reborn's `models` for the Arming art): the sources into
 /// `<assets>/source/f15` (kept), then the Ra'am into `<assets>/`[`DIR`]; with `cockpit` (Modern IAF's) also the
-/// FlightGear cockpit ([`COCKPIT_SOURCE`], [`COCKPIT_FG`]).
+/// Baz ([`BAZ`]) and each jet's FlightGear cockpit ([`COCKPIT_SOURCE`], [`COCKPIT_FG`]).
 pub fn setup(assets: &Path, cockpit: bool, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     let src = assets.join("source/f15");
     crate::thirdparty::fetch_files(f15::SOURCE, &src, pr, cancel)?;
     if cockpit {
         crate::thirdparty::fetch_files(COCKPIT_SOURCE, &src, pr, cancel)?;
     }
-    pr.log("making the F-15I Ra'am: the FlightGear F-15 in 69 Squadron's paint, with the F-15E gear and the pods");
-    let st = build(&src, &assets.join(DIR))?;
-    pr.log(&format!(
-        "{DIR}: {} triangles, {:.1} MB, paint {:.1} mm a texel, {:.3} % shared (scale {:.4})",
-        st.triangles,
-        st.bytes as f64 / 1e6,
-        st.texel_mm,
-        st.shared * 100.0,
-        st.scale
-    ));
+    let make = |jet: &Jet| -> Result<Stats> {
+        pr.log(&format!("making {}", jet.makes));
+        let st = build(&src, &assets.join(jet.dir()), jet)?;
+        pr.log(&format!(
+            "{}: {} triangles, {:.1} MB, paint {:.1} mm a texel, {:.3} % shared (scale {:.4})",
+            jet.dir(),
+            st.triangles,
+            st.bytes as f64 / 1e6,
+            st.texel_mm,
+            st.shared * 100.0,
+            st.scale
+        ));
+        Ok(st)
+    };
+    let st = make(&RAAM)?;
     if cockpit {
-        let (tris, bytes) = self::cockpit(&src, &assets.join(DIR), &st)?;
-        pr.log(&format!("{DIR}/{COCKPIT_FG}: {tris} triangles, {:.1} MB", bytes as f64 / 1e6));
+        crate::progress::check(cancel)?;
+        let st_baz = make(&BAZ)?;
+        for (jet, st) in [(&RAAM, &st), (&BAZ, &st_baz)] {
+            let (tris, bytes) = self::cockpit(&src, &assets.join(jet.dir()), st, jet)?;
+            pr.log(&format!("{}/{COCKPIT_FG}: {tris} triangles, {:.1} MB", jet.dir(), bytes as f64 / 1e6));
+        }
     }
     Ok(())
 }
@@ -189,7 +272,9 @@ const COCKPIT_TEXTURES: &[(&str, &str)] = &[
 /// all-interior.ac's objects the 3D cockpit does not draw: the F-15C's panel, glareshields, instruments and consoles
 /// (`mm_*`, `Consoles`), whose places tools/f15i/cockpit3d.py's FO-3 panel and consoles take.
 const COCKPIT_DROP: &[&str] =
-    &["main-instrument-panel", "GlareShield", "HudGlareShield", "HSI-bkg", "avionics-bay", "convexhull", "Consoles"];
+    &["main-instrument-panel", "GlareShield", "HudGlareShield", "HSI-bkg", "convexhull", "Consoles"];
+/// Its equipment bay behind a single seat: the two-seater has the rear cockpit there.
+const COCKPIT_BAY: &[&str] = &["avionics-bay"];
 /// The canopy frame's inside, seen from the seat: near-black, as the photo from the seat shows the arch.
 const CANOPY_INSIDE: Mat = Mat { texture: "", rgba: [30, 31, 33, 255], two_sided: true };
 /// The windscreen's aft arch: the canopy frame's triangles ahead of this z (m; the arch is 4 cm deep at -5.97..-5.93,
@@ -200,13 +285,13 @@ const BOW_Z: f32 = -5.5;
 /// (`p · s + shift`): the shell the 3D cockpit (tools/f15i/cockpit3d.py) sits in, as two nodes: `shell` (the tub,
 /// walls, seat and pedals, with the windscreen's arch) and `canopy_frame` (the canopy's frame, about its hinge, which
 /// the flight turns as the jet's canopy: sim_flight.gd `_canopy`). Returns its triangles and bytes.
-pub fn cockpit(src: &Path, dir: &Path, st: &Stats) -> Result<(usize, usize)> {
+pub fn cockpit(src: &Path, dir: &Path, st: &Stats, jet: &Jet) -> Result<(usize, usize)> {
     let b = std::fs::read(src.join("all-interior.ac")).context("reading all-interior.ac")?;
     let m = iaf_formats::ac3d::parse(&String::from_utf8_lossy(&b)).context("all-interior.ac")?;
     let place = |v: V| add(scale(f15::ac(v), st.scale), st.shift);
     let mut shell: Vec<Tri> = f15::pieces(&m, place, COCKPIT_TEXTURES)
         .into_iter()
-        .filter(|p| !p.is(COCKPIT_DROP) && !p.top.starts_with("mm_"))
+        .filter(|p| !p.is(COCKPIT_DROP) && !p.top.starts_with("mm_") && (!jet.two_seat || !p.is(COCKPIT_BAY)))
         .flat_map(|p| p.tris)
         .collect();
     ensure!(!shell.is_empty(), "all-interior.ac: no surfaces");
@@ -224,7 +309,7 @@ pub fn cockpit(src: &Path, dir: &Path, st: &Stats) -> Result<(usize, usize)> {
         ("numbers.png", std::fs::read(src.join("numbers.png"))?, "image/png"),
         ("tranbg.png", std::fs::read(src.join("tranbg.png"))?, "image/png"),
     ];
-    let body = Node { name: "f15i_cockpit".into(), at: [0.0; 3], tris: Vec::new() };
+    let body = Node { name: format!("{}_cockpit", jet.name), at: [0.0; 3], tris: Vec::new() };
     let glb = f15::write_glb(
         body,
         [0.0; 3],
@@ -338,16 +423,21 @@ fn read_glb(glb: &[u8]) -> Result<Vec<GlbNode>> {
     Ok(out)
 }
 
-/// Makes the Ra'am from the downloaded files in `src` into `dir` (the glb, its descriptor, tail numbers and
-/// pictures).
-pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
+/// Makes `jet` from the downloaded files in `src` into `dir` (the glb, its descriptor, tail numbers and pictures).
+pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
     let ours = read_glb(PARTS)?;
-    let points: Value = serde_json::from_str(POINTS)?;
+    let points: Value = serde_json::from_str(jet.points)?;
     let height = points["height"].as_f64().context("points: height")? as f32;
     // The frame FlightGear's F-15 is fitted to: our points; its length, nose and wheels.
     let mut helpers: Vec<(String, V)> =
         ours.iter().filter(|n| n.tris.is_empty()).map(|n| (n.name.clone(), n.at)).collect();
-    helpers.retain(|h| h.0 != "height");
+    helpers.retain(|h| h.0 != "height" && (jet.our_gear || !h.0.starts_with("Ldg")));
+    // The stations are where PARTS has them (the Ra'am's), else the jet's own.
+    for h in helpers.iter_mut().filter(|_| !jet.our_gear) {
+        if let Some(at) = points["stations"][&h.0].as_array() {
+            h.1 = [0, 1, 2].map(|k| at[k].as_f64().unwrap_or(0.0) as f32);
+        }
+    }
     helpers.push(("height".into(), [0.0, height, 0.0]));
     let o = Original {
         helpers,
@@ -356,8 +446,25 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
         hi: [HALF_SPAN, 0.0, NOSE_Z + LENGTH],
         axes: AXES.iter().map(|(k, a)| (k.to_string(), *a)).collect(),
     };
-    let Assembled { mut body, mut nodes, mut helpers, scale: s, shift, .. } =
-        f15::assemble(src, &o, Variant { raam: true, fg_gear: false, split_crew: true })?;
+    let Assembled { mut body, mut nodes, mut helpers, scale: s, shift, .. } = f15::assemble(
+        src,
+        &o,
+        Variant {
+            two_seat: jet.two_seat,
+            tanks: true,
+            fg_gear: !jet.our_gear,
+            split_crew: jet.two_seat,
+            bay: !jet.two_seat,
+            launchers: jet.launchers,
+        },
+    )?;
+    // The intake ramps' undersides in the duct's shade (FlightGear's texture has them bright; raam_paint's
+    // intake_light does the painted walls).
+    for t in body.iter_mut().filter(|p| p.name.starts_with("IntakeRamp")).flat_map(|p| &mut p.tris) {
+        if t.0.texture == "common.png" {
+            t.0.rgba = [125, 125, 128, 255];
+        }
+    }
     // The wing and the stabilators to their true spans: outboard of their roots FlightGear's wing (with its flaps,
     // ailerons and their hinge helpers) and stabilators stretched across, the pylons left on their stations.
     let half = |ts: &mut dyn Iterator<Item = &Tri>| ts.flat_map(|t| t.1).map(|v| v[0].abs()).fold(0.0f32, f32::max);
@@ -392,7 +499,23 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
             nodes.push(Node { name: name.into(), at: centre(&tris), tris });
         }
     }
-    let (front, rest): (Vec<_>, Vec<_>) = body.into_iter().partition(|p| p.top == FRONT_COCKPIT);
+    let (front, mut rest): (Vec<_>, Vec<_>) = body.into_iter().partition(|p| p.top == FRONT_COCKPIT);
+    if !jet.tanks_fixed {
+        // Without FlightGear's long keels under them (the F-15E's bomb pylons): the Baz's tanks carry none (§2.4).
+        let tanks: Vec<Tri> =
+            rest.iter().filter(|p| p.is(&f15::TANKS[..2])).flat_map(|p| p.tris.iter().cloned()).collect();
+        rest.retain(|p| !p.is(f15::TANKS));
+        nodes.push(Node { name: f15::TANKS_NODE.into(), at: centre(&tanks), tris: tanks });
+    }
+    if !jet.two_seat {
+        // The deck behind the seat rides on the canopy, black, and is seen through the glass too.
+        for t in nodes.iter_mut().filter(|n| n.name == "canopy").flat_map(|n| &mut n.tris) {
+            let across = cross(sub(t.1[1], t.1[0]), sub(t.1[2], t.1[0]));
+            if t.0 != f15::GLASS && norm(across)[1] < -0.9 && dot(across, across).sqrt() > 2.0 * DECK_FACE {
+                t.0 = CANOPY_INSIDE;
+            }
+        }
+    }
     let mut body_tris: Vec<Tri> = rest.into_iter().flat_map(|p| p.tris).collect();
     let mut front: Vec<Tri> = front.into_iter().flat_map(|p| p.tris).collect();
     front.retain(|t| t.1.iter().any(|v| v[2] > TUB_FRONT));
@@ -402,17 +525,18 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
         v[2] = v[2].max(TUB_FRONT);
     }
     for n in &ours {
-        if n.name == ours[0].name {
+        if n.name == ours[0].name && jet.our_gear {
             body_tris.extend(n.tris.iter().cloned());
         } else if n.name == HUD {
             front.extend(n.tris.iter().map(|t| (t.0.clone(), t.1.map(|v| add(v, eye)), t.2, t.3)));
-        } else if n.name.starts_with("Ldg") && !n.tris.is_empty() {
+        } else if jet.our_gear && n.name.starts_with("Ldg") && !n.tris.is_empty() {
             nodes.push(Node { name: n.name.clone(), at: n.at, tris: n.tris.clone() });
         }
     }
     ensure!(ours.iter().any(|n| n.name == HUD && !n.tris.is_empty()), "parts.glb: no {HUD}");
     let [a, b, c, d] = LENS_QUAD.map(|v| add(v, eye));
     front.extend([[a, b, c], [a, c, d]].map(|q| (LENS, q, [[0.0, 1.0, 0.0]; 3], [[0.0; 2]; 3])));
+    body_tris.extend(jet.blades.iter().flat_map(|&(at, chord, height)| blade(at, chord, height)));
     let front_at = centre(&front);
     nodes.push(Node { name: FRONT_COCKPIT.into(), at: front_at, tris: front });
     let back = add(eye, scale(f15::fg(f15::BACKSEATER), s));
@@ -421,11 +545,11 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
     helpers.push(("Camera".into(), eye));
 
     // The paint: every skin triangle (FlightGear's livery texture) into our atlas.
-    let mut body = Node { name: "f15i".into(), at: [0.0; 3], tris: body_tris };
+    let mut body = Node { name: jet.name.into(), at: [0.0; 3], tris: body_tris };
     let (skin_img, texel, shared) = {
         let mut all: Vec<&mut Tri> =
             body.tris.iter_mut().chain(nodes.iter_mut().flat_map(|n| n.tris.iter_mut())).collect();
-        atlas(&mut all)?
+        atlas(&mut all, jet)?
     };
     let triangles = body.tris.len() + nodes.iter().map(|n| n.tris.len()).sum::<usize>();
 
@@ -450,7 +574,7 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
         ("patch.IAF.jpg", image::load_from_memory(&patch)?.to_rgba8()),
     ];
     std::fs::create_dir_all(dir)?;
-    pictures(&body, &nodes, &helpers, &decoded, dir)?;
+    pictures(&body, &nodes, &helpers, &decoded, dir, jet)?;
 
     let canopy_hinge = canopy_hinge(&nodes)?;
     let canopy: Vec<Tri> = nodes
@@ -467,16 +591,17 @@ pub fn build(src: &Path, dir: &Path) -> Result<Stats> {
         nodes,
         helpers,
         &images,
-        "FlightGear F-15C: Enrique Laso, Richard Harrison, GeneB (GPL-2.0-only); the Ra'am's paint, gear and pods: Modern IAF",
+        &format!("FlightGear F-15C: Enrique Laso, Richard Harrison, GeneB (GPL-2.0-only); {}", jet.credit),
         true,
     )?;
-    let desc = descriptor(&glb, &points, eye, eye_rear, canopy_hinge)?;
-    for n in &drawn {
+    let desc = descriptor(&glb, &points, eye, eye_rear, canopy_hinge, jet)?;
+    // Not the conformal tanks: hidden until the loadout asks for them (aircraft_model.gd show_conformal_tanks).
+    for n in drawn.iter().filter(|n| *n != f15::TANKS_NODE) {
         ensure!(desc["parts"].get(n).is_some(), "{n}: not in the descriptor's parts, so the game would not draw it");
     }
-    write(&dir.join("f15i.glb"), &glb)?;
+    write(&dir.join(format!("{}.glb", jet.name)), &glb)?;
     write(&dir.join("aircraft.json"), serde_json::to_string_pretty(&desc)?.as_bytes())?;
-    write(&dir.join("f15i.tail.json"), TAIL.as_bytes())?;
+    write(&dir.join(format!("{}.tail.json", jet.name)), jet.tail.as_bytes())?;
     Ok(Stats {
         triangles,
         bytes: glb.len(),
@@ -501,6 +626,42 @@ fn round1(v: f32) -> f64 {
     (v as f64 * 10.0).round() / 10.0
 }
 
+/// A blade antenna on the centre line: a swept plate 2 cm thick, `at` its root's leading corner, in the skin's paint.
+fn blade(at: V, chord: f32, height: f32) -> Vec<Tri> {
+    let p = |x: f32, up: f32, aft: f32| add(at, [x, up * height, aft * chord]);
+    // The outline: the root's leading and trailing corners, the tip's trailing and leading ones; the leading edge
+    // sharp on the centre line, the plate at its thickest behind it.
+    let rim = |x: f32| [p(x, 0.0, 0.2), p(x, 0.0, 1.0), p(x, 1.0, 1.0), p(x, 1.0, 0.45)];
+    let edge = [p(0.0, 0.0, 0.0), p(0.0, 1.0, 0.3)];
+    let (l, r) = (rim(-0.01), rim(0.01));
+    let mut faces = vec![[l[0], l[1], l[2]], [l[0], l[2], l[3]], [edge[0], l[0], l[3]], [edge[0], l[3], edge[1]]];
+    faces.extend([
+        [l[1], r[1], r[2]],
+        [l[1], r[2], l[2]],
+        [l[3], l[2], r[2]],
+        [l[3], r[2], r[3]],
+        [edge[1], l[3], r[3]],
+    ]);
+    faces.extend([[r[0], r[2], r[1]], [r[0], r[3], r[2]], [edge[0], r[3], r[0]], [edge[0], edge[1], r[3]]]);
+    let skin = Mat { texture: "livery", rgba: [255; 4], two_sided: true };
+    let mid = add(at, [0.0, height / 2.0, chord / 2.0]);
+    faces
+        .into_iter()
+        .map(|mut f| {
+            let mut n = norm(cross(sub(f[1], f[0]), sub(f[2], f[0])));
+            if dot(n, sub(centre_of(&f), mid)) < 0.0 {
+                f.swap(1, 2);
+                n = scale(n, -1.0);
+            }
+            (skin.clone(), f, [n; 3], [[0.0; 2]; 3])
+        })
+        .collect()
+}
+
+fn centre_of(f: &[V; 3]) -> V {
+    scale(add(add(f[0], f[1]), f[2]), 1.0 / 3.0)
+}
+
 fn centre(tris: &[Tri]) -> V {
     scale(tris.iter().flat_map(|t| t.1).fold([0.0; 3], add), 1.0 / (3 * tris.len().max(1)) as f32)
 }
@@ -516,8 +677,9 @@ fn canopy_hinge(nodes: &[Node]) -> Result<V> {
 
 /// The descriptor: the parts, engines and helpers of the model made (aircraft::describe_glb), our points over them
 /// (the eye at the model's seat), the canopy on its hinge, the cockpit cut leaving the front cockpit to the 3D one.
-fn descriptor(glb: &[u8], points: &Value, eye: V, eye_rear: V, hinge: V) -> Result<Value> {
-    let mut d = crate::aircraft::describe_glb(glb, "f15i", "f15i.glb", "setup: crates/iaf-tools/src/raam.rs", &[])?;
+fn descriptor(glb: &[u8], points: &Value, eye: V, eye_rear: V, hinge: V, jet: &Jet) -> Result<Value> {
+    let file = format!("{}.glb", jet.name);
+    let mut d = crate::aircraft::describe_glb(glb, jet.name, &file, "setup: crates/iaf-tools/src/raam.rs", &[])?;
     let r = |v: V| json!(v.map(|c| (c as f64 * 1e4).round() / 1e4));
     for k in [
         "label",
@@ -538,12 +700,19 @@ fn descriptor(glb: &[u8], points: &Value, eye: V, eye_rear: V, hinge: V) -> Resu
     ] {
         d[k] = points[k].clone();
     }
-    d["model"] = json!("f15i.glb");
-    d["source"] = json!(
-        "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint, with our gear and pods (tools/f15i/raam.py)"
-    );
+    // The Baz's: its speed brake and hook drawn shut too; the fuselage missiles' and the pod's places with the
+    // conformal tanks on.
+    for k in ["part_rules", "stations_cft", "lugs_cft"] {
+        if let Some(v) = points.get(k) {
+            d[k] = v.clone();
+        }
+    }
+    d["model"] = json!(file);
+    d["source"] = json!(jet.source);
     d["eye"] = r(eye);
-    d["eye_rear"] = r(eye_rear);
+    if jet.two_seat {
+        d["eye_rear"] = r(eye_rear);
+    }
     // Hinged aft: about +x its front edge rises.
     d["parts"]["canopy"] = json!({"id": 22, "pivot": r(hinge), "axis": [1.0, 0.0, 0.0], "hinge": r(hinge)});
     for (k, at) in [("pilot", eye), ("pilotB", eye_rear)] {
@@ -577,13 +746,16 @@ fn paint_frame(v: V) -> V {
     [v[0], -v[2], v[1]]
 }
 
+/// The faces of the single-seat canopy's deck are larger than this (m²), its frame's undersides smaller.
+const DECK_FACE: f32 = 0.05;
 /// Where the wings are stretched from (|x|, m): just outboard of the fuselage and the conformal tanks (2.17 m), so only
 /// FlightGear's wings (12.55 m across) and their tip lights are stretched to the real span (13.05 m, [`HALF_SPAN`]).
 const WING_ROOT: f32 = 2.2;
 /// The moving parts on the wing, stretched with it.
 const WING_PARTS: &[&str] = &["AilerL", "AilerR", "FlapL", "FlapR"];
-/// FlightGear's objects outboard of the wing's root that keep their size: the wing pylons (on our stations).
-const WING_KEEP: &[&str] = &["su59-l", "su59-r"];
+/// FlightGear's objects outboard of the wing's root that keep their size: the wing pylons (on our stations) with
+/// their launchers.
+const WING_KEEP: &[&str] = &["su59-l", "su59-r", f15::LAUNCHER[0], f15::LAUNCHER[1]];
 /// The stabilators: stretched from their inner edge (|x| 1.78 m) to 4.30 m, their tips' place on the 2016 plan view
 /// (FlightGear's reach 4.19 m).
 const STAB_PARTS: &[&str] = &["ElevaL", "ElevaR"];
@@ -675,10 +847,10 @@ fn pack(charts: &mut [Chart], px_m: f32) -> bool {
 
 /// Paints the skin triangles (texture "livery") into a new atlas: each triangle's charts by its normal's main axis
 /// and its neighbours along edges, each chart projected on that axis's plane and packed ([`pack`]) at one density
-/// (the fins' outer faces [`FIN_BOOST`] times it), then every covered texel coloured by [`raam_paint::colour`] at its
+/// (the fins' outer faces [`FIN_BOOST`] times it), then every covered texel coloured by [`Jet::colour`] at its
 /// place on the jet. The triangles' uvs are rewritten. Returns the atlas, the texel's size (m) and the share of
 /// texels two triangles fall on (a chart folding over itself).
-fn atlas(tris: &mut [&mut Tri]) -> Result<(RgbaImage, f32, f32)> {
+fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
     let skin: Vec<usize> = (0..tris.len()).filter(|&i| tris[i].0.texture == "livery").collect();
     ensure!(!skin.is_empty(), "no skin triangles");
     let face = |t: &Tri| cross(sub(t.1[1], t.1[0]), sub(t.1[2], t.1[0]));
@@ -806,7 +978,7 @@ fn atlas(tris: &mut [&mut Tri]) -> Result<(RgbaImage, f32, f32)> {
                     if dot(nr, nr) < 0.5 {
                         nr = norm(face(t));
                     }
-                    raam_paint::colour(paint_frame(p), paint_frame(nr), &raam_paint::FIT).map(raster::srgb)
+                    (jet.colour)(paint_frame(p), paint_frame(nr), &raam_paint::FIT).map(raster::srgb)
                 })
                 .collect()
         })
@@ -822,7 +994,7 @@ fn atlas(tris: &mut [&mut Tri]) -> Result<(RgbaImage, f32, f32)> {
         }
     }
     let marked: Vec<f15::Skin> = skin.iter().map(|&i| (tris[i].1, tris[i].2, tris[i].3)).collect();
-    f15::paint(&mut img, &marked, MARKS)?;
+    f15::paint(&mut img, &marked, jet.marks)?;
     // The margins take their neighbours' colour (the mipmaps read past a chart's edge).
     for _ in 0..MARGIN as usize {
         let was = known.clone();
@@ -987,14 +1159,24 @@ const DRAW_STATIONS: &[(&str, &str)] = &[
 /// The model's triangles as it stands on the ground (every part at rest, the closed gear doors left out), for the
 /// pictures.
 fn standing<'a>(body: &'a Node, nodes: &'a [Node]) -> Vec<&'a Tri> {
-    body.tris.iter().chain(nodes.iter().filter(|n| n.name != "LdgDrUp").flat_map(|n| n.tris.iter())).collect()
+    body.tris
+        .iter()
+        .chain(nodes.iter().filter(|n| n.name != "LdgDrUp" && n.name != f15::TANKS_NODE).flat_map(|n| n.tris.iter()))
+        .collect()
 }
 
 /// The pictures made from the model, into `dir`: `arm_front.png` and `arm_front.json` (the Arming screen's front view
 /// in its greens, mirrored as the original's art, with the stations' leader points: arm.json's `front`), `front.png`
 /// and `front.json` (the briefing's front drawing: light lines where the surface turns or ends, and the stations'
 /// places), `hangar.png` (the Hangar's still: the jet from ahead and to its left, lit, on a clear ground).
-fn pictures(body: &Node, nodes: &[Node], helpers: &[(String, V)], tex: &[(&str, RgbaImage)], dir: &Path) -> Result<()> {
+fn pictures(
+    body: &Node,
+    nodes: &[Node],
+    helpers: &[(String, V)],
+    tex: &[(&str, RgbaImage)],
+    dir: &Path,
+    jet: &Jet,
+) -> Result<()> {
     let tris = standing(body, nodes);
     let textures: raster::Textures = tex.iter().map(|(k, v)| (*k, v)).collect();
     let helper = |n: &str| helpers.iter().find(|h| h.0 == n).map(|h| h.1);
@@ -1076,7 +1258,7 @@ fn pictures(body: &Node, nodes: &[Node], helpers: &[(String, V)], tex: &[(&str, 
         stations.insert(n.to_string(), json!([round1(x / DRAW_SS as f32), round1(y / DRAW_SS as f32)]));
     }
     let meta = json!({
-        "_doc": "The Ra'am's front view, made by setup (crates/iaf-tools/src/raam.rs): the image and the stations' places on it (px).",
+        "_doc": format!("The {}'s front view, made by setup (crates/iaf-tools/src/raam.rs): the image and the stations' places on it (px).", jet.who),
         "image": "front.png",
         "px_per_m": DRAW_PX_M,
         "stations": stations,
@@ -1124,7 +1306,7 @@ mod tests {
         for h in ["StationB", "StationE", "StationH", "EndWingL", "LdgL1", "height"] {
             assert!(n.iter().any(|x| x.name == h && x.tris.is_empty()), "{h}");
         }
-        let p: Value = serde_json::from_str(POINTS).unwrap();
+        let p: Value = serde_json::from_str(RAAM.points).unwrap();
         assert!(p["cockpit_cut"]["drop"].is_array() && p["stations"]["StationE"].is_array());
     }
 
@@ -1166,6 +1348,75 @@ mod tests {
         }
     }
 
+    /// The Baz on the downloaded sources, when they are there: one seat, FlightGear's gear, the conformal tanks a node
+    /// of their own that is not shown, its paint without two triangles on a texel.
+    #[test]
+    fn builds_the_baz() {
+        let a = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let src = a.join("source/f15");
+        if !f15::SOURCE.iter().all(|d| crate::thirdparty::file_done(&src, d)) {
+            eprintln!("skipped: no assets/source/f15 (setup's models step)");
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("iaf-baz-{}", std::process::id()));
+        let st = build(&src, &dir, &BAZ).unwrap();
+        assert!(st.texel_mm < 7.0 && st.shared < 0.002, "texel {} mm, shared {}", st.texel_mm, st.shared);
+        let d: Value = serde_json::from_slice(&std::fs::read(dir.join("aircraft.json")).unwrap()).unwrap();
+        for p in [
+            "AilerL", "Rudde", "SpdbrU", "LdgF", "LdgL", "LdgR", "LdgDr", "LdgDrUp", "canopy", "pilot", "cockpit",
+            "seat",
+        ] {
+            assert!(d["parts"].get(p).is_some(), "part {p}");
+        }
+        assert_eq!(d["parts"]["LdgL"]["axis"][0], json!(-1.0), "both main legs fold forward");
+        assert_eq!(d["parts"]["canopy"]["axis"][0], json!(1.0), "the canopy opens up about its aft hinge");
+        assert_eq!(d["stations_cft"].as_object().map(|m| m.len()), Some(4), "the missiles' places on the tanks");
+        assert!(d["parts"].get("pilotB").is_none() && d.get("eye_rear").is_none(), "one seat");
+        assert!(d["parts"].get(f15::TANKS_NODE).is_none(), "the tanks are no part: AircraftModel hides them");
+        let glb = std::fs::read(dir.join("f15c.glb")).unwrap();
+        let made = read_glb(&glb).unwrap();
+        let deck = made.iter().filter(|n| n.name == "canopy").flat_map(|n| &n.tris);
+        assert_eq!(deck.filter(|t| t.0.rgba == CANOPY_INSIDE.rgba).count(), 7, "the deck behind the seat");
+        // A launcher on each side of both wing pylons, its face a missile's radius from the rail's point.
+        for st in ["StationA", "StationI"] {
+            for rail in d["rails"][st].as_array().unwrap() {
+                let p = [0, 1, 2].map(|k| rail[k].as_f64().unwrap() as f32);
+                let near = made[0].tris.iter().flat_map(|t| t.1).filter(|v| (v[1] - p[1]).abs() < 0.06);
+                let gap = near.filter(|v| (v[2] - p[2]).abs() < 2.0).map(|v| (v[0] - p[0]).abs()).fold(9.0, f32::min);
+                assert!((0.078..0.095).contains(&gap), "{st} {p:?}: its launcher {gap} m away");
+            }
+        }
+        let tanks = made.iter().find(|n| n.name == f15::TANKS_NODE).expect("the conformal tanks");
+        let reach = tanks.tris.iter().flat_map(|t| t.1).map(|v| v[0].abs()).fold(0.0f32, f32::max);
+        assert!(tanks.tris.len() > 300 && (2.0..2.3).contains(&reach), "the tanks {} {reach}", tanks.tris.len());
+        let n = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
+        let j: Value = serde_json::from_slice(&glb[20..20 + n]).unwrap();
+        for node in j["nodes"].as_array().unwrap() {
+            let hidden = node["extensions"]["KHR_node_visibility"]["visible"] == json!(false);
+            assert_eq!(hidden, node["name"] == f15::TANKS_NODE, "{}", node["name"]);
+        }
+        for f in ["f15c.tail.json", "arm_front.png", "front.png", "front.json", "hangar.png"] {
+            assert!(dir.join(f).is_file(), "{f}");
+        }
+        let made: Value = serde_json::from_slice(&std::fs::read(dir.join("front.json")).unwrap()).unwrap();
+        let kept = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/drawings/f15c_front.json");
+        let kept: Value = serde_json::from_slice(&std::fs::read(kept).unwrap()).unwrap();
+        assert_eq!(made["stations"], kept["stations"], "modern-iaf/data/drawings/f15c_front.json");
+        // The 3D cockpit's shell under the Baz's own canopy frame.
+        if COCKPIT_SOURCE.iter().all(|d| crate::thirdparty::file_done(&src, d)) {
+            cockpit(&src, &dir, &st, &BAZ).unwrap();
+            let made = read_glb(&std::fs::read(dir.join(COCKPIT_FG)).unwrap()).unwrap();
+            assert_eq!(
+                made.iter().map(|n| n.name.as_str()).collect::<Vec<_>>(),
+                ["f15c_cockpit", "shell", "canopy_frame"]
+            );
+            assert!(made[2].at == st.hinge && !made[2].tris.is_empty());
+            let bay = made[1].tris.iter().filter(|t| t.1.iter().all(|v| v[2] > -5.3 && v[1] < 0.3));
+            assert!(bay.count() > 0, "the equipment bay's floor behind the seat");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// The whole step on the downloaded sources (setup's `sim-models`), when they are there: every skin triangle in
     /// the atlas and no two of them sharing a texel, the parts and points the game reads, the pictures.
     #[test]
@@ -1177,7 +1428,7 @@ mod tests {
             return;
         }
         let dir = std::env::temp_dir().join(format!("iaf-raam-{}", std::process::id()));
-        let st = build(&src, &dir).unwrap();
+        let st = build(&src, &dir, &RAAM).unwrap();
         assert!((50_000..90_000).contains(&st.triangles), "{} triangles", st.triangles);
         assert!(st.texel_mm < 7.0, "texel {} mm", st.texel_mm);
         assert!((st.scale - 1.0).abs() < 0.08, "scale {}", st.scale);
@@ -1235,7 +1486,7 @@ mod tests {
         // The 3D cockpit's shell (Modern IAF's sim-models): the kept parts with the windscreen's arch, the canopy on
         // its hinge.
         if COCKPIT_SOURCE.iter().all(|d| crate::thirdparty::file_done(&src, d)) {
-            cockpit(&src, &dir, &st).unwrap();
+            cockpit(&src, &dir, &st, &RAAM).unwrap();
             let made = read_glb(&std::fs::read(dir.join(COCKPIT_FG)).unwrap()).unwrap();
             assert_eq!(
                 made.iter().map(|n| n.name.as_str()).collect::<Vec<_>>(),

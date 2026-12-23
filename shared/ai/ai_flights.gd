@@ -198,7 +198,7 @@ func setup(h: Node, rt: Node, bdb: Dictionary, files: Array) -> void:
 		# A Modern IAF flyable unit (an Objects row with "airframe") has no Present model of its own: it is drawn from
 		# its aircraft definition, so its AI jet (a four-ship's wingman) takes the plane of its type, as the player's.
 		if plane == "" and obj.has("airframe"):
-			plane = PlayerAircraft.plane_for(int(ent.type_code))
+			plane = PlayerAircraft.plane_for(int(ent.type_code), String(obj.airframe))
 		if plane == "":
 			continue
 		_launch(ent, _formation_of(ent), plane, install, pr)
@@ -228,7 +228,7 @@ func spawn(
 	var pr: Dictionary = _present.get(int(obj.get("0x53c", -1)), {})
 	var plane := _plane_of(AircraftModel.index(), String(pr.get("0x64a", "")))
 	if plane == "" and obj.has("airframe"):
-		plane = PlayerAircraft.plane_for(int(obj.get("0x5b4", -1)))  # a flyable unit, as setup's
+		plane = PlayerAircraft.plane_for(int(obj.get("0x5b4", -1)), String(obj.airframe))  # a flyable unit, as setup's
 	if plane == "":
 		return {}
 	_spawned += 1

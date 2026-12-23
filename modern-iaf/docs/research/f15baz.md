@@ -12,8 +12,8 @@ the F-15I finished: "fix everything and move on". The Baz is the next F-15 ([f15
 [D3](../plan.md#d3-f-15c-baz-at-tel-nof)).
 
 This page says what Modern IAF needs to fly the Baz at the level of the F-16I Sufa, what already exists for it, and
-what each missing piece costs. §9 is a proposed plan; its phase 1, the flight model and the definition, is built
-([../flight-model.md](../flight-model.md) §9.27). §10 holds the flight manual's facts for the other phases. The F-15I's page [f15i.md](f15i.md) is the model: where a fact or a system is already
+what each missing piece costs. §9 is a proposed plan; its phases 1, the flight
+model and the definition ([../flight-model.md](../flight-model.md) §9.27), and 2, the jet from outside (§6), are built. §10 holds the flight manual's facts for the other phases. The F-15I's page [f15i.md](f15i.md) is the model: where a fact or a system is already
 there, this page links to it.
 
 ## 1. What exists today
@@ -21,21 +21,22 @@ there, this page links to it.
 | piece | where | state |
 |---|---|---|
 | aircraft definition | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` | Modern IAF's Baz over the family's base `f15` (`original_model` only); the 1998 Baz's behaviour is the original's type-code tables (type 110) |
-| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (inferred: no source gives a count); stations, loads and ready loads (§2.3); no model, so not offered ([../plan.md](../plan.md) D3) |
+| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (inferred: no source gives a count); stations, loads and ready loads (§2.3); the displays are to come (§9), so not offered ([../plan.md](../plan.md) D3) |
 | base | Tel Nof's `modern-iaf/data/airbases/llek.json` (one Baz apron spot placed by eye, no shelters) | built; `modern-iaf/data/parking.json` names four `f15c` shelter spots (S5 to S8, inferred) that `llek.json` does not define |
 | flight data | the REAL row "F-15" (`crates/iaf-flight/src/data_set.rs` l.375: the F-15C, two F100-PW-220, USAF SAC chart of February 1992) | built for reborn ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3) |
 | 6-DoF | `crates/iaf-flight/src/sixdof/jets.rs` `baz()` | its own entry for the type "F-15C" ([../flight-model.md](../flight-model.md) §9.27); an AI-flown Baz still flies the Ra'am's entry ("F-15") unless the player flies the Baz |
 | Real HUD | `crates/iaf-avionics/src/real_hud/f15.rs` (TO 1F-15A-1 HUD, LCOS, ASE, IN RNG) and `dash.rs` | built for reborn's 2D view ([../../../docs/guides/f15.md](../../../docs/guides/f15.md)) |
 | radar | `real_weapons.gd` type 110: 135 km (AN/APG-63); the 1998 F-15 mode table, row 0 ([../../../docs/radar.md](../../../docs/radar.md) §1) | reborn only; no Modern IAF row of its own |
 | head-down displays | [../../../docs/real-mfd.md](../../../docs/real-mfd.md) "F-15C/D Baz": the VSD, TEWS, HSI, ADI and MPCD ARMT layouts researched | research only; not drawn |
-| exterior model | `crates/iaf-tools/src/f15.rs` makes `f15c.glb` from the FlightGear F-15 at setup, as F-15C 802 "Panther" of 133 Squadron | reborn only (Graphics → Models: Detailed); the CFTs and the two-seat parts are stripped ([../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6) |
+| Modern IAF's exterior model | setup's `f15c.glb` in our paint (§6) | built; the AI's jets wear it |
+| reborn's exterior model | `crates/iaf-tools/src/f15.rs` makes `f15c.glb` from the FlightGear F-15 at setup, as F-15C 802 "Panther" of 133 Squadron | reborn only (Graphics → Models: Detailed); the CFTs and the two-seat parts are stripped ([../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6) |
 | cockpit model | Zaretto's `f15c-interior-front.ac` (the US F-15C front panel) and `f15-interior-back.ac` (the F-15D rear), on disk in `assets/source/f15/` | unused; GPL-2.0-only, setup only ([f15i.md](f15i.md) §7) |
 | the Ra'am's systems | `mpd.rs`, `ufc/f15.rs`, `shared/cockpit/f15/*.gd`, `ows.rs`, `raam.rs`, the Ra'am's 3D cockpit | built 2026-12-15 to 2026-12-21 ([f15i.md](f15i.md) §10) |
 | missile warning | [missile-warning.md](missile-warning.md) "F-15C/D Baz" | research: RWR and MAW open |
 | reborn pilot guide | [../../../docs/guides/f15.md](../../../docs/guides/f15.md) (the 1998 Baz with the realistic options) | reborn's; no Modern IAF guide |
 
-So the Baz has its data, its HUD and its paint in reborn, and its flight model and definition in Modern IAF. Modern IAF
-lacks the model it draws, the cockpit, the head-down displays and everything end to end (§8).
+So the Baz has its data, its HUD and its paint in reborn, and its flight model, definition and model in Modern IAF. Modern
+IAF lacks the cockpit, the head-down displays and everything end to end (§8).
 
 ## 2. The jet as the IAF flies it
 
@@ -93,7 +94,7 @@ lacks the model it draws, the cockpit, the head-down displays and everything end
   the 1992 chart's -220 ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3). No source was found for
   the Baz's engine today (searched 21 December 2026).
 - **CFTs:** "the Israeli F-15A-to-D fighters retain their conformal fuel tanks"[^twz-cockpit], and missiles, AIM-7s
-  among them, and ECM pods hang on them[^twz-photos][^twz-b52].
+  among them, and ECM pods hang on them[^twz-photos][^twz-b52]. Photos show F-15Cs with them and 802 without (§2.4).
 
 ### 2.3 Weapons seen or sourced
 
@@ -138,11 +139,29 @@ The loadout screen's ready loads are air patrol (the default: four AIM-120, four
 
 ### 2.4 Paint and markings
 
-Reborn's model already wears F-15C 802 "Panther" of 133 Squadron: the Baz's bluish grey, 133's black fin-tip band
-with its emblem, the name and four kill marks, and upper-wing roundels (partly inferred). It is drawn from four CC BY
-4.0 photos of 2017 ([../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6.2). 106 Squadron wears
-twin red stripes and its badge on the inner faces of the fins. A bird-of-prey motif runs across the fleet, and kill
-roundels sit on the forward fuselage (979 three, 802 four, 832 a half)[^twz-photos].
+What free photos of the single-seaters show, 802 first.
+
+**802** is an F-15C: F-15C-27-MC, USAF serial 80-0122, 133 Squadron, named "Panther"
+([../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6.2). Its newest free photo was uploaded in
+April 2019[^c-802-side]; three are from 2 May 2017[^c-802-nose]. TWZ counts the same four kills on it in November
+2022[^twz-photos]. What it wears since is open.
+
+| item | 802 | other jets |
+|---|---|---|
+| greys | two bluish greys with a soft edge: the darker over the spine, the middle of the wings, the stabilators and the fins; the underside light[^c-802-side][^c-673-above] | the same |
+| radome | the body's grey, a bare dark tip[^c-802-nose] | dark grey on 810, 818 and 583 (2019)[^c-810][^c-818][^c-583] and on a 133 Squadron jet in March 2026[^c-lion] |
+| number | black on the outer fin, 0.33 m, block digits with cut corners; blue on the nose, 0.2 m, narrower[^c-802-side] | the same; stencil breaks on 818's[^c-818] |
+| fin, outer face | the fleet's bird of prey; at the top 133's red badge[^c-802-side] | 106 Squadron's badge: a black bird over a red star[^c-818] |
+| fin, inner face | 133's black band with a white eagle's head[^c-802-side] | 106's two red wedges with a black edge[^c-818] |
+| nose | the name in blue, four Syrian kill marks, the armament panel's black box, the rescue triangle and arrow[^c-802-nose] | 673 has a name and one kill mark (2019)[^c-673-above] |
+| conformal tanks | **none** (2017, 2019)[^c-802-side][^c-802-nose] | **on** 810, 818 and 583 (August 2019)[^c-810][^c-818][^c-583], 560 (May 2017)[^c-560], 673 (2019, October 2024)[^c-673-above][^c-673], 689 (July 2020)[^c-689], 280 (April 2023)[^c-280] and a jet of March 2026[^c-lion]. "CFT-1" is stencilled on 810's, "CFT II" on 583's: the tanks move between jets (inferred) |
+| wing pylons | one each side, two missile rails on each; a centreline pylon[^c-802-side] | the same; wing drop tanks on the three jets of 2019 |
+| nozzles | without the outer petals, the links bare[^c-802-side] | the same |
+| formation strips | dull yellow when off: under the nose roundel, at the outer fin's foot, on the boom under the fin, on the wing tips[^c-802-side] | the same |
+| antennas | blades: two under the nose, one ahead of the windscreen, one on the spine[^c-802-side] | the same |
+| belly | not seen | 280's: stained bare metal under the engines, grime along the centre line, the chaff and flare dispensers as black squares under the intakes[^c-280] |
+
+Not used: 658 is an F-15A. Whether 280 is an F-15C is open.
 
 ### 2.5 Current role
 
@@ -236,7 +255,7 @@ between the radar scope and the warning scope on the TO's drawing.
 
 **The model.** `tools/f15c/cockpit3d.py` builds `shared/extra/models/cockpit3d/f15c.glb` from `front.json` and
 `consoles.json` beside it, with the F-15I's builder for the parts the two jets share (switches, throttles, canopy bow,
-mirrors); it sits in the F-15I's setup-made shell. The build stops on a legend a knob or handle hides from the pilot's
+mirrors); it sits in the Baz's setup-made shell (§6). The build stops on a legend a knob or handle hides from the pilot's
 eye. A control named `BAZ_*` is the Baz's own and, the radio's volume apart, only moves; `f15c_status.json` says what each waits for. The layout file
 `tools/f15c/cockpit.json` goes to `f15c/cockpit/` under `modern-iaf/data/planes/` when the jet's displays and weapons are in:
 that folder puts the jet on the Jet list (`sim_settings.gd` `_planes`).
@@ -301,15 +320,31 @@ reuses the Ra'am's display frame and UFC with inferred formats.
 
 ## 6. Exterior model
 
-- **Reuse:** `crates/iaf-tools/src/f15.rs` already makes the F-15C from the FlightGear F-15 at setup in 802's markings
-  (GPL-2.0-only, never in the repo; [../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6). The
-  Ra'am's path (`raam.rs`, `tools/f15i/raam.py`) adds the CFTs, our paint, the hangar still, the front drawing and the
-  Arming art, all made by setup. The user decided "FlightGear F-15 at setup" for the Ra'am on 16 December 2026
-  ([f15i.md](f15i.md) §6).
-- **Differences:** keep the CFTs that `f15.rs` strips (§2.2); the F-15C gear as it comes (the Baz has no F-15E gear);
-  the satcom dome on the F-15D only; the EL/L-8222 pod as a new store model.
-- **Paint:** 802 as in reborn, or a jet of the war years (673 of 133 Squadron, or a 106 Squadron jet with its red
-  fin stripes). Each has free photos (§2.4, §3.2).
+Setup makes the Baz from the FlightGear F-15 (GPL-2.0-only, never in the repo;
+[../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6) in the same step and by the same code as the
+Ra'am: `iaf-sim models`, `crates/iaf-tools/src/raam.rs`, whose `Jet` records hold what differs (`RAAM`, `BAZ`).
+
+| part | the Baz |
+|---|---|
+| files | `assets/converted/own/planes/f15c/`: `f15c.glb` (45,320 triangles, 5.2 MB), `cockpit_fg.glb`, `aircraft.json`, `f15c.tail.json`, `hangar.png`, `front.png`, `arm_front.png` |
+| airframe | one seat and one pilot in FlightGear's tub under the F-15C's canopy, whose black deck behind the seat rises with it; the equipment bay below the deck; FlightGear's own F-15C gear and doors; a blade ahead of the windscreen |
+| conformal tanks | a node of their own, `conformal_tanks`, off as the file loads (802 wears none); `AircraftModel.show_conformal_tanks(true)` puts them on. The load's option `cft` puts them on |
+| stations | each wing pylon with FlightGear's LAU-128 launcher and its adapter on both sides, a Python on each, as on 802[^c-802-side]; the four fuselage missiles along the intake trunks' lower corners, one behind the other as on FlightGear's model, or along the tanks when they are on (`stations_cft`); the pod under the left tank (`lugs_cft`, its place inferred); bombs and tanks by their lugs under the pylons |
+| seen from the seat | the 3D cockpit sits in `cockpit_fg.glb`, FlightGear's tub with its equipment bay under the Baz's own canopy frame and deck; round it the jet's own exterior, cut at the seat (`cockpit_cut`) |
+| paint | `baz_paint.rs`: the greys, the stains, the strips, the roundels and the bird of prey, by place on the airframe |
+| numbers and art | decals from `shared/extra/planes/f15c/f15c.tail.json`: the player's jet is 802; the others are 810, 818, 583 and 560 in 106 Squadron's art, with its dark radome. `tools/f15baz/trace.py` traced the art |
+| moving parts | gear, gear doors, canopy, speed brake, ailerons, flaps, stabilators, rudders, hook; the nozzles hold one opening, as the Ra'am's |
+| lights | the shared `exterior_lights` of the definition |
+| who wears it | the AI's Baz jets: their unit names its definition (`airframe`), so an AI Baz is drawn as a Baz beside a player in any F-15. The Hangar's row stays SOON until phase 3 |
+
+Its cost beside the Ra'am's, measured alone at 1920 × 1080 on the Intel Iris Xe (23 December 2026, two runs each): one
+jet 10.4–10.8 ms (Ra'am 10.8–10.9), eight jets 12.4–12.8 ms (12.8), 27,000 and 186,000 primitives drawn (38,000 and
+240,000), video memory +446 MB for the first jet (+439).
+
+Differences from the photos: the intakes stay up, where 802 on the ground has them turned down[^c-802-side] (the sim
+does not move the ramps); the nozzles' texture is FlightGear's; stencils smaller than the rescue marks are left out.
+
+Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 
 ## 7. Manuals, guides, sounds
 
@@ -334,30 +369,30 @@ reuses the Ra'am's display frame and UFC with inferred formats.
 | piece | the Ra'am's (built) | the Baz today |
 |---|---|---|
 | definition and sim override | `shared/extra/planes/f15i/airframe.json`, `modern-iaf/data/planes/f15i.json` | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` |
-| unit record with stores | `f15i.json` (stations, racks, real load) | `f15c.json`, no pylons |
-| exterior, tail numbers | `raam.rs`, `f15i.tail.json` | reborn's `f15.rs` (no CFTs, one tail number) |
+| unit record with stores | `f15i.json` (stations, racks, real load) | `f15c.json` (stations, four ready-made loads) |
+| exterior, tail numbers | `raam.rs`, `f15i.tail.json` | `raam.rs` `BAZ`, `f15c.tail.json` (§6) |
 | 3D cockpit | `shared/extra/models/cockpit3d/f15i.glb`, `modern-iaf/data/planes/f15i/cockpit/` | the model `f15c.glb` (§3.3); its layout file waits in `tools/f15c/cockpit.json` |
 | switches, checklist, card | `modern-iaf/data/checklists/f15i.json` | none |
-| hangar still, front drawing, Arming art | made by setup | none |
+| hangar still, front drawing, Arming art | made by setup | made by setup |
 | course, calls, notebook | the course's `f15i` jet, 13 lessons | none |
 | parking | four Hatzerim spots | one apron spot in `llek.json`; four shelter spots S5 to S8 in `parking.json` that `llek.json` (no shelters) does not define |
 | campaign | 69 Squadron's strike and hunt four-ships | none: the Tel Nof F-15 sorties of §2.5 have no flight |
 | keys, controls doc, strings, terms | the F-15 HOTAS and UFC records | the F-15C's names (§5 N7) |
 | manual, guide | `modern-iaf/manuals/text/en/f15i/` | none |
-| tests | `test_sim_raam.gd` and the course's | none |
+| tests | `test_sim_raam.gd` and the course's | `test_baz_model.gd`, `test_sim_baz_stores.gd`, `test_f15c_cockpit.gd` |
 | pages | Approvals and showcase pictures | none |
 
 ## 9. Proposed plan
 
-Phase 1 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
+Phases 1 and 2 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
 ends playable and testable. Each one updates [../status.md](../status.md), the controls doc and this page. Each
 visible phase (2, 3, 4 drawings, the front end) waits on its own branch with before / after pictures on the Approvals
 page until the user says yes. A model or cockpit look is matched to its reference photo from the same camera.
 
 | phase | scope (proposed) | reuse level | size |
 |---|---|---|---|
-| 1 Flight model and airframe (built, 23 December 2026) | the Baz's 6-DoF entry (§4) as the type "F-15C"; the definition `f15c` with its sim file in `modern-iaf/data/planes/` (cabin and oxygen, engine spool, gear limit, tail, gun rounds, receptacle, lights). The model, the HUD and the radar fields come with phases 2 to 4 | data difference | S |
-| 2 Exterior | the F-15C from `f15.rs` with the CFTs kept, our paint by `raam.rs`'s path (§6), tail numbers, LODs, hangar still, front drawing, Arming art; Tel Nof parking spots | data difference over the Ra'am's pipeline | M |
+| 1 Flight model and airframe (built, 23 December 2026) | the Baz's 6-DoF entry (§4) as the type "F-15C"; the definition `f15c` with its sim file in `modern-iaf/data/planes/` (cabin and oxygen, engine spool, gear limit, tail, gun rounds, receptacle, lights). The HUD and the radar fields come with phases 3 and 4 | data difference | S |
+| 2 Exterior (built: §6) | the F-15C from `f15.rs` with the CFTs as an option, our paint by `raam.rs`'s path (§6), tail numbers, LODs, hangar still, front drawing, Arming art; Tel Nof parking spots | data difference over the Ra'am's pipeline | M |
 | 3 Cockpit (the model built, 23 December 2026, era B) | era A or B (§3.1): A from Zaretto's front panel and TO 1F-15A-1's foldout; B ours after the 2024 photo; every control clickable or keyed; the HUD on its glass; the Jet list card leaves `SOON` | A: reuse of Zaretto plus the 3D cockpit machinery; B: new model, reused machinery | A: M; B: L |
 | 4a Displays | A: VSD, TEWS, armament panel from the Ra'am's scripts redrawn after real-mfd.md, ADI and HSI animated; B: the Ra'am's `mpd.rs` frame and formats on the Elbit displays, inferred. The round scope shows the Ra'am's square HSI page, and its edge cuts the corner legends (RNG, CRS, ILSN): it needs a round TEWS page | adapted | M |
 | 4b HUD, helmet, up-front | `real_hud/f15.rs` on the 3D glass, DASH; A: the navigation panel; B: the UFCD over `ufc/f15.rs` | data / adapted | S–M |
@@ -558,6 +593,26 @@ The emergency power tables are figs. 3-5, the hydraulic diagram fig. 3-2 and the
     https://www.mako.co.il/pzm-soldiers/Article-d7a825f848b4191026.htm
 [^c-673]: IDF Spokesperson's Unit, "2024-10-26 Israeli strikes on Iran, F-15C -673 before the attack.jpg", CC BY-SA
     3.0: https://commons.wikimedia.org/wiki/File:2024-10-26_Israeli_strikes_on_Iran,_F-15C_-673_before_the_attack.jpg
+[^c-802-side]: D. Vardi (דוידי ורדי), "PikiWiki Israel 77274 f15 quotbazquot.jpg" (802 from the left, both fins), uploaded
+    11 April 2019, CC BY 2.5: https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_77274_f15_quotbazquot.jpg
+[^c-802-nose]: MathKnight, "IAF-F-15C-Baz--Independence-Day-2017-Tel-Nof-IZE-082.jpg", "-084.jpg" and "-086.jpg", 2 May
+    2017, CC BY 4.0: https://commons.wikimedia.org/wiki/File:IAF-F-15C-Baz--Independence-Day-2017-Tel-Nof-IZE-084.jpg
+[^c-673-above]: D. Vardi (דוידי ורדי), "PikiWiki Israel 77380 baz.jpg" (673 from above), uploaded 11 April 2019, CC BY
+    2.5: https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_77380_baz.jpg
+[^c-810]: A. Wilson, "McDonnell Douglas F-15C-27-MC Eagle (Baz) ‘810’ (48643730588).jpg", 28 August 2019, CC BY-SA 2.0:
+    https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_F-15C-27-MC_Eagle_(Baz)_‘810’_(48643730588).jpg
+[^c-818]: A. Wilson, "McDonnell Douglas F-15C-28-MC Eagle (Baz) ‘818’ (48644369646).jpg", 28 August 2019, CC BY-SA 2.0:
+    https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_F-15C-28-MC_Eagle_(Baz)_‘818’_(48644369646).jpg
+[^c-583]: A. Wilson, "McDonnell Douglas F-15C-36-MC Eagle (Baz) ‘583’ (48644374547).jpg", 28 August 2019, CC BY-SA 2.0:
+    https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_F-15C-36-MC_Eagle_(Baz)_‘583’_(48644374547).jpg
+[^c-560]: O. Rozen, "RamatDavid 020517 Eagle 01.jpg", 2 May 2017, CC BY-SA 4.0:
+    https://commons.wikimedia.org/wiki/File:RamatDavid_020517_Eagle_01.jpg
+[^c-689]: A. Agronov, IDF Spokesperson's Unit, "Joint course of the 133rd Squadron and the ATC division. I.jpg", July
+    2020, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Joint_course_of_the_133rd_Squadron_and_the_ATC_division._I.jpg
+[^c-280]: IDF Spokesperson's Unit, "Israel 75th Independence Day - Israeli Air Force Fly By LXVII.jpeg" (from below), 26
+    April 2023, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Israel_75th_Independence_Day_-_Israeli_Air_Force_Fly_By_LXVII.jpeg
+[^c-lion]: IDF Spokesperson's Unit, "Operation-Roaring-Lion-0002.jpg" (the number blurred), 4 March 2026, CC BY-SA 3.0:
+    https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0002.jpg
 [^c-957]: IDF Spokesperson's Unit, "2024-10-26 Israeli strikes on Iran, F-15D -957 before the attack.jpg", CC BY-SA
     3.0: https://commons.wikimedia.org/wiki/File:2024-10-26_Israeli_strikes_on_Iran,_F-15D_-957_before_the_attack.jpg
 [^c-f15a]: Holloman AFB, "F-15 Eagle Cockpit.jpg" (DF-ST-82-05603), public domain:

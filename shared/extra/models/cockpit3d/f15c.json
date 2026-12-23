@@ -5,7 +5,7 @@
   1.1523,
   -5.3563
  ],
- "shell": "../f15i/cockpit_fg.glb",
+ "shell": "cockpit_fg.glb",
  "shell_tint": [
   0.2,
   0.18,

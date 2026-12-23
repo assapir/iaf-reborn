@@ -43,11 +43,9 @@ const BADGE_GOLD: [u8; 3] = [210, 165, 50];
 const RED: [u8; 3] = [170, 40, 35];
 const YELLOW: [u8; 3] = [215, 175, 40];
 const SLIME: [u8; 3] = [70, 78, 62]; // the formation lights' strips (dark, greenish when off)
-/// The canopy's arches (the windscreen's aft arch and the canopy's middle bow): light grey on 232 and 227. Lit, they
-/// come close to each photo's own roundel white: 227's arch 231, 228, 222 beside its white 234, 229, 208; 232's bow
-/// 193, 175, 149 in the warm low sun beside its white 194, 208, 216 in the sky's light. A neutral grey a little under
-/// the white's albedo, 236, 236, 230 (paint, not a decal).
-const FRAME: [u8; 3] = [218, 220, 220];
+/// The canopy's arches (the windscreen's aft arch and the canopy's middle bow): the sand paint on 232 and 234; 215's
+/// are a paler beige, 227's near white in hard sun.
+const FRAME: [u8; 3] = SAND;
 
 /// A fin's outline seen from the side: its leading and trailing edges as lines y = a + b·z (the airframe's frame).
 pub struct Outline {
@@ -56,10 +54,10 @@ pub struct Outline {
 }
 
 impl Outline {
-    fn le(&self, z: f32) -> f32 {
+    pub(crate) fn le(&self, z: f32) -> f32 {
         self.le.0 + self.le.1 * z
     }
-    fn te(&self, z: f32) -> f32 {
+    pub(crate) fn te(&self, z: f32) -> f32 {
         self.te.0 + self.te.1 * z
     }
 }
@@ -240,18 +238,18 @@ fn mix<const K: usize>(w: &[f32; K], c: &[Rgb; K]) -> Rgb {
     o
 }
 
-fn lin(c: [u8; 3]) -> Rgb {
+pub(crate) fn lin(c: [u8; 3]) -> Rgb {
     c.map(|v| {
         let v = v as f32 / 255.0;
         if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
     })
 }
 
-fn lerp(a: Rgb, b: Rgb, t: f32) -> Rgb {
+pub(crate) fn lerp(a: Rgb, b: Rgb, t: f32) -> Rgb {
     [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 }
 
-fn clamp01(x: f32) -> f32 {
+pub(crate) fn clamp01(x: f32) -> f32 {
     x.clamp(0.0, 1.0)
 }
 
@@ -304,28 +302,28 @@ fn demarcation(y: f32, radome_y: f32) -> f32 {
 }
 
 /// A line's coverage at distance d (m) from its centre: `half` the half width, antialiased over 4 mm.
-fn line(d: f32, half: f32) -> f32 {
+pub(crate) fn line(d: f32, half: f32) -> f32 {
     clamp01((half + 0.002 - d.abs()) / 0.004)
 }
 
 /// Coverage of a rectangle's outline (a0..a1, b0..b1) in the (a, b) plane.
-fn box_outline(a: f32, b: f32, a0: f32, a1: f32, b0: f32, b1: f32, half: f32) -> f32 {
+pub(crate) fn box_outline(a: f32, b: f32, a0: f32, a1: f32, b0: f32, b1: f32, half: f32) -> f32 {
     let in_a = (a > a0 - half && a < a1 + half) as u8 as f32;
     let in_b = (b > b0 - half && b < b1 + half) as u8 as f32;
     (line(a - a0, half).max(line(a - a1, half)) * in_b).max(line(b - b0, half).max(line(b - b1, half)) * in_a)
 }
 
-fn f(b: bool) -> f32 {
+pub(crate) fn f(b: bool) -> f32 {
     b as u8 as f32
 }
 
 /// Where a point is, for the paint's rules.
-struct Place {
-    fuselage: bool,
-    side: bool,
-    fin: bool,
-    wing: bool,
-    stab: bool,
+pub(crate) struct Place {
+    pub(crate) fuselage: bool,
+    pub(crate) side: bool,
+    pub(crate) fin: bool,
+    pub(crate) wing: bool,
+    pub(crate) stab: bool,
 }
 
 fn panel_lines(p: V, at: &Place, fit: &Fit) -> f32 {
@@ -491,7 +489,7 @@ fn markings(p: V, n: V, mut out: Rgb, pal: &Palette, side: bool, fit: &Fit) -> R
     // The rescue triangles under each cockpit's sill (red, point down).
     for ty in [5.03, 3.87] {
         let (u, v) = (y - ty, z - 0.47);
-        out = lerp(out, pal.red, f(v < 0.05 && v > -0.07 && u.abs() < (v + 0.07) * 0.65) * body_side);
+        out = lerp(out, pal.red, f(v < 0.05 && v > -0.07 && u.abs() < (v + 0.07) * 0.65) * body_side * f(ax < 0.7));
     }
     // The ejection seat's warning on the fuselage's side ahead of the intake (a yellow triangle, a black mark in it).
     let (u, v) = (y - 5.02, z + 0.30);
@@ -514,10 +512,39 @@ fn markings(p: V, n: V, mut out: Rgb, pal: &Palette, side: bool, fit: &Fit) -> R
     out
 }
 
+/// The light left in the air intake, 1 outside it: the game draws no sky occlusion there, so the paint holds it. The
+/// cowl's side (|x| 1.50) and the splitter plate facing it (0.74) start on one raked lip, y 4.12 at z 0.38 to y 2.52 at
+/// z -0.47; a point `d` behind the lip and `w` from the other wall sees (1 - d / hypot(d, w)) / 2 of its side open.
+fn intake_light(p: V, n: V) -> f32 {
+    let (ax, y, z) = (p[0].abs(), p[1], p[2]);
+    let out = n[0] * p[0].signum();
+    if !(0.3..1.52).contains(&ax) || !(1.0..6.5).contains(&y) || !(-0.8..0.6).contains(&z) {
+        return 1.0;
+    }
+    let d = (4.12 + (z - 0.38) * 1.882 - y) / 2.131;
+    let open = |w: f32| (1.0 - d / d.hypot(w)) / 2.0;
+    let light = if out < -0.5 && ax > 1.4 {
+        open(0.76) * 0.7 // the cowl's inside: the body beside it closes the front too
+    } else if n[2] < -0.5 && z > 0.5 && ax > 0.7 {
+        open(0.9) // the ramp's underside
+    } else if out > 0.3 && (0.7..0.8).contains(&ax) {
+        // The splitter plate, seen past the lip: the photos' dark gap, darkest at the floor.
+        open(0.76).powf(1.4) * (0.4 + 0.6 * clamp01((z + 0.5) / 1.0))
+    } else if out > 0.3 && ax < 0.7 {
+        // The body ahead of it, fading out up to the cowl's roof, down to its floor and forward.
+        let fade = clamp01((0.6 - z) / 0.35) * clamp01((z + 0.65) / 0.3) * clamp01((d + 1.2) / 0.8);
+        1.0 - (1.0 - open(0.9).powf(0.8).max(0.3)) * fade
+    } else {
+        1.0
+    };
+    // Below the cowl's floor: back to full light.
+    light + (1.0 - light) * clamp01((-0.6 - z) / 0.2)
+}
+
 /// The paint as 232 shows it after years of desert sun: panels of slightly different shade, a mottled fade, bleached
 /// on the upper faces, grime in streaks running aft, soot behind the gun and on the aft fuselage round the nozzles,
 /// and the panel lines as dark grooves.
-fn wear(p: V, n: V, mut out: Rgb, at: &Place, fit: &Fit) -> Rgb {
+pub(crate) fn wear(p: V, n: V, mut out: Rgb, at: &Place, fit: &Fit) -> Rgb {
     let (x, y, z) = (p[0], p[1], p[2]);
     let ax = x.abs();
     let lines = panel_lines(p, at, fit);
@@ -552,7 +579,8 @@ fn wear(p: V, n: V, mut out: Rgb, at: &Place, fit: &Fit) -> Rgb {
     let aft = clamp01((-6.1 - y) / 1.6) * f(ax < 1.6 && z < 0.35);
     let soot = (0.55 * gun + 0.45 * aft * (0.7 + 0.6 * value_noise(p.map(|c| c / 0.2), 75))).clamp(0.0, 0.7);
     out = out.map(|c| c * (1.0 - soot) + 0.012 * soot);
-    out.map(|c| (c * (1.0 - 0.55 * lines)).clamp(0.0, 1.0))
+    let light = intake_light(p, n);
+    out.map(|c| (c * (1.0 - 0.55 * lines) * light).clamp(0.0, 1.0))
 }
 
 #[cfg(test)]
@@ -606,10 +634,10 @@ mod tests {
         assert_eq!(camo([-0.5, 6.3, 0.45], left), 0, "sand on the left above the band");
         assert_eq!(camo([0.5, 6.5, 0.3], right), 1, "brown on the right round the roundel");
         assert_eq!(camo([0.5, 7.6, 0.3], right), 0, "sand on the right behind the radome");
-        // The canopy's arches light grey, its sill in the camouflage.
+        // The canopy's arches in the sand paint, its sill in the camouflage.
         let up = [0.0, 0.0, 1.0];
         let arch = srgb(colour([0.0, 4.35, 1.6], up, &FIT));
-        assert!(arch.iter().all(|&c| c > 150) && arch[0].abs_diff(arch[2]) < 15, "the bow grey: {arch:?}");
+        assert!((0..3).all(|t| arch[t].abs_diff(SAND[t]) < 20), "the bow sand: {arch:?}");
         // From above, over the wings: all three colours, each a fair share.
         let mut seen = [0; 3];
         for i in 0..200 {
@@ -625,6 +653,18 @@ mod tests {
             }
         }
         assert!(seen.iter().all(|&s| s > 1500), "camouflage shares {seen:?}");
+    }
+
+    #[test]
+    fn the_intake_is_dark_behind_its_lip() {
+        let out = [-1.0, 0.0, 0.0];
+        assert!(intake_light([-0.74, 2.6, -0.2], out) < 0.15, "the splitter plate behind the lip");
+        assert!(intake_light([-0.62, 3.9, 0.0], out) < 0.8, "the body beside the lip");
+        assert!(intake_light([-0.62, 5.8, 0.2], out) > 0.95, "the body well ahead");
+        assert!(intake_light([-0.6, 4.4, 0.59], out) > 0.95, "no edge along the roof's height");
+        for p in [[-1.55, 3.0, 0.2], [-0.5, 3.5, 0.9], [-0.6, -5.0, 0.0]] {
+            assert_eq!(intake_light(p, out), 1.0, "the cowl's outside, the body above it, the tail: {p:?}");
+        }
     }
 
     #[test]

@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15C Baz from outside (2026-12-23; [research/f15baz.md](research/f15baz.md) §6):** `iaf-sim models` makes its
+  model from the FlightGear F-15 as 802 of 133 Squadron: one seat, our paint after photos, launchers on the
+  wing pylons, every ready-made load on its rails and pylons, the conformal tanks shown when the load has them, its own
+  exterior round its seat, 106 Squadron's art on the other jets. The AI's Baz jets wear it; the Hangar's row stays
+  SOON. `modern-iaf/tests/test_baz_model.gd`.
 - **The F-15I's front cockpit from outside, and its gear's doors shut (2026-12-23; [../../docs/f15i.md](../../docs/f15i.md)
   §7.1):** the tub, glare shield, HUD and ejection seat show through the canopy; with the gear up the doors close its
   wells; each seat leaves with its crew member. Setup stops on a model with a piece in no part, and
@@ -2311,7 +2316,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   window draws no frame).
 - **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz is not flyable:** it has its own flight model and definition ([flight-model.md](flight-model.md) §9.27,
   [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts) and its 3D cockpit's model (§3.3 there; the
-  cockpit's layout file waits in `tools/f15c/cockpit.json`), and no displays of its own or exterior yet, so the Jet list
+  cockpit's layout file waits in `tools/f15c/cockpit.json`), and no displays of its own yet, so the Jet list
   shows it as SOON and no mission flies it; an AI-flown Baz flies the F-15I's entry. Its stations,
   loads and ready loads are in ([research/f15baz.md](research/f15baz.md) §2.3; `test_sim_baz_stores.gd`,
   `loadout::tests::baz_*`). The Python 4 is drawn as the Python 5 and the EL/L-8222 as an ALQ-131. Open: the take-off

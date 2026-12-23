@@ -74,18 +74,21 @@ const F15: &[&str] = &[
     "crates/iaf-tools/data/f15-livery",
     "Cargo.lock:image",
 ];
-/// Modern IAF's Ra'am made from the FlightGear F-15 (iaf_tools::raam): its paint, pictures and descriptor
-/// (aircraft::describe_glb), our parts and points, its tail numbers.
+/// Modern IAF's Ra'am and Baz made from the FlightGear F-15 (iaf_tools::raam): its paint, pictures and descriptor
+/// (aircraft::describe_glb), our parts and points, their tail numbers.
 const RAAM: &[&str] = &[
     "crates/iaf-tools/src/raam.rs",
     "crates/iaf-tools/src/raam_paint.rs",
+    "crates/iaf-tools/src/baz_paint.rs",
     "crates/iaf-tools/src/raster.rs",
     "crates/iaf-tools/src/aircraft.rs",
     "crates/iaf-tools/src/sim_files.rs",
     "crates/iaf-formats/src/model.rs",
     "crates/iaf-formats/src/xfile.rs",
     "crates/iaf-tools/data/raam",
+    "crates/iaf-tools/data/baz",
     "shared/extra/planes/f15i/f15i.tail.json",
+    "shared/extra/planes/f15c/f15c.tail.json",
     "Cargo.lock:rayon",
 ];
 /// The sim's compilers (`iaf_tools::sim`, `sim_bases`, `sim_cockpit`) and every module they reach.
@@ -626,9 +629,9 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
             vec![data.join("airbases"), data.join("parking.json"), data.join("circuits.json"), data.join("furniture")],
         ),
         "sim-fm" => (a.join(iaf_tools::sim_fm0::MD_DIR).join("bd.ibx"), vec![]),
-        // Its inputs are code and the data built into it (STEP_SOURCES). Its output: the 3D cockpit's shell, written
-        // last (reborn's `models` writes the Ra'am's f15i.glb too, without it).
-        "sim-models" => (a.join(iaf_tools::raam::DIR).join(iaf_tools::raam::COCKPIT_FG), vec![]),
+        // Its inputs are code and the data built into it (STEP_SOURCES). Its output: the Baz's 3D cockpit's shell,
+        // written last (reborn's `models` writes the Ra'am's f15i.glb too, without the shells).
+        "sim-models" => (a.join(iaf_tools::raam::BAZ.dir()).join(iaf_tools::raam::COCKPIT_FG), vec![]),
         "sim-scenery" => (a.join(THEATRE).join("scenery/manifest.json"), vec![]),
         // The ambientCG materials and the trees' foliage, composed last (`steps::textures_into`).
         "sim-textures" => (a.join("thirdparty/ambientcg/trees/foliage.json"), vec![]),

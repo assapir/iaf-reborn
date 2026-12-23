@@ -188,12 +188,14 @@ func setup(load: Array, db: RefCounted, descriptor: Dictionary, pilon_of: Callab
 	_sync()
 
 
-## The descriptor with conformal tanks on (`cft`): the fuselage stations move onto the tanks (its `stations_cft`).
+## The descriptor with conformal tanks on (`cft`): the fuselage stations and the pod's lugs move onto the tanks (its
+## `stations_cft` and `lugs_cft`).
 static func with_cft(descriptor: Dictionary, cft: bool) -> Dictionary:
 	if not cft or not descriptor.has("stations_cft"):
 		return descriptor
 	var d := descriptor.duplicate(true)
 	d.stations.merge(d.stations_cft, true)
+	d.get("lugs", {}).merge(d.get("lugs_cft", {}), true)
 	return d
 
 

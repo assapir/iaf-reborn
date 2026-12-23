@@ -406,15 +406,15 @@ fn f15(a: &Path, probe: &str, pr: &dyn Progress, cancel: &AtomicBool) -> Result<
     Ok(Outcome::Done)
 }
 
-/// Modern IAF's `sim-models`: the F-15I Ra'am made from the FlightGear F-15 (iaf_tools::raam); skipped offline
-/// without its sources, the Ra'am then absent from the Hangar until setup runs again online.
+/// Modern IAF's `sim-models`: the F-15I Ra'am and the F-15C Baz made from the FlightGear F-15 (iaf_tools::raam);
+/// skipped offline without its sources, the Ra'am then absent from the Hangar until setup runs again online.
 pub(crate) fn raam(a: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
     let src = a.join("source/f15");
     let have = f15::SOURCE.iter().chain(iaf_tools::raam::COCKPIT_SOURCE).all(|d| thirdparty::file_done(&src, d));
     if !have && !reachable(F15_PROBE) {
         return Ok(Outcome::Skipped(
-            "GitHub cannot be reached (offline?): the F-15I Ra'am and its cockpit are not made (a Ra'am made before \
-             stays as it was); run setup again online"
+            "GitHub cannot be reached (offline?): the F-15I Ra'am, its cockpit and the F-15C Baz are not made (those \
+             made before stay as they were); run setup again online"
                 .into(),
         ));
     }

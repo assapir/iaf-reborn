@@ -507,6 +507,14 @@ static func plane_file(plane: String, rel: String) -> String:
 	return Settings.converted(Settings.planes_folder().path_join(plane).path_join(rel))
 
 
+## Shows or takes off the conformal fuel tanks of a model that has them as a node of their own, off as it loads (the
+## F-15C Baz: crates/iaf-tools/src/f15.rs TANKS_NODE); no change to any other.
+func show_conformal_tanks(on: bool) -> void:
+	var n := root_frame.get_node_or_null("conformal_tanks") as Node3D
+	if n != null:
+		n.visible = on
+
+
 func setup(gltf_scene: Node3D, descriptor: Dictionary, type := -1, on_ground := false) -> void:
 	scene = gltf_scene
 	desc = descriptor

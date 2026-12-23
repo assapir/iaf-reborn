@@ -1,0 +1,227 @@
+{
+ "part_rules": {
+  "SpdbrU": {
+   "visible": true
+  },
+  "Hook": {
+   "visible": true
+  }
+ },
+ "format": 1,
+ "name": "f15c",
+ "root": "f15c",
+ "label": "F15",
+ "fm_section": "F-15",
+ "type": 110,
+ "types": [],
+ "objects": [],
+ "scale": 5.0,
+ "eye": [
+  0.0,
+  0.97,
+  -5.56
+ ],
+ "height": -2.28,
+ "gun": [
+  1.25,
+  0.5,
+  -1.75
+ ],
+ "end_wing": {
+  "left": [
+   -6.525,
+   0.33,
+   4.2
+  ],
+  "right": [
+   6.525,
+   0.33,
+   4.2
+  ]
+ },
+ "stations_cft": {
+  "StationC": [
+   -2.01,
+   -0.717,
+   3.2
+  ],
+  "StationD": [
+   -1.99,
+   -0.7,
+   -0.57
+  ],
+  "StationF": [
+   1.99,
+   -0.7,
+   -0.57
+  ],
+  "StationG": [
+   2.01,
+   -0.717,
+   3.2
+  ]
+ },
+ "lugs_cft": {
+  "StationD": [
+   -1.72,
+   -0.735,
+   -0.2
+  ]
+ },
+ "stations": {
+  "StationA": [
+   -3.355,
+   0.072,
+   1.59
+  ],
+  "StationB": [
+   -2.95,
+   -0.08,
+   2.1808
+  ],
+  "StationC": [
+   -1.55,
+   -0.88,
+   3.2
+  ],
+  "StationCha": [
+   1.0,
+   -0.92,
+   3.0
+  ],
+  "StationD": [
+   -1.55,
+   -0.88,
+   -0.57
+  ],
+  "StationE": [
+   0.0,
+   -1.14,
+   1.25
+  ],
+  "StationF": [
+   1.55,
+   -0.88,
+   -0.57
+  ],
+  "StationFla": [
+   -1.0,
+   -0.92,
+   3.0
+  ],
+  "StationG": [
+   1.55,
+   -0.88,
+   3.2
+  ],
+  "StationGun": [
+   1.25,
+   0.5,
+   -1.75
+  ],
+  "StationH": [
+   2.95,
+   -0.08,
+   2.1808
+  ],
+  "StationI": [
+   3.355,
+   0.072,
+   1.59
+  ]
+ },
+ "lugs": {
+  "StationB": [
+   -2.95,
+   -0.055,
+   2.1808
+  ],
+  "StationC": [
+   -1.55,
+   -0.88,
+   3.2
+  ],
+  "StationD": [
+   -1.55,
+   -0.88,
+   -0.57
+  ],
+  "StationE": [
+   0.0,
+   -1.1,
+   1.25
+  ],
+  "StationF": [
+   1.55,
+   -0.88,
+   -0.57
+  ],
+  "StationG": [
+   1.55,
+   -0.88,
+   3.2
+  ],
+  "StationH": [
+   2.95,
+   -0.055,
+   2.1808
+  ]
+ },
+ "rails": {
+  "StationA": [
+   [
+    -3.355,
+    0.072,
+    1.59
+   ],
+   [
+    -2.545,
+    0.072,
+    1.59
+   ]
+  ],
+  "StationI": [
+   [
+    3.355,
+    0.072,
+    1.59
+   ],
+   [
+    2.545,
+    0.072,
+    1.59
+   ]
+  ]
+ },
+ "landing_light": {
+  "part": "LdgF",
+  "at": [
+   0.0,
+   -0.55,
+   -0.13
+  ]
+ },
+ "cockpit_cut": {
+  "half": 0.62,
+  "below": 0.45,
+  "ahead": 1.35,
+  "aft": 0.5,
+  "drop": [
+   "pilot",
+   "canopy",
+   "LdgF",
+   "LdgL",
+   "LdgR",
+   "LdgDr"
+  ]
+ },
+ "notes": {
+  "types": "none: type 110 stays the converted F-15's (reborn); Modern IAF flies this folder by the definition's plane key (PlayerAircraft.plane_for)",
+  "eye": "the seat's eye measured on setup's model",
+  "canopy": "one piece, turning up about its aft end (hinge)",
+  "stations": "the wing pylons (B, H) the Ra'am's, a missile on each of their launchers (A, I and rails); the four fuselage missile stations (C, D, F, G) with an AIM-7's body on the intake trunk's lower corner, one behind the other as FlightGear's F-15 has them; the centreline (E) the 1998 F-15's",
+  "cockpit_cut": "the wings, intakes and tails seen from the seat: the pilot, canopy and gear out, the cockpit's box (m about the eye) left to the 3D cockpit",
+  "stations_cft": "the same four on the conformal tanks (the model's node conformal_tanks, not shown until a load fits them); lugs_cft the pod's lugs under the left tank",
+  "lugs": "a store's lugs go up into its pylon's foot (B, E, H)"
+ }
+}

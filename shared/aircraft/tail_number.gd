@@ -12,7 +12,8 @@
 # with `art` (a picture's path) is a squadron's painted art in place of a number, its width from the picture's
 # shape; each mark is drawn on both sides, a number reading front to back on the left, art mirrored on the right (the
 # same paint seen from the other side; with `mirror` false, art that reads as text, read front to back on the left and
-# back to front on the right, as a number): as decals, or, with `normal`, as quads (_quads).
+# back to front on the right, as a number; with `inner`, on the inner face of each of two fins): as
+# decals, or, with `normal`, as quads (_quads).
 extends RefCounted
 
 ## The Settings autoload's script, for its statics: tests preload this before the autoloads exist.
@@ -96,17 +97,18 @@ static func mark(scene: Node3D, model: String, k: int) -> void:
 			d.set_meta("tail", full)
 			if art != "":
 				d.set_meta("art", art)
-			d.texture_albedo = tex if art == "" or side < 0 or not m.get("mirror", true) else _art(art, true)
+			var out := Vector3(-side if m.get("inner", false) else side, 0, 0)
+			d.texture_albedo = tex if art == "" or out.x < 0 or not m.get("mirror", true) else _art(art, true)
 			var c: Array = m.get("colour", [1, 1, 1])
 			d.modulate = Color(c[0], c[1], c[2])
 			d.size = Vector3(w, x1 - x0, h)
 			d.upper_fade = 0.0
 			d.lower_fade = 0.0
-			d.normal_fade = 0.5  # only the faces looking out on its side: not the far side of the fin
+			# Only the faces looking out on its side: not the far side of the fin (`fade` 0: all round, a radome).
+			d.normal_fade = float(m.get("fade", 0.5))
 			d.distance_fade_enabled = true
 			d.distance_fade_begin = FADE
 			d.distance_fade_length = FADE / 4
-			var out := Vector3(side, 0, 0)
 			var basis := Basis(out.cross(Vector3.DOWN), out, Vector3.DOWN)  # the texture's top up, read from outside
 			d.transform = Transform3D(basis, Vector3(side * (x0 + x1) / 2, float(m.foot[0]) + h / 2, float(m.foot[1])))
 			scene.add_child(d)

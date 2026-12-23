@@ -263,10 +263,14 @@ const DROP: &[&str] = &[
     "CanopyBackCover",
 ];
 
-/// Left out of the F-15C only: the two-seat canopy and the conformal tanks with their pylons.
-const DROP_C: &[&str] = &["f15d-canopy", "CFT-left", "CFT-right", "CFT-left-pylons", "CFT-right-pylons"];
-/// Left out of the F-15I only: the single-seat canopy (with the cover behind the seat).
-const DROP_I: &[&str] = &["f15c-canopy"];
+/// The two-seat canopy and the single-seat one (with the cover behind the seat): each jet leaves the other's out.
+const CANOPY_2: &[&str] = &["f15d-canopy"];
+const CANOPY_1: &[&str] = &["f15c-canopy"];
+/// The conformal tanks with their pylons.
+pub(crate) const TANKS: &[&str] = &["CFT-left", "CFT-right", "CFT-left-pylons", "CFT-right-pylons"];
+/// The node of conformal tanks the jet flies without until its load fits them (Modern IAF's F-15C: [`crate::raam`]):
+/// not shown (KHR_node_visibility), so whatever loads the model leaves them out until it shows the node.
+pub(crate) const TANKS_NODE: &str = "conformal_tanks";
 /// The rear cockpit's parts kept from f15-interior-back.ac (the F-15I's): its tub, side consoles, glare shield,
 /// instrument panel and seat (the rudder pedals are left out).
 const COCKPIT_BACK: &[&str] = &["interior-back", "Consoles", "InsideStructure"];
@@ -279,6 +283,10 @@ const COCKPIT: &[&str] = &["InteriorBucket", "GlareShield", "HudGlareShield", "a
 
 /// The pylons: FlightGear's object and the original's station its foot goes to.
 const PYLONS: &[(&str, &str)] = &[("su59-l", "StationB"), ("su59-r", "StationH"), ("su59-c", "StationE")];
+
+/// The left wing pylon's outer missile launcher (LAU-128) with its adapter (ADU-552), beside [`PYLONS`]' first.
+/// FlightGear's other three stand at other heights and places along their pylons, so this one is mirrored for them.
+pub(crate) const LAUNCHER: &[&str] = &["lau128-l1", "adu552-l1"];
 
 /// The nozzles' rings: each petal object `<name>.<k>` is FlightGear's petal turned k · 22.5° about the nozzle's axis
 /// (x) through its centre (nozzle-L/R.xml).
@@ -557,12 +565,18 @@ pub struct Stats {
 
 /// Which jet [`assemble`] makes from the FlightGear files.
 pub(crate) struct Variant {
-    /// The F-15I: the two-seat canopy, the conformal tanks with their pylons, the rear cockpit and a back-seater.
-    pub(crate) raam: bool,
+    /// The two-seat canopy, the rear cockpit and a back-seater (the F-15I).
+    pub(crate) two_seat: bool,
+    /// The conformal tanks with their pylons.
+    pub(crate) tanks: bool,
     /// FlightGear's gear legs (LdgF / LdgL / LdgR); false leaves them out (the caller adds its own).
     pub(crate) fg_gear: bool,
     /// The back-seater as its own part `pilotB` (else both crew are `pilot`).
     pub(crate) split_crew: bool,
+    /// The equipment bay behind a single seat, under the canopy's deck.
+    pub(crate) bay: bool,
+    /// The wing pylons' missile launchers ([`LAUNCHER`]), two on each.
+    pub(crate) launchers: bool,
 }
 
 /// What [`assemble`] made, in the fitted frame: the body's pieces, the parts, the helpers, the livery's triangles
@@ -581,15 +595,18 @@ pub(crate) struct Assembled {
 /// pieces read and left out, the gear doors opened, the pylons on `o`'s stations, the moving parts on their hinges,
 /// the crew and the afterburners' helpers (steps 1-5 of the module's list).
 pub(crate) fn assemble(src: &Path, o: &Original, var: Variant) -> Result<Assembled> {
-    let raam = var.raam;
     let read = |f: &str| -> Result<ac3d::Model> {
         let b = std::fs::read(src.join(f)).with_context(|| format!("reading {f}"))?;
         ac3d::parse(&String::from_utf8_lossy(&b)).with_context(|| f.to_string())
     };
     let main = read("f15c.ac")?;
-    let variant_drop = if raam { DROP_I } else { DROP_C };
-    let mut all: Vec<Piece> =
-        pieces(&main, ac, TEXTURES).into_iter().filter(|p| !p.is(DROP) && !p.is(variant_drop)).collect();
+    let canopy_drop = if var.two_seat { CANOPY_1 } else { CANOPY_2 };
+    let mut all: Vec<Piece> = pieces(&main, ac, TEXTURES)
+        .into_iter()
+        .filter(|p| {
+            (!p.is(DROP) || var.launchers && p.is(LAUNCHER)) && !p.is(canopy_drop) && (var.tanks || !p.is(TANKS))
+        })
+        .collect();
     let skin: Vec<Skin> =
         all.iter().flat_map(|p| &p.tris).filter(|t| t.0.texture == "livery").map(|t| (t.1, t.2, t.3)).collect();
     for (file, c) in NOZZLES {
@@ -604,18 +621,18 @@ pub(crate) fn assemble(src: &Path, o: &Original, var: Variant) -> Result<Assembl
         }
     }
     let pilot = read("pilot.ac")?;
-    for seat in if raam { &[[0.0; 3], BACKSEATER][..] } else { &[[0.0; 3]][..] } {
+    for seat in if var.two_seat { &[[0.0; 3], BACKSEATER][..] } else { &[[0.0; 3]][..] } {
         for mut p in pieces(&pilot, |v| add(ac(v), fg(*seat)), TEXTURES) {
             p.top = if var.split_crew && *seat == BACKSEATER { "pilotB" } else { "pilot" }.into();
             all.push(p);
         }
     }
     for p in pieces(&read("f15c-interior-front.ac")?, ac, TEXTURES) {
-        if COCKPIT.contains(&p.top.as_str()) {
+        if COCKPIT.contains(&p.top.as_str()) || var.bay && p.top == "avionics-bay" {
             all.push(Piece { top: "cockpit".into(), ..p });
         }
     }
-    if raam {
+    if var.two_seat {
         for p in pieces(&read("f15-interior-back.ac")?, ac, TEXTURES) {
             if COCKPIT_BACK.contains(&p.top.as_str()) {
                 all.push(Piece { top: "cockpitB".into(), ..p });
@@ -690,6 +707,18 @@ pub(crate) fn assemble(src: &Path, o: &Original, var: Variant) -> Result<Assembl
         for t in &mut p.tris {
             t.1 = t.1.map(|v| add(v, d));
         }
+        if *name == PYLONS[0].0 {
+            // The launchers go with their pylon, mirrored to its other side, then both to the right wing.
+            for p in all.iter_mut().filter(|p| p.is(LAUNCHER)) {
+                for t in &mut p.tris {
+                    t.1 = t.1.map(|v| add(v, d));
+                }
+                for x in [at[0], 0.0] {
+                    let other: Vec<Tri> = p.tris.iter().map(|t| mirrored(t, x)).collect();
+                    p.tris.extend(other);
+                }
+            }
+        }
     }
 
     // The moving parts, each about its hinge.
@@ -735,12 +764,26 @@ pub(crate) fn assemble(src: &Path, o: &Original, var: Variant) -> Result<Assembl
     Ok(Assembled { body: all, nodes, helpers, skin, scale: s, shift })
 }
 
+/// A triangle mirrored across the plane x = `x`.
+fn mirrored(t: &Tri, x: f32) -> Tri {
+    let order = [0, 2, 1]; // the winding kept facing out
+    (
+        t.0.clone(),
+        order.map(|k| [2.0 * x - t.1[k][0], t.1[k][1], t.1[k][2]]),
+        order.map(|k| [-t.2[k][0], t.2[k][1], t.2[k][2]]),
+        order.map(|k| t.3[k]),
+    )
+}
+
 /// Makes `out` (the glb) from the downloaded files in `src` and the original F-15 in `orig` (its converted folder):
 /// the F-15C 802, or with `raam` the F-15I.
 pub fn build(src: &Path, orig: &Path, out: &Path, raam: bool) -> Result<Stats> {
     let o = original(orig, "f15")?;
-    let Assembled { body, nodes, helpers, skin, scale: s, .. } =
-        assemble(src, &o, Variant { raam, fg_gear: true, split_crew: false })?;
+    let Assembled { body, nodes, helpers, skin, scale: s, .. } = assemble(
+        src,
+        &o,
+        Variant { two_seat: raam, tanks: raam, fg_gear: true, split_crew: false, bay: false, launchers: false },
+    )?;
     let body = Node { name: "f15".into(), at: [0.0; 3], tris: body.into_iter().flat_map(|p| p.tris).collect() };
     let triangles = body.tris.len() + nodes.iter().map(|n| n.tris.len()).sum::<usize>();
     let livery = if raam { livery_i(src)? } else { livery(src, &skin)? };
@@ -913,7 +956,7 @@ fn tint(img: &mut RgbaImage) {
     }
 }
 
-/// A marking of F-15C 802 (docs/aircraft-models.md §6.1): our picture (`data/f15-livery`, drawn as seen from the
+/// A marking of F-15C 802 (docs/aircraft-models.md §6.1): our picture (under `data`, drawn as seen from the
 /// jet's left), its width (m), its centre on the left half (our frame before the fit: x right, y up, z aft; m) and
 /// the way the surface faces there. The right half takes it mirrored across the centre line: text reads the same
 /// way there, art is mirrored (so it faces forward on both sides). `across`: a picture on a wing stands with its top
@@ -928,18 +971,11 @@ pub(crate) struct Mark {
 }
 
 macro_rules! mark {
-    ($f:literal, $w:expr, $at:expr, $facing:expr, $text:expr) => {
-        $crate::f15::mark!($f, $w, $at, $facing, $text, false)
+    ($png:expr, $w:expr, $at:expr, $facing:expr, $text:expr) => {
+        $crate::f15::mark!($png, $w, $at, $facing, $text, false)
     };
-    ($f:literal, $w:expr, $at:expr, $facing:expr, $text:expr, $across:expr) => {
-        $crate::f15::Mark {
-            png: include_bytes!(concat!("../data/f15-livery/", $f, ".png")),
-            width: $w,
-            at: $at,
-            facing: $facing,
-            text: $text,
-            across: $across,
-        }
+    ($png:expr, $w:expr, $at:expr, $facing:expr, $text:expr, $across:expr) => {
+        $crate::f15::Mark { png: $png, width: $w, at: $at, facing: $facing, text: $text, across: $across }
     };
 }
 
@@ -954,19 +990,19 @@ pub(crate) const DOWN: V = [0.0, -1.0, 0.0];
 /// earlier ones.
 const MARKS: &[Mark] = &[
     // The nose: the roundel under the canopy's rear, the name behind the radome, four kills, the tail number.
-    mark!("roundel", 0.57, [-0.62, 0.66, -5.49], LEFT, true),
-    mark!("name_802", 0.47, [-0.60, 0.60, -7.30], LEFT, true),
-    mark!("kills", 0.82, [-0.62, 0.80, -6.70], LEFT, true),
-    mark!("serial_nose", 0.29, [-0.62, 0.40, -6.52], LEFT, true),
+    mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.57, [-0.62, 0.66, -5.49], LEFT, true),
+    mark!(include_bytes!("../data/f15-livery/name_802.png"), 0.47, [-0.60, 0.60, -7.30], LEFT, true),
+    mark!(include_bytes!("../data/f15-livery/kills.png"), 0.82, [-0.62, 0.80, -6.70], LEFT, true),
+    mark!(include_bytes!("../data/f15-livery/serial_nose.png"), 0.29, [-0.62, 0.40, -6.52], LEFT, true),
     // A roundel above and under each wing, on the outer panel.
-    mark!("roundel", 0.60, [-4.9, 0.58, 4.0], UP, true),
-    mark!("roundel", 0.60, [-4.9, 0.46, 4.0], DOWN, true),
+    mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.60, [-4.9, 0.58, 4.0], UP, true),
+    mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.60, [-4.9, 0.46, 4.0], DOWN, true),
     // The outer faces of the fins: the red emblem, the bird of prey, the tail number.
-    mark!("emblem_802", 0.13, [-1.76, 2.97, 7.82], LEFT, false),
-    mark!("bird", 0.94, [-1.76, 2.16, 7.26], LEFT, false),
-    mark!("serial_fin", 0.68, [-1.76, 1.09, 7.07], LEFT, true),
+    mark!(include_bytes!("../data/f15-livery/emblem_802.png"), 0.13, [-1.76, 2.97, 7.82], LEFT, false),
+    mark!(include_bytes!("../data/f15-livery/bird.png"), 0.94, [-1.76, 2.16, 7.26], LEFT, false),
+    mark!(include_bytes!("../data/f15-livery/serial_fin.png"), 0.68, [-1.76, 1.09, 7.07], LEFT, true),
     // The inner faces: 133 Squadron's black band with the eagle's head (wider than the fin; the fin takes its part).
-    mark!("band_133", 2.4, [-1.74, 2.615, 7.66], RIGHT, false),
+    mark!(include_bytes!("../data/f15-livery/band_133.png"), 2.4, [-1.74, 2.615, 7.66], RIGHT, false),
 ];
 
 /// How far off its surface a marking reaches (m): the curve of the fuselage under it, not the next surface.
@@ -1204,6 +1240,9 @@ pub(crate) fn write_glb(
         if let Some(m) = mesh_of(&mut bin, n, &mut accessors, &mut meshes) {
             node["mesh"] = json!(m);
         }
+        if n.name == TANKS_NODE {
+            node["extensions"] = json!({"KHR_node_visibility": {"visible": false}});
+        }
         nodes.push(node);
         kids.push(nodes.len() - 1);
     }
@@ -1247,7 +1286,7 @@ pub(crate) fn write_glb(
     while !bin.len().is_multiple_of(4) {
         bin.push(0);
     }
-    let doc = json!({
+    let mut doc = json!({
         "asset": {
             "version": "2.0",
             "generator": "iaf-reborn iaf-convert",
@@ -1264,6 +1303,9 @@ pub(crate) fn write_glb(
         "bufferViews": views,
         "buffers": [{"byteLength": bin.len()}],
     });
+    if parts.iter().any(|n| n.name == TANKS_NODE) {
+        doc["extensionsUsed"] = json!(["KHR_node_visibility"]);
+    }
     let mut js = serde_json::to_vec(&doc)?;
     while !js.len().is_multiple_of(4) {
         js.push(b' ');

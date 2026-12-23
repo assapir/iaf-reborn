@@ -1057,7 +1057,7 @@ mod tests {
             "converted/own/keys.json",
             "converted/own/iaf.ibx",
             "converted/own/resource/md/bd.ibx",
-            "converted/own/planes/f15i/cockpit_fg.glb",
+            "converted/own/planes/f15c/cockpit_fg.glb",
             "converted/terrain/israel/scenery/manifest.json",
             "converted/terrain/iran/meta.json",
         ] {
