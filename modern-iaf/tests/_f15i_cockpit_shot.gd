@@ -55,6 +55,9 @@ const VIEWS := [
 ]
 const MISSION := "hatzerim_free"
 const RAAM := 5  # the unit record f15i's number (modern-iaf/data/db/units/f15i.json)
+## Another F-15's (_f15c_cockpit_shot.gd): the pictures' first name and its views.
+var tag := "f15i"
+var views := VIEWS
 
 
 func run() -> void:
@@ -83,7 +86,7 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	await fly(tv, 1.0)
 	var c3d = tv.cockpit_3d
-	check(c3d != null and c3d.find_child("JFS_HANDLE", true, false) != null, "the F-15I's 3D cockpit")
+	check(c3d != null and c3d.find_child("JFS_HANDLE", true, false) != null, "the %s's 3D cockpit" % tag)
 	if c3d == null:
 		return
 	for name in OS.get_environment("SHOT_HIDE").split(",", false):  # knock-outs, as _cockpit_sharp_shot.gd's
@@ -137,7 +140,7 @@ func run() -> void:
 	if OS.get_environment("SHOT_CANOPY") != "":
 		tv.aircraft.canopy_open = 1.0  # the flight model takes it (sim_flight.gd _canopy_pull)
 		night += "_open"
-	for v in VIEWS:
+	for v in views:
 		if only.is_empty() or v[0] in only:
 			await _shot(tv, v, dir, night)
 	if OS.get_environment("SHOT_PROBE") != "":
@@ -209,10 +212,12 @@ const PHOTO_LEAN := Vector3(-0.0125, 0.009, 0.029) * 0.5
 
 func _shot(tv: Node, v: Array, dir: String, night: String) -> void:
 	tv.views.lean_to = PHOTO_LEAN if String(v[0]).begins_with("photo") or v[0] == "cold" else null
+	if v.size() > 4:  # a view with its own camera place
+		tv.views.lean_to = v[4]
 	var cp = tv.cockpit
 	cp.focal_3d = cp.get_viewport_rect().size.x / 2.0 / tan(deg_to_rad(v[3]) / 2.0) if v[3] > 0.0 else 0.0
 	tv.views.snap = Vector2(deg_to_rad(v[1]), deg_to_rad(v[2]))
 	await fly(tv, 0.6)
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(dir.path_join("f15i_%s%s.png" % [v[0], night]))
+	root.get_texture().get_image().save_png(dir.path_join("%s_%s%s.png" % [tag, v[0], night]))
 	print("SHOT ", v[0], night, " canopy ", tv.aircraft.canopy_open)

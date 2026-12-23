@@ -1,0 +1,1195 @@
+{
+"about": "Each control's state in the sim, as f15i_status.json: per node of the F-15C Baz's 3D cockpit (tools/f15c/cockpit3d.py), status works, partly, moves (moves, nothing else happens) or none, with a short note. A control the Ra'am has too works through the same system and keeps its note (page numbers there: TO 1F-15E-1). A node named BAZ_* is the Baz's own (modern-iaf/docs/research/f15baz.md §3.3).",
+"controls": {
+"FIRE_EXT": {
+"status": "partly",
+"note": "A click holds TEST (the switch springs back): the engine fire and AMAD FIRE lights and the voice warning; a drag up DISCH fires the extinguisher."
+},
+"MASTER_ARM": {
+"status": "works"
+},
+"BAZ_PANEL_SW": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the switch under MASTER ARM; no source shows its name."
+},
+"EMER_JETT": {
+"status": "works",
+"note": "Jettisons the stores."
+},
+"BAZ_STEER_MODE": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the steering mode, NAV, TCN or ILS, on the HSI."
+},
+"EMER_BRAKE": {
+"status": "works",
+"note": "A click pulls the handle (the brakes and steering on the JFS accumulator, no anti-skid), the next resets it; the handle is drawn at rest. With the utility system's circuit A lost (the course's hydraulic failure) the brakes and the nose wheel steering work only with it pulled (TO 1F-15E-1 p. 3-32)."
+},
+"HUD_AG": {
+"status": "works",
+"note": "Selects its master mode."
+},
+"BAZ_MODE_ADI": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the master mode panel's ADI button."
+},
+"BAZ_MODE_VI": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the master mode panel's VI button."
+},
+"PEDAL_ADJ": {
+"status": "moves"
+},
+"BAZ_TONE_SIL": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the landing gear warning tone silenced."
+},
+"PITCH_RATIO": {
+"status": "works",
+"note": "AUTO follows the schedule; EMERG locks the pitch ratio mid-range and takes the mechanical ARI off; it matters with the pitch CAS off."
+},
+"HOOK": {
+"status": "works",
+"note": "DOWN lowers the hook, UP raises it on utility pressure (the HOOK caution in the systems' data). Down on the runway it catches a cable."
+},
+"ALT_GEAR": {
+"status": "works",
+"note": "Pulled, it lowers the gear, also with the utility system's circuit A lost (TO 1F-15E-1 p. 3-32); once pulled the gear keeps coming down."
+},
+"JFS_HANDLE": {
+"status": "works",
+"note": "Pulled, it starts the JFS (the starter step), as the JFS switch."
+},
+"EMER_VENT": {
+"status": "works",
+"note": "Pulled: cabin pressure dumped, the ECS air to the cockpit off, the windshield's air hot (TO p. 1-143)."
+},
+"BAZ_HSI_HDG": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the horizontal situation indicator's heading and course knobs."
+},
+"BAZ_HSI_CRS": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the horizontal situation indicator's heading and course knobs."
+},
+"BAZ_ADI_L": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the attitude indicator's knob."
+},
+"BAZ_ADI_R": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the attitude indicator's knob."
+},
+"FUEL_QTY_SEL": {
+"status": "works",
+"note": "The quantity indicator's selector (also Shift + U)."
+},
+"FUEL_BINGO_SET": {
+"status": "works",
+"note": "The bingo index 100 lb up by a click, down by the wheel."
+},
+"BAZ_MFD_ROCKER_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the lower left display's rocker; no source shows its name."
+},
+"BAZ_MFD_ROCKER_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the lower left display's rocker; no source shows its name."
+},
+"BAZ_MFD_ROCKER_3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the lower left display's rocker; no source shows its name."
+},
+"JETT_KNOB": {
+"status": "works"
+},
+"BAZ_VSD_CONT": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radar scope's picture control."
+},
+"BAZ_VSD_SYM": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radar scope's picture control."
+},
+"BAZ_VSD_BRT": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radar scope's picture control."
+},
+"BAZ_TEWS_INT": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the warning scope's brightness."
+},
+"BAZ_UFCD_ENT": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_LNG": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_MSN": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_COM": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_CURSOR": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_TOP0": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_BOTTOM0": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_TOP1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_BOTTOM1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_TOP2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_BOTTOM2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_TOP3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_BOTTOM3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_TOP4": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_BOTTOM4": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_K1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_K2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_K3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_K4": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"PWR_UFCD": {
+"status": "works",
+"note": "The up-front display's power, with the other displays'."
+},
+"BAZ_UFCD_DSPLY": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"HUD_BRT": {
+"status": "works",
+"note": "The HUD's power: OFF and on by a click; the wheel turns its brightness."
+},
+"INS": {
+"status": "works",
+"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob, with the F-15E's titling, HOLD while moving and the INS's drift."
+},
+"BAZ_UFCD_BRT": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_ROCKER_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_ROCKER_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"BAZ_UFCD_ROCKER_3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+},
+"ROLL_RATIO": {
+"status": "works",
+"note": "AUTO follows the schedule; EMERG locks the roll ratio mid-range and takes the mechanical ARI off; it matters with the roll CAS off."
+},
+"RAMP_L": {
+"status": "moves",
+"note": "The sim's engine has no inlet ramps."
+},
+"RAMP_R": {
+"status": "moves",
+"note": "The sim's engine has no inlet ramps."
+},
+"ANTI_SKID": {
+"status": "works",
+"note": "NORM the anti-skid; PULSER brakes at 0.7; OFF locks the wheels under a hard pedal. Out of NORM the mechanical ARI is off with the gear handle down."
+},
+"LAND_TAXI": {
+"status": "works",
+"note": "The landing and taxi lights."
+},
+"FUEL_EXT_WING": {
+"status": "works",
+"note": "STOP REFUEL, NORM, STOP TRANS bottom to top (FUEL LOW overrides STOP TRANS)."
+},
+"FUEL_EXT_CTR": {
+"status": "works",
+"note": "STOP REFUEL, NORM, STOP TRANS bottom to top (FUEL LOW overrides STOP TRANS)."
+},
+"FUEL_CFT": {
+"status": "works",
+"note": "STOP REFUEL, NORM, STOP TRANS bottom to top (FUEL LOW overrides STOP TRANS)."
+},
+"FUEL_DUMP": {
+"status": "works",
+"note": "DUMP dumps the wing tanks and tank 1, 910 lb/min, until the BINGO caution drops it to NORM."
+},
+"CFT_EMERG_TRANS": {
+"status": "works",
+"note": "L or R: on the emergency generator that CFT's pump runs."
+},
+"EXT_TRANS": {
+"status": "works",
+"note": "WING/CTR or CONF TANK: which external tanks transfer first."
+},
+"SLIPWAY": {
+"status": "works",
+"note": "CLOSE, OPEN and ORIDE (the boom kept, READY off)."
+},
+"RADAR": {
+"status": "works",
+"note": "The radar's power."
+},
+"BAZ_RDR_RANGE": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+},
+"BAZ_RDR_FRAME": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+},
+"BAZ_RDR_EL": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+},
+"BAZ_RDR_SPL": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+},
+"BAZ_RDR_AZ": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+},
+"BAZ_RDR_CONTR": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+},
+"BAZ_RDR_MODE": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+},
+"IFF_MODE4": {
+"status": "works",
+"note": "Mode 4 OUT, A, B."
+},
+"BAZ_IFF_M4AB": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+},
+"IFF_M4_LIGHT": {
+"status": "partly",
+"note": "The reply switch is kept; the sim has no mode 4 interrogator, so REPLY lights on the lamp test only."
+},
+"IFF_MASTER": {
+"status": "partly",
+"note": "LOW, NORM, EMERG: EMERG and NORM work; LOW's reduced sensitivity has no interrogator to read it."
+},
+"BAZ_IFF_M1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+},
+"BAZ_IFF_M2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+},
+"BAZ_IFF_M3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+},
+"BAZ_IFF_MC": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+},
+"BAZ_AAI_MASTER": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the interrogator's master knob."
+},
+"BAZ_FOUR_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+},
+"BAZ_FOUR_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+},
+"BAZ_FOUR_3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+},
+"BAZ_FOUR_GUARD_GUARD": {
+"status": "moves",
+"note": "The guard lifts and closes."
+},
+"BAZ_FOUR_GUARD": {
+"status": "moves",
+"note": "The guard lifts and closes."
+},
+"LT_FORMATION": {
+"status": "works",
+"note": "The six green formation lights, from off to full (TO p. 1-137)."
+},
+"EXT_LIGHTS": {
+"status": "works",
+"note": "OFF, 1 to 5, BRT, FLASH: the position lights' brightness, with the generators' power (TO p. 1-137)."
+},
+"LT_ANTI_COLL": {
+"status": "works",
+"note": "The three red anti-collision lights, flashing (TO p. 1-137; the rate inferred)."
+},
+"LT_TAIL_FLOOD": {
+"status": "works",
+"note": "OFF, DIM, BRT: the two lamps lighting the vertical tails."
+},
+"BAZ_BIT_SEL": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the built-in test panel."
+},
+"BAZ_BIT_INIT": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the built-in test panel."
+},
+"BAZ_BIT_MODE": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the built-in test panel."
+},
+"BAZ_ILS_FREQ": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the ILS frequency."
+},
+"RIC_ILS": {
+"status": "partly",
+"note": "The knob sets the ILS audio's level; no ILS ident tone is modelled."
+},
+"BAZ_TCN_XY": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the TACAN channel and mode."
+},
+"BAZ_TCN_CHAN": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the TACAN channel and mode."
+},
+"BAZ_TCN_MODE": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the TACAN channel and mode."
+},
+"BAZ_DL_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the data link's switch."
+},
+"BAZ_REC_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the recorder's switch."
+},
+"BAZ_PWR_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the power switches of the new panel."
+},
+"BAZ_DL_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the data link's switch."
+},
+"BAZ_REC_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the recorder's switch."
+},
+"BAZ_PWR_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the power switches of the new panel."
+},
+"FLAP": {
+"status": "works",
+"note": "The flaps up or down (the flaps key's)."
+},
+"RUD_TRIM": {
+"status": "works",
+"note": "The rudder trim, a quarter of the pedal at its stops; T/O TRIM centres it."
+},
+"BAZ_UHF_CHAN": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+},
+"BAZ_UHF_MODE": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+},
+"BAZ_UHF_F1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+},
+"BAZ_UHF_F2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+},
+"BAZ_UHF_F3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+},
+"BAZ_UHF_SET": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+},
+"RIC_CIPHER": {
+"status": "works",
+"note": "CIPHER TEXT ONLY / NORM on the radios."
+},
+"BAZ_CIPHER_UHF": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the secure radio's code switch."
+},
+"BAZ_UHF_VOL": {
+"status": "works",
+"note": "UHF 1's volume."
+},
+"UHF_ANT": {
+"status": "moves",
+"note": "The sim's radios have no antennas to select."
+},
+"BAZ_GREC": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the guard receiver."
+},
+"BAZ_ADF": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: UHF direction finding."
+},
+"RIC_VW_SILENCE": {
+"status": "works",
+"note": "Silences the voice warnings and the warning tones for one minute (key Ctrl + Alt + Q)."
+},
+"TEWS_LAUNCH_VOL": {
+"status": "works",
+"note": "The threat warning's launch tone."
+},
+"TEWS_VOL": {
+"status": "works",
+"note": "The threat warning's tones' volume (the new-threat tone)."
+},
+"RIC_ICS": {
+"status": "works",
+"note": "The intercom's volume."
+},
+"RIC_WPN": {
+"status": "works",
+"note": "The weapon tones' volume."
+},
+"CAS_YAW": {
+"status": "works",
+"note": "OFF drops the yaw damper and takes roll CAS off; ON engages it."
+},
+"CAS_ROLL": {
+"status": "works",
+"note": "OFF moves the ailerons by the stick through the roll ratio, no rate feedback; ON engages it only with yaw CAS engaged."
+},
+"CAS_PITCH": {
+"status": "works",
+"note": "OFF flies on the hydromechanical system (half the loop's gain and damping, no g command) and takes roll CAS off; ON engages it."
+},
+"BAZ_ALT_HOLD": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the autopilot's altitude hold."
+},
+"BAZ_ATT_HOLD": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the autopilot's attitude hold."
+},
+"TO_TRIM": {
+"status": "works",
+"note": "Held: the roll trim runs to the take-off position (the T/O TRIM light in the systems' data). The sim has no pitch trim."
+},
+"BAZ_FREQ_KNOB": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+},
+"OXY_EMERG": {
+"status": "works",
+"note": "EMERGENCY and TEST MASK: oxygen under pressure, the LOX drawn faster; NORMAL."
+},
+"OXY_100": {
+"status": "works",
+"note": "100 % or NORMAL: the LOX drawn faster at 100 %."
+},
+"OXY_SUPPLY": {
+"status": "works",
+"note": "ON lets the LOX reach the mask; OFF above a 10,000 ft cabin brings hypoxia."
+},
+"GEN_L": {
+"status": "works",
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+},
+"GEN_R": {
+"status": "works",
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+},
+"EMER_GEN": {
+"status": "works",
+"note": "AUTO, MAN, ISOLATE (TO p. 1-18A): the emergency generator runs on the utility hydraulic pumps; in AUTO with a main generator off line (on the ground it shuts off 30 s after the first one comes on line), in MAN and ISOLATE whenever the pumps turn it; ISOLATE keeps it on the emergency/essential bus alone and cuts the rear cockpit's bus. With both generators failed in the air it holds the displays; when the course's failure keeps it off in AUTO, MAN brings it (TO p. 3-23). Which end of the switch is AUTO is inferred (the TO lists the positions in this order)."
+},
+"ENG_CONTR_L": {
+"status": "works",
+"note": "ON: the engine's primary control. OFF: the secondary mode (TO section I, \"Engine\"): no afterburner, about 70 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
+},
+"ENG_CONTR_R": {
+"status": "works",
+"note": "ON: the engine's primary control. OFF: the secondary mode (TO section I, \"Engine\"): no afterburner, about 70 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
+},
+"ENG_MASTER_L_GUARD": {
+"status": "works",
+"note": "The guard lifts and closes; the switch under it works the engine's fuel (ENG MASTER)."
+},
+"ENG_MASTER_L": {
+"status": "works",
+"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Ctrl + Alt + 1 / 2 move the left / right switch."
+},
+"EXT_PWR": {
+"status": "works",
+"note": "OFF, NORM, RESET (springs back to NORM; TO p. 1-19): with the ground power unit plugged in (a cold jet on the ground), NORM puts external power on the buses until the left generator comes on line. Its positions' order on the switch (OFF down, RESET up) is inferred."
+},
+"JFS": {
+"status": "works",
+"note": "The JFS (the starter step): ON starts it and cranks the right engine; with the throttles at IDLE the left follows once the right runs; it goes OFF by itself once the engines sustain themselves. With the right running, ON again turns the left alone."
+},
+"ENG_MASTER_R_GUARD": {
+"status": "works",
+"note": "The guard lifts and closes; the switch under it works the engine's fuel (ENG MASTER)."
+},
+"ENG_MASTER_R": {
+"status": "works",
+"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Ctrl + Alt + 1 / 2 move the left / right switch."
+},
+"BAZ_NAV_11": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_12": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_13": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_1E": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_21": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_22": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_23": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_31": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_32": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_33": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_41": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_42": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_43": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_51": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_52": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_53": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_RDY": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_DATA": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_MODE": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_NAV_INT": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+},
+"BAZ_BLANK_KNOB": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+},
+"BAZ_BLANK_SW": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+},
+"BAZ_COMPASS_KNOB": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the compass control panel."
+},
+"BAZ_COMPASS_SW": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the compass control panel."
+},
+"LOX_TEST": {
+"status": "works",
+"note": "Held: the liquid oxygen gauge's needle runs to 0, with the OXY LOW caution below 2 litres, and back on release."
+},
+"ANTI_FOG": {
+"status": "works",
+"note": "COLD, NORMAL, HOT: the windshield's fog."
+},
+"ANTI_ICE_WSHLD": {
+"status": "moves",
+"note": "The sim has no icing."
+},
+"ANTI_ICE_PITOT": {
+"status": "moves",
+"note": "The sim has no icing."
+},
+"ANTI_ICE_ENG": {
+"status": "moves",
+"note": "The sim has no icing."
+},
+"TEMP_MODE": {
+"status": "works",
+"note": "AUTO holds the knob's cockpit temperature; MAN lets the outside air pull on it; OFF lets it drift to the outside's."
+},
+"TEMP_KNOB": {
+"status": "works",
+"note": "The cockpit temperature, 15 to 30 °C."
+},
+"AIR_SOURCE": {
+"status": "works",
+"note": "BOTH, L ENG, R ENG or OFF: with its engine running the cabin keeps its pressure schedule; OFF lets the cabin climb to the jet's altitude."
+},
+"LT_CONSOLE": {
+"status": "works",
+"note": "At night it dims the backlit labels, with INST (their mean): OFF dark, the middle as modelled, full brighter."
+},
+"BAZ_LT_CONSOLE_R": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a lights knob the shared lighting has no part for."
+},
+"LT_TEST": {
+"status": "works",
+"note": "Held, every lamp lights."
+},
+"BAZ_LT_AUX": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a lights knob the shared lighting has no part for."
+},
+"LT_STBY_COMP": {
+"status": "works",
+"note": "ON lights the standby compass, its brightness by INST PNL (TO p. 1-138)."
+},
+"LT_INST": {
+"status": "works",
+"note": "At night it dims the backlit labels, with INST (their mean): OFF dark, the middle as modelled, full brighter."
+},
+"BAZ_LT_ENG": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a lights knob the shared lighting has no part for."
+},
+"LT_WARN_CAUT": {
+"status": "works",
+"note": "By day it varies the LOCK/SHOOT lights. Turned to its top (RESET) it dims the warning, caution and advisory lights and then varies them; INST PNL at OFF or STORM FLOOD at BRT brings them back bright."
+},
+"LT_FLOOD": {
+"status": "works",
+"note": "At night it dims the floodlights: OFF dark, the middle as modelled, full brighter."
+},
+"BAZ_LAMPS_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the block of brown caps; no source shows its use."
+},
+"BAZ_LAMPS_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the block of brown caps; no source shows its use."
+},
+"BAZ_LAMPS_3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the block of brown caps; no source shows its use."
+},
+"BAZ_WIN_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the panel with three windows; no source shows its use."
+},
+"BAZ_WIN_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the panel with three windows; no source shows its use."
+},
+"BAZ_WIN_3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the panel with three windows; no source shows its use."
+},
+"BAZ_SMALL_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a small panel; no source shows its use."
+},
+"BAZ_SMALL_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: a small panel; no source shows its use."
+},
+"CANOPY_JETT": {
+"status": "works",
+"note": "Unlocked and pulled aft, the canopy leaves and the handle stays (TO p. 1-158)."
+},
+"BAZ_CM_SW_1": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+},
+"BAZ_CM_SW_2": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+},
+"BAZ_CM_SW_3": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+},
+"BAZ_CM_GUARD_GUARD": {
+"status": "moves",
+"note": "The guard lifts and closes."
+},
+"BAZ_CM_GUARD": {
+"status": "moves",
+"note": "The guard lifts and closes."
+},
+"BAZ_CM_PUSH": {
+"status": "moves",
+"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+},
+"CANOPY": {
+"status": "works",
+"note": "Forward closes and locks the canopy (the canopy step), aft opens it."
+},
+"lamp_master_caution_0": {
+"status": "works",
+"note": "Lit by a new caution of the jet's systems (the generators, the boost system, the engine controls and oil, the hydraulic pumps, the fuel, CAS and the ratios, anti-skid, the hook, the oxygen); pressing it puts it out until the next one. The caution stays on until its cause is gone."
+},
+"lamp_eng_fire_0": {
+"status": "works",
+"note": "L ENG FIRE: lit by a fire in the left engine or by FIRE EXT at TEST. Pressed, it shuts off that engine's fuel and bleed air, so the engine winds down (a fire from battle damage needs the extinguisher) and the JFS does not crank it; pressed again, the fuel is restored. The armed light's striped edge is not drawn."
+},
+"lamp_eng_fire_1": {
+"status": "works",
+"note": "R ENG FIRE: lit by a fire in the right engine (a lesson's engine fire is the right engine's) or by FIRE EXT at TEST. Pressed, it shuts off that engine's fuel and bleed air, so the engine winds down (a lesson's fire then goes out; a fire from battle damage needs the extinguisher) and the JFS does not crank it; pressed again, the fuel is restored. The armed light's striped edge is not drawn."
+},
+"EJECT_HANDLE": {
+"status": "works",
+"note": "Three pulls within a second eject, as the E key."
+},
+"side_stick": {
+"status": "works",
+"note": "The centre stick tilts with the stick's keys or the joystick; the mouse does not move it."
+},
+"throttle": {
+"status": "partly",
+"note": "Both throttles slide together with the throttle keys or the joystick's axis; each lever alone goes between OFF and IDLE with Ctrl + Shift + 1 / 2 (its finger lift), so each engine starts and stops on its own. Each lever is drawn at its own place; the mouse does not move them."
+},
+"throttle_l": {
+"status": "works"
+},
+"gear_handle": {
+"status": "works"
+},
+"ASI": {
+"status": "works"
+},
+"ALT": {
+"status": "works"
+},
+"AOA": {
+"status": "works"
+},
+"ACC": {
+"status": "works",
+"note": "The load factor, g."
+},
+"VVI": {
+"status": "works"
+},
+"CABIN_ALT": {
+"status": "works"
+},
+"SBY_ASI": {
+"status": "works"
+},
+"SBY_ALT": {
+"status": "works"
+},
+"RPM_L": {
+"status": "works"
+},
+"FTIT_L": {
+"status": "works"
+},
+"FF_L": {
+"status": "works"
+},
+"NOZ_L": {
+"status": "works"
+},
+"OIL_L": {
+"status": "works"
+},
+"RPM_R": {
+"status": "works"
+},
+"FTIT_R": {
+"status": "works"
+},
+"FF_R": {
+"status": "works"
+},
+"NOZ_R": {
+"status": "works"
+},
+"OIL_R": {
+"status": "works"
+},
+"HYD_PC1": {
+"status": "works",
+"note": "PC1 on the left engine's pump (which engine drives PC1 is inferred: the TO's flow diagram is a picture)."
+},
+"HYD_PC2": {
+"status": "works",
+"note": "PC2 on the right engine's pump."
+},
+"HYD_UTL": {
+"status": "works",
+"note": "The utility system on its two pumps, one on each engine: the left's 3,000 psi, the right's 2,775 psi (TO p. 1-21); the right engine alone reads the right pump."
+},
+"PRATIO": {
+"status": "works",
+"note": "The pitch ratio."
+},
+"CLOCK_H": {
+"status": "works"
+},
+"CLOCK_M": {
+"status": "works"
+},
+"SBY_ADI_ball": {
+"status": "works"
+},
+"ADI_ball": {
+"status": "works"
+},
+"HSI_CARD": {
+"status": "partly",
+"note": "The compass card turns; the course and bearing pointers do not move."
+},
+"FUEL_QTY": {
+"status": "works",
+"note": "The selector, the needle, TOTAL, LEFT and RIGHT, BIT and the bingo index."
+},
+"FUEL_BINGO": {
+"status": "works",
+"note": "The bingo index on the dial."
+},
+"compass_card": {
+"status": "works"
+},
+"OXY_PRESS": {
+"status": "works",
+"note": "The oxygen supply's pressure."
+},
+"LOX": {
+"status": "works",
+"note": "The liquid oxygen, 0 to 5 litres."
+},
+"HUD_DAY": {
+"status": "works",
+"note": "As the HUD DAY / AUTO / NIGHT switch key."
+},
+"hotas_mic": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_spdbrk": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_boat": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_wpn_mode": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_tdc": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_coolie": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_ant_elev": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_laser": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_cmd": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_trim": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_castle": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_auto_acq": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_pickle": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_trigger": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_paddle": {
+"status": "works",
+"note": "Moves with its key."
+},
+"hotas_nws": {
+"status": "works",
+"note": "Moves with its key."
+},
+"lamp_amad_fire": {
+"status": "partly",
+"note": "Lights with FIRE EXT at TEST and on the lamp test: the sim has no AMAD fire. It cannot be pressed."
+},
+"lamp_canopy": {
+"status": "works",
+"note": "CANOPY UNLOCKED: lit until the canopy is closed and locked."
+},
+"lamp_gear_nose_0": {
+"status": "works"
+},
+"lamp_gear_left_0": {
+"status": "works"
+},
+"lamp_gear_right_0": {
+"status": "works"
+},
+"lamp_gear_transit_0": {
+"status": "works",
+"note": "Lit while a leg is not locked where the handle points."
+},
+"lamp_flap_transit": {
+"status": "works",
+"note": "FLAP, yellow: lit while the flaps move."
+},
+"lamp_flap_down": {
+"status": "works",
+"note": "FLAP, green: lit with the flaps down."
+},
+"caution_0_2": {
+"status": "works",
+"note": "Caution light: BST SYS MAL."
+},
+"caution_0_6": {
+"status": "works",
+"note": "Caution light: IFF MODE 4."
+},
+"caution_0_7": {
+"status": "works",
+"note": "Caution light: L GEN."
+},
+"caution_0_8": {
+"status": "works",
+"note": "Caution light: HYD."
+},
+"caution_0_9": {
+"status": "works",
+"note": "Caution light: PITCH RATIO."
+},
+"caution_0_10": {
+"status": "works",
+"note": "Caution light: L ENG CONTR."
+},
+"caution_0_11": {
+"status": "works",
+"note": "Caution light: CAS YAW."
+},
+"caution_0_13": {
+"status": "works",
+"note": "Caution light: FUEL LOW."
+},
+"caution_1_4": {
+"status": "works",
+"note": "Caution light: AV BIT."
+},
+"caution_1_5": {
+"status": "works",
+"note": "Caution light: R GEN."
+},
+"caution_1_6": {
+"status": "works",
+"note": "Caution light: OIL PRESS."
+},
+"caution_1_7": {
+"status": "works",
+"note": "Caution light: ROLL RATIO."
+},
+"caution_1_8": {
+"status": "works",
+"note": "Caution light: R ENG CONTR."
+},
+"caution_1_9": {
+"status": "works",
+"note": "Caution light: CAS ROLL."
+},
+"caution_1_11": {
+"status": "works",
+"note": "Caution light: BINGO."
+},
+"caution_1_12": {
+"status": "works",
+"note": "Caution light: HOOK."
+},
+"caution_2_0": {
+"status": "works",
+"note": "Caution light: EMER BST ON."
+},
+"caution_2_2": {
+"status": "works",
+"note": "Caution light: ANTI SKID."
+},
+"caution_2_3": {
+"status": "works",
+"note": "Caution light: XFER PUMP."
+},
+"caution_2_4": {
+"status": "works",
+"note": "Caution light: AUTO PLT."
+},
+"caution_2_5": {
+"status": "works",
+"note": "Caution light: CAS PITCH."
+},
+"caution_2_8": {
+"status": "works",
+"note": "Caution light: OXYGEN."
+},
+"lamp_rwr_ai": {
+"status": "works",
+"note": "Lit while the threat warning sees a fighter's radar."
+},
+"lamp_rwr_sam": {
+"status": "works",
+"note": "Lit while the threat warning sees a surface-to-air missile's radar."
+},
+"lamp_lock_shoot_l": {
+"status": "works",
+"note": "In A/A: steady with a radar lock, flashing with the shoot cue."
+},
+"lamp_lock_shoot_r": {
+"status": "works",
+"note": "In A/A: steady with a radar lock, flashing with the shoot cue."
+},
+"lamp_ar_ready": {
+"status": "works",
+"note": "Lit with the slipway door open and utility pressure, out in contact."
+},
+"lamp_m4_reply_0": {
+"status": "partly",
+"note": "Lights on the lamp test only: the sim has no mode 4 interrogator."
+},
+"lamp_to_trim_0": {
+"status": "works",
+"note": "T/O TRIM: the trims at the take-off position while the button is held."
+},
+"lamp_jfs_ready_0": {
+"status": "partly",
+"note": "Lit while the JFS runs, from the crank until it shuts down."
+},
+"MPD_L": {
+"status": "partly",
+"note": "The radar scope draws the F-15I's radar format until the F-15C's own is built."
+},
+"MPD_R": {
+"status": "partly",
+"note": "The round warning scope draws the F-15I's warning format until its own is built."
+},
+"MPCD": {
+"status": "partly",
+"note": "The lower left display draws the F-15I's formats until its own are known."
+},
+"UFC_LCD": {
+"status": "partly",
+"note": "The up-front display draws the F-15I's up-front controller until its own pages are known."
+}
+}
+}

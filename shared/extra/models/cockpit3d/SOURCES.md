@@ -8,6 +8,10 @@ docs/f15i.md §4.1), the F-15I's, are our own. Its shell (`f15i.json` `shell`, t
 canopy, GPL 2.0 only) is made by setup on the player's machine and is not in this folder. The dials' faces it shares
 with that F-15 (material `fg_photo`) carry only UV coordinates into the shell's texture: the game takes the texture
 from setup's shell, so no FlightGear pixel is in `f15i.glb`.
+`f15c.glb`, `f15c.json` (`tools/f15c/cockpit3d.py --glb`, after TO 1F-15A-1's foldouts, US Government work, public
+domain, and the photographs named in modern-iaf/docs/research/f15baz.md §3.3, none of them in the file), `f15c_controls.json` and
+`f15c_status.json` (hand-written), the F-15C Baz's, are our own; they sit in the same setup-made shell and take its dials' faces
+the same way.
 The pilot's bodies (`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb`, `f35i_pilot_female.glb`,
 `f15i_pilot.glb`, `f15i_pilot_female.glb`) have their own section, "The pilot's bodies", at the end. The rest of this file is the FlightGear F-16's.
 

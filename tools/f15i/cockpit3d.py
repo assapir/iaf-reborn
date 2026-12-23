@@ -36,6 +36,8 @@ _spec = importlib.util.spec_from_file_location("f35_cockpit3d", os.path.join(HER
 f35 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(f35)  # its builders only: its main() runs as a script alone
 
+# What tools/f15c/cockpit3d.py (the F-15C Baz: this module with its own panel, consoles and places) sets for its jet.
+NAME, SHELL = "f15i", "cockpit_fg.glb"
 OUT_DIR = sys.argv[sys.argv.index("--") + 1]
 PREVIEW = os.environ.get("PREVIEW", "")
 PRESENT_SCALE = f35.PRESENT_SCALE  # the cockpit-view model's half size about the eye (tools/f35i/bc.py)
@@ -1771,10 +1773,10 @@ def export(out):
         o.location = at
     for name, o in named.items():
         o.name = o.data.name = name
-    root = bpy.data.objects.new("f15i_cockpit3d", None)
+    root = bpy.data.objects.new(NAME + "_cockpit3d", None)
     kit.scene().collection.objects.link(root)
     keep = set(named.values()) | set(moving) | {gear_lamp}
-    body = kit.join([o for o in kit.scene().objects if o.type == 'MESH' and o not in keep], "f15i_cockpit3d_body")
+    body = kit.join([o for o in kit.scene().objects if o.type == 'MESH' and o not in keep], NAME + "_cockpit3d_body")
     for o in [body] + moving + list(named.values()):
         o.parent = root
     # The grips' switches ride on their grip (their place kept), a light on the canopy's frame or its button.
@@ -1823,8 +1825,8 @@ def export(out):
     def lens(key):
         return [round(c, 3) for c in
                 flat.lens[key].node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value[:3]]
-    meta = {"source": "ours, tools/f15i/cockpit3d.py --glb", "eye": [round(v, 5) for v in EYE_G],
-            "shell": "cockpit_fg.glb", "shell_tint": SHELL_TINT,
+    meta = {"source": f"ours, tools/{NAME}/cockpit3d.py --glb", "eye": [round(v, 5) for v in EYE_G],
+            "shell": SHELL, "shell_tint": SHELL_TINT,
             "lean_forward": [-0.10, -0.30], "scale": 1.0 / PRESENT_SCALE,
             "day_fill": DAY_FILL, "day_fills": DAY_FILLS,
             "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
@@ -1859,7 +1861,7 @@ def export(out):
                      "EMD": [0.09, 0.11, 0.09]}
     meta["readouts"] = READOUTS
     meta["emer_gen_lit"] = ["MPCD", "EMD"]  # all that stays lit on the emergency generator alone (docs/f15i.md)
-    meta["blank_power"] = {n: f"f15i/power/{n.lower()}" for n in PLACES["power"]}  # each lit by its rocker too
+    meta["blank_power"] = {n: f"f15i/power/{n.lower()}" for n in PLACES.get("power", {})}  # each lit by its rocker too
     meta["blank"]["UFC_LCD"] = [0.14, 0.05, 0.072]  # P1: the UFC's windows dark maroon, their floor ~35/11/16 of 255 under dim text, the bars ~38/28/28, glass and bars close in tone (review 28: [0.16, 0.072, 0.10] read as one red block at half size)
     # Dark glass (P1's unlit faces read dark grey-green, not black, not the sky's blue): a faint, blurred clear-coat
     # sheen and the glow brighter toward the edge (cockpit3d.gd _blank_screens); a low specular, as at 0.12 (and a

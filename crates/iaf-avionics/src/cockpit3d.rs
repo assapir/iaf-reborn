@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 101] = [
+pub const INPUTS: [&str; 102] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -111,6 +111,7 @@ pub const INPUTS: [&str; 101] = [
     "vtrs_rec",      // the F-15I's VTRS recording (IafMpd vtrs)
     "vtrs_eot",      // its tape at the end
     "oxy_psi",       // the oxygen regulator's supply pressure, psi (IafFlight.cabin)
+    "pitch_ratio",   // the F-15's pitch ratio, 0.05 to 1 (IafFlight.f15_systems)
 ];
 
 fn slot(name: &str) -> usize {
@@ -420,10 +421,10 @@ enum Lamp {
     VtrsEot,
 }
 
-/// The F-15I's caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
-/// pp. 1-37 to 1-38: ENGINE, FLT CONTR and HYD the major category lights): (lamp key, legend in
-/// iaf-flight `SixDof::cautions15`).
-pub const JET_LAMPS: [(&str, &str); 8] = [
+/// The F-15s' caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
+/// pp. 1-37 to 1-38: ENGINE, FLT CONTR and HYD the major category lights; from XFER PUMP on, the F-15C panel's own
+/// lights, TO 1F-15A-1 FO-1): (lamp key, legend in iaf-flight `SixDof::cautions15`); a key of two rows lights on either.
+pub const JET_LAMPS: [(&str, &str); 24] = [
     ("jet_engine", "ENGINE"),
     ("jet_flt_contr", "FLT CONTR"),
     ("jet_hyd", "HYD"),
@@ -432,6 +433,22 @@ pub const JET_LAMPS: [(&str, &str); 8] = [
     ("jet_fuel_low", "FUEL LOW"),
     ("jet_l_gen", "L GEN"),
     ("jet_r_gen", "R GEN"),
+    ("jet_xfer_pump", "XFER PUMP"),
+    ("jet_bingo", "BINGO FUEL"),
+    ("jet_cas_pitch", "CAS PITCH"),
+    ("jet_cas_roll", "CAS ROLL"),
+    ("jet_cas_yaw", "CAS YAW"),
+    ("jet_pitch_ratio", "PITCH RATIO"),
+    ("jet_roll_ratio", "ROLL RATIO"),
+    ("jet_anti_skid", "ANTI-SKID"),
+    ("jet_hook", "HOOK"),
+    ("jet_oxygen", "OXY LOW"),
+    ("jet_l_eng_contr", "L ENG CONTR"),
+    ("jet_r_eng_contr", "R ENG CONTR"),
+    ("jet_oil_press", "L OIL PRESS"),
+    ("jet_oil_press", "R OIL PRESS"),
+    ("jet_mode4", "IFF MODE 4"),
+    ("jet_auto_plt", "AUTO PLT"),
 ];
 
 fn lamp_of(key: &str) -> Option<Lamp> {
@@ -654,6 +671,8 @@ impl Cockpit3d {
             "instrumentation/airspeed-indicator/indicated-speed-kt" => return s("ias_kt"),
             "instrumentation/altimeter/indicated-altitude-ft" => return s("alt_ft"),
             "velocities/mach" => return s("mach"),
+            "f15c/accel-g" => return s("normal_g"), // the F-15C's accelerometer
+            "f15c/pitch-ratio" => return s("pitch_ratio"),
             "f16/avionics/vvi-indicated-speed-fps" => return Src::Div(slot("vs_fpm"), 60.0),
             "engines/engine[0]/n2" => return Src::Mul(slot("rpm"), 100.0),
             "engines/engine[0]/ftit-degc" => return s("ftit_c"),
@@ -1093,7 +1112,10 @@ impl Cockpit3d {
             M4Reply => false,
             VtrsRec => b("vtrs_rec"),
             VtrsEot => b("vtrs_eot"),
-            Jet(k) => self.jet.iter().any(|c| c.0 == JET_LAMPS[k as usize].1),
+            Jet(k) => {
+                let key = JET_LAMPS[k as usize].0;
+                JET_LAMPS.iter().any(|(n, legend)| *n == key && self.jet.iter().any(|c| c.0 == *legend))
+            }
             // CHAFF / FLARE (p. 3-45): flashing while dispensing, steady with the dispenser empty.
             CmChaff | CmFlare => {
                 let (n, ago) = if l == CmChaff { ("chaff_n", "chaff_ago_s") } else { ("flare_n", "flare_ago_s") };
@@ -1263,6 +1285,24 @@ mod tests {
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &flags }, true)[1..], [false, true]);
         let s = sw(&c, &[(FIRE_EXT, -1.0)]);
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true)[1..], [true, true]);
+    }
+
+    #[test]
+    fn the_f15c_panel_lights_its_own_cautions_and_reads_g() {
+        let mut c = cockpit(&["jet_cas_yaw", "jet_hook", "jet_oxygen"]);
+        let mut v = frame_inputs();
+        v[slot("normal_g")] = 3.5;
+        let s = sw(&c, &[]);
+        c.set_jet_cautions(&["CAS YAW".to_string(), "OXY LOW".to_string()]);
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![true, false, true]);
+        assert_eq!(c.prop("f15c/accel-g", &v, &|_| f64::NAN), 3.5);
+        v[slot("pitch_ratio")] = 0.4;
+        assert_eq!(c.prop("f15c/pitch-ratio", &v, &|_| f64::NAN), 0.4);
+        let mut c = cockpit(&["jet_oil_press", "jet_mode4"]);
+        for engine in ["L OIL PRESS", "R OIL PRESS"] {
+            c.set_jet_cautions(&[engine.to_string()]);
+            assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![true, false], "{engine}");
+        }
     }
 
     #[test]

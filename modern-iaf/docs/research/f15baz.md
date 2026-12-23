@@ -70,14 +70,14 @@ lacks the model it draws, the cockpit, the head-down displays and everything end
   multifunction displays, a radar "upgraded to fire the AIM-120", the Python 4 with the DASH helmet, a new HOTAS,
   "enhanced data-links", a new EW suite, mission computers, GPS-embedded navigation, better cooling and full rewiring.
   The D models also carry a satellite communications dome on the spine[^twz-photos][^twz-f15d].
-- **Today's cockpit:** an IAF photo published on X around 10 January 2024 shows F-15A 692's front cockpit[^twz-cockpit]:
-  - a large portrait colour display in a new centre console;
-  - an Astronautics UFCD in place of the old up-front panel: a 5.7 in colour LCD with 20 "software selectable
-    switches" and a keypad;
-  - the old radar scope with its sunshade still on the left.
-
-  TWZ adds that two more displays may be out of the frame (unconfirmed). The photo's licence is not stated. It is a
-  reference only. Whether every Baz has this cockpit is open.
+- **Today's cockpit:** an IAF photo published on X around 10 January 2024 shows F-15A 692's front cockpit from the
+  side[^twz-cockpit]. An Astronautics up-front control display (UFCD) stands in the middle, in place of the old radio
+  and HUD panels: a portrait colour LCD with keys round it and a keypad[^ufcd]. The old radar scope with its sunshade
+  is still left of it. TWZ describes a large portrait display and a UFCD; the photo shows one unit, the UFCD. The
+  lower panel is out of the picture. Its newest source is a book's photos of about 2005. §3.3 lists the cockpit panel
+  by panel. The photo's licence is not stated: it is a reference only. Whether every Baz has this cockpit is open.
+- **"Three new multifunction displays"** (Janes 2003): one in the front cockpit and two in the rear one, as the
+  book's photos of a two-seater show them[^isradecal] (the count is inferred from the photos).
 - **Life extension (2009):** "the first-ever comprehensive upgrade" of the F-15C/Ds was being finalised: structure,
   wiring, hydraulics, air conditioning, "new avionics and displays", health monitoring, at least ten more
   years[^fg-2009]. Whether it was carried out as described is open.
@@ -159,13 +159,13 @@ roundels sit on the forward fuselage (979 three, 802 four, 832 a half)[^twz-phot
 
 ### 3.1 Two cockpits, two costs
 
-The Baz's cockpit can be built in one of two eras. The choice decides most of the reuse column of §5 and §9. It is
-the user's to make; this page only sets out both.
+The Baz's cockpit could be built in one of two eras. The user chose B, today's upgraded cockpit, on 21 December 2026;
+§3.3 has its sources panel by panel. The table sets out both.
 
 | | A: the US F-15C cockpit (pre-MSIP, as delivered) | B: today's Baz 2000 cockpit |
 |---|---|---|
-| sources | TO 1F-15A-1 (public domain mark, §7), with its instrument-panel foldout; Zaretto's F-15C front panel; public domain and CC photos (§3.2) | one IAF photo (2024, no stated licence), Janes 2003 via TWZ (three Elbit MFDs), Astronautics' UFCD brochure[^twz-cockpit] |
-| displays | VSD (radar), TEWS, ADI, HSI, armament panel; layouts in [../../../docs/real-mfd.md](../../../docs/real-mfd.md) from two simulator manuals[^bms][^dcs] | a portrait colour MFD, the old VSD, a UFCD; formats not public (every one inferred) |
+| sources | TO 1F-15A-1 (public domain mark, §7), with its instrument-panel foldout; Zaretto's F-15C front panel; public domain and CC photos (§3.2) | the photos of §3.3 (none of an upgraded cockpit has a free licence), Janes 2003 via TWZ (three Elbit MFDs), Astronautics' UFCD brochure[^twz-cockpit] |
+| displays | VSD (radar), TEWS, ADI, HSI, armament panel; layouts in [../../../docs/real-mfd.md](../../../docs/real-mfd.md) from two simulator manuals[^bms][^dcs] | a UFCD, the old VSD and TEWS scope, one multifunction display; formats not public (every one inferred) |
 | model | Zaretto's `f15c-interior-front.ac` made by setup (GPL-2.0-only, as the Ra'am's tub) with our animation names | ours in Blender after the photo, as the Ra'am's panel |
 | HUD | `real_hud/f15.rs` as is | `real_hud/f15.rs` (no source names a new HUD on the Baz) |
 | reuse of the Ra'am's | the 3D cockpit machinery (it already animates the F-16s' mechanical instruments); the Ra'am's `tews.gd`, `aa_rdr.gd`, `armt.gd` adapted to the round TEWS CRT, the VSD and the armament panel; the ADI and HSI as moving instruments, not `adi.gd` / `hsi.gd` pages (inferred) | `mpd.rs`'s frame and `ufc/f15.rs` adapted, the formats redrawn |
@@ -186,6 +186,71 @@ the user's to make; this page only sets out both.
 No free photo of an upgraded Baz cockpit was found (Commons categories "F-15A Baz", "F-15C Baz", "F-15D Baz" and
 "Cockpit of Boeing F-15 Eagle", 21 December 2026). An F-15C is one seat, so the Ra'am's back-seat questions
 ([f15i.md](f15i.md) §3.3) do not arise. An F-15D is flown from the front, and its rear seat is a later option (§9).
+
+### 3.3 The upgraded front cockpit, panel by panel
+
+Searched on 21 to 23 December 2026, in Hebrew and English. Two sources show an upgraded Baz's front cockpit:
+
+- **2005**: a photo walk-around in a book, pp. 118 to 123: an improved Baz with its paint worn, about 2005 (no date or
+  tail number printed)[^isradecal]. It shows the whole front panel, both consoles, the stick and the HUD. Not free.
+- **2024**: F-15A 692, January 2024, from the left rear (§2.2)[^twz-cockpit]. It shows the up-front display, the radar
+  scope's sunshade, the HUD, the canopy's bow and one mirror. Not free.
+
+Where the two differ, the model follows 2024. The parts the upgrade left alone are the F-15C's: TO 1F-15A-1's cockpit
+foldouts give their places and words[^to-a1], a public domain photo of an F-15A's cockpit their look[^c-nmusaf].
+
+| part | what is there | source |
+|---|---|---|
+| paint | black panel and consoles, black sheepskin on the seat's back, green cushion | 2005 |
+| up-front display | the UFCD: portrait display, five keys above, below and at each side, a keypad, ENT, CLR, LNG, MENU, MSN, COM, DAT, MRK, four double knobs, INS knob, MASTER CAUTION, AI and SAM lights, PWR, DSPLY, HUD and DAY / NIGHT / OFF switches | 2024 (it is there); its maker's picture (the face)[^ufcd] |
+| the same place before | a radio panel with dark digital windows and five knobs over a HUD and video panel | 2005 (not built) |
+| radar scope | the F-15C's, with its sunshade and SYM, BRT, CONT knobs | 2024, 2005 |
+| warning scope | the F-15C's round TEWS scope, INT knob | 2005 |
+| lower left display | one multifunction display, a glass about 13 cm square, five keys above, five at each side, a row below, rockers; the armament panel is gone | 2005 |
+| under it | the jettison knob with its red JETT button | 2005 |
+| right of it | a column with two switches; the upper one is the place of MASTER ARM (inferred) | 2005 |
+| fire panel | L and R engine and AMAD fire lights, the extinguisher switch on a striped plate | 2005, TO |
+| flight instruments | airspeed, angle of attack, accelerometer, attitude (ADI), horizontal situation (HSI), altimeter, vertical velocity, clock | 2005, TO |
+| centre column | EMERG JETT in a yellow ring, steer mode knob, emergency brake handle; A/G, ADI, VI buttons, beacon light, pedal adjust | 2005, TO |
+| engine instruments | two each of rpm, temperature, fuel flow, nozzle, oil; PC1, PC2 and utility pressure; fuel quantity with its selector | 2005, TO |
+| pedestal | standby airspeed, attitude and altimeter; an air outlet between circuit breakers | 2005, TO |
+| lower left | gear lights and handle, tone silence, pitch ratio gauge and switch, hook, emergency gear handle, flap lights, radio call plate | 2005, TO |
+| lower right | starter handle, cabin altimeter, caution lights, emergency vent handle | 2005, TO |
+| left wall | the canopy jettison grip, yellow with black bands | 2005 |
+| right wall | a unit with three windows and a guarded yellow switch under the hood's end (its use inferred: countermeasures), three checklist cards, the canopy handle: a black lever | 2005 |
+| left console | the F-15C's MISC, FUEL, RADAR, IFF, AAI, ILS / TACAN, CAS and throttle panels; new: a blank strip, a four-switch panel with a red guard, a six-switch DATA LINK / RECORDER / POWER panel, an audio panel, a panel with a big knob and a FREQ window | 2005, TO |
+| right console | the F-15C's oxygen, engine, ECS, temperature and interior light panels; new: a dark window and a keypad of grey keys with a square button (the navigation panel), a block of eight brown caps, a panel with three windows and knobs, a mostly blank panel | 2005, TO |
+| stick | an Israeli grip: a wide flat head with two hats, a red button at its left, trigger and paddle | 2005 |
+| throttles | the F-15C's two grips | TO |
+| HUD | the F-15A's: two braced posts, a tall glass and a lower one leaning aft, a camera between them | 2024, 2005 |
+| on the hood | a black box left of the HUD (its use open) | 2005 |
+| canopy bow | bolted black frame, a long mirror, a grab handle | 2024 |
+
+**No source shows, so nothing is built or a part only moves:** the lower panel in 2024; the pages of every display;
+the words on the lower left display's keys; the names and use of the new console panels' switches; the four small
+blocks on the right console's blank panel.
+
+**The up-front display's size.** Its sheet gives 8 × 10.3 × 1.1 in[^ufcd]. The sheet's own picture shows a face about
+as wide as tall: with its display at 3:4 the face is 203 × 195 mm. The model uses that (inferred). It fits the 239 mm
+between the radar scope and the warning scope on the TO's drawing.
+
+**The model.** `tools/f15c/cockpit3d.py` builds `shared/extra/models/cockpit3d/f15c.glb` from `front.json` and
+`consoles.json` beside it, with the F-15I's builder for the parts the two jets share (switches, throttles, canopy bow,
+mirrors); it sits in the F-15I's setup-made shell. The build stops on a legend a knob or handle hides from the pilot's
+eye. A control named `BAZ_*` is the Baz's own and, the radio's volume apart, only moves; `f15c_status.json` says what each waits for. The layout file
+`tools/f15c/cockpit.json` goes to `f15c/cockpit/` under `modern-iaf/data/planes/` when the jet's displays and weapons are in:
+that folder puts the jet on the Jet list (`sim_settings.gd` `_planes`).
+
+```sh
+blender -b --python tools/f15c/cockpit3d.py -- $PWD/assets/converted/own/planes/f15i \
+  --glb $PWD/shared/extra/models/cockpit3d/f15c.glb
+```
+
+**The rear cockpit** has two multifunction displays side by side[^isradecal]. It matters for the F-15D only.
+
+**Looked at without a cockpit photo:** the air force's site and its magazine's archive (refuses automated access),
+key.aero and Britmodeller (the same), Mako, Israel Defense (the 2024 photo again), Sky-High's page on jet 689,
+Wikimedia Commons, and videos named after the Baz (one shows a US cockpit).
 
 ## 4. Flight model
 
@@ -271,7 +336,7 @@ reuses the Ra'am's display frame and UFC with inferred formats.
 | definition and sim override | `shared/extra/planes/f15i/airframe.json`, `modern-iaf/data/planes/f15i.json` | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` |
 | unit record with stores | `f15i.json` (stations, racks, real load) | `f15c.json`, no pylons |
 | exterior, tail numbers | `raam.rs`, `f15i.tail.json` | reborn's `f15.rs` (no CFTs, one tail number) |
-| 3D cockpit | `shared/extra/models/cockpit3d/f15i.glb`, `modern-iaf/data/planes/f15i/cockpit/` | none |
+| 3D cockpit | `shared/extra/models/cockpit3d/f15i.glb`, `modern-iaf/data/planes/f15i/cockpit/` | the model `f15c.glb` (§3.3); its layout file waits in `tools/f15c/cockpit.json` |
 | switches, checklist, card | `modern-iaf/data/checklists/f15i.json` | none |
 | hangar still, front drawing, Arming art | made by setup | none |
 | course, calls, notebook | the course's `f15i` jet, 13 lessons | none |
@@ -284,7 +349,7 @@ reuses the Ra'am's display frame and UFC with inferred formats.
 
 ## 9. Proposed plan
 
-Phase 1 is built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
+Phase 1 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
 ends playable and testable. Each one updates [../status.md](../status.md), the controls doc and this page. Each
 visible phase (2, 3, 4 drawings, the front end) waits on its own branch with before / after pictures on the Approvals
 page until the user says yes. A model or cockpit look is matched to its reference photo from the same camera.
@@ -293,8 +358,8 @@ page until the user says yes. A model or cockpit look is matched to its referenc
 |---|---|---|---|
 | 1 Flight model and airframe (built, 23 December 2026) | the Baz's 6-DoF entry (§4) as the type "F-15C"; the definition `f15c` with its sim file in `modern-iaf/data/planes/` (cabin and oxygen, engine spool, gear limit, tail, gun rounds, receptacle, lights). The model, the HUD and the radar fields come with phases 2 to 4 | data difference | S |
 | 2 Exterior | the F-15C from `f15.rs` with the CFTs kept, our paint by `raam.rs`'s path (§6), tail numbers, LODs, hangar still, front drawing, Arming art; Tel Nof parking spots | data difference over the Ra'am's pipeline | M |
-| 3 Cockpit | era A or B (§3.1): A from Zaretto's front panel and TO 1F-15A-1's foldout; B ours after the 2024 photo; every control clickable or keyed; the HUD on its glass; the Jet list card leaves `SOON` | A: reuse of Zaretto plus the 3D cockpit machinery; B: new model, reused machinery | A: M; B: L |
-| 4a Displays | A: VSD, TEWS, armament panel from the Ra'am's scripts redrawn after real-mfd.md, ADI and HSI animated; B: the Ra'am's `mpd.rs` frame and formats on the Elbit displays, inferred | adapted | M |
+| 3 Cockpit (the model built, 23 December 2026, era B) | era A or B (§3.1): A from Zaretto's front panel and TO 1F-15A-1's foldout; B ours after the 2024 photo; every control clickable or keyed; the HUD on its glass; the Jet list card leaves `SOON` | A: reuse of Zaretto plus the 3D cockpit machinery; B: new model, reused machinery | A: M; B: L |
+| 4a Displays | A: VSD, TEWS, armament panel from the Ra'am's scripts redrawn after real-mfd.md, ADI and HSI animated; B: the Ra'am's `mpd.rs` frame and formats on the Elbit displays, inferred. The round scope shows the Ra'am's square HSI page, and its edge cuts the corner legends (RNG, CRS, ILSN): it needs a round TEWS page | adapted | M |
 | 4b HUD, helmet, up-front | `real_hud/f15.rs` on the 3D glass, DASH; A: the navigation panel; B: the UFCD over `ufc/f15.rs` | data / adapted | S–M |
 | 4c Radar, AIFF, data link | the APG-63 row; the VSD's IFF; the data link | data | M |
 | 4d EW | TEWS over `ews.rs`, the EL/L-8222 pod's jammer, chaff and flares; no MAW until sourced | data / adapted | S |
@@ -512,3 +577,11 @@ The emergency power tables are figs. 3-5, the hydraulic diagram fig. 3-2 and the
     https://archive.org/details/f-15-a-b-c-d-block7-flight-manual
 [^to-a1]: USAF, TO 1F-15A-1, 15 January 1984, Internet Archive (public domain mark by the uploader; "F15 Manual.pdf"
     346,737,081 bytes, "F15 Manual_text.pdf" 35,814,975 bytes): https://archive.org/details/f-15-manual
+[^isradecal]: IsraDecal Publications, *Aircraft of the Israeli Air Force 5: F-15 Baz*, the photo walk-around on
+    pp. 118 to 123 (front cockpit 118 and 119, rear 122 and 123). Copyright: a reference only. Read 23 December 2026:
+    https://archive.org/details/F-15BAZ
+[^ufcd]: Astronautics Corporation of America, "Up Front Control Display", product page, picture and sheet, read
+    23 December 2026. Copyright: a reference only: https://www.astronautics.co.il/up-front-control-display-ufcd
+[^c-nmusaf]: USAF, photo 150817-F-IO108-010, the F-15A cockpit at the National Museum of the United States Air Force,
+    17 August 2015, public domain (a US government work), as carried by TWZ:
+    https://www.twz.com/wp-content/uploads/2024/01/11/150817-F-IO108-010.jpg

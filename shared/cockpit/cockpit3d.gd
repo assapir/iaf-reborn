@@ -1282,7 +1282,12 @@ func _attach_ufc(model: Node3D) -> void:
 	mat.emission = Color.WHITE
 	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY  # the picture times white: the picture
 	mat.emission_texture = vp.get_texture()
-	_ufc = [u, vp, screen] + _uv_frame(screen) + [u.points(Mfd.SIZE)]
+	var keys: Dictionary = u.points(Mfd.SIZE)
+	if meta.has("ufc_keys"):  # another unit's face (the F-15C Baz's): <model>.json key number -> its place on the glass
+		keys = {}
+		for k in meta.ufc_keys:
+			keys[int(k)] = Vector2(meta.ufc_keys[k][0], meta.ufc_keys[k][1]) * Mfd.SIZE
+	_ufc = [u, vp, screen] + _uv_frame(screen) + [keys]
 
 
 ## Ours, the F-15I's engine monitor display (docs/f15i.md §4.1): its readouts (f15_emd.gd) drawn over the EMD glass's
@@ -2060,12 +2065,14 @@ func _inputs() -> PackedFloat64Array:
 		_fog(float(cabin.fog) if fog_shown < 0.0 else fog_shown)
 	var flaps := 0.0
 	var to_trim := false
+	var pitch_ratio := 1.0
 	var vtrs: Dictionary = cockpit.mpd.vtrs() if cockpit.mpd != null else {}
 	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
 		var f15: Dictionary = tv.flight.f15_systems()
 		av_bit = int(f15.get("bit", 0)) == 3
 		flaps = float(f15.get("flaps", 0.0))
 		to_trim = bool(f15.get("to_trim_light", false))
+		pitch_ratio = float(f15.get("pitch_ratio", 1.0))
 		cockpit.cas_bit = int(f15.get("bit", 0))
 		cockpit.ahrs_hdg = float(f15.get("ahrs_heading", 0.0))
 	# The F-15I's CHAFF / FLARE / MINIMUM lights: the counts (-1 no dispenser), the CMDS's BINGO, the time since a release.
@@ -2205,6 +2212,7 @@ func _inputs() -> PackedFloat64Array:
 			float(bool(vtrs.get("recording", {}).get("any", false))),
 			float(bool(vtrs.get("eot", false))),
 			oxy_psi,
+			pitch_ratio,
 		]
 	)
 

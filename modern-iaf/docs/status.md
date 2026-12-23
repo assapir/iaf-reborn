@@ -1738,6 +1738,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the fifth base `iaf-sim airbases` compiles, with a Baz parking spot and a paved taxi path to 33L
   ([airbases.md](airbases.md)). `sim::tests::every_data_file_compiles_and_loads`,
   `sim_bases::tests::the_departure_is_paved`.
+- **The F-15C Baz's 3D cockpit, the model (2026-12-23, [research/f15baz.md](research/f15baz.md) §3.3):** today's
+  upgraded front cockpit, ours (`tools/f15c/cockpit3d.py`, `shared/extra/models/cockpit3d/f15c.glb`): real moving
+  instruments, the four displays with the F-15I's nearest formats, both consoles, the HUD, the Israeli stick grip.
+  A control the F-15I has too works the same system (`f15c_controls.json`); every other control moves, and
+  `f15c_status.json` says what each waits for. `test_f15c_cockpit.gd` flies it on the F-15I; the Baz itself is not on the Jet list.
 - **Compact JSON (2026-11-09, [plan.md](plan.md#rules-the-user-3-november-2026) rules):** every JSON file the
   sim writes is on one line ([data-formats.md](data-formats.md) §7).
 - **The cockpit sound model (2026-11-09, Approvals A13):** from the cockpit the outside sounds (engine, airframe, weapons, the world) come through the canopy and
@@ -2305,8 +2310,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   and a timed front-end start of the baked macOS bundle; both need the Mac's screen unlocked (locked, a hidden Godot
   window draws no frame).
 - **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz is not flyable:** it has its own flight model and definition ([flight-model.md](flight-model.md) §9.27,
-  [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts), and no 3D cockpit or displays
-  yet, so the Jet list shows it as SOON and no mission flies it; an AI-flown Baz flies the F-15I's entry. Its stations,
+  [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts) and its 3D cockpit's model (§3.3 there; the
+  cockpit's layout file waits in `tools/f15c/cockpit.json`), and no displays of its own or exterior yet, so the Jet list
+  shows it as SOON and no mission flies it; an AI-flown Baz flies the F-15I's entry. Its stations,
   loads and ready loads are in ([research/f15baz.md](research/f15baz.md) §2.3; `test_sim_baz_stores.gd`,
   `loadout::tests::baz_*`). The Python 4 is drawn as the Python 5 and the EL/L-8222 as an ALQ-131. Open: the take-off
   run with the conformal tanks is 20 % short of the TO's ([flight-model.md](flight-model.md) §9.27);

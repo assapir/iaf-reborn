@@ -1,0 +1,7597 @@
+{
+ "source": "ours, tools/f15c/cockpit3d.py --glb",
+ "eye": [
+  0.0,
+  1.1523,
+  -5.3563
+ ],
+ "shell": "../f15i/cockpit_fg.glb",
+ "shell_tint": [
+  0.2,
+  0.18,
+  0.17
+ ],
+ "lean_forward": [
+  -0.1,
+  -0.3
+ ],
+ "scale": 0.5,
+ "day_fill": 0.9,
+ "day_fills": {
+  "f15e_panel_face": 1.85,
+  "f15e_console_face": 1.85,
+  "f15e_console_legend": 1.85,
+  "cockpit_baked": 0.5,
+  "jett_yellow": 0.4,
+  "jett_yellow_dim": 0.4,
+  "jett_yellow_top": 0.4
+ },
+ "night_flood": [
+  0.368,
+  0.384,
+  0.4
+ ],
+ "night_atlas": 2.6,
+ "night_fills": {
+  "f15e_arch": 1.2,
+  "lever_grey": 1.2,
+  "cockpit_baked": 1.2,
+  "insert_grey": 1.5
+ },
+ "night_glow": {
+  "label": [
+   0.18,
+   0.6,
+   0.25
+  ],
+  "f15e_console_legend": [
+   0.18,
+   0.6,
+   0.25
+  ]
+ },
+ "lamps": {
+  "lamp_eng_fire_0": {
+   "key": "eng_fire_l",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_eng_fire_0": {
+   "key": "eng_fire_l_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_eng_fire_1": {
+   "key": "eng_fire_r",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_eng_fire_1": {
+   "key": "eng_fire_r_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_amad_fire": {
+   "key": "amad_fire",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_amad_fire": {
+   "key": "amad_fire_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_canopy": {
+   "key": "canopy",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_canopy": {
+   "key": "canopy_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_gear_nose_0": {
+   "key": "gear_nose",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "unlit_lamp_gear_nose_0": {
+   "key": "gear_nose_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_gear_left_0": {
+   "key": "gear_left",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "unlit_lamp_gear_left_0": {
+   "key": "gear_left_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_gear_right_0": {
+   "key": "gear_right",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "unlit_lamp_gear_right_0": {
+   "key": "gear_right_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_gear_transit_0": {
+   "key": "gear_transit",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.1,
+    0.05
+   ]
+  },
+  "lamp_flap_transit": {
+   "key": "flap_transit",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_lamp_flap_transit": {
+   "key": "flap_transit_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_flap_down": {
+   "key": "flap_down",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "unlit_lamp_flap_down": {
+   "key": "flap_down_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_2": {
+   "key": "jet_bst_sys_mal",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_2": {
+   "key": "jet_bst_sys_mal_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_6": {
+   "key": "jet_mode4",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_6": {
+   "key": "jet_mode4_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_7": {
+   "key": "jet_l_gen",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_7": {
+   "key": "jet_l_gen_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_8": {
+   "key": "jet_hyd",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_8": {
+   "key": "jet_hyd_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_9": {
+   "key": "jet_pitch_ratio",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_9": {
+   "key": "jet_pitch_ratio_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_10": {
+   "key": "jet_l_eng_contr",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_10": {
+   "key": "jet_l_eng_contr_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_11": {
+   "key": "jet_cas_yaw",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_11": {
+   "key": "jet_cas_yaw_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_13": {
+   "key": "jet_fuel_low",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_13": {
+   "key": "jet_fuel_low_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_4": {
+   "key": "av_bit",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_4": {
+   "key": "av_bit_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_5": {
+   "key": "jet_r_gen",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_5": {
+   "key": "jet_r_gen_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_6": {
+   "key": "jet_oil_press",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_6": {
+   "key": "jet_oil_press_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_7": {
+   "key": "jet_roll_ratio",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_7": {
+   "key": "jet_roll_ratio_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_8": {
+   "key": "jet_r_eng_contr",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_8": {
+   "key": "jet_r_eng_contr_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_9": {
+   "key": "jet_cas_roll",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_9": {
+   "key": "jet_cas_roll_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_11": {
+   "key": "jet_bingo",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_11": {
+   "key": "jet_bingo_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_12": {
+   "key": "jet_hook",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_12": {
+   "key": "jet_hook_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_2_0": {
+   "key": "jet_emer_bst_on",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_2_0": {
+   "key": "jet_emer_bst_on_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_2_2": {
+   "key": "jet_anti_skid",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_2_2": {
+   "key": "jet_anti_skid_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_2_3": {
+   "key": "jet_xfer_pump",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_2_3": {
+   "key": "jet_xfer_pump_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_2_4": {
+   "key": "jet_auto_plt",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_2_4": {
+   "key": "jet_auto_plt_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_2_5": {
+   "key": "jet_cas_pitch",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_2_5": {
+   "key": "jet_cas_pitch_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_2_8": {
+   "key": "jet_oxygen",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_2_8": {
+   "key": "jet_oxygen_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_master_caution_0": {
+   "key": "master_caution",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_lamp_master_caution_0": {
+   "key": "master_caution_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_rwr_ai": {
+   "key": "rwr_ai",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_rwr_ai": {
+   "key": "rwr_ai_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_rwr_sam": {
+   "key": "rwr_sam",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.08,
+    0.04
+   ]
+  },
+  "unlit_lamp_rwr_sam": {
+   "key": "rwr_sam_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "lamp_lock_shoot_l": {
+   "key": "lock_shoot",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "lamp_lock_shoot_r": {
+   "key": "lock_shoot",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "lamp_ar_ready": {
+   "key": "ar_rdy",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_m4_reply_0": {
+   "key": "m4_reply",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_to_trim_0": {
+   "key": "to_trim_light",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  },
+  "lamp_jfs_ready_0": {
+   "key": "jfs_run",
+   "hide": false,
+   "colour": [
+    0.1,
+    1.0,
+    0.2
+   ]
+  }
+ },
+ "animations": {
+  "side_stick": [
+   {
+    "prop": "controls/flight/elevator",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "factor": 9.0,
+    "offset": 0.0
+   },
+   {
+    "prop": "controls/flight/aileron",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "factor": 9.0,
+    "offset": 0.0
+   }
+  ],
+  "throttle": [
+   {
+    "type": "translate",
+    "prop": "f15i/throttle/r",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "table": [
+     [
+      -0.3,
+      -0.0408
+     ],
+     [
+      0.0,
+      -0.0255
+     ],
+     [
+      0.74,
+      0.0
+     ],
+     [
+      0.75,
+      0.012400000000000001
+     ],
+     [
+      1.0,
+      0.031
+     ]
+    ]
+   }
+  ],
+  "throttle_l": [
+   {
+    "type": "translate",
+    "prop": "f15i/throttle/l",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "table": [
+     [
+      -0.3,
+      -0.0408
+     ],
+     [
+      0.0,
+      -0.0255
+     ],
+     [
+      0.74,
+      0.0
+     ],
+     [
+      0.75,
+      0.012400000000000001
+     ],
+     [
+      1.0,
+      0.031
+     ]
+    ]
+   }
+  ],
+  "gear_handle": [
+   {
+    "prop": "controls/gear/gear-down",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 15.0
+   }
+  ],
+  "ASI": [
+   {
+    "prop": "instrumentation/airspeed-indicator/indicated-speed-kt",
+    "table": [
+     [
+      0,
+      0
+     ],
+     [
+      50,
+      20
+     ],
+     [
+      100,
+      85
+     ],
+     [
+      150,
+      151
+     ],
+     [
+      200,
+      216
+     ],
+     [
+      300,
+      253
+     ],
+     [
+      400,
+      278
+     ],
+     [
+      500,
+      293
+     ],
+     [
+      600,
+      310
+     ],
+     [
+      700,
+      323
+     ],
+     [
+      800,
+      339
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "ALT": [
+   {
+    "prop": "instrumentation/altimeter/indicated-altitude-ft",
+    "factor": 0.36,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "AOA": [
+   {
+    "prop": "fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated",
+    "table": [
+     [
+      0,
+      263
+     ],
+     [
+      10,
+      182
+     ],
+     [
+      20,
+      100
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      40,
+      -31
+     ],
+     [
+      45,
+      -60
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "ACC": [
+   {
+    "prop": "f15c/accel-g",
+    "factor": 17.0,
+    "offset": 254.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "VVI": [
+   {
+    "prop": "f16/avionics/vvi-indicated-speed-fps",
+    "table": [
+     [
+      -100,
+      88
+     ],
+     [
+      -66.7,
+      122
+     ],
+     [
+      -33.3,
+      162
+     ],
+     [
+      -16.7,
+      200
+     ],
+     [
+      -8.33,
+      236
+     ],
+     [
+      0,
+      270
+     ],
+     [
+      8.33,
+      304
+     ],
+     [
+      16.7,
+      340
+     ],
+     [
+      33.3,
+      378
+     ],
+     [
+      66.7,
+      418
+     ],
+     [
+      100,
+      452
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "CABIN_ALT": [
+   {
+    "prop": "f16/cockpit/pressure-ft",
+    "table": [
+     [
+      0,
+      180
+     ],
+     [
+      10000,
+      223
+     ],
+     [
+      20000,
+      296
+     ],
+     [
+      30000,
+      360
+     ],
+     [
+      40000,
+      424
+     ],
+     [
+      50000,
+      497
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "SBY_ASI": [
+   {
+    "prop": "instrumentation/airspeed-indicator/indicated-speed-kt",
+    "table": [
+     [
+      0,
+      0
+     ],
+     [
+      80,
+      17
+     ],
+     [
+      100,
+      40
+     ],
+     [
+      120,
+      63
+     ],
+     [
+      150,
+      98
+     ],
+     [
+      200,
+      139
+     ],
+     [
+      300,
+      187.6
+     ],
+     [
+      400,
+      221
+     ],
+     [
+      500,
+      254
+     ],
+     [
+      600,
+      271
+     ],
+     [
+      700,
+      293
+     ],
+     [
+      800,
+      311
+     ],
+     [
+      900,
+      326
+     ],
+     [
+      1000,
+      341
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "SBY_ALT": [
+   {
+    "prop": "instrumentation/altimeter/indicated-altitude-ft",
+    "factor": 0.36,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "RPM_L": [
+   {
+    "prop": "engines/engine[0]/n2",
+    "factor": 2.19,
+    "offset": 59.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "FTIT_L": [
+   {
+    "prop": "engines/engine[0]/ftit-degc",
+    "factor": 0.1963,
+    "offset": 22.7,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "FF_L": [
+   {
+    "prop": "f16/cockpit/fuel-flow-digit-3",
+    "factor": 0.24140000000000003,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   },
+   {
+    "prop": "f16/cockpit/fuel-flow-digit-4",
+    "factor": 2.414,
+    "offset": 58.6,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   },
+   {
+    "prop": "f16/cockpit/fuel-flow-digit-5",
+    "factor": 24.14,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "NOZ_L": [
+   {
+    "prop": "engines/engine[0]/nozzle-pos-norm-lag",
+    "factor": 237.0,
+    "offset": 61.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "OIL_L": [
+   {
+    "prop": "engines/engine[0]/oil-pressure-psi",
+    "factor": 3.18,
+    "offset": 105.7,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "RPM_R": [
+   {
+    "prop": "engines/engine[0]/n2",
+    "factor": 2.19,
+    "offset": 59.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "FTIT_R": [
+   {
+    "prop": "engines/engine[0]/ftit-degc",
+    "factor": 0.1963,
+    "offset": 22.7,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "FF_R": [
+   {
+    "prop": "f16/cockpit/fuel-flow-digit-3",
+    "factor": 0.24140000000000003,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   },
+   {
+    "prop": "f16/cockpit/fuel-flow-digit-4",
+    "factor": 2.414,
+    "offset": 58.6,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   },
+   {
+    "prop": "f16/cockpit/fuel-flow-digit-5",
+    "factor": 24.14,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "NOZ_R": [
+   {
+    "prop": "engines/engine[0]/nozzle-pos-norm-lag",
+    "factor": 237.0,
+    "offset": 61.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "OIL_R": [
+   {
+    "prop": "engines/engine[0]/oil-pressure-psi",
+    "factor": 3.18,
+    "offset": 105.7,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "HYD_PC1": [
+   {
+    "prop": "fdm/jsbsim/systems/hydraulics/sysa-psi",
+    "table": [
+     [
+      0,
+      111
+     ],
+     [
+      1000,
+      189.5
+     ],
+     [
+      2000,
+      265.6
+     ],
+     [
+      3000,
+      346.6
+     ],
+     [
+      4000,
+      428.6
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "HYD_PC2": [
+   {
+    "prop": "fdm/jsbsim/systems/hydraulics/sysb-psi",
+    "table": [
+     [
+      0,
+      111
+     ],
+     [
+      1000,
+      189.5
+     ],
+     [
+      2000,
+      265.6
+     ],
+     [
+      3000,
+      346.6
+     ],
+     [
+      4000,
+      428.6
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "HYD_UTL": [
+   {
+    "prop": "f15i/hydraulics/utl-psi",
+    "table": [
+     [
+      0,
+      111
+     ],
+     [
+      1000,
+      189.5
+     ],
+     [
+      2000,
+      265.6
+     ],
+     [
+      3000,
+      346.6
+     ],
+     [
+      4000,
+      428.6
+     ]
+    ],
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "PRATIO": [
+   {
+    "prop": "f15c/pitch-ratio",
+    "factor": 224.9,
+    "offset": -108.6,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "CLOCK_H": [
+   {
+    "prop": "instrumentation/clock/indicated-sec",
+    "factor": 0.008333333333333333,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "CLOCK_M": [
+   {
+    "prop": "instrumentation/clock/indicated-sec",
+    "factor": 0.1,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "SBY_ADI_ball": [
+   {
+    "prop": "orientation/roll-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   },
+   {
+    "prop": "orientation/pitch-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   }
+  ],
+  "ADI_ball": [
+   {
+    "prop": "orientation/roll-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   },
+   {
+    "prop": "orientation/pitch-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   }
+  ],
+  "HSI_CARD": [
+   {
+    "prop": "instrumentation/magnetic-compass/indicated-heading-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   }
+  ],
+  "FUEL_QTY": [
+   {
+    "prop": "f16/fuel/hand-fwd-lag",
+    "factor": 0.015857142857142858,
+    "offset": 245.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   },
+   {
+    "prop": "f16/fuel/hand-aft-lag",
+    "factor": 0.015857142857142858,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "FUEL_BINGO": [
+   {
+    "prop": "f15i/fuel/bingo-index",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.015857142857142858,
+    "offset": 245.0
+   }
+  ],
+  "compass_card": [
+   {
+    "prop": "instrumentation/magnetic-compass/indicated-heading-deg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": 1.0,
+    "offset": 0.0
+   }
+  ],
+  "OXY_PRESS": [
+   {
+    "prop": "f16/avionics/oxy-psi",
+    "factor": 0.36,
+    "offset": -90.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ]
+   }
+  ],
+  "LOX": [
+   {
+    "prop": "f16/cockpit/oxygen-liters-output",
+    "factor": 36.0,
+    "offset": -90.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ]
+   }
+  ],
+  "FIRE_EXT": [
+   {
+    "prop": "f15i/fire/ext",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 20.0
+   }
+  ],
+  "MASTER_ARM": [
+   {
+    "prop": "f15i/armt/master-arm",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_PANEL_SW": [
+   {
+    "prop": "f15i/console/baz_panel_sw",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "EMER_JETT": [
+   {
+    "prop": "f15i/armt/emer-jett",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_STEER_MODE": [
+   {
+    "prop": "f15i/console/baz_steer_mode",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -40.0,
+    "offset": 60.0
+   }
+  ],
+  "EMER_BRAKE": [
+   {
+    "prop": "f15i/emer-brake",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "HUD_AG": [
+   {
+    "prop": "f15i/hud/mode-ag",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.001,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_MODE_ADI": [
+   {
+    "prop": "f15i/console/baz_mode_adi",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.001,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_MODE_VI": [
+   {
+    "prop": "f15i/console/baz_mode_vi",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.001,
+    "offset": 0.0
+   }
+  ],
+  "PEDAL_ADJ": [
+   {
+    "prop": "f15i/pedal-adj",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.005,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_TONE_SIL": [
+   {
+    "prop": "f15i/console/baz_tone_sil",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "PITCH_RATIO": [
+   {
+    "prop": "f15i/pitch-ratio",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "HOOK": [
+   {
+    "prop": "f15i/hook",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ALT_GEAR": [
+   {
+    "prop": "f15i/gear/emer-handle",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.44932,
+     0.89337
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "JFS_HANDLE": [
+   {
+    "prop": "f15i/engine/jfs-handle",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "EMER_VENT": [
+   {
+    "prop": "f15i/ecs/emer-vent",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.44932,
+     0.89337
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_HSI_HDG": [
+   {
+    "prop": "f15i/console/baz_hsi_hdg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_HSI_CRS": [
+   {
+    "prop": "f15i/console/baz_hsi_crs",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_ADI_L": [
+   {
+    "prop": "f15i/console/baz_adi_l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_ADI_R": [
+   {
+    "prop": "f15i/console/baz_adi_r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "FUEL_QTY_SEL": [
+   {
+    "prop": "f15i/fuel/qty-sel",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -45.0,
+    "offset": 135.0
+   }
+  ],
+  "FUEL_BINGO_SET": [
+   {
+    "prop": "f15i/fuel/bingo-set",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -45.0,
+    "offset": 22.5
+   }
+  ],
+  "BAZ_MFD_ROCKER_1": [
+   {
+    "prop": "f15i/console/baz_mfd_rocker_1",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_MFD_ROCKER_2": [
+   {
+    "prop": "f15i/console/baz_mfd_rocker_2",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_MFD_ROCKER_3": [
+   {
+    "prop": "f15i/console/baz_mfd_rocker_3",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "JETT_KNOB": [
+   {
+    "prop": "f15i/armt/jett-knob",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -40.0,
+    "offset": 60.0
+   }
+  ],
+  "BAZ_VSD_CONT": [
+   {
+    "prop": "f15i/console/baz_vsd_cont",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_VSD_SYM": [
+   {
+    "prop": "f15i/console/baz_vsd_sym",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_VSD_BRT": [
+   {
+    "prop": "f15i/console/baz_vsd_brt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_TEWS_INT": [
+   {
+    "prop": "f15i/console/baz_tews_int",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_UFCD_ENT": [
+   {
+    "prop": "f15i/console/baz_ufcd_ent",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_LNG": [
+   {
+    "prop": "f15i/console/baz_ufcd_lng",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_MSN": [
+   {
+    "prop": "f15i/console/baz_ufcd_msn",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_COM": [
+   {
+    "prop": "f15i/console/baz_ufcd_com",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_CURSOR": [
+   {
+    "prop": "f15i/console/baz_ufcd_cursor",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_TOP0": [
+   {
+    "prop": "f15i/console/baz_ufcd_top0",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_BOTTOM0": [
+   {
+    "prop": "f15i/console/baz_ufcd_bottom0",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_TOP1": [
+   {
+    "prop": "f15i/console/baz_ufcd_top1",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_BOTTOM1": [
+   {
+    "prop": "f15i/console/baz_ufcd_bottom1",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_TOP2": [
+   {
+    "prop": "f15i/console/baz_ufcd_top2",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_BOTTOM2": [
+   {
+    "prop": "f15i/console/baz_ufcd_bottom2",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_TOP3": [
+   {
+    "prop": "f15i/console/baz_ufcd_top3",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_BOTTOM3": [
+   {
+    "prop": "f15i/console/baz_ufcd_bottom3",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_TOP4": [
+   {
+    "prop": "f15i/console/baz_ufcd_top4",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_BOTTOM4": [
+   {
+    "prop": "f15i/console/baz_ufcd_bottom4",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_K1": [
+   {
+    "prop": "f15i/console/baz_ufcd_k1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.22596,
+     0.97414
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_UFCD_K2": [
+   {
+    "prop": "f15i/console/baz_ufcd_k2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.22596,
+     0.97414
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_UFCD_K3": [
+   {
+    "prop": "f15i/console/baz_ufcd_k3",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.22596,
+     0.97414
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_UFCD_K4": [
+   {
+    "prop": "f15i/console/baz_ufcd_k4",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.22596,
+     0.97414
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "PWR_UFCD": [
+   {
+    "prop": "f15i/power/ufcd",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_UFCD_DSPLY": [
+   {
+    "prop": "f15i/console/baz_ufcd_dsply",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "HUD_BRT": [
+   {
+    "prop": "f15i/hud/brt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "HUD_DAY": [
+   {
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 20.0,
+    "offset": 0.0,
+    "prop": "f16/avionics/hud-brt-switch"
+   }
+  ],
+  "INS": [
+   {
+    "prop": "f15i/sensor/ins",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.22596,
+     0.97414
+    ],
+    "factor": -36.0,
+    "offset": 90.0
+   }
+  ],
+  "BAZ_UFCD_BRT": [
+   {
+    "prop": "f15i/console/baz_ufcd_brt",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.22596,
+     0.97414
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_UFCD_ROCKER_1": [
+   {
+    "prop": "f15i/console/baz_ufcd_rocker_1",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_ROCKER_2": [
+   {
+    "prop": "f15i/console/baz_ufcd_rocker_2",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_UFCD_ROCKER_3": [
+   {
+    "prop": "f15i/console/baz_ufcd_rocker_3",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
+  "ROLL_RATIO": [
+   {
+    "prop": "f15i/console/roll_ratio",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "RAMP_L": [
+   {
+    "prop": "f15i/console/ramp_l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "RAMP_R": [
+   {
+    "prop": "f15i/console/ramp_r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ANTI_SKID": [
+   {
+    "prop": "f15i/anti-skid",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "LAND_TAXI": [
+   {
+    "prop": "f35i/lights/land-taxi",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "FUEL_EXT_WING": [
+   {
+    "prop": "f15i/fuel/ext_wing",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "FUEL_EXT_CTR": [
+   {
+    "prop": "f15i/fuel/ext_ctr",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "FUEL_CFT": [
+   {
+    "prop": "f15i/fuel/cft",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "FUEL_DUMP": [
+   {
+    "prop": "f15i/console/fuel_dump",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "CFT_EMERG_TRANS": [
+   {
+    "prop": "f15i/console/cft_emerg_trans",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "table": [
+     [
+      0,
+      20.0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      40.0
+     ]
+    ]
+   }
+  ],
+  "EXT_TRANS": [
+   {
+    "prop": "f15i/console/ext_trans",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "SLIPWAY": [
+   {
+    "prop": "f15i/fuel/slipway",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "RADAR": [
+   {
+    "prop": "f15i/sensor/radar",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -85.0,
+    "offset": 42.5
+   }
+  ],
+  "BAZ_RDR_RANGE": [
+   {
+    "prop": "f15i/console/baz_rdr_range",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_RDR_FRAME": [
+   {
+    "prop": "f15i/console/baz_rdr_frame",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_RDR_EL": [
+   {
+    "prop": "f15i/console/baz_rdr_el",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_RDR_SPL": [
+   {
+    "prop": "f15i/console/baz_rdr_spl",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_RDR_AZ": [
+   {
+    "prop": "f15i/console/baz_rdr_az",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_RDR_CONTR": [
+   {
+    "prop": "f15i/console/baz_rdr_contr",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_RDR_MODE": [
+   {
+    "prop": "f15i/console/baz_rdr_mode",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "IFF_MODE4": [
+   {
+    "prop": "f15i/console/iff_mode4",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_IFF_M4AB": [
+   {
+    "prop": "f15i/console/baz_iff_m4ab",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "IFF_M4_LIGHT": [
+   {
+    "prop": "f15i/console/iff_m4_light",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "IFF_MASTER": [
+   {
+    "prop": "f15i/console/iff_master",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_IFF_M1": [
+   {
+    "prop": "f15i/console/baz_iff_m1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_IFF_M2": [
+   {
+    "prop": "f15i/console/baz_iff_m2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_IFF_M3": [
+   {
+    "prop": "f15i/console/baz_iff_m3",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_IFF_MC": [
+   {
+    "prop": "f15i/console/baz_iff_mc",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_AAI_MASTER": [
+   {
+    "prop": "f15i/console/baz_aai_master",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_FOUR_1": [
+   {
+    "prop": "f15i/console/baz_four_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_FOUR_2": [
+   {
+    "prop": "f15i/console/baz_four_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_FOUR_3": [
+   {
+    "prop": "f15i/console/baz_four_3",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_FOUR_GUARD_GUARD": [
+   {
+    "prop": "f15i/console/baz_four_guard-guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 110.0,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_FOUR_GUARD": [
+   {
+    "prop": "f15i/console/baz_four_guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "LT_FORMATION": [
+   {
+    "prop": "f15i/console/lt_formation",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "EXT_LIGHTS": [
+   {
+    "prop": "f35i/lights/master",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -36.0,
+    "offset": 126.0
+   }
+  ],
+  "LT_ANTI_COLL": [
+   {
+    "prop": "f15i/console/lt_anti_coll",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "LT_TAIL_FLOOD": [
+   {
+    "prop": "f15i/console/lt_tail_flood",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_BIT_SEL": [
+   {
+    "prop": "f15i/console/baz_bit_sel",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_BIT_INIT": [
+   {
+    "prop": "f15i/console/baz_bit_init",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_BIT_MODE": [
+   {
+    "prop": "f15i/console/baz_bit_mode",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_ILS_FREQ": [
+   {
+    "prop": "f15i/console/baz_ils_freq",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "RIC_ILS": [
+   {
+    "prop": "f15i/console/ric_ils",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_TCN_XY": [
+   {
+    "prop": "f15i/console/baz_tcn_xy",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_TCN_CHAN": [
+   {
+    "prop": "f15i/console/baz_tcn_chan",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_TCN_MODE": [
+   {
+    "prop": "f15i/console/baz_tcn_mode",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_DL_1": [
+   {
+    "prop": "f15i/console/baz_dl_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_REC_1": [
+   {
+    "prop": "f15i/console/baz_rec_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_PWR_1": [
+   {
+    "prop": "f15i/console/baz_pwr_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_DL_2": [
+   {
+    "prop": "f15i/console/baz_dl_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_REC_2": [
+   {
+    "prop": "f15i/console/baz_rec_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_PWR_2": [
+   {
+    "prop": "f15i/console/baz_pwr_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "FLAP": [
+   {
+    "prop": "f15i/flaps",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "RUD_TRIM": [
+   {
+    "prop": "f15i/console/rud_trim",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_UHF_CHAN": [
+   {
+    "prop": "f15i/console/baz_uhf_chan",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_UHF_MODE": [
+   {
+    "prop": "f15i/console/baz_uhf_mode",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_UHF_F1": [
+   {
+    "prop": "f15i/console/baz_uhf_f1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_UHF_F2": [
+   {
+    "prop": "f15i/console/baz_uhf_f2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_UHF_F3": [
+   {
+    "prop": "f15i/console/baz_uhf_f3",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_UHF_SET": [
+   {
+    "prop": "f15i/console/baz_uhf_set",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "RIC_CIPHER": [
+   {
+    "prop": "f15i/console/ric_cipher",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_CIPHER_UHF": [
+   {
+    "prop": "f15i/console/baz_cipher_uhf",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_UHF_VOL": [
+   {
+    "prop": "f15i/console/baz_uhf_vol",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "UHF_ANT": [
+   {
+    "prop": "f15i/console/uhf_ant",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_GREC": [
+   {
+    "prop": "f15i/console/baz_grec",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_ADF": [
+   {
+    "prop": "f15i/console/baz_adf",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "RIC_VW_SILENCE": [
+   {
+    "prop": "f15i/console/ric_vw_silence",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "TEWS_LAUNCH_VOL": [
+   {
+    "prop": "f15i/comm/tews_launch_vol",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "TEWS_VOL": [
+   {
+    "prop": "f15i/comm/tews",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "RIC_ICS": [
+   {
+    "prop": "f15i/console/ric_ics",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "RIC_WPN": [
+   {
+    "prop": "f15i/comm/ric_wpn",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "CAS_YAW": [
+   {
+    "prop": "f15i/cas/yaw",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "CAS_ROLL": [
+   {
+    "prop": "f15i/cas/roll",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "CAS_PITCH": [
+   {
+    "prop": "f15i/cas/pitch",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_ALT_HOLD": [
+   {
+    "prop": "f15i/console/baz_alt_hold",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_ATT_HOLD": [
+   {
+    "prop": "f15i/console/baz_att_hold",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "TO_TRIM": [
+   {
+    "prop": "f15i/cas/to-trim",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_FREQ_KNOB": [
+   {
+    "prop": "f15i/console/baz_freq_knob",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "OXY_EMERG": [
+   {
+    "prop": "f15i/console/oxy_emerg",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "OXY_100": [
+   {
+    "prop": "f15i/console/oxy_100",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "OXY_SUPPLY": [
+   {
+    "prop": "f15i/oxy/supply",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "GEN_L": [
+   {
+    "prop": "f15i/elec/gen-l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "GEN_R": [
+   {
+    "prop": "f15i/elec/gen-r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "EMER_GEN": [
+   {
+    "prop": "f15i/elec/emer-gen",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_CONTR_L": [
+   {
+    "prop": "f15i/engine/contr-l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_CONTR_R": [
+   {
+    "prop": "f15i/engine/contr-r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_MASTER_L_GUARD": [
+   {
+    "prop": "f15i/engine/master-l-guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 110.0,
+    "offset": 0.0
+   }
+  ],
+  "ENG_MASTER_L": [
+   {
+    "prop": "f15i/engine/master-l",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "EXT_PWR": [
+   {
+    "prop": "f15i/console/ext_pwr",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "JFS": [
+   {
+    "prop": "f16/engine/jfs-start-switch",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ENG_MASTER_R_GUARD": [
+   {
+    "prop": "f15i/engine/master-r-guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 110.0,
+    "offset": 0.0
+   }
+  ],
+  "ENG_MASTER_R": [
+   {
+    "prop": "f15i/engine/master-r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_NAV_11": [
+   {
+    "prop": "f15i/console/baz_nav_11",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_12": [
+   {
+    "prop": "f15i/console/baz_nav_12",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_13": [
+   {
+    "prop": "f15i/console/baz_nav_13",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_1E": [
+   {
+    "prop": "f15i/console/baz_nav_1e",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_21": [
+   {
+    "prop": "f15i/console/baz_nav_21",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_22": [
+   {
+    "prop": "f15i/console/baz_nav_22",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_23": [
+   {
+    "prop": "f15i/console/baz_nav_23",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_31": [
+   {
+    "prop": "f15i/console/baz_nav_31",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_32": [
+   {
+    "prop": "f15i/console/baz_nav_32",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_33": [
+   {
+    "prop": "f15i/console/baz_nav_33",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_41": [
+   {
+    "prop": "f15i/console/baz_nav_41",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_42": [
+   {
+    "prop": "f15i/console/baz_nav_42",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_43": [
+   {
+    "prop": "f15i/console/baz_nav_43",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_51": [
+   {
+    "prop": "f15i/console/baz_nav_51",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_52": [
+   {
+    "prop": "f15i/console/baz_nav_52",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_53": [
+   {
+    "prop": "f15i/console/baz_nav_53",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_RDY": [
+   {
+    "prop": "f15i/console/baz_nav_rdy",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_NAV_DATA": [
+   {
+    "prop": "f15i/console/baz_nav_data",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_NAV_MODE": [
+   {
+    "prop": "f15i/console/baz_nav_mode",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_NAV_INT": [
+   {
+    "prop": "f15i/console/baz_nav_int",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_BLANK_KNOB": [
+   {
+    "prop": "f15i/console/baz_blank_knob",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_BLANK_SW": [
+   {
+    "prop": "f15i/console/baz_blank_sw",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_COMPASS_KNOB": [
+   {
+    "prop": "f15i/console/baz_compass_knob",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_COMPASS_SW": [
+   {
+    "prop": "f15i/console/baz_compass_sw",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "LOX_TEST": [
+   {
+    "prop": "f15i/console/lox_test",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "ANTI_FOG": [
+   {
+    "prop": "f15i/console/anti_fog",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "ANTI_ICE_WSHLD": [
+   {
+    "prop": "f15i/anti-ice/wshld",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ANTI_ICE_PITOT": [
+   {
+    "prop": "f15i/anti-ice/pitot",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "ANTI_ICE_ENG": [
+   {
+    "prop": "f15i/anti-ice/eng",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "TEMP_MODE": [
+   {
+    "prop": "f15i/console/temp_mode",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -20.0,
+    "offset": 40.0
+   }
+  ],
+  "TEMP_KNOB": [
+   {
+    "prop": "f15i/console/temp_knob",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "AIR_SOURCE": [
+   {
+    "prop": "f15i/console/air_source",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 45.0
+   }
+  ],
+  "LT_CONSOLE": [
+   {
+    "prop": "f15i/lights/console",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_LT_CONSOLE_R": [
+   {
+    "prop": "f15i/console/baz_lt_console_r",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "LT_TEST": [
+   {
+    "prop": "f15i/lights/test",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_LT_AUX": [
+   {
+    "prop": "f15i/console/baz_lt_aux",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "LT_STBY_COMP": [
+   {
+    "prop": "f15i/console/lt_stby_comp",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "LT_INST": [
+   {
+    "prop": "f15i/lights/inst",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_LT_ENG": [
+   {
+    "prop": "f15i/console/baz_lt_eng",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "LT_WARN_CAUT": [
+   {
+    "prop": "f15i/console/lt_warn_caut",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "LT_FLOOD": [
+   {
+    "prop": "f15i/lights/flood",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -300.0,
+    "offset": 150.0
+   }
+  ],
+  "BAZ_LAMPS_1": [
+   {
+    "prop": "f15i/console/baz_lamps_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_LAMPS_2": [
+   {
+    "prop": "f15i/console/baz_lamps_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_LAMPS_3": [
+   {
+    "prop": "f15i/console/baz_lamps_3",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_WIN_1": [
+   {
+    "prop": "f15i/console/baz_win_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_WIN_2": [
+   {
+    "prop": "f15i/console/baz_win_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_WIN_3": [
+   {
+    "prop": "f15i/console/baz_win_3",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": -30.0,
+    "offset": 30.0
+   }
+  ],
+  "BAZ_SMALL_1": [
+   {
+    "prop": "f15i/console/baz_small_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_SMALL_2": [
+   {
+    "prop": "f15i/console/baz_small_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "hotas_mic": [
+   {
+    "prop": "f15i/hotas/mic",
+    "type": "translate",
+    "axis": [
+     0.99388,
+     -0.11043,
+     0.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_spdbrk": [
+   {
+    "prop": "f15i/hotas/spdbrk",
+    "type": "translate",
+    "axis": [
+     0.99388,
+     -0.11043,
+     0.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_boat": [
+   {
+    "prop": "f15i/hotas/boat",
+    "type": "translate",
+    "axis": [
+     0.99388,
+     -0.11043,
+     0.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_wpn_mode": [
+   {
+    "prop": "f15i/hotas/wpn_mode",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_tdc": [
+   {
+    "prop": "f15i/hotas/tdc",
+    "type": "translate",
+    "axis": [
+     -0.0,
+     -0.0,
+     1.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_coolie": [
+   {
+    "prop": "f15i/hotas/coolie",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_ant_elev": [
+   {
+    "prop": "f15i/hotas/ant_elev",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 25.0,
+    "offset": 0.0
+   }
+  ],
+  "hotas_laser": [
+   {
+    "prop": "f15i/hotas/laser",
+    "type": "translate",
+    "axis": [
+     -1.0,
+     -0.0,
+     0.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_cmd": [
+   {
+    "prop": "f15i/hotas/cmd",
+    "type": "translate",
+    "axis": [
+     0.0,
+     1.0,
+     -0.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "CANOPY_JETT": [
+   {
+    "prop": "f15i/canopy/jettison",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_CM_SW_1": [
+   {
+    "prop": "f15i/console/baz_cm_sw_1",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.9703,
+     0.0,
+     0.24192
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_CM_SW_2": [
+   {
+    "prop": "f15i/console/baz_cm_sw_2",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.9703,
+     0.0,
+     0.24192
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_CM_SW_3": [
+   {
+    "prop": "f15i/console/baz_cm_sw_3",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.9703,
+     0.0,
+     0.24192
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_CM_GUARD_GUARD": [
+   {
+    "prop": "f15i/console/baz_cm_guard-guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.9703,
+     0.0,
+     0.24192
+    ],
+    "factor": 110.0,
+    "offset": 0.0
+   }
+  ],
+  "BAZ_CM_GUARD": [
+   {
+    "prop": "f15i/console/baz_cm_guard",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.9703,
+     0.0,
+     0.24192
+    ],
+    "factor": -40.0,
+    "offset": 40.0
+   }
+  ],
+  "BAZ_CM_PUSH": [
+   {
+    "prop": "f15i/console/baz_cm_push",
+    "type": "translate",
+    "axis": [
+     0.24192,
+     -0.0,
+     -0.9703
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "CANOPY": [
+   {
+    "prop": "f15i/canopy",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": -40.0,
+    "offset": 20.0
+   }
+  ],
+  "hotas_trim": [
+   {
+    "prop": "f15i/hotas/trim",
+    "type": "translate",
+    "axis": [
+     -0.0,
+     -0.82904,
+     -0.55919
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_castle": [
+   {
+    "prop": "f15i/hotas/castle",
+    "type": "translate",
+    "axis": [
+     -0.0,
+     -0.82904,
+     -0.55919
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_auto_acq": [
+   {
+    "prop": "f15i/hotas/auto_acq",
+    "type": "translate",
+    "axis": [
+     -0.0,
+     -0.82904,
+     -0.55919
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_pickle": [
+   {
+    "prop": "f15i/hotas/pickle",
+    "type": "translate",
+    "axis": [
+     -0.0,
+     -0.82904,
+     -0.55919
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_trigger": [
+   {
+    "prop": "f15i/hotas/trigger",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_paddle": [
+   {
+    "prop": "f15i/hotas/paddle",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_nws": [
+   {
+    "prop": "f15i/hotas/nws",
+    "type": "translate",
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "lamp_master_caution_0": [
+   {
+    "type": "translate",
+    "prop": "f15i/master-caution-push",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "lamp_eng_fire_0": [
+   {
+    "type": "translate",
+    "prop": "f15i/fire-push-l",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "lamp_eng_fire_1": [
+   {
+    "type": "translate",
+    "prop": "f15i/fire-push-r",
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "EJECT_HANDLE": [
+   {
+    "type": "translate",
+    "prop": "f15i/seat/eject",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "factor": 0.01,
+    "offset": 0.0
+   }
+  ]
+ },
+ "hotas": {
+  "hotas_mic": {
+   "prop": "f15i/hotas/mic",
+   "held": [
+    [
+     107
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_spdbrk": {
+   "prop": "f15i/hotas/spdbrk",
+   "held": [
+    [
+     206
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_boat": {
+   "prop": "f15i/hotas/boat",
+   "held": [
+    [
+     62
+    ],
+    [
+     221,
+     1
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_wpn_mode": {
+   "prop": "f15i/hotas/wpn_mode",
+   "held": [
+    [
+     251
+    ],
+    [
+     305,
+     2
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_tdc": {
+   "prop": "f15i/hotas/tdc",
+   "held": [
+    [
+     221,
+     0
+    ],
+    [
+     139
+    ],
+    [
+     140
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_coolie": {
+   "prop": "f15i/hotas/coolie",
+   "held": [
+    [
+     101
+    ],
+    [
+     45
+    ],
+    [
+     260
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_ant_elev": {
+   "prop": "f15i/hotas/ant_elev",
+   "held": [
+    [
+     225
+    ]
+   ],
+   "turn": true
+  },
+  "hotas_laser": {
+   "prop": "f15i/hotas/laser",
+   "held": [
+    [
+     106
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_cmd": {
+   "prop": "f15i/hotas/cmd",
+   "held": [
+    [
+     261
+    ],
+    [
+     263
+    ],
+    [
+     68
+    ],
+    [
+     69
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_trim": {
+   "prop": "f15i/hotas/trim",
+   "held": [
+    [
+     230
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_castle": {
+   "prop": "f15i/hotas/castle",
+   "held": [
+    [
+     240
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_auto_acq": {
+   "prop": "f15i/hotas/auto_acq",
+   "held": [
+    [
+     222
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_pickle": {
+   "prop": "f15i/hotas/pickle",
+   "held": [
+    [
+     64
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_trigger": {
+   "prop": "f15i/hotas/trigger",
+   "held": [
+    [
+     66
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_paddle": {
+   "prop": "f15i/hotas/paddle",
+   "held": [
+    [
+     293
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_nws": {
+   "prop": "f15i/hotas/nws",
+   "held": [
+    [
+     280,
+     0
+    ]
+   ],
+   "turn": false
+  }
+ },
+ "blank": {
+  "MPD_L": [
+   0.04,
+   0.09,
+   0.05
+  ],
+  "MPD_R": [
+   0.03,
+   0.08,
+   0.05
+  ],
+  "MPCD": [
+   0.06,
+   0.06,
+   0.07
+  ],
+  "UFC_LCD": [
+   0.02,
+   0.03,
+   0.04
+  ]
+ },
+ "readouts": {
+  "fuel_total": [
+   [
+    0.33062,
+    -0.51608,
+    -0.692
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "fuel_left": [
+   [
+    0.31597,
+    -0.53142,
+    -0.692
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "fuel_right": [
+   [
+    0.34446,
+    -0.53142,
+    -0.692
+   ],
+   [
+    1.0,
+    0.0,
+    -0.0
+   ],
+   [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "emer_gen_lit": [
+  "UFC_LCD"
+ ],
+ "blank_power": {
+  "UFC_LCD": "f15i/power/ufcd"
+ },
+ "hud_glass": [
+  0.0,
+  0.0,
+  0.0,
+  0.05
+ ],
+ "blank_glass": {
+  "clearcoat": 0.0,
+  "clearcoat_roughness": 0.5,
+  "centre": 0.8,
+  "edge": 1.5,
+  "specular": 0.03
+ },
+ "controls": {
+  "FIRE_EXT": {
+   "prop": "f15i/fire/ext",
+   "mode": "cycle",
+   "min": -1.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0,
+   "rest": 0.0
+  },
+  "MASTER_ARM": {
+   "prop": "f15i/armt/master-arm",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_PANEL_SW": {
+   "prop": "f15i/console/baz_panel_sw",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "EMER_JETT": {
+   "prop": "f15i/armt/emer-jett",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_STEER_MODE": {
+   "prop": "f15i/console/baz_steer_mode",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 3.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "EMER_BRAKE": {
+   "prop": "f15i/emer-brake",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "HUD_AG": {
+   "prop": "f15i/hud/mode-ag",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_MODE_ADI": {
+   "prop": "f15i/console/baz_mode_adi",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_MODE_VI": {
+   "prop": "f15i/console/baz_mode_vi",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "PEDAL_ADJ": {
+   "prop": "f15i/pedal-adj",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_TONE_SIL": {
+   "prop": "f15i/console/baz_tone_sil",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "PITCH_RATIO": {
+   "prop": "f15i/pitch-ratio",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "HOOK": {
+   "prop": "f15i/hook",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ALT_GEAR": {
+   "prop": "f15i/gear/emer-handle",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "JFS_HANDLE": {
+   "prop": "f15i/engine/jfs-handle",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "EMER_VENT": {
+   "prop": "f15i/ecs/emer-vent",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_HSI_HDG": {
+   "prop": "f15i/console/baz_hsi_hdg",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_HSI_CRS": {
+   "prop": "f15i/console/baz_hsi_crs",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_ADI_L": {
+   "prop": "f15i/console/baz_adi_l",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_ADI_R": {
+   "prop": "f15i/console/baz_adi_r",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "FUEL_QTY_SEL": {
+   "prop": "f15i/fuel/qty-sel",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 6.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "FUEL_BINGO_SET": {
+   "prop": "f15i/fuel/bingo-set",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_MFD_ROCKER_1": {
+   "prop": "f15i/console/baz_mfd_rocker_1",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_MFD_ROCKER_2": {
+   "prop": "f15i/console/baz_mfd_rocker_2",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_MFD_ROCKER_3": {
+   "prop": "f15i/console/baz_mfd_rocker_3",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "JETT_KNOB": {
+   "prop": "f15i/armt/jett-knob",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 3.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_VSD_CONT": {
+   "prop": "f15i/console/baz_vsd_cont",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_VSD_SYM": {
+   "prop": "f15i/console/baz_vsd_sym",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_VSD_BRT": {
+   "prop": "f15i/console/baz_vsd_brt",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_TEWS_INT": {
+   "prop": "f15i/console/baz_tews_int",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_UFCD_ENT": {
+   "prop": "f15i/console/baz_ufcd_ent",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_LNG": {
+   "prop": "f15i/console/baz_ufcd_lng",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_MSN": {
+   "prop": "f15i/console/baz_ufcd_msn",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_COM": {
+   "prop": "f15i/console/baz_ufcd_com",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_CURSOR": {
+   "prop": "f15i/console/baz_ufcd_cursor",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_TOP0": {
+   "prop": "f15i/console/baz_ufcd_top0",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_BOTTOM0": {
+   "prop": "f15i/console/baz_ufcd_bottom0",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_TOP1": {
+   "prop": "f15i/console/baz_ufcd_top1",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_BOTTOM1": {
+   "prop": "f15i/console/baz_ufcd_bottom1",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_TOP2": {
+   "prop": "f15i/console/baz_ufcd_top2",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_BOTTOM2": {
+   "prop": "f15i/console/baz_ufcd_bottom2",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_TOP3": {
+   "prop": "f15i/console/baz_ufcd_top3",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_BOTTOM3": {
+   "prop": "f15i/console/baz_ufcd_bottom3",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_TOP4": {
+   "prop": "f15i/console/baz_ufcd_top4",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_BOTTOM4": {
+   "prop": "f15i/console/baz_ufcd_bottom4",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_K1": {
+   "prop": "f15i/console/baz_ufcd_k1",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_UFCD_K2": {
+   "prop": "f15i/console/baz_ufcd_k2",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_UFCD_K3": {
+   "prop": "f15i/console/baz_ufcd_k3",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_UFCD_K4": {
+   "prop": "f15i/console/baz_ufcd_k4",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "PWR_UFCD": {
+   "prop": "f15i/power/ufcd",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_UFCD_DSPLY": {
+   "prop": "f15i/console/baz_ufcd_dsply",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "HUD_BRT": {
+   "prop": "f15i/hud/brt",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "INS": {
+   "prop": "f15i/sensor/ins",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 5.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_BRT": {
+   "prop": "f15i/console/baz_ufcd_brt",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_UFCD_ROCKER_1": {
+   "prop": "f15i/console/baz_ufcd_rocker_1",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_ROCKER_2": {
+   "prop": "f15i/console/baz_ufcd_rocker_2",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_UFCD_ROCKER_3": {
+   "prop": "f15i/console/baz_ufcd_rocker_3",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "ROLL_RATIO": {
+   "prop": "f15i/console/roll_ratio",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RAMP_L": {
+   "prop": "f15i/console/ramp_l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RAMP_R": {
+   "prop": "f15i/console/ramp_r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ANTI_SKID": {
+   "prop": "f15i/anti-skid",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 2.0
+  },
+  "LAND_TAXI": {
+   "prop": "f35i/lights/land-taxi",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "FUEL_EXT_WING": {
+   "prop": "f15i/fuel/ext_wing",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "FUEL_EXT_CTR": {
+   "prop": "f15i/fuel/ext_ctr",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "FUEL_CFT": {
+   "prop": "f15i/fuel/cft",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "FUEL_DUMP": {
+   "prop": "f15i/console/fuel_dump",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "CFT_EMERG_TRANS": {
+   "prop": "f15i/console/cft_emerg_trans",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "EXT_TRANS": {
+   "prop": "f15i/console/ext_trans",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "SLIPWAY": {
+   "prop": "f15i/fuel/slipway",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RADAR": {
+   "prop": "f15i/sensor/radar",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_RDR_RANGE": {
+   "prop": "f15i/console/baz_rdr_range",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_RDR_FRAME": {
+   "prop": "f15i/console/baz_rdr_frame",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_RDR_EL": {
+   "prop": "f15i/console/baz_rdr_el",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_RDR_SPL": {
+   "prop": "f15i/console/baz_rdr_spl",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_RDR_AZ": {
+   "prop": "f15i/console/baz_rdr_az",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_RDR_CONTR": {
+   "prop": "f15i/console/baz_rdr_contr",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_RDR_MODE": {
+   "prop": "f15i/console/baz_rdr_mode",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "IFF_MODE4": {
+   "prop": "f15i/console/iff_mode4",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_IFF_M4AB": {
+   "prop": "f15i/console/baz_iff_m4ab",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "IFF_M4_LIGHT": {
+   "prop": "f15i/console/iff_m4_light",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "IFF_MASTER": {
+   "prop": "f15i/console/iff_master",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_IFF_M1": {
+   "prop": "f15i/console/baz_iff_m1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_IFF_M2": {
+   "prop": "f15i/console/baz_iff_m2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_IFF_M3": {
+   "prop": "f15i/console/baz_iff_m3",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_IFF_MC": {
+   "prop": "f15i/console/baz_iff_mc",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_AAI_MASTER": {
+   "prop": "f15i/console/baz_aai_master",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_FOUR_1": {
+   "prop": "f15i/console/baz_four_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_FOUR_2": {
+   "prop": "f15i/console/baz_four_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_FOUR_3": {
+   "prop": "f15i/console/baz_four_3",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_FOUR_GUARD_GUARD": {
+   "prop": "f15i/console/baz_four_guard-guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_FOUR_GUARD": {
+   "prop": "f15i/console/baz_four_guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0,
+   "guard": "f15i/console/baz_four_guard-guard",
+   "safe": 0.0
+  },
+  "LT_FORMATION": {
+   "prop": "f15i/console/lt_formation",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.0
+  },
+  "EXT_LIGHTS": {
+   "prop": "f35i/lights/master",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 7.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_ANTI_COLL": {
+   "prop": "f15i/console/lt_anti_coll",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_TAIL_FLOOD": {
+   "prop": "f15i/console/lt_tail_flood",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_BIT_SEL": {
+   "prop": "f15i/console/baz_bit_sel",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_BIT_INIT": {
+   "prop": "f15i/console/baz_bit_init",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_BIT_MODE": {
+   "prop": "f15i/console/baz_bit_mode",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_ILS_FREQ": {
+   "prop": "f15i/console/baz_ils_freq",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RIC_ILS": {
+   "prop": "f15i/console/ric_ils",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_TCN_XY": {
+   "prop": "f15i/console/baz_tcn_xy",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_TCN_CHAN": {
+   "prop": "f15i/console/baz_tcn_chan",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_TCN_MODE": {
+   "prop": "f15i/console/baz_tcn_mode",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_DL_1": {
+   "prop": "f15i/console/baz_dl_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_REC_1": {
+   "prop": "f15i/console/baz_rec_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_PWR_1": {
+   "prop": "f15i/console/baz_pwr_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_DL_2": {
+   "prop": "f15i/console/baz_dl_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_REC_2": {
+   "prop": "f15i/console/baz_rec_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_PWR_2": {
+   "prop": "f15i/console/baz_pwr_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "FLAP": {
+   "prop": "f15i/flaps",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RUD_TRIM": {
+   "prop": "f15i/console/rud_trim",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_UHF_CHAN": {
+   "prop": "f15i/console/baz_uhf_chan",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_UHF_MODE": {
+   "prop": "f15i/console/baz_uhf_mode",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_UHF_F1": {
+   "prop": "f15i/console/baz_uhf_f1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_UHF_F2": {
+   "prop": "f15i/console/baz_uhf_f2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_UHF_F3": {
+   "prop": "f15i/console/baz_uhf_f3",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_UHF_SET": {
+   "prop": "f15i/console/baz_uhf_set",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "RIC_CIPHER": {
+   "prop": "f15i/console/ric_cipher",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_CIPHER_UHF": {
+   "prop": "f15i/console/baz_cipher_uhf",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_UHF_VOL": {
+   "prop": "f15i/console/baz_uhf_vol",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "UHF_ANT": {
+   "prop": "f15i/console/uhf_ant",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_GREC": {
+   "prop": "f15i/console/baz_grec",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_ADF": {
+   "prop": "f15i/console/baz_adf",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "RIC_VW_SILENCE": {
+   "prop": "f15i/console/ric_vw_silence",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "TEWS_LAUNCH_VOL": {
+   "prop": "f15i/comm/tews_launch_vol",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "TEWS_VOL": {
+   "prop": "f15i/comm/tews",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "RIC_ICS": {
+   "prop": "f15i/console/ric_ics",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "RIC_WPN": {
+   "prop": "f15i/comm/ric_wpn",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "CAS_YAW": {
+   "prop": "f15i/cas/yaw",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "CAS_ROLL": {
+   "prop": "f15i/cas/roll",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "CAS_PITCH": {
+   "prop": "f15i/cas/pitch",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_ALT_HOLD": {
+   "prop": "f15i/console/baz_alt_hold",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_ATT_HOLD": {
+   "prop": "f15i/console/baz_att_hold",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "TO_TRIM": {
+   "prop": "f15i/cas/to-trim",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_FREQ_KNOB": {
+   "prop": "f15i/console/baz_freq_knob",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "OXY_EMERG": {
+   "prop": "f15i/console/oxy_emerg",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "OXY_100": {
+   "prop": "f15i/console/oxy_100",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "OXY_SUPPLY": {
+   "prop": "f15i/oxy/supply",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "GEN_L": {
+   "prop": "f15i/elec/gen-l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "GEN_R": {
+   "prop": "f15i/elec/gen-r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "EMER_GEN": {
+   "prop": "f15i/elec/emer-gen",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ENG_CONTR_L": {
+   "prop": "f15i/engine/contr-l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ENG_CONTR_R": {
+   "prop": "f15i/engine/contr-r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ENG_MASTER_L_GUARD": {
+   "prop": "f15i/engine/master-l-guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ENG_MASTER_L": {
+   "prop": "f15i/engine/master-l",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0,
+   "guard": "f15i/engine/master-l-guard",
+   "safe": 0.0
+  },
+  "EXT_PWR": {
+   "prop": "f15i/console/ext_pwr",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "JFS": {
+   "prop": "f16/engine/jfs-start-switch",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ENG_MASTER_R_GUARD": {
+   "prop": "f15i/engine/master-r-guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ENG_MASTER_R": {
+   "prop": "f15i/engine/master-r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0,
+   "guard": "f15i/engine/master-r-guard",
+   "safe": 0.0
+  },
+  "BAZ_NAV_11": {
+   "prop": "f15i/console/baz_nav_11",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_12": {
+   "prop": "f15i/console/baz_nav_12",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_13": {
+   "prop": "f15i/console/baz_nav_13",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_1E": {
+   "prop": "f15i/console/baz_nav_1e",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_21": {
+   "prop": "f15i/console/baz_nav_21",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_22": {
+   "prop": "f15i/console/baz_nav_22",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_23": {
+   "prop": "f15i/console/baz_nav_23",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_31": {
+   "prop": "f15i/console/baz_nav_31",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_32": {
+   "prop": "f15i/console/baz_nav_32",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_33": {
+   "prop": "f15i/console/baz_nav_33",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_41": {
+   "prop": "f15i/console/baz_nav_41",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_42": {
+   "prop": "f15i/console/baz_nav_42",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_43": {
+   "prop": "f15i/console/baz_nav_43",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_51": {
+   "prop": "f15i/console/baz_nav_51",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_52": {
+   "prop": "f15i/console/baz_nav_52",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_53": {
+   "prop": "f15i/console/baz_nav_53",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_RDY": {
+   "prop": "f15i/console/baz_nav_rdy",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_DATA": {
+   "prop": "f15i/console/baz_nav_data",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_MODE": {
+   "prop": "f15i/console/baz_nav_mode",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_NAV_INT": {
+   "prop": "f15i/console/baz_nav_int",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_BLANK_KNOB": {
+   "prop": "f15i/console/baz_blank_knob",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_BLANK_SW": {
+   "prop": "f15i/console/baz_blank_sw",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_COMPASS_KNOB": {
+   "prop": "f15i/console/baz_compass_knob",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_COMPASS_SW": {
+   "prop": "f15i/console/baz_compass_sw",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LOX_TEST": {
+   "prop": "f15i/console/lox_test",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "ANTI_FOG": {
+   "prop": "f15i/console/anti_fog",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "ANTI_ICE_WSHLD": {
+   "prop": "f15i/anti-ice/wshld",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ANTI_ICE_PITOT": {
+   "prop": "f15i/anti-ice/pitot",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "ANTI_ICE_ENG": {
+   "prop": "f15i/anti-ice/eng",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "TEMP_MODE": {
+   "prop": "f15i/console/temp_mode",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "TEMP_KNOB": {
+   "prop": "f15i/console/temp_knob",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "AIR_SOURCE": {
+   "prop": "f15i/console/air_source",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 3.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_CONSOLE": {
+   "prop": "f15i/lights/console",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_LT_CONSOLE_R": {
+   "prop": "f15i/console/baz_lt_console_r",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_TEST": {
+   "prop": "f15i/lights/test",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0,
+   "rest": 0.0
+  },
+  "BAZ_LT_AUX": {
+   "prop": "f15i/console/baz_lt_aux",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_STBY_COMP": {
+   "prop": "f15i/console/lt_stby_comp",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_INST": {
+   "prop": "f15i/lights/inst",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_LT_ENG": {
+   "prop": "f15i/console/baz_lt_eng",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "LT_WARN_CAUT": {
+   "prop": "f15i/console/lt_warn_caut",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "LT_FLOOD": {
+   "prop": "f15i/lights/flood",
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
+  },
+  "BAZ_LAMPS_1": {
+   "prop": "f15i/console/baz_lamps_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_LAMPS_2": {
+   "prop": "f15i/console/baz_lamps_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_LAMPS_3": {
+   "prop": "f15i/console/baz_lamps_3",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_WIN_1": {
+   "prop": "f15i/console/baz_win_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_WIN_2": {
+   "prop": "f15i/console/baz_win_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_WIN_3": {
+   "prop": "f15i/console/baz_win_3",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 2.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_SMALL_1": {
+   "prop": "f15i/console/baz_small_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_SMALL_2": {
+   "prop": "f15i/console/baz_small_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "CANOPY_JETT": {
+   "prop": "f15i/canopy/jettison",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_CM_SW_1": {
+   "prop": "f15i/console/baz_cm_sw_1",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_CM_SW_2": {
+   "prop": "f15i/console/baz_cm_sw_2",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_CM_SW_3": {
+   "prop": "f15i/console/baz_cm_sw_3",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0
+  },
+  "BAZ_CM_GUARD_GUARD": {
+   "prop": "f15i/console/baz_cm_guard-guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "BAZ_CM_GUARD": {
+   "prop": "f15i/console/baz_cm_guard",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 1.0,
+   "guard": "f15i/console/baz_cm_guard-guard",
+   "safe": 0.0
+  },
+  "BAZ_CM_PUSH": {
+   "prop": "f15i/console/baz_cm_push",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "CANOPY": {
+   "prop": "f15i/canopy",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "lamp_master_caution_0": {
+   "prop": "f15i/master-caution-push",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "lamp_eng_fire_0": {
+   "prop": "f15i/fire-push-l",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "lamp_eng_fire_1": {
+   "prop": "f15i/fire-push-r",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "EJECT_HANDLE": {
+   "prop": "f15i/seat/eject",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  }
+ },
+ "ufc_keys": {
+  "1": [
+   -0.5575,
+   -0.1121
+  ],
+  "2": [
+   -0.4023,
+   -0.1121
+  ],
+  "3": [
+   -0.2471,
+   -0.1121
+  ],
+  "4": [
+   -0.5575,
+   0.0086
+  ],
+  "5": [
+   -0.4023,
+   0.0086
+  ],
+  "6": [
+   -0.2471,
+   0.0086
+  ],
+  "7": [
+   -0.5575,
+   0.1293
+  ],
+  "8": [
+   -0.4023,
+   0.1293
+  ],
+  "9": [
+   -0.2471,
+   0.1293
+  ],
+  "0": [
+   -0.4023,
+   0.25
+  ],
+  "11": [
+   -0.2471,
+   0.3707
+  ],
+  "50": [
+   -0.0862,
+   -0.2155
+  ],
+  "12": [
+   -0.6149,
+   0.8103
+  ],
+  "18": [
+   -0.6149,
+   1.3017
+  ],
+  "31": [
+   -0.0862,
+   0.0086
+  ],
+  "40": [
+   1.0862,
+   0.0086
+  ],
+  "32": [
+   -0.0862,
+   0.1466
+  ],
+  "39": [
+   1.0862,
+   0.1466
+  ],
+  "33": [
+   -0.0862,
+   0.2845
+  ],
+  "38": [
+   1.0862,
+   0.2845
+  ],
+  "34": [
+   -0.0862,
+   0.4224
+  ],
+  "37": [
+   1.0862,
+   0.4224
+  ],
+  "35": [
+   -0.0862,
+   0.5603
+  ],
+  "36": [
+   1.0862,
+   0.5603
+  ]
+ },
+ "buttons": {
+  "MPCD_T1": [
+   -0.16533,
+   0.96358,
+   -5.7003
+  ],
+  "MPCD_B1": [
+   -0.16533,
+   0.88963,
+   -5.7003
+  ],
+  "MPCD_T2": [
+   -0.15258,
+   0.96358,
+   -5.7003
+  ],
+  "MPCD_B2": [
+   -0.15258,
+   0.88963,
+   -5.7003
+  ],
+  "MPCD_T3": [
+   -0.13983,
+   0.96358,
+   -5.7003
+  ],
+  "MPCD_B3": [
+   -0.13983,
+   0.88963,
+   -5.7003
+  ],
+  "MPCD_T4": [
+   -0.12708,
+   0.96358,
+   -5.7003
+  ],
+  "MPCD_B4": [
+   -0.12708,
+   0.88963,
+   -5.7003
+  ],
+  "MPCD_T5": [
+   -0.11433,
+   0.96358,
+   -5.7003
+  ],
+  "MPCD_B5": [
+   -0.11433,
+   0.88963,
+   -5.7003
+  ],
+  "MPCD_L1": [
+   -0.17808,
+   0.9521,
+   -5.7003
+  ],
+  "MPCD_R1": [
+   -0.10243,
+   0.9521,
+   -5.7003
+  ],
+  "MPCD_L2": [
+   -0.17808,
+   0.94105,
+   -5.7003
+  ],
+  "MPCD_R2": [
+   -0.10243,
+   0.94105,
+   -5.7003
+  ],
+  "MPCD_L3": [
+   -0.17808,
+   0.93,
+   -5.7003
+  ],
+  "MPCD_R3": [
+   -0.10243,
+   0.93,
+   -5.7003
+  ],
+  "MPCD_L4": [
+   -0.17808,
+   0.91895,
+   -5.7003
+  ],
+  "MPCD_R4": [
+   -0.10243,
+   0.91895,
+   -5.7003
+  ],
+  "MPCD_L5": [
+   -0.17808,
+   0.9079,
+   -5.7003
+  ],
+  "MPCD_R5": [
+   -0.10243,
+   0.9079,
+   -5.7003
+  ]
+ }
+}
