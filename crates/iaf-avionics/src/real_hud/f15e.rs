@@ -10,6 +10,7 @@
 //! (inferred: the figure is not to scale, and the font is larger against the glass than the real HUD's).
 
 use super::*;
+use crate::delivery::Submode;
 
 /// Window places as fractions of the field's half width (x) and half height (y) from its centre, measured on fig.
 /// 1-23 sheet 1 and fig. 1-22 (inferred from a schematic drawing; see the module comment).
@@ -149,6 +150,8 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     let ag = matches!(mode, 4..=8);
     let ils = i.ils.filter(|_| mode == 0 && i.gear_down);
     let gps = w.gps.filter(|_| matches!(mode, 5 | 6));
+    // The AUTO delivery's state (a bomb that does not guide itself).
+    let auto = w.delivery.filter(|d| matches!(mode, 5 | 6) && gps.is_none() && d.submode == Submode::Ccrp);
     let fit =
         Fit { c: (0.5 * (f.left + f.right), f.centre_y()), hw: 0.5 * (f.right - f.left), hh: 0.5 * (f.bottom - f.top) };
     // The LANTIRN navigation pod's terrain following while its TFR works (`Panel::tf`, the F-16's cues: the pod's).
@@ -269,14 +272,19 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         right.push(format!("{} TIMPCT", mmss(t)));
     } else if let Some(d) = w.delay.filter(|_| matches!(mode, 5 | 6) && gps.is_none()) {
         right.push(format!("{} TREL", mmss(d.ttg)));
+    } else if let Some(t) = auto.and_then(|d| d.ttr).filter(|t| *t >= 0.0) {
+        right.push(format!("{} TREL", mmss(t)));
     } else if let Some(t) = i.steerpoint.filter(|_| mode == 0).and_then(|s| s.eta_s) {
         let t = t.clamp(0.0, 359_999.0).round() as i64;
         right.push(format!("{:02}:{:02}:{:02}", t / 3600, t / 60 % 60, t % 60));
     }
-    // A GPS bomb's range cue (`IN RNG` / `TMR m:ss`, ours: the F-16's, under the staple there): a row of its own
-    // under window 19, clear of the other windows (inferred).
-    if let Some(c) = gps.and_then(|g| gps_cue(&g.lar)) {
-        right.push(c);
+    // A GPS bomb's range cue (`IN RNG` / `TMR m:ss`, ours: the F-16's, under the staple there): a row of its own under
+    // window 19, clear of the other windows (inferred). Where window 20 says GUIDED (Modern IAF), its mode PRE / VIS
+    // stands before it.
+    if let Some(g) = gps {
+        let mode = if g.pre { "PRE" } else { "VIS" };
+        let cue = gps_cue(&g.lar);
+        right.extend(if w.guided { Some(cue.map_or(mode.to_string(), |c| format!("{mode} {c}"))) } else { cue });
     }
     // 20: the target's aspect (A-A), the A-G delivery mode and the height-above-target sensor.
     if aa && let Some(a) = i.target.and_then(|t| t.aspect) {
@@ -284,12 +292,21 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     } else if ag {
         let m = match mode {
             4 => "GUN",
-            5 | 6 => gps.map_or("CDIP", |g| if g.pre { "PRE" } else { "VIS" }),
+            5 | 6 if w.guided => "GUIDED",
+            5 | 6 => gps.map_or_else(
+                || w.delivery.map_or("CDIP", |d| d.submode.f15e_name()),
+                |g| if g.pre { "PRE" } else { "VIS" },
+            ),
             7 => "GUIDED",
             _ => "",
         };
         if !m.is_empty() {
-            right.push(format!("{m:<7}{}", if i.agl_ft.is_some() { "RALT" } else { "BARO" }));
+            let hat = match w.hat.as_str() {
+                "" if i.agl_ft.is_some() => "RALT",
+                "" => "BARO",
+                s => s,
+            };
+            right.push(format!("{m:<7}{hat}"));
         }
     }
     // 21: TRNG while the PACS is in a training mode, in every master mode (TO "HUD Window 21"), under window 20.
@@ -442,7 +459,27 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         }
         5 | 6 if gps.is_some() => gps_cues(p, o, i, (f, held_in), (sx, sy, half), i.mr(4.0), false),
         4..=6 => {
-            if let Some(c) = w.pipper {
+            // The reticle's place (p. 1-71): the impact point (CDIP, the gun), the velocity vector (AUTO), or the
+            // pilot's depression under the gun cross (DIRECT, MANUAL), held on the field (inferred).
+            let dv = w.delivery.filter(|_| mode != 4);
+            let at = match dv.map(|d| d.submode) {
+                Some(Submode::Ccrp) => i.fpm,
+                Some(Submode::Direct | Submode::Man) => dv.and_then(|d| d.man_mr).map(|mr| {
+                    let c = add(i.gun_cross, (0.0, i.mr(mr)));
+                    within(held_in, i.mr(25.0)).clamp_from(i.gun_cross, c).0
+                }),
+                _ => w.pipper,
+            };
+            // AUTO (inferred: the F-16's CCRP cues): the TD box on the target and the azimuth steering line.
+            if let Some(t) = auto.and_then(|d| d.td) {
+                let (q, outside) = f.clamp_from(i.boresight, t);
+                if !outside && i.target.is_none() {
+                    let h = i.mr(15.0);
+                    p.extend(box_poly(q.0 - h, q.1 - h, q.0 + h, q.1 + h));
+                }
+                f16::steering_line(p, i, f, t);
+            }
+            if let Some(c) = at {
                 reticle(p, i, c);
                 if w.ag_ranged
                     && let Some(t) = i.target
@@ -717,6 +754,7 @@ mod tests {
         i.weapons.hud_mode = 5;
         let lar = Lar { range: 8000.0, rmin: 2000.0, rmax: 12_000.0, in_range: true, tmr: None };
         i.weapons.gps = Some(GpsCue { pre: true, at: Some((20.0, 40.0)), lar });
+        i.weapons.guided = true;
         let fr = frame(FIELD, &i, false, false);
         let at = |s: &str| {
             fr.outer.iter().find_map(|p| match p {
@@ -724,12 +762,12 @@ mod tests {
                 _ => None,
             })
         };
-        let (cue, range) = (at("IN RNG").expect("IN RNG"), at("N12.0").expect("N12.0"));
+        let (cue, range) = (at("PRE IN RNG").expect("PRE IN RNG"), at("N12.0").expect("N12.0"));
         assert_eq!((cue.0.0, cue.1), (range.0.0, Align::Left), "{cue:?} {range:?}");
         assert!(cue.0.1 > range.0.1, "under window 18");
         i.weapons.tti = Some(188.0);
         let t = texts(&frame(FIELD, &i, false, false).outer).into_iter().map(String::from).collect::<Vec<_>>();
-        assert!(t.contains(&"IN RNG".to_string()) && t.iter().any(|s| s.ends_with("TIMPCT")), "{t:?}");
+        assert!(t.contains(&"PRE IN RNG".to_string()) && t.iter().any(|s| s.ends_with("TIMPCT")), "{t:?}");
     }
 
     /// The fly-up's legend stays on the field and off the velocity vector's symbol with the vector at the field's top.
@@ -1144,6 +1182,33 @@ mod tests {
         i.weapons.hud_mode = 0;
         i.agl_ft = Some(1300.0);
         assert_eq!(long(&frame(FIELD, &i, false, false)), 0, "A-G only");
+    }
+
+    #[test]
+    fn ag_delivery_modes_in_window_20() {
+        let mut i = Input { agl_ft: Some(8000.0), gun_cross: (0.0, -20.0), ..nav() };
+        i.weapons.hud_mode = 5;
+        i.weapons.pipper = Some((0.0, 30.0));
+        i.fpm = Some((10.0, 5.0));
+        let cue = |submode| DeliveryCue { submode, man_mr: Some(40.0), ttr: Some(9.0), ..DeliveryCue::default() };
+        let circle = |fr: &Frame, at: P| fr.field.iter().any(|p| matches!(p, Prim::Circle { c, .. } if *c == at));
+        for (m, label, at) in [
+            (Submode::Ccip, "CDIP   RALT", (0.0, 30.0)),
+            (Submode::Ccrp, "AUTO   RALT", (10.0, 5.0)),
+            (Submode::Direct, "DIRECT RALT", (0.0, -20.0 + i.mr(40.0))),
+            (Submode::Man, "MANUAL RALT", (0.0, -20.0 + i.mr(40.0))),
+        ] {
+            i.weapons.delivery = Some(cue(m));
+            let fr = frame(FIELD, &i, false, false);
+            assert!(texts(&fr.outer).contains(&label), "{label}: {:?}", texts(&fr.outer));
+            assert!(circle(&fr, at), "{label}: the reticle at {at:?}");
+            assert_eq!(texts(&fr.outer).contains(&"0:09 TREL"), m == Submode::Ccrp, "{label}");
+        }
+        i.weapons.hat = "LAS".into();
+        assert!(texts(&frame(FIELD, &i, false, false).outer).contains(&"MANUAL LAS"));
+        i.weapons.guided = true;
+        i.weapons.delivery = None;
+        assert!(texts(&frame(FIELD, &i, false, false).outer).contains(&"GUIDED LAS"));
     }
 
     #[test]

@@ -52,6 +52,18 @@ impl IafDelivery {
         GString::from(Submode::from_name(&name(&submode)).step().name())
     }
 
+    /// The F-15E's auto acquisition switch aft: the next of CDIP → AUTO → DIRECT.
+    #[func]
+    fn step_f15e(submode: GString) -> GString {
+        GString::from(Submode::from_name(&name(&submode)).step_f15e().name())
+    }
+
+    /// The F-15E's name of a submode ("CCIP" → "CDIP", "CCRP" → "AUTO", "MAN" → "MANUAL").
+    #[func]
+    fn f15e_name(submode: GString) -> GString {
+        GString::from(Submode::from_name(&name(&submode)).f15e_name())
+    }
+
     /// OSB 18: the next fuze option (NSTL → NOSE → TAIL).
     #[func]
     fn next_fuze(fuze: GString) -> GString {

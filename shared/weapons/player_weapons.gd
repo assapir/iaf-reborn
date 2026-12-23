@@ -407,6 +407,11 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	# Ours (Modern IAF): a jet whose definition has a jammer (the Adir's, docs/ai.md §15.6).
 	ecm_fitted = ecm_fitted or (Settings.modern_ew() and Settings.airframe(jet_type).has("jammer"))
 	flir_pod = flir_pod or bool(Settings.airframe(jet_type).get("flir", false))  # ours: a built-in one (the F-35I's EOTS)
+	f15e_delivery = (
+		Settings.modern_mfds()
+		and str(Settings.airframe(jet_type).get("delivery", "")) == "f15e"
+		and host.get("cockpit") != null
+	)
 	var pit = host.get("cockpit")  # the F-16's real MFDs (Settings.real_mfd: its definition's mfd) in this cockpit
 	modern_f16 = (
 		Settings.modern_mfds() and pit != null and Settings.real_mfd(Settings.cockpit_folder(pit.cockpit_dir)) != ""
@@ -2598,7 +2603,7 @@ func _ripple_tick() -> void:
 	# Each GPS bomb of a pair gets its own coordinates (PRE: its own target, else its station's).
 	for k in pulse:
 		_drop_store(k, gps_aim(aim, k)[0] if gps else aim)
-		if delivery_on():
+		if delivery_on() and not f15e_delivery:
 			_arm_fuze(t)
 		_log_fire(stores.station(k).w)
 		_vtrs_release(stores.station(k).w, null)
@@ -2677,15 +2682,22 @@ var _await_solution := false
 var duds := 0
 const DELIVERY_TYPES := [500, 510, 650]
 
+## Ours, the F-15I's delivery modes (its definition's `delivery` "f15e", docs/f15i.md §4.5): one mode for the jet
+## (cockpit.ag_dlvry, set by the auto acquisition switch aft and the UFC's A/G DLVRY submenu), no fuze settings.
+var f15e_delivery := false
 
-## The modern F-16's release submodes apply: a bomb, not a GPS one, selected on a modern F-16 (the 1998 jets: CCIP).
+
+## The release submodes apply: a bomb, not a GPS one, selected on a modern F-16 or the F-15I (the 1998 jets: CCIP).
 func delivery_on() -> bool:
 	var w: Dictionary = stores.station(stores.cur).get("w", {})
-	return modern_f16 and int(w.get("type", 0)) in DELIVERY_TYPES and not w.has("gps")
+	return (modern_f16 or f15e_delivery) and int(w.get("type", 0)) in DELIVERY_TYPES and not w.has("gps")
 
 
 ## The selected weapon's release settings {sub, fuze, ad}: its active SMS profile's.
 func delivery_set() -> Dictionary:
+	if f15e_delivery:
+		var ad: float = ClassDB.class_call_static("IafDelivery", "arm_delay")
+		return {"sub": String(host.cockpit.ag_dlvry), "fuze": "NSTL", "ad": ad}
 	var name: String = stores.current_name()
 	var p: int = _ripple.profile(name)
 	var key := "%s/%d" % [name, p]
@@ -2705,7 +2717,10 @@ func ag_submode() -> String:
 func set_ag_submode(sub: String) -> void:
 	if not delivery_on():
 		return
-	delivery_set().sub = sub
+	if f15e_delivery:
+		host.cockpit.ag_dlvry = sub
+	else:
+		delivery_set().sub = sub
 	dtos_point = null
 	_await_solution = false
 	if sub == "DTOS" and host.cockpit != null and host.cockpit.get("soi") != null:
@@ -2719,6 +2734,12 @@ func delivery_key(p1: int) -> String:
 	if not delivery_on():
 		return ""
 	var d := delivery_set()
+	if f15e_delivery:  # the auto acquisition switch aft: the mode alone
+		if p1 != 0:
+			return ""
+		var next: String = ClassDB.class_call_static("IafDelivery", "step_f15e", String(d.sub))
+		set_ag_submode(next)
+		return ClassDB.class_call_static("IafDelivery", "f15e_name", next)
 	match p1:
 		0:
 			set_ag_submode(String(ClassDB.class_call_static("IafDelivery", "step", String(d.sub))))
@@ -2730,6 +2751,12 @@ func delivery_key(p1: int) -> String:
 			d.ad = float(ClassDB.class_call_static("IafDelivery", "next_arm_delay", float(d.ad)))
 			return "AD %.2fSEC" % float(d.ad)
 	return ""
+
+
+## The F-15I's mode picked on the UFC: a release held in the old mode ends.
+func release_mode_changed() -> void:
+	dtos_point = null
+	_await_solution = false
 
 
 ## DTOS: designate the ground point under the TD box, on the flight path marker (MLU p. 173): WPN REL or TMS up.

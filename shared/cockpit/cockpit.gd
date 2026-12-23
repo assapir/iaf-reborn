@@ -518,8 +518,10 @@ var steer_mark := -1
 ## terrain_view.gd command 252). HUD_PANEL lists them in command 252's p1 order.
 const HUD_PANEL := ["scales", "fpm", "velocity", "alt", "ded", "depr", "drift"]
 var hud_panel := {"scales": 1, "fpm": 0, "velocity": 0, "alt": 1, "ded": 2, "depr": 1, "drift": 1}
-## The RET DEPR wheel's depression of the standby reticle (mr).
+## The RET DEPR wheel's depression of the standby reticle (mr); on the F-15I the HUD RET of its UFC.
 var depr_mr := 0.0
+## Ours, the F-15I's A/G delivery mode ("CCIP" its CDIP, "CCRP" its AUTO, "DIRECT", "MAN"; iaf_avionics::delivery).
+var ag_dlvry := "CCIP"
 ## The EHSI's mode (its M button): false NAV, true TCN (the TACAN station's bearing and range).
 var ehsi_tcn := false
 ## The markpoints' sensors' points (the host's, terrain_view.gd mark_points): {fcr_at, tgp_at, hud_at}.
@@ -689,6 +691,8 @@ func _ufc15_nav() -> Dictionary:
 		n.black_hot = bool(nav.get("black_hot", false))
 	n.ins_mode = state.get("ins_mode", [false, false])
 	n.airborne = bool(state.get("airborne", false))
+	n.dlvry = ag_dlvry
+	n.ret_mr = depr_mr
 	return n
 
 
@@ -729,6 +733,12 @@ func _ufc_effect(fx: Dictionary) -> String:
 		"autopilot":  # the F-15I's A/P key and autopilot submenu
 			if on_autopilot.is_valid():
 				on_autopilot.call(int(fx.mode))
+		"dlvry":  # the F-15I's A/G DLVRY submenu: the mode, the HUD reticle's depression
+			ag_dlvry = String(fx.sub)
+			if on_dlvry.is_valid():
+				on_dlvry.call()
+		"hud_ret":
+			depr_mr = float(fx.mr)
 		"ins_pp":  # the F-15I's PP entered: the INS realigns on the ground (IafFlight.ins_new_pp)
 			if on_ins_pp.is_valid():
 				on_ins_pp.call()
@@ -765,6 +775,8 @@ var on_cmds: Callable
 var on_autopilot: Callable
 ## The F-15I's UFC: a present position entered (the flight model's INS realigns: IafFlight.ins_new_pp).
 var on_ins_pp: Callable
+## Set by the host: the F-15I's A/G delivery mode picked on the UFC (player_weapons.gd release_mode_changed).
+var on_dlvry: Callable
 
 
 ## The DED's lines (IafUfc), [] without the UFC or its power (AVIONIC POWER's UFC switch).

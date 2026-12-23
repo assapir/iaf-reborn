@@ -129,6 +129,10 @@ fn air_of(d: &VarDictionary) -> Air {
         tf_mode: get::<GString>(d, "tf_mode").map(|s| s.to_string()).unwrap_or_default(),
         flir: small("flir"),
         black_hot: get(d, "black_hot").unwrap_or(false),
+        dlvry: iaf_avionics::delivery::Submode::from_name(
+            &get::<GString>(d, "dlvry").map(|s| s.to_string()).unwrap_or_default(),
+        ),
+        ret_mr: num(d, "ret_mr").unwrap_or_default(),
     }
 }
 
@@ -436,6 +440,8 @@ fn effect(fx: Effect) -> VarDictionary {
         Effect::Autopilot(m) => vdict! { "kind" => "autopilot", "mode" => i64::from(m) },
         Effect::NavFlir(a) => vdict! { "kind" => "nav_flir", "action" => a },
         Effect::TfScp(ft) => vdict! { "kind" => "tf_scp", "ft" => ft },
+        Effect::Dlvry(m) => vdict! { "kind" => "dlvry", "sub" => m.name() },
+        Effect::HudRet(mr) => vdict! { "kind" => "hud_ret", "mr" => mr },
         Effect::InsPp => vdict! { "kind" => "ins_pp" },
         Effect::Tod(two) => vdict! { "kind" => "tod", "radio" => i64::from(two) },
     }

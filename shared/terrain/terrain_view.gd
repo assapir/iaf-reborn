@@ -1109,6 +1109,7 @@ func _setup_weapons() -> void:
 	cockpit.on_ins_pp = func():
 		if flight != null:
 			flight.ins_new_pp()
+	cockpit.on_dlvry = func(): weapons.release_mode_changed()
 	cockpit.on_master = func(aa: bool):
 		if aa:
 			weapons.select_aa()

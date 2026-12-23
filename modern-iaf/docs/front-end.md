@@ -801,7 +801,8 @@ missiles on every Modern IAF jet ([weapons.md](weapons.md) §8.1): Missile seeke
 send command 280 (p1 0 / 1).
 
 **The bombs' keys (2026-11-18).** Five records in the Weapons group work the F-16s' bomb release
-([weapons.md](weapons.md) §9): A-G release submode: next on Ctrl + G (record 226; CCIP → DTOS → CCRP, as the missile
+([weapons.md](weapons.md) §9; on the F-15I, Ctrl + G is its auto acquisition switch aft and Ctrl + V / Alt + V step its
+HUD RET, [../../docs/f15i.md](../../docs/f15i.md) §4.5): A-G release submode: next on Ctrl + G (record 226; CCIP → DTOS → CCRP, as the missile
 step switch), Bomb fuze: next on Alt + Q (227), Bomb arming delay: next on Alt + 0 (228), all command 290 (p1 0 / 1
 / 2), and the RET DEPR wheel's reticle down / up on Ctrl + V / Alt + V (229 / 230, command 291, p1 1 / -1, 5 mr a
 press); the SMS's OSBs 2, 17 and 18 and the 3D cockpit's wheel do the same.

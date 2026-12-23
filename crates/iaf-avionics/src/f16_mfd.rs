@@ -889,7 +889,8 @@ mod tests {
     #[test]
     fn sms_flcs_and_tgp_legends() {
         assert_eq!(ag_submodes(true), ["PRE", "VIS"]);
-        assert_eq!(ag_submodes(false), crate::delivery::Submode::ALL.map(crate::delivery::Submode::name));
+        // Every submode but the F-15E's DIRECT, the last.
+        assert_eq!(ag_submodes(false), &crate::delivery::Submode::ALL.map(crate::delivery::Submode::name)[..5]);
         assert_eq!(flcs_bit(None, 5.0, false), "");
         assert_eq!(flcs_bit(Some(0.0), 10.0, false), "RUN");
         assert_eq!((flcs_bit(Some(0.0), 50.0, false), flcs_bit(Some(0.0), 50.0, true)), ("PASS", "FAIL"));

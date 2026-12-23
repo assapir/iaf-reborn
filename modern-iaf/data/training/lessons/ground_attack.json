@@ -599,8 +599,8 @@
             "jets": [
               "f15i"
             ],
-            "en": "The load is fixed: four GBU-31 on the conformal tanks' stations. The Ra'am carries no unguided bomb: it drops the GBU-31s on the HUD's CDIP reticle (the F-15's name for CCIP), and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), the CDIP reticle on the HUD, and MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: ארבע פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים. ברעם אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על כוונת ה-CDIP שבתע\"ל (שמו של CCIP ב-F-15); הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}), לוודא שכוונת ה-CDIP מופיעה בתע\"ל ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: four GBU-31 on the conformal tanks' stations. The Ra'am carries no unguided bomb: it drops the GBU-31s on the HUD's CDIP reticle (the F-15's name for CCIP; window 20 reads GUIDED), and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), the CDIP reticle on the HUD, and MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: ארבע פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים. ברעם אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על כוונת ה-CDIP שבתע\"ל (שמו של CCIP ב-F-15; בחלון 20 כתוב GUIDED); הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}), לוודא שכוונת ה-CDIP מופיעה בתע\"ל ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "diagram": "dive_bomb",

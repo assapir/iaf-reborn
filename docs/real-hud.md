@@ -371,7 +371,8 @@ Ours (what `f15e.rs` draws):
   larger thousands digits not drawn), 14, 14A (outside A-A: the UFC selection taken as on), 17 (`NAV n`, `ILSN n`),
   18, 19 (nav time to go, `TREL` for the delayed CDIP, `TIMPCT` for a released GPS bomb; in the A/A modes the MRM time
   to go, below), 20 (aspect; `GUN`, `CDIP`,
-  `GUIDED`, `PRE` / `VIS` for a GPS bomb, with `RALT` or `BARO`); a GPS bomb's `IN RNG` / `TMR m:ss` a row of its own
+  `AUTO`, `DIRECT`, `MANUAL`, `GUIDED` for a GPS bomb, with `LAS`, `AGR`, `RALT` or `BARO`; [f15i.md](f15i.md) §4.5
+  "A/G delivery modes"); a GPS bomb's `PRE` / `VIS` with its `IN RNG` / `TMR m:ss` in a row of its own
   under window 19 (the F-16's under the LAR staple, which here stands left of the right column; inferred); the heading scale with the command heading marker
   on the steerpoint's bearing; the ladder and velocity vector; the waterline symbol; the gun cross; the radar
   altimeter thermometer; the bank scale (pointer: inferred, the F-16's sense); the A-A range scale with windows 10 to

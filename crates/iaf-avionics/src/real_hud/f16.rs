@@ -466,7 +466,7 @@ fn delayed_ccip(p: &mut Vec<Prim>, i: &Input, f: Field, d: Delay, t: P) {
 
 /// The azimuth steering line through the target `t` along the rolled vertical (its offset from the marker is the
 /// azimuth error) across the glass; its unit vector down.
-fn steering_line(p: &mut Vec<Prim>, i: &Input, f: Field, t: P) -> P {
+pub(super) fn steering_line(p: &mut Vec<Prim>, i: &Input, f: Field, t: P) -> P {
     let roll = i.roll_deg.to_radians();
     let down = (roll.sin(), roll.cos());
     let long = (f.right - f.left).hypot(f.bottom - f.top);

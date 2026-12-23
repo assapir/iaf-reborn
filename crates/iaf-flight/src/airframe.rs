@@ -98,6 +98,9 @@ pub struct Airframe {
     /// The jet's radios heard by channel (`"f15e"`: the F-15E's two UHF radios with guard, the KY-58 and Have Quick;
     /// `iaf_avionics::comms`, radio.gd `radios`, docs/f15i.md §4.5); a jet without it hears every radio call.
     pub radios: Option<String>,
+    /// The A/G delivery modes of a jet other than the F-16s (`"f15e"`: CDIP, AUTO, DIRECT and MANUAL with the HUD
+    /// reticle setting; `iaf_avionics::delivery`, player_weapons.gd, docs/f15i.md §4.5).
+    pub delivery: Option<String>,
     /// The training course's reference figures, which a lesson's graded items are measured against
     /// (`iaf_tools::training`, modern-iaf/docs/training.md §16.6).
     pub course: Option<CourseFigures>,

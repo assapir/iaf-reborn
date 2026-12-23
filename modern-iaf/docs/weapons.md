@@ -556,6 +556,9 @@ a dud; a GBU-12 in CCRP with the Litening slaved and LASER ARM leaves by itself 
 
 ## 10. The F-15I Ra'am's stations and stores
 
+The F-15I uses §9's release computer under the F-15E's names (CDIP, AUTO, DIRECT, MANUAL) for its laser bomb
+([../../docs/f15i.md](../../docs/f15i.md) §4.5 "A/G delivery modes").
+
 The Ra'am's stores are data on its unit record (`data/db/units/f15i.json`) over the shared stores code, as the
 Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station chart (TO 1F-15E-1 fig. 5-9 sheet
 1)[^to-f15e] names the real stations; the engine's nine pylons carry them as follows (numbers from the left wing):

@@ -7,7 +7,8 @@
 //! UHF 1, UHF 2, POINT DATA (latitude / longitude), the autopilot, AAI, NAV FLIR and the updates. They run on the
 //! F-16's state (`Ufc`): the TACAN, ILS, radios, transponder, LAW height (`alow_ft`) and the route through `Nav` and
 //! `Effect`; the autopilot and the navigation pod through `Air` and `Effect`; the radios' guard, KY-58, Have Quick,
-//! transmitting radio and volumes through `comms::Comms`. The A/G DLVRY row stays blank (docs/f15i.md §4.5); the
+//! transmitting radio and volumes through `comms::Comms`. The A/G DLVRY submenu sets the delivery mode and the HUD
+//! reticle's depression (`delivery::Submode`; docs/f15i.md §4.5); the
 //! navigation and IFF submenus (PP keeping, HUD titling, the updates, TACAN and its program, IFF, NAV FLIR boresight,
 //! point data and UTM) are `f15_nav.rs`'s, over the INS model (`crate::ins`). Each option is
 //! entered by typing into the scratchpad and pressing the button beside it; a button pressed with an empty scratchpad
@@ -16,6 +17,7 @@
 use super::f15_nav::{F15Nav, parse_pt, pt_name};
 use super::{Effect, MARK_FIRST, MARKS, NM, Nav, Radio, Stpt, UHF_PRESETS, Ufc};
 use crate::comms::Comms;
+use crate::delivery::Submode;
 use crate::ins::Align;
 
 /// The width of a row.
@@ -26,6 +28,12 @@ pub const ROWS: usize = 6;
 pub const CHORD_S: f64 = 2.0;
 /// An IFF code entered shows this long (s) on MENU 1 before only the modes show again (TO p. 1-64).
 pub const IFF_CODE_S: f64 = 5.0;
+
+/// The A/G DLVRY submenu's delivery modes, PB10 down to PB7 (the rows' order inferred).
+const DLVRY: [Submode; 4] = [Submode::Ccip, Submode::Ccrp, Submode::Direct, Submode::Man];
+/// The deepest HUD reticle depression taken (mil): the sim's RET DEPR travel (the TO gives no limit; its figures show
+/// 260).
+pub const RET_MAX_MR: u32 = 260;
 
 /// A UFC page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -63,6 +71,8 @@ pub enum F15Page {
     UtmProg(u8),
     /// The KY-58 submenu (MENU 2 PB10, fig. 1-42).
     Ky58,
+    /// The A/G delivery submenu (MENU 2 PB2).
+    AgDlvry,
 }
 
 /// The update submenus' names (fig. 1-20).
@@ -92,6 +102,7 @@ impl F15Page {
             F15Page::Utm(_) => "UTM",
             F15Page::UtmProg(_) => "UTM PROGRAM",
             F15Page::Ky58 => "KY-58",
+            F15Page::AgDlvry => "A/G DLVRY",
         }
     }
 }
@@ -265,6 +276,9 @@ pub struct Air {
     /// polarity.
     pub flir: Option<u8>,
     pub black_hot: bool,
+    /// The A/G delivery mode in use and the HUD reticle's depression (mil), for the A/G DLVRY submenu.
+    pub dlvry: Submode,
+    pub ret_mr: f64,
     /// The INS's alignment as the flight model runs it, the jet off the ground (`ins::Align`).
     pub align: Align,
 }
@@ -477,11 +491,11 @@ impl Ufc {
                 F15Page::Menu2 => {
                     // JVC and JMC (provisions only, TO p. 1-65): kept, the colon with the data link on (the JTIDS knob
                     // not at OFF). PP keeping (PB4) shows its source (fig. 1-39's PP-INS); KY-58 (PB10) and BOTH TX
-                    // (PB7, `*` on) as fig. 1-39's. A/G DLVRY is blank (docs/f15i.md §4.5).
+                    // (PB7, `*` on) as fig. 1-39's. A/G DLVRY (PB2) opens its submenu (p. 1-65).
                     let jtids = nav.ews.as_ref().is_some_and(|e| e.dl);
                     let mhz = self.ils_khz;
                     r[0] = row(&format!("{}JVC {}", if jtids { ":" } else { " " }, f.jvc), "KY-58");
-                    r[1] = row("", "UPDT SEL");
+                    r[1] = row(" A/G DLVRY", "UPDT SEL");
                     r[2] = row(
                         &format!("{}ILS {}.{:02}", if f.ils_on { ":" } else { " " }, mhz / 1000, mhz % 1000 / 10),
                         &format!("JMC {}", f.jmc),
@@ -490,6 +504,15 @@ impl Ufc {
                         &format!(" PP-{}", f.nav.ins.source.name()),
                         if f.comms.both_tx { "BOTH TX*" } else { "BOTH TX " },
                     );
+                }
+                F15Page::AgDlvry => {
+                    // Only the submenu's name, HUD RET and the DIRECT / MANUAL modes are the TO's (pp. 1-65, 1-113);
+                    // its layout is inferred: the modes down the right, `*` the one in use.
+                    for (k, m) in DLVRY.into_iter().enumerate() {
+                        let star = if m == air.dlvry { "*" } else { " " };
+                        let ret = if k == 1 { format!(" HUD RET {:.0}", air.ret_mr) } else { String::new() };
+                        r[k] = row(&ret, &format!("{star}{}", m.f15e_name()));
+                    }
                 }
                 F15Page::Ky58 => {
                     // Fig. 1-42: OPR and RV (the colon on the one operating), CIPHER or PLAIN, BB or DP, DELAY (`*` on),
@@ -846,6 +869,11 @@ impl Ufc {
                 }
                 f.jmc = s.into();
             }
+            (F15Page::Menu2, 2) if blank => f.page = F15Page::AgDlvry,
+            (F15Page::AgDlvry, 7..=10) if blank => return Some(Effect::Dlvry(DLVRY[usize::from(10 - pb)])),
+            (F15Page::AgDlvry, 2) if !blank => {
+                return num.filter(|v| *v <= RET_MAX_MR).map(|v| Effect::HudRet(f64::from(v)));
+            }
             (F15Page::Menu2, 9) if blank => f.page = F15Page::Updt,
             (F15Page::Menu2, 10) if blank => f.page = F15Page::Ky58,
             (F15Page::Menu2, 7) if blank => f.comms.both_tx = !f.comms.both_tx,
@@ -1054,6 +1082,7 @@ mod tests {
             F15Page::Utm(2),
             F15Page::UtmProg(2),
             F15Page::Ky58,
+            F15Page::AgDlvry,
         ] {
             u.f15.page = p;
             for l in u.f15_lines(&n, &air()) {
@@ -1083,6 +1112,26 @@ mod tests {
         assert_eq!(u.f15.page, F15Page::Menu1);
         keys(&mut u, &n, &[12]);
         assert_eq!(u.f15.page, F15Page::Menu2);
+        keys(&mut u, &n, &[12]);
+        assert_eq!(u.f15.page, F15Page::Menu1);
+    }
+
+    #[test]
+    fn ag_delivery_submenu_picks_the_mode_and_the_depression() {
+        let mut u = Ufc::default();
+        let n = nav();
+        keys(&mut u, &n, &[12, 12]);
+        assert!(u.f15_lines(&n, &air())[1].starts_with(" A/G DLVRY"));
+        keys(&mut u, &n, &[32]);
+        assert_eq!(u.f15.page, F15Page::AgDlvry);
+        let a = Air { dlvry: Submode::Direct, ret_mr: 120.0, ..air() };
+        let l = u.f15_lines(&n, &a);
+        assert!(l[0].ends_with(" CDIP") && l[2].ends_with("*DIRECT") && l[3].ends_with(" MANUAL"), "{l:?}");
+        assert!(l[1].starts_with(" HUD RET 120") && l[1].ends_with(" AUTO"), "{l:?}");
+        assert_eq!(keys(&mut u, &n, &[39]), Effect::Dlvry(Submode::Ccrp));
+        assert_eq!(keys(&mut u, &n, &[37]), Effect::Dlvry(Submode::Man));
+        assert_eq!(keys(&mut u, &n, &[1, 5, 0, 32]), Effect::HudRet(150.0));
+        assert_eq!(keys(&mut u, &n, &[2, 6, 1, 32]), Effect::None, "beyond the travel: refused");
         keys(&mut u, &n, &[12]);
         assert_eq!(u.f15.page, F15Page::Menu1);
     }

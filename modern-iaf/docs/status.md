@@ -9,6 +9,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   them on the computer from the original sources and says so in one line. Finished data stays as it is: nothing is
   downloaded or built again. The airbases' step downloads nothing: the coastline and the lakes it needs of OpenStreetMap's
   450 MB are in the game (0.57 MB). The packages are public at `data.moderniaf.fly` since 2026-12-23.
+- **The F-15I Ra'am's A/G delivery modes and HUD reticle setting (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there
+  should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.5 "A/G delivery modes"):** CDIP, AUTO, DIRECT and
+  MANUAL for the GBU-28 (Ctrl + G, or the UFC's A/G DLVRY submenu with HUD RET in mils), `GUIDED` for the GPS bombs and
+  the height above target sensor in HUD window 20. Tests: `delivery.rs`, `ufc/f15.rs`, `real_hud/f15e.rs`,
+  `test_f15i_dlvry.gd`. Inferred: the list in that section.
 - **The F-15I Ra'am's HUD control panel and TF FAIL (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there should be
   NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** INST, DAY / AUTO / NIGHT, the SYM switch at REJ, VID BRT
   and VID CONT, the test pattern, and the back-up HUD with the central computer off (the HUD format reads STBY). `TF
@@ -122,7 +127,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   goggles; the ADI's turn rate scale, inclinometer and flight path symbol with its drift; the HSI's two bearing
   pointers, TACAN station and NAV position symbols (§4.4); the OWS by the stores (the airplane and interface charts).
   Live with the display frame (the user, 21 Dec: "A198: approved"). The UFC rows of systems the sim does not have (PP
-  keeping, A/G DLVRY) are blank, each with its reason (§4.5).
+  keeping) are blank, each with its reason (§4.5).
 - **The F-15I Ra'am's radios (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO GAPS"):** UHF 1 and
   UHF 2 with their channels per agency, the guard receiver, the microphone switch and BOTH TX, the KY-58 (MENU 2's
   submenu) and Have Quick (AJ, TOD, WOD) in `crates/iaf-avionics/src/comms.rs`

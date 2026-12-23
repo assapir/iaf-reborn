@@ -293,6 +293,10 @@ pub struct Weapons {
     pub mrm_lost: bool,
     /// The F-15E's: the target's slant range is a radar or laser range (the A/G reticle's range bar).
     pub ag_ranged: bool,
+    /// The F-15E's: the selected bomb guides itself (a GPS kit; Modern IAF alone), window 20's GUIDED.
+    pub guided: bool,
+    /// The F-15E's height-above-target sensor (window 20): "LAS" or "AGR"; "" the radar altimeter, else BARO.
+    pub hat: String,
 }
 
 /// The post-launch cue: the seconds until the missile's seeker goes active (`active`, "A") or until it reaches its
@@ -1127,7 +1131,9 @@ mod tests {
             let fr = RealHud::default().frame(FIELD, &i);
             let all: Vec<Prim> = fr.field.iter().chain(&fr.outer).cloned().collect();
             let t = texts(&all);
-            assert!(t.contains(&"TMR 1:05") && !t.contains(&"IN RNG"), "{jet:?}: {t:?}");
+            // The F-15E's cue shares its row with the mode ("PRE TMR 1:05").
+            let cue = |t: &[&str], c: &str| t.iter().any(|s| s.ends_with(c));
+            assert!(cue(&t, "TMR 1:05") && !cue(&t, "IN RNG"), "{jet:?}: {t:?}");
             assert!(t.iter().any(|s| s.contains("PRE")), "{jet:?}: the mode {t:?}");
             assert!(!all.iter().any(|p| matches!(p, Prim::Dot { .. })), "{jet:?}: no CCIP pipper");
             // The steering line through the aim along the vertical (wings level), across the field.
@@ -1143,7 +1149,7 @@ mod tests {
             let fr = RealHud::default().frame(FIELD, &i);
             let all: Vec<Prim> = fr.field.iter().chain(&fr.outer).cloned().collect();
             let t = texts(&all);
-            assert!(t.contains(&"IN RNG") && t.iter().any(|s| s.contains("VIS")), "{jet:?}: {t:?}");
+            assert!(cue(&t, "IN RNG") && t.iter().any(|s| s.contains("VIS")), "{jet:?}: {t:?}");
         }
     }
 

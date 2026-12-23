@@ -38,5 +38,6 @@ The multifunction buttons are numbered 1 to 10: 1 to 5 down the left, 6 to 10 do
   - The point names follow the flight manual: route points 1A to 25A, the markpoints M1 to M5, and B the home base; DATA 2's buttons 1 and 3 step its two points.
   - The IFF submenu holds modes 1, 2, 3 and C, mode 5 on button 7, and up to 13 phases by time of day. The remote intercom panel's IFF switches (mode 4, its crypto, the master's EMERG, the reply light and the antenna) are logic the panel's switches work; with EMERG the jet replies 7700.
   - Keys for the radios' controls: #key("UHF 2 channel knob down"), #key("UFC SHF"), #key("UFC decimal point"), #key("UFC EMIS LMT"), #key("UFC GREC C/M, UHF 1") and #key("UFC GREC C/M, UHF 2"). The VOL and BRT knobs are clicks only: the upper half of a knob turns it up, the lower half down, a VOL knob's side its outer ring (R3, R4), which turns without sound.
-  - #term("Not modelled"): A/G DLVRY and the point offsets (RNG/BRG, DIR/RNG). #nig
+  - A/G DLVRY, on MENU 2's button 2, opens the air-to-ground delivery submenu: the modes on buttons 10 (CDIP), 9 (AUTO), 8 (DIRECT) and 7 (MANUAL), an asterisk on the one in use, and HUD RET on button 2: type the reticle's depression in mils, 0 to 260, and press it (@ag-weapons). The submenu's layout and the limit are inferred.
+  - #term("Not modelled"): the point offsets (RNG/BRG, DIR/RNG). #nig
 ]

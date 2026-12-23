@@ -347,6 +347,8 @@ fn input_of(i: &VarDictionary) -> Input {
             }),
             tti: num(&w, "tti"),
             ag_ranged: get(&w, "ag_ranged").unwrap_or(false),
+            guided: get(&w, "guided").unwrap_or(false),
+            hat: get::<GString>(&w, "hat").map(|s| s.to_string()).unwrap_or_default(),
             hobs: get::<VarDictionary>(&w, "hobs").filter(|h| !h.is_empty()).map(|h| Hobs {
                 cone_deg: num(&h, "cone").unwrap_or_default(),
                 target: pt(&h, "at"),

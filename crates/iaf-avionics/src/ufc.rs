@@ -391,6 +391,9 @@ pub enum Effect {
     NavFlir(&'static str),
     /// The F-15I's UFC: the TF set clearance (ft, one of nav_pod::SCP_FT).
     TfScp(f64),
+    /// The F-15I's A/G DLVRY submenu: the delivery mode picked, and the HUD reticle's depression entered (mil).
+    Dlvry(crate::delivery::Submode),
+    HudRet(f64),
     /// The F-15I's UFC: a present position entered on the PP keeping submenu (the flight model's INS restarts its
     /// alignment on the ground: TO p. 1-126).
     InsPp,

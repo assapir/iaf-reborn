@@ -23,10 +23,13 @@ pub enum Submode {
     Ladd,
     /// Manual: the depressible reticle, nothing computed.
     Man,
+    /// The F-15E's DIRECT: the reticle at the pilot's depression, the release at once.
+    Direct,
 }
 
 impl Submode {
-    pub const ALL: [Submode; 5] = [Submode::Ccip, Submode::Ccrp, Submode::Dtos, Submode::Ladd, Submode::Man];
+    pub const ALL: [Submode; 6] =
+        [Submode::Ccip, Submode::Ccrp, Submode::Dtos, Submode::Ladd, Submode::Man, Submode::Direct];
 
     /// The SMS and HUD mnemonic.
     pub fn name(self) -> &'static str {
@@ -36,6 +39,27 @@ impl Submode {
             Submode::Dtos => "DTOS",
             Submode::Ladd => "LADD",
             Submode::Man => "MAN",
+            Submode::Direct => "DIRECT",
+        }
+    }
+
+    /// The F-15E's name (TO 1F-15E-1 fig. 1-23, HUD window 20): CCIP is its CDIP, CCRP its AUTO.
+    pub fn f15e_name(self) -> &'static str {
+        match self {
+            Submode::Ccrp => "AUTO",
+            Submode::Direct => "DIRECT",
+            Submode::Man => "MANUAL",
+            _ => "CDIP",
+        }
+    }
+
+    /// The F-15E's auto acquisition switch aft in the A/G HUD (TO fig. 1-13 sheet 3, "AUTO/CDIP CDIP/DIRECT"):
+    /// CDIP → AUTO → DIRECT → CDIP (the order inferred); MANUAL, the UFC's, steps to CDIP.
+    pub fn step_f15e(self) -> Self {
+        match self {
+            Submode::Ccip => Submode::Ccrp,
+            Submode::Ccrp => Submode::Direct,
+            _ => Submode::Ccip,
         }
     }
 
@@ -220,6 +244,15 @@ mod tests {
     use crate::bombs::{Bomb, real_beta};
     use iaf_flight::units::FT;
 
+    #[test]
+    fn f15e_modes() {
+        use Submode::*;
+        assert_eq!([Ccip, Ccrp, Direct, Man].map(Submode::f15e_name), ["CDIP", "AUTO", "DIRECT", "MANUAL"]);
+        assert_eq!([Ccip, Ccrp, Direct, Man].map(Submode::step_f15e), [Ccrp, Direct, Ccip, Ccip]);
+        assert_eq!(Submode::from_name("DIRECT"), Direct);
+        assert!(!Direct.automatic() && !Man.automatic());
+    }
+
     const FLAT: &dyn Fn(Vec3) -> Option<f64> = &|_| Some(0.0);
     const DT: f64 = 1.0 / 60.0;
     /// The MK-82's blast radius in the sim's records (modern-iaf/data/db/weapons/mk-82.json `blast_m`): the bomb's
@@ -351,7 +384,7 @@ mod tests {
 
     #[test]
     fn submodes_fuzes_and_delays() {
-        assert_eq!(Submode::ALL.map(Submode::name), ["CCIP", "CCRP", "DTOS", "LADD", "MAN"]);
+        assert_eq!(Submode::ALL.map(Submode::name), ["CCIP", "CCRP", "DTOS", "LADD", "MAN", "DIRECT"]);
         assert_eq!(Submode::from_name("LADD"), Submode::Ladd);
         assert_eq!(Submode::from_name("PRE"), Submode::Ccip);
         assert_eq!(Submode::Ccip.step().step().step(), Submode::Ccip, "CCIP → DTOS → CCRP → CCIP");

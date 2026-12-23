@@ -770,7 +770,8 @@ func real_hud() -> Dictionary:
 			"pull_up": dl.get("pull_up"),
 			"low": dl.get("low", false),
 			"min_release_ft": float(dl.get("min_release_m", 0.0)) / 0.3048,
-			"man_mr": cockpit.depr_mr if int(cockpit.hud_panel.get("depr", 2)) == 1 else null
+			# The F-15I has no DEPR RET switch: its DIRECT / MANUAL reticle always sits at the UFC's HUD RET.
+			"man_mr": cockpit.depr_mr if cockpit.mpd != null or int(cockpit.hud_panel.get("depr", 2)) == 1 else null
 		}
 	var delay_on: bool = (
 		mode in [5, 6]
@@ -856,6 +857,18 @@ func real_hud() -> Dictionary:
 		{
 			"hud_mode": mode,
 			"ag_ranged": ag_ranged,
+			# Ours, the F-15E's window 20: GUIDED for a bomb with a GPS kit; its height-above-target sensor.
+			"guided": Settings.modern_mfds() and not ag.get("gps", {}).is_empty() and mode in [5, 6],
+			"hat":
+			(
+				""
+				if not Settings.modern_mfds()
+				else (
+					"LAS"
+					if lasing and ag_ranged
+					else "AGR" if (from.x == 2 and ag_ranged) or _agr_m(rd) != null else ""
+				)
+			),
 			"name": wp.get("name", ""),
 			"selected": wp.get("total", 0),
 			"srm": wp.get("srm", 0),
