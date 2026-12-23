@@ -62,6 +62,7 @@ func run() -> void:
 	_gloves_on_grips(tv.cockpit_3d, "f15i")
 	_legs_still(tv.cockpit_3d, "f15i")
 	_stick_glove(tv.cockpit_3d)
+	_glove_follows(tv.cockpit_3d)
 	await _woman("f15i", f15i)
 
 
@@ -471,16 +472,13 @@ func _gloves_on_grips(c3d: Node3D, jet: String) -> void:
 		return
 	var to_model := c3d.global_transform.affine_inverse()
 	for name in ["side_stick", "throttle"]:
-		var mi: MeshInstance3D = c3d.find_child(name, true, false)
-		var rest: Transform3D = mi.transform
-		for a in c3d._anims:
-			if a[0] == mi:
-				rest = a[1]
-		var box := mi.get_aabb()
-		var c := box.get_center()
+		var box := _rest_box(c3d, name, to_model)
+		# The F-15I has two throttle levers (`throttle` the right one) and one hand over both heads.
+		if name == "throttle" and c3d.find_child("throttle_l", true, false) != null:
+			box = box.merge(_rest_box(c3d, "throttle_l", to_model))
+		var grip := box.get_center()
 		if jet.begins_with("f15i"):  # the grips at the top: the centre stick's, the two throttles' heads
-			c.y = box.end.y - (0.03 if name == "side_stick" else 0.015)
-		var grip: Vector3 = (to_model * mi.get_parent().global_transform * rest) * c
+			grip.y = box.end.y - (0.03 if name == "side_stick" else 0.015)
 		var near := _points(
 			[body], to_model * body.global_transform, func(g: Vector3) -> bool: return g.distance_to(grip) < 0.04
 		)
@@ -488,6 +486,51 @@ func _gloves_on_grips(c3d: Node3D, jet: String) -> void:
 		check(
 			near.size() > 100 and Vector2(m.x - grip.x, m.z - grip.z).length() < 0.015,
 			"%s: the glove on the %s's grip (grip %s, glove %s, %d vertices)" % [jet, name, grip, m, near.size()]
+		)
+
+
+## The box of the part `name` at rest, in the model's frame.
+func _rest_box(c3d: Node3D, name: String, to_model: Transform3D) -> AABB:
+	var mi: MeshInstance3D = c3d.find_child(name, true, false)
+	var rest: Transform3D = mi.transform
+	for a in c3d._anims:
+		if a[0] == mi:
+			rest = a[1]
+	return (to_model * mi.get_parent().global_transform * rest) * mi.get_aabb()
+
+
+## The F-15I's left glove goes with its levers from OFF to full (cockpit3d.gd _pilot_throttle): the vertices around the
+## grips move by the shape keys as far as the right lever slides (the model's -z forward), within 2 mm.
+func _glove_follows(c3d: Node3D) -> void:
+	var body: MeshInstance3D = c3d._pilot
+	var m: ArrayMesh = body.mesh
+	var xf := c3d.global_transform.affine_inverse() * body.global_transform
+	var grip := _rest_box(c3d, "throttle", c3d.global_transform.affine_inverse()).merge(
+		_rest_box(c3d, "throttle_l", c3d.global_transform.affine_inverse())
+	)
+	var at := Vector3(grip.get_center().x, grip.end.y - 0.015, grip.get_center().z)
+	for v: float in [-0.3, 0.0, 1.0]:  # OFF, idle, full
+		c3d.switches["f15i/throttle/r"] = v
+		c3d._pilot_throttle()
+		var sum := 0.0
+		var n := 0
+		for s in m.get_surface_count():
+			var base: PackedVector3Array = m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+			var shapes := m.surface_get_blend_shape_arrays(s)
+			for key: int in c3d._pilot_keys:
+				var to: PackedVector3Array = shapes[key][Mesh.ARRAY_VERTEX]
+				var w := body.get_blend_shape_value(key)
+				for i in base.size():
+					if (xf * base[i]).distance_to(at) < 0.035:
+						var normalized := m.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED
+						var d: Vector3 = to[i] - base[i] if normalized else to[i]
+						sum += (xf.basis * d).z * w
+						n += 1
+		var hand := sum / maxi(n / 2, 1)
+		var lever: float = -c3d._angle(c3d.meta.animations.throttle[0])
+		check(
+			n > 200 and absf(hand - lever) < 0.002,
+			"f15i: the glove with the lever at %.1f (%.4f, %.4f m)" % [v, hand, lever]
 		)
 
 

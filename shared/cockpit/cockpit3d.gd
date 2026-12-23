@@ -1751,8 +1751,9 @@ func body_covers(p: Vector3) -> bool:
 
 
 ## The left glove moved with the throttle's grip: the body's shape keys throttle_idle / throttle_full hold the glove at
-## the grip's idle and full ends (tools/f16d/pilot.py), weighted by the grip's place between the rest and that end: the
-## F-16's turn (f16.json's THROTTLE, degrees), the F-35I's slide (f35i.json's throttle, metres).
+## the grip's idle and full places (tools/f16d/pilot.py), weighted by the grip's place from the rest toward that one:
+## the F-16's turn (f16.json's THROTTLE, degrees), the F-35I's slide (f35i.json's throttle, metres). The F-15I's OFF
+## row is aft of idle: a weight above 1 there.
 func _pilot_throttle() -> void:
 	if _pilot == null:
 		return
@@ -1762,11 +1763,11 @@ func _pilot_throttle() -> void:
 		return
 	var r: Dictionary = rec[0]
 	var v := _angle(r)
-	var ends := (
-		[r.table[0][1], r.table[-1][1]] if r.has("table") else [float(r.offset), float(r.factor) + float(r.offset)]
-	)
-	_pilot.set_blend_shape_value(_pilot_keys[0], clampf(v / ends[0], 0.0, 1.0) if ends[0] != 0.0 else 0.0)
-	_pilot.set_blend_shape_value(_pilot_keys[1], clampf(v / ends[1], 0.0, 1.0) if ends[1] != 0.0 else 0.0)
+	var ends := [float(r.get("offset", 0.0)), float(r.get("factor", 0.0)) + float(r.get("offset", 0.0))]
+	if r.has("table"):  # its first row from input 0 up: idle
+		ends = [r.table.filter(func(row: Array) -> bool: return row[0] >= 0.0)[0][1], r.table[-1][1]]
+	for i in 2:
+		_pilot.set_blend_shape_value(_pilot_keys[i], maxf(v / ends[i], 0.0) if ends[i] != 0.0 else 0.0)
 
 
 ## The right glove moved with the stick's grip (the F-15I's centre stick): each record of `side_stick` (pitch, roll)

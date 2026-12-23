@@ -17,6 +17,7 @@ const RUNS := [
 	["night", 0.0, 0.0, true],
 ]
 const RUN_IN := 14000.0
+const TARGET_TOP := 3.0  # Target 3's drawn body above its ground
 const SPEED := 222.0  # the lesson's 800 km/h
 
 var tv: Node
@@ -66,10 +67,13 @@ func _laser(what: String, heading: float, bearing: float, outside: bool) -> void
 	check(w.ag_submode() == "CCRP", "%s: AUTO (%s)" % [what, w.ag_submode()])
 	await _key(41)
 	check(w.eo.mode == w.EoSensor.FLIR, "%s: I: the pod's picture" % what)
-	await _point(target)
+	# The cursor goes on the target's top (3 m): the pod's line to the ground under it meets the body first, and the
+	# spot would lie 12 m short of the target.
+	var top := target + Vector3(0.0, 0.0, TARGET_TOP)
+	await _point(top)
 	for i in 3:
 		w.eo.zoom_step(true)
-	await _point(target)
+	await _point(top)
 	await _key(44)
 	if outside:
 		await _key(220)
@@ -186,19 +190,26 @@ func _to(p: Vector3) -> Vector2:
 	return Vector2(wrapf(atan2(d.x, d.y) - b.x, -PI, PI), atan2(d.z, Vector2(d.x, d.y).length()) - b.y)
 
 
-## The cursor keys (records 48 up, 49 left, 50 right, 51 down) held until the pod looks at `p`, one axis at a time.
+## The cursor keys (records 48 up, 49 left, 50 right, 51 down) held until the pod looks at `p`, one axis at a time;
+## then again in slow motion: a key held stops a frame's slew past the point (up to 80 m on the ground at 10 fps, the
+## pod at zoom 8 and 14 km), and the bomb goes where the pod looks at its release.
 func _point(p: Vector3) -> void:
-	for axis in 2:
-		var err := func() -> float:
-			return _to(p)[axis] - w.eo.angles(w.now, w._eo_base(w.own()), w._eo_from(w.own()))[axis]
-		var start: float = err.call()
-		var i: int = [49, 50, 51, 48][axis * 2 + int(start > 0.0)]
-		var t0: float = tv._sim_time
-		tv._apply_held(i, tv.keys.records[i].press)
-		while err.call() * start > 0.0 and tv._sim_time - t0 < 10.0:
-			await process_frame
-		tv._apply_held(i, tv.keys.records[i].release)
-		await fly(tv, 0.2)
+	for scale in [1.0, 0.05]:
+		Engine.time_scale = scale
+		await frames(2)  # the frame under way still has the old scale's step
+		for axis in 2:
+			var err := func() -> float:
+				return _to(p)[axis] - w.eo.angles(w.now, w._eo_base(w.own()), w._eo_from(w.own()))[axis]
+			var start: float = err.call()
+			var i: int = [49, 50, 51, 48][axis * 2 + int(start > 0.0)]
+			var t0: float = tv._sim_time
+			tv._apply_held(i, tv.keys.records[i].press)
+			while err.call() * start > 0.0 and tv._sim_time - t0 < 10.0:
+				await process_frame
+			tv._apply_held(i, tv.keys.records[i].release)
+			await fly(tv, 0.2 * scale)
+	Engine.time_scale = 1.0
+	await fly(tv, 0.2)
 
 
 ## Key-table record `i` pressed and let go.

@@ -725,8 +725,9 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   wells and seat height: [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells" and "Eye position"). The palms sit
   on the stick's and the throttle's grips (each arm solved as a two-bone chain, the hand turned
   to the grip, the fingers closed round it). Two shape keys (`throttle_idle`, `throttle_full`) hold the left arm
-  re-posed onto the throttle's grip at its travel's ends: a turn about its pivot in the F-16s, a slide in the F-35I
-  and the F-15I (`cockpit3d.gd` `_pilot_throttle`). The legs never move with them. The F-15I's centre stick turns 9°
+  re-posed onto the throttle's grip at idle and full: a turn about its pivot in the F-16s, a slide in the F-35I
+  and the F-15I (`cockpit3d.gd` `_pilot_throttle`; the F-15I's levers go on aft of idle to OFF, and the idle key's
+  weight goes above 1 with them). The legs never move with them. The F-15I's centre stick turns 9°
   each way in pitch and roll (about 7 cm at the grip): four more keys (`stick_0_pos` / `_neg` pitch, `stick_1_pos` /
   `_neg` roll) hold the right arm re-posed onto the grip turned that far, the hand turned with it, and the game weights
   each by the stick's turn (`_pilot_stick`); the shoulder comes forward to reach the grip between the knees (the IK
@@ -752,7 +753,8 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   (docs/aircraft-models.md §1.4).
 - **Checks**: `test_cockpit_view.gd` in each jet: the man's body by default and the woman's with the Gender Woman;
   on each body the right glove on the stick's grip and the left palm on the throttle's head (the F-35I and the F-15I:
-  each glove within 1.5 cm of its grip, 3 cm real; the F-15I's stick keys each move the right arm), and the throttle's keys moving the arm only (`_legs_still`). `pilot.py`
+  each glove within 1.5 cm of its grip, 3 cm real; the F-15I's stick keys each move the right arm; the F-15I's left glove moves as far as the levers at OFF, idle and
+  full), and the throttle's keys moving the arm only (`_legs_still`). `pilot.py`
   prints, per body, what it cuts at the throttle's rest and ends (`PILOT clear of the cockpit`).
 - **Cost** on the Iris Xe (1920 × 1080, `modern-iaf/tests/_fov_shot.gd` in the F-35I, the frame's CPU + GPU time,
   60 frames each, with the body and with `SHOT_BODY=0`): ahead 17.8 / 17.5 ms at 85° and 18.3 / 17.9 ms at 100°;

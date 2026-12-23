@@ -777,8 +777,9 @@ def faces_on(bones_):
 
 # The throttle's lever: the game turns or slides it with the grip, so the arm at the throttle's ends (the shape keys) is
 # tested without it (the model holds it at rest).
-LEVER = {k for k, v in META["animations"].items() if any(a.get("prop") == "controls/engines/engine/throttle-movement"
-                                                         for a in v)}
+# (FlightGear's prop; the F-15I's two levers have their own).
+LEVER_PROPS = ("controls/engines/engine/throttle-movement", "f15i/throttle/l", "f15i/throttle/r")
+LEVER = {k for k, v in META["animations"].items() if any(a.get("prop") in LEVER_PROPS for a in v)}
 
 
 def clashes(faces, pts=None, skip=(), where=None):
@@ -935,7 +936,8 @@ def throttle(name):
         r = Matrix.Rotation(math.radians(deg), 3, "X")  # Godot's Basis(X, deg) is Blender's turn about X too
         turn_l.rotation_quaternion = r.to_quaternion() @ q
         return place_hand("l", piv + r @ (target(JET["throttle"]) - piv))
-    slide = META["animations"]["throttle"][0]["table"]
+    # Idle to full: the F-15I's OFF row, aft of idle, is past the keys (the game weights them beyond 1).
+    slide = [row for row in META["animations"]["throttle"][0]["table"] if row[0] >= 0.0]
     z = slide[-1][1] if end else slide[0][1]
     return place_hand("l", target(JET["throttle"]) + blender(Vector((0.0, 0.0, -z / SCALE))))
 
