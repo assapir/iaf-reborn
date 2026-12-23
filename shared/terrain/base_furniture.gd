@@ -325,6 +325,7 @@ static func _shelters(root: Node3D, key: String, at: Array) -> void:
 	for xf: Transform3D in at:
 		for dz in [-0.25, 0.25]:
 			var lamp := OmniLight3D.new()
+			lamp.layers = preload("res://shared/terrain/night_lights.gd").LAYER
 			lamp.position = xf * Vector3(0, w * ARCH_RISE * 0.75, l * dz)
 			lamp.omni_range = w * 0.55
 			lamp.light_energy = LAMP_ENERGY

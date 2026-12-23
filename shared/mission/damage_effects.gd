@@ -6,6 +6,7 @@
 # Positions are Godot scene coordinates (metres, Y up).
 extends Node3D
 
+const NightLights := preload("res://shared/terrain/night_lights.gd")
 const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 
 const GpuFx := preload("res://shared/mission/gpu_fx.gd")
@@ -522,6 +523,7 @@ func intercept(pos: Vector3, name: String) -> void:
 	# At most BURST_LIGHTS bursts light their surroundings at once (the Iris Xe's lights per cluster); the rest glow.
 	if _bursts.reduce(func(c, u): return c + int(u.light != null), 0) < BURST_LIGHTS:
 		l = OmniLight3D.new()
+		l.layers = NightLights.LAYER
 		l.light_color = Color(1.0, 0.7, 0.4)
 		l.omni_range = b.light_m
 		l.omni_attenuation = 2.0
@@ -581,6 +583,7 @@ func _update_bursts(delta: float) -> void:
 ## 0x4000: the lens flash, drawn for one frame in the original; a 0.1 s light here.
 func _flash(pos: Vector3) -> void:
 	var l := OmniLight3D.new()
+	l.layers = NightLights.LAYER
 	l.light_color = Color(1.0, 0.85, 0.6)
 	l.light_energy = 16.0
 	l.omni_range = 600.0

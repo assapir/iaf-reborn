@@ -206,6 +206,14 @@ static func cockpit_night(t: float) -> bool:
 	return h >= 20.0 or h <= 5.0
 
 
+## Modern IAF: how far the ground's heat stands from its night's (0, before sunrise) to its midday's (1) at `t` s, by
+## the local solar hour: it lags the sun, so the two cross in mid-morning and in the evening (docs/rendering.md §8.4).
+## ponytail: the same hours all year; by the sun's rise and set if winter evenings look too warm.
+static func heat_day(t: float) -> float:
+	var h := fposmod(t / 3600.0 - utc_offset + lon / 15.0, 24.0)
+	return smoothstep(6.5, 12.0, h) * (1.0 - smoothstep(15.0, 21.0, h))
+
+
 ## The place back at Israel's middle (a new flight, before it places the camera).
 static func reset_place() -> void:
 	lat = LAT

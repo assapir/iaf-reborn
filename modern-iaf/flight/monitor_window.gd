@@ -253,7 +253,8 @@ func _outside() -> void:
 	cam.environment = c.environment
 	cam.attributes = c.attributes
 	var all := VolumetricClouds.VIEW_LAYERS
-	cam.cull_mask = (c.cull_mask & ~all & ~VolumetricClouds.LAYER) | _cloud_bit
+	# All but the main view's quads; not the main camera's mask, which holds only them behind the helmet's DAS video.
+	cam.cull_mask = (0xFFFFF & ~all & ~VolumetricClouds.LAYER) | _cloud_bit
 	# The flight's cameras leave out every side view's layer (its clouds' and its cockpit's quads).
 	for fc in [host.get("camera"), host.get("chase")]:
 		if fc is Camera3D:

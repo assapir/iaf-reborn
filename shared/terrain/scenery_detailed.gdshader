@@ -81,6 +81,7 @@ vec3 srgb_to_linear(vec3 c) {
 }
 
 #include "res://shared/terrain/scenery_palette.gdshaderinc"
+#include "res://shared/terrain/heat.gdshaderinc"
 
 // 1 inside [a, b] of x, edges `aa` wide.
 float band(float x, float a, float b, float aa) {
@@ -356,5 +357,11 @@ void fragment() {
 	EMISSION = emit;
 	if (city_glow_k > 0.0) {
 		EMISSION += city_glow_emission(ALBEDO);
+	}
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		// Each building its own share warmer or colder; by day the walls away from the sun cooler.
+		vec2 h = v_height < -0.5 ? IR_ROOF : IR_WALL - vec2(0.0, 0.6 * (1.0 - v_shade));
+		h += 0.12 * (hash(vec2(float(b), 6.1)) - 0.5) + 0.25 * (ir_luma(ALBEDO) - 0.35);
+		ir_surface(h, ALBEDO, SPECULAR, EMISSION);
 	}
 }

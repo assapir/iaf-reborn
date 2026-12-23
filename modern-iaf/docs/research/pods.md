@@ -242,10 +242,10 @@ F-15I's: "pods: ok".
   game shows the EOTS's FLIR white-hot, with no polarity or TV control.
 - **F-15I:** its TGT IR format shows the FLIR white-hot (docs/f15i.md §4.6); a polarity or TV control on it is not
   started (the format's layout is in the non-public TO 1F-15E-34).
-- **How the game draws it:** the game's view from the pod, through one monochrome pass
+- **How the game draws it:** a camera at the pod, through one monochrome pass
   (`shared/cockpit/pod_video.gdshader`, `terrain_view.gd` `_update_eo_video`) that the F-16 TGP, the F-15I's TGT IR and
-  the F-35I's TFLIR draw: the FLIR's heat inferred from the view's brightness with the sky and water cold; the TV the
-  view's brightness in grey. The mode rule is `iaf_avionics::eo::video_next`.
+  the F-35I's TFLIR draw: the FLIR the surfaces' heat
+  ([../../../docs/rendering.md](../../../docs/rendering.md) §8.4); the TV the lit view's brightness in grey. The mode rule is `iaf_avionics::eo::video_next`.
 - **Reference photos:** no openly licensed photo of a Litening's or the EOTS's cockpit video was found (open).
 
 ## 4. What Modern IAF has today

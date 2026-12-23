@@ -223,8 +223,23 @@ func _das() -> void:
 		var on: bool = tv._goggles != null and tv._goggles.visible
 		check(on == (want > 0) and tv._helmet_mode == want, "the helmet's picture steps to %d" % want)
 		if want == 2:
-			var tint: Vector3 = tv._goggles.get_child(0).material.get_shader_parameter("tint")
-			check(tint == tv.DAS_VIDEO.tint, "the DAS video is grey (%s)" % tint)
+			await frames(1)
+			check(
+				(
+					not tv._goggles.get_child(0).visible
+					and tv._goggles.get_child(1).visible
+					and tv._goggles.get_child(1).texture == tv.ir_viewport.get_texture()
+					and tv.ir_camera.environment == tv._ir_env
+				),
+				"the DAS video is the infrared picture"
+			)
+			check(
+				(
+					tv.camera.cull_mask == tv.VolumetricClouds.LAYER
+					and tv._goggles.get_child(1).material.get_shader_parameter("cockpit") != null
+				),
+				"the cockpit stays in front of it"
+			)
 	# The F-35I has no goggles: their key (record 255, Shift + N) leaves the helmet's night camera on, with no line (only
 	# radio over the flight: the user, 25 Nov 2026).
 	tv._command([302, 3, 0])

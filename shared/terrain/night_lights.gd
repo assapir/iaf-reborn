@@ -17,6 +17,10 @@ const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
 const ORIGINAL_ROWS := 480.0
 
+## The visual layer (19) of what only visible light shows: the sun, the stars and the moon, the light points, the flat
+## clouds and the rain. Every camera has it but an infrared one, which draws heat instead (heat.gdshaderinc).
+const LAYER := 1 << 18
+
 ## The glow of a light point (Detailed). size_m: the glow's diameter in metres; the point keeps at least min_px and at
 ## most max_px pixels (at 1080 rows); gain: 1 at night; lift: metres above its spot (ground lights stand on the ground
 ## and the terrain between the spots would cut them). Far points dim with half the fog; behind a Volumetric cloud a
@@ -336,6 +340,7 @@ static func sky(real := false) -> Node3D:
 	mm.render_priority = -9
 	moon.material_override = mm
 	for m in [stars, moon]:
+		m.layers = LAYER
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.custom_aabb = AABB(Vector3.ONE * -1e7, Vector3.ONE * 2e7)  # drawn by direction: never culled
 		root.add_child(m)
@@ -443,6 +448,7 @@ static func add_lights_on(frame: Node3D, key: String, ew) -> Node3D:
 	strobe.mesh = point_mesh(PackedVector3Array([s[3]]), PackedColorArray([Color.WHITE]))
 	strobe.visible = false
 	for m in [nav, strobe]:
+		m.layers = LAYER
 		m.material_override = nav_glow() if m == nav else strobe_glow()
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		frame.add_child(m)
@@ -537,6 +543,7 @@ static func _points(frame: Node3D, name: String, pts: PackedVector3Array, cols: 
 	m.name = name
 	m.mesh = point_mesh(pts, cols)
 	m.material_override = panel_glow(1.0)
+	m.layers = LAYER
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visible = false
 	frame.add_child(m)

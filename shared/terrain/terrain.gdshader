@@ -140,11 +140,22 @@ float height_at(vec2 t) {
 }
 
 #include "res://shared/terrain/far_ground.gdshaderinc"
+#include "res://shared/terrain/heat.gdshaderinc"
 
 // sea_colour is in sRGB, the sampled colour linear: compared in sRGB (as in fragment()).
 bool is_open_sea(vec2 uv) {
 	vec3 c = pow(textureLod(colour_tex, uv, 3.0).rgb, vec3(1.0 / 2.2));
 	return distance(c, sea_colour) < 0.08;
+}
+
+// The infrared picture's water whatever its colour (near black, a brine's brown): ground dead level in the height data,
+// which has every water body so; 0 where it is pale (a salt flat, a dike) or terraintype.dat's land near the camera. Per
+// vertex and for an infrared camera only: any more in fragment() cost the main view 3 to 5 ms.
+float level_water(vec2 uv, vec2 xz) {
+	vec2 suv = (xz - terrain_surface_rect.xy) * terrain_surface_rect.z;
+	float inside = terrain_water * smoothstep(0.0, 0.1, min(min(suv.x, suv.y), min(1.0 - suv.x, 1.0 - suv.y)));
+	return (1.0 - smoothstep(0.15, 0.3, ir_luma(textureLod(colour_tex, uv, 3.0).rgb)))
+			* (1.0 - inside * (1.0 - textureLod(terrain_surface, suv, 0.0).r));
 }
 
 void vertex() {
@@ -160,12 +171,14 @@ void vertex() {
 	VERTEX.y = height_at(t);
 	elev = VERTEX.y;
 	bool open_sea = is_open_sea(cuv);
+	bool level = false;
 	if (open_sea) {
 		NORMAL = vec3(0.0, 1.0, 0.0);
 	} else {
 		float dx = height_at(t + vec2(1.0, 0.0)) - height_at(t - vec2(1.0, 0.0));
 		float dz = height_at(t + vec2(0.0, 1.0)) - height_at(t - vec2(0.0, 1.0));
 		NORMAL = normalize(vec3(-dx, 2.0 * h_texel_m, -dz));
+		level = max(abs(dx), abs(dz)) < 0.05;  // half a height step of Modern IAF's data
 	}
 	VERTEX.y -= UV2.x * skirt;
 	UV = cuv;
@@ -173,6 +186,9 @@ void vertex() {
 	world_xz = wv.xz + world_shift.xz;
 	v_city_glow = city_glow_at(wv.xz, distance(wv, INV_VIEW_MATRIX[3].xyz));
 	sea = open_sea ? 1.0 : 0.0;
+	if (level && ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		sea = level_water(cuv, world_xz);
+	}
 }
 
 // The direction the waves travel (Godot X east, Z south): toward the east-north-east, from the Mediterranean's
@@ -757,6 +773,7 @@ void fragment() {
 	// everywhere, the 2048² texture without mipmaps cost the far ground's cache): one tap rejects the pixels off the
 	// roads, one more reads the road's width, two more at the next pixels' ground (wdx, wdy) give the edge's
 	// anti-aliasing width.
+	float road_k = 0.0;  // the paved road's share (the infrared picture)
 	float fpx = max(length(wdx), length(wdy));
 	float rdist = length(world_xz - world_shift.xz - INV_VIEW_MATRIX[3].xz);  // world_xz: the scene frame
 	bool far_roads = ground_roads > 1.5;
@@ -800,6 +817,7 @@ void fragment() {
 				}
 				c = road_paint(c, world_xz, wdx, wdy, (world_xz - road_marks_rect.xy) * road_marks_rect.z, fpx, rdist);
 				ALBEDO = mix(ALBEDO, c, a);
+				road_k = a * paved;
 				NORMAL = normalize(mix(NORMAL, n_geo, a));
 				ROUGHNESS = mix(ROUGHNESS, mix(0.95, 0.85, paved), a);
 			}
@@ -993,5 +1011,15 @@ void fragment() {
 	if (city_glow_k > 0.0) {
 		// The haze over the dense lamp clusters (city_glow.gdshaderinc).
 		EMISSION = city_glow_emission(ALBEDO);
+	}
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		// The far sea, past the imagery's own colour: blue at or under sea level.
+		float blue = smoothstep(0.0, 0.01, ALBEDO.b - ALBEDO.r) * (1.0 - smoothstep(0.5, 1.5, elev));
+		vec2 h = ir_ground(ALBEDO) * (1.0 - 0.7 * snow);
+		// The slopes toward the sun are hotter by day, level ground and the night as they are.
+		vec3 sun = vec3(scenery_sun.x, sqrt(max(1.0 - dot(scenery_sun, scenery_sun), 0.0)), scenery_sun.z);
+		h.y += (dot((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, sun) - sun.y) * step(1e-4, length(scenery_sun)) * sqrt(sun.y);
+		h = mix(h, IR_PAVED, max(road_k, paved_k));
+		ir_surface(mix(h, IR_WATER, max(max(sea, wm), blue)), ALBEDO, SPECULAR, EMISSION);
 	}
 }

@@ -272,6 +272,7 @@ func _mesh(o: Vector3, pts: Array) -> MeshInstance3D:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_POINTS, arrays)
 		mi.mesh = mesh
 	mi.material_override = _mat
+	mi.layers = preload("res://shared/terrain/night_lights.gd").LAYER
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var wo: Vector2 = _tv.terrain.world_origin
 	mi.position = Vector3(o.x - wo.x, 0.0, -(o.y - wo.y))

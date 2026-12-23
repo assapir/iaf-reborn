@@ -19,17 +19,16 @@ uniform float halo_k = 0.4;
 uniform float glare = 0.0;
 // Modern IAF: the scene's light (lux; terrain_view.gd scene_lux). The tube's photon noise follows it: grain_k at
 // GRAIN_LUX, as 1 / √light (fewer photons, more scintillation), within the clamp's limits (inferred); < 0 (the 1998
-// game, the F-35I's DAS video): the noise by the gain alone.
+// game): the noise by the gain alone.
 uniform float lux = -1.0;
 const float GRAIN_LUX = 0.01;
 
-// The picture's colour: the tubes' P43 phosphor green; the F-35I's DAS video grey (terrain_view.gd DAS_VIDEO).
+// The picture's colour: the tubes' P43 phosphor green.
 uniform vec3 tint = vec3(0.42, 1.0, 0.36);
-// The tube's brightness control in bright light (0 for the DAS's camera, which has none; inferred), and its dark edge.
+// The tube's brightness control in bright light, and its dark edge.
 uniform float protect = 0.6;
 uniform float vignette = 0.7;
-// The brightness curve's exponent: 0.5 (the square root) keeps the dim ground's detail beside the sky; the DAS's 1.0
-// keeps the picture's contrast by day (inferred).
+// The brightness curve's exponent: 0.5 (the square root) keeps the dim ground's detail beside the sky.
 uniform float curve = 0.5;
 // The tubes' round field (Modern IAF's F-16s): its radius (rad) around `field_axis` (camera space, the head's forward
 // line); 0 = the whole view (the 1998 game's goggles, the F-35I's helmet). The camera's axis meets the screen at

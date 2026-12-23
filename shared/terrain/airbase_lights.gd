@@ -65,6 +65,7 @@ func setup(tv: Node) -> void:
 		var own := String(b.name) in ORIGINAL_SETS and sets.any(func(p): return c.distance_to(p) < 2500.0)
 		var mi := MeshInstance3D.new()
 		mi.material_override = NightLights.glow()
+		mi.layers = NightLights.LAYER
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		add_child(mi)
@@ -226,6 +227,7 @@ func _built(i: int, mast_spots: Array) -> void:
 	e.mesh.visible = true
 	for k in range(n_ground, n_masts):
 		var s := SpotLight3D.new()
+		s.layers = NightLights.LAYER
 		s.position = _v[k] + Vector3(0, -0.5, 0)
 		s.rotation = Vector3(-PI / 2.0, 0, 0)  # straight down
 		s.light_color = SODIUM

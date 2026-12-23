@@ -204,6 +204,7 @@ func _ready() -> void:
 	_mat.shader = load("res://shared/terrain/rain.gdshader")
 	_mat.set_shader_parameter("box", BOX)
 	streaks = MultiMeshInstance3D.new()
+	streaks.layers = preload("res://shared/terrain/night_lights.gd").LAYER
 	streaks.multimesh = mm
 	streaks.material_override = _mat
 	streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

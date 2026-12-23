@@ -436,6 +436,7 @@ func _make_flame(lit: bool) -> Dictionary:
 	f.glow.scale = Vector3(GLOW_D, GLOW_D, 1.0)
 	if lit:
 		var l := OmniLight3D.new()
+		l.layers = preload("res://shared/terrain/night_lights.gd").LAYER
 		l.light_color = Color(1.0, 0.62, 0.3)
 		l.light_energy = LIGHT_ENERGY
 		l.omni_range = 25.0

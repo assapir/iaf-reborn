@@ -10,6 +10,8 @@ uniform float near_m = 700.0;
 uniform float far_m = 2000.0;
 uniform float grow_m = 300.0;
 
+#include "res://shared/terrain/heat.gdshaderinc"
+
 void vertex() {
 	// MODEL_MATRIX holds the instance's transform: its origin is the tree's foot.
 	float d = distance(MODEL_MATRIX[3].xyz, INV_VIEW_MATRIX[3].xyz);
@@ -21,4 +23,7 @@ void vertex() {
 void fragment() {
 	ALBEDO = albedo;
 	ROUGHNESS = 1.0;
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		ir_surface(IR_TREE * (0.8 + 3.0 * ir_luma(ALBEDO)), ALBEDO, SPECULAR, EMISSION);
+	}
 }

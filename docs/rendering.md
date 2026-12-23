@@ -2155,9 +2155,9 @@ brightness (`NIGHT_FLOOR`: the moon, the stars and the towns' light on it).
 1.5 (the motors, the flashes and fireballs) blooms, added over glow levels 2, 4 and 6 (weights 0.5, 0.8, 1.0) at
 intensity 0.9. It is off by day, with Original effects and in the 1998 game. Its cost is measured in the prologue's
 peak bench at night, with the bigger intercepts ([../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.6: with the bigger bursts, +0.3 ms GPU on the
-build PC and about +1.8 ms on the Iris Xe). The sensors' small pictures (the pod's or weapon's video, the F-35I's DAS)
-draw without it (`terrain_view.gd _sensor_env`): the city lights, at their least size in pixels, overlap there, pass
-the threshold and their bloom covers the picture in grey.
+build PC and about +1.8 ms on the Iris Xe). The sensors' pictures of the lit scene (a pod's television, a
+weapon's video) draw without it (`terrain_view.gd _sensor_env`): the city lights, at their least size in pixels,
+overlap there, pass the threshold and their bloom covers the picture in grey. The infrared pictures: §8.4.
 
 **Least sizes in pixels.** A smoke trail (3 px), a motor's glow (12 px; Modern IAF's sized flames 20 px) and an
 ember keep a least size on screen. The metres a pixel spans at 1 m from the camera, 2 tan(fov / 2) / the view's
@@ -2615,11 +2615,8 @@ original's by its id (`mission_year.rs default_year`: 111–117 1967, 121–127 
 - The F-35I: the F-35 has no goggles. Its helmet shows a night camera's picture (ISIE-10, then ISIE-11, whose
   acuity comes close to the 20/20 of goggles), and the alternative goggle helmet was dropped in 2013[^f35][^f35alt].
   Here it is drawn as the late Gen III (inferred); its camera's own look (latency, colour) is open. In Modern IAF its
-  helmet also shows the DAS's video (Alt + F7 steps the night camera, the DAS and off; the DAS format's picture on the
-  panoramic display is the same look): the shader with grey `tint`, no `protect` (the daylight wash-out) or `vignette`
-  (`terrain_view.gd` `DAS_VIDEO`, docs/f35i.md §4.3). The DAS format's camera costs 1.83 ms of GPU time a frame
-  while the format is drawn (320 px wide, every graphics option on, the Linux laptop's Iris Xe, 19 Nov 2026,
-  `modern-iaf/tests/_adir_s7d_shot.gd`); it does not render otherwise.
+  helmet also shows the DAS's video (Alt + F7 steps the night camera, the DAS and off), an
+  infrared picture (§8.4, docs/f35i.md §4.3).
 - Not modelled: the P20 phosphor's long afterglow (55 ms) on the Gen II and early Gen III tubes[^phosphor], and the
   autogating of late-1990s tubes[^autogate].
 
@@ -2663,6 +2660,82 @@ Iris Xe laptop, measured while another render ran (to measure again on an idle m
 `modern-iaf/tests/_nvg_shot.gd` (the Sufa and the Barak over Beersheba and on Hatzerim's approach). Its cost, the root
 viewport's GPU time with the goggles down against up, three pairs per jet in turn: +1.8 ms on average (0 to 2.6 ms) on
 a 35 to 37 ms frame, every graphics option on, 1920×994, this Iris Xe laptop, 19 Nov 2026; none while they are up.
+
+### 8.4 Infrared pictures (Modern IAF)
+
+The infrared pictures show heat, the same with and without light: the targeting pods' FLIR (WHOT, BHOT), the
+navigation pods' picture on the HUD, and the F-35I's DAS on its display and in the helmet. The pod's television and
+the 1998 game's pages show the lit scene.
+
+**How they are drawn.** The sun, the moon, the stars, every lamp and flash, the flat clouds and the rain are on a
+render layer of their own, "visible light" (`night_lights.gd` `LAYER`, bit 19). Every camera has it but the infrared
+ones (`terrain_view.gd` `_sensor_look`). The surfaces' shaders see that the camera lacks the layer
+(`shared/terrain/heat.gdshaderinc`) and give their heat before sunrise (red) and at midday (green) in place of their
+colour. The video's pass (`shared/cockpit/ir_heat.gdshaderinc`) blends the two by the hour (`time_of_day.gd`
+`heat_day`). What has no heat of its own (vehicles, aircraft, the air bases' buildings, smoke, flames) keeps its
+colour, and the pass shows it warm, the brighter the hotter. The sky is black overhead and has the air's heat at the
+horizon (`shared/terrain/ir_sky.gdshader`). The ground fades into that same heat from 10 to 90 km. This hides the far
+edge of the terrain's data in most of the theatre; near its rim (south of Eilat) the ground ends nearer, and meets the
+same even heat. In clear air water 70 km away still shows faintly (the Dead Sea from the Negev). FXAA softens the
+one-pixel steps of far edges, such as a coast. The helmet's and the HUD's pictures
+have a camera of their own at the view's place and projection (`_update_ir_view`), at half the view's pixels. The
+helmet's picture lies behind the cockpit, as the cameras look out of the jet, and the main camera draws the cockpit
+alone.
+
+| Surface | Night | Day | Source |
+|---|---|---|---|
+| Water | warm | cold | changes least: warmer than the land by night, colder by day[^ir-humboldt] |
+| Asphalt, paved ground | warm | hot | stands out warm before dawn[^ir-atlanta]; the hottest by day, with the roofs[^ir-telaviv] |
+| Roofs | cold | hot | by day[^ir-telaviv]; by night inferred: open to the cold sky |
+| Walls | warm | middling, cooler away from the sun | the warmest by night, with the trees[^ir-telaviv] |
+| Trees, crops | warm | cool | warmer than their surroundings by night, cooler by day[^ir-humboldt] |
+| Dry soil, rock | coldest | hot, most toward the sun | heats and cools most; the relief shows by day[^ir-humboldt] |
+| The rain's cloud deck from above | cold | cold | cooler than the ground[^ir-humboldt] |
+| Clear sky | coldest | coldest | sends little in the 8 to 14 µm band, and steadily more away from the zenith, as the path through the air grows[^ir-sky] |
+
+- **Dawn and dusk.** The land's and the water's heat cross about sunrise and sunset[^ir-humboldt]; over Tel Aviv
+  things are hardest to tell apart from 9 to 10 in the morning and from 5 to 8 in the evening[^ir-telaviv]. So
+  `heat_day` rises from 06:30 to 12:00 and falls from 15:00 to 21:00, local solar time, all year (the hours are
+  inferred from these). The pass raises the contrast between them, as a camera's automatic gain does (inferred).
+- **Roads.** A US Air Force photo of an F-15E's navigation pod picture on its HUD shows the roads bright, the bushes
+  dark and the sky darker than the ground[^ir-lantirn]. Its hour is not given.
+- **Open: single clouds.** The infrared and television cameras do not draw the volumetric clouds, so these pictures see
+  through a cloud between the jet and the ground. Tried on 22 Dec 2026: a cloud pass per sensor camera
+  (`volumetric_clouds.gd` `attach`) with the clouds' heat in `clouds_composite.gdshader`. It hid the ground, but added
+  0.5 to 1.4 ms to most of the pod's pictures, and thin cloud showed as a dot pattern at the pod's 171 pixels. It needs
+  that time in the budget and a smoother march for small pictures.
+- **Water** (`terrain.gdshader`) is what the water shading or the photo's blue shows as water, and ground that is dead
+  level in the height data, whatever its colour: GLO-30 edits every water body to one flat height
+  (modern-iaf/docs/terrain.md §18.6). The photo's sea is near black off Eilat and the brine in the Dead Sea's
+  southern pans brown. Pale level ground (a salt flat, a dike) stays land, and so does what `terraintype.dat` calls
+  land near the camera (in full to 6 km or more, none past 12 km), with Water on. Counted on the 64 m nodes on 23 Dec 2026, water beyond those 12 km that this
+  rule takes as land: the Gulf of Eilat 1.5 % (6.2 % by colour alone), the pans 14 % (31 %; most of it dikes and
+  shores), the Dead Sea with its pans 4.9 % (10 %), the Sea of Galilee 2.7 % (2.8 %), Gaza's and Lebanon's coasts
+  under 0.2 %.
+  The rule runs per vertex, for an infrared camera only, on the slopes `vertex()` already has. Tried and dropped the
+  same day: in `fragment()` it cost the main view 3 to 5 ms, though that view never uses it; with height reads of its
+  own per vertex, the pod's picture 0.1 to 0.3 ms.
+  The far nodes' vertices are 256 m to 2 km apart, so there the water's edge spreads over the shore (estimated at 1 %
+  of the land around the Dead Sea; not visible in the pictures from 16 to 70 km).
+- **Open: reservoirs above sea level** whose surface is not level in the height data show as land far from the camera:
+  most of Al-Wehda, about half of Qaraoun.
+- **Open: bluish land below sea level.** The photo's blue counts as water at and below 0 m, so some grey-blue ground in
+  the Jordan valley and beside the Dead Sea shows warm by night (about 7 % of the land around the Dead Sea).
+- **Street lights** are not drawn: a lamp's heat is far smaller than a pixel (inferred).
+- **Inferred:** every heat value; which ground is soil, crop or paved, taken from the aerial photo's colour; the
+  warmth of vehicles and aircraft, engine running or not; the haze (10 to 90 km; nearer
+  in thick weather, by 0.12 of the visible haze, as infrared light passes haze better); how fast the sky cools above
+  the horizon; the F-15I's raster stronger by night than by day (`nav_pod.gd` `RAAM_STRENGTH`).
+
+**Cost**, GPU time a frame, 1920×1080, every graphics option on, the Linux laptop's Iris Xe, 23 Dec 2026
+(`modern-iaf/tests/_ir_shot.gd`; before: the same picture made from the lit scene):
+
+| Picture | Before | Now |
+|---|---|---|
+| The pod's video | 2.4 to 5.0 ms | 0.5 to 1.8 ms |
+| The DAS format | 4.0 to 5.1 ms | 2.3 to 2.6 ms |
+| The navigation pod on the HUD | in the main view | 1.0 to 1.4 ms more |
+| The DAS in the helmet | 34 to 36 ms, the whole view | 12 to 14 ms, the whole view: the main camera draws only the cockpit |
 
 ## 9. Model detail (built: shared/util/model_detail.gd, model_detail.gdshaderinc)
 
@@ -3115,3 +3188,14 @@ The original game keeps its look and behaviour: only the precision of the drawin
     https://www.law.cornell.edu/cfr/text/14/25.1401 (checked 2026-11-25).
 [^mag]: Wikipedia, "Apparent magnitude", its list of magnitudes: −14.2, "an illumination level of 1 lux"; Sirius −1.46,
     https://en.wikipedia.org/wiki/Apparent_magnitude (checked 2026-11-25).
+[^ir-humboldt]: Humboldt State University, GSP 216, "Interpreting Imagery" (thermal remote sensing),
+    <https://gsp.humboldt.edu/olm/Courses/GSP_216/lessons/thermal/interpreting-imagery.html>
+[^ir-atlanta]: "Thermal remote sensing" (airborne pictures of Atlanta by day and before dawn), the NASA remote sensing
+    tutorial as hosted by the Indian Institute of Science, <https://wgbis.ces.iisc.ac.in/envis/Remote/section994.htm>
+[^ir-telaviv]: A. Chudnovsky, E. Ben-Dor, H. Saaroni, "Diurnal thermal behavior of selected urban objects using remote
+    sensing measurements", *Energy and Buildings* 36 (11), 2004, pp. 1063–1074,
+    <https://doi.org/10.1016/j.enbuild.2004.01.052> (Tel Aviv; second-hand: the abstract, as a search engine quotes it)
+[^ir-sky]: J. Shaw, P. Nugent, "Physics principles in radiometric infrared imaging of clouds in the atmosphere",
+    *European Journal of Physics* 34, 2013, <https://www.montana.edu/jshaw/documents/Physics_IRCloudImaging_EJP2013.pdf>
+[^ir-lantirn]: US Air Force, "F-15E LANTIRN IR HUD image", Luke Air Force Base, 15 July 1989, public domain,
+    <https://commons.wikimedia.org/wiki/File:F-15E_LANTIRN_IR_HUD_image.jpg>

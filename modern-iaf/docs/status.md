@@ -69,6 +69,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the update submenus freeze and accept real differences; the TACAN program's twelve stations; point data's UTM and
   UTM program, M1 to M5 and B; DATA 2's point steps; the NAV FLIR boresight; the IFF's mode 4 / 5, phasing and EMERG
   7700 with the remote panel's switches as logic; the JTIDS knob's POLL, NORM, SIL and HOLD.
+- **The infrared pictures show heat (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there should be NO GAPS";
+  [../../docs/rendering.md](../../docs/rendering.md) §8.4):** the targeting pods' FLIR, the navigation pods' picture on
+  the HUD and the F-35I's DAS draw the surfaces' heat by the hour, with no lamps or stars and a cold sky; the TV mode
+  keeps the lit scene. Water is warm by night also where the photo shows it near black or brown (the sea off
+  Eilat, the Dead Sea's pans); open: some reservoirs from afar.
 - **The targeting pods' picture in black and white (2026-12-21, the user, 21 Dec: "pods: ok";
   [research/pods.md](research/pods.md) §3.5, [weapons.md](weapons.md) §7.2):** the F-16s' TGP and the F-35I's TFLIR
   show the pod's video monochrome, through the F-15I TGT IR's pass (`pod_video.gdshader`). The F-16s' Litening steps

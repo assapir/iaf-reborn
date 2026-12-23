@@ -700,6 +700,7 @@ func _panel_lights(e: Dictionary) -> void:
 			_panel = {"none": true}
 			return
 		_land = SpotLight3D.new()
+		_land.layers = NightLights.LAYER
 		_land.name = "LandingLight"
 		_land.shadow_enabled = false
 		_land.light_color = Color(1.0, 0.95, 0.88)

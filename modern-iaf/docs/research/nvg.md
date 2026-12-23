@@ -165,8 +165,8 @@ Open: the term the fighter squadrons use for their goggles in speech (משקפו
   [../../../docs/rendering.md](../../../docs/rendering.md) §8).
 - **The F-35I** in Modern IAF: Alt + F7 steps the helmet's night camera, the DAS's video and off
   (`_helmet_video_step`, record 254; [../avionics-plan.md](../avionics-plan.md) P9). The night camera uses the same
-  shader as the late Gen III tube; the DAS video the shader in grey. The DAS format's picture costs 1.83 ms GPU a frame
-  on the Iris Xe while drawn ([../../../docs/rendering.md](../../../docs/rendering.md) §8.1).
+  shader as the late Gen III tube; the DAS video is an infrared picture
+  ([../../../docs/rendering.md](../../../docs/rendering.md) §8.4, with its cost).
 - **The F-16s**: the lighting panel's NVIS / NORMAL switch and the exterior lights panel work
   ([../cockpit.md](../cockpit.md) §5.5); the NVIS switch also sets the goggles' glare (§7), and
   at NVIS lights the cockpit's flood and backlit labels NVIS Green A (§3), shown as its hue at an sRGB screen's edge.

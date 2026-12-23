@@ -128,6 +128,12 @@ func _sufa() -> void:
 		),
 		"sufa: the side view turned about the jet's up, beside the main view's right edge (%.5f)" % seam
 	)
+	# Behind the F-35I helmet's DAS video the main camera draws only the cockpit: the side view keeps the world.
+	var mask: int = c.cull_mask
+	c.cull_mask = screen2.VolumetricClouds.LAYER
+	out._outside()
+	check(out.cam.cull_mask & 1 != 0, "the side view keeps the world behind the helmet's DAS video")
+	c.cull_mask = mask
 	# The cockpit in the side view (cockpit_origin.gd eye): the main camera through eye is the cockpit world's own
 	# camera; the side view's cockpit camera is its own camera through eye, its picture on the view's own layer.
 	var co = tv.cockpit_origin

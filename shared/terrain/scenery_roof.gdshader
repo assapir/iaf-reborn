@@ -4,6 +4,7 @@
 // picks the material: 0 the collectors' glass, 0.25 galvanised steel, 0.5 the shade under an item, 1 paint.
 // Paint takes the walls' light (roughness 0.9, specular 0.3); every item is darker and occluded at its foot.
 shader_type spatial;
+#include "res://shared/terrain/heat.gdshaderinc"
 // Two-sided: the models' winding is not relied on, a back face turns its normal to the eye.
 render_mode cull_disabled;
 
@@ -50,4 +51,8 @@ void fragment() {
 	SPECULAR = spec;
 	METALLIC = metal;
 	AO = mix(0.45, 1.0, foot);
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		METALLIC = 0.0;
+		ir_surface(IR_ROOF + vec2(0.1, 0.0), ALBEDO, SPECULAR, EMISSION);  // the tanks keep some warmth (inferred)
+	}
 }

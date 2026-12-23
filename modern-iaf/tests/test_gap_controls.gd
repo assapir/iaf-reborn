@@ -111,7 +111,7 @@ func _f35i() -> void:
 	check(
 		(
 			is_equal_approx(float(mat.get_shader_parameter("target")), 0.6)
-			and is_equal_approx(float(mat.get_shader_parameter("curve")), tv.NVC_LOOK.curve * 1.2)
+			and is_equal_approx(float(mat.get_shader_parameter("curve")), tv.NVC_CURVE * 1.2)
 		),
 		(
 			"VIDEO BRT / CONT up: the picture brighter, more contrast (%s, %s)"

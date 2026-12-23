@@ -28,9 +28,10 @@ const TURN_K := 0.15
 const TURN_MAX_DEG := 10.0
 const HUD_FLIR := "res://shared/cockpit/hud_flir.gdshader"
 ## The F-15I's FLIR raster on the HUD (hud_flir.gdshader strength, curve): fainter than the F-16s' small picture, the
-## cool ground showing the view through (inferred: no photo of the Ra'am's raster in daylight).
-const RAAM_STRENGTH := 0.3
-const RAAM_CURVE := 1.8
+## cool ground showing the view through (inferred: no photo of the Ra'am's raster in daylight); by night, with nothing
+## to see through the glass, strong enough to fly by (inferred). x by day, y by night.
+const RAAM_STRENGTH := Vector2(0.3, 0.45)
+const RAAM_CURVE := Vector2(1.8, 1.2)
 
 var weapons: Node  # player_weapons.gd
 ## 0 none, 1 the Pathfinder (the FLIR), 2 the LANTIRN (the FLIR and the TFR).
@@ -230,6 +231,15 @@ func shifted() -> bool:
 	return picture_on() and picture_shift_deg().length() > 1.0
 
 
+## The view's part the picture shows (screen UV): the HUD's glass, moved by the picture's shift; terrain_view.gd
+## _update_ir_view draws it into picture_material's `picture`.
+var region := Rect2()
+
+
+func picture_material() -> ShaderMaterial:
+	return _picture.material
+
+
 func _update_picture() -> void:
 	var c = weapons.host.get("cockpit")
 	if c == null:
@@ -252,19 +262,30 @@ func _update_picture() -> void:
 	_picture.size = c.hud.size
 	var mat: ShaderMaterial = _picture.material
 	var mask = c.get("_hud_mask")
+	var glass := Rect2(0.0, 0.0, 1.0, 1.0)  # the HUD's part of the view (screen UV)
 	mat.set_shader_parameter("count", mask.get_shader_parameter("count") if mask != null else 0)
 	if mask != null:
 		mat.set_shader_parameter("corners", mask.get_shader_parameter("corners"))
+		var n := int(mask.get_shader_parameter("count"))
+		if n != 0:
+			glass = Rect2()  # the glass out of sight: no picture
+		if n > 0:
+			var corners: PackedVector2Array = mask.get_shader_parameter("corners")
+			glass.position = corners[0]
+			for p in corners.slice(1, n):
+				glass = glass.expand(p)
+			glass = glass.intersection(Rect2(0.0, 0.0, 1.0, 1.0))
 	mat.set_shader_parameter("gain", GAINS[gain_i])
 	mat.set_shader_parameter("level", level)
 	mat.set_shader_parameter("black_hot", black_hot)
 	if built_in:  # the F-15I's raster over its whole field: the cool ground see-through (ours, inferred)
-		mat.set_shader_parameter("strength", RAAM_STRENGTH * c.hud.vid_brt())
+		# Day above 1000 lux, night below 10 (terrain_view.gd scene_lux; -1 none, day).
+		var lux := float(weapons.host.get("scene_lux"))
+		var night := 0.0 if lux < 0.0 else 1.0 - smoothstep(1.0, 3.0, log(maxf(lux, 0.01)) / log(10.0))
+		var strength := lerpf(RAAM_STRENGTH.x, RAAM_STRENGTH.y, night)
+		mat.set_shader_parameter("strength", strength * c.hud.vid_brt())
 		mat.set_shader_parameter("gain", GAINS[gain_i] * _vid_cont())
-		mat.set_shader_parameter("curve", RAAM_CURVE)
-		mat.set_shader_parameter("cold_lo", 0.0)
-		mat.set_shader_parameter("cold_hi", 0.15)  # a soft edge at the horizon
-		mat.set_shader_parameter("cold_k", 1.0)
+		mat.set_shader_parameter("curve", lerpf(RAAM_CURVE.x, RAAM_CURVE.y, night))
 	# The shift in screen UV: the view's degrees per screen height (the camera's vertical field of view).
 	var cam: Camera3D = c.hud.camera
 	var fov := cam.fov if cam != null else 60.0
@@ -272,7 +293,8 @@ func _update_picture() -> void:
 	# The F-15I's NAV FLIR boresight correction (the UFC's submenu, mr; cockpit.gd ins15.bst) moves the picture with it.
 	var bst: Vector2 = c.ins15.get("bst", Vector2.ZERO) if c.get("ins15") is Dictionary else Vector2.ZERO
 	var d := (picture_shift_deg() + Vector2(rad_to_deg(bst.x / 1000.0), rad_to_deg(bst.y / 1000.0))) / fov
-	mat.set_shader_parameter("shift", Vector2(d.x * view.y / maxf(view.x, 1.0), -d.y))
+	region = Rect2(glass.position + Vector2(d.x * view.y / maxf(view.x, 1.0), -d.y), glass.size)
+	mat.set_shader_parameter("region", Vector4(glass.position.x, glass.position.y, glass.size.x, glass.size.y))
 
 
 ## The cockpit's state for the FLIR and TFR formats and the HUD ({} without a pod).

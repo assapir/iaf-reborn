@@ -55,6 +55,8 @@ vec2 height(vec2 p, float lo) {
 	return vec2(WEIGHT.x * swell + WEIGHT.y * c1 + WEIGHT.z * c2, cells);
 }
 
+#include "res://shared/terrain/heat.gdshaderinc"
+
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -74,6 +76,10 @@ void fragment() {
 	// The troughs between the cells hold less light (darker, a touch bluer).
 	ALBEDO = mix(vec3(0.78, 0.8, 0.86), vec3(1.0), smoothstep(0.0, 0.8, h.y));
 	ROUGHNESS = 1.0;
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		float specular = 0.0;
+		ir_surface(IR_CLOUD, ALBEDO, specular, EMISSION);
+	}
 }
 
 void light() {

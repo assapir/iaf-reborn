@@ -31,6 +31,8 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+#include "res://shared/terrain/heat.gdshaderinc"
+
 void vertex() {
 	// MODEL_MATRIX holds the instance's transform: its origin is the tree's foot.
 	vec3 foot = MODEL_MATRIX[3].xyz;
@@ -78,4 +80,8 @@ void fragment() {
 	SPECULAR = COLOR.b > 0.5 ? 0.0 : 0.1;
 	// Sun through the leaves.
 	BACKLIGHT = bark ? vec3(0.0) : ALBEDO * 0.8 * ao;
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		ir_surface(IR_TREE * (0.8 + 3.0 * ir_luma(ALBEDO)), ALBEDO, SPECULAR, EMISSION);
+		BACKLIGHT = vec3(0.0);
+	}
 }

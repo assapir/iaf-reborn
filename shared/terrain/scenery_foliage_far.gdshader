@@ -25,6 +25,8 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+#include "res://shared/terrain/heat.gdshaderinc"
+
 void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	float d = distance(foot, INV_VIEW_MATRIX[3].xyz);
@@ -43,4 +45,7 @@ void fragment() {
 	ALBEDO = v_colour;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		ir_surface(IR_TREE * (0.8 + 3.0 * ir_luma(ALBEDO)), ALBEDO, SPECULAR, EMISSION);
+	}
 }

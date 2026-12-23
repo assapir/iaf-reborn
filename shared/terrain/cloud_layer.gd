@@ -232,6 +232,7 @@ func _ring_mesh(edges: Array, flat: bool) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = _mat
+	mi.layers = preload("res://shared/terrain/night_lights.gd").LAYER
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 16384.0
 	return mi

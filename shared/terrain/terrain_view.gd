@@ -1246,7 +1246,7 @@ func _update_eo_view() -> void:
 	eo_camera.near = camera.near
 	eo_camera.far = camera.far
 	eo_camera.fov = weapons.eo.FOV_DEG / weapons.eo.zoom
-	eo_camera.environment = _sensor_env()
+	_sensor_look(eo_camera, Settings.modern_mfds() and weapons.eo.mode == weapons.eo.FLIR and _pod_video() != 2)
 	var eye: Vector3 = rig.position if weapons.eo_eye == null else world_to_scene(weapons.eo_eye)
 	var w: Vector3 = scene_to_world(eye)
 	var ahead: Vector3 = world_to_scene(w + weapons.eo_dir * 1000.0)
@@ -1266,6 +1266,123 @@ func _sensor_env() -> Environment:
 	return env
 
 
+## The pass of a pod's and the DAS's video.
+const POD_VIDEO := preload("res://shared/cockpit/pod_video.gdshader")
+
+
+## The pod's picture mode (iaf_avionics::eo::VIDEO): 0 white-hot, 1 black-hot, 2 the television.
+func _pod_video() -> int:
+	return int(cockpit.eo.get("video", 0))
+
+
+## An infrared picture's environment (docs/rendering.md §8.4): no light but a flat one that shows the colour of what has
+## no heat of its own (cockpit/ir_heat.gdshaderinc), a cold black sky, and the air's warmth at the horizon and over the
+## far ground.
+var _ir_env: Environment
+## An infrared camera's attributes: the world's auto-exposure off.
+var _ir_attributes: CameraAttributesPractical
+## The air's heat (heat.gdshaderinc's R, G), which the sky has at the horizon (ir_sky.gdshader) and the far ground fades
+## into: from IR_RANGE.x to IR_RANGE.y m (inferred), before the terrain's data ends in most of the theatre; in thick
+## weather nearer, by IR_HAZE, the infrared's share of the scene's haze (inferred: infrared light passes haze better).
+const IR_AIR := Color(0.38, 0.38, 0.0)
+const IR_HAZE := 0.12
+const IR_RANGE := Vector2(10000.0, 90000.0)
+
+
+## Sensor camera `cam`'s look: an infrared picture (heat.gdshaderinc), else the lit scene's.
+func _sensor_look(cam: Camera3D, infrared: bool) -> void:
+	# Softens the hard one-pixel steps of far edges (a coast) in these small pictures.
+	var vp := cam.get_viewport()
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if infrared else Viewport.SCREEN_SPACE_AA_DISABLED
+	if not infrared:
+		cam.cull_mask |= NightLights.LAYER
+		cam.environment = _sensor_env()
+		cam.attributes = null
+		return
+	if _ir_env == null:
+		_ir_env = Environment.new()
+		var sky := ShaderMaterial.new()
+		sky.shader = preload("res://shared/terrain/ir_sky.gdshader")
+		sky.set_shader_parameter("air", Vector2(IR_AIR.r, IR_AIR.g))
+		_ir_env.background_mode = Environment.BG_SKY
+		_ir_env.sky = Sky.new()
+		_ir_env.sky.radiance_size = Sky.RADIANCE_SIZE_32
+		_ir_env.sky.sky_material = sky
+		_ir_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_ir_env.ambient_light_color = Color.WHITE
+		_ir_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		_ir_env.fog_enabled = true
+		_ir_env.fog_mode = Environment.FOG_MODE_DEPTH
+		_ir_env.fog_density = 1.0
+		_ir_env.fog_depth_curve = 1.0
+		_ir_env.fog_light_color = IR_AIR.linear_to_srgb()
+		_ir_env.fog_sky_affect = 0.0
+		_ir_attributes = CameraAttributesPractical.new()
+		$Sun.layers = NightLights.LAYER
+	var haze := ($WorldEnvironment as WorldEnvironment).environment.fog_density * IR_HAZE
+	var near := minf(1.0, 3.0 / maxf(haze * IR_RANGE.y, 1e-6))  # 3 / haze: where 5 % comes through
+	_ir_env.fog_depth_begin = IR_RANGE.x * near
+	_ir_env.fog_depth_end = IR_RANGE.y * near
+	cam.cull_mask &= ~NightLights.LAYER
+	cam.environment = _ir_env
+	cam.attributes = _ir_attributes
+
+
+## The infrared picture of the main view itself: the F-35I helmet's DAS video (all of it) or the navigation pod's
+## picture on the HUD (nav_pod.gd `region`, the HUD's part of the view): the main camera's place and projection, at
+## IR_SCALE of its pixels; rendered only while one of them shows.
+var ir_viewport: SubViewport
+var ir_camera: Camera3D
+const IR_SCALE := 0.5
+
+
+func _update_ir_view() -> void:
+	var region := Rect2()  # in the view's UV
+	var helmet: bool = _helmet_mode == 2 and _goggles != null and _goggles.visible
+	# The helmet's video covers the world: the main camera draws only the cockpit's picture (cockpit_origin.gd), which
+	# the video leaves clear.
+	var cockpit_on: bool = helmet and cockpit_origin != null and cockpit_origin.drawn()
+	if cockpit_on != (camera.cull_mask == VolumetricClouds.LAYER):
+		camera.cull_mask = VolumetricClouds.LAYER if cockpit_on else 0xFFFFF & ~VolumetricClouds.VIEW_LAYERS
+	if helmet:
+		region = Rect2(0.0, 0.0, 1.0, 1.0)
+	elif weapons != null and weapons.nav != null and weapons.nav.picture_on() and views.cockpit_like():
+		region = weapons.nav.region
+	var main := get_viewport().get_camera_3d()
+	var show := region.has_area() and main != null
+	if ir_viewport == null:
+		if not show:
+			return
+		ir_viewport = SubViewport.new()
+		ir_viewport.world_3d = get_viewport().world_3d
+		ir_camera = Camera3D.new()
+		ir_camera.cull_mask &= ~(VolumetricClouds.LAYER | VolumetricClouds.VIEW_LAYERS)  # the views' clouds' quads
+		ir_viewport.add_child(ir_camera)
+		add_child(ir_viewport)
+	ir_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if show else SubViewport.UPDATE_DISABLED
+	if not show:
+		return
+	ir_viewport.size = Vector2i((get_viewport().get_visible_rect().size * region.size * IR_SCALE).round()).maxi(16)
+	# The region's part of the main camera's near plane: x = (ndc + p.z.x) · near / p.x.x, y likewise.
+	var p := main.get_camera_projection()
+	var c := region.get_center() * 2.0 - Vector2.ONE
+	var k := Vector2(main.near / p.x.x, main.near / p.y.y)
+	var at := Vector2((c.x + p.z.x) * k.x, (-c.y + p.z.y) * k.y)
+	ir_camera.set_frustum(2.0 * region.size.y * k.y, at, main.near, main.far)
+	_sensor_look(ir_camera, true)
+	ir_camera.current = true
+	ir_camera.global_transform = main.global_transform
+	var mat: ShaderMaterial
+	if helmet:
+		(_goggles.get_child(1) as TextureRect).texture = ir_viewport.get_texture()
+		mat = _goggles.get_child(1).material
+		mat.set_shader_parameter("cockpit", cockpit_origin.viewport.get_texture() if cockpit_on else null)
+	else:
+		mat = weapons.nav.picture_material()
+		mat.set_shader_parameter("picture", ir_viewport.get_texture())
+	mat.set_shader_parameter("day", TimeOfDay.heat_day(time_of_day()))
+
+
 ## The pod's video pass (eo_video), Modern IAF only: the 1998 game's pages keep the view's colours.
 func _update_eo_video() -> void:
 	if not Settings.modern_mfds():
@@ -1278,14 +1395,16 @@ func _update_eo_video() -> void:
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.set_anchors_preset(Control.PRESET_FULL_RECT)
 		var mat := ShaderMaterial.new()
-		mat.shader = load("res://shared/cockpit/pod_video.gdshader")
+		mat.shader = POD_VIDEO
 		r.material = mat
 		eo_video.add_child(r)
 		add_child(eo_video)
 		cockpit.eo_video = eo_video.get_texture()
 	eo_video.size = eo_viewport.size
 	eo_video.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	(eo_video.get_child(0).material as ShaderMaterial).set_shader_parameter("video", int(cockpit.eo.get("video", 0)))
+	var video: ShaderMaterial = eo_video.get_child(0).material
+	video.set_shader_parameter("video", _pod_video())
+	video.set_shader_parameter("day", TimeOfDay.heat_day(time_of_day()))
 
 
 ## The views the terrain refines for besides the jet (terrain.gd `looks`): the active camera when its field of view is
@@ -5003,9 +5122,7 @@ func _toggle_goggles() -> void:
 		_goggles.add_child(rect)
 		add_child(_goggles)
 	_goggles.visible = not _goggles.visible
-	if _goggles.visible:  # the tubes' look, after the F-35I's DAS video (_helmet_video_step)
-		for k in NVC_LOOK:
-			_goggles.get_child(0).material.set_shader_parameter(k, NVC_LOOK[k])
+	if _goggles.visible:
 		_goggles.get_child(0).material.set_shader_parameter("lux", scene_lux)  # now, not at the next second's tick
 		_helmet_mode = 1
 	# The HUD's light is far stronger than the night outside: through the tubes it shows as the brightest green (index 7
@@ -5063,31 +5180,27 @@ static func _video_rect(params: Dictionary) -> ColorRect:
 	mat.shader = load("res://shared/terrain/night_vision.gdshader")
 	for k in params:
 		mat.set_shader_parameter(k, params[k])
-	var rect := ColorRect.new()
+	return _full_rect(ColorRect.new(), mat)
+
+
+static func _full_rect(rect: Control, mat: ShaderMaterial) -> Control:
 	rect.material = mat
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
 
 
-## Ours (Modern IAF, the F-35I; modern-iaf/docs/avionics-plan.md P9, G35): the DAS's infrared video as the
-## night-vision shader draws it, grey (white-hot), without the tubes' daylight wash-out, edge or grain: a
-## simple stand-in, the scene's light amplified (inferred; no heat in the scene).
-const DAS_VIDEO := {
-	"cathode": Vector3(0.3, 0.45, 0.25),
-	"grain_k": 0.02,
-	"blur": 0.0,
-	"halo_k": 0.15,
-	"max_gain": 8.0,
-	"tint": Vector3(0.92, 0.94, 0.96),
-	"protect": 0.0,
-	"vignette": 0.0,
-	"glare": 0.0,
-	"curve": 1.0,
-	"lux": -1.0,
-}
-## The tubes' own look (the shader's defaults) for the night camera after the DAS video.
-const NVC_LOOK := {"tint": Vector3(0.42, 1.0, 0.36), "protect": 0.6, "vignette": 0.7, "curve": 0.5}
+## The F-35I's DAS video (modern-iaf/docs/avionics-plan.md P9, G35): the infrared pictures' pass, white-hot in a cool
+## grey.
+static func _ir_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = POD_VIDEO
+	mat.set_shader_parameter("tint", Vector3(0.92, 0.94, 0.96))
+	return mat
+
+
+## The night camera's own brightness curve (night_vision.gdshader `curve`), VIDEO CONT's rest.
+const NVC_CURVE := 0.5
 ## The helmet's picture (command 302, p1 3): 0 none, 1 the night camera (the goggles, goggles_tube), 2 the DAS video.
 var _helmet_mode := 0
 
@@ -5100,15 +5213,11 @@ func _helmet_video_step() -> void:
 	if on != (_helmet_mode > 0):
 		_toggle_goggles()
 	if _helmet_mode > 0:
-		var mat: ShaderMaterial = _goggles.get_child(0).material
-		var lit := goggles_lit(player.get("type", 0), Settings.mission_year())
-		var look: Dictionary = (
-			DAS_VIDEO
-			if _helmet_mode == 2
-			else goggles_tube().merged(NVC_LOOK).merged({"glare": 0.0 if lit else 0.15, "lux": scene_lux})
-		)
-		for k in look:
-			mat.set_shader_parameter(k, look[k])
+		if _goggles.get_child_count() < 2:
+			_goggles.add_child(_full_rect(TextureRect.new(), _ir_material()))
+		_goggles.get_child(0).visible = _helmet_mode == 1
+		_goggles.get_child(1).visible = _helmet_mode == 2
+		_goggles.get_child(0).material.set_shader_parameter("lux", scene_lux)
 		_helmet_video_look()
 	_cockpit_note(["Helmet video off", "Helmet night camera", "Helmet DAS video"][_helmet_mode])
 
@@ -5135,20 +5244,26 @@ func helmet_video_adjust(contrast: bool, way: int) -> void:
 func _helmet_video_look() -> void:
 	if _goggles == null or not _goggles.visible or _helmet_mode == 0:
 		return
-	var mat: ShaderMaterial = _goggles.get_child(0).material
-	var curve: float = DAS_VIDEO.curve if _helmet_mode == 2 else NVC_LOOK.curve
-	mat.set_shader_parameter("target", VIDEO_TARGET + VIDEO_BRT_STEP * _video_steps.x)
-	mat.set_shader_parameter("curve", curve * pow(VIDEO_CONT_STEP, _video_steps.y))
+	var brt := VIDEO_BRT_STEP * _video_steps.x
+	var cont := pow(VIDEO_CONT_STEP, _video_steps.y)
+	var mat: ShaderMaterial = _goggles.get_child(_helmet_mode - 1).material
+	if _helmet_mode == 2:
+		mat.set_shader_parameter("level", brt)
+		mat.set_shader_parameter("contrast", cont)
+	else:
+		mat.set_shader_parameter("target", VIDEO_TARGET + brt)
+		mat.set_shader_parameter("curve", NVC_CURVE * cont)
 
 
 ## Ours (Modern IAF, the F-35I's DAS format; avionics-plan.md P9): the forward aperture's picture, a camera on the jet
 ## along its nose DAS_FOV_DEG across (inferred: one of the six apertures, the forward one, as a simulator shows it),
-## drawn through DAS_VIDEO, DAS_PX wide; rendered only while the panoramic display draws the format
+## an infrared picture (_sensor_look), DAS_PX wide; rendered only while the panoramic display draws the format
 ## (cockpit.das_drawn_ms).
 const DAS_PX := 320
 const DAS_FOV_DEG := 90.0
 var das_viewport: SubViewport
 var das_camera: Camera3D
+var _das_mat: ShaderMaterial
 
 
 func _update_das_view() -> void:
@@ -5168,7 +5283,9 @@ func _update_das_view() -> void:
 		das_camera.cull_mask &= ~(VolumetricClouds.LAYER | VolumetricClouds.VIEW_LAYERS)  # the views' clouds' quads
 		das_viewport.add_child(das_camera)
 		var video := CanvasLayer.new()
-		video.add_child(_video_rect(DAS_VIDEO))
+		_das_mat = _ir_material()
+		_das_mat.set_shader_parameter("from_screen", true)
+		video.add_child(_full_rect(ColorRect.new(), _das_mat))
 		das_viewport.add_child(video)
 		add_child(das_viewport)
 		cockpit.das_texture = das_viewport.get_texture()
@@ -5179,7 +5296,8 @@ func _update_das_view() -> void:
 	das_camera.near = camera.near
 	das_camera.far = camera.far
 	das_camera.fov = DAS_FOV_DEG
-	das_camera.environment = _sensor_env()
+	_sensor_look(das_camera, true)
+	_das_mat.set_shader_parameter("day", TimeOfDay.heat_day(time_of_day()))
 	das_camera.current = true
 	das_camera.global_transform = rig.global_transform
 
@@ -5518,6 +5636,7 @@ func _process(delta: float) -> void:
 			effects.gpu.contrail(aircraft, vapour_state(flight_state()))
 	_apply_view()
 	_rebase()
+	_update_ir_view()  # after both: the main camera's place this frame
 	_imode_update()
 	if clouds != null and get_viewport().get_camera_3d() != null:
 		clouds.update_view(to_local(get_viewport().get_camera_3d().global_position), delta)
