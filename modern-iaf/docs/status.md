@@ -1753,6 +1753,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   SOON. Open, for want of a source: the display rockers, two keys under the up-front display, the navigation keypad's
   and the built-in test panel's legends, the radar panel's SPL and CONTR, the WPN page, the overload warning system, and
   the NCTR and EWWS.
+- **The F-15C Baz's flight manual, a draft (2026-12-24; [manuals.md](manuals.md) §2 "The F-15C"):** Description and
+  systems, Limits, Flight characteristics, and Weapons and avionics, in English, built with `tools/manuals.py f15c`. It
+  is published nowhere until the jet is released. Open: the normal and emergency procedures, the pictures and the course.
 - **The F-15C Baz's own switches (2026-12-24, [research/f15baz.md](research/f15baz.md) §10):** ATT HOLD and ALT HOLD
   (Ctrl + Shift + H / L) under the F-15C's disengage rules with AUTO PLT, the landing gear warning (the handle's red light
   and a tone, silenced with Ctrl + Shift + W) and the right console's and instruments' light knobs.

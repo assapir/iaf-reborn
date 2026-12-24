@@ -365,7 +365,7 @@ Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
   disk in `assets/source/research/f15/` (never committed); §10 holds what was read from them. No later TO 1F-15C-1 was found. Reborn's docs already cite
   the 1984 copy ([../../../docs/real-hud.md](../../../docs/real-hud.md)).
 - **Manual:** a flight manual for the Baz in TO 1F-15A-1's order, built as the Ra'am's ([../manuals.md](../manuals.md)).
-  Its outline is agreed with the user first.
+  It is a draft until the jet is released; what is written and what is open: [../manuals.md](../manuals.md) §2 "The F-15C".
 - **Pilot guide:** planned with the user before any is written (CLAUDE.md "Modern IAF rules"). Reborn's
   [../../../docs/guides/f15.md](../../../docs/guides/f15.md) is the 1998 game's guide and stays.
 - **Sounds:** two F100s. The sim's engine and afterburner clips and the JFS whine apply (inferred, as the Ra'am's
@@ -385,7 +385,7 @@ Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 | parking | four Hatzerim spots | one apron spot in `llek.json`; four shelter spots S5 to S8 in `parking.json` that `llek.json` (no shelters) does not define |
 | campaign | 69 Squadron's strike and hunt four-ships | none: the Tel Nof F-15 sorties of §2.5 have no flight |
 | keys, controls doc, strings, terms | the F-15 HOTAS and UFC records | the F-15C's names (§5 N7) |
-| manual, guide | `modern-iaf/manuals/text/en/f15i/` | none |
+| manual, guide | `modern-iaf/manuals/text/en/f15i/` | the manual's draft, `modern-iaf/manuals/text/en/f15c/` (§7); no guide |
 | tests | `test_sim_raam.gd` and the course's | `test_baz_model.gd`, `test_sim_baz_stores.gd`, `test_f15c_cockpit.gd`, `test_f15c_avionics.gd` |
 | pages | Approvals and showcase pictures | none |
 

@@ -44,7 +44,7 @@
 // The appendices.
 #counter(heading).update(0)
 #set heading(numbering: "A.1", supplement: ui.appendix)
-#if is-jet [
+#if has-card [
   #heading(ui.checklist) <checklist>
   #ui.checklist_intro
   #v(6pt)
@@ -56,7 +56,7 @@
 ]
 #if is-jet [
   #heading(ui.controls) <controls>
-  #ui.controls_intro
+  #if has-pictures { ui.controls_intro } else { ui.no_pictures.controls_intro }
   #control-list()
 ]
 #if not is-jet [

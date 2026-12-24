@@ -557,11 +557,11 @@
 },
 "GEN_L": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from 44 % RPM (TO 1F-15A-1 p. 1-19): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "GEN_R": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from 44 % RPM (TO 1F-15A-1 p. 1-19): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "EMER_GEN": {
 "status": "works",
@@ -808,8 +808,8 @@
 "note": "Flares to the dispenser."
 },
 "BAZ_CM_SW_3": {
-"status": "works",
-"note": "The jammer in the countermeasures program (the unit's switches outside the guard: names inferred from the F-15I's, the photo's are not readable)."
+"status": "partly",
+"note": "The jammer in the countermeasures program: the position is kept and starts nothing (the unit's switches outside the guard: names inferred from the F-15I's, the photo's are not readable)."
 },
 "BAZ_CM_GUARD_GUARD": {
 "status": "moves",
@@ -1060,9 +1060,29 @@
 "status": "works",
 "note": "FLAP, green: lit with the flaps down."
 },
+"caution_0_0": {
+"status": "none",
+"note": "Caution light: SPD BK OUT. Printed only, no lamp behind it."
+},
+"caution_0_1": {
+"status": "none",
+"note": "Caution light: RUD LMTR. Printed only, no lamp behind it."
+},
 "caution_0_2": {
 "status": "works",
 "note": "Caution light: BST SYS MAL."
+},
+"caution_0_3": {
+"status": "none",
+"note": "Caution light: TOT TEMP HI. Printed only, no lamp behind it."
+},
+"caution_0_4": {
+"status": "none",
+"note": "Caution light: L BST PMP. Printed only, no lamp behind it."
+},
+"caution_0_5": {
+"status": "none",
+"note": "Caution light: L INLET. Printed only, no lamp behind it."
 },
 "caution_0_6": {
 "status": "works",
@@ -1088,9 +1108,33 @@
 "status": "works",
 "note": "Caution light: CAS YAW."
 },
+"caution_0_12": {
+"status": "none",
+"note": "Caution light: L BLEED AIR. Printed only, no lamp behind it."
+},
 "caution_0_13": {
 "status": "works",
 "note": "Caution light: FUEL LOW."
+},
+"caution_0_14": {
+"status": "none",
+"note": "Caution light: ECS. Printed only, no lamp behind it."
+},
+"caution_1_0": {
+"status": "none",
+"note": "Caution light: ATTITUDE. Printed only, no lamp behind it."
+},
+"caution_1_1": {
+"status": "none",
+"note": "Caution light: JFS LOW. Printed only, no lamp behind it."
+},
+"caution_1_2": {
+"status": "none",
+"note": "Caution light: R BST PMP. Printed only, no lamp behind it."
+},
+"caution_1_3": {
+"status": "none",
+"note": "Caution light: R INLET. Printed only, no lamp behind it."
 },
 "caution_1_4": {
 "status": "works",
@@ -1116,6 +1160,10 @@
 "status": "works",
 "note": "Caution light: CAS ROLL."
 },
+"caution_1_10": {
+"status": "none",
+"note": "Caution light: R BLEED AIR. Printed only, no lamp behind it."
+},
 "caution_1_11": {
 "status": "works",
 "note": "Caution light: BINGO."
@@ -1127,6 +1175,10 @@
 "caution_2_0": {
 "status": "works",
 "note": "Caution light: EMER BST ON."
+},
+"caution_2_1": {
+"status": "none",
+"note": "Caution light: INLET ICE. Printed only, no lamp behind it."
 },
 "caution_2_2": {
 "status": "works",
@@ -1143,6 +1195,14 @@
 "caution_2_5": {
 "status": "works",
 "note": "Caution light: CAS PITCH."
+},
+"caution_2_6": {
+"status": "none",
+"note": "Caution light: WNDSHLD HOT. Printed only, no lamp behind it."
+},
+"caution_2_7": {
+"status": "none",
+"note": "Caution light: FUEL HOT. Printed only, no lamp behind it."
 },
 "caution_2_8": {
 "status": "works",

@@ -53,6 +53,10 @@ key_groups: {sim: General, flight: Flight, views: Views, sensors: Sensors and di
 controls: Controls of the 3D cockpit
 controls_intro: "Every control the pointer can work in this jet's 3D cockpit, from the cockpit's control table, by its label. Figure, No. is the control's figure in chapter 1 and its number there, a link to its description."
 controls_cols: [Control, "Figure, No.", Kind, In the sim, Key]
+# A draft whose cockpit pictures are not taken yet (manuals.json "drafts"): a control's reference is its panel's section.
+no_pictures:
+  controls_intro: "Every control the pointer can work in this jet's 3D cockpit, from the cockpit's control table, by its label. Section, No. is the control's panel in chapter 1 and its number there, a link to its description."
+  controls_cols: [Control, "Section, No.", Kind, In the sim, Key]
 kinds: {push: Push button, switch: "{} positions", slide: Knob or slider, hit: Handle}
 statuses: {works: Works, partly: Partly, moves: Moves only, none: Not modelled}
 overview_caption: "The cockpit from above the seat: each panel with the number of its figure."

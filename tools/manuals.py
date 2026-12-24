@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds Modern IAF's manuals (modern-iaf/docs/manuals.md): every PDF of modern-iaf/manuals/manuals.json into
-modern-iaf/manuals/pdf/, with Typst. A key, control, checklist section or cross-manual section that a text names and
+modern-iaf/manuals/pdf/, with Typst, and the manuals of its "drafts" (jets not released yet) into
+modern-iaf/manuals/drafts/, which git ignores. A key, control, checklist section or cross-manual section that a text names and
 the game's data no longer has stops the build with Typst's message.
 
     python3 -I tools/manuals.py [manual id ...]
@@ -140,8 +141,10 @@ def abbreviations(manual: str, entry: dict) -> int:
         with open(os.path.join(text, name), encoding="utf-8") as f:
             body = re.sub(r"(?m)^//.*$", "", f.read())
         sources["text/en/" + name] = re.sub(NO_PROSE + r"|#[\w-]+|\b[\w-]+:", " ", body)
-    with open(os.path.join(ROOT, "modern-iaf/data/checklists", entry["checklist"] + ".json"), encoding="utf-8") as f:
-        card = json.load(f)
+    card = {"sections": []}
+    if "checklist" in entry:
+        with open(os.path.join(ROOT, "modern-iaf/data/checklists", entry["checklist"] + ".json"), encoding="utf-8") as f:
+            card = json.load(f)
     lines = [s["en"] for s in card["sections"]]
     for sec in card["sections"]:
         for it in sec["items"]:
@@ -278,27 +281,30 @@ def cockpit_data(manual: str, entry: dict) -> int:
     """What chapter 1's cockpit arrangement lacks for jet manual `manual`, each printed; the count. A control of the
     control table in no panel's row; a row without its number (numbers.json) or without its arrow (the panel's
     picture in pictures/<cockpit>/marks.json); a panel the overview does not show; a control or a row without a status
-    (<cockpit>_status.json: works, partly, moves, none)."""
+    (<cockpit>_status.json: works, partly, moves, none). A draft with `pictures: false` is not asked for its pictures."""
     cockpit = entry["cockpit"]
+    pictures = entry.get("pictures", True)
     controls, panels = cockpit_rows(cockpit)
     with open(os.path.join(DIR, "numbers.json"), encoding="utf-8") as f:
         numbers = json.load(f).get(cockpit, {})
-    with open(os.path.join(DIR, "pictures", cockpit, "marks.json"), encoding="utf-8") as f:
-        marks = json.load(f)
+    marks = {}
+    if pictures:
+        with open(os.path.join(DIR, "pictures", cockpit, "marks.json"), encoding="utf-8") as f:
+            marks = json.load(f)
     with open(os.path.join(ROOT, "shared/extra/models/cockpit3d", cockpit + "_status.json"), encoding="utf-8") as f:
         status = json.load(f)["controls"]
     lacks = []
     rowed = set()
     for panel in panels:
         pid = panel["id"]
-        if pid not in marks.get("overview_all", {}):
+        if pictures and pid not in marks.get("overview_all", {}):
             lacks.append(f"panel {pid}: the overview picture overview_all does not show it (take the pictures again)")
         for row in panel["controls"]:
             node = row["node"]
             rowed.update(row.get("nodes", [node]))
             if node not in numbers.get(pid, {}):
                 lacks.append(f"{pid} {node}: no number (python3 -I tools/manuals.py --numbers)")
-            if node not in marks.get("p_" + pid, {}):
+            if pictures and node not in marks.get("p_" + pid, {}):
                 lacks.append(f"{pid} {node}: no arrow, the picture p_{pid} does not show it (take the pictures again)")
             for n in row.get("nodes", [node]):
                 if status.get(n, {}).get("status") not in STATUSES:
@@ -414,7 +420,8 @@ def main() -> int:
         print("manuals: Typst not found; set IAF_TYPST or put typst on the PATH (https://github.com/typst/typst/releases)")
         return 2
     with open(os.path.join(DIR, "manuals.json"), encoding="utf-8") as f:
-        manuals = json.load(f)["manuals"]
+        registry = json.load(f)
+    manuals = registry["manuals"] | registry["drafts"]
     if sys.argv[1:] == ["--numbers"]:
         number(sorted({m["cockpit"] for m in manuals.values() if "cockpit" in m}))
         return 0
@@ -425,7 +432,8 @@ def main() -> int:
     git = lambda *a: subprocess.run(["git", "-C", ROOT, *a, *paths], capture_output=True, text=True).stdout.strip()
     date = (not git("status", "--porcelain") and git("log", "-1", "--format=%cs")) or datetime.date.today().isoformat()
     stamp = int(datetime.datetime.fromisoformat(date).replace(tzinfo=datetime.timezone.utc).timestamp())
-    os.makedirs(os.path.join(DIR, "pdf"), exist_ok=True)
+    for folder in ("pdf", "drafts"):
+        os.makedirs(os.path.join(DIR, folder), exist_ok=True)
     if hand_keys() + own_keys() + dark_pictures():
         return 1
     failed = 0
@@ -452,7 +460,7 @@ def main() -> int:
             failed += 1
             print("FAILED " + manuals[m]["file"])
             continue
-        out = os.path.join(DIR, "pdf", manuals[m]["file"])
+        out = os.path.join(DIR, "drafts" if m in registry["drafts"] else "pdf", manuals[m]["file"])
         cmd = [typst, "compile", "--root", ROOT, "--ignore-system-fonts", "--font-path", os.path.join(ROOT, "modern-iaf/data/fonts")]
         cmd += ["--creation-timestamp", str(stamp), "--input", "manual=" + of, "--input", "lang=" + lang, "--input", "date=" + date]
         cmd += [os.path.join(DIR, "main.typ"), out]

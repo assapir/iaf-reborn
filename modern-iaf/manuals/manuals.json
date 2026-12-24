@@ -1,5 +1,5 @@
 {
-"about": "The manuals (modern-iaf/docs/manuals.md): each PDF's file name under pdf/, and for a jet its checklist card (modern-iaf/data/checklists/<checklist>.json), its cockpit's control table (shared/extra/models/cockpit3d/<cockpit>.json \"controls\" under <cockpit>_controls.json) and that cockpit's pictures (pictures/<cockpit>/); displays: {folder: [names]}, the display pictures (d_<name>.jpg) the manual takes from pictures/<folder>/ instead (the Barak's HUD on its own frame). An edition in another language names its manual (of) and its language (lang): its text is text/<lang>/<of>/. tools/manuals.py builds them all.",
+"about": "The manuals (modern-iaf/docs/manuals.md): each PDF's file name under pdf/, and for a jet its checklist card (modern-iaf/data/checklists/<checklist>.json), its cockpit's control table (shared/extra/models/cockpit3d/<cockpit>.json \"controls\" under <cockpit>_controls.json) and that cockpit's pictures (pictures/<cockpit>/); displays: {folder: [names]}, the display pictures (d_<name>.jpg) the manual takes from pictures/<folder>/ instead (the Barak's HUD on its own frame). An edition in another language names its manual (of) and its language (lang): its text is text/<lang>/<of>/. tools/manuals.py builds them all. drafts: the manuals of jets that are not released: built the same way into drafts/, which git ignores; the game's Manuals screen, the release bundle and the public site read only manuals and pdf/. A draft may leave out checklist (no checklist appendix) and say pictures: false (chapter 1's panels are their tables alone, and a control's reference names its panel's section).",
 "manuals": {
 "f16i": {"file": "f16i-sufa-flight-manual.pdf", "checklist": "f16", "cockpit": "f16"},
 "f16d": {"file": "f16d-barak-flight-manual.pdf", "checklist": "f16", "cockpit": "f16", "displays": {"f16d": ["hud_ccip_delayed", "hud_gps", "hud_gps_inrng", "hud_gun_lock", "hud_lock", "hud_modes"]}},
@@ -7,5 +7,8 @@
 "f15i": {"file": "f15i-raam-flight-manual.pdf", "checklist": "f15i", "cockpit": "f15i"},
 "game": {"file": "game-manual.pdf"},
 "game-he": {"file": "game-manual-he.pdf", "of": "game", "lang": "he"}
+},
+"drafts": {
+"f15c": {"file": "f15c-baz-flight-manual.pdf", "cockpit": "f15c", "pictures": false}
 }
 }

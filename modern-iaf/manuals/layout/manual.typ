@@ -8,10 +8,14 @@
 #let base = "/modern-iaf/manuals/"
 #let text-dir = base + "text/" + lang + "/"
 #let ui = yaml(text-dir + "ui.yaml")
-#let registry = json(base + "manuals.json").manuals
+// The released manuals and the drafts (a jet not released yet: manuals.json "drafts").
+#let registry = { let r = json(base + "manuals.json"); r.manuals + r.drafts }
 #let me = registry.at(id)
 #let book = yaml(text-dir + id + "/outline.yaml")
 #let is-jet = "cockpit" in me
+// A draft may have no checklist card and no cockpit pictures yet (manuals.json "drafts").
+#let has-card = "checklist" in me
+#let has-pictures = is-jet and me.at("pictures", default: true)
 
 // ---- The game's data ----
 // The key table, then the keys the flight scene reads by itself (own_keys.json): one list for every key shown.
@@ -20,7 +24,7 @@
     + json(base + "own_keys.json").records.enumerate().map(((i, r)) => r + (index: 10000 + i, press: none, label: (en: r.label.en, he: r.label.at("he", default: r.label.en))))
 )
 // The jet's card without its lesson-only items (a night lesson's lighting, "lesson": true; training.md §16.2).
-#let card = if is-jet {
+#let card = if has-card {
   let c = json("/modern-iaf/data/checklists/" + me.checklist + ".json")
   c + (sections: c.sections.map(s => s + (items: s.items.filter(i => not i.at("lesson", default: false)))))
 }
@@ -33,9 +37,9 @@
   }
   all
 }
-#let marks = if is-jet { json(base + "pictures/" + me.cockpit + "/marks.json") }
+#let marks = if not has-pictures { (:) } else { json(base + "pictures/" + me.cockpit + "/marks.json") }
 // The controls' names (text): node -> (name, where); `part: true` a part that is no control (a gauge, the throttle).
-#let labels = if is-jet { yaml(text-dir + "controls.yaml").at(me.cockpit) } else { (:) }
+#let labels = if is-jet { yaml(text-dir + "controls.yaml").at(me.cockpit, default: (:)) } else { (:) }
 // The cockpit as chapter 1 describes it (text): the panels' controls, the abbreviations (systems.json "about").
 #let systems = if is-jet { json(text-dir + me.cockpit + "/systems.json") }
 // Chapter 1's numbers (numbers.json: panel -> node -> the number on its arrow, kept for good) and each control's state
@@ -179,9 +183,11 @@
   key-records.filter(r => r.press == click and r.at("group", default: none) != none)
 }
 
-/// The number of chapter 1's figure of panel `pid`, as the captions write it ("1-4").
+/// The number of chapter 1's figure of panel `pid`, as the captions write it ("1-4"); without pictures its section's
+/// ("1.2.4").
 #let fig-no(pid) = context {
   let at = locate(label("fig-p-" + pid))
+  if not has-pictures { return counter(heading).at(at).map(str).join(".") }
   [#counter(heading).at(at).first()-#counter(figure.where(kind: image)).at(at).first()]
 }
 /// Where chapter 1 shows and describes control `node`: its figure and its number there, "(1-4, 12)", a link to its row.
@@ -1062,7 +1068,7 @@
     align: horizon,
     inset: (x: 5pt, y: 3.5pt),
     fill: (_, y) => if y > 0 and calc.even(y) { paper },
-    table.header(..ui.controls_cols.map(t => text(fill: muted, weight: 600, t))),
+    table.header(..(if has-pictures { ui.controls_cols } else { ui.no_pictures.controls_cols }).map(t => text(fill: muted, weight: 600, t))),
     ..groups
       .values()
       .map(nodes => {
@@ -1110,17 +1116,19 @@
   // The overview: one picture of the whole cockpit from above the seat, every panel in its box with its figure's
   // number, then the panels' names by figure.
   let tags = systems.panels.map(p => (p.id, link(label("fig-p-" + p.id), text(fill: white, fig-no(p.id))))).to-dict()
-  [#figure(kind: image, placement: none, caption: ui.overview_caption, callouts("overview_all", tags, band: 28pt, outline: true, narrow: 0.7)) #label("fig-overview")]
+  if has-pictures [#figure(kind: image, placement: none, caption: ui.overview_caption, callouts("overview_all", tags, band: 28pt, outline: true, narrow: 0.7)) #label("fig-overview")]
   {
     set text(size: 8.5pt)
-    columns(3, gutter: 12pt, for p in systems.panels {
-      block(above: 0pt, below: 4pt, breakable: false, link(label("fig-p-" + p.id), grid(columns: (2.6em, 1fr), strong(fig-no(p.id)), p.title)))
-    })
+    let names = systems.panels.map(p => block(above: 0pt, below: 4pt, breakable: false, link(label("fig-p-" + p.id), grid(columns: (if has-pictures { 2.6em } else { 3.6em }, 1fr), strong(fig-no(p.id)), p.title))))
+    // Without the overview picture before it the list may break over a page: three equal parts, kept together.
+    if has-pictures { columns(3, gutter: 12pt, names.join()) } else {
+      block(breakable: false, grid(columns: (1fr, 1fr, 1fr), column-gutter: 12pt, ..names.chunks(calc.ceil(names.len() / 3)).map(c => c.join())))
+    }
   }
   for p in systems.panels {
-    [=== #p.title #label("panel-" + p.id)]
+    [=== #p.title #label(if has-pictures { "panel-" } else { "fig-p-" } + p.id)]
     let tags = p.controls.map(c => (c.node, str(numbers.at(p.id).at(c.node)))).to-dict()
-    [#figure(kind: image, placement: none, caption: [#p.title, #p.where.], callouts("p_" + p.id, tags)) #label("fig-p-" + p.id)]
+    if has-pictures [#figure(kind: image, placement: none, caption: [#p.title, #p.where.], callouts("p_" + p.id, tags)) #label("fig-p-" + p.id)] else { block(sticky: true, text(fill: muted, upper(p.where.first()) + p.where.slice(1) + ".")) }
     set text(size: 8pt)
     table(
       columns: (auto, 1fr, 0.7fr, 2.1fr, auto),

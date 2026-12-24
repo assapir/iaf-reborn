@@ -9,6 +9,7 @@ from the game:
 | F-16D Barak flight manual | `f16d-barak-flight-manual.pdf` | `f16d/outline.yaml`, `f16/` |
 | F-35I Adir flight manual | `f35i-adir-flight-manual.pdf` | `f35i/` |
 | F-15I Ra'am flight manual (§2 "The F-15I") | `f15i-raam-flight-manual.pdf` | `f15i/` |
+| F-15C Baz flight manual, a draft (§2 "The F-15C") | none; `drafts/f15c-baz-flight-manual.pdf` | `f15c/` |
 | Modern IAF game manual | `game-manual.pdf` | `game/outline.yaml`, `game/<chapter>/<section>.typ` |
 | the game manual in Hebrew (§2.1) | `game-manual-he.pdf` | `text/he/game/`, the same files |
 
@@ -168,6 +169,22 @@ sim:" box. The sim's side was written from an inventory of the code (the damage 
 | F-16 | the flight manual's section III, by page: 3-3, 3-26 to 3-29, 3-33 to 3-41, 3-43 to 3-45, 3-61, 3-62, 3-70, 3-79, 3-80, 3-98, 3-99, 3-105, 3-108, 3-117, 3-118, 3-121, 3-123, 3-124, 3-128 to 3-131, 3-134, 3-136, 3-139, 3-140. Where the steps read are the Pratt & Whitney engine's, the Barak's text says "inferred". The single FLCS procedures (pages 3-108 to 3-116) are named, not repeated. |
 | F-35I | US Air Force Instruction 11-2F-35A Volume 3, chapter 7 and the paragraphs named in the footnotes. No emergency checklist of the F-35 is public: every procedure it would hold is "open", and the manual gives no invented steps. |
 
+**The F-15C** (the user, 24 December 2026, approved the outline). A draft: `manuals.json` lists it under `drafts`, not
+under `manuals`. A draft's PDF goes to `modern-iaf/manuals/drafts/`, which git ignores, so it is in no download, on no
+page of the site and in no list of the Hangar; the build and its checks run on it as on the others. When the jet is
+released its entry moves to `manuals`. Its outline is TO 1F-15A-1 (15 January 1984, change 5 of 1 March 1986;
+[research/f15baz.md](research/f15baz.md) §7 and §10), mapped to the chapters as the F-15I's is. The Israeli upgrade's
+parts, which no public manual describes, come from [research/f15baz.md](research/f15baz.md) §2 and §11 with their
+sources, and the text marks what is inferred. A control that only moves (`f15c_status.json`) is written as "Not
+modelled". Written: Description and systems, Limits, Flight characteristics, and Weapons and avionics. A draft may
+lack pictures and a checklist card: the panels are then tables with the same numbers, and Appendix A is the key card.
+Open, each waiting for another job:
+
+- Chapter 2 "Normal procedures", with the checklist card and its appendix, and chapter 3 "Emergency procedures".
+- The pictures of the cockpit and the displays: the cockpit's look is being rebuilt.
+- The training course's section.
+- The references from the written chapters to the sections above.
+
 **Chapters 4 and 5** (`text/en/f16/ch4/`, `ch5/`, `text/en/f35i/ch4/`, `ch5/`, a file a section; `ch4/src.typ` holds
 both chapters' sources). Each section gives the real jet's limit or behaviour with its footnote, the word "open" where
 no public source gives the figure, and an "In the sim:" box with the sim's own value and what is not modelled. The
@@ -297,7 +314,7 @@ build reads no system font and fetches nothing.
 
 | file (`modern-iaf/manuals/`) | holds |
 |---|---|
-| `manuals.json` | each manual's PDF name, checklist card, cockpit |
+| `manuals.json` | each manual's PDF name, checklist card, cockpit; under `drafts` the manuals that are not published |
 | `main.typ` | puts one manual together from its outline |
 | `layout/manual.typ` | the page design and every part a text may use; no sentence of a manual |
 | `text/<lang>/ui.yaml` | the layout's own words (Contents, WARNING, column heads) |
