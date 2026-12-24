@@ -23,10 +23,13 @@ HERO = {
             "הבנויה בקנה מידה מלא מנתונים פתוחים: מתאמנים, ואז יוצאים להזנקה מול אויב חי. בעברית ובאנגלית.",
         ),
     ],
-    "asof_en": "Real renders from the sim, November 2026.",
-    "asof_he": "צילומי מסך אמיתיים מהסימולטור, נובמבר 2026.",
-    "fig": ("sufa_armed", "The F-16I Sufa armed with GBU-31 JDAM bombs and AIM-120 and AIM-9 missiles, over the Negev.",
-            "סופה חמושה בפצצות JDAM (GBU-31), בטילי אמראם (AIM-120) ובטילי סיידוויינדר (AIM-9), מעל הנגב.", "wide"),
+    "asof_en": "Real renders from the sim, November and December 2026.",
+    "asof_he": "צילומי מסך אמיתיים מהסימולטור, נובמבר ודצמבר 2026.",
+    "fig": ("five_jets_dusk",
+            "All five jets in a row at dusk on the ramp at Hatzerim, left to right: F-16D Barak, F-16I Sufa, F-35I "
+            "Adir, F-15I Ra'am and F-15C Baz.",
+            "חמשת המטוסים בשורה על הרחבה בחצרים בשעת דמדומים, משמאל לימין: ברק (F-16D), סופה (F-16I), אדיר (F-35I), "
+            "רעם (F-15I) ובז (F-15C).", "wide"),
 }
 
 SECTIONS = [
