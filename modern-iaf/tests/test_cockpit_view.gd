@@ -6,7 +6,8 @@
 # zooms out, past the wide view to the widest (Settings.cockpit_widest_deg) and no further; the zoom keys the same; the
 # trackpad's pan zooms the same way. The wheel zooms toward the pointer: the cockpit's point under it
 # stays under it. The lean keys (command 204), held, ease the eye to their side, the release brings it back to the
-# seat. The pilot's body: the man's or the woman's by the pilot's Gender; the gloves on the stick's and the
+# seat. The pilot's body: off in every jet (no model loaded, the kneeboard where the body had it); then, switched on
+# (Settings.pilot_body), the man's or the woman's by the pilot's Gender; the gloves on the stick's and the
 # throttle's grips; the throttle's shape keys move the arm only. The F-15I looking back: the head past its headrest.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_cockpit_view.gd --log-file <temp>
@@ -24,6 +25,7 @@ func run() -> void:
 	if not FileAccess.file_exists(s.assets_dir().path_join("converted/modern-iaf/missions/missionlist.json")):
 		print("NEEDS DATA: this test reads the sim's compiled missions (./modern-iaf-setup)")
 		return
+	s.pilot_body = true  # the body's own checks; off again at the end (_body_off)
 	var am: GDScript = load("res://shared/aircraft/aircraft_model.gd")
 	var f16_eye: Vector3 = am.detailed_cockpit(load("res://shared/util/gltf.gd").DETAILED["f16_h.gltf"], true)[1]
 	for jet in JETS:
@@ -43,6 +45,7 @@ func run() -> void:
 			_gloves_on_grips(tv.cockpit_3d, jet)
 		_legs_still(tv.cockpit_3d, jet)
 		_whole(tv, jet)
+		_board[jet] = await _kneeboard(tv)
 		var body: Node3D = tv.cockpit_3d.pilot_body
 		check(body != null and body.name == _body(jet), "%s: the man's body (%s)" % [jet, body.name if body else ""])
 		await _zoom_out(tv, jet)
@@ -65,10 +68,41 @@ func run() -> void:
 		var tv := await _start(id)
 		var body: Node3D = tv.cockpit_3d.pilot_body
 		check(body != null and body.name == _body(jet), "%s: the man's body (%s)" % [jet, body.name if body else ""])
+		_board[jet] = await _kneeboard(tv)
 		_f15_body(tv, jet)
 		if jet == "f15i":
 			await _past_headrest(tv)
 		await _woman(jet, id)
+	await _body_off()
+
+
+## The default, every jet: no body loaded (by the cockpit or ahead by the front end), the kneeboard where the man's
+## body had it.
+func _body_off() -> void:
+	var s := settings()
+	s.pilot_body = false
+	for jet in _board:
+		var tv := await _start(JETS.get(jet, sim_mission("f15i_ground_cockpit") if jet == "f15i" else 0))
+		var c3d = tv.cockpit_3d
+		var model: String = c3d.model_for(tv.player.type)
+		check(s.cockpit_pilot_body_file(model) == "", "%s: no body file to load" % jet)
+		check(c3d.pilot_body == null and c3d.find_child("*_pilot*", true, false) == null, "%s: no pilot's body" % jet)
+		var at: Transform3D = await _kneeboard(tv)
+		var was: Transform3D = _board[jet]
+		var off := at.origin.distance_to(was.origin)
+		for i in 3:
+			off = maxf(off, at.basis[i].distance_to(was.basis[i]) * 0.1)
+		check(off < 0.001, "%s: the kneeboard where it was on the body (%s, %s)" % [jet, at, was])
+
+
+## The stowed kneeboard's place and size in the 3D cockpit (kneeboard.gd _stowed_board; the card is 0.13 m at scale 1).
+func _kneeboard(tv: Node) -> Transform3D:
+	await frames(3)
+	var q: MeshInstance3D = tv.cockpit_3d.find_child("Kneeboard", false, false)
+	return q.transform.scaled_local(Vector3.ONE * (q.mesh.size.x / 0.13))
+
+
+var _board := {}
 
 
 func _f15_body(tv: Node, jet: String) -> void:

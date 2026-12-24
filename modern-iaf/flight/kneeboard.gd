@@ -492,7 +492,8 @@ func _process(delta: float) -> void:
 func _stowed_board() -> void:
 	var c3d = flight.host.get("cockpit_3d")
 	if not is_instance_valid(_quad) and is_instance_valid(c3d):
-		var at: Dictionary = data.get("stowed", {}).get(_family(), {})
+		var model: String = c3d.model_for(flight.host.player.type).get_file().get_basename()
+		var at: Dictionary = data.get("stowed", {}).get(model, {})
 		if at.is_empty():
 			return
 		var w := float(at.width_m)
@@ -512,8 +513,9 @@ func _stowed_board() -> void:
 		var rot: Array = at.rotation_deg
 		_quad.position = Vector3(p[0], p[1], p[2])
 		_quad.rotation_degrees = Vector3(rot[0], rot[1], rot[2])
+		_quad.scale = Vector3.ONE * float(at.get("scale", 1.0))  # half in a cockpit at half size about the eye
 		c3d.add_child(_quad)
-		# On the pilot's body: on its kneeboard's plate (tools/f16d/pilot.py's node `kneeboard`, the card's place on
+		# With the pilot's body drawn: on its kneeboard's plate (tools/f16d/pilot.py's node `kneeboard`, the card's place on
 		# the thigh of the body shown, in real metres).
 		var mark: Node3D = c3d.pilot_body.find_child("kneeboard", true, false) if c3d.pilot_body != null else null
 		if mark != null:

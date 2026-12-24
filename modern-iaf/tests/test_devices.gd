@@ -127,8 +127,10 @@ func keys(fe: Control) -> void:
 	# picture (records 251-254): 226; then the F-16s' night-vision goggles (record 255): 227; then the flight's
 	# commands sort, attack my target, cover me, weapons free and low level (records 98, 99, 101, 256, 257,
 	# docs/ai.md), the F-35I's Lights Master (258), air refuelling's door and A/R DISC (259 / 260) and the training
-	# fight's knock it off (261; docs/controls.md): 236 (the count stayed 227 here); then the MFDs' SYM (262 / 263): 238.
-	check(listed == 238, "keys: 238 commands listed, one head-look set (%d)" % listed)
+	# fight's knock it off (261; docs/controls.md): 236 (the count stayed 227 here); then the MFDs' SYM (262 / 263):
+	# 238. Then the F-15I's and later keys (the count stayed 238 here), and the pilot's body off took its two keys
+	# (records 192 / 193) out of the list: 284.
+	check(listed == 284, "keys: 284 commands listed, one head-look set (%d)" % listed)
 	check(
 		not ks.records_of("flight").has(23) and ks.records_of("flight").has(200) and ks.records_of("weapons").has(206),
 		"keys: no drag chute; the speedbrakes and the GPS bomb's keys listed"

@@ -1,8 +1,8 @@
 # Every Training lesson that starts cold: its start-up switches answer the real click path (a pointer event at the
 # switch's place on the screen, the head turned to it), MAIN PWR one click at a time (the user, 17 Nov: "I am unable to
 # click the main power on the second traininig": the pilot's left glove covered the ELEC panel). The body takes no
-# click (a click on MAIN PWR behind it works), Hide pilot's body (command 205) hides it held or toggled, and the
-# first lesson hides it while it covers the ringed switch (kneeboard.gd _covered).
+# click; the body is off (Settings.pilot_body). Switched on: it takes no click, Hide pilot's body (command 205) hides
+# it held or toggled, and the first lesson hides it while it covers the ringed switch (kneeboard.gd _covered).
 extends "res://tests/test_mvp.gd"
 
 const LESSONS := ["ramon_startup", "ramon_takeoff", "ramat_david_takeoff", "nevatim_takeoff"]
@@ -13,6 +13,12 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-clicks-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(out)
+	for on in [false, true]:
+		settings().pilot_body = on
+		await _lessons(on)
+
+
+func _lessons(body: bool) -> void:
 	for name in LESSONS:
 		var tv := await _start(name)
 		Engine.time_scale = 1.0
@@ -30,9 +36,9 @@ func run() -> void:
 			tv.flight.start_on("main_power"),
 			"%s: a click on %s turns the power on (body over it: %s)" % [name, node, covered]
 		)
-		if name == "ramon_startup":
+		if body and name == "ramon_startup":
 			await _cue(tv)
-		if name == "ramon_takeoff":
+		if body and name == "ramon_takeoff":
 			await _body_keys(tv)
 
 

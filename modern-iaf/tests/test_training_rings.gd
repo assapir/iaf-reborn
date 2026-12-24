@@ -22,6 +22,7 @@ func run() -> void:
 	s.cockpit_3d = "3d"
 	s.language = "en"
 	for jet in jets:
+		s.pilot_body = true  # _lesson_ring's covered switch: the body switched on
 		var tv: Node = await start_mission(sim_mission(jet + "_ground_cockpit"))
 		await frames(30)
 		var kb: Node = tv.addon.kneeboard
@@ -30,6 +31,7 @@ func run() -> void:
 		await _every_step(tv, kb, jet)
 		tv.views.snap = null
 		tv.addon.result = {"pass": true}  # not flown here: no score at the exit
+	s.pilot_body = false  # the lessons as flown
 	for jet in jets:
 		await _every_lesson(jet)
 

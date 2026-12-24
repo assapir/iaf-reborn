@@ -1,6 +1,7 @@
 # Dev helper (not run by tools/test.sh): the briefing's switch pictures (modern-iaf/docs/front-end.md §10). For each
 # sim jet's start-up mission (2011 Sufa, 2021 Barak, 2031 Adir; parked cold, 2 s after the start, the pilot's body
-# shown on the throttle only) and each step of its checklist (sim_flight.gd STEP_IDS) the head turns to the step's
+# off; switched on, its glove shows on the throttle only) and each step of its checklist (sim_flight.gd STEP_IDS)
+# the head turns to the step's
 # controls in the 3D cockpit (the clickable controls whose "click" is the step's command, 210 + its index; none: the
 # throttle's, command 5), zoomed in, and the view around them is cropped with a ring round them, a dark view
 # brightened: data/switches/<unit>/<step>.webp, 300 × 200, the switches as a cold jet has them.
@@ -103,7 +104,8 @@ func _crop(tv: Node, parts: Array, file: String) -> void:
 	img.convert(Image.FORMAT_RGB8)
 	# A dark cockpit (the Adir's) brightened to a mean of 0.3.
 	var mean := img.duplicate() as Image
-	mean.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+	while mean.get_width() > 1:  # halved step by step: one bilinear step to 1 px samples a few pixels only
+		mean.resize(maxi(mean.get_width() / 2, 1), maxi(mean.get_height() / 2, 1), Image.INTERPOLATE_BILINEAR)
 	img.adjust_bcs(clampf(0.3 / maxf(mean.get_pixel(0, 0).get_luminance(), 0.01), 1.0, 2.5), 1.0, 1.0)
 	var k := Vector2(SIZE) / view  # per axis: a view clamped to the screen is no longer 3:2
 	var half := Vector2(SIZE) / 2.0 - Vector2(6, 6)  # the ring kept inside the picture

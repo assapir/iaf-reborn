@@ -16,7 +16,7 @@
   [#scr("loading_effects")], [פיצוצים, עשן והנזק למטוס.],
   [#scr("loading_flight_model")], [מודל הטיסה של המטוס.],
   [#scr("loading_jet")], [המודל החיצוני של המטוס.],
-  [#scr("loading_jet_cockpit")], [תא הטייס וגוף הטייס.],
+  [#scr("loading_jet_cockpit")], [תא הטייס.],
   [#scr("loading_jet_weapons")], [החימוש שעל המטוס, המבטים, התצוגות.],
   [#scr("loading_terrain")], [הקרקע שליד המטוס בפירוט מלא.],
   [#scr("loading_models")], [המודלים של שאר היחידות במשימה.],

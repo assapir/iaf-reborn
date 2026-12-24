@@ -1,5 +1,5 @@
 {
-  "about": "The pilot's checklist notebook's own pages and places (modern-iaf/docs/training.md §11): the radio frequencies by base, the calls, the landing, weapons (each step's key record of data/keys.json) and emergency pages by jet family (f16: the Sufa and the Barak; f35i; f15i: the Ra'am), the stowed board's place on the right thigh in each 3D cockpit's frame, and the gauge each start-up step watches. The start-up and taxi / take-off pages come from the missions' training data. Read by modern-iaf/flight/kneeboard.gd.",
+  "about": "The pilot's checklist notebook's own pages and places (modern-iaf/docs/training.md §11): the radio frequencies by base, the calls, the landing, weapons (each step's key record of data/keys.json) and emergency pages by jet family (f16: the Sufa and the Barak; f35i; f15i: the Ra'am), the stowed board's place on the right knee in each 3D cockpit's frame (by the cockpit model's name), and the gauge each start-up step watches. The start-up and taxi / take-off pages come from the missions' training data. Read by modern-iaf/flight/kneeboard.gd.",
   "radio": {
     "Ramon": [["GND", 275.8], ["TWR", 251.15], ["APP", 120.9]],
     "Ramat David": [["GND", 285.25], ["TWR", 118.6], ["APP", 125.8]],
@@ -277,9 +277,10 @@
     }
   },
   "stowed": {
-    "f16": {"position": [0.145, 0.36, -3.44], "rotation_deg": [-58, 0, 0], "width_m": 0.13},
-    "f35i": {"position": [0.145, 0.66, -5.52], "rotation_deg": [-58, 0, 0], "width_m": 0.13},
-    "f15i": {"position": [0.078, 0.53, -5.78], "rotation_deg": [-58, 0, 0], "width_m": 0.13}
+    "f16": {"position": [0.2069, 0.415, -3.4962], "rotation_deg": [-67.08, 42.3, -43.99], "width_m": 0.13},
+    "f35i": {"position": [0.104, 0.9511, -5.208], "rotation_deg": [-51.03, 14.34, -17.88], "width_m": 0.13, "scale": 0.5},
+    "f15i": {"position": [0.0698, 0.842, -5.5162], "rotation_deg": [-81.61, 167.39, -165.68], "width_m": 0.13, "scale": 0.5},
+    "f15c": {"position": [0.0743, 0.854, -5.5115], "rotation_deg": [-79.77, 111.01, -107.35], "width_m": 0.13, "scale": 0.5}
   },
   "gauges": {
     "f16": {
@@ -307,7 +308,7 @@
     "pages.f16.emergency": "the hot start after the T.O. checklist (training.md [^ep], weak); the fire on the ground and the ejection inferred; the in-flight emergencies T.O. GR1F-16CJ-1 section III: the take-off fire and the fire p. 3-61, the air start pp. 3-79 and 3-80, the hydraulic systems p. 3-123, the generators pp. 3-43 and 3-44, STBY GAIN p. 3-108 (modern-iaf/docs/training.md §15); the trim runaway inferred",
     "pages.f35i.emergency": "inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15); the trim runaway inferred",
     "pages.f35i": "inferred",
-    "stowed": "inferred: on the right thigh, as the mock-up of 2026-11-13; the F-15I's at the same offset from its eye (shared/extra/models/cockpit3d/f15i.json) as the F-16's and the F-35I's",
+    "stowed": "the card's place on the man's body's kneeboard plate (tools/f16d/pilot.py, node kneeboard), by cockpit model",
     "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-15I's two RPM readouts on the engine monitor display (f15_emd.gd: centres and radius as fractions of the glass's width and height) for the throttles' step, IDLE at 18 % RPM (the card's item, data/checklists/f15i.json). The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
     "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",

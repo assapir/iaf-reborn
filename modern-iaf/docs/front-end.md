@@ -334,7 +334,7 @@ cropped to fill the frame.
 - **Gender (the radio voice)** (2026-11-25, the user: "in the pilot preference, one should be picked male or female voice"):
   a row under the enemy's skill, "Gender" / "מגדר", two segments Man / Woman ("גבר / אישה"), with a one-line note under it of what it sets. Part
   of the draft; Save stores it with the pilot (`IafPilotLog.set_voice`); a pilot who never picked, and every pilot
-  from before, has a man's voice. It picks the player's own radio voice, how the Hebrew instructor addresses the pilot, the pilot's body in the cockpit and the flight's cast ([sound.md](sound.md) §3.2).
+  from before, has a man's voice. It picks the player's own radio voice, how the Hebrew instructor addresses the pilot and the flight's cast ([sound.md](sound.md) §3.2).
 - **The picture** opens the file dialog on a click, as Choose a picture… does. Without a picture the frame shows the
   name's initials as they are typed, and a head and shoulders (`Look.person_icon`) before there is a name (F1,
   2026-11-14).
@@ -581,12 +581,12 @@ The screen is one panel in the front end's look (§4, `modern-iaf/menu/look.gd`)
 
 | step | what loads | share of the bar | first start | warm |
 |---|---|---|---|---|
-| The mission | the start, the player's jet chosen, its models (the jet, the 3D cockpit, the pilot's body, the stores, the mission's) handed to worker threads to parse (`TerrainPreload.prefetch_flight`) | 0–1 % | 0.3 s | 0.3 s |
+| The mission | the start, the player's jet chosen, its models (the jet, the 3D cockpit, the stores, the mission's) handed to worker threads to parse (`TerrainPreload.prefetch_flight`) | 0–1 % | 0.3 s | 0.3 s |
 | Buildings, trees and sounds | the models' detail textures, the scenery's materials drawn once, the sounds, the radio, the training run | 1–5 % | 1.3 s | 1.1 s |
 | Effects and damage | explosions, smoke trails, the systems damage, drawn once | 5–15 % | 3.7 s | 0.3 s |
 | The flight model | the flight overlay, the flight model's start | 15–27 % | 1.6 s | 0.1 s |
 | The jet | the jet model, placed and drawn once | 27–32 % | 0.2 s | 0.2 s |
-| The cockpit | the cockpit cut from the jet model, the 3D cockpit and the pilot's body, drawn once | 32–38 % | 2.6 s | 0.6 s |
+| The cockpit | the cockpit cut from the jet model, the 3D cockpit, drawn once | 32–38 % | 2.6 s | 0.6 s |
 | The weapons and the views | the views, the weapons and their stores, the cockpit and the HUD drawn once | 38–75 % | 4.1 s | 0.1 s |
 | The ground around the base | the terrain near the jet at full detail (`ground_progress()`) | 75–88 % | 4.3 s | 1.8 s |
 | The mission's models | the mission's models parsed ahead | 88–90 % | none left | none left |
@@ -1066,7 +1066,7 @@ colour round it. They are `modern-iaf/data/switches/<unit>/<step>.webp` (300 × 
 `STEP_IDS`), committed and made by `modern-iaf/tests/_switch_crops.gd` (its header) from each
 jet's start-up mission: for each step the head turns to the clickable controls whose command is the step's
 ([cockpit.md](cockpit.md) §5.2; the F-16's four AVIONIC POWER switches in one ring, the F-35I's engine step its ENGINE
-switch, the F-16's its throttle with the pilot's glove on it; the pilot's body hidden for the rest).
+switch, the F-16's its throttle). No body shows in them ([cockpit.md](cockpit.md) §5.3).
 A step without a picture has none under its paragraph. The F-16s' canopy picture shows its switch and lock lever
 ([cockpit.md](cockpit.md) §5.6); the F-35I's its yellow canopy lever on the left wall aft of the throttle. Run the
 tool again when a cockpit model or a control's place changes. Tried 2026-11-10 and dropped 2026-11-15: an ORDER OF

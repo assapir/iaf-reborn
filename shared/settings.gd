@@ -1597,6 +1597,11 @@ func cockpit_pilot_body() -> bool:
 	return false
 
 
+## Looking down in the 3D cockpit the head bends forward on the neck (terrain_view.gd LOOK_DOWN_LEAN): Modern IAF.
+func cockpit_neck_bend() -> bool:
+	return false
+
+
 ## The pilot's body beside the 3D cockpit's model `model` (tools/f16d/pilot.py), "" without one: the woman's
 ## (<model>_pilot_female.glb) when the active pilot's Gender on the Pilot screen is Woman (radio_voice), else
 ## the man's (<model>_pilot.glb; modern-iaf/docs/cockpit.md §5.3).

@@ -658,8 +658,8 @@ while the step waits on it (the user, 2026-12-03: "where do I see RPM gets to 20
 The F-16s' HUD shows no RPM. A part out of the view (or behind the eye) gets a
 pointer at the screen's edge toward it, with the step's line ("▼ Throttle to idle at 20 % RPM"). When the raised
 notebook would cover an outline, it slides down its side to 18 px below it (at least 220 px of it left on the screen),
-else up above it. While the pilot's body covers the ringed switch from the eye (the F-16s' left glove over MAIN PWR)
-the body is hidden ([cockpit.md](cockpit.md) §5.3); the body is tested as posed, the glove where the throttle's shape
+else up above it. With the pilot's body switched on (it is off), while it covers the ringed switch from the eye (the F-16s' left
+glove over MAIN PWR) the body is hidden ([cockpit.md](cockpit.md) §5.3); the body is tested as posed, the glove where the throttle's shape
 keys hold it. Pictures: `modern-iaf/tests/_click_areas_shot.gd`.
 
 **Every checklist switch clickable.** With no key hints, each step's switch must answer the mouse. On the pages:
@@ -725,7 +725,7 @@ switch. An item read off a display, or worked by a key with no part of its own (
 ring. Its line says where to look. The F-35I's self test rings the RPM on the panoramic display. An item with no
 `check` ticks as its section opens and is never the one to do. `modern-iaf/tests/test_training_rings.gd` checks every
 item a course lesson asks for, on every jet: its parts are in the 3D cockpit and outlined in the view with the head
-turned to them, its line in both languages; and lesson 1.1's ring with the body hidden off it (the F-15I has no
+turned to them, its line in both languages; and lesson 1.1's ring with the body, switched on, hidden off it (the F-15I has no
 body in the seat). `modern-iaf/tests/test_raam_card_switches.gd` works every switch item of the F-15I's card on its
 3D cockpit by clicks (the light knobs by the wheel) to the position the card asks for. The notebook has no GUIDE tab:
 Modern IAF's pilot guides are planned with the user before any is written (CLAUDE.md).

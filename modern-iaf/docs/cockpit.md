@@ -43,9 +43,8 @@ lights and the lit labels at night); the panel's night art is not used.
   `_zoom_cockpit`: the head's bearing and elevation solved so the pointer's ray at the new focal length looks where the
   old one did); + / − zoom about the view's centre. Every jet opens at the wide view with the head straight ahead
   (`modern-iaf/tests/test_cockpit_view.gd`).
-- **Hide pilot's body (2026-11-17):** Alt + H hides the pilot's body while held, Alt + G hides or shows it for the
-  flight (records 192 / 193 of `data/keys.json`, command 205; the Keys screen's Views group); the body is shown at
-  every flight's start. The body never takes the mouse (§5.3).
+- **Hide pilot's body:** Alt + H and Alt + G (records 192 / 193 of `data/keys.json`, command 205) hide the pilot's
+  body when it is switched on (§5.3). It is off, so the Keys screen lists neither.
 - **Lean (2026-11-15; one hold control, approved 2026-11-18):** hold Shift + Left / Right to lean the head 6 cm
   left / right, Shift + Up 10 cm forward, Shift + Down 10 cm back, Shift + Page Up / Page Down (the laptop map: Shift +
   = / Shift + -) 10 cm up / 15 cm down;
@@ -57,8 +56,8 @@ lights and the lit labels at night); the panel's night art is not used.
   lean toward an F-16's MFD every one of its push buttons and rockers is seen and clicked ("The MFDs from the seat",
   §5.2). The head keeps 13 cm (past the camera's 10 cm near plane) from every surface of the cockpit in 14
   directions, nor passes through one (`cockpit3d.gd` `lean_clear`: the move tested against the cockpit's meshes
-  within 60 cm of the eye, the answer kept while the head holds still). The pilot's body hides while the head is off
-  the seat: it does not move with the head, and from the seat the left glove covers the ELEC panel's MAIN PWR and the
+  within 60 cm of the eye, the answer kept while the head holds still). With the pilot's body switched on (it is off), it hides while
+  the head is off the seat: it does not move with the head, and from the seat its left glove covers the ELEC panel's MAIN PWR and the
   legs the lower pedestal. Tried and dropped (2026-11-18): a second set of hold keys (Shift + Q / E / K) beside these
   (the user: "Why need lean in arrows and also in other keys?"). Pictures: `modern-iaf/tests/_lean_shot.gd`,
   `_mfd_view_shot.gd`.
@@ -674,7 +673,14 @@ panel's BATT switch and the MFD BRT knob under the pointer.
 
 The user (2026-11-09): "one can look on his own belly or something". A real fighter pilot looking down sees the
 chest and harness, the legs on the rudder pedals, the right hand on the side-stick and the left on the throttle.
-Modern IAF shows that body in every jet's 3D cockpit; the original game shows none.
+
+**The body is off in every jet** (the user, 2026-12-24: "turn the pilot body off in all jets"): no 3D cockpit loads or
+draws it, looking down shows the seat, the floor, the stick and the consoles. The pilot figure seen from outside stays.
+`sim_settings.gd` `pilot_body` (false) is the one setting; true brings back the body described here, with its models,
+its Hide keys and its cover of switches. The original game shows none either way.
+
+Open with the body off, to be modelled: the F-16s' footwell is a bare floor with no rudder pedals and no seat pan, and
+their throttle grip, dim and with no lever under it, reads poorly on its own (the start-up briefing's engine picture).
 
 - **The body** is a MakeHuman body made with MPFB 2 (the MakeHuman system assets, CC0 1.0) in a coverall by
   Elvaerwyn (MakeHuman's Suits03 pack, CC BY) as the flight suit, with our own G-suit, harness, gloves, boots and
@@ -747,20 +753,21 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
 - **The kneeboard** is strapped on the right thigh at the knee (2026-12-04, the user: "The board isn't on the knee"): a
   black plate the size of the checklist card, its centre 8 cm above the knee joint, its lower half over the knee, with a
   strap round the thigh. The body carries the card's place as its node `kneeboard` (the plate's top face: x the pilot's
-  right, y toward the knee). `kneeboard.gd` lays the stowed checklist card on it, so the card lies on the plate of
-  whichever body is shown; `data/notebook.json` "stowed" places it when there is no body. The card need not be readable
-  there: the checklist key raises it.
+  right, y toward the knee). With the body on, `kneeboard.gd` lays the stowed checklist card on it. With the body off
+  the card stands at the same place by itself: `data/notebook.json` "stowed", by cockpit model, holds the man's body's
+  plate. The card need not be readable there: the checklist key raises it.
 - **The head bends forward looking down** (`terrain_view.gd` `LOOK_DOWN_LEAN`): from 25° to 60° of head pitch the eye
   moves up to 0.2 m forward, toward the head's yaw (aside, never aft: looking back and down it would undo
   `LOOK_BACK_LEAN`), and 0.06 m down, as a neck bends; the F-35I's is scaled by its cockpit's `scale`. Turned about
   the eye alone, at 60° down the eye stood over the neck opening and looked into the torso. In a cockpit with a `scale`
-  the camera's near plane is 0.05 m times it, so the shoulders a few centimetres from the eye stay whole.
-- **Where**: `cockpit3d.gd` hangs the body beside the model when `Settings.cockpit_pilot_body()` is true: true in
-  Modern IAF, false in the original game, whose 3D cockpit stays as it was (docs/cockpit.md "Looking down at the
-  pilot"). The body takes the footwell's dim fill (`UNLIT` `pilot_`), casts no shadow and hides with the head off
+  the camera's near plane is 0.05 m times it, so surfaces a few centimetres from the eye stay whole. The bend and the near
+  plane are the same with the body off (`Settings.cockpit_neck_bend`).
+- **Where**: `cockpit3d.gd` hangs the body beside the model when `Settings.cockpit_pilot_body()` is true (Modern IAF's
+  `pilot_body`; always false in the original game, docs/cockpit.md "Looking down at the pilot"). The body takes the footwell's dim fill (`UNLIT` `pilot_`), casts no shadow and hides with the head off
   the seat and on Alt + H / Alt + G. The cut model leaves the rear cockpit's footwell out of the front seat's well
   (docs/aircraft-models.md §1.4).
-- **Checks**: `test_cockpit_view.gd` in each jet: the man's body by default and the woman's with the Gender Woman;
+- **Checks**: `test_cockpit_view.gd` in each jet: by default no body and the kneeboard where the body had it; switched
+  on, the man's body and the woman's with the Gender Woman;
   on each body the right glove on the stick's grip and the left palm on the throttle's head (the F-35I and the F-15I:
   each glove within 1.5 cm of its grip, 3 cm real; the F-15I's stick keys each move the right arm; the F-15I's left glove moves as far as the levers at OFF, idle and
   full), and the throttle's keys moving the arm only (`_legs_still`). `pilot.py`
@@ -1340,15 +1347,14 @@ What each view shows, against the cockpit photos the docs use (docs/f16i.md, doc
 - **Ahead (the F-16s):** the HUD's symbology in Hershey Simplex on the combiner, both MFDs live, the ICP, the DED and
   the RWR scope; no 2D art. As the photos: the frame, the ICP over the two MFDs. The HUD's light (§5.1) shows: by day
   the P43 green at the day level; at night the night level, with the flood light and backlit labels on.
-- **Left and right (the F-16s):** the side consoles under the canopy sill, with the pilot's arms and knees in view
-  and the side-stick on the right console. As the photos' consoles; the panels are FlightGear's flat sheet (no depth
+- **Left and right (the F-16s):** the side consoles under the canopy sill, with the side-stick on the right console. As the photos' consoles; the panels are FlightGear's flat sheet (no depth
   in the knobs).
 - **Back (the F-15s):** past the headrest, which starts 4 to 14 cm behind the eye: the head leans 15 cm toward the
   side looked to, 10 cm up and 10 cm forward (inferred; `f15i.json` and `f15c.json` `look_back`), blended in from 90°
   to 150° of head yaw as the F-16s' `LOOK_BACK_LEAN`; the camera's near plane is 5 cm there, so the headrest is whole.
 - **Back (the F-16s):** the seat's headrest, the rear cockpit's helmet, the clean wing (the free flight carries no
   stores), the canopy frame.
-- **Down (the F-16s):** the whole front panel between the pilot's legs, the gear panel left of the centre pedestal
+- **Down (the F-16s):** the whole front panel, the gear panel left of the centre pedestal
   and the side-stick on the right console. The standby ADI ball is the model's.
 - **The F-35I:** the panoramic display's four portals (TSD, radar, stores, threat display), the helmet's symbology
   over the whole view (its thin green over bright sand is faint, as a real helmet display by day), the side consoles

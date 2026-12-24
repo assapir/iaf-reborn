@@ -16,7 +16,7 @@ The steps come in this order:
   [#scr("loading_effects")], [Explosions, smoke and the jet's damage.],
   [#scr("loading_flight_model")], [The flight model of your jet.],
   [#scr("loading_jet")], [The jet's outside model.],
-  [#scr("loading_jet_cockpit")], [The cockpit and the pilot's body.],
+  [#scr("loading_jet_cockpit")], [The cockpit.],
   [#scr("loading_jet_weapons")], [The stores on the jet, the views, the displays.],
   [#scr("loading_terrain")], [The ground near your jet at full detail.],
   [#scr("loading_models")], [The models of the mission's other units.],

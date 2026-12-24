@@ -14,6 +14,7 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-body-%d" % OS.get_process_id())
 	settings().show_info = false
+	settings().pilot_body = true
 	var dir := OS.get_environment("SHOT_OUT")
 	DirAccess.make_dir_recursive_absolute(dir)
 	for name in ["ramon_takeoff", "nevatim_takeoff"]:

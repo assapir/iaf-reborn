@@ -204,12 +204,12 @@ const TWIN_SWITCHES := [
 	["throttle_mid_l", "Left throttle", ["OFF", "IDLE", "MID RANGE"]],
 	["throttle_mid_r", "Right throttle", ["OFF", "IDLE", "MID RANGE"]],
 ]
-## Ours, with the pilot's body in the 3D cockpit (Settings.cockpit_pilot_body, Modern IAF): looking down the head bends
+## Ours (Settings.cockpit_neck_bend, Modern IAF): looking down in the 3D cockpit the head bends
 ## forward on the neck, so the eye moves forward (toward the head's yaw, never aft) and down by up to this, blended in
 ## from 25° to 60° of head pitch. The eye then sees the chest and harness from above; turning about the eye alone, at
 ## 60° down it looked into the body through its neck opening (the coordinator's review, 2026-11-09). 0.15 m left a
 ## sliver of it, 0.2 m none (a Blender render from the eye).
-## Every jet with a body, in its cockpit's scale about the eye (<model>.json `scale`).
+## Every jet, in its cockpit's scale about the eye (<model>.json `scale`).
 const LOOK_DOWN_LEAN := Vector3(0, -0.06, -0.2)
 ## FUN_0057f2a0 case 6 / 0x13 (F10 chase, F9 fly-by): {300, 700, 300, pitch 10°, ·, heading 2°}, scale 1.
 const CHASE_OFFS := [300.0, 700.0, 300.0, 0.1745329, 0.0, 0.0349066]
@@ -3019,8 +3019,8 @@ func _spawn_cockpit(loading := false) -> bool:
 				cockpit_3d = null
 			else:
 				cockpit.on_sbc = cockpit_3d.sbc  # the MFD RESET MENU's SBC entries (f16_mfd.gd)
-				# Surfaces 5 cm off the eye: the headrest, and at half scale the pilot's shoulders.
-				if cockpit_3d.meta.has("look_back") or (cockpit_3d.meta.has("scale") and Settings.cockpit_pilot_body()):
+				# Surfaces 5 cm off the eye: the headrest, and at half scale the seat by the shoulders.
+				if cockpit_3d.meta.has("look_back") or (cockpit_3d.meta.has("scale") and Settings.cockpit_neck_bend()):
 					camera.near = 0.05 * float(cockpit_3d.meta.get("scale", 1.0))
 			_lap("3D cockpit model")
 			if loading and not await _next_frame():
@@ -3124,7 +3124,7 @@ func _apply_view() -> void:
 		# taken as the cockpit's (UNCERTAIN: the slot-2 camera's type).
 		own_bc.visible = views.cockpit_drawn() and not jet_gone
 		var bend := Vector3.ZERO  # toward where the head looks
-		if cockpit_3d != null and Settings.cockpit_pilot_body():
+		if cockpit_3d != null and Settings.cockpit_neck_bend():
 			var hd: Vector2 = views.head_angles()
 			bend = LOOK_DOWN_LEAN.rotated(Vector3.UP, -hd.x) * smoothstep(deg_to_rad(25.0), deg_to_rad(60.0), -hd.y)
 			bend.z = minf(bend.z, 0.0)  # forward and aside only: looking back and down it undid LOOK_BACK_LEAN

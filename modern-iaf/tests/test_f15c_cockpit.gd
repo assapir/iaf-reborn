@@ -22,7 +22,7 @@ func run() -> void:
 	await fly(tv, 1.0)
 	var c3 = tv.cockpit_3d
 	check(c3 != null and c3.find_child("ACC", true, false) != null, "the Baz's cockpit hangs in the jet")
-	check(c3.pilot_body != null and c3.pilot_body.name == "f15c_pilot", "the pilot in the Baz")
+	check(c3.pilot_body == null, "no pilot's body in the Baz")
 	_nodes(c3)
 	_controls(c3)
 	tv._command([200, 0, 0])  # the start

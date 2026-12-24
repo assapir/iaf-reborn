@@ -720,9 +720,17 @@ func cockpit_widest_deg() -> float:
 	return 100.0
 
 
-## The pilot's legs and hands seen looking down in the 3D cockpit (the user, 2026-11-09: "one can look on his own
-## belly or something"; modern-iaf/docs/cockpit.md §5.3).
+## The pilot's legs and hands in the 3D cockpit: off in every jet (the user, 2026-12-24: "turn the pilot body off in all
+## jets"; modern-iaf/docs/cockpit.md §5.3). True loads and draws them again.
+var pilot_body := false
+
+
 func cockpit_pilot_body() -> bool:
+	return pilot_body
+
+
+## Looking down, the head bends forward on the neck (terrain_view.gd LOOK_DOWN_LEAN), with the body drawn or not.
+func cockpit_neck_bend() -> bool:
 	return true
 
 

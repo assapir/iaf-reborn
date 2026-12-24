@@ -3,6 +3,10 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The pilot's body off in every jet (2026-12-24, the user: "turn the pilot body off in all jets";
+  [cockpit.md](cockpit.md) §5.3):** no 3D cockpit loads the legs, arms and hands; the kneeboard stays at the knee's
+  place; the pilot seen from outside stays. The Pilot screen's Gender sets the radio voice, the Hebrew address and the
+  cast. `sim_settings.gd` `pilot_body` brings the body back.
 - **The F-15C Baz from outside (2026-12-23; [research/f15baz.md](research/f15baz.md) §6):** `iaf-sim models` makes its
   model from the FlightGear F-15 as 802 of 133 Squadron: one seat, our paint after photos, launchers on the
   wing pylons, every ready-made load on its rails and pylons, the conformal tanks shown when the load has them, its own

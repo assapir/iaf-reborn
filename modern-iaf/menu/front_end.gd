@@ -2813,8 +2813,8 @@ func _page_pilot() -> void:
 		b.pressed.connect(func(): draft.skill = i)
 	_spacer_px(f, 8)
 	# The pilot's gender (modern-iaf/docs/sound.md §3.2): a man's or a woman's, a man's for a pilot who never picked. It
-	# sets the player's own radio voice, how the Hebrew instructor addresses the pilot and the pilot's body in the
-	# cockpit; the wingmen and the tanker's boom operator take the cast's other voices.
+	# sets the player's own radio voice and how the Hebrew instructor addresses the pilot (and the cockpit's body, off:
+	# sim_settings.gd pilot_body); the wingmen and the tanker's boom operator take the cast's other voices.
 	_label(f, s("radio_voice"), "Strong").add_theme_font_size_override("font_size", 22)
 	var vs := _hbox(f, -1)
 	vs.name = "Voice"
