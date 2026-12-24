@@ -317,7 +317,10 @@ mod tests {
         let data = root.join("modern-iaf/data");
         let terrain = root.join("assets/converted/terrain");
         let r = record("epic_fury").unwrap();
-        for seed in [1, 7] {
+        // The last war with every squadron offered, the `soon` ones too (the Baz's, research/f15baz.md §8.2).
+        let mut offered = r.clone();
+        offered.squadrons.iter_mut().for_each(|s| s.soon = false);
+        for (r, seed) in [(r, 1), (r, 7), (&offered, 7)] {
             let mut s = State::new(r, seed);
             s.prologue_flown = true;
             while s.status == "in_progress" {

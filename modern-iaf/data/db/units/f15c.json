@@ -10,6 +10,7 @@
   "scale": 1.0,
   "radius_m": 6.52,
   "strength": 300,
+  "tail": "802",
   "loadout": {
     "20mm": 940,
     "chaff": 60,
@@ -249,17 +250,19 @@
     "loadout.20mm": "w-f15",
     "loadout.chaff": "inferred",
     "loadout.flare": "inferred",
+    "tail": "model-802",
     "max_takeoff_kg": "to-f15a"
   },
   "notes": {
     "type": "the F-15's type code (110), the one the shared code keys the F-15 family on; the airframe definition f15c makes it the Baz",
-    "model": "none: the player's jet is drawn from its airframe definition (shared/extra/planes/f15c/airframe.json); its 3D cockpit is not made yet, so the front end does not offer the Baz",
+    "model": "none: the player's jet is drawn from its airframe definition (shared/extra/planes/f15c/airframe.json); the front end offers the Baz once its row is in JETS (menu/front_end.gd; the steps: research/f15baz.md §8.2)",
     "scale": "1: our models are built true size",
     "radius_m": "half the span, 42.81 ft (13.05 m)",
     "strength": "our damage scale's fighter (modern-iaf/docs/data-formats.md, damage scale)",
     "loadout.20mm": "M61A1 20 mm, 940 rounds",
     "loadout.chaff": "inferred: 60, no source gives a count",
     "loadout.flare": "inferred: 60, no source gives a count",
+    "tail": "the number the game draws on the player's Baz (shared/extra/planes/f15c/f15c.tail.json `number`: F-15C 802 of 133 Squadron), so every screen shows the jet the player sees",
     "max_takeoff_kg": "68,000 lb",
     "allowed": "station 0 is the pair of conformal tanks, a load option (no pylon); 2 and 8 the wing pylons, 1 and 9 their missile rails; 3, 4, 6, 7 the fuselage missile stations (on the tanks when they are on); 5 the centreline. Each store by the source that shows it on a single-seat F-15C: research/f15baz.md §2.3",
     "lateral_limit_kgm": "7,000 ft-lb of lateral asymmetry: spin resistant below it (TO 1F-15A-1 p. 5-9); a warning, not a refusal"
@@ -267,6 +270,7 @@
   "footnotes": {
     "sac-f15": "USAF Standard Aircraft Characteristics, \"F-15C Eagle, two F100-PW-220\", February 1992 (AFG 2 Vol-1 Addn 61; span 42.81 ft), alternatewars.com SAC collection; docs/real-aircraft.md §3",
     "w-f15": "Wikipedia, \"McDonnell Douglas F-15 Eagle\", Specifications (F-15C): 1 × 20 mm M61A1 with 940 rounds, https://en.wikipedia.org/wiki/McDonnell_Douglas_F-15_Eagle",
+    "model-802": "D. Vardi, \"PikiWiki Israel 77274 f15 quotbazquot\" (F-15C 802 from the left, both fins), CC BY 2.5, https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_77274_f15_quotbazquot.jpg",
     "to-f15a": "USAF, TO 1F-15A-1, F-15A/B/C/D flight manual, section V"
   }
 }

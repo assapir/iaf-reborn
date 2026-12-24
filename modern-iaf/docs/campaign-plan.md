@@ -1150,7 +1150,11 @@ meets), each a four-ship on station at a time, in turns of `rules.cap_turn_min` 
 in order to every squadron with the CAP task, the one with CAP as its only task first: in Epic Fury 109 Squadron's
 Barak and 69 Squadron's Ra'am (the F-15Is flew the intercepts of 13-14 April 2024 with AIM-7s,
 [research/f15i.md](research/f15i.md) §5.1; its CAP load is two AIM-7M, two AIM-120 and four Python 5 with no tank, as
-the AIM-7 may not be fired with a tank). An ordinary day's CAP of pairs is the CAP-only squadron's. The resolver
+the AIM-7 may not be fired with a tank). Tel Nof's 133 and 106 Squadrons (the Baz) stand in the record with the CAP
+task, each a turn after 109's (inferred: Tel Nof's F-15 squadrons were tasked to intercept on 13-14 April
+2024[^mako-telnof]). Their F-15s flew to Iran in 2026 (§3), but no source names their targets or loads, so they have no
+strike task. While the Hangar lists their jet as SOON they carry `soon: true`, and the plan leaves them out
+([research/f15baz.md](research/f15baz.md) §8.2). An ordinary day's CAP of pairs is the CAP-only squadron's. The resolver
 fires the salvo the day's strikes left standing; it shares the drones between the stations, and each drone meets one
 station's jets with a chance per pair on station (`1 − (1 − cap_kill)^pairs`). An ordinary day keeps its one CAP of
 pairs.

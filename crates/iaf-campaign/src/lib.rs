@@ -42,6 +42,9 @@ pub struct Squadron {
     /// A stealth jet: its losses to the sites scaled by the rules' `stealth` (§7.3).
     #[serde(default)]
     pub stealth: bool,
+    /// Its jet is not offered yet (front_end.gd `SOON`): the day's plan leaves the squadron out.
+    #[serde(default)]
+    pub soon: bool,
 }
 
 #[derive(Deserialize, Clone, Default, Debug)]
@@ -675,7 +678,8 @@ impl State {
         if objectives.is_empty() || (ad_left && self.day == 1) {
             objectives = groups.iter().filter(|g| g.set == "air_defence").take(n).copied().collect();
         }
-        let by_task = |t: &str| r.squadrons.iter().filter(move |s| s.tasks.iter().any(|x| x == t)).collect::<Vec<_>>();
+        let by_task =
+            |t: &str| r.squadrons.iter().filter(move |s| !s.soon && s.tasks.iter().any(|x| x == t)).collect::<Vec<_>>();
         let flight = |sq: &Squadron, count: u32, task: &str, takeoff: u32, targets: Vec<String>| Flight {
             squadron: sq.id.clone(),
             unit: sq.unit.clone(),

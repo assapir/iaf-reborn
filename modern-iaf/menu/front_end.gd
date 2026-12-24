@@ -82,7 +82,7 @@ const JETS := [
 ]
 ## The jets shown after them in the Hangar, greyed and not pickable until the sim flies them (the user, 2026-11-10).
 const SOON := [
-	{"unit": "f15c", "name": "baz", "code": "F-15C", "base": "tel_nof", "icao": "llek"},
+	{"unit": "f15c", "airframe": "f15c", "name": "baz", "code": "F-15C", "base": "tel_nof", "icao": "llek"},
 ]
 ## The Settings: [group, [[setting, control, choices]]]. Controls: "segments" (segmented buttons, [[label key, value]];
 ## a label without a string is shown as written), "switch" (choices: [off value, on value], default [false, true]),
@@ -1700,7 +1700,10 @@ func briefing_theatre() -> String:
 
 ## The compiled TSD map of mission `m`'s jet (absolute).
 func _map_file(m: Dictionary) -> String:
-	return ProjectSettings.globalize_path(Settings.converted("own/cockpits/%s/map.json" % jet_of(m).get("unit", "")))
+	var dir: String = Settings.own_cockpits.path_join(str(jet_of(m).get("unit", "")))
+	return ProjectSettings.globalize_path(dir if dir.is_absolute_path() else Settings.converted(dir)).path_join(
+		"map.json"
+	)
 
 
 ## Readable mission `m`'s file, an absolute path: its `_file` (a test's sample mission, modern-iaf/tests/data), else

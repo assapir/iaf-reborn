@@ -58,6 +58,10 @@
   "ramat_david": [
    32.665,
    35.18
+  ],
+  "tel_nof": [
+   31.84,
+   34.822
   ]
  },
  "squadrons": [
@@ -113,6 +117,32 @@
     "cap"
    ],
    "player": true
+  },
+  {
+   "id": "133",
+   "unit": "f15c",
+   "code": "F-15C",
+   "base": "tel_nof",
+   "jets": 24,
+   "crews": 28,
+   "tasks": [
+    "cap"
+   ],
+   "player": true,
+   "soon": true
+  },
+  {
+   "id": "106",
+   "unit": "f15c",
+   "code": "F-15C",
+   "base": "tel_nof",
+   "jets": 24,
+   "crews": 28,
+   "tasks": [
+    "cap"
+   ],
+   "player": true,
+   "soon": true
   },
   {
    "id": "120",
@@ -272,6 +302,20 @@
    [
     "Python 5",
     4
+   ]
+  ],
+  "cap.f15c": [
+   [
+    "AIM-120C",
+    4
+   ],
+   [
+    "Python 5",
+    4
+   ],
+   [
+    "tank",
+    1
    ]
   ],
   "tanker.kc46a": []
@@ -1264,7 +1308,7 @@
   "launchers": "five groups of 80, about 400 launchers (ynet-hunt: \"nearly 400\"); missiles_per_launcher the day's salvo of each standing launcher, fitted to the war's about 550 missiles (campaign-plan.md §15.3); a jet finds at most two a sortie (campaign-plan.md §9.4 item 4)",
   "areas": "the city centres: a package's area and the results map's point; each target stands at its own place (`lat`, `lon`)",
   "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
-  "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock; the F-16I and F-15I squadrons also fly the launcher hunt (`hunt`, inferred: the hunt's manned jets are open, armed drones flew it in pairs, campaign-plan.md §3)",
+  "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock; the F-16I and F-15I squadrons also fly the launcher hunt (`hunt`, inferred: the hunt's manned jets are open, armed drones flew it in pairs, campaign-plan.md §3); 133 and 106 Squadrons, the Baz squadrons of Tel Nof (research/f15baz.md §2.1), take turns on the CAP stations (inferred: Tel Nof's F-15 squadrons were tasked to intercept on 13-14 April 2024, research/f15baz.md §2.3); its F-15s flew to Iran in 2026, but no source names their targets or loads (§2.5), so they have no strike task, their strength the 69's (inferred); `soon` keeps them out of the day's plan while the Hangar lists the Baz as SOON (research/f15baz.md §8.2)",
   "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3); big_salvo (a day's big salvo: chance, size against an ordinary day's), defensive_salvo (the expected missiles and drones that make the day defensive) and cap_turn_min (a CAP four-ship's turn on station) plan the defensive days (§14)",
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling's stock and every resupply inferred, standing also for the US interceptors not in the game; the rates per interceptor fitted to campaign-plan.md §15.3's sources (Arrow two a missile 0.89, Arrow's 'at least 90 %', bi-arrow; David's Sling open, fitted to the 86 % of 2025, mod-rl; Iron Dome about 90 %, csis-dome, with the CAP 99 % of the drones, mod-rl)",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
@@ -1366,6 +1410,21 @@
    "7": "aim-120",
    "4": "aim-7m",
    "6": "aim-7m"
+  },
+  "cap.f15c": {
+   "1": {
+    "id": "python-5",
+    "count": 2
+   },
+   "9": {
+    "id": "python-5",
+    "count": 2
+   },
+   "3": "aim-120",
+   "4": "aim-120",
+   "6": "aim-120",
+   "7": "aim-120",
+   "5": "tank-610"
   },
   "strike.airbases.f15i": {
    "1": {

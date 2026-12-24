@@ -21,8 +21,8 @@ there, this page links to it.
 | piece | where | state |
 |---|---|---|
 | aircraft definition | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` | Modern IAF's Baz over the family's base `f15` (`original_model` only); the 1998 Baz's behaviour is the original's type-code tables (type 110) |
-| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (inferred: no source gives a count); stations, loads and ready loads (§2.3); the end-to-end pieces are to come (§8), so not offered ([../plan.md](../plan.md) D3) |
-| base | Tel Nof's `modern-iaf/data/airbases/llek.json` (one Baz apron spot placed by eye, no shelters) | built; `modern-iaf/data/parking.json` names four `f15c` shelter spots (S5 to S8, inferred) that `llek.json` does not define |
+| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (inferred: no source gives a count); stations, loads and ready loads (§2.3); not offered while the Hangar shows it as SOON (§8.2) |
+| base | Tel Nof's `modern-iaf/data/airbases/llek.json`, its furniture `modern-iaf/data/furniture/llek.json` (13 shelters) and `modern-iaf/data/parking.json` | built; the Baz starts in the shelters S5 to S8 (inferred) |
 | flight data | the REAL row "F-15" (`crates/iaf-flight/src/data_set.rs` l.375: the F-15C, two F100-PW-220, USAF SAC chart of February 1992) | built for reborn ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3) |
 | 6-DoF | `crates/iaf-flight/src/sixdof/jets.rs` `baz()` | its own entry for the type "F-15C" ([../flight-model.md](../flight-model.md) §9.27); an AI-flown Baz still flies the Ra'am's entry ("F-15") unless the player flies the Baz |
 | Real HUD | `crates/iaf-avionics/src/real_hud/f15.rs` (TO 1F-15A-1 HUD, LCOS, ASE, IN RNG) and `dash.rs` | built for reborn's 2D view ([../../../docs/guides/f15.md](../../../docs/guides/f15.md)) |
@@ -36,7 +36,8 @@ there, this page links to it.
 | reborn pilot guide | [../../../docs/guides/f15.md](../../../docs/guides/f15.md) (the 1998 Baz with the realistic options) | reborn's; no Modern IAF guide |
 
 So the Baz has its data, its HUD and its paint in reborn, and its flight model, definition, model, cockpit (§3.3) and
-displays (§11) in Modern IAF. Modern IAF lacks the end-to-end pieces (§8).
+displays (§11), missions and campaign flights (§8.1) in Modern IAF. The Hangar shows it as SOON until the switch of
+§8.2 is on.
 
 ## 2. The jet as the IAF flies it
 
@@ -427,7 +428,7 @@ Ra'am: `iaf-sim models`, `crates/iaf-tools/src/raam.rs`, whose `Jet` records hol
 | numbers and art | decals from `shared/extra/planes/f15c/f15c.tail.json`: the player's jet is 802; the others are the 27 jets of §2.6, each with its own name and kill marks on the left side, 133 Squadron's in its art, 106's in its own with the dark radome. `tools/f15baz/trace.py` traced the squadrons' art, `tools/f15baz/names.py` draws the names |
 | moving parts | gear, gear doors, canopy, speed brake, ailerons, flaps, stabilators, rudders, hook; the nozzles hold one opening, as the Ra'am's |
 | lights | the shared `exterior_lights` of the definition |
-| who wears it | the AI's Baz jets: their unit names its definition (`airframe`), so an AI Baz is drawn as a Baz beside a player in any F-15. The Hangar's row stays SOON until the end-to-end pieces are in (§8) |
+| who wears it | the AI's Baz jets: their unit names its definition (`airframe`), so an AI Baz is drawn as a Baz beside a player in any F-15. The Hangar's row stays SOON (§8.2) |
 
 Its cost beside the Ra'am's, measured alone at 1920 × 1080 on the Intel Iris Xe (23 December 2026, two runs each): one
 jet 10.4–10.8 ms (Ra'am 10.8–10.9), eight jets 12.4–12.8 ms (12.8), 27,000 and 186,000 primitives drawn (38,000 and
@@ -467,16 +468,71 @@ Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 | switches, checklist, card | `modern-iaf/data/checklists/f15i.json` | `modern-iaf/data/checklists/f15c.json` |
 | hangar still, front drawing, Arming art | made by setup | made by setup |
 | course, calls, notebook | the course's `f15i` jet | the course's `f15c` jet: every lesson but low level by night and the dive bombs ([../training.md](../training.md) §16.14), its recorded lines and its notebook pages |
-| parking | four Hatzerim spots | one apron spot in `llek.json`; four shelter spots S5 to S8 in `parking.json` that `llek.json` (no shelters) does not define |
-| campaign | 69 Squadron's strike and hunt four-ships | none: the Tel Nof F-15 sorties of §2.5 have no flight |
+| parking | four Hatzerim shelters | four Tel Nof shelters, S5 to S8 |
+| Scramble | `hatzerim_free.json` | `tel_nof_free.json` |
+| campaign | 69 Squadron's strike, hunt and CAP four-ships | 133 and 106 Squadrons' CAP four-ships (§8.1) |
 | keys, controls doc, strings, terms | the F-15 HOTAS and UFC records | the F-15C's names (§5 N7) |
 | manual, guide | `modern-iaf/manuals/text/en/f15i/` | the manual's draft, `modern-iaf/manuals/text/en/f15c/` (§7); no guide |
-| tests | `test_sim_raam.gd` and the course's | `test_baz_model.gd`, `test_sim_baz_stores.gd`, `test_f15c_cockpit.gd`, `test_f15c_avionics.gd` |
+| tests | `test_sim_raam.gd` and the course's | `test_baz_model.gd`, `test_sim_baz_stores.gd`, `test_f15c_cockpit.gd`, `test_f15c_avionics.gd`, `test_sim_baz_missions.gd` |
 | pages | Approvals and showcase pictures | none |
+
+### 8.1 Where each jet can be flown: the Ra'am and the Baz
+
+Every place of missions, Scramble, the campaign and the front end. "Behind the switch" means ready and tested, and
+shown to the player only once the switch of §8.2 is on.
+
+| row | the Ra'am | the Baz | action |
+|---|---|---|---|
+| Hangar: row and card | 69 Squadron, Hatzerim, tail 232, the model on the turntable | 133 Squadron, Tel Nof, tail 802 | the row's `airframe` and the record's `tail` added; behind the switch |
+| Scramble | `hatzerim_free` (2049): in the air, on the runway, cold | `tel_nof_free` (2059), the same three starts from 33L and the shelters S5 to S8 | added; behind the switch |
+| course | 47 lessons from Hatzerim | 45 lessons from Tel Nof ([../training.md](../training.md) §16.14) | none: built; behind the switch |
+| start-up, take-off, range and four-ship missions (Hatzerim's 2041 to 2044) | on no screen: the course replaced them; tests and `--mission` fly them | the course's lessons cover the same ground | none: the player loses nothing |
+| single missions | none | none | none |
+| campaign: the first mission, 13 April 2024 | flies the F-35I from Nevatim (`prologue_jet`), whichever jet is picked | the same | none |
+| campaign: CAP on a defensive day | 69 Squadron's four-ship in the stations' turns | 133 and 106 Squadrons, a turn each, from Tel Nof | added; behind the switch |
+| campaign: strike and launcher hunt | 69 Squadron | none | none: no source shows what Tel Nof's F-15s struck in 2026 (§2.5), so they have no strike task |
+| campaign: escort, sweep | none | none | **open:** the planner has no such package for any jet; one needs a new mechanic |
+| campaign: an ordinary day | strike or hunt | no flight to pick, as 109 Squadron: the day's CAP is 109's pairs, and a pair cannot be picked | **open:** the same new mechanic |
+| campaign: the 106 Squadron flight's tail numbers | one squadron | an AI jet takes its number from the pool in order, whichever squadron flies | **open:** needs the flight's squadron on the jet, for every type |
+| campaign: jets lost on the CAP flight the pilot leads | 69 Squadron keeps them: the debrief counts them, the squadron's strength does not | the same | **open, for every jet:** `State::fly_package` books losses only for strikes, launcher hunts and strikes on air defences; a fix changes the running campaign |
+| Loadout screen | presets, station art, the refusal line | four presets (§2.3), station art, the refusal line | none: built; behind the switch |
+| default load | four Python 5, four AIM-120 | four Python 5, four AIM-120, the centreline tank; the conformal tanks off | none: built (§2.3) |
+| campaign load | CAP: AIM-7, AIM-120, Python 5 | CAP: the default load | `cap.f15c` added |
+| briefing, debrief, Pilot log, records | by the jet's row | by the jet's row | none: they read the row; behind the switch |
+| the tower by voice and name | the pilot's calls to "Hatzerim tower", the base's name in both languages | the calls to "Tel Nof tower" had no recording, and the Hebrew line named the base in English | the recordings (the player's two English voices, and the Hebrew ones) and the name added; the course uses them too |
+| notebook, checklist card, frequencies | Hatzerim's | Tel Nof's | none: built |
+| Controls screen, key table | the F-15 records | the same records | none: built |
+| the switches' pictures in the start-up briefing | `data/switches/f15i/` | none | none: only the start-up mission above shows them |
+| Manuals screen | the flight manual | a draft, not listed (§7) | the manual's own job |
+| credits | in the credits roll and setup's Attributions | the same | none: built |
+
+### 8.2 The switch: taking SOON off
+
+The Baz's row stands in `SOON` in `modern-iaf/menu/front_end.gd`, and its two squadrons carry `"soon": true` in the
+campaign's record, which keeps them out of the day's plan. To offer the jet:
+
+1. **The cockpit:** when its look is approved, move `tools/f15c/cockpit.json` under `f15c` as the Ra'am's
+   stands under its name (`modern-iaf/data/planes/f15i/cockpit/cockpit.json`).
+2. **The Hangar:** move the Baz's row from `SOON` to `JETS` in `front_end.gd`.
+3. **The campaign:** delete the two `"soon": true` lines of 133 and 106 Squadrons in
+   `modern-iaf/data/campaigns/epic_fury.json`. `cargo test -p iaf-campaign` fails while steps 2 and 3 disagree.
+4. **The tests:** remove `modern-iaf/tests/_f15c_jet.gd`'s `register` and `offer` and their calls; turn round the checks
+   that the Baz is not offered (`test_sim_baz.gd`, `test_front_end.gd`, `test_hangar.gd`, the first of
+   `test_sim_baz_missions.gd`). In `crates/iaf-campaign/tests/campaign.rs`, `a_big_salvo_makes_a_defensive_day_with_cap_stations`
+   expects a station's first turns to be 109 and 69: they are then 109 and 133. In `crates/iaf-tools/src/sim_cockpit.rs`,
+   `own_cockpits_compile` counts four cockpits: they are then five.
+5. **The build:** the library (it holds the campaign's record), then `iaf-sim own` (the cockpit).
+6. **The manual:** list it in `modern-iaf/manuals/manuals.json` when it is released (§7).
+7. **The docs:** [../front-end.md](../front-end.md) §2, [../campaign-plan.md](../campaign-plan.md) §14,
+   [../status.md](../status.md) and this page.
+
+A war saved before the squadrons were in the record goes on: they join it with no losses, and the day already planned
+keeps its flights. `modern-iaf/tests/test_sim_baz_missions.gd` flies everything behind the switch, and the campaign's
+tests plan, resolve and load an old war with the switch on and off.
 
 ## 9. Proposed plan
 
-Phases 1, 2, 4a to 4e, 5 and 6 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
+Phases 1, 2, 4a to 4e, 5, 6 and 8 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
 ends playable and testable. Each one updates [../status.md](../status.md), the controls doc and this page. Each
 visible phase (2, 3, 4 drawings, the front end) waits on its own branch with before / after pictures on the Approvals
 page until the user says yes. A model or cockpit look is matched to its reference photo from the same camera.
@@ -494,7 +550,7 @@ page until the user says yes. A model or cockpit look is matched to its referenc
 | 5 Weapons and stores | the stations by TO 1F-15A-1, the CFT missile stations, a Python 4 and an EL/L-8222 record, the real loads of §2.3, the one-load rule on the loadout screen, presets and mission defaults | data | M |
 | 6 Training (built, 24 December 2026, [../training.md](../training.md) §16.14) | the checklist and card from TO 1F-15A-1 (JFS start as the Ra'am's), the course's `f15c` jet at Tel Nof, its lessons and notebook pages | data difference over the course machinery | M |
 | 7 Manuals and guides | the Baz's flight manual after its outline is agreed; pilot guides only as planned with the user | the manuals' build | L |
-| 8 Missions, campaign, front end | Tel Nof's Scramble start, 133 / 106 Squadron flights in the campaign (§2.5), strings and terms, credits, the showcase and Approvals pictures | the campaign planner | M |
+| 8 Missions, campaign, front end (built behind the switch, 24 December 2026, §8.1, §8.2) | Tel Nof's Scramble start, 133 / 106 Squadron CAP flights in the campaign, the tower's calls; the showcase pictures come with the switch | the campaign planner | M |
 | later | the F-15D (two seats, the satcom dome; flown from the front); the F-15A/B | data difference | M |
 
 ## 10. What TO 1F-15A-1 says
@@ -746,7 +802,7 @@ These controls only move, each for its own reason (**open**):
 - **One seat:** no page, call or voice comes from a second crew member.
 
 Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`. They register the Baz as a jet for the test
-only (`_f15c_jet.gd`), because the Jet list keeps it SOON until the end-to-end pieces are in (§8).
+only (`_f15c_jet.gd`), because the Jet list keeps it SOON (§8.2).
 
 [^iaf-baz]: Israeli Air Force, the F-15 Baz's page, second-hand from a search engine's quote (the site refuses automated
     access), read 23 December 2026: https://www.iaf.org.il/185-he/IAF.aspx

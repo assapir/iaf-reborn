@@ -317,7 +317,7 @@ Size: L. Blocks on: D1, A2.
 
 ### D3 F-15C Baz at Tel Nof
 
-the F-15C Baz joins the sim's jets at Tel Nof. **Data (2026-11-09, branch wt/iaf-2026-rules):** the unit record `data/db/units/f15c.json` (type 110, the definition `f15c`, the M61A1's 940 rounds, sourced) and Tel Nof's airbase file `data/airbases/llek.json` (OpenStreetMap, OurAirports; the apron and the Baz's spot placed by eye), compiled by `iaf-sim db` / `airbases` ([airbases.md](airbases.md)). **Research (2026-12-21):** [research/f15baz.md](research/f15baz.md), with a proposed plan. **Flight model and definition (2026-12-23, its phase 1):** the 6-DoF entry fit to TO 1F-15A-1 and the definition `f15c` ([flight-model.md](flight-model.md) §9.27). **Not flyable yet:** no 3D cockpit, so the Jet list shows it as SOON and no mission flies it. **Open:** phases 2 to 8 of the plan
+the F-15C Baz joins the sim's jets at Tel Nof. **Data (2026-11-09, branch wt/iaf-2026-rules):** the unit record `data/db/units/f15c.json` (type 110, the definition `f15c`, the M61A1's 940 rounds, sourced) and Tel Nof's airbase file `data/airbases/llek.json` (OpenStreetMap, OurAirports; the apron and the Baz's spot placed by eye), compiled by `iaf-sim db` / `airbases` ([airbases.md](airbases.md)). **Research (2026-12-21):** [research/f15baz.md](research/f15baz.md), with a proposed plan. **Flight model and definition (2026-12-23, its phase 1):** the 6-DoF entry fit to TO 1F-15A-1 and the definition `f15c` ([flight-model.md](flight-model.md) §9.27). **Not offered yet:** the Jet list shows it as SOON; its missions and campaign flights are ready behind that row, and [research/f15baz.md](research/f15baz.md) §8.2 lists the steps that offer it. **Open:** the cockpit's approval and the manual
 
 Size: S. Blocks on: C1, B2.
 

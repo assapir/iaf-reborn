@@ -24,6 +24,48 @@ static func register(s: Node) -> void:
 	s._sim_airframes.clear()
 
 
+## The Baz offered to the player, for this process only: its cockpit registered and its row moved from the Hangar's
+## SOON to its JETS (the switch of modern-iaf/docs/research/f15baz.md §8.2). Before the front end is loaded.
+static func offer(s: Node) -> void:
+	register(s)
+	var fe: GDScript = load("res://menu/front_end.gd")
+	var soon := fe.source_code.get_slice("const SOON := [\n", 1).get_slice("\n]", 0)
+	fe.source_code = fe.source_code.replace(soon + "\n", "").replace(
+		"\n]\n## The jets shown", "\n%s\n]\n## The jets shown" % soon
+	)
+	assert(fe.reload() == OK)
+
+
+## Epic Fury with a Baz flight on its day, by the library's own campaign (which keeps the Baz's squadrons out of the
+## plan while they are `soon`): a defensive day found by its seed, a Barak CAP turn given to 133 Squadron and picked.
+## Returns the day ({} none found).
+static func campaign_day(s: Node, terrain: String) -> Dictionary:
+	var db: String = s.records_db()
+	var pilot: int = s.pilot()
+	for seed in 60:
+		IafCampaign.forget(db, pilot, "epic_fury")
+		IafCampaign.start(db, pilot, "epic_fury")
+		IafCampaign.prologue_flown(db, pilot, "epic_fury")
+		var war: Dictionary = JSON.parse_string(IafCampaign.state(db, pilot, "epic_fury"))
+		war.seed = seed
+		war.day = 2
+		IafCampaign.set_state(db, pilot, "epic_fury", JSON.stringify(war))
+		var day = JSON.parse_string(IafCampaign.day(db, pilot, "epic_fury", "f16d", terrain))
+		if not day is Dictionary or not bool(day.get("defensive", false)):
+			continue
+		war = JSON.parse_string(IafCampaign.state(db, pilot, "epic_fury"))
+		var i := 0
+		for p in war.ato.packages:
+			for f in p.flights:
+				if f.task == "cap" and f.squadron == "109":
+					f.merge({"squadron": "133", "unit": "f15c", "code": "F-15C", "base": "tel_nof"}, true)
+					war.ato.pick = i
+					IafCampaign.set_state(db, pilot, "epic_fury", JSON.stringify(war))
+					return JSON.parse_string(IafCampaign.day(db, pilot, "epic_fury", "f15c", terrain))
+				i += 1
+	return {}
+
+
 static func _copy(from: String, to: String) -> void:
 	DirAccess.make_dir_recursive_absolute(to)
 	for f in DirAccess.get_files_at(from):

@@ -1,6 +1,6 @@
 //! A whole campaign resolved by numbers, headless (campaign-plan.md §17 phase 1).
 
-use iaf_campaign::{Live, LiveUnit, State, debrief, map_missing, record, records, refusal};
+use iaf_campaign::{Live, LiveUnit, Record, State, debrief, map_missing, record, records, refusal};
 
 fn play(seed: u64) -> (State, u32) {
     let r = record("epic_fury").unwrap();
@@ -105,6 +105,92 @@ fn a_saved_war_fits_a_changed_record() {
     s.plan(r, "f16i");
     s.resolve(r, None);
     assert_eq!(s.day, 2, "the fitted war resolves its day");
+}
+
+/// Epic Fury with the Baz offered or not: its squadrons' `soon` (the switch of research/f15baz.md §8.2).
+fn with_the_baz(offered: bool) -> Record {
+    let mut r = record("epic_fury").unwrap().clone();
+    r.squadrons.iter_mut().filter(|s| s.unit == "f15c").for_each(|s| s.soon = !offered);
+    r
+}
+
+#[test]
+fn the_squadrons_of_a_soon_jet_are_the_hangars() {
+    let fe = include_str!("../../../modern-iaf/menu/front_end.gd");
+    let list = |name: &str| {
+        let t = fe.split_once(&format!("const {name} := [")).unwrap().1.split_once("\n]").unwrap().0;
+        t.lines().filter_map(|l| l.split_once("\"unit\": \"")?.1.split_once('"')).map(|x| x.0).collect::<Vec<_>>()
+    };
+    let (jets, soon) = (list("JETS"), list("SOON"));
+    for sq in record("epic_fury").unwrap().squadrons.iter().filter(|s| s.player) {
+        assert_eq!(sq.soon, soon.contains(&sq.unit.as_str()), "{}: soon as the Hangar's row", sq.id);
+        assert_ne!(sq.soon, jets.contains(&sq.unit.as_str()), "{}: in JETS once it is offered", sq.id);
+    }
+}
+
+#[test]
+fn the_baz_takes_its_cap_turns_once_it_is_offered() {
+    let (before, then) = (with_the_baz(false), with_the_baz(true));
+    let mut seen = 0;
+    for seed in 0..40 {
+        let plan = |r: &Record| {
+            let mut s = State::new(r, seed);
+            s.prologue_flown = true;
+            s.day = 2;
+            s.plan(r, "f15c");
+            s
+        };
+        let (a, mut b) = (plan(&before), plan(&then));
+        assert!(a.ato.as_ref().unwrap().flights().iter().all(|(_, f)| f.unit != "f15c"), "no Baz before it is offered");
+        let ato = b.ato.clone().unwrap();
+        let baz: Vec<_> = ato.flights().into_iter().filter(|(_, f)| f.unit == "f15c").map(|(_, f)| f.clone()).collect();
+        assert!(baz.iter().all(|f| f.task == "cap" && f.count == 4 && f.base == "tel_nof"), "CAP four-ships only");
+        assert_eq!(ato.defensive, !baz.is_empty(), "on every defensive day, on no other");
+        if !ato.defensive {
+            continue;
+        }
+        seen += 1;
+        for p in ato.packages.iter().filter(|p| p.task == "cap") {
+            let sqs: Vec<&str> = p.flights.iter().map(|f| f.squadron.as_str()).collect();
+            assert_eq!(sqs, ["109", "133", "106", "69"], "each CAP squadron one turn");
+        }
+        // The Hangar's Baz gets its flight by default: from Tel Nof, with the air patrol load.
+        assert_eq!(ato.flights()[ato.pick].1.unit, "f15c");
+        let m = b.mission(&then).unwrap();
+        assert_eq!((&m["start"]["unit"], &m["start"]["base"]), (&"f15c".into(), &"Tel Nof".into()));
+        assert_eq!(m["loadout"]["5"], "tank-610");
+        assert!(m["loadout"].get("0").is_none(), "no conformal tanks by default");
+        let met: u64 = m["raid"]["waves"].as_array().unwrap().iter().map(|w| w["count"].as_u64().unwrap()).sum();
+        let live: Live = serde_json::from_value(
+            serde_json::json!({"jets": [{"lost": false}, {"lost": true}], "cap": {"met": met, "passed": 0}}),
+        )
+        .unwrap();
+        let res = b.resolve(&then, Some(&live));
+        assert_eq!(debrief(&res, &live)["pass"], true);
+        assert_eq!(b.day, 3);
+    }
+    assert!(seen > 0, "a defensive day");
+}
+
+#[test]
+fn a_war_saved_before_the_baz_goes_on() {
+    // Day 3 of a war saved by the build before 133 and 106 Squadrons were in the record, its day planned.
+    let old = include_str!("war_before_baz.json");
+    for r in [&with_the_baz(false), &with_the_baz(true)] {
+        let mut s: State = serde_json::from_str(old).unwrap();
+        assert!(s.day == 3 && !s.squadrons.contains_key("133") && s.squadrons["201"].jets_lost == 1);
+        s.fit(r);
+        assert_eq!((s.squadrons["133"].jets_lost, s.squadrons["201"].jets_lost), (0, 1), "added fresh, the rest kept");
+        let fl = s.ato.as_ref().unwrap().flights().len();
+        let can = (0..fl).find(|i| refusal(r, &s, *i).is_none()).expect("its planned day can still be flown");
+        s.pick(r, can).unwrap();
+        assert!(s.mission(r).is_some());
+        while s.status == "in_progress" {
+            s.resolve(r, None);
+            s.plan(r, "f16i");
+        }
+        assert!(s.status == "won" || s.status == "lost", "{}", s.status);
+    }
 }
 
 #[test]

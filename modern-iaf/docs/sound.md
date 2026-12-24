@@ -781,9 +781,9 @@ Records 108–114 (the original's cheats) are labelled by what they do (docs/con
 3. ffmpeg writes it as 22050 Hz mono Ogg Vorbis, quality 4, into `modern-iaf/data/sounds/`, which ships the clips;
 4. `sim::own_sounds` compiles the sound folder into `assets/converted/own/resource/soundfiles/`, as `iaf-sim own`
    (the wizard's "sounds, voices, keys and effects art" step) does.
-The folder holds (counted 1 December 2026) 939 clips of the voices and the computed ones (`kch2`, `key_on`,
-`key_off`, `twr_pause`, `radio_gap`, `wso_gap`), the other English voices' 515 under `en/` (`af_sarah` 303, `af_bella` 199,
-`af_kore` 13) and the instructor's 1,590 (`ins_*` on the intercom, `insr_*` on the radio), each again in Hebrew under
+The folder holds (counted 25 December 2026) 1,050 clips of the voices and the computed ones (`kch2`, `key_on`,
+`key_off`, `twr_pause`, `radio_gap`, `wso_gap`), the other English voices' 605 under `en/` (`af_sarah` 348, `af_bella` 222, `af_nova` 22,
+`af_kore` 13) and the instructor's 2,387 (`ins_*` on the intercom, `insr_*` on the radio), each again in Hebrew under
 `he/tamar/` (§3.1).
 `iaf-sim voices --only <name part>[,<name part>…]` limits the run to the clips whose file name holds one of the parts
 (`--only awx` the AWACS's); of those it makes the ones that are due (§5.5), and with `--force` all of them. A line

@@ -150,6 +150,7 @@ const BASE_NAMES := {
 	"David": ["Ramat David", "רמת דוד"],
 	"Hatzerim": ["Hatzerim", "חצרים"],
 	"Nevatim": ["Nevatim", "נבטים"],
+	"TelNof": ["Tel Nof", "תל נוף"],
 }
 ## The radio menu closes by itself this long after it opened or after its last key, s (the user, 2026-11-15: "the
 ## radio menu should disappear after few seconds if not in use"; the original game has no such menu: inferred).

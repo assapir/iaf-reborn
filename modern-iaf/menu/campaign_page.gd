@@ -574,7 +574,10 @@ static func _side(fe: Control, side: PanelContainer, d: Dictionary, f: Dictionar
 	v.add_child(sk)
 	var load := []
 	for x in f.load if f.load != null else []:
-		load.append(fe.s("cmp_tanks") % int(x[1]) if x[0] == "tank" else "%d × %s" % [int(x[1]), x[0]])
+		if x[0] == "tank":
+			load.append(fe.s("cmp_tank") if int(x[1]) == 1 else fe.s("cmp_tanks") % int(x[1]))
+		else:
+			load.append("%d × %s" % [int(x[1]), x[0]])
 	var threats := []
 	for th in f.threats:
 		var seen: String = (

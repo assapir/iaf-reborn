@@ -144,7 +144,8 @@ Squadron's four-ships in the Epic Fury campaign ([campaign-plan.md](campaign-pla
 missions yet. The Baz (F-15C, `f15c`) is listed after it, disabled until the sim flies it (the user, 2026-11-10
 and A25): the row dimmed, no click, no focus, no text on why. Each row shows the full name, the squadron's number and
 the base like the others (`SOON` in `front_end.gd`; the squadrons in the Hatzerim and Tel Nof base files, airbases.md
-§3). Making one flyable moves its row from `SOON` to `JETS`.
+§3). Its Scramble start (`data/missions/tel_nof_free.json`) and its campaign flights are ready behind that row; the
+steps that offer it are in [research/f15baz.md](research/f15baz.md) §8.2.
 
 - **The plane:** a row's click stores the unit (`Settings.sim_jet`: `f16i`, `f16d` or `f35i`; `settings.cfg` section
   `[sim]`, key `jet`) and sets the F-16 switch (`Settings.set_jet`).

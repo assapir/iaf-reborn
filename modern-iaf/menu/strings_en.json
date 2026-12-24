@@ -727,6 +727,7 @@
 	"cmp_tanker_line": "%s over %s, out and back",
 	"cmp_jets_ready": "%d ready",
 	"cmp_last_seen": "last seen day %s",
+	"cmp_tank": "1 tank",
 	"cmp_tanks": "%d tanks",
 	"cmp_refuse_flight": "Only a four-ship of a jet the sim flies can be led",
 	"cmp_refuse_jets": "Not enough jets ready: pick another flight",

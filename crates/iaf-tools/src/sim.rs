@@ -2862,7 +2862,7 @@ mod tests {
         }
         // Every seat's calls whole (Kidon 1 to 8, radio.gd KIDONS): its callsign for the tower, pilot and AWACS;
         // the pilot's call to each tower; each tower call and its head before a runway.
-        let towers = ["RAMON", "DAVID", "HATZERIM", "NEVATIM"];
+        let towers = ["RAMON", "DAVID", "HATZERIM", "NEVATIM", "TELNOF"];
         let reqs = ["STARTUP", "TAXI", "LINEUP", "TAKEOFF", "LANDING"];
         let calls = ["START", "HOLD_POS", "GO_AROUND", "TAXI_PARK", "GEAR_NOT_DOWN", "LINEUP_RWY", "LAND_RWY"];
         let calls = calls.iter().chain(&["PROCEED_RWY", "ON_RWY", "NEGATIVE_HOLD", "NEGATIVE_HOLD+,+FIRST_LINEUP"]);

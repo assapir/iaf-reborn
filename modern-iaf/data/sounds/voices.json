@@ -2166,6 +2166,13 @@
       "say_he": "מגדל נבטים."
     },
     {
+      "file": "plt_telnof_twr.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower.",
+      "mode": "helmet",
+      "say_he": "מגדל תל נוף."
+    },
+    {
       "file": "plt_kidon1.ogg",
       "voice": "pilot",
       "say": "[Kidon](/kidˈOn/) one.",
@@ -3373,6 +3380,286 @@
       "file": "plt_nevatim_kidon8_landing.ogg",
       "voice": "pilot",
       "say": "Nevatim tower, [Kidon](/kidˈOn/) eight, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon1_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) one, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon2_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) two, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon3_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) three, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon4_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) four, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon5_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) five, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon6_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) six, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon7_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) seven, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon8_start.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) eight, request start-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon1_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) one, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon2_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) two, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon3_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) three, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon4_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) four, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon5_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) five, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon6_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) six, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon7_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) seven, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon8_taxi.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) eight, request taxi.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon1_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) one, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon2_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) two, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon3_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) three, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon4_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) four, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon5_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) five, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon6_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) six, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon7_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) seven, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon8_lineup.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) eight, request line-up.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon1_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) one, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon2_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) two, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon3_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) three, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon4_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) four, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon5_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) five, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon6_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) six, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon7_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) seven, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon8_takeoff.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) eight, ready for take-off.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon1_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) one, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon2_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) two, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon3_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) three, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon4_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) four, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon5_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) five, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon6_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) six, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon7_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) seven, request landing.",
+      "mode": "helmet",
+      "note": "the player's call, whole"
+    },
+    {
+      "file": "plt_telnof_kidon8_landing.ogg",
+      "voice": "pilot",
+      "say": "Tel Nof tower, [Kidon](/kidˈOn/) eight, request landing.",
       "mode": "helmet",
       "note": "the player's call, whole"
     },
@@ -8703,6 +8990,11 @@
       "text": "Nevatim tower",
       "text_he": "מגדל נבטים"
     },
+    "TELNOF_TWR": {
+      "file": "plt_telnof_twr.ogg",
+      "text": "Tel Nof tower",
+      "text_he": "מגדל תל נוף"
+    },
     "ALPHA_P": {
       "file": "plt_kidon1.ogg",
       "text": "Kidon 1",
@@ -9567,6 +9859,206 @@
       "file": "plt_nevatim_kidon8_landing.ogg",
       "text": "Nevatim tower, Kidon 8, request landing",
       "text_he": "מגדל נבטים, כידון 8, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+ALPHA_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon1_start.ogg",
+      "text": "Tel Nof tower, Kidon 1, request start-up",
+      "text_he": "מגדל תל נוף, כידון 1, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+BRAVO_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon2_start.ogg",
+      "text": "Tel Nof tower, Kidon 2, request start-up",
+      "text_he": "מגדל תל נוף, כידון 2, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+CHARLIE_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon3_start.ogg",
+      "text": "Tel Nof tower, Kidon 3, request start-up",
+      "text_he": "מגדל תל נוף, כידון 3, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+DELTA_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon4_start.ogg",
+      "text": "Tel Nof tower, Kidon 4, request start-up",
+      "text_he": "מגדל תל נוף, כידון 4, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+ECHO_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon5_start.ogg",
+      "text": "Tel Nof tower, Kidon 5, request start-up",
+      "text_he": "מגדל תל נוף, כידון 5, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+FOXTROT_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon6_start.ogg",
+      "text": "Tel Nof tower, Kidon 6, request start-up",
+      "text_he": "מגדל תל נוף, כידון 6, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+HOTEL_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon7_start.ogg",
+      "text": "Tel Nof tower, Kidon 7, request start-up",
+      "text_he": "מגדל תל נוף, כידון 7, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+INDIA_P+,+REQ_STARTUP": {
+      "file": "plt_telnof_kidon8_start.ogg",
+      "text": "Tel Nof tower, Kidon 8, request start-up",
+      "text_he": "מגדל תל נוף, כידון 8, בקשת התנעה"
+    },
+    "TELNOF_TWR+,+ALPHA_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon1_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 1, request taxi",
+      "text_he": "מגדל תל נוף, כידון 1, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+BRAVO_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon2_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 2, request taxi",
+      "text_he": "מגדל תל נוף, כידון 2, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+CHARLIE_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon3_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 3, request taxi",
+      "text_he": "מגדל תל נוף, כידון 3, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+DELTA_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon4_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 4, request taxi",
+      "text_he": "מגדל תל נוף, כידון 4, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+ECHO_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon5_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 5, request taxi",
+      "text_he": "מגדל תל נוף, כידון 5, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+FOXTROT_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon6_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 6, request taxi",
+      "text_he": "מגדל תל נוף, כידון 6, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+HOTEL_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon7_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 7, request taxi",
+      "text_he": "מגדל תל נוף, כידון 7, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+INDIA_P+,+REQ_TAXI": {
+      "file": "plt_telnof_kidon8_taxi.ogg",
+      "text": "Tel Nof tower, Kidon 8, request taxi",
+      "text_he": "מגדל תל נוף, כידון 8, בקשת הסעה"
+    },
+    "TELNOF_TWR+,+ALPHA_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon1_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 1, request line-up",
+      "text_he": "מגדל תל נוף, כידון 1, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+BRAVO_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon2_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 2, request line-up",
+      "text_he": "מגדל תל נוף, כידון 2, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+CHARLIE_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon3_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 3, request line-up",
+      "text_he": "מגדל תל נוף, כידון 3, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+DELTA_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon4_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 4, request line-up",
+      "text_he": "מגדל תל נוף, כידון 4, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+ECHO_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon5_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 5, request line-up",
+      "text_he": "מגדל תל נוף, כידון 5, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+FOXTROT_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon6_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 6, request line-up",
+      "text_he": "מגדל תל נוף, כידון 6, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+HOTEL_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon7_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 7, request line-up",
+      "text_he": "מגדל תל נוף, כידון 7, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+INDIA_P+,+REQ_LINEUP": {
+      "file": "plt_telnof_kidon8_lineup.ogg",
+      "text": "Tel Nof tower, Kidon 8, request line-up",
+      "text_he": "מגדל תל נוף, כידון 8, בקשת כניסה למסלול"
+    },
+    "TELNOF_TWR+,+ALPHA_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon1_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 1, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 1, בקשת המראה"
+    },
+    "TELNOF_TWR+,+BRAVO_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon2_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 2, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 2, בקשת המראה"
+    },
+    "TELNOF_TWR+,+CHARLIE_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon3_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 3, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 3, בקשת המראה"
+    },
+    "TELNOF_TWR+,+DELTA_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon4_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 4, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 4, בקשת המראה"
+    },
+    "TELNOF_TWR+,+ECHO_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon5_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 5, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 5, בקשת המראה"
+    },
+    "TELNOF_TWR+,+FOXTROT_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon6_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 6, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 6, בקשת המראה"
+    },
+    "TELNOF_TWR+,+HOTEL_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon7_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 7, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 7, בקשת המראה"
+    },
+    "TELNOF_TWR+,+INDIA_P+,+REQ_TAKEOFF": {
+      "file": "plt_telnof_kidon8_takeoff.ogg",
+      "text": "Tel Nof tower, Kidon 8, ready for take-off",
+      "text_he": "מגדל תל נוף, כידון 8, בקשת המראה"
+    },
+    "TELNOF_TWR+,+ALPHA_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon1_landing.ogg",
+      "text": "Tel Nof tower, Kidon 1, request landing",
+      "text_he": "מגדל תל נוף, כידון 1, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+BRAVO_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon2_landing.ogg",
+      "text": "Tel Nof tower, Kidon 2, request landing",
+      "text_he": "מגדל תל נוף, כידון 2, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+CHARLIE_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon3_landing.ogg",
+      "text": "Tel Nof tower, Kidon 3, request landing",
+      "text_he": "מגדל תל נוף, כידון 3, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+DELTA_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon4_landing.ogg",
+      "text": "Tel Nof tower, Kidon 4, request landing",
+      "text_he": "מגדל תל נוף, כידון 4, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+ECHO_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon5_landing.ogg",
+      "text": "Tel Nof tower, Kidon 5, request landing",
+      "text_he": "מגדל תל נוף, כידון 5, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+FOXTROT_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon6_landing.ogg",
+      "text": "Tel Nof tower, Kidon 6, request landing",
+      "text_he": "מגדל תל נוף, כידון 6, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+HOTEL_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon7_landing.ogg",
+      "text": "Tel Nof tower, Kidon 7, request landing",
+      "text_he": "מגדל תל נוף, כידון 7, בקשת נחיתה"
+    },
+    "TELNOF_TWR+,+INDIA_P+,+REQ_LANDING": {
+      "file": "plt_telnof_kidon8_landing.ogg",
+      "text": "Tel Nof tower, Kidon 8, request landing",
+      "text_he": "מגדל תל נוף, כידון 8, בקשת נחיתה"
     },
     "ALPHA_R": {
       "file": "awx_kidon1.ogg",

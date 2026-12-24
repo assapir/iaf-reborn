@@ -1776,6 +1776,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   flown by the Baz from Tel Nof with TO 1F-15A-1's steps, speeds and limits (all but low level by night and
   the dive bombs), its checklist card, its notebook pages and the instructor in a second Baz. The front end does not
   offer it while the jet is SOON.
+- **The F-15C Baz's missions and campaign, behind the switch (2026-12-24, [research/f15baz.md](research/f15baz.md) §8.1,
+  §8.2):** Scramble from Tel Nof (in the air, on 33L, cold in a shelter), 133 and 106 Squadrons' CAP four-ships on the
+  campaign's defensive days, and the calls to the Tel Nof tower. The player sees none of it until the Baz leaves SOON,
+  except the tower's calls and Hebrew name for any jet at Tel Nof. `test_sim_baz_missions.gd`,
+  `cargo test -p iaf-campaign`.
 - **Compact JSON (2026-11-09, [plan.md](plan.md#rules-the-user-3-november-2026) rules):** every JSON file the
   sim writes is on one line ([data-formats.md](data-formats.md) §7).
 - **The cockpit sound model (2026-11-09, Approvals A13):** from the cockpit the outside sounds (engine, airframe, weapons, the world) come through the canopy and
@@ -2345,8 +2350,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz is not flyable:** it has its own flight model and definition ([flight-model.md](flight-model.md) §9.27,
   [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts) and its 3D cockpit's model (§3.3 there; the
   cockpit's layout file waits in `tools/f15c/cockpit.json`), its displays and avionics (§11 there) and its exterior (§6
-  there); the end-to-end pieces are missing (§8 there), so the Jet list
-  shows it as SOON and only its course's missions fly it; an AI-flown Baz flies the F-15I's entry. Its stations,
+  there), its course, Scramble start and campaign flights (§8.1 there); the Jet list shows it as SOON until the switch
+  of §8.2 there is on; an AI-flown Baz flies the F-15I's entry. Its stations,
   loads and ready loads are in ([research/f15baz.md](research/f15baz.md) §2.3; `test_sim_baz_stores.gd`,
   `loadout::tests::baz_*`). The Python 4 is drawn as the Python 5 and the EL/L-8222 as an ALQ-131. Open: the take-off
   run with the conformal tanks is 20 % short of the TO's ([flight-model.md](flight-model.md) §9.27);
