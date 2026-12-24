@@ -3,6 +3,10 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Every Baz its own name (2026-12-24, the user: "in baz it also should change the plane name";
+  [research/f15baz.md](research/f15baz.md) §2.6):** 28 real single-seaters, each with its own Hebrew name beside its
+  number and its kill marks, on the left side of the nose alone as in the photos; the right side, 802's too, carries the
+  number only. Wingmen and Tel Nof's parked jets are 133 Squadron's first. `modern-iaf/tests/test_baz_model.gd`.
 - **The pilot's body off in every jet (2026-12-24, the user: "turn the pilot body off in all jets";
   [cockpit.md](cockpit.md) §5.3):** no 3D cockpit loads the legs, arms and hands; the kneeboard stays at the knee's
   place; the pilot seen from outside stays. The Pilot screen's Gender sets the radio voice, the Hebrew address and the
@@ -10,7 +14,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15C Baz from outside (2026-12-23; [research/f15baz.md](research/f15baz.md) §6):** `iaf-sim models` makes its
   model from the FlightGear F-15 as 802 of 133 Squadron: one seat, our paint after photos, launchers on the
   wing pylons, every ready-made load on its rails and pylons, the conformal tanks shown when the load has them, its own
-  exterior round its seat, 106 Squadron's art on the other jets. The AI's Baz jets wear it; the Hangar's row stays
+  exterior round its seat, each jet in its squadron's art. The AI's Baz jets wear it; the Hangar's row stays
   SOON. `modern-iaf/tests/test_baz_model.gd`.
 - **The F-15I's front cockpit from outside, and its gear's doors shut (2026-12-23; [../../docs/f15i.md](../../docs/f15i.md)
   §7.1):** the tub, glare shield, HUD and ejection seat show through the canopy; with the gear up the doors close its

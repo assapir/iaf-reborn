@@ -1,11 +1,29 @@
 # Modern IAF's F-15C Baz from outside (modern-iaf/docs/research/f15baz.md §6), headless: the model setup makes (iaf-sim
 # models, crates/iaf-tools/src/raam.rs BAZ) loads with every part its descriptor names, one seat, the conformal tanks a
 # node that is off until asked for, the stores' places with and without them, its seat's shell, each jet wearing its own
-# squadron's art on the right face; an AI Baz takes this model beside a player in any F-15, and so do the parked ones.
+# squadron's art on the right face and its own name on its left side; an AI Baz takes this model beside a player in any
+# F-15, and so do the parked ones.
 # The Hangar's SOON row: test_hangar.gd.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_baz_model.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
+
+## The kill marks photos show, by jet (research/f15baz.md §2.6); every other jet has none.
+const KILLS := {
+	"802": 4.0,
+	"658": 2.0,
+	"663": 1.0,
+	"667": 1.0,
+	"673": 1.0,
+	"678": 2.0,
+	"686": 2.0,
+	"689": 1.0,
+	"692": 1.0,
+	"695": 4.0,
+	"848": 2.0,
+	"832": 0.5,
+	"840": 3.5
+}
 
 
 func run() -> void:
@@ -18,6 +36,9 @@ func run() -> void:
 	var d: Dictionary = AircraftModel.load_descriptor("f15c")
 	if d.is_empty():
 		print("NEEDS DATA: the Baz is made by setup (iaf-sim models)")
+		return
+	if settings().load_json(settings().own_dir().path_join("planes/f15c/f15c.tail.json")) != _spec():
+		print("NEEDS DATA: the made tail numbers are older than the repo's (iaf-sim models)")
 		return
 	check(d.model == "f15c.glb" and d.get("types", [1]).is_empty(), "its descriptor: its model, no type claimed")
 	var m: Node3D = AircraftModel.create("f15c", 110, true, 0)
@@ -50,9 +71,10 @@ func run() -> void:
 		check(absf(on.stations[st][0]) > absf(d.stations[st][0]) + 0.3, "%s on the tank" % st)
 	check(on.lugs.StationD == d.lugs_cft.StationD and d.lugs.StationD != on.lugs.StationD, "the pod under the tank")
 	check(Stores.with_cft(d, false) == d, "no tanks: the bare fuselage's places")
-	var other: Node3D = AircraftModel.create("f15c", 110, true, 1)
-	check(_art(other) == ["badge_106", "radome", "stripes_106"], "810 wears 106's art (%s)" % [_art(other)])
+	var other: Node3D = AircraftModel.create("f15c", 110, true, _spec().others.find("810") + 1)
+	check(_art(other) == ["badge_106", "names", "radome", "stripes_106"], "810 wears 106's art (%s)" % [_art(other)])
 	other.free()
+	_names(AircraftModel)
 	var made: String = AircraftModel.plane_file("f15c", "f15c.glb")
 	check(_tanks_hidden(made), "the file marks the tanks not visible: the parked jets leave them out (_jet_surface)")
 	# The AI's: by its unit's definition, whatever F-15 the player flies.
@@ -60,6 +82,51 @@ func run() -> void:
 	for jet in ["f15i", "f16i"]:
 		settings().set_jet(jet)
 		check(PlayerAircraft.plane_for(110, "f15c") == "f15c", "an AI Baz beside a %s" % jet)
+
+
+func _spec() -> Dictionary:
+	return settings().load_json("res://shared/extra/planes/f15c/f15c.tail.json")
+
+
+## Every jet listed (docs/aircraft-models.md §1.6, research/f15baz.md §2.6) wears its own name beside its own number, on
+## its left side alone, read from there; none comes twice in the list, and each is of one squadron.
+func _names(models: GDScript) -> void:
+	var spec := _spec()
+	var jets: Array = [spec.number] + spec.others
+	var numbers := {}
+	var names := {}
+	var cells := {}
+	for k in jets.size():
+		var t: String = jets[k]
+		numbers[t] = true
+		names[spec.jets.get(t, {}).get("name", "")] = true
+		check(spec.squadrons.filter(func(sq): return t in sq.tails).size() == 1, "%s is of one squadron" % t)
+		var m: Node3D = models.create("f15c", 110, true, k)
+		var own := []
+		for d in m.root_frame.get_children():
+			if d is Decal and str(d.get_meta("art", "")).get_file().begins_with("name"):
+				own.append(d)
+		var ok: bool = own.size() == 1 and own[0].get_meta("tail") == t
+		if ok:
+			var d: Decal = own[0]
+			# On the left (x < 0), facing out, its picture's left to the nose (z < 0): never mirrored.
+			ok = d.position.x < 0 and d.transform.basis.y.x < -0.9 and d.transform.basis.x.z > 0.9
+			ok = ok and d.transform.basis.determinant() > 0
+			cells[hash(d.texture_albedo.get_image().get_data())] = true
+		check(ok, "%s wears its name on the left side alone" % t)
+		for art in ["names", "name_802", "kills"]:
+			check(_decal(m, art, 1.0) == null, "%s's right side has no %s" % [t, art])
+		var kills := 0.0
+		for mark: Dictionary in spec.jets[t].marks:
+			if mark.art.ends_with("kills.png"):  # a roundel 190 wide, 210 from one to the next; 95 the half
+				var w: float = mark.get("region", [0, 0, 820])[2]
+				kills += 0.5 if w == 95.0 else (w + 20.0) / 210.0
+		check(kills == KILLS.get(t, 0.0), "%s has %s kill marks (%s)" % [t, KILLS.get(t, 0.0), kills])
+		m.free()
+	check(numbers.size() == jets.size(), "no number twice in the list")
+	check(names.size() == jets.size() and not names.has(""), "each number has a name of its own")
+	check(cells.size() == jets.size(), "each name is a drawing of its own (%d)" % cells.size())
+	check(spec.jets.size() == jets.size() and not "821" in jets, "no name without its jet; 821 was lost in 1991")
 
 
 ## The names of the art decals on `m`, each once.

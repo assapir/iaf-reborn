@@ -52,8 +52,8 @@ displays (§11) in Modern IAF. Modern IAF lacks the end-to-end pieces (§8).
     1982[^hamichlol][^hewiki-133].
 - **Which variants each flies: the sources conflict.** Hebrew Wikipedia gives 133 the F-15A/B/D[^hewiki-133];
   English Wikipedia gives 133 the F-15A/B/D in its lead and the F-15A/B/C/D in its infobox[^wp-133], and 106 the
-  F-15B/C/D[^wp-106]. IDF photos of 26 October 2024 show F-15C 673 and F-15D 957 of 133 Squadron at Tel
-  Nof[^c-673][^c-957].
+  F-15B/C/D[^wp-106]. IDF photos of 26 October 2024 show F-15A 673 and F-15D 957 of 133 Squadron at Tel
+  Nof[^c-673][^c-957]; the first photo's caption calls 673 an F-15C, the list of the fleet an F-15A[^dor].
   TWZ's 2022 photos show F-15Cs and F-15Ds of 106 Squadron[^twz-photos]. An F-15A of 133 Squadron flew strikes in
   Gaza in October 2023[^avi-2023], and an IAF cockpit photo of January 2024 shows F-15A 692[^twz-cockpit]. Inferred:
   both squadrons fly mixed fleets today.
@@ -147,8 +147,9 @@ What free photos of the single-seaters show, 802 first.
 
 **802** is an F-15C: F-15C-27-MC, USAF serial 80-0122, 133 Squadron, named "Panther"
 ([../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6.2). Its newest free photo was uploaded in
-April 2019[^c-802-side]; three are from 2 May 2017[^c-802-nose]. TWZ counts the same four kills on it in November
-2022[^twz-photos]. What it wears since is open.
+April 2019[^c-802-side]; three are from 2 May 2017[^c-802-nose]. In November 2022 it has the same name and four kill
+marks, and 106 Squadron's red stripes and badge on the fins[^twz-photos]; the game keeps 133's, as the free photos show.
+What it wears since is open.
 
 | item | 802 | other jets |
 |---|---|---|
@@ -157,7 +158,8 @@ April 2019[^c-802-side]; three are from 2 May 2017[^c-802-nose]. TWZ counts the 
 | number | black on the outer fin, 0.33 m, block digits with cut corners; blue on the nose, 0.2 m, narrower[^c-802-side] | the same; stencil breaks on 818's[^c-818] |
 | fin, outer face | the fleet's bird of prey; at the top 133's red badge[^c-802-side] | 106 Squadron's badge: a black bird over a red star[^c-818] |
 | fin, inner face | 133's black band with a white eagle's head[^c-802-side] | 106's two red wedges with a black edge[^c-818] |
-| nose | the name in blue, four Syrian kill marks, the armament panel's black box, the rescue triangle and arrow[^c-802-nose] | 673 has a name and one kill mark (2019)[^c-673-above] |
+| nose, left | the name in blue, four Syrian kill marks, the armament panel's black box, the rescue triangle and arrow[^c-802-nose] | each jet its own name, some with kill marks (§2.6) |
+| nose, right | the number alone[^twz-photos] | the same (§2.6) |
 | conformal tanks | **none** (2017, 2019)[^c-802-side][^c-802-nose] | **on** 810, 818 and 583 (August 2019)[^c-810][^c-818][^c-583], 560 (May 2017)[^c-560], 673 (2019, October 2024)[^c-673-above][^c-673], 689 (July 2020)[^c-689], 280 (April 2023)[^c-280] and a jet of March 2026[^c-lion]. "CFT-1" is stencilled on 810's, "CFT II" on 583's: the tanks move between jets (inferred) |
 | wing pylons | one each side, two missile rails on each; a centreline pylon[^c-802-side] | the same; wing drop tanks on the three jets of 2019 |
 | nozzles | without the outer petals, the links bare[^c-802-side] | the same |
@@ -165,18 +167,101 @@ April 2019[^c-802-side]; three are from 2 May 2017[^c-802-nose]. TWZ counts the 
 | antennas | blades: two under the nose, one ahead of the windscreen, one on the spine[^c-802-side] | the same |
 | belly | not seen | 280's: stained bare metal under the engines, grime along the centre line, the chaff and flare dispensers as black squares under the intakes[^c-280] |
 
-Not used: 658 is an F-15A. Whether 280 is an F-15C is open.
+658, 673 and 689 are F-15As and 280 an F-15D (§2.6).
 
 ### 2.5 Current role
 
 - Air-to-air and air-to-ground both[^twz-ia]. Gaza 2023: GBU-31 strikes[^avi-2023].
-- Iran, 26 October 2024: 133 Squadron's F-15C 673 and F-15D 957 before the strikes[^c-673][^c-957].
+- Iran, 26 October 2024: 133 Squadron's F-15A 673 and F-15D 957 before the strikes[^c-673][^c-957].
 - The 2026 war: from Tel Nof, "an F-15" flew three or four sorties a day, 1,500 km from home, with air refuelling
   ([../campaign-plan.md](../campaign-plan.md) §3, its footnote `n12-telnof`). Tel Nof's fighter squadrons are the two
   Baz squadrons, so these are Baz sorties (inferred).
 - Retirement is open. Israel signed for 25 F-15IAs on 7 November 2024, with an option for 25 more from 2031[^jvl].
   TWZ says it "seems reasonable to assume" they replace part of the Baz fleet[^twz-ia]; The Aviationist calls the
   future fleet's make-up unclear (second-hand)[^avi-ia].
+
+### 2.6 The names
+
+Every Baz carries a name of its own, painted by hand on the nose. Brigadier General Moshe Melnik had the idea in 1981;
+a single-seater's name is one word and a two-seater's two, except 832's[^isradecal]. Read 24 December 2026.
+
+**Where.** On the left side of the nose alone, behind the radome joint, ahead of and above the number. The right side
+carries the number and nothing else: sharp photos show it on 802 and 832 (November 2022)[^twz-photos], 810, 818 and 583
+(August 2019)[^c-810][^c-818][^c-583], 560 (May 2017)[^c-560], 840 (November 2017)[^c-840r], 667 (November
+2019)[^c-667r] and 689[^twz-f15d]. The museum's F-15A, marked 695, has its name on both sides[^c-695m]; it is an
+airframe of its own: it stood in the museum in 2006, and the flying 695 was photographed at Ramat David in April
+2013 (second-hand, a search engine's quote of AirHistory.net's caption)[^ah-695]. In the 1980s the names of 530, 541,
+552 and 583 stood on the radome[^isradecal]; since the 1990s photos show them behind the joint.
+
+**The look.** Hebrew script in blue, from light to navy, the letters leaning forward and the line rising aft; small
+letters 0.11 to 0.2 m tall, a name 0.4 to 0.8 m long (measured against the number, 0.3 m wide).
+
+**Kill marks.** One Syrian roundel, 0.19 m across, for each victory, half of one for a shared victory; behind the name,
+or in a row above it from three on.
+
+**Do names change?** One did: 689 was "Boomerang", then עפרוני (Lark), then "Boomerang" again[^dor]; photos of 2014 and
+2020 show the last[^israd129][^c-689-2]. No other source names a change.
+
+The jets the game draws. "Photo": a photo shows the name and ties it to the number. "List": only a list or a caption
+does.
+
+| number | type | squadron | name | kill marks (photo) | proof |
+|---|---|---|---|---|---|
+| 802 | F-15C | 133 | פנתר, Panther | 4 | photo, 2017 to 2022[^c-802-nose][^twz-photos] |
+| 658 | F-15A | 133 | טייפון, Typhoon | 2 | photo, 2007 to 2016[^c-658] |
+| 663 | F-15A | 133 | המדליק, The Lighter | 1 | photo, 2015 and 2022[^israd129] |
+| 667 | F-15A | 133 | ציקלון, Cyclone | 1 | photo, 2010[^israd129] |
+| 673 | F-15A[^dor] | 133 | העוקץ, The Sting | 1 | photo, October 2024[^c-673]; its caption says F-15C |
+| 678 | F-15A | 133 | היורה, The Shooter | 2 | photo, March 2021[^c-678] |
+| 681 | F-15A | 133 | רומח, Spear | none | photo, November 2019[^c-681] |
+| 686 | F-15A | 133 | הלוהט, The Hot One | 2 | photo, 2003 to 2022[^israd129] |
+| 689 | F-15A | 133 | בומרנג, Boomerang | 1 | photo, July 2020[^c-689-2] |
+| 692 | F-15A | 133 | גלקסייה, Galaxy | 1 | photo, no date[^israd129] |
+| 695 | F-15A | 133 | הכוכב, The Star | 4 | photo, no date[^israd129] |
+| 698 | F-15A | 133 | שביט, Comet | none | list[^dor]; a photo of 2015 shows the name on a jet whose number is painted out[^c-698] |
+| 848 | F-15C | 133 | בז, Falcon | 2 | photo, February 2006[^isradecal] |
+| 505 | F-15C | 106 | נחשון, Nachshon | none | photo, 1980s[^isradecal] |
+| 519 | F-15C | 106 | איתן, Eitan | none | photo, blurred[^isradecal] |
+| 525 | F-15C | 106 | נץ, Hawk | none | photo, August 2005 and later[^isradecal][^israd129] |
+| 530 | F-15C | 106 | חץ, Arrow | none | photo, no date[^isradecal] |
+| 541 | F-15C | 106 | הוק, Hawk | none | photo, no date[^isradecal] |
+| 552 | F-15C | 106 | עקב, Buzzard | none | photo, 1980s and 2015[^isradecal][^israd129] |
+| 560 | F-15C | 106 | צדק, Jupiter | none | photo, 2003 and 2012[^israd129] |
+| 575 | F-15C | 106 | מאדים, Mars | none | list and caption[^dor][^isradecal]; the photo of 2004 is too blurred to read |
+| 583 | F-15C | 106 | גולן, Golan | none | photo, no date[^isradecal] |
+| 810 | F-15C | 106 | פתן, Cobra | none | photo, 2019[^c-810l] |
+| 812 | F-15C | 106 | אפעה, Viper | none found | list and caption[^dor][^isradecal] |
+| 818 | F-15C | 106 | תמנון, Octopus | none found | list and caption[^dor][^isradecal] |
+| 828 | F-15C | 106 | אוח, Eagle Owl | none found | list and caption[^dor][^isradecal] |
+| 832 | F-15C | 106 | השישי ביוני, The Sixth of June, on two lines | half | photo, November 2022[^twz-photos] |
+| 840 | F-15C | 106 | קומנדו, Commando | 3½ | photo, 2015 and 2022[^israd129] |
+
+The book credits victories to 818 and 828 too[^isradecal]; no photo of their left side was found, so the game paints
+none.
+
+**Squadrons.** The newest dated photo decides. 802 wore 106's art in November 2022 and 678 flew with 133's in 2021; jets
+change squadron. 505, 530, 541, 575, 812 and 828 have no photo of their fins newer than the book (2005 or earlier): 106
+is the book's squadron for them. IsraDecal's caption puts 552 in 133 in 2015, but the badge on its fin in that photo is
+106's.
+
+**F-15A numbers on the game's F-15C: used.** By the winter of 2005 every IAF F-15 had the Improved Baz
+upgrade[^isradecal], and a photo of an F-15A shows the upgraded cockpit[^twz-cockpit]. Photos show the F-15As with the
+same paint, art and conformal tanks[^c-689-2][^c-673]. 133 Squadron, the player's, flies them, so its wingmen wear its
+own numbers.
+
+**Left out.** 821 (פרס, Lammergeier), written off on 10 February 1991, the only F-15C lost[^isradecal]. 672, 676 and
+684, lost before 1989[^isradecal]. The F-15As a list alone names, with no photo of the name and no dated sign that they
+still fly: 620 סופה, 622 סער, 644 ברק, 646 רעם, 654 הוריקן, 661 חמסין, 669 להק, 693 בזק, 696 חזיז, and the former USAF
+jets numbered 3xx[^dor].
+
+**The two-seaters** (F-15B and D, for a later model): 404 / 704 חץ מקשת, 408 / 708 מרכבת אש, 450 / 950 חרב פיפיות,
+455 / 955 רוח פרצים, 957 מרקיע שחקים, 965 ציפור האש, 970 איילת השחר, 979 משק כנפיים, 223 הנמר המעופף, 280 יד הנפץ, 701
+שועל האש, 706 כוכב הצפון, 714 נשר הברזל, 715 שושנת הרוחות, 733 רץ המלך, 109 קליע כסף, 110 / 122 ראש חץ, 111 חוד החנית,
+113 זאב בודד, 137 חץ הכסף, 142 קרן אור[^dor]; 980 חוד החנית, 982 סופה וסער, 984 ברק ורעם, 986 חרב ברזל[^israd129].
+
+**The Ra'am carries no names.** A photo of 232's left side, where a Baz has its name, shows the number, the roundel
+and stencils only (2013)[^c-raam232]. No photo of a name on an F-15I and no list of such names was found (searched 24
+December 2026).
 
 ## 3. Cockpit
 
@@ -203,7 +288,7 @@ The Baz's cockpit could be built in one of two eras. The user chose B, today's u
 | "F-15C Eagle cockpit.jpg", 493rd FS, 9 November 2004[^c-f15c] | public domain (USAF) | 1,312 × 2,000, 893 KB | a pilot strapping into an F-15C |
 | "F-15C Eagle kokpit.jpg", Slovak air show, 29 August 2015[^c-f15c-sk] | CC BY-SA 4.0 | 4,608 × 3,456, 3.18 MB | an F-15C's cockpit at a show |
 | "F-15D Eagle Cockpit.jpg", Kadena, 24 June 1982[^c-f15d] | public domain (USAF) | 2,870 × 1,910, 1.58 MB | an F-15D's cockpit (seat not stated) |
-| IDF, F-15C 673 and F-15D 957 of 133 Squadron, 26 October 2024[^c-673][^c-957] | CC BY-SA 3.0 | 1,920 × 1,080, 352 KB and 319 KB | the jets' noses, markings and kill marks |
+| IDF, F-15A 673 and F-15D 957 of 133 Squadron, 26 October 2024[^c-673][^c-957] | CC BY-SA 3.0 | 1,920 × 1,080, 352 KB and 319 KB | the jets' noses, markings and kill marks |
 | IAF, F-15A 692's cockpit, January 2024 (via TWZ)[^twz-cockpit] | not stated: reference only | — | the Baz 2000 cockpit (§2.2) |
 
 No free photo of an upgraded Baz cockpit was found (Commons categories "F-15A Baz", "F-15C Baz", "F-15D Baz" and
@@ -339,7 +424,7 @@ Ra'am: `iaf-sim models`, `crates/iaf-tools/src/raam.rs`, whose `Jet` records hol
 | stations | each wing pylon with FlightGear's LAU-128 launcher and its adapter on both sides, a Python on each, as on 802[^c-802-side]; the four fuselage missiles along the intake trunks' lower corners, one behind the other as on FlightGear's model, or along the tanks when they are on (`stations_cft`); the pod under the left tank (`lugs_cft`, its place inferred); bombs and tanks by their lugs under the pylons |
 | seen from the seat | the 3D cockpit sits in `cockpit_fg.glb`, FlightGear's tub with its equipment bay under the Baz's own canopy frame and deck; round it the jet's own exterior, cut at the seat (`cockpit_cut`) |
 | paint | `baz_paint.rs`: the greys, the stains, the strips, the roundels and the bird of prey, by place on the airframe |
-| numbers and art | decals from `shared/extra/planes/f15c/f15c.tail.json`: the player's jet is 802; the others are 810, 818, 583 and 560 in 106 Squadron's art, with its dark radome. `tools/f15baz/trace.py` traced the art |
+| numbers and art | decals from `shared/extra/planes/f15c/f15c.tail.json`: the player's jet is 802; the others are the 27 jets of §2.6, each with its own name and kill marks on the left side, 133 Squadron's in its art, 106's in its own with the dark radome. `tools/f15baz/trace.py` traced the squadrons' art, `tools/f15baz/names.py` draws the names |
 | moving parts | gear, gear doors, canopy, speed brake, ailerons, flaps, stabilators, rudders, hook; the nozzles hold one opening, as the Ra'am's |
 | lights | the shared `exterior_lights` of the definition |
 | who wears it | the AI's Baz jets: their unit names its definition (`airframe`), so an AI Baz is drawn as a Baz beside a player in any F-15. The Hangar's row stays SOON until the end-to-end pieces are in (§8) |
@@ -741,8 +826,36 @@ only (`_f15c_jet.gd`), because the Jet list keeps it SOON until the end-to-end p
 [^to-a1]: USAF, TO 1F-15A-1, 15 January 1984, Internet Archive (public domain mark by the uploader; "F15 Manual.pdf"
     346,737,081 bytes, "F15 Manual_text.pdf" 35,814,975 bytes): https://archive.org/details/f-15-manual
 [^isradecal]: IsraDecal Publications, *Aircraft of the Israeli Air Force 5: F-15 Baz*, the photo walk-around on
-    pp. 118 to 123 (front cockpit 118 and 119, rear 122 and 123). Copyright: a reference only. Read 23 December 2026:
+    pp. 118 to 123 (front cockpit 118 and 119, rear 122 and 123), the names' photos and captions (pp. 46, 74 to 100), the
+    kill board (pp. 116 and 117). Copyright: a reference only. Read 23 and 24 December 2026:
     https://archive.org/details/F-15BAZ
+[^dor]: A. Dor (עמוס דור), "מספרי וכינויי מטוסי הבז בחיל האויר" (the numbers and names of the IAF's Baz jets, from his
+    own photo collection), 2017: https://www.iafe.net/pdf/f15names.pdf
+[^israd129]: IsraDecal Studio, instructions of decal sheet IAF-129, "F-15A/B/C/D Baz, Iron Swords War", 2024, with photos
+    by S. Finkelman and others. Copyright: a reference only:
+    https://www.isradecal.com/_files/ugd/ddb4b4_629901b10aa348a6ace9f71ec3ce7fac.pdf
+[^c-658]: O. Rozen, "Hatzerim 280616 Baz 01.jpg", 28 June 2016, CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:Hatzerim_280616_Baz_01.jpg;
+    Ynhockey, "F-15A-658-IAF.jpg", 24 May 2007, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:F-15A-658-IAF.jpg
+[^c-678]: IDF Spokesperson's Unit, "RAF Commander Completes First Israel Visit, March 2021. II.jpg", 18 March 2021, CC
+    BY-SA 3.0: https://commons.wikimedia.org/wiki/File:RAF_Commander_Completes_First_Israel_Visit,_March_2021._II.jpg
+[^c-681]: K. Cope, US Air Force, "Blue Flag November 2019 (191106-F-YU906-0018).jpg", 6 November 2019, public domain:
+    https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191106-F-YU906-0018).jpg
+[^c-689-2]: A. Agronov, IDF Spokesperson's Unit, "Joint course of the 133rd Squadron and the ATC division. II.jpg", July
+    2020, CC BY-SA 3.0:
+    https://commons.wikimedia.org/wiki/File:Joint_course_of_the_133rd_Squadron_and_the_ATC_division._II.jpg
+[^c-698]: US Embassy Tel Aviv, "Blue Flag 2015. October 26, 2015 (22123777804).jpg", CC BY 2.0:
+    https://commons.wikimedia.org/wiki/File:Blue_Flag_2015._October_26,_2015_(22123777804).jpg
+[^c-810l]: D. Vardi (דוידי ורדי), "95432 ampquotbazampquot fighter plane PikiWiki Israel.jpg", uploaded 23 December 2019,
+    CC BY 2.5: https://commons.wikimedia.org/wiki/File:95432_ampquotbazampquot_fighter_plane_PikiWiki_Israel.jpg
+[^c-840r]: US Embassy Tel Aviv, "Enhancing Partnerships at Blue Flag 2017 (38405395226).jpg", 14 November 2017, CC BY
+    2.0: https://commons.wikimedia.org/wiki/File:Enhancing_Partnerships_at_Blue_Flag_2017_(38405395226).jpg
+[^c-667r]: K. Cope, US Air Force, "Blue Flag November 2019 (191105-F-YU906-0398).jpg", 5 November 2019, public domain:
+    https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191105-F-YU906-0398).jpg
+[^c-695m]: Bukvoed, "F-15A-hatzerim-2.jpg" and "F-15A-hatzerim-3.jpg" (both sides), 3 March 2006, CC BY 2.5:
+    https://commons.wikimedia.org/wiki/File:F-15A-hatzerim-3.jpg
+[^ah-695]: AirHistory.net, the photos of 695 in 133 Squadron's markings; the site refuses automated access, so its
+    captions are second-hand: https://www.airhistory.net/registration/695
+[^c-raam232]: O. Rozen, "Hatzerim 240613 Raam.jpg", June 2013, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Hatzerim_240613_Raam.jpg
 [^ufcd]: Astronautics Corporation of America, "Up Front Control Display", product page, picture and sheet, read
     23 December 2026. Copyright: a reference only: https://www.astronautics.co.il/up-front-control-display-ufcd
 [^c-nmusaf]: USAF, photo 150817-F-IO108-010, the F-15A cockpit at the National Museum of the United States Air Force,

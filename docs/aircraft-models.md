@@ -383,7 +383,8 @@ one of its own, never the player's, and no two the same. The model's texture hol
 | `others` | the other jets' numbers, real ones from the sources, in the order the jets take them |
 | `bases` | per base (its ICAO), the numbers its parked jets take when its squadrons are not the player's: real ones of its own squadrons, in order |
 | `squadrons` | per squadron (`squadron`), its jets' numbers (`tails`) and the `marks` they wear in place of the model's: its number's style and place and its art (the Barak's 109 and 105) |
-| `marks` | each place a number is painted: `foot` (y, z of the middle of the number's foot in the model's frame, m), `height` of a digit, `pitch` from one digit to the next, `x` (how far in and out from the centre plane the decal reaches on each side), `colour`, `digits` (how many of the number's last digits; all if absent); a mark on a surface seen from both sides (a thin fin) has instead `foot` [x, y, z] on the left side and `normal` [x, y], the face's outward normal there; `atlas` another digits' atlas; `art` a picture (a squadron's painted art) in place of the number, `foot` the middle of its bottom edge, its width from the picture's shape, `colour` only to tint it; `fade` 0 lays it all round instead of on the faces looking out (the Baz's dark radome); `inner` puts the mark on the inner face of each of two fins (the Baz's bands) |
+| `jets` | per number, what that jet alone wears besides its squadron's marks: its own `name` (the text) and its `marks`, the painted name and the kill marks (the Baz's; a two-seater's or another fleet's go the same way) |
+| `marks` | each place a number is painted: `foot` (y, z of the middle of the number's foot in the model's frame, m), `height` of a digit, `pitch` from one digit to the next, `x` (how far in and out from the centre plane the decal reaches on each side), `colour`, `digits` (how many of the number's last digits; all if absent); a mark on a surface seen from both sides (a thin fin) has instead `foot` [x, y, z] on the left side and `normal` [x, y], the face's outward normal there; `atlas` another digits' atlas; `art` a picture (a squadron's painted art) in place of the number, `foot` the middle of its bottom edge, its width from the picture's shape, `colour` only to tint it; `fade` 0 lays it all round instead of on the faces looking out (the Baz's dark radome); `inner` puts the mark on the inner face of each of two fins (the Baz's bands); `region` [x, y, width, height] is the part of the picture that is the mark (pixels: one picture holds a fleet's names); `sides` [-1] puts it on the left side alone |
 
 Each mark is two decals (Godot `Decal`), one a side, projected onto the faces looking out on that side (`normal_fade`
 0.5), so the far side of the fin stays clear; the number reads front to back on the left side, as on the real jet. On
@@ -413,7 +414,7 @@ given to its brain or left falling, keeps the player's number.
 Only real numbers are drawn (the user, 19 November 2026: "make sure the planes numbers you choose are real"): the
 numbers of jets of that type in service, with their squadrons, from f-16.net's airframe
 databases[^f16net-idfaf][^f16net-f35i], checked against photographs where Commons has one. Written-off, stored and test-centre jets are left
-out. The rule for which number a jet takes:
+out. The Baz's list holds two types, F-15C and F-15A (below). The rule for which number a jet takes:
 
 1. the player's squadron's numbers, in number order;
 2. then the base's other squadrons' numbers of the same type;
@@ -428,7 +429,7 @@ parked jets take that list from the start, and the flying jets reach those numbe
 | F-16I Sufa (`f16i.tail.json`) | 846 of 201 Squadron, Ramon | Ramon: 201 Squadron's 22 others (201, 808 to 892)[^c-sufa201], then 253 Squadron's 27 (253, 404 to 488)[^c-sufa253], then 119 Squadron's 20 (403 to 499, 839)[^c-sufa119]; Hatzerim (`bases` LLHB): 107 Squadron's 25 (803 to 898)[^c-sufa107] | Ramon's parked (up to 12) and the AI's: 201 Squadron's numbers alone cover them; Hatzerim's parked (up to 6): 107's |
 | F-16D Barak (`f16d.tail.json`) | 034 of 109 Squadron, Ramat David (Block 30)[^c-barak034], upgraded to Barak 2020 as every IAF F-16C/D[^he-f16] (the user, 19 November 2026: "Keep the 034 as Barak 2020") | Ramat David: 109 Squadron's 20 others (022 to 088, Block 30)[^c-barak109], then 105 Squadron's 25 (603 to 687, Block 40)[^c-barak105]; then 612, its squadron open (f-16.net's last unit for it, 110 Squadron, closed in 2017[^w110]) | Ramat David's parked (up to 4) and the AI's: 109's numbers alone cover them |
 | F-35I Adir (`f35i.tail.json`) | 937 of 116 Squadron, Nevatim | 116 Squadron's 13 others (930 to 967), then 140 Squadron's 23 (901 to 983)[^c-adir], then 117 Squadron's 2 (904, 909), then 10 delivered jets whose squadron is open (947 to 992); all three squadrons at Nevatim | Nevatim's parked (up to 5) and the AI's: 116's numbers alone cover them |
-| F-15C Baz (`f15c.tail.json`) | 802 of 133 Squadron, Tel Nof | 106 Squadron's 810, 818, 583 and 560: the F-15Cs a free photo shows (modern-iaf/docs/research/f15baz.md §2.4); the fleet's full list is open | the AI's and the parked jets |
+| F-15C Baz (`f15c.tail.json`) | 802 "Panther" of 133 Squadron, Tel Nof | 133 Squadron's 12 others (658 to 698, 848), then 106 Squadron's 15 (505 to 583, 810 to 840), each with its own name (modern-iaf/docs/research/f15baz.md §2.6) | Tel Nof's parked (4) and the AI's: 133's numbers alone cover them |
 
 The Sufa's number stands on the fin in black and on each intake in dark blue, as on 846; the decal on the intakes
 reaches out 0.7 m at most, short of the chin pylon and the pod on it.
@@ -455,7 +456,21 @@ same; 034 and 682: a little lighter and greyer), sRGB (0.88, 0.81, 0.72).
 The Adir's is low-visibility pale grey, the whole number on each side of the nose and again low on each fin's outer face, just above the root and ahead of the rudder hinge
 (quads: the fins are one surface; docs/f35i.md §5.2).
 
-Check: `tests/godot/test_sufa_model.gd` (the player's jet 846, the AI's other numbers, none twice; the FlyTSD's Fly;
+Every single-seat Baz wears its own Hebrew name on the nose, beside its number, and its kill marks, on the left side
+alone (`jets`; the user, 24 December 2026: "in baz it also should change the plane name"). The names are our own
+drawing, `tools/f15baz/names.py`: one alphabet of strokes in the hand the photos show (Hebrew script, leaning forward,
+the line rising aft), set per jet at the size, place and shade of blue its photo shows, or at the fleet's usual
+place where no photo is clear enough to measure. All are in one picture, `names.png` (white on clear, 1.5 mm a
+pixel, 1024 × 3153); the game keeps it in main memory and makes a texture of the names of the jets it draws only
+(about 0.5 MB each). The kill marks are parts of 802's row, `kills.png`: one to four roundels, or the forward half of one
+for a shared kill. The script writes the `jets` block too. Which jet has which name, and what proves it:
+modern-iaf/docs/research/f15baz.md §2.6.
+
+The Baz's others include F-15As, although the model is an F-15C: 133 Squadron flies them, they carry the same upgrade
+as the F-15Cs, and photos show the same outside (modern-iaf/docs/research/f15baz.md §2.6).
+
+Check: `modern-iaf/tests/test_baz_model.gd` (every Baz listed wears its own name, on its left side alone, unmirrored; no
+number, name or drawing twice), `tests/godot/test_sufa_model.gd` (the player's jet 846, the AI's other numbers, none twice; the FlyTSD's Fly;
 every listed number drawn once, then the first again, no ranges; Hatzerim's parked jets take its list; the Barak and
 the Adir draw theirs; a 109 Barak wears 109's art, mirrored on the right, a 105 Barak 105's and its chevron, 612
 none), `modern-iaf/tests/test_sim_look.gd` (Ramon's
@@ -783,9 +798,9 @@ The photos are from 2017. Whether 802 wore the name, the bird and the band in 19
 |---|---|---|---|
 | roundel, fuselage | each side under the canopy, centre 4.30 m behind the nose tip and 0.34 m under the canopy sill (its top just under the sill) | 0.57 | white disc, blue Star of David to 0.79 of the radius[^commons802][^commons818] |
 | roundel, wings | above and under each wing on the outer panel, 4.9 m from the centre line, mid-chord | 0.60 | the same roundel[^underside][^above] |
-| name "פנתר" | each side behind the radome joint, centre 2.49 m behind the nose tip | 0.47 × 0.20 | blue Hebrew script, our strokes traced over the photo[^commons802] |
-| kill marks | above the name, centre 3.09 m behind the nose tip | 4 × 0.19 | Syrian roundels: red, white, black, three green stars[^commons802] |
-| tail number, nose | below the kill marks, centre 3.27 m behind the nose tip | 0.29 × 0.15 | blue square-cut digits[^commons802] |
+| name "פנתר" | the left side alone, behind the radome joint, centre 2.49 m behind the nose tip | 0.47 × 0.20 | blue Hebrew script, our strokes traced over the photo[^commons802] |
+| kill marks | the left side alone, above the name, centre 3.09 m behind the nose tip | 4 × 0.19 | Syrian roundels: red, white, black, three green stars[^commons802] |
+| tail number, nose | each side, on the left below the kill marks, centre 3.27 m behind the nose tip | 0.29 × 0.15 | blue square-cut digits[^commons802] |
 | red emblem | outer face of each fin, at the top | 0.13 × 0.24 | a red crowned drop (its meaning open)[^commons802] |
 | bird of prey | outer face of each fin, middle | 0.94 × 1.41 | black line drawing, facing forward, our own simplified one[^commons818][^twz] |
 | tail number, fins | outer face of each fin, low | 0.68 × 0.35 | black digits[^commons818] |
@@ -795,8 +810,9 @@ The sizes and places are measured on the photos, scaled by the roundel (0.57 m) 
 about 10 % (inferred: the camera angles). The nose roundels are about 15 % smaller than the IAF F-15I livery's of FlightGear
 (0.66 m) and 0.2 m higher; the wing roundels are 0.6 m instead of 0.8 m, 0.5–0.75 m further inboard and
 0.25–0.4 m further forward. The
-upper wing roundels are seen on one IAF Baz from above[^above]; that both wings carry them is inferred. That the
-name, kills and tail number are on both sides is inferred (the photos show the left side).
+upper wing roundels are seen on one IAF Baz from above[^above]; that both wings carry them is inferred. 802's right
+side carries the tail number alone, no name and no kill marks: three sharp air-to-air photos of November 2022 show
+it[^twz], as photos of eight other jets do (modern-iaf/docs/research/f15baz.md §2.6).
 
 The paint: the IAF's air superiority scheme is FS 36320 Dark Ghost Grey and FS 36375 Light Ghost Grey, from the
 F-15A/B in 1976[^ak]. FlightGear's grey is neutral; the photos of 802, white-balanced on its roundel's white, show a

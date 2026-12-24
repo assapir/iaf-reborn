@@ -1011,7 +1011,8 @@ fn tint(img: &mut RgbaImage) {
 /// jet's left), its width (m), its centre on the left half (our frame before the fit: x right, y up, z aft; m) and
 /// the way the surface faces there. The right half takes it mirrored across the centre line: text reads the same
 /// way there, art is mirrored (so it faces forward on both sides). `across`: a picture on a wing stands with its top
-/// outboard instead of forward. The Ra'am's roundels go on the same way ([`crate::raam`]).
+/// outboard instead of forward; `left_only`: the right half stays bare. The Ra'am's roundels go on the same way
+/// ([`crate::raam`]).
 pub(crate) struct Mark {
     pub(crate) png: &'static [u8],
     pub(crate) width: f32,
@@ -1019,6 +1020,7 @@ pub(crate) struct Mark {
     pub(crate) facing: V,
     pub(crate) text: bool,
     pub(crate) across: bool,
+    pub(crate) left_only: bool,
 }
 
 macro_rules! mark {
@@ -1026,7 +1028,15 @@ macro_rules! mark {
         $crate::f15::mark!($png, $w, $at, $facing, $text, false)
     };
     ($png:expr, $w:expr, $at:expr, $facing:expr, $text:expr, $across:expr) => {
-        $crate::f15::Mark { png: $png, width: $w, at: $at, facing: $facing, text: $text, across: $across }
+        $crate::f15::Mark {
+            png: $png,
+            width: $w,
+            at: $at,
+            facing: $facing,
+            text: $text,
+            across: $across,
+            left_only: false,
+        }
     };
 }
 
@@ -1040,10 +1050,17 @@ pub(crate) const DOWN: V = [0.0, -1.0, 0.0];
 /// The markings, measured on photos of 802 and its sister jets (docs/aircraft-models.md §6.1). Later ones lie over
 /// earlier ones.
 const MARKS: &[Mark] = &[
-    // The nose: the roundel under the canopy's rear, the name behind the radome, four kills, the tail number.
+    // The nose: the roundel under the canopy's rear, the name behind the radome and four kills (the left side alone:
+    // docs/aircraft-models.md §6.2), the tail number.
     mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.57, [-0.62, 0.66, -5.49], LEFT, true),
-    mark!(include_bytes!("../data/f15-livery/name_802.png"), 0.47, [-0.60, 0.60, -7.30], LEFT, true),
-    mark!(include_bytes!("../data/f15-livery/kills.png"), 0.82, [-0.62, 0.80, -6.70], LEFT, true),
+    Mark {
+        left_only: true,
+        ..mark!(include_bytes!("../data/f15-livery/name_802.png"), 0.47, [-0.60, 0.60, -7.30], LEFT, true)
+    },
+    Mark {
+        left_only: true,
+        ..mark!(include_bytes!("../data/f15-livery/kills.png"), 0.82, [-0.62, 0.80, -6.70], LEFT, true)
+    },
     mark!(include_bytes!("../data/f15-livery/serial_nose.png"), 0.29, [-0.62, 0.40, -6.52], LEFT, true),
     // A roundel above and under each wing, on the outer panel.
     mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.60, [-4.9, 0.58, 4.0], UP, true),
@@ -1089,8 +1106,9 @@ impl Placed {
     }
 }
 
-/// The markings `marks` both sides, each projected along its facing onto the livery's triangles that face that way
-/// within [`MARK_DEPTH`]: every texel sampled 3 × 3 on its triangles (smooth edges, also across the skin's seams).
+/// The markings `marks` on both sides (`left_only`: on the left), each projected along its facing onto the livery's
+/// triangles that face that way within [`MARK_DEPTH`]: every texel sampled 3 × 3 on its triangles (smooth edges, also
+/// across the skin's seams).
 pub(crate) fn paint(img: &mut RgbaImage, skin: &[Skin], marks: &[Mark]) -> Result<()> {
     let mut placed = Vec::new();
     for m in marks {
@@ -1104,7 +1122,7 @@ pub(crate) fn paint(img: &mut RgbaImage, skin: &[Skin], marks: &[Mark]) -> Resul
             })
             .collect();
         let h = m.width * size.1 as f32 / size.0 as f32;
-        for right in [false, true] {
+        for right in [false, true].into_iter().filter(|right| !(*right && m.left_only)) {
             let flip = |v: V| if right { [-v[0], v[1], v[2]] } else { v };
             let n = flip(m.facing);
             let (u, v) = if n[1].abs() > 0.5 && m.across {
@@ -1464,6 +1482,21 @@ mod tests {
             assert!(mid[2] > 150 && mid[0] < 60, "{x}: star {mid:?}");
             assert!(ring[0] > 220 && ring[2] > 220, "{x}: ring {ring:?}");
             assert_eq!(corner, Rgba([128, 128, 128, 255]), "{x}: corner");
+        }
+    }
+
+    /// 802's name and kill marks are on its left side alone (docs/aircraft-models.md §6.2).
+    #[test]
+    fn name_and_kills_on_the_left_only() {
+        let places = [(0.80, -6.70), (0.60, -7.30)];
+        for (x, (y, z)) in [-0.62f32, 0.62].into_iter().flat_map(|x| places.map(|p| (x, p))) {
+            let q = |dy: f32, dz: f32| [x, y + dy, z + dz];
+            let tri = [q(0.1, -0.2), q(0.1, 0.2), q(-0.1, 0.2)];
+            let skin = [(tri, [[x.signum(), 0.0, 0.0]; 3], [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]])];
+            let bare = RgbaImage::from_pixel(64, 64, Rgba([128, 128, 128, 255]));
+            let mut img = bare.clone();
+            paint(&mut img, &skin, MARKS).unwrap();
+            assert_eq!(img == bare, x > 0.0, "{x} {z}");
         }
     }
 

@@ -4,9 +4,10 @@
 # sun: [pitch, yaw], tail (0 the player's jet), tanks, gear, brake, canopy (0 to 1), gone (the canopy), ejected,
 # ground, sun_e (the sun's energy), night, dark (the night's ambient light), sky: [r, g, b], lod (the reduced meshes'
 # allowed error in pixels, 1 as in the game; more draws a far jet's meshes near), bias {part: its lod_bias}, load (a
-# ready-made load's id of the plane's unit: its stores, hung as the Hangar's jet hangs them, tanks with them)}] in the
-# model's frame (glTF: x right, y up, z aft; m). Writes SHOT_DIR/<name>.png. BENCH=<plane,plane>: instead, each
-# plane's frame time (ms, GPU) for 1 and 8 jets, its video memory and its primitives.
+# ready-made load's id of the plane's unit: its stores, hung as the Hangar's jet hangs them, tanks with them), more:
+# [[tail, x, y, z]] (other jets beside it, bare)}] in the model's frame (glTF: x right, y up, z aft; m). Writes
+# SHOT_DIR/<name>.png. BENCH=<plane,plane>: instead, each plane's frame time (ms, GPU) for 1 and 8 jets, its video
+# memory and its primitives.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOTS=<json> SHOT_DIR=<dir> -- \
 #     --log-file <temp> --path modern-iaf -s ../modern-iaf/tests/_baz_shot.gd
 extends "res://../tests/godot/base.gd"
@@ -121,6 +122,13 @@ func _shot(s: Dictionary, dir: String) -> void:
 	m.ejected = s.get("ejected", false)
 	for i in int(s.get("steps", 200)):
 		m.update(input, 0.05)
+	for o: Array in s.get("more", []):
+		var other: Node3D = _model_script.create(s.get("plane", "f15c"), 110, s.get("gear", false), int(o[0]))
+		vp.add_child(other)
+		other.position = Vector3(o[1], o[2], o[3])
+		other.show_conformal_tanks(s.get("tanks", false))
+		for i in int(s.get("steps", 200)):
+			other.update(input, 0.05)
 	if night:  # the strobe in its flash
 		m._strobe_phase = -m._time
 		m.update(input, 0.0)

@@ -13,7 +13,10 @@
 # shape; each mark is drawn on both sides, a number reading front to back on the left, art mirrored on the right (the
 # same paint seen from the other side; with `mirror` false, art that reads as text, read front to back on the left and
 # back to front on the right, as a number; with `inner`, on the inner face of each of two fins): as
-# decals, or, with `normal`, as quads (_quads).
+# decals, or, with `normal`, as quads (_quads). `region` [x, y, width, height]: the part of the picture that is the mark
+# (pixels: one picture for a fleet's names); `sides` [-1]: on the left alone ([1] the right, both if absent).
+# jets: {number: {name: the jet's own name, marks: [what that jet alone wears besides, its painted name and its kill
+# marks]}}.
 extends RefCounted
 
 ## The Settings autoload's script, for its statics: tests preload this before the autoloads exist.
@@ -24,7 +27,7 @@ const DIGITS := "res://shared/extra/models/tail_digits.png"  # tools/f16/digits.
 const FADE := 1200.0
 
 static var _atlases := {}  # atlas path -> Image
-static var _arts := {}  # "art path L/R" -> ImageTexture (R: mirrored)
+static var _arts := {}  # "art path L/R region" -> ImageTexture (R: mirrored)
 static var _specs := {}  # model path -> its tail.json ({} none), with "pool": the other jets' numbers
 static var _textures := {}  # "number pitch/height atlas" -> ImageTexture
 static var _taken := {}  # model path (or "model path ICAO": a base's own list) -> the jets numbered so far (next())
@@ -84,21 +87,23 @@ static func mark(scene: Node3D, model: String, k: int) -> void:
 		if art == "":
 			tex = _texture(full.right(int(m.get("digits", full.length()))), float(m.pitch) / h, m.get("atlas", DIGITS))
 		else:
-			tex = _art(art, false)
+			tex = _art(art, false, m.get("region", []))
 		var w := h * tex.get_width() / tex.get_height()
 		if m.has("normal"):
 			_quads(scene, m, i, full, tex, Vector2(w, h))
 			continue
 		var x0 := float(m.x[0])
 		var x1 := float(m.x[1])
-		for side in [-1.0, 1.0]:
+		for side: float in m.get("sides", [-1.0, 1.0]):
 			var d := Decal.new()
 			d.name = "tail_%s_%d%s" % ["number" if art == "" else "art", i, "L" if side < 0 else "R"]
 			d.set_meta("tail", full)
 			if art != "":
 				d.set_meta("art", art)
 			var out := Vector3(-side if m.get("inner", false) else side, 0, 0)
-			d.texture_albedo = tex if art == "" or out.x < 0 or not m.get("mirror", true) else _art(art, true)
+			d.texture_albedo = tex
+			if art != "" and out.x > 0 and m.get("mirror", true):
+				d.texture_albedo = _art(art, true, m.get("region", []))
 			var c: Array = m.get("colour", [1, 1, 1])
 			d.modulate = Color(c[0], c[1], c[2])
 			d.size = Vector3(w, x1 - x0, h)
@@ -127,7 +132,7 @@ static func _quads(scene: Node3D, m: Dictionary, i: int, full: String, tex: Text
 	var q := QuadMesh.new()
 	q.size = size
 	q.material = mat
-	for side in [-1.0, 1.0]:
+	for side: float in m.get("sides", [-1.0, 1.0]):
 		var n := Vector3(-side * float(m.normal[0]), float(m.normal[1]), 0).normalized()
 		var along := Vector3(0, 0, -side)  # the texture's left to right: front to back on the left side
 		var up := n.cross(along)
@@ -142,19 +147,26 @@ static func _quads(scene: Node3D, m: Dictionary, i: int, full: String, tex: Text
 		scene.add_child(mi)
 
 
-## The marks jet `full` wears: its squadron's (the `squadrons` entry whose `tails` hold its number), else the model's.
+## The marks jet `full` wears: its squadron's (the `squadrons` entry whose `tails` hold its number), else the model's,
+## and its own (`jets`).
 static func _marks(spec: Dictionary, full: String) -> Array:
+	var own: Array = spec.get("jets", {}).get(full, {}).get("marks", [])
 	for sq: Dictionary in spec.get("squadrons", []):
 		if full in sq.tails:
-			return sq.marks
-	return spec.get("marks", [])
+			return sq.marks + own
+	return spec.get("marks", []) + own
 
 
-## The art picture at `path` (ours, white or coloured on clear), mirrored left to right for the right side.
-static func _art(path: String, mirrored: bool) -> ImageTexture:
-	var key := "%s %s" % [path, "R" if mirrored else "L"]
+## The art picture at `path` (ours, white or coloured on clear) or its part `region`, mirrored left to right for the
+## right side.
+static func _art(path: String, mirrored: bool, region := []) -> ImageTexture:
+	var key := "%s %s %s" % [path, "R" if mirrored else "L", region]
 	if not _arts.has(key):
-		var img := Image.load_from_file(SettingsBase.readable(path))
+		var img: Image
+		if region.is_empty():
+			img = Image.load_from_file(SettingsBase.readable(path))
+		else:
+			img = _atlas(path).get_region(Rect2i(region[0], region[1], region[2], region[3]))
 		img.convert(Image.FORMAT_RGBA8)
 		img.fix_alpha_edges()  # its clear pixels take the paint's colour: no dark rim in the mipmaps
 		if mirrored:
@@ -181,17 +193,22 @@ static func _spec(model: String) -> Dictionary:
 	return _specs[key]
 
 
+## The picture at `path` that marks are cut from (the digits, a fleet's names), read once.
+static func _atlas(path: String) -> Image:
+	if not _atlases.has(path):
+		var a := Image.load_from_file(SettingsBase.readable(path))
+		a.convert(Image.FORMAT_RGBA8)
+		_atlases[path] = a
+	return _atlases[path]
+
+
 ## `number` in our digits (the atlas at `atlas`), `pitch` (from one digit to the next) in digit heights apart: white,
 ## the strokes' alpha.
 static func _texture(number: String, pitch: float, atlas: String) -> ImageTexture:
 	var key := "%s %.3f %s" % [number, pitch, atlas]
 	if _textures.has(key):
 		return _textures[key]
-	if not _atlases.has(atlas):
-		var a := Image.load_from_file(SettingsBase.readable(atlas))
-		a.convert(Image.FORMAT_RGBA8)
-		_atlases[atlas] = a
-	var at: Image = _atlases[atlas]
+	var at := _atlas(atlas)
 	var ch := at.get_height()
 	var cw := at.get_width() / 10
 	var step := roundi(pitch * ch)
