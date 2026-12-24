@@ -131,10 +131,11 @@ SECTIONS = [
             ("eitam", "The Eitam on its station.", "עיטם בעמדת הסיור שלו."),
             ("adir_refuel", "An Adir on the boom of the KC-46A Gideon, the air force's new tanker.",
              "אדיר בתדלוק אווירי ממטוס התדלוק החדש של חיל האוויר, גדעון (KC-46A)."),
-            ("refuel_hermon", "Two Ra'am and two Barak refuel from the Gideon over the snowy Hermon at sunset. The Ra'am "
-             "is the FlightGear F-15 by Enrique Laso and Richard Harrison (Zaretto), GPL-2.0-only.",
-             "שני מטוסי רעם ושני מטוסי ברק בתדלוק אווירי מגדעון מעל החרמון המושלג בשקיעה. הרעם הוא ה־\u2066F-15\u2069 של "
-             "FlightGear מאת Enrique Laso ו־Richard Harrison (Zaretto), \u2066GPL-2.0-only\u2069."),
+            ("refuel_hermon", "Two Ra'am and two Barak refuel from the Re'em, the air force's Boeing 707 tanker, over the "
+             "snowy Hermon at sunset. The Ra'am is the FlightGear F-15 by Enrique Laso and Richard "
+             "Harrison (Zaretto), GPL-2.0-only.",
+             "שני מטוסי רעם ושני מטוסי ברק בתדלוק אווירי ממטוס התדלוק ראם (בואינג 707) מעל החרמון המושלג בשקיעה. "
+             "הרעם הוא ה־\u2066F-15\u2069 של FlightGear מאת Enrique Laso ו־Richard Harrison (Zaretto), \u2066GPL-2.0-only\u2069."),
         ],
     },
     {
