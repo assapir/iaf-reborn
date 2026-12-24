@@ -13,6 +13,8 @@ const HDG_WINDOW: f64 = 30.0;
 const ROW: f64 = 9.0;
 /// The scales and data blocks this far in from the field's sides (`Field::inset`).
 const INSET: f64 = 10.0;
+/// A character's mean width (hud.gd `_arial_squeeze`).
+const CHAR_W: f64 = 5.0;
 /// The A-A range scale inboard of the altitude scale.
 const RANGE_HALF: f64 = 26.0;
 const RANGE_IN: f64 = 12.0;
@@ -41,7 +43,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
     // A GPS bomb's coordinates: its cues replace the target square (docs/weapons.md §13.3).
     let gps = w.gps.filter(|_| matches!(mode, 5 | 6));
     let o = &mut fr.outer;
-    let sc = f.inset(INSET);
+    let sc = f.inset(i.inset.unwrap_or(INSET));
     let tape_y = f.centre_y() + if i.gear_down { 10.0 } else { 0.0 };
     // Airspeed (left, increasing downward), altitude (right, increasing upward), heading (top).
     let k_kt = 2.0 * TAPE_HALF / KT_WINDOW;
@@ -72,31 +74,39 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
     heading(o, f, i.heading_deg);
     // Lower left: G (and Mach in A-A); lower right: the NAV window.
     let (lx, ly) = (sc.left, tape_y + TAPE_HALF + 12.0);
-    o.push(text((lx, ly), format!("{:.1}G", i.g), Align::Right));
+    if !i.no_g {
+        o.push(text((lx, ly), format!("{:.1}G", i.g), Align::Right));
+    }
     if aa {
         o.push(text((lx, ly + ROW), format!("{:.2}", i.mach), Align::Right));
     }
     if let Some(g) = gps {
         o.push(text((lx, ly + ROW), if g.pre { "PRE" } else { "VIS" }, Align::Right));
     }
+    let mut nav: Vec<(f64, String)> = Vec::new();
     if let Some(s) = i.steerpoint {
-        let rx = sc.right;
-        let steer = if ils.is_some() { "ILS-N" } else { "NAV" };
-        o.push(text((rx, ly), format!("{}   {steer}", s.number), Align::Left));
-        o.push(text((rx, ly + ROW), format!("N {:.1}", s.dist_m / NM), Align::Left));
+        let steer = i.steer.as_deref().unwrap_or(if ils.is_some() { "ILS-N" } else { "NAV" });
+        // The TACAN has no destination number.
+        let number = if s.number > 0 { format!("{}   ", s.number) } else { String::new() };
+        nav.push((0.0, format!("{number}{steer}")));
+        nav.push((1.0, format!("N {:.1}", s.dist_m / NM)));
         if let Some(t) = s.eta_s.filter(|_| w.tti.is_none()) {
-            o.push(text((rx, ly + 2.0 * ROW), format!("{} MIN", ((t / 60.0).round() as i64).min(99)), Align::Left));
+            nav.push((2.0, format!("{} MIN", ((t / 60.0).round() as i64).min(99))));
         }
     }
     // A released GPS bomb's time to impact in the time's row (ours, inferred; docs/real-hud.md "GPS bombs").
     if let Some(t) = w.tti {
-        o.push(text((sc.right, ly + 2.0 * ROW), tti_text(t), Align::Left));
+        nav.push((2.0, tti_text(t)));
     }
     // GSUP / GSDN under the window within 0.6° of the glide slope until it is captured (the bar's y is + below it,
     // the jet above the glide slope).
     if let Some((_, y)) = ils.filter(|(_, y)| !gs_captured && y.abs() <= GS_CUE_PX) {
-        o.push(text((sc.right, ly + 3.0 * ROW), if y > 0.0 { "GSDN" } else { "GSUP" }, Align::Left));
+        nav.push((3.0, if y > 0.0 { "GSDN" } else { "GSUP" }.to_string()));
     }
+    // On a glass that gives its own inset the window moves in as far as its longest line needs.
+    let wide = nav.iter().map(|(_, t)| t.chars().count()).max().unwrap_or(0) as f64 * CHAR_W;
+    let rx = if i.inset.is_some() { sc.right.min(f.right - wide) } else { sc.right };
+    o.extend(nav.into_iter().map(|(k, t)| text((rx, ly + k * ROW), t, Align::Left)));
     if aa && let (Some(t), Some(z)) = (i.target, i.dlz) {
         dlz_scale(o, sc.right - RANGE_IN, tape_y, RANGE_HALF, t, z);
         if t.range_m <= z.max && t.range_m >= z.min {
@@ -304,6 +314,37 @@ mod tests {
             })
         };
         assert!(y_of("400").unwrap() > y_of("300").unwrap());
+    }
+
+    #[test]
+    fn the_steering_knob_names_the_source_and_vi_hides_the_g() {
+        let mut i = Input { steer: Some("TCN".into()), no_g: true, ..input(Jet::F15) };
+        if let Some(s) = i.steerpoint.as_mut() {
+            s.number = 0;
+        }
+        let fr = frame(FIELD, &i, false);
+        let t = texts(&fr.outer);
+        assert!(t.contains(&"TCN") && !t.iter().any(|x| x.ends_with('G')), "{t:?}");
+    }
+
+    #[test]
+    fn an_inset_of_the_glass_keeps_every_label_on_it() {
+        let mut i = Input { inset: Some(27.0), alt_ft: 19_800.0, steer: Some("ILS-N".into()), ..input(Jet::F15) };
+        if let Some(s) = i.steerpoint.as_mut() {
+            (s.number, s.dist_m) = (12, 118.3 * NM);
+        }
+        let f = Field { left: -96.0, right: 96.0, ..FIELD };
+        for p in frame(f, &i, false).outer {
+            if let Prim::Text { at, text, align, .. } = p {
+                let w = text.chars().count() as f64 * CHAR_W;
+                let x = match align {
+                    Align::Left => at.0,
+                    Align::Right => at.0 - w,
+                    Align::Centre => at.0 - 0.5 * w,
+                };
+                assert!(x >= f.left && x + w <= f.right, "{text} from {x} to {}", x + w);
+            }
+        }
     }
 
     #[test]

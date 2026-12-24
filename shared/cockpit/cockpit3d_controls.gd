@@ -481,6 +481,7 @@ const GND_PWR_NODE := [1, 2, 0]
 ## The start-up switches of three positions (f16_controls.json `system`) and their command [id, p2]: MAIN PWR 210,
 ## the JFS 211, RDR ALT 219 with its index in sim_flight.gd SYSTEMS.
 const START_CMD := {"main_power": [210, 0], "starter": [211, 0], "rdr_alt": [219, 5]}
+const F15C_PANELS := preload("res://shared/cockpit/f15c_panels.gd")
 ## The F-35I's BATT (RESET / OFF / ON) and ENGINE (OFF / MOTOR / NORM): their command and the position over which they
 ## are on; MOTOR and RESET move the switch only (motoring and the battery's reset are not modelled).
 const F35_START := {"batt": [210, 0.5], "eng": [212, 1.5]}
@@ -521,6 +522,8 @@ const IFF_TOP_FIRST := ["iff_crypto", "iff_master", "iff_antenna"]
 ## System `name`'s state as its switch's position (`now` the switch's own); NAN: the switch keeps its own. `memo` keeps
 ## the state dictionaries read (the autopilot's, the TWD's, the CMDS's) for the other switches of the same sync.
 static func _system_state(tv: Object, name: String, now: float, memo := {}) -> float:
+	if name.begins_with("f15c_"):
+		return F15C_PANELS.state(tv, name, now)
 	match name:
 		"master_arm":  # SIMULATE / OFF / MASTER ARM (SIMULATE: player_weapons.gd master_sim)
 			if not tv.weapons.modern_f16:  # the others keep SIMULATE as a position only
@@ -727,6 +730,10 @@ func gens_on(system := "gen_") -> int:
 ## or state.
 func _system_put(name: String, v: float, was := NAN) -> void:
 	var cmd: Callable = get_parent().command
+	if name.begins_with("f15c_"):
+		if cmd.is_valid():
+			F15C_PANELS.put(cmd.get_object(), name, v)
+		return
 	if name in TWIN_SWITCHES:  # command 320: p1 the switch, p2 its position
 		var pos := roundi(v)
 		if name in GND_PWR_THREE:

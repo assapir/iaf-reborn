@@ -408,6 +408,13 @@ pub struct Input {
     pub speed_src: u8,
     /// The F-15E HUD's radar altitude (window 14A) turned off on the UFC's DATA 1.
     pub ralt_off: bool,
+    /// Modern IAF's F-15C: the steering mode knob's name in the NAV window (NAV, TCN, ILS-N, ILS-T; None: by the gear),
+    /// and its VI master mode, the only one without the g (TO 1F-15A-1 section I).
+    pub steer: Option<String>,
+    pub no_g: bool,
+    /// How far in from the glass's sides the F-15A/C HUD's scales stand (HUD px; the cockpit layout's [HUD] `Inset`),
+    /// None the display's own.
+    pub inset: Option<f64>,
     /// The F-15E HUD's command ground speed (kt) under the AoA, while the UFC's DATA 2 selects CG (TO p. 1-63).
     pub cg_kt: Option<f64>,
     pub aoa_deg: f64,

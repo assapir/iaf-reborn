@@ -68,8 +68,8 @@ impl IafFlightSounds {
     /// The F-15I's warnings this frame (`iaf_flight::ows`): `i` {g, allowable_g, alpha_deg, yaw_rate_dps, gear_down,
     /// airborne, agl_ft (absent: no radar height), law_ft (absent: LAW off), voice_busy, dt; the voice calls' lights
     /// eng_fire_l / _r, amad_fire, burn_thru_l / _r, obstacle, tf_fail, fuel_low, xfer_pump, bingo, ftit_c [left,
-    /// right]; power, jfs, silence}. Returns {hz, rate (beeps a second, 0 steady; hz 0: no tone), call (the clip's
-    /// VOC_BBETTY sub code, "" none), hush (VW SILENCE: stop the call playing)}.
+    /// right]; power, jfs, silence, f15c (the F-15C's set)}. Returns {hz, rate (beeps a second, 0 steady; hz 0: no
+    /// tone), call (the clip's VOC_BBETTY sub code, "" none), hush (VW SILENCE: stop the call playing)}.
     #[func]
     fn f15_warnings(&mut self, i: VarDictionary) -> VarDictionary {
         let f = |k: &str| num(&i, k).unwrap_or_default();
@@ -99,6 +99,7 @@ impl IafFlightSounds {
             power: b("power"),
             jfs: b("jfs"),
             silence: b("silence"),
+            f15c: b("f15c"),
             dt: f("dt"),
         });
         let (hz, rate) = o.tone.unwrap_or((0.0, 0.0));

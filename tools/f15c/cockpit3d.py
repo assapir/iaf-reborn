@@ -171,6 +171,29 @@ def pointer(node, m, rad, mats, recs, wide=0.0016, long=0.92, mat=None):
            [dict(rec, centre=[0, 0, 0], axis=r.face_axis(m, (0, 0, -1))) for rec in recs])
 
 
+def hsi_hands(m, rad, mats):
+    """The horizontal situation indicator's hands over its card (TO 1F-15A-1): the course arrow with its deviation bar,
+    the command heading marker on the rim and the bearing pointer across it; cockpit3d.gd _f15c_hsi turns them."""
+    box = kit.box
+
+    def hand(node, z, parts, prop, slide=None):
+        p = []
+        f35.placed(m, lambda: p.extend(box(node + "_%d" % i, (x * rad, y * rad, z), (w * rad, h * rad, 0.0004), mats.needle,
+                                           rot=(0, 0, a), bevel=0) for i, (x, y, w, h, a) in enumerate(parts)))
+        recs = [{"prop": "f15c/hsi/" + prop, "factor": 1.0, "offset": 0.0, "centre": [0, 0, 0],
+                 "axis": r.face_axis(m, (0, 0, -1))}]
+        if slide:
+            recs.append({"prop": "f15c/hsi/" + slide, "type": "translate", "axis": r.face_axis(m, (1, 0, 0)),
+                         "factor": 0.42 * rad / r.PRESENT_SCALE, "offset": 0.0})
+        r.anim(node, p, m @ Vector((0, 0, z)), recs)
+
+    hand("HSI_CRS", 0.0014, [(0, 0.52, 0.035, 0.36, 0), (0.05, 0.62, 0.035, 0.14, 40), (-0.05, 0.62, 0.035, 0.14, -40),
+                             (0, -0.52, 0.035, 0.36, 0)], "course")
+    hand("HSI_DEV", 0.0012, [(0, 0, 0.035, 0.62, 0)], "course", "deviation")
+    hand("HSI_BUG", 0.0016, [(-0.06, 0.93, 0.07, 0.10, 0), (0.06, 0.93, 0.07, 0.10, 0)], "heading")
+    hand("HSI_BRG", 0.0016, [(0, 0.80, 0.10, 0.10, 45), (0, -0.80, 0.05, 0.14, 0)], "bearing")
+
+
 def instruments(mats):
     for name, *box in F["cases"]:
         case(name, box, CASE_D, mats)
@@ -225,6 +248,7 @@ def instruments(mats):
     r.anim("HSI_CARD", [card], m.translation, [{"prop": "instrumentation/magnetic-compass/indicated-heading-deg",
                                                "centre": [0, 0, 0], "axis": r.face_axis(m, (0, 0, 1)), "factor": 1.0,
                                                "offset": 0.0}])
+    hsi_hands(m, rad, mats)
     rim("rim_HSI", m, rad, mats)
     f35.placed(m, lambda: (kit.box("hsi_lubber", (0, rad * 0.94, 0.0012), (0.0014, rad * 0.14, 0.0004), mats.needle, bevel=0),
                            kit.box("hsi_jet", (0, 0, 0.0012), (0.0014, 0.012, 0.0004), mats.needle, bevel=0),
@@ -293,11 +317,16 @@ def fuel(mats):
 
 # --- the displays --------------------------------------------------------------------------------------------------
 
-def key(node, m, w, h, mats, t="", cap=0.0025, prop=None):
-    """A push key; with a `node` it moves with a click."""
-    f35.placed(m, lambda: kit.box(f"c_{node}", (0, 0, 0.0016), (w, h, 0.0032), mats.hat, bevel=0.0007))
+def key(node, m, w, h, mats, t="", cap=0.0025, prop=None, mat=None, mark=None, round_=False):
+    """A push key; with a `node` it moves with a click. `mark`: a white line on it, (width, height)."""
+    mat, parts = mat or mats.hat, ["c_" + node]
+    f35.placed(m, lambda: kit.cyl(f"c_{node}", (0, 0, 0.0016), w / 2, 0.0032, mat, rot=(0, 0, 0)) if round_ else
+               kit.box(f"c_{node}", (0, 0, 0.0016), (w, h, 0.0032), mat, bevel=0.0007))
+    if mark:
+        f35.placed(m, lambda: kit.box(f"c_{node}_mark", (0, 0, 0.0033), (*mark, 0.0004), mats.label, bevel=0))
+        parts.append(f"c_{node}_mark")
     if prop:
-        f35.put_push(node, m, mats, prop, travel=0.0012, parts=["c_" + node])
+        f35.put_push(node, m, mats, prop, travel=0.0012, parts=parts)
     if t:
         bpy.context.view_layer.update()
         r.printed(lambda x, y: m @ Matrix.Translation((x, -y, 0.0)), 0, 0, t, cap, mats.label, node + "_print", tol=0.01)
@@ -378,7 +407,10 @@ def shade(mats, pts, d0, d1, t=0.0025):
 
 # The up-front control display's keys that the sim's up-front control has (its key numbers, iaf-avionics F15Key).
 UFC_KEYS = {"ENT": None, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "0": 0, "CLR": 11,
-            "MENU": 12, "DAT": 18, "MRK": 50}
+            "MENU": 12, "DAT": 18, "MRK": 50, "\u00b7": 41}
+# The keypad's second legends as the picture shows them: the Hebrew letters down the right edge, a Latin one below.
+UFC_LETTERS = {"2": ("דהו", "N"), "3": ("אבג", ""), "4": ("מנ", "W"), "5": ("יכל", "A"), "6": ("זחט", "E"),
+               "7": ("רשת", "R"), "8": ("צק", "S"), "9": ("סעפ", "B")}
 UFC_AT = {}
 MFD_AT = {}  # the lower left display's keys (<out>.json "buttons": cockpit3d.gd _attach)
 
@@ -397,32 +429,47 @@ def up_front(mats):
                                                                    ((x1 - x0) / 1000, (y1 - y0) / 1000, 0.006), mats.bezel, bevel=0))
     r.SCREENS["UFC_LCD"] = r.screen("UFC_LCD", ufcd(cx, cy, -0.002), dw / 1000, dh / 1000, mats.screen)
 
-    def put(name, x, y, kw, kh, t="", number=None, cap=0.0032):
-        if number is None:  # a key the sim's up-front control has none for: it moves
+    def put(name, x, y, kw, kh, t="", number=None, cap=0.0032, **k):
+        if number is None:  # a key the F-15's up-front control has none for: a node of its own
             node = "BAZ_UFCD_" + name.upper()
-            key(node, ufcd(x, y), kw, kh, mats, t, cap, prop="f15i/console/" + node.lower())
+            key(node, ufcd(x, y), kw, kh, mats, t, cap, prop="f15i/console/" + node.lower(), **k)
         else:
-            key("ufcd_" + name, ufcd(x, y), kw, kh, mats, t, cap)
+            key("ufcd_" + name, ufcd(x, y), kw, kh, mats, t, cap, **k)
             UFC_AT[number] = [round((x - cx) / dw + 0.5, 4), round(0.5 - (y - cy) / dh, 4)]
+
+    def on_key(x, y, t, cap):
+        r.printed(lambda a, b: ufcd(a, -b), x, -y, t, cap, mats.label, "ufcd_letters", tol=0.01)
     kx, ky, px, py = u["keypad"]
     for k in range(9):
         t = str(k + 1)
-        put(t, kx + px * (k % 3), ky - py * (k // 3), 0.0110, 0.0110, t, UFC_KEYS[t], 0.0045)
-    put("0", kx + px, 34, 0.0110, 0.0110, "0", 0, 0.0045)
-    for t, x, y in (("ENT", -78, 21), ("CLR", -57, 20), ("LNG", -57, 7), ("MRK", -43, 88), ("MENU", -89, -31),
-                    ("MSN", -89, -46), ("COM", -89, -73), ("DAT", -89, -88)):
-        put(t, x, y, 0.0165 if t == "MENU" else 0.0140, 0.0100, t, UFC_KEYS.get(t), 0.0032)
-    cursor = ufcd(-83, 5)
+        x, y = kx + px * (k % 3), ky - py * (k // 3)
+        put(t, x, y, 0.0115, 0.0115, number=UFC_KEYS[t], mat=mats.key_blue)
+        on_key(x - 2.6, y + 2.2, t, 0.0044)
+        hebrew, latin = UFC_LETTERS.get(t, ("", ""))
+        for n, c in enumerate(hebrew):
+            on_key(x + 3.6, y + 3.2 - 3.2 * n, c, 0.0017)
+        if latin:
+            on_key(x, y - 3.4, latin, 0.0020)
+    for k, (name, t, number) in enumerate((("0", "0", 0), ("DOT", "\u00b7", 41), ("MINUS", "-", None))):
+        put(name, kx + px * k, ky - py * 3, 0.0115, 0.0115, t, number, 0.0044, mat=mats.key_blue)
+    for t, word, x, y, kw in (("ENT", "ENTER", kx + px / 2, 20, 0.0245), ("CLR", "CLR", kx + px * 2, 20, 0.0115),
+                              ("LNG", "LNG", kx + px * 2, 6, 0.0115)):
+        put(t, x, y, kw, 0.0115, word, UFC_KEYS.get(t), 0.0045 if t == "ENT" else 0.0030, mat=mats.key_blue)
+    put("MRK", -43, 88, 0.0125, 0.0125, "MRK", UFC_KEYS["MRK"], 0.0026, round_=True)
+    for t, y in (("MENU", -31), ("MSN", -46), ("COM", -73), ("DAT", -88)):
+        put(t, -89, y, 0.0165, 0.0110, t, UFC_KEYS.get(t), 0.0032)
+    cursor = ufcd(-77, 3)
+    f35.placed(cursor, lambda: kit.cyl("ufcd_cursor_base", (0, 0, 0.0004), 0.0105, 0.0008, mats.knob, rot=(0, 0, 0)))
     f35.placed(cursor, lambda: (kit.box("ufcd_cursor_v", (0, 0, 0.0016), (0.007, 0.019, 0.0032), mats.hat, bevel=0.001),
                                 kit.box("ufcd_cursor_h", (0, 0, 0.0016), (0.019, 0.007, 0.0032), mats.hat, bevel=0.001)))
     f35.put_push("BAZ_UFCD_CURSOR", cursor, mats, "f15i/console/baz_ufcd_cursor", travel=0.0012,
                  parts=["ufcd_cursor_v", "ufcd_cursor_h"])
     for k, x in enumerate(u["soft_x"]):
-        put(f"top{k}", x, u["soft_top"], 0.0110, 0.0085)
-        put(f"bottom{k}", x, u["soft_bottom"], 0.0110, 0.0085)
+        put(f"top{k}", x, u["soft_top"], 0.0110, 0.0085, mark=(0.0007, 0.0045))
+        put(f"bottom{k}", x, u["soft_bottom"], 0.0110, 0.0085, mark=(0.0007, 0.0045))
     for k, y in enumerate(u["soft_side"]):
-        put(f"left{k}", cx - 51, y, 0.0075, 0.0100, number=31 + k)
-        put(f"right{k}", cx + 51, y, 0.0075, 0.0100, number=40 - k)
+        put(f"left{k}", cx - 51, y, 0.0075, 0.0100, number=31 + k, mark=(0.0045, 0.0007))
+        put(f"right{k}", cx + 51, y, 0.0075, 0.0100, number=40 - k, mark=(0.0045, 0.0007))
     for node, x, y in (("BAZ_UFCD_K1", -58, -31), ("BAZ_UFCD_K2", -58, -58), ("BAZ_UFCD_K3", 88, -31), ("BAZ_UFCD_K4", 88, -58)):
         f35.put_rotary(node, ufcd(x, y), mats, "f15i/console/" + node.lower(), (), slide=True, r=0.0085, h=0.013, ribs=14)
     # PWR, DSPLY, HUD, DAY / NIGHT / OFF along the bottom, each word over its switch; the INS rotary; MASTER CAUTION; AI, SAM.
@@ -433,10 +480,14 @@ def up_front(mats):
     t("HUD_DAY", ufcd(46, -84), mats, "f15i/hud/day", lo=0.0, hi=2.0, length=0.011)
     f35.REG["HUD_DAY"]["control"] = None  # (the Ra'am's DAY / AUTO / NIGHT: the sim's one switch)
     f35.REG["HUD_DAY"]["anim"][0].update(prop="f16/avionics/hud-brt-switch", factor=f35.TOGGLE_DEG / 2, offset=0.0)
-    f35.put_rotary("INS", ufcd(86, 2), mats, "f15i/sensor/ins", ("",) * 6, deg=36.0, r=0.0075, ribs=8)
+    # The picture's knob: OFF at the top, STORE and GC clockwise from it, a fourth word half hidden (NAV); two more blank.
+    f35.put_rotary("INS", ufcd(86, -4), mats, "f15i/sensor/ins", ("",) * 6, deg=36.0, r=0.0065, ribs=8)
+    for t_, x, y in (("OFF", 83.0, 8.6), ("STORE", 91.5, 8.6), ("GC", 97.5, 4.2), ("NAV", 98.6, -3.5)):
+        r.printed(lambda a, b: ufcd(a, -b), x, -y, t_, 0.0015, mats.label, "lbl_ufcd")
+    f35.REG["INS"]["anim"][0]["offset"] = 10.0
     f35.put_rotary("BAZ_UFCD_BRT", ufcd(84, -85), mats, "f15i/console/baz_ufcd_brt", (), slide=True, r=0.0055, h=0.010)
     for t_, x, y, cap in (("PWR", -73, -84, 3), ("DSPLY", -25, -75, 3), ("HUD", 11, -75, 3), ("DAY", 58, -78, 3),
-                          ("NIGHT", 60, -84, 3), ("OFF", 58, -90, 3), ("INS", 71, 2, 3), ("BRT", 70, -88, 3)):
+                          ("NIGHT", 60, -84, 3), ("OFF", 58, -90, 3), ("INS", 71, -4, 3), ("BRT", 70, -88, 3), ("CRSR", -63, -9, 2.4)):
         r.printed(lambda a, b: ufcd(a, -b), x, -y, t_, cap / 1000, mats.label, "lbl_ufcd")
     lamp = ufcd(85, 25, 0.0)
     r.lamp("lamp_master_caution_0", lamp, 0.022, 0.014, mats, "master_caution", "caution")
@@ -445,8 +496,11 @@ def up_front(mats):
         m = ufcd(x, 41)
         r.lamp("lamp_" + key_, m, 0.0115, 0.0095, mats, key_, "fire")
         r.lens_print("lamp_" + key_, t_, 0.0032, mats, m)
-    for k, y in enumerate((74, 63, 52)):
-        key(f"BAZ_UFCD_ROCKER_{k + 1}", ufcd(87, y), 0.016, 0.008, mats, prop=f"f15i/console/baz_ufcd_rocker_{k + 1}")
+    for k, (y, t) in enumerate(((74, "\u25e2 \u263c"), (63, "\u25e2 \u25d0"), (52, "\u25e2 ~"))):  # brightness, contrast, video
+        key(f"BAZ_UFCD_ROCKER_{k + 1}", ufcd(87, y), 0.018, 0.008, mats, t, 0.0032,
+            prop=f"f15i/console/baz_ufcd_rocker_{k + 1}")
+    f35.REG["BAZ_UFCD_ROCKER_1"]["control"] = {"prop": "f15i/console/baz_ufcd_rocker_1", "mode": "slide", "min": 0.0,
+                                               "max": 1.0, "step": 0.05, "wrap": False, "modelled": 1.0}
 
 
 # --- the panel's switches, handles and lamps -------------------------------------------------------------------------
@@ -934,6 +988,7 @@ def extra_materials(m, flat):
     mk = kit.material
     m.wheel_red = mk("gear_wheel_red", (0.11, 0.025, 0.018), roughness=0.6)
     m.key_grey = mk("key_grey", (0.22, 0.235, 0.26), roughness=0.6)
+    m.key_blue = mk("key_blue", (0.095, 0.135, 0.165), roughness=0.5)  # the up-front display's keypad (its picture)
     m.lamp_cap = mk("lamp_cap", (0.030, 0.016, 0.010), roughness=0.5)
     m.card = mk("card_white", (0.42, 0.43, 0.42), roughness=0.8)
     m.pickle = mk("pickle_red", (0.42, 0.012, 0.010), roughness=0.45)

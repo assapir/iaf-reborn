@@ -35,6 +35,33 @@ impl IafMpd {
             .collect()
     }
 
+    /// Another jet's displays on this frame (its definition's `displays`, `Mpd::fit`): {fixed [three format ids, "" the
+    /// menus'], formats [the menus' ids], program [[id, [master modes]]] (the colour display's rotation), cautions,
+    /// without [the BIT format's systems it does not have]}.
+    #[func]
+    fn fit(&mut self, d: VarDictionary) {
+        let list = |k: &str| d.get(k).and_then(|v| v.try_to::<VarArray>().ok()).unwrap_or_default();
+        let text = |a: &VarArray| a.iter_shared().map(|v| v.to_string()).collect::<Vec<_>>();
+        let (fixed, formats) = (text(&list("fixed")), text(&list("formats")));
+        self.mpd.bit.without = text(&list("without"));
+        let program: Vec<(String, Vec<u8>)> = list("program")
+            .iter_shared()
+            .filter_map(|v| v.try_to::<VarArray>().ok())
+            .map(|p| {
+                let modes = p.get(1).and_then(|m| m.try_to::<VarArray>().ok()).unwrap_or_default();
+                let bits = modes.iter_shared().filter_map(|m| m.try_to::<f64>().ok()).map(|m| m as u8).collect();
+                (p.get(0).map_or_else(String::new, |id| id.to_string()), bits)
+            })
+            .collect();
+        let refs: Vec<(&str, &[u8])> = program.iter().map(|p| (p.0.as_str(), p.1.as_slice())).collect();
+        self.mpd.fit(
+            [0, 1, 2].map(|u| fixed.get(u).map_or("", String::as_str)),
+            &formats.iter().map(String::as_str).collect::<Vec<_>>(),
+            &refs,
+            d.get("cautions").and_then(|v| v.try_to::<bool>().ok()).unwrap_or(true),
+        );
+    }
+
     /// Display `u`: {shown (a format id, "MENU" on a menu), format (the format under a menu), menu (0, 1, 2), prog,
     /// mm (-1 none), program [[id, master-mode bits]], legends [20, PB1 first], boxed [20], commanded (the take
     /// command bars), master, hud_cmd (the HUD commanded: "IN CMD"), cautions [[column, row, legend]] (fig. 1-11)}.
@@ -54,7 +81,7 @@ impl IafMpd {
             "legends" => &t.iter().map(GString::from).collect::<PackedStringArray>(),
             "boxed" => &b.iter().map(|x| x.to_variant()).collect::<VarArray>(),
             "commanded" => m.commanded(u), "master" => i64::from(m.master), "hud_cmd" => m.command.0.is_none(),
-            "cautions" => &cautions,
+            "cautions" => &cautions, "fixed" => m.fit.fixed[u].is_some(),
         }
     }
 
@@ -232,7 +259,7 @@ impl IafMpd {
         let names = |v: Vec<String>| v.iter().map(GString::from).collect::<PackedStringArray>();
         let options: VarArray =
             b.options(on_ground, tf_armed).into_iter().map(|(pb, t)| varray![i64::from(pb), t].to_variant()).collect();
-        let detail: VarArray = fm::detail(&fl).into_iter().map(|(n, go)| varray![n, go].to_variant()).collect();
+        let detail: VarArray = b.detail(&fl).into_iter().map(|(n, go)| varray![n, go].to_variant()).collect();
         vdict! {
             "options" => &options, "in_test" => &names(b.in_test.iter().map(|t| t.0.clone()).collect()),
             "failures" => &names(b.failures(&fm::failed_systems(&fl))), "auto" => b.auto, "testing" => b.testing(),

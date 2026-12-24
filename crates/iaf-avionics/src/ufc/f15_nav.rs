@@ -291,6 +291,12 @@ impl Ufc {
         let i = &mut self.f15.nav.iff;
         match name {
             "m4" => i.m4 = v.min(2),
+            // The F-15C's panel: the mode 4 code (0 A, 1 B) and the modes 1, 2, 3/A and C, each OUT (0) or ON.
+            "m4_code" => i.m4 = if i.m4 == 0 { 0 } else { 1 + v.min(1) },
+            "m1" => self.xpdr.on[0] = v > 0,
+            "m2" => self.xpdr.on[1] = v > 0,
+            "m3" => self.xpdr.on[2] = v > 0,
+            "mc" => self.xpdr.on[3] = v > 0,
             "crypto" => {
                 i.crypto = v.min(2);
                 i.zeroized |= i.crypto == 2;

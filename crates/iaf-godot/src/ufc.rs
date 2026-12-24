@@ -11,7 +11,9 @@ use iaf_avionics::cmds::{Dispense, Program};
 use iaf_avionics::comms::{Agency, Refusal, SILENCE_S, Sound};
 use iaf_avionics::ins::Align;
 use iaf_avionics::phrases;
-use iaf_avionics::ufc::{Air, Btn, CmdsEdit, Effect, EwsView, F15Key, Ins, Nav, Stpt, UHF_PRESETS, Ufc, VHF_PRESETS};
+use iaf_avionics::ufc::{
+    Air, Btn, CmdsEdit, Effect, EwsView, F15Key, Ins, Nav, Stpt, UHF_PRESETS, Ufc, VHF_PRESETS, ufcd,
+};
 
 /// `nav.ews` (IafEws.cmds_state's programs / bingo / opts, with chaff, flares, mode (name), aiff, intg (-1 none, 0
 /// SCAN, 1 LOS), friends, unknowns, dl, team, tracks), None when absent.
@@ -123,6 +125,7 @@ fn air_of(d: &VarDictionary) -> Air {
         kcas: num(d, "kcas").unwrap_or_default(),
         steer: small("steer_mode").unwrap_or_default(),
         ktas: num(d, "ktas").unwrap_or_default(),
+        mach: num(d, "mach").unwrap_or_default(),
         agl_ft: num(d, "agl_ft"),
         ap: small("ap").unwrap_or(0),
         ap_ralt: get(d, "ap_ralt").unwrap_or(false),
@@ -164,10 +167,13 @@ impl IafUfc {
         effect(self.ufc.press(b, &nav_of(&nav)))
     }
 
-    /// The F-15I's UFC key `key` (`ufc::F15Key::from_id`: command 250's numbers, docs/f15i.md §4.5). Returns as
-    /// press.
+    /// The F-15I's UFC key `key` (`ufc::F15Key::from_id`: command 250's numbers, docs/f15i.md §4.5; the F-15C
+    /// Baz's display's own, `ufc::ufcd::Key::from_id`). Returns as press.
     #[func]
     fn f15_press(&mut self, key: i64, nav: VarDictionary) -> VarDictionary {
+        if let Some(k) = ufcd::Key::from_id(key).filter(|_| self.ufc.f15.ufcd) {
+            return effect(self.ufc.ufcd_press(k, &nav_of(&nav), &air_of(&nav)));
+        }
         let Some(k) = F15Key::from_id(key) else { return VarDictionary::new() };
         effect(self.ufc.f15_press(k, &nav_of(&nav), &air_of(&nav)))
     }
@@ -176,6 +182,39 @@ impl IafUfc {
     #[func]
     fn f15_lines(&self, nav: VarDictionary) -> PackedStringArray {
         self.ufc.f15_lines(&nav_of(&nav), &air_of(&nav)).iter().map(GString::from).collect()
+    }
+
+    /// The unit is the F-15C Baz's up-front control display (its definition's `ufcd`; `ufc::ufcd`).
+    #[func]
+    fn set_ufcd(&mut self) {
+        self.ufc.f15.ufcd = true;
+    }
+
+    /// The UFCD's page (`Ufc::ufcd`; `nav` as f15_lines): {tabs, left, right [[text, boxed] each], title, radios [2],
+    /// jet [4], point [4], status [4] (texts), scratch, cursor (-1 none; 0-4 the left options, 5-9 the right)}.
+    #[func]
+    fn ufcd(&self, nav: VarDictionary) -> VarDictionary {
+        let s = self.ufc.ufcd(&nav_of(&nav), &air_of(&nav));
+        let cells =
+            |c: &[ufcd::Cell]| c.iter().map(|x| varray![x.text.as_str(), x.boxed].to_variant()).collect::<VarArray>();
+        let texts = |t: &[String]| t.iter().map(GString::from).collect::<PackedStringArray>();
+        vdict! {
+            "tabs" => &cells(&s.tabs), "left" => &cells(&s.left), "right" => &cells(&s.right), "title" => s.title.as_str(),
+            "radios" => &texts(&s.radios), "jet" => &texts(&s.jet), "point" => &texts(&s.point),
+            "status" => &texts(&s.status), "scratch" => s.scratch.as_str(), "cursor" => s.cursor.map_or(-1, i64::from),
+        }
+    }
+
+    /// The F-15C's consoles' radio, TACAN and ILS controls (`Ufc::panel`, `Ufc::set_panel`): `name`'s position (-1:
+    /// another name), and `name` turned to `v`.
+    #[func]
+    fn panel(&self, name: GString) -> i64 {
+        self.ufc.panel(&name.to_string()).unwrap_or(-1)
+    }
+
+    #[func]
+    fn set_panel(&mut self, name: GString, v: i64) -> bool {
+        self.ufc.set_panel(&name.to_string(), v)
     }
 
     /// The F-15I's INS model fitted with its drift rate (NM an hour: the aircraft definition's `ins.drift_nm_h`; 0, the
@@ -204,7 +243,7 @@ impl IafUfc {
     }
 
     /// An IFF switch on the remote intercom panel or the seat (`Ufc::f15_iff_switch`: "m4", "crypto", "master",
-    /// "reply", "antenna", "eject"); false: no such switch.
+    /// "reply", "antenna", "eject"; the F-15C's "m4_code", "m1", "m2", "m3", "mc"); false: no such switch.
     #[func]
     fn f15_iff_switch(&mut self, name: GString, v: i64) -> bool {
         self.ufc.f15_iff_switch(&name.to_string(), v.clamp(0, 2) as u8)
@@ -220,6 +259,11 @@ impl IafUfc {
             "master" => i.master.into(),
             "reply" => i.reply.into(),
             "antenna" => i.antenna.into(),
+            "m4_code" => i64::from(i.m4 == 2),
+            "m1" => self.ufc.xpdr.on[0].into(),
+            "m2" => self.ufc.xpdr.on[1].into(),
+            "m3" => self.ufc.xpdr.on[2].into(),
+            "mc" => self.ufc.xpdr.on[3].into(),
             _ => -1,
         }
     }

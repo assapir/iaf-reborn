@@ -12,7 +12,6 @@ const R := 38.0
 const MODES := ["TCN", "ILST", "GT", "ILSN", "NAV"]
 const RANGES := [5, 10, 20, 40, 80, 160]
 
-var cmd_hdg := 0.0
 var rng := 2
 
 
@@ -35,7 +34,7 @@ func draw(d) -> void:
 	d.line(C + Vector2(-3.5, -0.5), C + Vector2(3.5, -0.5), ink, d.BOLD)
 	d.line(C + Vector2(-1.5, 3.5), C + Vector2(1.5, 3.5), ink, d.LINE)
 	# The command heading marker on the card.
-	var hu := Vector2.from_angle(deg_to_rad(cmd_hdg - hdg - 90.0))
+	var hu := Vector2.from_angle(deg_to_rad(c.hsi_hdg - hdg - 90.0))
 	d.poly(
 		PackedVector2Array(
 			[C + hu * R, C + hu * (R + 3.0) + hu.orthogonal() * 2.0, C + hu * (R + 3.0) - hu.orthogonal() * 2.0]
@@ -50,7 +49,7 @@ func draw(d) -> void:
 	# The jet's navigation for IafUfc once a draw: the TACAN (TCN, ILST) or the steerpoint (ILSN, NAV, GT) the target.
 	var nav: Dictionary = c.ufc_nav() if c.ufc != null else {}
 	var tcn: Dictionary = c.ufc.tacan(nav) if c.ufc != null else {}
-	var stp := _steer(d)
+	var stp: Dictionary = c.steer_bearing()
 	var target := tcn if mode <= 1 else stp
 	d.line(C - cu * (R - 4.0), C - cu * 14.0, ink, d.LINE)
 	d.line(C + cu * 14.0, C + cu * (R - 4.0), ink, d.LINE)
@@ -116,7 +115,7 @@ func draw(d) -> void:
 		d.circle(C + au * (R + 1.2), 1.2, ink, d.LINE)
 	# The legends.
 	d.legend_pb(2, "HDG")
-	d.text(Vector2(3.0, 36.0), "%03d" % int(posmod(roundi(cmd_hdg), 360)), 4.5, ink)
+	d.text(Vector2(3.0, 36.0), "%03d" % int(posmod(roundi(c.hsi_hdg), 360)), 4.5, ink)
 	d.legend_pb(1, "▲")
 	d.legend_pb(3, "▼")
 	d.legend_pb(14, "CRS")
@@ -126,7 +125,8 @@ func draw(d) -> void:
 	d.legend_pb(18, "▼ RNG")
 	d.legend_pb(17, "▲ %d" % RANGES[rng])
 	for i in MODES.size():
-		d.legend_pb(6 + i, MODES[i], i == mode)
+		if i != 2 or c.f15e():  # ground track: the F-15E's only
+			d.legend_pb(6 + i, MODES[i], i == mode)
 	if int(c.state.get("ap_mode", 0)) == 2:  # fig. 1-34: "A/P shown here if selected"
 		d.text(Vector2(66.0 - d.text_width("A/P", 4.5) / 2.0, 104.0), "A/P", 4.5, ink)
 	# Ours: the INS alignment's titling as the HUD's window 16 (cockpit.gd ins15; TO p. 1-126 shows it on the HUD and
@@ -157,27 +157,14 @@ func _block(d, at: Vector2, title: String, brg: float, range_m: float, ink: Colo
 	d.text(at + Vector2(0, 10.0), "%02d:%02d:%02d" % [t / 3600, t / 60 % 60, t % 60], 4.2, ink)
 
 
-## The selected steerpoint: {number, bearing (true), range_m}; {} none.
-func _steer(d) -> Dictionary:
-	var c: Control = d.cockpit
-	var r: Array = c.steer_points() if c.ins_nav() else []  # as the HUD: no steerpoint before the INS navigates
-	var i: int = c.steer_index()
-	if i < 0 or i >= r.size():
-		return {}
-	var w: Dictionary = r[i]
-	var v: Vector2 = w.world - c.state.world
-	return {
-		"number": int(w.get("number", i + 1)), "bearing": c.true_deg(rad_to_deg(atan2(v.x, v.y))), "range_m": v.length()
-	}
-
-
 func press(d, pb: int) -> void:
 	match pb:
 		1, 3:
-			cmd_hdg = fposmod(cmd_hdg + (1.0 if pb == 1 else -1.0), 360.0)
+			d.cockpit.hsi_hdg = fposmod(d.cockpit.hsi_hdg + (1.0 if pb == 1 else -1.0), 360.0)
 		15, 13:
 			d.cockpit.hsi_crs = fposmod(d.cockpit.hsi_crs + (1.0 if pb == 15 else -1.0), 360.0)
 		17, 18:
 			rng = clampi(rng + (1 if pb == 17 else -1), 0, RANGES.size() - 1)
 		6, 7, 8, 9, 10:
-			d.cockpit.hsi_mode = pb - 6
+			if pb != 8 or d.cockpit.f15e():
+				d.cockpit.hsi_mode = pb - 6

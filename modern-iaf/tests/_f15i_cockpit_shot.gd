@@ -13,6 +13,10 @@
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
 # SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
 # SHOT_ONLY=<name>[,<name>…]: only those. Night: pass `-- --hour 22` (files *_night.png).
+# SHOT_SCRAMBLE=<s>: that long into the Scramble, which starts in the air with enemies, not the start on the ground.
+# SHOT_SEED=<n>: the Scramble's draw (its enemy).
+# SHOT_FACE=<km>: with it, that far from the nearest enemy aircraft and pointed at it (a target on the radar, its
+# radar on the warning display).
 # SHOT_FIRE_TEST=1: the powered views with FIRE EXT held at TEST (both engine fire lights lit).
 # SHOT_ADF=1: UHF 1's ADF on (the HSI's ADF symbol on Ramon's tower, docs/f15i.md §4.4).
 # SHOT_UFC=menu: the UFC's MENU 1 (docs/f15i.md §4.5; else its DATA 1); the "ufc" view is its close-up.
@@ -58,6 +62,7 @@ const RAAM := 5  # the unit record f15i's number (modern-iaf/data/db/units/f15i.
 ## Another F-15's (_f15c_cockpit_shot.gd): the pictures' first name and its views.
 var tag := "f15i"
 var views := VIEWS
+var unit := RAAM
 
 
 func run() -> void:
@@ -74,12 +79,24 @@ func run() -> void:
 	var only := OS.get_environment("SHOT_ONLY").split(",", false)
 	var s := settings()
 	var mpd := OS.get_environment("SHOT_MPD")
-	var m: Dictionary = s.load_json(s.assets_dir().path_join(MISSIONS).path_join(MISSION + ".json"))
+	var scramble := float(OS.get_environment("SHOT_SCRAMBLE"))
+	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
+	if OS.get_environment("SHOT_SEED") != "":
+		fc.seed = int(OS.get_environment("SHOT_SEED"))
+	if scramble > 0.0:
+		check(fly_gd.prepare_free(sim_mission(MISSION), fc), "the Scramble")
+	var m: Dictionary = (
+		s.mission_files_override[0].data
+		if scramble > 0.0
+		else s.load_json(s.assets_dir().path_join(MISSIONS).path_join(MISSION + ".json"))
+	)
 	for e in m.entities.items:
 		if String(e.get("0x2bc", "")) == "Player1":
-			e["0x2c6"] = RAAM
+			e["0x2c6"] = unit
 	fly_gd.set_jet(m)
 	s.mission_files_override = [{"name": MISSION, "data": m}]
+	if scramble > 0.0:
+		s.free_combat = fc
 	var tv: Node = await start_mission(int(m.sim.menu_id))
 	s.mission_files_override = []
 	tv.addon.out_dir = out
@@ -95,9 +112,14 @@ func run() -> void:
 			print("hidden ", nd.get_path())
 	if only.is_empty() or "cold" in only:
 		await _shot(tv, ["cold", -1.98, -4.41, 83.3], dir, night)
-	tv._press([200, 0, 0])  # Start engine: the whole start, the displays powered
-	Engine.time_scale = 8.0
-	await fly(tv, 90.0)
+	if scramble > 0.0:
+		await fly(tv, scramble)
+		if OS.get_environment("SHOT_FACE") != "":
+			await _face(tv, float(OS.get_environment("SHOT_FACE")) * 1000.0)
+	else:
+		tv._press([200, 0, 0])  # Start engine: the whole start, the displays powered
+		Engine.time_scale = 8.0
+		await fly(tv, 90.0)
 	Engine.time_scale = 1.0
 	await fly(tv, 1.0)
 	check(tv.cockpit.power == 2, "powered after the start (%s)" % tv.cockpit.power)
@@ -142,10 +164,32 @@ func run() -> void:
 		night += "_open"
 	for v in views:
 		if only.is_empty() or v[0] in only:
+			if OS.get_environment("SHOT_TEWS_TEST") != "":  # the threat display's SYS TEST pattern
+				tv.weapons.ews.twd_button(4)
 			await _shot(tv, v, dir, night)
 	if OS.get_environment("SHOT_PROBE") != "":
 		await _probe(tv, dir)
 	await _gens(tv)
+
+
+func _face(tv: Node, dist: float) -> void:
+	var own: Vector3 = tv.weapons.own().pos
+	var foes: Array = tv.weapons._units().filter(
+		func(u: Dictionary) -> bool:
+			return u.hostile and int(u.klass) in tv.weapons.ews.AIRCRAFT and u.vel.length() > 120.0
+	)
+	check(not foes.is_empty(), "an enemy aircraft to face")
+	if foes.is_empty():
+		return
+	foes.sort_custom(func(a, b): return a.pos.distance_to(own) < b.pos.distance_to(own))
+	var foe: Vector3 = foes[0].pos
+	var way := -Vector3(foes[0].vel.x, foes[0].vel.y, 0.0).normalized()  # nose to nose
+	print("facing ", foes[0].key, " at ", foe, " of ", foes.size())
+	var h := atan2(way.x, way.y)
+	var at: Vector3 = tv.world_to_scene(foe - way * dist)
+	var vel := Vector3(sin(h), 0, -cos(h)) * 247.0
+	tv.flight.start(settings().own_dir(), tv.player.fm_section, at, Vector3(0, 0, rad_to_deg(h)), vel, airborne_flags())
+	await fly(tv, 8.0)  # the radar's sweeps over it
 
 
 ## SHOT_PROBE=1: the main panel's light, printed, and the photo view again with each term knocked out (its emitted day

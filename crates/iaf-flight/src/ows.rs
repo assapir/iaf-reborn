@@ -229,6 +229,13 @@ impl Call {
         ][self as usize]
     }
 
+    /// In the F-15C's voice set (TO 1F-15A-1, after TO 1F-15-857; modern-iaf/docs/research/f15baz.md §10.7): the
+    /// engine fires, the AMAD fire, FTIT overtemperature, bingo fuel and fuel low.
+    pub fn f15c(self) -> bool {
+        use Call::*;
+        matches!(self, EngineFireL | EngineFireR | AmadFire | OvertempL | OvertempR | FuelLow | BingoFuel)
+    }
+
     /// Said while its condition lasts (p. 1-39), not once.
     pub fn continuous(self) -> bool {
         matches!(self, Call::ObstacleAhead | Call::TfFailed | Call::OverG)
@@ -291,6 +298,8 @@ pub struct In {
     pub jfs: bool,
     /// VW SILENCE pressed this frame.
     pub silence: bool,
+    /// The F-15C's smaller set ([`Call::f15c`]), its tones without the F-15E's high-AOA steps.
+    pub f15c: bool,
     pub dt: f64,
 }
 
@@ -356,7 +365,7 @@ impl Warnings {
         let level = |u: f64| [28.0, 30.0, 33.0].iter().filter(|t| u >= **t).count() as u8;
         let up = level(u);
         self.aoa_level = if up >= self.aoa_level { up } else { level(u + 1.0).min(self.aoa_level) };
-        if i.gear_down || !i.airborne {
+        if i.gear_down || !i.airborne || i.f15c {
             self.aoa_level = 0;
         }
         // The OWS: the first tone at 85 % or 1 g below the limit, whichever is lower; no limit given (0), no OWS.
@@ -411,8 +420,10 @@ impl Warnings {
             Call::TransferPump => l.xfer_pump,
             Call::BingoFuel => l.bingo,
         };
-        let on =
-            Call::ALL.iter().filter(|c| holds(**c) && (i.power || (i.jfs && c.on_jfs()))).fold(0, |m, c| m | c.bit());
+        let on = Call::ALL
+            .iter()
+            .filter(|c| holds(**c) && (!i.f15c || c.f15c()) && (i.power || (i.jfs && c.on_jfs())))
+            .fold(0, |m, c| m | c.bit());
         self.said &= on;
         if i.silence {
             self.silence_s = SILENCE_S;
@@ -442,6 +453,26 @@ mod tests {
 
     fn flying() -> In {
         In { g: 1.0, allowable_g: 9.0, alpha_deg: 3.0, airborne: true, power: true, dt: 0.1, ..In::default() }
+    }
+
+    #[test]
+    fn the_f15c_says_only_its_own_calls() {
+        let all = Lights {
+            fire: [true, false],
+            burn_thru: [true; 2],
+            obstacle: true,
+            tf_fail: true,
+            xfer_pump: true,
+            bingo: true,
+            ..Lights::default()
+        };
+        let i = In { f15c: true, allowable_g: 0.0, g: 8.0, alpha_deg: 35.0, lights: all, ..flying() };
+        let mut w = Warnings::default();
+        let said: Vec<_> = (0..4).map(|_| w.step(&i)).collect();
+        assert_eq!(said.iter().filter_map(|o| o.call).collect::<Vec<_>>(), [Call::EngineFireL, Call::BingoFuel]);
+        assert!(said.iter().all(|o| o.tone.is_none()), "no OWS tone and none of the F-15E's high-AOA steps");
+        let gear = In { gear_down: true, ..i };
+        assert_eq!(w.step(&gear).tone.map(|t| t.0), Some(HIGH_HZ), "the 30-unit tone with the gear down");
     }
 
     #[test]

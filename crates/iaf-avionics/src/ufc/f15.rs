@@ -77,6 +77,8 @@ pub enum F15Page {
     Ky58,
     /// The A/G delivery submenu (MENU 2 PB2).
     AgDlvry,
+    /// The F-15C Baz's display: UHF 1's (false) or 2's preset list, channels 1-10 or 11-20 (`ufcd.rs`).
+    Presets(bool, bool),
 }
 
 /// The update submenus' names (fig. 1-20).
@@ -110,6 +112,7 @@ impl F15Page {
             F15Page::DirRng(..) => "DIR/RNG",
             F15Page::Ky58 => "KY-58",
             F15Page::AgDlvry => "A/G DLVRY",
+            F15Page::Presets(..) => "PRST LIST",
         }
     }
 }
@@ -230,6 +233,10 @@ pub struct F15 {
     pub presets: [u32; 20],
     /// The radios' guard, KY-58, Have Quick, transmitting radio and volumes.
     pub comms: Comms,
+    /// The unit is the F-15C Baz's up-front control display (`ufcd.rs`; its definition's `ufcd`): no autopilot, JTIDS
+    /// or NAV FLIR options; and the option its cursor is on.
+    pub ufcd: bool,
+    pub cursor: Option<u8>,
 }
 
 impl Default for F15 {
@@ -264,6 +271,8 @@ impl Default for F15 {
             nav: F15Nav::default(),
             presets: UHF_PRESETS,
             comms: Comms::default(),
+            ufcd: false,
+            cursor: None,
         }
     }
 }
@@ -273,6 +282,7 @@ impl Default for F15 {
 pub struct Air {
     pub kcas: f64,
     pub ktas: f64,
+    pub mach: f64,
     /// The radar altimeter's height (ft), None when it is off or out of track.
     pub agl_ft: Option<f64>,
     /// The autopilot's mode: 0 off, 1 level, 2 NAV (shared/controls/autopilot.gd).
@@ -297,11 +307,21 @@ pub struct Air {
     pub align: Align,
 }
 
+/// Between a row's left and right text, uncut: the UFCD shows them at its two sides (`ufcd.rs`), the UFC in one line of
+/// [`W15`] characters ([`line`]).
+pub(super) const GAP: char = '\u{a0}';
+
 /// One row: `l` from the left, `r` to the right edge.
 pub(super) fn row(l: &str, r: &str) -> String {
+    format!("{l}{GAP}{r}")
+}
+
+/// A row in the UFC's [`W15`] characters, the right text cut at its left where the two do not fit.
+fn line(row: &str) -> String {
+    let (l, r) = row.split_once(GAP).unwrap_or((row, ""));
     let l: String = l.chars().take(W15).collect();
     let room = W15 - l.chars().count();
-    let r: String = r.chars().rev().take(room).collect::<Vec<_>>().into_iter().rev().collect();
+    let r: String = r.chars().skip(r.chars().count().saturating_sub(room)).collect();
     format!("{l}{r:>room$}")
 }
 
@@ -330,6 +350,11 @@ fn milli(s: &str, int_digits: usize) -> Option<u32> {
         None if s.len() > int_digits => format!("{s:0<width$}", width = int_digits + 3)[..int_digits + 3].parse().ok(),
         None => Some(s.parse::<u32>().ok()? * 1000),
     }
+}
+
+/// A UHF frequency typed (kHz): 225.000 to 399.975 MHz.
+pub(super) fn uhf_khz(s: &str) -> Option<u32> {
+    milli(s, 3).filter(|v| (225_000..=399_975).contains(v))
 }
 
 /// A TF set clearance the TFR has (ft).
@@ -383,6 +408,20 @@ impl Ufc {
 
     /// The UFC's six rows of [`W15`] characters.
     pub fn f15_lines(&self, nav: &Nav, air: &Air) -> [String; ROWS] {
+        let blank = match self.f15.clr {
+            3 => 4,
+            4 => ROWS,
+            _ => 0,
+        };
+        let mut r = self.f15_rows(nav, air);
+        for (k, l) in r.iter_mut().enumerate() {
+            *l = if k < blank { " ".repeat(W15) } else { line(l) };
+        }
+        r
+    }
+
+    /// The rows as the pages write them, [`GAP`] between a row's two sides.
+    pub(super) fn f15_rows(&self, nav: &Nav, air: &Air) -> [String; ROWS] {
         let f = &self.f15;
         let mut r: [String; ROWS] = std::array::from_fn(|_| String::new());
         // The navigation submenus read the truth (the TACAN measures it); the data pages the jet where its PP keeping
@@ -410,7 +449,8 @@ impl Ufc {
                     let ralt = air.agl_ft.map_or("R".into(), |h| format!("R {}", (h / 10.0).round() as i64 * 10));
                     r[0] = row(&l1, &str_row());
                     r[1] = row(&format!("C {}", air.kcas.round() as i64), &format!("B {}", nav.alt_ft.round() as i64));
-                    r[2] = row(&star(f.speed == 1, format!("T {}", air.ktas.round() as i64)), &star(f.ralt, ralt));
+                    let ralt = if f.ufcd { String::new() } else { star(f.ralt, ralt) };
+                    r[2] = row(&star(f.speed == 1, format!("T {}", air.ktas.round() as i64)), &ralt);
                     let r4 = if f.wind {
                         format!("W {:03}/{}", nav.wind_from_deg.round() as i64 % 360, nav.wind_kt.round() as i64)
                     } else {
@@ -463,13 +503,11 @@ impl Ufc {
                         }
                         _ => format!("{}IFF {}", colon(!modes.is_empty()), modes.join("/")),
                     };
-                    r[0] = row(
-                        &format!("{}LAW {}", if f.law { "*" } else { " " }, self.alow_ft.round() as i64),
-                        &str_row(),
-                    );
+                    let law = format!("{}LAW {}", if f.law { "*" } else { " " }, self.alow_ft.round() as i64);
+                    r[0] = row(if f.ufcd { "" } else { &law }, &str_row());
                     r[1] = row(
                         &format!("{}TCN {}{}", colon(self.tcn_on), self.tcn_chan, if self.tcn_y { 'Y' } else { 'X' }),
-                        &ap_status(air.ap),
+                        &if f.ufcd { String::new() } else { ap_status(air.ap) },
                     );
                     // The AAI's mode and code, its colon after it, a space from the IFF's: with too little room the colon
                     // gives way, then the code's last digits (fig. 1-19 shows "AAI3-432 :" for 3-4321).
@@ -508,11 +546,12 @@ impl Ufc {
                     // (PB7, `*` on) as fig. 1-39's. A/G DLVRY (PB2) opens its submenu (p. 1-65).
                     let jtids = nav.ews.as_ref().is_some_and(|e| e.dl);
                     let mhz = self.ils_khz;
-                    r[0] = row(&format!("{}JVC {}", if jtids { ":" } else { " " }, f.jvc), "KY-58");
-                    r[1] = row(" A/G DLVRY", "UPDT SEL");
+                    let jvc = format!("{}JVC {}", if jtids { ":" } else { " " }, f.jvc);
+                    r[0] = row(if f.ufcd { "" } else { &jvc }, "KY-58");
+                    r[1] = row(if f.ufcd { "" } else { " A/G DLVRY" }, "UPDT SEL");
                     r[2] = row(
                         &format!("{}ILS {}.{:02}", if f.ils_on { ":" } else { " " }, mhz / 1000, mhz % 1000 / 10),
-                        &format!("JMC {}", f.jmc),
+                        &if f.ufcd { String::new() } else { format!("JMC {}", f.jmc) },
                     );
                     r[3] = row(
                         &format!(" PP-{}", f.nav.ins.source.name()),
@@ -611,7 +650,7 @@ impl Ufc {
                     };
                     r[3] = row(&format!("{}{wod}", colon(u.wod.is_some())), "");
                 }
-                // The navigation and IFF submenus: `nav_lines` above.
+                // The navigation and IFF submenus: `nav_lines` above; the UFCD's preset list: `ufcd.rs`.
                 _ => {}
             }
         }
@@ -641,14 +680,6 @@ impl Ufc {
             "{ch1}{:>room$} {ch2}",
             self.scratch.chars().rev().take(room).collect::<Vec<_>>().into_iter().rev().collect::<String>()
         );
-        let blank = match f.clr {
-            3 => 4,
-            4 => ROWS,
-            _ => 0,
-        };
-        for (k, l) in r.iter_mut().enumerate() {
-            *l = if k < blank { " ".repeat(W15) } else { row(l, "") };
-        }
         r
     }
 
@@ -686,16 +717,12 @@ impl Ufc {
             }
             F15Key::Digit(d) => {
                 // SHF: the letter or sign on the key (fig. 1-18: A 1, N 2, B 3, W 4, M 5, E 6, : 7, S 8, C 9, - 0).
-                let c = if shift { b"-ANBWME:SC"[usize::from(d)] as char } else { (b'0' + d) as char };
-                if self.scratch.chars().count() < 12 {
-                    self.scratch.push(c);
-                }
+                let letters = if self.f15.ufcd { super::ufcd::LETTERS } else { b"-ANBWME:SC" };
+                self.type_char(if shift { letters[usize::from(d)] as char } else { (b'0' + d) as char });
                 Effect::None
             }
             F15Key::Dot => {
-                if self.scratch.chars().count() < 12 {
-                    self.scratch.push('.');
-                }
+                self.type_char('.');
                 Effect::None
             }
             F15Key::Shf => {
@@ -713,7 +740,8 @@ impl Ufc {
                     self.scratch.clear();
                 }
                 if !(self.f15.clr == 3 && typed) {
-                    self.f15.clr = (self.f15.clr + 1).min(4);
+                    // (the F-15C's display keeps its page)
+                    self.f15.clr = (self.f15.clr + 1).min(if self.f15.ufcd { 1 } else { 4 });
                 }
                 Effect::None
             }
@@ -737,6 +765,7 @@ impl Ufc {
                 self.ident(nav.tod_s);
                 Effect::None
             }
+            F15Key::Ap if self.f15.ufcd => Effect::None,
             F15Key::Ap => {
                 // TO p. 1-30: the basic autopilot engaged (with the steer mode preselected, coupled), the autopilot
                 // submenu shown.
@@ -812,8 +841,20 @@ impl Ufc {
         }
     }
 
+    /// One more character in the scratchpad, while it has room.
+    pub(super) fn type_char(&mut self, c: char) {
+        if self.scratch.chars().count() < 12 {
+            self.scratch.push(c);
+        }
+    }
+
     /// Option button `pb` with the scratchpad `s` (empty: its submenu or its next setting). None: `s` refused.
     fn option(&mut self, pb: u8, s: &str, nav: &Nav, air: &Air) -> Option<Effect> {
+        if self.f15.ufcd
+            && let Some(fx) = self.ufcd_option(pb, s)
+        {
+            return fx;
+        }
         // The navigation and IFF submenus (`f15_nav.rs`); an entry one of them cannot read falls through and is
         // refused below.
         if pb != 5
@@ -939,7 +980,7 @@ impl Ufc {
                 u.on = !u.on;
             }
             (F15Page::Uhf(two), 10) if !blank => {
-                let khz = milli(s, 3).filter(|v| (225_000..=399_975).contains(v))?;
+                let khz = uhf_khz(s)?;
                 let r = if two { f.uhf2 } else { self.uhf };
                 f.presets[usize::from(r.preset.clamp(1, 20) - 1)] = khz;
             }
@@ -1009,7 +1050,7 @@ impl Ufc {
                 }
             }
             // The ILS's frequency with its decimal point (TO p. 1-62: only manual UHF frequencies may leave it out).
-            (F15Page::Menu2, 3) => match milli(s, 3).filter(|_| s.contains('.')) {
+            (F15Page::Menu2, 3) => match milli(s, 3).filter(|_| f.ufcd || s.contains('.')) {
                 None if blank => f.ils_on = !f.ils_on,
                 Some(v) if (108_100..=111_950).contains(&v) => self.ils_khz = v,
                 _ => return None,
@@ -1035,11 +1076,11 @@ impl Ufc {
     }
 
     /// UHF 1 or 2: 1–20 a preset, else a frequency of 225.000–399.975 MHz (typed with or without its point).
-    fn radio(&mut self, two: bool, s: &str) -> bool {
+    pub(super) fn radio(&mut self, two: bool, s: &str) -> bool {
         let r = if two { &mut self.f15.uhf2 } else { &mut self.uhf };
-        match (s.parse::<u32>().ok(), milli(s, 3)) {
+        match (s.parse::<u32>().ok(), uhf_khz(s)) {
             (Some(v @ 1..=20), _) => *r = Radio { preset: v as u8, manual: None },
-            (_, Some(khz)) if (225_000..=399_975).contains(&khz) => r.manual = Some(khz),
+            (_, Some(khz)) => r.manual = Some(khz),
             _ => return false,
         }
         self.f15.comms.uhf[usize::from(two)].guard_ch = false;

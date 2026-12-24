@@ -216,6 +216,11 @@ Terms used on this page:
   288 (command 307), Ctrl + Alt + Q, is the intercom panel's voice warning silence, a minute
   ([f15i.md](f15i.md) §4.5, §6). Records 266–279 are empty slots. The VOL and BRT knobs are clicked in the 3D
   cockpit. Shift + N (record 255) flips its night-vision goggles too.
+  The F-15C Baz's up-front control display ([f15baz.md](../modern-iaf/docs/research/f15baz.md) §11.4) takes the same
+  records: the digits, CLR, MENU, DATA, MARK, SHF (its LNG key), UHF 1 / UHF 2 (that radio's page, or with a number typed
+  its channel or frequency), the option buttons and the channel knobs. Its own keys (MSN, COM, ENT, the cursor, the minus,
+  the tabs) and its radar, radio, IFF, TACAN and ILS panels are clicked; the radar, the master modes and the
+  countermeasures keep the F-15I's keys.
   The F-15I's console switches used in flight (command 326, `terrain_view.gd JET_SWITCHES`, [f15i.md](f15i.md) §4.1)
   take Ctrl + Alt keys, records 306–318: F the fuel dump, C the CFT emergency transfer's next position, B / V the
   bingo index 100 lb up / down (the sim's one bingo setting, `Settings.bingo_lbs`, as the F-16's DED BINGO), K the

@@ -1649,6 +1649,85 @@
     "offset": 0.0
    }
   ],
+  "HSI_CRS": [
+   {
+    "prop": "f15c/hsi/course",
+    "factor": 1.0,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "HSI_DEV": [
+   {
+    "prop": "f15c/hsi/course",
+    "factor": 1.0,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   },
+   {
+    "prop": "f15c/hsi/deviation",
+    "type": "translate",
+    "axis": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "factor": 0.008139599999999999,
+    "offset": 0.0
+   }
+  ],
+  "HSI_BUG": [
+   {
+    "prop": "f15c/hsi/heading",
+    "factor": 1.0,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "HSI_BRG": [
+   {
+    "prop": "f15c/hsi/bearing",
+    "factor": 1.0,
+    "offset": 0.0,
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     0.0,
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
   "FUEL_QTY": [
    {
     "prop": "f16/fuel/hand-fwd-lag",
@@ -2207,6 +2286,19 @@
     "offset": 150.0
    }
   ],
+  "BAZ_UFCD_MINUS": [
+   {
+    "prop": "f15i/console/baz_ufcd_minus",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.22596,
+     -0.97414
+    ],
+    "factor": 0.0006,
+    "offset": 0.0
+   }
+  ],
   "BAZ_UFCD_ENT": [
    {
     "prop": "f15i/console/baz_ufcd_ent",
@@ -2552,7 +2644,7 @@
      0.97414
     ],
     "factor": -36.0,
-    "offset": 90.0
+    "offset": 10.0
    }
   ],
   "BAZ_UFCD_BRT": [
@@ -5859,6 +5951,13 @@
    "wrap": false,
    "modelled": 0.5
   },
+  "BAZ_UFCD_MINUS": {
+   "prop": "f15i/console/baz_ufcd_minus",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
   "BAZ_UFCD_ENT": {
    "prop": "f15i/console/baz_ufcd_ent",
    "mode": "push",
@@ -6047,10 +6146,12 @@
   },
   "BAZ_UFCD_ROCKER_1": {
    "prop": "f15i/console/baz_ufcd_rocker_1",
-   "mode": "push",
-   "press": 1.0,
-   "rest": 0.0,
-   "modelled": 0.0
+   "mode": "slide",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 1.0
   },
   "BAZ_UFCD_ROCKER_2": {
    "prop": "f15i/console/baz_ufcd_rocker_2",
@@ -7437,6 +7538,10 @@
    0.1293
   ],
   "0": [
+   -0.5575,
+   0.25
+  ],
+  "41": [
    -0.4023,
    0.25
   ],

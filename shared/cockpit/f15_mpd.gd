@@ -56,6 +56,11 @@ static var _font: Font
 static var _font_of: Script
 ## The format drawings by id (null: none built), loaded once.
 static var _scripts := {}
+## The push buttons' places in mfd.gd's numbering where the cockpit model has them (cockpit3d.gd _attach; the F-15C
+## Baz's colour display); {}: ALONG and MPCD_SIDE.
+var places := {}
+## The page's height in MFD px for a 132 px width: the F-15C's radar scope is wider than high.
+var page_h := 132.0
 ## The menus' formats (IafMpd formats): their legends by id, read once.
 static var _legends := {}
 
@@ -102,8 +107,15 @@ static func pb_of(osb: int) -> int:
 	return 31 - osb
 
 
+## The other way: the TO's PB as mfd.gd's button number.
+static func osb_of(pb: int) -> int:
+	return range(1, 21).filter(func(o: int) -> bool: return pb_of(o) == pb)[0]
+
+
 ## PB `pb`'s button centre (MFD px) on this display.
 func pb_centre(pb: int) -> Vector2:
+	if not places.is_empty():
+		return places[osb_of(pb)]
 	var side: Array = MPCD_SIDE if unit == 2 else ALONG
 	if pb <= 5:
 		return Vector2(-OUT, side[pb - 1])
@@ -137,7 +149,7 @@ func legend_pb(pb: int, t: String, boxed := false, col := MONO) -> void:
 	elif pb <= 15:
 		at = Vector2(129.0 - w, c.y + SIZE * 0.35)
 	else:
-		at = Vector2(c.x - w / 2.0, (MPCD_TOP if unit == 2 else 0.0) + 3.0 + SIZE * 0.8)
+		at = Vector2(c.x - w / 2.0, (MPCD_TOP if unit == 2 and places.is_empty() else 0.0) + 3.0 + SIZE * 0.8)
 	text(at, t, SIZE, col)
 	if boxed:
 		box(Rect2(at.x - 1.0, at.y - SIZE * 0.85, w + 2.0, SIZE * 1.1), col, THIN)
@@ -156,8 +168,14 @@ func draw_format(s: float) -> void:
 		var f = _fmt(id)
 		if f != null:
 			f.draw(self)
-		legend_pb(11, "M")
-		_record_cues(id)
+		if bool(d.get("fixed", false)):  # a scope of its own: no push buttons, menus or commanded marks
+			end()
+			return
+		if cockpit.f15e():
+			legend_pb(11, "M")
+			_record_cues(id)
+		else:
+			legend_pb(11, String(d.legends[10]))
 		if d.commanded:
 			# Take command: the vertical bars between the bottom row's options (fig. 1-28).
 			for k in 4:
@@ -312,7 +330,7 @@ func press(osb: int) -> void:
 	if r <= 0:
 		return
 	var id := String(st().shown)
-	if RCD_PB.get(id, -1) == pb:
+	if RCD_PB.get(id, -1) == pb and cockpit.f15e():
 		rcd_press()
 		return
 	var f = _fmt(id)

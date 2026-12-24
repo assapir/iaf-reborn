@@ -249,6 +249,8 @@ pub struct Bit {
     pub latched: Vec<String>,
     /// The page: 0 the BIT display, 1 MAINT, 2 DETAIL.
     pub page: u8,
+    /// The F-15E's systems this jet does not have, by the first word of their name: neither listed nor tested.
+    pub without: Vec<String>,
 }
 
 /// The systems failed now by the damage flags.
@@ -257,6 +259,15 @@ pub fn failed_systems(flags: &[bool]) -> Vec<&'static str> {
 }
 
 impl Bit {
+    fn fitted(&self, name: &str) -> bool {
+        !self.without.iter().any(|w| name == w || name.strip_prefix(w.as_str()).is_some_and(|r| r.starts_with(' ')))
+    }
+
+    /// DETAIL's rows ([`detail`]) for this jet.
+    pub fn detail(&self, flags: &[bool]) -> Vec<(&'static str, bool)> {
+        detail(flags).into_iter().filter(|d| self.fitted(d.0)).collect()
+    }
+
     /// The periphery's options shown: by the ground / airborne rule and armed TF (AIU, RALT and LANT removed); none
     /// while a test runs (STOP then).
     pub fn options(&self, on_ground: bool, tf_armed: bool) -> Vec<(u8, String)> {
@@ -271,6 +282,7 @@ impl Bit {
                     .iter()
                     .copied()
                     .filter(|s| on_ground || !o.ground.contains(s))
+                    .filter(|s| self.fitted(s))
                     .filter(|s| !(tf_armed && ["AIU", "RALT", "LANT"].contains(s)))
                     .collect();
                 (!s.is_empty()).then(|| (o.pb, s.join(" ")))
@@ -306,6 +318,7 @@ impl Bit {
                 self.queue = AUTO_LIST
                     .iter()
                     .filter(|s| on_ground || !AUTO_GROUND.contains(s))
+                    .filter(|s| self.fitted(s))
                     .filter(|s| !(**s == "RALT" && !on_ground && tf_armed))
                     .filter(|s| **s != "RDR")
                     .map(|s| s.to_string())
@@ -373,7 +386,7 @@ impl Bit {
 /// DETAIL's functional status (TO p. 1-42: the AFCS, the TGT pod, the NAV FLIR and the TF radar): each one's name and
 /// GO / NO-GO from the damage flags (the AFCS by the flight control flags; the LANTIRN pods have no damage flag of
 /// their own: inferred).
-pub fn detail(flags: &[bool]) -> Vec<(&'static str, bool)> {
+fn detail(flags: &[bool]) -> Vec<(&'static str, bool)> {
     let f = |i: usize| flags.get(i).copied().unwrap_or(false);
     vec![("AFCS", !(f(24) || f(18) || f(6))), ("TGT FLIR", true), ("NAV FLIR", true), ("TF RDR", true)]
 }
@@ -594,6 +607,17 @@ mod tests {
         assert_eq!((m.min_g, m.max_g), (-2.0, 8.4));
         assert!(!m.clear(false) && m.worst.is_some(), "CLR only with weight on wheels");
         assert!(m.clear(true) && m.list.is_empty());
+    }
+
+    #[test]
+    fn bit_lists_only_the_jets_own_systems() {
+        let b = Bit { without: vec!["LANT".into(), "RALT".into(), "AIU".into(), "TGT".into()], ..Bit::default() };
+        let all: Vec<(u8, String)> = b.options(true, false);
+        assert!(all.iter().all(|o| o.0 != 4 && o.0 != 8), "{all:?}");
+        assert_eq!(b.detail(&[]).len(), 3);
+        let mut b = Bit { page: 0, ..b };
+        b.press(PB_AUTO, true, false, false);
+        assert!(!b.queue.iter().any(|q| q.starts_with("AIU")) && b.queue.contains(&"AFT UFC".to_string()));
     }
 
     #[test]

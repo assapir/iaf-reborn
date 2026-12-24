@@ -10,15 +10,15 @@
 },
 "BAZ_PANEL_SW": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the switch under MASTER ARM; no source shows its name."
+"note": "Moves only: the switch under MASTER ARM; no source shows its name."
 },
 "EMER_JETT": {
 "status": "works",
 "note": "Jettisons the stores."
 },
 "BAZ_STEER_MODE": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the steering mode, NAV, TCN or ILS, on the HSI."
+"status": "works",
+"note": "NAV, TCN, ILS/NAV, ILS/TCN (TO 1F-15A-1): what the HUD steers to and the HSI's bearing pointer shows."
 },
 "EMER_BRAKE": {
 "status": "works",
@@ -29,12 +29,12 @@
 "note": "Selects its master mode."
 },
 "BAZ_MODE_ADI": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the master mode panel's ADI button."
+"status": "works",
+"note": "The ADI master mode, as the N key: the steering mode, the destination, its range and the time to it on the HUD."
 },
 "BAZ_MODE_VI": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the master mode panel's VI button."
+"status": "works",
+"note": "The VI master mode: the air-to-air mode without the g on the HUD; again, or another master mode, ends it."
 },
 "PEDAL_ADJ": {
 "status": "moves"
@@ -64,20 +64,20 @@
 "note": "Pulled: cabin pressure dumped, the ECS air to the cockpit off, the windshield's air hot (TO p. 1-143)."
 },
 "BAZ_HSI_HDG": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the horizontal situation indicator's heading and course knobs."
+"status": "works",
+"note": "Sets the command heading marker on the HSI and on the colour display's HSI page."
 },
 "BAZ_HSI_CRS": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the horizontal situation indicator's heading and course knobs."
+"status": "works",
+"note": "Sets the HSI's course: its arrow and the deviation bar."
 },
 "BAZ_ADI_L": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the attitude indicator's knob."
+"note": "Moves only: the attitude indicator's pitch trim; the sim's indicator needs none."
 },
 "BAZ_ADI_R": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the attitude indicator's knob."
+"note": "Moves only: the attitude indicator's knob; no source shows its use."
 },
 "FUEL_QTY_SEL": {
 "status": "works",
@@ -89,118 +89,118 @@
 },
 "BAZ_MFD_ROCKER_1": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the lower left display's rocker; no source shows its name."
+"note": "Moves only: no source names it."
 },
 "BAZ_MFD_ROCKER_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the lower left display's rocker; no source shows its name."
+"note": "Moves only: no source names it."
 },
 "BAZ_MFD_ROCKER_3": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the lower left display's rocker; no source shows its name."
+"note": "Moves only: no source names it."
 },
 "JETT_KNOB": {
 "status": "works"
 },
 "BAZ_VSD_CONT": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radar scope's picture control."
+"status": "works",
+"note": "The radar scope's whole picture brighter or dimmer, in a narrower range than BRT (the sim draws no separate contrast)."
 },
 "BAZ_VSD_SYM": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radar scope's picture control."
+"status": "works",
+"note": "The radar scope's whole picture brighter or dimmer, in a narrower range than BRT (the sim draws no separate symbol brightness)."
 },
 "BAZ_VSD_BRT": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radar scope's picture control."
+"status": "works",
+"note": "The radar scope's brightness."
 },
 "BAZ_TEWS_INT": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the warning scope's brightness."
+"status": "works",
+"note": "The warning scope's brightness."
 },
 "BAZ_UFCD_ENT": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "Presses the side option the cursor is on, with the typed value."
 },
 "BAZ_UFCD_LNG": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The next digit key types the Latin letter printed on it (N, W, A, E, R, S, B); a key without one types its digit."
 },
 "BAZ_UFCD_MSN": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The selected steerpoint's point data page."
 },
 "BAZ_UFCD_COM": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "UHF 1's page; from a radio page, the other radio's."
 },
 "BAZ_UFCD_CURSOR": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "Moves the cursor to the next of the ten side options."
 },
 "BAZ_UFCD_TOP0": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The tab under it: DATA 1."
 },
 "BAZ_UFCD_BOTTOM0": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "Steps the time in the foot of the page: over the steerpoint (TOT), to go (ETE), of arrival (ETA)."
 },
 "BAZ_UFCD_TOP1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The tab under it: DATA 2, or on the radio pages UHF 1."
 },
 "BAZ_UFCD_BOTTOM1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The steerpoint before."
 },
 "BAZ_UFCD_TOP2": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The tab under it: MENU 1, or on the radio pages UHF 2."
 },
 "BAZ_UFCD_BOTTOM2": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The next steerpoint."
 },
 "BAZ_UFCD_TOP3": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The tab under it: MENU 2, or on the radio pages BOTH (both radios transmit)."
 },
 "BAZ_UFCD_BOTTOM3": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"note": "Moves only: no source says what it does."
 },
 "BAZ_UFCD_TOP4": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The tab under it: the radio pages; on a preset list its other ten channels; on a radio's own page nothing."
 },
 "BAZ_UFCD_BOTTOM4": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"note": "Moves only: no source says what it does."
 },
 "BAZ_UFCD_K1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "UHF 1's preset channel, 1 to 20, as the UHF panel's channel knob (inferred: no source names the corner knobs)."
 },
 "BAZ_UFCD_K2": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "UHF 1's volume (inferred: no source names the corner knobs)."
 },
 "BAZ_UFCD_K3": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "UHF 2's preset channel, 1 to 20 (inferred: no source names the corner knobs)."
 },
 "BAZ_UFCD_K4": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "UHF 2's volume (inferred: no source names the corner knobs)."
 },
 "PWR_UFCD": {
 "status": "works",
 "note": "The up-front display's power, with the other displays'."
 },
 "BAZ_UFCD_DSPLY": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The up-front display on or off."
 },
 "HUD_BRT": {
 "status": "works",
@@ -208,23 +208,27 @@
 },
 "INS": {
 "status": "works",
-"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob, with the F-15E's titling, HOLD while moving and the INS's drift."
+"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob, with HOLD while moving. Aided by GPS, the position does not drift."
 },
 "BAZ_UFCD_BRT": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The up-front display's brightness."
+},
+"BAZ_UFCD_MINUS": {
+"status": "works",
+"note": "Types a minus sign (inferred from its mark)."
 },
 "BAZ_UFCD_ROCKER_1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"status": "works",
+"note": "The up-front display's brightness (the picture's sun mark)."
 },
 "BAZ_UFCD_ROCKER_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"note": "Moves only: the picture's contrast mark; no source says what it sets."
 },
 "BAZ_UFCD_ROCKER_3": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the up-front display's own keys, pages and picture controls."
+"note": "Moves only: the picture's wave mark; no source says what it sets."
 },
 "ROLL_RATIO": {
 "status": "works",
@@ -279,40 +283,40 @@
 "note": "The radar's power."
 },
 "BAZ_RDR_RANGE": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+"status": "works",
+"note": "The radar's range scale, 10 to 160 NM; to 80 NM in TWS."
 },
 "BAZ_RDR_FRAME": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+"status": "works",
+"note": "FRAME STORE: how long a contact's older hits stay on the scope."
 },
 "BAZ_RDR_EL": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+"status": "works",
+"note": "EL SCAN: 1, 2 or 4 bars in RWS and VSR. In TWS it steps the mode's three scans, which set the bars and the azimuth together."
 },
 "BAZ_RDR_SPL": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+"note": "Moves only: SPL; no public source gives its positions."
 },
 "BAZ_RDR_AZ": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+"status": "works",
+"note": "AZ SCAN: 10, 30 or 60 degrees either side in RWS and VSR. In TWS it steps the mode's three scans, which set the bars and the azimuth together."
 },
 "BAZ_RDR_CONTR": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+"note": "Moves only: no public source gives its positions."
 },
 "BAZ_RDR_MODE": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the F-15C's radar panel (range, frame store, elevation and azimuth scan, special mode, channel, mode)."
+"status": "works",
+"note": "The radar's search mode: RWS, TWS or VSR (the positions inferred). The RADAR switch is its power."
 },
 "IFF_MODE4": {
 "status": "works",
 "note": "Mode 4 OUT, A, B."
 },
 "BAZ_IFF_M4AB": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+"status": "works",
+"note": "Mode 4's code, A or B, while the MODE 4 switch is not at OUT; no friendly interrogator asks for it in the sim."
 },
 "IFF_M4_LIGHT": {
 "status": "partly",
@@ -323,24 +327,24 @@
 "note": "LOW, NORM, EMERG: EMERG and NORM work; LOW's reduced sensitivity has no interrogator to read it."
 },
 "BAZ_IFF_M1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+"status": "works",
+"note": "Mode 1 ON or OUT, the same switch as the up-front display's IFF page."
 },
 "BAZ_IFF_M2": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+"status": "works",
+"note": "Mode 2 ON or OUT, the same switch as the up-front display's IFF page."
 },
 "BAZ_IFF_M3": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+"status": "works",
+"note": "Mode 3/A ON or OUT, the same switch as the up-front display's IFF page."
 },
 "BAZ_IFF_MC": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the mode 1, 2, 3/A and C replies and the mode 4 code."
+"status": "works",
+"note": "Mode C ON or OUT, the same switch as the up-front display's IFF page."
 },
 "BAZ_AAI_MASTER": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the interrogator's master knob."
+"status": "works",
+"note": "The interrogator: OFF, or on at either of the other two positions; a contact's answer shows on the radar scope."
 },
 "BAZ_FOUR_1": {
 "status": "moves",
@@ -380,43 +384,43 @@
 },
 "BAZ_BIT_SEL": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the built-in test panel."
+"note": "Moves only: the photos do not show the built-in test panel's legends. The tests run from the colour display's BIT page."
 },
 "BAZ_BIT_INIT": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the built-in test panel."
+"note": "Moves only: the photos do not show the built-in test panel's legends. The tests run from the colour display's BIT page."
 },
 "BAZ_BIT_MODE": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the built-in test panel."
+"note": "Moves only: the photos do not show the built-in test panel's legends. The tests run from the colour display's BIT page."
 },
 "BAZ_ILS_FREQ": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the ILS frequency."
+"status": "works",
+"note": "The ILS frequency, 108.10 to 111.95 MHz."
 },
 "RIC_ILS": {
 "status": "partly",
 "note": "The knob sets the ILS audio's level; no ILS ident tone is modelled."
 },
 "BAZ_TCN_XY": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the TACAN channel and mode."
+"status": "works",
+"note": "The TACAN's X or Y channels."
 },
 "BAZ_TCN_CHAN": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the TACAN channel and mode."
+"status": "works",
+"note": "The TACAN's channel, 1 to 126."
 },
 "BAZ_TCN_MODE": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the TACAN channel and mode."
+"status": "works",
+"note": "REC (bearing only), T/R (with the range), A/A (no station: no aircraft answers in the sim)."
 },
 "BAZ_DL_1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the data link's switch."
+"status": "works",
+"note": "The data link: its tracks on the TSD page."
 },
 "BAZ_REC_1": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the recorder's switch."
+"note": "Moves only: the recorder's switch; no source shows its use."
 },
 "BAZ_PWR_1": {
 "status": "moves",
@@ -424,11 +428,11 @@
 },
 "BAZ_DL_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the data link's switch."
+"note": "Moves only: no source shows its use."
 },
 "BAZ_REC_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the recorder's switch."
+"note": "Moves only: the recorder's switch; no source shows its use."
 },
 "BAZ_PWR_2": {
 "status": "moves",
@@ -443,36 +447,36 @@
 "note": "The rudder trim, a quarter of the pedal at its stops; T/O TRIM centres it."
 },
 "BAZ_UHF_CHAN": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+"status": "works",
+"note": "UHF 1's preset channel, 1 to 20, used with the mode switch at PRESET."
 },
 "BAZ_UHF_MODE": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+"status": "works",
+"note": "MANUAL (the frequency windows) or PRESET (the channel)."
 },
 "BAZ_UHF_F1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+"status": "works",
+"note": "One of the three windows of the UHF frequency; turned at PRESET it sets the radio to MANUAL."
 },
 "BAZ_UHF_F2": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+"status": "works",
+"note": "One of the three windows of the UHF frequency; turned at PRESET it sets the radio to MANUAL."
 },
 "BAZ_UHF_F3": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+"status": "works",
+"note": "One of the three windows of the UHF frequency; turned at PRESET it sets the radio to MANUAL."
 },
 "BAZ_UHF_SET": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the radio's channel and frequency."
+"status": "works",
+"note": "Stores the frequency windows' value in the channel."
 },
 "RIC_CIPHER": {
 "status": "works",
 "note": "CIPHER TEXT ONLY / NORM on the radios."
 },
 "BAZ_CIPHER_UHF": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the secure radio's code switch."
+"status": "works",
+"note": "The secure voice on UHF, the same switch as the up-front display's KY page."
 },
 "BAZ_UHF_VOL": {
 "status": "works",
@@ -483,12 +487,12 @@
 "note": "The sim's radios have no antennas to select."
 },
 "BAZ_GREC": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the guard receiver."
+"status": "works",
+"note": "The guard receiver on or off."
 },
 "BAZ_ADF": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: UHF direction finding."
+"status": "works",
+"note": "UHF direction finding: its symbol on the HSI page."
 },
 "RIC_VW_SILENCE": {
 "status": "works",
@@ -596,83 +600,83 @@
 },
 "BAZ_NAV_11": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_12": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_13": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_1E": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_21": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_22": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_23": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_31": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_32": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_33": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_41": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_42": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_43": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_51": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_52": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_53": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_RDY": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_DATA": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_MODE": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_NAV_INT": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the navigation panel's keys and knobs."
+"note": "Moves only: the photos do not show its legend; the up-front display's pages and the INS knob do its work."
 },
 "BAZ_BLANK_KNOB": {
 "status": "moves",
@@ -683,12 +687,12 @@
 "note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
 },
 "BAZ_COMPASS_KNOB": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the compass control panel."
+"status": "works",
+"note": "COMP, DG, SLAVED (TO 1F-15A-1): the backup heading reference's source; which position is which is inferred."
 },
 "BAZ_COMPASS_SW": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the compass control panel."
+"status": "works",
+"note": "The hemisphere, N or S (inferred: the photo's legend is not readable)."
 },
 "LOX_TEST": {
 "status": "works",
@@ -795,16 +799,16 @@
 "note": "Unlocked and pulled aft, the canopy leaves and the handle stays (TO p. 1-158)."
 },
 "BAZ_CM_SW_1": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+"status": "works",
+"note": "Chaff to the dispenser."
 },
 "BAZ_CM_SW_2": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+"status": "works",
+"note": "Flares to the dispenser."
 },
 "BAZ_CM_SW_3": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+"status": "works",
+"note": "The jammer in the countermeasures program (the unit's switches outside the guard: names inferred from the F-15I's, the photo's are not readable)."
 },
 "BAZ_CM_GUARD_GUARD": {
 "status": "moves",
@@ -812,11 +816,11 @@
 },
 "BAZ_CM_GUARD": {
 "status": "moves",
-"note": "The guard lifts and closes."
+"note": "The switch under the guard only moves: open, no source shows its use."
 },
 "BAZ_CM_PUSH": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the unit under the hood's right end, inferred to be the countermeasures'."
+"status": "works",
+"note": "Runs the countermeasures program, as the CMS forward."
 },
 "CANOPY": {
 "status": "works",
@@ -936,8 +940,8 @@
 "status": "works"
 },
 "HSI_CARD": {
-"status": "partly",
-"note": "The compass card turns; the course and bearing pointers do not move."
+"status": "works",
+"note": "The compass card turns; the course arrow and its deviation bar, the heading marker and the bearing pointer over it."
 },
 "FUEL_QTY": {
 "status": "works",
@@ -1176,20 +1180,20 @@
 "note": "Lit while the JFS runs, from the crank until it shuts down."
 },
 "MPD_L": {
-"status": "partly",
-"note": "The radar scope draws the F-15I's radar format until the F-15C's own is built."
+"status": "works",
+"note": "The radar scope draws the F-15C's own radar picture (inferred from TO 1F-15A-1 and the F-15I's format)."
 },
 "MPD_R": {
-"status": "partly",
-"note": "The round warning scope draws the F-15I's warning format until its own is built."
+"status": "works",
+"note": "The round warning scope draws its own page."
 },
 "MPCD": {
-"status": "partly",
-"note": "The lower left display draws the F-15I's formats until its own are known."
+"status": "works",
+"note": "The colour display's menu with the formats TO 1F-15A-1 names and the ADI, HSI and TSD (inferred)."
 },
 "UFC_LCD": {
-"status": "partly",
-"note": "The up-front display draws the F-15I's up-front controller until its own pages are known."
+"status": "works",
+"note": "The up-front control display's pages, after the maker's photo; the pages it does not show follow the F-15I's (inferred)."
 }
 }
 }

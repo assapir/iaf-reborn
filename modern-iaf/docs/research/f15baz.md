@@ -21,13 +21,13 @@ there, this page links to it.
 | piece | where | state |
 |---|---|---|
 | aircraft definition | `shared/extra/planes/f15c/airframe.json`, `modern-iaf/data/planes/f15c.json` | Modern IAF's Baz over the family's base `f15` (`original_model` only); the 1998 Baz's behaviour is the original's type-code tables (type 110) |
-| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (inferred: no source gives a count); stations, loads and ready loads (§2.3); the displays are to come (§9), so not offered ([../plan.md](../plan.md) D3) |
+| unit record | `modern-iaf/data/db/units/f15c.json` | type 110, 940 rounds, chaff and flare 60 (inferred: no source gives a count); stations, loads and ready loads (§2.3); the end-to-end pieces are to come (§8), so not offered ([../plan.md](../plan.md) D3) |
 | base | Tel Nof's `modern-iaf/data/airbases/llek.json` (one Baz apron spot placed by eye, no shelters) | built; `modern-iaf/data/parking.json` names four `f15c` shelter spots (S5 to S8, inferred) that `llek.json` does not define |
 | flight data | the REAL row "F-15" (`crates/iaf-flight/src/data_set.rs` l.375: the F-15C, two F100-PW-220, USAF SAC chart of February 1992) | built for reborn ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3) |
 | 6-DoF | `crates/iaf-flight/src/sixdof/jets.rs` `baz()` | its own entry for the type "F-15C" ([../flight-model.md](../flight-model.md) §9.27); an AI-flown Baz still flies the Ra'am's entry ("F-15") unless the player flies the Baz |
 | Real HUD | `crates/iaf-avionics/src/real_hud/f15.rs` (TO 1F-15A-1 HUD, LCOS, ASE, IN RNG) and `dash.rs` | built for reborn's 2D view ([../../../docs/guides/f15.md](../../../docs/guides/f15.md)) |
-| radar | `real_weapons.gd` type 110: 135 km (AN/APG-63); the 1998 F-15 mode table, row 0 ([../../../docs/radar.md](../../../docs/radar.md) §1) | reborn only; no Modern IAF row of its own |
-| head-down displays | [../../../docs/real-mfd.md](../../../docs/real-mfd.md) "F-15C/D Baz": the VSD, TEWS, HSI, ADI and MPCD ARMT layouts researched | research only; not drawn |
+| radar | `real_weapons.gd` type 110: 135 km (AN/APG-63); the 1998 F-15 mode table, row 0 ([../../../docs/radar.md](../../../docs/radar.md) §1) | both games; Modern IAF adds the real radar's controls (§11.1) |
+| displays and avionics | `displays` and the other keys of `modern-iaf/data/planes/f15c.json` over the Ra'am's frame; [../../../docs/real-mfd.md](../../../docs/real-mfd.md) "F-15C/D Baz" for the layouts | built for Modern IAF (§11) |
 | Modern IAF's exterior model | setup's `f15c.glb` in our paint (§6) | built; the AI's jets wear it |
 | reborn's exterior model | `crates/iaf-tools/src/f15.rs` makes `f15c.glb` from the FlightGear F-15 at setup, as F-15C 802 "Panther" of 133 Squadron | reborn only (Graphics → Models: Detailed); the CFTs and the two-seat parts are stripped ([../../../docs/aircraft-models.md](../../../docs/aircraft-models.md) §6) |
 | cockpit model | Zaretto's `f15c-interior-front.ac` (the US F-15C front panel) and `f15-interior-back.ac` (the F-15D rear), on disk in `assets/source/f15/` | unused; GPL-2.0-only, setup only ([f15i.md](f15i.md) §7) |
@@ -35,8 +35,8 @@ there, this page links to it.
 | missile warning | [missile-warning.md](missile-warning.md) "F-15C/D Baz" | research: RWR and MAW open |
 | reborn pilot guide | [../../../docs/guides/f15.md](../../../docs/guides/f15.md) (the 1998 Baz with the realistic options) | reborn's; no Modern IAF guide |
 
-So the Baz has its data, its HUD and its paint in reborn, and its flight model, definition and model in Modern IAF. Modern
-IAF lacks the cockpit, the head-down displays and everything end to end (§8).
+So the Baz has its data, its HUD and its paint in reborn, and its flight model, definition, model, cockpit (§3.3) and
+displays (§11) in Modern IAF. Modern IAF lacks the end-to-end pieces (§8).
 
 ## 2. The jet as the IAF flies it
 
@@ -256,9 +256,10 @@ between the radar scope and the warning scope on the TO's drawing.
 **The model.** `tools/f15c/cockpit3d.py` builds `shared/extra/models/cockpit3d/f15c.glb` from `front.json` and
 `consoles.json` beside it, with the F-15I's builder for the parts the two jets share (switches, throttles, canopy bow,
 mirrors); it sits in the Baz's setup-made shell (§6). The build stops on a legend a knob or handle hides from the pilot's
-eye. A control named `BAZ_*` is the Baz's own and, the radio's volume apart, only moves; `f15c_status.json` says what each waits for. The layout file
-`tools/f15c/cockpit.json` goes to `f15c/cockpit/` under `modern-iaf/data/planes/` when the jet's displays and weapons are in:
-that folder puts the jet on the Jet list (`sim_settings.gd` `_planes`).
+eye. A control named `BAZ_*` is the Baz's own; `f15c_status.json` says what each does. The layout file
+`tools/f15c/cockpit.json` goes to `f15c/cockpit/` under `modern-iaf/data/planes/` when the consoles' switches
+are wired and the end-to-end pieces of §8 are in: that folder puts the jet on the Jet list (`sim_settings.gd`
+`_planes`).
 
 ```sh
 blender -b --python tools/f15c/cockpit3d.py -- $PWD/assets/converted/own/planes/f15i \
@@ -335,7 +336,7 @@ Ra'am: `iaf-sim models`, `crates/iaf-tools/src/raam.rs`, whose `Jet` records hol
 | numbers and art | decals from `shared/extra/planes/f15c/f15c.tail.json`: the player's jet is 802; the others are 810, 818, 583 and 560 in 106 Squadron's art, with its dark radome. `tools/f15baz/trace.py` traced the art |
 | moving parts | gear, gear doors, canopy, speed brake, ailerons, flaps, stabilators, rudders, hook; the nozzles hold one opening, as the Ra'am's |
 | lights | the shared `exterior_lights` of the definition |
-| who wears it | the AI's Baz jets: their unit names its definition (`airframe`), so an AI Baz is drawn as a Baz beside a player in any F-15. The Hangar's row stays SOON until phase 3 |
+| who wears it | the AI's Baz jets: their unit names its definition (`airframe`), so an AI Baz is drawn as a Baz beside a player in any F-15. The Hangar's row stays SOON until the end-to-end pieces are in (§8) |
 
 Its cost beside the Ra'am's, measured alone at 1920 × 1080 on the Intel Iris Xe (23 December 2026, two runs each): one
 jet 10.4–10.8 ms (Ra'am 10.8–10.9), eight jets 12.4–12.8 ms (12.8), 27,000 and 186,000 primitives drawn (38,000 and
@@ -379,12 +380,12 @@ Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 | campaign | 69 Squadron's strike and hunt four-ships | none: the Tel Nof F-15 sorties of §2.5 have no flight |
 | keys, controls doc, strings, terms | the F-15 HOTAS and UFC records | the F-15C's names (§5 N7) |
 | manual, guide | `modern-iaf/manuals/text/en/f15i/` | none |
-| tests | `test_sim_raam.gd` and the course's | `test_baz_model.gd`, `test_sim_baz_stores.gd`, `test_f15c_cockpit.gd` |
+| tests | `test_sim_raam.gd` and the course's | `test_baz_model.gd`, `test_sim_baz_stores.gd`, `test_f15c_cockpit.gd`, `test_f15c_avionics.gd` |
 | pages | Approvals and showcase pictures | none |
 
 ## 9. Proposed plan
 
-Phases 1 and 2 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
+Phases 1, 2, 4a to 4e and 5 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
 ends playable and testable. Each one updates [../status.md](../status.md), the controls doc and this page. Each
 visible phase (2, 3, 4 drawings, the front end) waits on its own branch with before / after pictures on the Approvals
 page until the user says yes. A model or cockpit look is matched to its reference photo from the same camera.
@@ -394,11 +395,11 @@ page until the user says yes. A model or cockpit look is matched to its referenc
 | 1 Flight model and airframe (built, 23 December 2026) | the Baz's 6-DoF entry (§4) as the type "F-15C"; the definition `f15c` with its sim file in `modern-iaf/data/planes/` (cabin and oxygen, engine spool, gear limit, tail, gun rounds, receptacle, lights). The HUD and the radar fields come with phases 3 and 4 | data difference | S |
 | 2 Exterior (built: §6) | the F-15C from `f15.rs` with the CFTs as an option, our paint by `raam.rs`'s path (§6), tail numbers, LODs, hangar still, front drawing, Arming art; Tel Nof parking spots | data difference over the Ra'am's pipeline | M |
 | 3 Cockpit (the model built, 23 December 2026, era B) | era A or B (§3.1): A from Zaretto's front panel and TO 1F-15A-1's foldout; B ours after the 2024 photo; every control clickable or keyed; the HUD on its glass; the Jet list card leaves `SOON` | A: reuse of Zaretto plus the 3D cockpit machinery; B: new model, reused machinery | A: M; B: L |
-| 4a Displays | A: VSD, TEWS, armament panel from the Ra'am's scripts redrawn after real-mfd.md, ADI and HSI animated; B: the Ra'am's `mpd.rs` frame and formats on the Elbit displays, inferred. The round scope shows the Ra'am's square HSI page, and its edge cuts the corner legends (RNG, CRS, ILSN): it needs a round TEWS page | adapted | M |
-| 4b HUD, helmet, up-front | `real_hud/f15.rs` on the 3D glass, DASH; A: the navigation panel; B: the UFCD over `ufc/f15.rs` | data / adapted | S–M |
-| 4c Radar, AIFF, data link | the APG-63 row; the VSD's IFF; the data link | data | M |
-| 4d EW | TEWS over `ews.rs`, the EL/L-8222 pod's jammer, chaff and flares; no MAW until sourced | data / adapted | S |
-| 4e Navigation, Betty | INS / GPS, TACAN, ILS; the F-15's voice set | data | S |
+| 4a Displays (built, 24 December 2026, §11.1 to 11.3) | the radar scope and the round warning scope with their own pages, the colour display's menu on the Ra'am's `mpd.rs` frame | adapted | M |
+| 4b HUD, helmet, up-front (built, 24 December 2026, §11.4, §11.6) | `real_hud/f15.rs` on the 3D glass, DASH, the UFCD over `ufc/f15.rs` | data / adapted | S–M |
+| 4c Radar, AIFF, data link (built, 24 December 2026, §11.1, §11.5) | the APG-63 row; the VSD's IFF; the data link | data | M |
+| 4d EW (built, 24 December 2026, §11.2, §11.6) | the warning scope over `ews.rs`, the EL/L-8222 pod's jammer, chaff and flares; no MAW until sourced | data / adapted | S |
+| 4e Navigation, Betty (built, 24 December 2026, §11.5, §11.6) | INS / GPS, TACAN, ILS; the F-15C's voice set | data | S |
 | 5 Weapons and stores | the stations by TO 1F-15A-1, the CFT missile stations, a Python 4 and an EL/L-8222 record, the real loads of §2.3, the one-load rule on the loadout screen, presets and mission defaults | data | M |
 | 6 Training | the checklist and card from TO 1F-15A-1 (JFS start as the Ra'am's), the course's `f15c` jet at Tel Nof, its lessons and notebook pages | data difference over the course machinery | M |
 | 7 Manuals and guides | the Baz's flight manual after its outline is agreed; pilot guides only as planned with the user | the manuals' build | L |
@@ -554,6 +555,107 @@ conformal tanks: STOP / NORM, and an emergency transfer switch L / NORM / R. A s
 | emergency gear extension | on the JFS accumulator's pressure | 3-32 |
 
 The emergency power tables are figs. 3-5, the hydraulic diagram fig. 3-2 and the light tables the end of section III.
+
+## 11. The displays and avionics as built
+
+The Baz flies the Ra'am's avionics code with its own data: `displays`, `radar`, `ews`, `jammer` and `warnings` in
+`modern-iaf/data/planes/f15c.json`. No public source shows a page of the upgraded displays except one page of the
+up-front display. So each page is marked: **sourced** (a photo, TO 1F-15A-1 or its maker shows it) or **inferred** (it
+follows the Ra'am's or the US F-15C's).
+
+### 11.1 The radar scope
+
+The old scope is kept in the upgraded cockpit (§3.3). It shows one picture, the radar's, on its whole wide glass
+(`shared/cockpit/f15/vsd.gd`), and has no push buttons.
+
+- **Sourced:** the scope, its sunshade and its SYM, BRT and CONT knobs.
+- **Inferred:** the picture: the F-15I's air-to-air format, with the mode in the middle of the foot
+  ([../../../docs/real-mfd.md](../../../docs/real-mfd.md) "VSD").
+- **The radar** is the F-15's mode table with a detection range of 135 km (§5) and the shared radar controls. The
+  radar panel's knobs set the range scale (10 to 160 NM), the bars (1, 2, 4), the width (10, 30, 60 degrees either
+  side), the frame store and the search mode. **Open:** the panel's SPL and CONTR positions. No air-to-ground radar
+  page: no source shows that the Baz maps.
+
+### 11.2 The round warning scope
+
+`shared/cockpit/f15/rwr.gd`, green on black, inside the round glass: a ring of 12 ticks, an inner ring and a cross.
+
+- A radar is its code at its bearing; the nearer the middle, the stronger the threat. An aircraft's has a hat, a new
+  one a half circle, the first in priority a diamond, a launch a flashing circle.
+- An open X in the middle is the jammer: flashing on standby, steady while it works.
+- **Inferred:** the page (real-mfd.md "TEWS display"). **No missile approach warner:** no source shows one on the
+  F-15C ([missile-warning.md](missile-warning.md)).
+
+### 11.3 The colour display
+
+The lower left display has 20 push buttons and a menu (`mpd.rs` `Fit`).
+
+| page | basis |
+|---|---|
+| ARMT, armament | sourced: the format's name and the stations L, LC, C, RC, R (TO 1F-15A-1, jets 84-0001 and up); the drawing is the Ra'am's |
+| BIT, DTM | the names sourced (the same menu); the drawings the Ra'am's; BIT leaves out what the F-15C lacks (LANTIRN, radar altimeter) |
+| ADI, HSI, TSD (moving map) | inferred from the Ra'am's |
+
+The WPN page of the same menu is **open**: the TO names it and does not show it. Cautions are lamps in this jet, not
+lines on a display. The mechanical HSI has its compass card, course arrow with deviation bar, heading marker and
+bearing pointer.
+
+### 11.4 The up-front control display
+
+`crates/iaf-avionics/src/ufc/ufcd.rs` holds the pages, `shared/cockpit/f15c_ufcd.gd` draws them.
+
+- **Sourced** (the maker's picture[^ufcd]): the radio page's layout and colours; the keypad with its Hebrew and Latin
+  letters, the point and the minus key; the INS knob's words OFF, STORE and GC; the marks on the three rockers
+  beside it (sun, half disc, wave).
+- **Inferred:** the point key enters the decimal point; the sun rocker is the display's brightness; the INS knob's
+  half-hidden fourth word is NAV, and two more positions (IFA, ATT) have no word.
+- **Inferred:** the other pages. They hold the Ra'am's up-front controller's items (navigation, IFF, TACAN, ILS, data
+  link, INS and GPS) in the same layout, without the autopilot, terrain following, JTIDS, radar altimeter and A/G
+  delivery lines (the F-15C has none of these). The four corner knobs work the two radios' channels and volumes.
+- **Letters:** LNG, then a digit, types the Latin letter printed on the key: 2 N, 4 W, 5 A, 6 E, 7 R, 8 S, 9 B. The
+  minus key types a minus sign (inferred). No key has an M, so a markpoint is entered by its number, 26 to 30.
+- The two right keys under the glass, the half disc and wave rockers, and the three rockers below the colour display
+  only move: **open**, no source says what they do.
+
+### 11.5 The panels
+
+`f15c_status.json` says what each control does. The radios, IFF, ILS, TACAN, compass, interrogator and data link
+panels work the same systems as the up-front display. The steering knob (NAV, TCN, ILS/NAV, ILS/TCN) picks what the
+HUD and the HSI steer to. A UHF channel, mode or frequency knob turned leaves the guard channel.
+
+These controls only move, each for its own reason (**open**):
+
+- **No source shows the legend or the use:** the navigation keypad, the recorder, the second data link switch, the
+  switch under MASTER ARM and the attitude indicator's right knob.
+- **The built-in test panel:** TO 1F-15A-1 (p. 1-58A) names a select knob and an initiate button, and the photos do not
+  show this panel's positions. The tests run from the colour display's BIT page.
+- **The sim has nothing for them to change:** the attitude indicator's pitch trim and the UHF antenna switch.
+
+### 11.6 HUD, helmet and warfare
+
+- **HUD:** the F-15A/C's ([../../../docs/real-hud.md](../../../docs/real-hud.md)) without the F-15E's target designator
+  from a pod, laser and terrain-following symbols. The load factor shows in tenths in every mode except VI (TO
+  1F-15A-1). The steering source's name is in the navigation window. The scales stand further in from the sides than on
+  the original game's glass (`Inset` in the layout), so that a five-digit altitude stays on the narrower glass.
+- **Helmet:** the DASH[^twz-f15d], as the shared helmet code draws it.
+- **Jammer:** the EL/L-8222 pod's. It works only while the pod hangs on the jet, the player's or an AI jet; its
+  strength is the Ra'am's (inferred: no figure is public).
+- **NCTR and EWWS:** none, so the COOLIE switch inboard does nothing. **Open:** TO 1F-15A-1 (p. 1-6) gives every F-15C
+  an EWWS enable switch and some an NCTR enable switch; the photos of the Baz show neither.
+- **Overload warning system:** none, **open**. TO 1F-15A-1 (p. 1-57) gives its tones, its voice and the g limit on the
+  HUD, for jets after TO 1F-15-655, and figs. A9-8 and A9-9 the limit itself. No source says that the IAF's jets have
+  the modification.
+- **Autopilot:** no steering mode is coupled to it (`autopilot.coupled` in the definition): TO 1F-15A-1 (p. 1-31) has
+  attitude hold and altitude hold only. The A key's level and route modes are the game's, as on every jet.
+- **Interrogator, chaff and flares:** the shared ones; the counts are inferred (§5).
+- **Sparrows:** ready with a tank or the conformal tanks on (§2.3).
+- **Navigation:** INS aided by GPS[^twz-f15d][^hamichlol], so the position does not drift.
+- **Voice:** engine fire left and right, AMAD fire, FTIT overtemperature, bingo fuel, fuel low (§10.7). The sim has no
+  AMAD fire, so that call has no cause yet.
+- **One seat:** no page, call or voice comes from a second crew member.
+
+Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`. They register the Baz as a jet for the test
+only (`_f15c_jet.gd`), because the Jet list keeps it SOON until the end-to-end pieces are in (§8).
 
 [^iaf-baz]: Israeli Air Force, the F-15 Baz's page, second-hand from a search engine's quote (the site refuses automated
     access), read 23 December 2026: https://www.iaf.org.il/185-he/IAF.aspx

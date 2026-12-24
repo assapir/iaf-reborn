@@ -17,7 +17,7 @@ extends RefCounted
 const Radar := preload("res://shared/weapons/radar.gd")
 const Mfd := preload("res://shared/cockpit/mfd.gd")
 ## The scope (MFD px): inside the side legends, over the bottom row's two text lines.
-const SCOPE := Rect2(18, 13, 96, 98)
+var scope := Rect2(18, 13, 96, 98)
 const SMALL := 5.0
 ## The right side's vertical legends end here, clear of the bezel's lip (MFD px).
 const RIGHT := 126.5
@@ -26,12 +26,12 @@ const PRESS := {6: "prf", 7: "rgh", 9: "bcn", 4: "gmtr", 5: "vi", 13: "flood", 1
 
 
 ## A place on the real FCR's scope (0..1 across ±60°, up the range or VSR closure) in MFD px.
-static func place(q: Vector2) -> Vector2:
-	return Vector2(SCOPE.position.x + SCOPE.size.x * q.x, SCOPE.end.y - SCOPE.size.y * q.y)
+func place(q: Vector2) -> Vector2:
+	return Vector2(scope.position.x + scope.size.x * q.x, scope.end.y - scope.size.y * q.y)
 
 
 ## A world point's place (its bearing off the nose across ±60° and its slant range over `nm`).
-static func world_place(pos: Vector3, own: Vector3, heading: float, nm: float) -> Vector2:
+func world_place(pos: Vector3, own: Vector3, heading: float, nm: float) -> Vector2:
 	var az := wrapf(atan2(pos.x - own.x, pos.y - own.y) - heading, -PI, PI)
 	return place(Vector2(0.5 + az / (TAU / 3.0), (pos - own).length() / (nm * 1851.8744)))
 
@@ -52,28 +52,29 @@ func draw(d) -> void:
 	var legend: String = "RWS" if vsr else name
 	if search and not ap.is_empty():
 		legend += "-" + String(ap.prf_name).left(1)
-	d.legend_pb(6, legend)
+	_mode(d, legend)
 	var shown := [legend]
 	if search and not ap.is_empty():
 		shown += _apg70_legends(d, ap, real, vsr, mode)
 	# The ground speed and true airspeed over PB6 and PB10.
 	var st: Dictionary = d.cockpit.state
-	d.text(Vector2(20, 120), "G-%d" % roundi(float(st.get("ground_kt", 0.0))), SMALL, col)
+	var foot := scope.end.y + 9.0
+	d.text(Vector2(scope.position.x + 2.0, foot), "G-%d" % roundi(float(st.get("ground_kt", 0.0))), SMALL, col)
 	var tas := "T%d" % roundi(float(st.get("tas_kt", 0.0)))
-	d.text(Vector2(112 - d.text_width(tas, SMALL), 120), tas, SMALL, col)
+	d.text(Vector2(scope.end.x - 2.0 - d.text_width(tas, SMALL), foot), tas, SMALL, col)
 	d.shown["aa"] = {"mode": legend, "tracks": 0, "replies": 0, "legends": shown, "beacons": 0}
 	if mode <= 1 or mode >= 7:
 		d.text(Vector2(0, 64), "STBY" if mode == 1 else ("A/G" if mode >= 7 else "OFF"), 7.0, col, 1, 132.0)
 		return
 	# The grid: three range lines and three azimuth lines (fig. 1-28).
 	for k in [0.25, 0.5, 0.75]:
-		var y: float = SCOPE.end.y - SCOPE.size.y * k
-		d.line(Vector2(SCOPE.position.x, y), Vector2(SCOPE.end.x, y), col, d.THIN)
-		var x: float = SCOPE.position.x + SCOPE.size.x * k
-		d.line(Vector2(x, SCOPE.position.y), Vector2(x, SCOPE.end.y), col, d.THIN)
+		var y: float = scope.end.y - scope.size.y * k
+		d.line(Vector2(scope.position.x, y), Vector2(scope.end.x, y), col, d.THIN)
+		var x: float = scope.position.x + scope.size.x * k
+		d.line(Vector2(x, scope.position.y), Vector2(x, scope.end.y), col, d.THIN)
 	# The range scale top right (VSD), the bars and PRF bottom left.
 	var scale := "%d" % int(nm) if not vsr else "%d" % int(real.get("vsr_max", 1200))
-	d.text(Vector2(SCOPE.end.x - d.text_width(scale, SMALL) - 1, SCOPE.position.y + 6), scale, SMALL, col)
+	d.text(Vector2(scope.end.x - d.text_width(scale, SMALL) - 1, scope.position.y + 6), scale, SMALL, col)
 	if not real.is_empty():
 		var prf := String(ap.get("prf", "HI"))
 		# HDR (TWS) and RAM (RWS on a bugged contact) from the auto acquisition switch forward, after the PRF.
@@ -81,7 +82,7 @@ func draw(d) -> void:
 		if mode == 4 and bool(ap.get("ram", false)):
 			mode_tag = "RAM"
 		d.text(
-			Vector2(SCOPE.position.x + 5, SCOPE.end.y - 2),
+			Vector2(scope.position.x + 5, scope.end.y - 2),
 			("%d %s %s" % [int(real.bars), prf, mode_tag]).strip_edges(),
 			SMALL,
 			col
@@ -97,20 +98,20 @@ func draw(d) -> void:
 	# The antenna carets: azimuth on the bottom edge, elevation `<` on the left (VSD); the scan limits as ticks.
 	var a: Vector2 = r.get("antenna", Vector2.ZERO)
 	if mode != 2:
-		var ax: float = SCOPE.position.x + clampf(a.x, 0.0, 1.0) * SCOPE.size.x
+		var ax: float = scope.position.x + clampf(a.x, 0.0, 1.0) * scope.size.x
 		d.poly(
 			PackedVector2Array(
-				[Vector2(ax - 2, SCOPE.end.y + 3), Vector2(ax, SCOPE.end.y), Vector2(ax + 2, SCOPE.end.y + 3)]
+				[Vector2(ax - 2, scope.end.y + 3), Vector2(ax, scope.end.y), Vector2(ax + 2, scope.end.y + 3)]
 			),
 			col
 		)
-		var ay: float = SCOPE.position.y + clampf(a.y, 0.0, 1.0) * SCOPE.size.y
+		var ay: float = scope.position.y + clampf(a.y, 0.0, 1.0) * scope.size.y
 		d.poly(
 			PackedVector2Array(
 				[
-					Vector2(SCOPE.position.x - 1, ay - 2),
-					Vector2(SCOPE.position.x - 3, ay),
-					Vector2(SCOPE.position.x - 1, ay + 2)
+					Vector2(scope.position.x - 1, ay - 2),
+					Vector2(scope.position.x - 3, ay),
+					Vector2(scope.position.x - 1, ay + 2)
 				]
 			),
 			col
@@ -119,24 +120,24 @@ func draw(d) -> void:
 		var vol: Vector4 = real.volume
 		for edge in [vol.x, vol.y]:
 			var x: float = place(Vector2(0.5 + edge / 120.0, 0)).x
-			d.line(Vector2(x, SCOPE.end.y), Vector2(x, SCOPE.end.y - 3), col, d.LINE)
+			d.line(Vector2(x, scope.end.y), Vector2(x, scope.end.y - 3), col, d.LINE)
 	_horizon(d, col)
 	# The altitude coverage at the cursor (kft), top and bottom of the left edge (VSD).
 	var cov: Vector2 = real.get("cursor_alt", Vector2(NAN, NAN))
 	if not is_nan(cov.x) and not vsr and mode in [4, 5]:
 		d.text(
-			Vector2(SCOPE.position.x + 1, SCOPE.position.y + 6),
+			Vector2(scope.position.x + 1, scope.position.y + 6),
 			"%d" % clampi(roundi(cov.x / 1000.0), -99, 99),
 			SMALL,
 			col
 		)
 		d.text(
-			Vector2(SCOPE.position.x + 1, SCOPE.end.y - 9), "%d" % clampi(roundi(cov.y / 1000.0), -99, 99), SMALL, col
+			Vector2(scope.position.x + 1, scope.end.y - 9), "%d" % clampi(roundi(cov.y / 1000.0), -99, 99), SMALL, col
 		)
 	# The frame store (FS): the older search frames' hits, dimmer with age.
 	for q: Vector3 in real.get("history", PackedVector3Array()) if mode == 4 and not vsr else []:
 		var hp := place(Vector2(q.x, q.y))
-		if SCOPE.has_point(hp):
+		if scope.has_point(hp):
 			d.fill(Rect2(hp - Vector2(2, 1), Vector2(4, 2)), Color(col, 0.6 / q.z))
 	var h: float = d.heading_rad()
 	var blank: bool = d.cockpit.ews.get("blank", false)  # an AIFF SCAN blanks the radar's own targets (ews.gd)
@@ -153,7 +154,7 @@ func draw(d) -> void:
 		if not ct.has("scope"):
 			continue
 		var p := place(ct.scope)
-		if not SCOPE.has_point(p):
+		if not scope.has_point(p):
 			continue
 		var hd := deg_to_rad(float(ct.get("heading", 0.0))) - h
 		var fw := Vector2(sin(hd), -cos(hd))
@@ -173,12 +174,12 @@ func draw(d) -> void:
 	if not blank:
 		for az: float in r.get("strobes", PackedFloat64Array()):
 			var x := place(Vector2(0.5 + az / (TAU / 3.0), 0)).x
-			if x > SCOPE.position.x and x < SCOPE.end.x:
-				d.dashed_line(Vector2(x, SCOPE.end.y), Vector2(x, SCOPE.position.y), col, d.THIN)
+			if x > scope.position.x and x < scope.end.x:
+				d.dashed_line(Vector2(x, scope.end.y), Vector2(x, scope.position.y), col, d.THIN)
 	# BCN: the tanker's beacon replies, two short bars (inferred) at its range and bearing.
 	for b: Vector3 in r.get("beacons", []):
 		var bp := world_place(b, Vector3(d.own_world().x, d.own_world().y, b.z), h, nm)
-		if SCOPE.has_point(bp):
+		if scope.has_point(bp):
 			d.line(bp + Vector2(-3, -1.5), bp + Vector2(3, -1.5), col, d.LINE)
 			d.line(bp + Vector2(-3, 1.5), bp + Vector2(3, 1.5), col, d.LINE)
 			d.shown.aa.beacons += 1
@@ -188,7 +189,7 @@ func draw(d) -> void:
 		# The AIFF's replies (the F-15's IFF symbols on the VSD: a circle a friend, a diamond an unknown).
 		for rp in d.cockpit.ews.get("aiff", []):
 			var p := world_place(rp.pos, own, h, nm)
-			if not SCOPE.has_point(p):
+			if not scope.has_point(p):
 				continue
 			d.shown.aa.replies += 1
 			if rp.friend:
@@ -212,23 +213,28 @@ func draw(d) -> void:
 		var asp: String = Mfd.aspect_text(float(lk.get("aspect", 0.0))).strip_edges()
 		var trk := posmod(int(round(d.cockpit.true_deg(float(lk.get("heading", 0.0))))), 360)
 		var top := "%d %s %03d" % [int(float(lk.get("speed", 0.0))), asp, trk]
-		d.text(Vector2(0, SCOPE.position.y + 6), top, SMALL, col, 1, 132.0)
+		d.text(Vector2(0, scope.position.y + 6), top, SMALL, col, 1, 132.0)
 		# NCTR (fig. 1-17: enabled on the wall, activated by the COOLIE switch inboard): the lock's type under its
 		# window once the compressor modulation has been read, NCTR flashing while it is read (the layout inferred).
 		var nctr := String(ap.get("nctr_id", ""))
 		if bool(ap.get("nctr", false)):
 			if nctr != "":
-				d.text(Vector2(0, SCOPE.position.y + 13), nctr, SMALL, col, 1, 132.0)
+				d.text(Vector2(0, scope.position.y + 13), nctr, SMALL, col, 1, 132.0)
 			elif Time.get_ticks_msec() % 500 < 350:
-				d.text(Vector2(0, SCOPE.position.y + 13), "NCTR", SMALL, col, 1, 132.0)
+				d.text(Vector2(0, scope.position.y + 13), "NCTR", SMALL, col, 1, 132.0)
 		d.shown.aa["nctr"] = nctr
 		var alt := int(float(lk.get("pos", Vector3.ZERO).z) * 3.28084 / 100.0)
 		d.text(
-			Vector2(SCOPE.position.x + 2, SCOPE.get_center().y + 10), "%d-%d" % [alt / 10, absi(alt % 10)], SMALL, col
+			Vector2(scope.position.x + 2, scope.get_center().y + 10), "%d-%d" % [alt / 10, absi(alt % 10)], SMALL, col
 		)
-		var y := clampf(lock_p.y, SCOPE.position.y + 4, SCOPE.end.y)
+		var y := clampf(lock_p.y, scope.position.y + 4, scope.end.y)
 		var vc := "%d>" % int(float(r.get("closure", 0.0)) * 1.9438445)
-		d.text(Vector2(SCOPE.end.x - d.text_width(vc, SMALL), y + 2), vc, SMALL, col)
+		d.text(Vector2(scope.end.x - d.text_width(vc, SMALL), y + 2), vc, SMALL, col)
+
+
+## The mode's name: PB6's legend.
+func _mode(d, legend: String) -> void:
+	d.legend_pb(6, legend)
 
 
 ## The APG-70's legends where fig. 1-28 puts them, a selected one boxed; returns them for the tests.
@@ -279,7 +285,7 @@ func _stack(d, pb: int, a: String, b: String) -> void:
 func _horizon(d, col: Color) -> void:
 	var st: Dictionary = d.cockpit.state
 	var rot := deg_to_rad(-float(st.get("roll", 0.0)))
-	var o := Vector2(SCOPE.get_center().x, SCOPE.get_center().y + clampf(float(st.get("pitch", 0.0)), -40.0, 40.0))
+	var o := Vector2(scope.get_center().x, scope.get_center().y + clampf(float(st.get("pitch", 0.0)), -40.0, 40.0))
 	for sd in [-1.0, 1.0]:
 		var pts := [Vector2(8 * sd, 0), Vector2(34 * sd, 0), Vector2(34 * sd, 3)]
 		d.poly(PackedVector2Array(pts.map(func(q): return o + q.rotated(rot))), col, d.THIN)
@@ -294,7 +300,7 @@ func _steerpoint(d, col: Color, nm: float, h: float) -> void:
 	var rel: Vector2 = wps[i].world - d.own_world()
 	var az := wrapf(atan2(rel.x, rel.y) - h, -PI, PI)
 	var p := place(Vector2(0.5 + az / (TAU / 3.0), rel.length() / (nm * 1851.8744)))
-	if SCOPE.has_point(p):
+	if scope.has_point(p):
 		d.poly(PackedVector2Array([p + Vector2(0, -3), p + Vector2(3, 2), p + Vector2(-3, 2)]), col, d.THIN, true)
 		d.text(p + Vector2(-2, 8), "%d" % (i + 1), SMALL - 1.0, col)
 

@@ -36,6 +36,10 @@ const TOP := {20: 1, 18: 4, 16: 7}
 const SIDE := {1: 0, 15: 8, 3: 3, 4: 2, 13: 5, 12: 6}
 ## The CFT columns' headers: their place (MFD px) and name.
 const CFT_HEAD := [[Vector2(3.0, 56.0), "LCFT"], [Vector2(112.0, 56.0), "RCFT"]]
+## The F-15C's names of its five stations (TO 1F-15A-1's MPCD armament page: L station 2, C station 5, R station 8 and
+## the conformal tanks LC and RC): the top row's by push button, and the tanks'.
+const F15C_TOP := {20: "L", 18: "C", 16: "R"}
+const F15C_CFT := ["LC", "RC"]
 ## The air-to-air missiles' types (player_weapons.gd AA_TYPES' kinds).
 const AAM := [570, 580, 590, 600]
 const SIZE := 6.0
@@ -59,14 +63,19 @@ func draw(d) -> void:
 			_aa_page(d, wp, j, ink)
 			return
 	d.legend_pb(5, "CBT JETT")
-	d.legend_pb(10, "TRNG", bool(j.trng))
+	var f15e: bool = d.cockpit.f15e()
+	if f15e:
+		d.legend_pb(10, "TRNG", bool(j.trng))
+	else:
+		for pb in F15C_TOP:
+			_centred(d, d.pb_centre(pb).x, 27.0, F15C_TOP[pb], ink)
 	var sel := int(wp.selected)
 	for pb in TOP:
 		_top(d, wp, pb, TOP[pb], sel, ink)
 	for pb in SIDE:
 		_side(d, wp, pb, SIDE[pb], sel)
-	for h in CFT_HEAD:
-		d.text(h[0], h[1], SIZE, ink)
+	for k in 2:
+		d.text(CFT_HEAD[k][0], CFT_HEAD[k][1] if f15e else F15C_CFT[k], SIZE, ink)
 	var t := int(wp.get("type", 0))
 	var mode := "GUN" if sel == 9 else ("A/A" if t in AAM else "A/G")
 	_centred(d, 66.0, 50.0, mode, ink)
@@ -188,6 +197,8 @@ func _centred(d, x: float, y: float, t: String, col: Color) -> void:
 ## A store's push button selects its station.
 func press(d, pb: int) -> void:
 	var wp: Dictionary = d.cockpit.weapons
+	if pb == 10 and not d.cockpit.f15e() and int(d.cockpit.mpd.jett_state(PackedInt32Array()).page) == MAIN:
+		return  # no training mode
 	if d.cockpit.mpd.jett_press(pb, wp.get("jett_facts", PackedInt32Array())):
 		return
 	var i: int = TOP.get(pb, SIDE.get(pb, -1))

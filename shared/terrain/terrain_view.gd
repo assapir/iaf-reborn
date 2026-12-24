@@ -1592,6 +1592,7 @@ func _choose_player() -> void:
 		cockpit.load_cockpit(player.cockpit_dir)
 	cockpit.hud_key = Settings.airframe(player.type).get("hud", "")
 	cockpit.fit_ins(float(Settings.airframe(player.type).get("ins", {}).get("drift_nm_h", 0.0)))
+	cockpit.fit_displays(Settings.airframe(player.type).get("displays", {}))
 	cockpit.twin_engines = player.twin
 
 
@@ -2711,7 +2712,7 @@ func apply_wind() -> void:
 	wind_from = float(radio.wind_from)
 	if Settings.real_sun():  # Modern IAF's grid (the 1998 game's world has none)
 		var at := player_world()
-		wind_from -= Settings.north(Vector2(at.x, at.y))
+		wind_from = fposmod(wind_from - Settings.north(Vector2(at.x, at.y)), 360.0)
 	flight.set_wind(wind_kt, wind_from)
 	var on: bool = _all_better or Settings.better.get("wind", false)
 	var from := deg_to_rad(wind_from)
@@ -4148,7 +4149,8 @@ func _command(cmd: Array) -> bool:
 				cockpit.radar_mfd()
 				weapons.radar_event(weapons.RADAR_TMS, 4)
 			# p1 4 the COOLIE switch inboard: the NCTR and the EWWS on or off (TO fig. 1-17 sheet 1).
-			elif p1 == 4 and weapons != null and cockpit.mpd != null:
+			# The F-15C Baz's photos show no NCTR or EWWS enable switch, so it has neither (f15baz.md §11.6).
+			elif p1 == 4 and weapons != null and cockpit.f15e():
 				_cockpit_note(weapons.ewws_nctr_activate())
 			# The HUD control panel (TO fig. 1-21): p1 5 its INST master mode button; 6 the SYM switch, 7 VID CONT and 8
 			# VID BRT to their next step (p2 over 0: to step p2 - 1, the 3D cockpit's knobs), 9 the test button held, 10 let go
@@ -4668,6 +4670,7 @@ func _take_over(target: Dictionary, old: Dictionary) -> void:
 		cockpit.load_cockpit(player.cockpit_dir)
 	cockpit.hud_key = Settings.airframe(player.type).get("hud", "")
 	cockpit.fit_ins(float(Settings.airframe(player.type).get("ins", {}).get("drift_nm_h", 0.0)))
+	cockpit.fit_displays(Settings.airframe(player.type).get("displays", {}))
 	cockpit.twin_engines = player.twin
 	sounds.queue_free()
 	sounds = FlightSounds.create(self, player.type)
@@ -5842,7 +5845,9 @@ func _on_autopilot(m: int) -> void:
 	if cockpit.mpd != null and _sixdof and flight != null:
 		if flight.state().on_ground:
 			m = 0  # as the A key: no engagement on the ground
-		var coupled: bool = m == 2 and cockpit.hsi_mode in [0, 2]  # TCN, GT
+		# TCN, GT; not on a jet whose autopilot has no coupled steering (its definition's `autopilot.coupled`).
+		var couples := bool(Settings.airframe(player.type).get("autopilot", {}).get("coupled", true))
+		var coupled: bool = m == 2 and couples and cockpit.hsi_mode in [0, 2]
 		var bank := absf(float(cockpit.state.get("roll", 0.0)))
 		var banked := m == 1 and bank > 7.0 and bank <= 60.0
 		f15_coupled = coupled

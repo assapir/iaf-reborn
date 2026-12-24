@@ -1155,12 +1155,20 @@ func _radar_lock(ai, n: int, ent: Dictionary, t: Dictionary, locks: Dictionary) 
 
 
 ## Ours (Modern IAF, docs/ai.md §15.6): an AI jet's jammer on or off by its tree (IafAi.jams), when its definition has
-## one (`jammer.burn_through`); the entity's `jam` is the share the radars read (air_defence.gd jets, radar.gd).
+## one (`jammer.burn_through`; a pod's, `jammer.pod`, while it hangs on the jet); the entity's `jam` is the share the
+## radars read (air_defence.gd jets, radar.gd).
 func _set_jam(ent: Dictionary, on: bool) -> void:
-	var share := float(Settings.airframe(int(ent.get("type_code", -1))).get("jammer", {}).get("burn_through", 0.0))
-	ent["jam"] = share if on and Settings.modern_ew() else 0.0
+	var jam: Dictionary = Settings.airframe(int(ent.get("type_code", -1))).get("jammer", {})
+	var works := on and Settings.modern_ew() and (not bool(jam.get("pod", false)) or _ecm_pod(ent))
+	ent["jam"] = float(jam.get("burn_through", 0.0)) if works else 0.0
 	if ent.get("pilot") is Pilot:
 		_pushed(ent, ent.pilot)
+
+
+## AI jet `ent` carries a jammer pod now (player_weapons.gd _ecm_pod's rule: a store named ECM).
+func _ecm_pod(ent: Dictionary) -> bool:
+	var u = combat.units.get(ent.get("key"))
+	return u != null and u.stations.any(func(s): return int(s.count) > 0 and "ECM" in String(s.w.get("name", "")))
 
 
 ## The air-to-air missile an enemy jet `u` shoots at `t` (combat.gd's stations and DLZ): of those it has left, the one

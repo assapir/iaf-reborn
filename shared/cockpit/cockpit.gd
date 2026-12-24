@@ -192,7 +192,10 @@ var systems := {}
 
 
 ## System `name` ("mmc", "st_sta", "mfd", "ufc", "fcr", "rdr_alt", "l_hdpt", "r_hdpt") up.
+## The radar altimeter (rdr_alt) never on a jet whose displays lack it (`displays.without` RALT: the F-15C Baz's).
 func up(name: String) -> bool:
+	if name == "rdr_alt" and "RALT" in displays.get("without", []):
+		return false
 	return power == 2 and bool(systems.get(name, true))
 
 
@@ -630,6 +633,75 @@ func fit_ins(drift_nm_h: float) -> void:
 		ufc.f15_ins_fit(drift_nm_h)
 
 
+## Ours: the aircraft definition's `displays` on the F-15I's display frame (IafMpd.fit; the F-15C Baz's: its two scopes,
+## its colour display's formats, its up-front control display `ufcd`); {} the F-15I's own.
+var displays := {}
+
+
+func fit_displays(d: Dictionary) -> void:
+	displays = d
+	if mpd == null or d.is_empty():
+		return
+	mpd.fit(d)
+	if ufc != null and bool(d.get("ufcd", false)):
+		ufc.set_ufcd()
+
+
+## The jet has the F-15E's display systems (its HUD's windows, video recorder, training mode), not only its frame.
+func f15e() -> bool:
+	return mpd != null and displays.is_empty()
+
+
+## The F-15C Baz's steering mode knob (TO 1F-15A-1 fig. 1-13: NAV, TCN, ILS/NAV, ILS/TCN) by hsi_mode, as the HUD names
+## it; "" on every other jet.
+func steering() -> String:
+	return "" if displays.is_empty() else String(["TCN", "ILS-T", "NAV", "ILS-N", "NAV"][hsi_mode])
+
+
+## The selected steerpoint: {number, bearing (true), range_m}; {} none, or before the INS navigates (as the HUD).
+func steer_bearing() -> Dictionary:
+	var r: Array = steer_points() if ins_nav() else []
+	var i := steer_index()
+	if i < 0 or i >= r.size():
+		return {}
+	var v: Vector2 = r[i].world - state.world
+	return {
+		"number": int(r[i].get("number", i + 1)),
+		"bearing": true_deg(rad_to_deg(atan2(v.x, v.y))),
+		"range_m": v.length()
+	}
+
+
+## The F-15C's mechanical HSI's hands: deg clockwise from the lubber line, the bearing pointer on the steering
+## source (straight down without one); the deviation -1..1 for its two dots, 10° either way or the localizer's 2.5°.
+func hsi_hands() -> Dictionary:
+	var hdg := true_deg(ahrs_hdg if att_ahrs else float(state.get("heading", 0.0)))
+	var tacan := steering() in ["TCN", "ILS-T"]
+	var to: Dictionary = (ufc.tacan(ufc_nav()) if ufc != null else {}) if tacan else steer_bearing()
+	var off := 0.0
+	if hsi_mode in [1, 3] and state.has("ils"):
+		off = float(state.ils.x) / 2.5
+	elif not to.is_empty():
+		off = wrapf(float(to.bearing) - hsi_crs, -180.0, 180.0) / 10.0
+	return {
+		"course": fposmod(hsi_crs - hdg, 360.0),
+		"heading": fposmod(hsi_hdg - hdg, 360.0),
+		"bearing": 180.0 if to.is_empty() else fposmod(float(to.bearing) - hdg, 360.0),
+		"deviation": clampf(off, -1.0, 1.0)
+	}
+
+
+## Its VI master mode: the A/A mode without the g on the HUD, until another mode is picked.
+var hud_vi := false
+
+
+## The F-15C Baz's up-front control display (IafUfc.ufcd), {} without it or the jet's power.
+func ufcd_page() -> Dictionary:
+	if ufc == null or not bool(displays.get("ufcd", false)) or power < 2:
+		return {}
+	return ufc.ufcd(_ufc15_nav())
+
+
 ## Where the F-15I's steering and displays put the jet less where it is (UTM m); zero on every other jet.
 func ins_offset() -> Vector2:
 	return ins15.get("offset", Vector2.ZERO)
@@ -682,6 +754,7 @@ func _ufc15_nav() -> Dictionary:
 	n.kcas = float(state.get("ias_kt", 0.0))
 	n.ap_ralt = bool(state.get("ap_ralt", false))
 	n.ktas = float(state.get("tas_kt", 0.0))
+	n.mach = float(state.get("mach", 0.0))
 	if up("rdr_alt") and state.get("agl_ft") != null:
 		n.agl_ft = float(state.agl_ft)
 	n.ap = int(state.get("ap_mode", 0))
@@ -830,11 +903,14 @@ func failure_flags() -> Array:
 func master_button(m: int) -> void:
 	_mpd_master = 0
 	mpd.set_master(m)
+	hud_vi = hud_vi and m == 1
 
 
 ## The Real HUD's panel input (real_hud.rs `panel`), {} without the UFC (reborn's HUD as it is).
 func hud_panel_input() -> Dictionary:
 	if pcd != null:  # the F-35I's helmet has no HUD control panel
+		return {}
+	if mpd != null and not f15e():  # the F-15C's HUD has none of the F-15E's windows
 		return {}
 	if mpd != null:  # ours, the Ra'am's: its nav pod's cues and the F-15E HUD's windows
 		vv_caged = ClassDB.class_call_static("IafRealHud", "cage_kept", vv_caged, int(weapons.get("hud_mode", 0)))
@@ -1207,6 +1283,8 @@ var hsi_mode := 4
 var hsi_crs := 0.0
 var att_ahrs := false
 var ahrs_hdg := 0.0
+## The HSI's command heading (its marker; magnetic as the card).
+var hsi_hdg := 0.0
 var cas_bit := 0
 
 ## The VTRS recording last frame (the flight recorder keeps each start and stop).
@@ -1227,6 +1305,7 @@ func _process(delta: float) -> void:
 		var g: int = ClassDB.class_call_static("IafMpd", "master_of", int(weapons.get("master", 0)))
 		if not weapons.is_empty() and g != _mpd_master:
 			_mpd_master = g
+			hud_vi = hud_vi and g == 1
 			mpd.set_master(g)
 		# The A/G radar's take command refused in A/A priority or within 15 s of release (IafMpd set_ag_refusal).
 		var ag: Dictionary = weapons.get("ag", {})

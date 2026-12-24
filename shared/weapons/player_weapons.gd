@@ -406,7 +406,8 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 			ecm_fitted = true
 	ecm_fitted = ecm_fitted or jet_type in [100, 140]
 	# Ours (Modern IAF): a jet whose definition has a jammer (the Adir's, docs/ai.md §15.6).
-	ecm_fitted = ecm_fitted or (Settings.modern_ew() and Settings.airframe(jet_type).has("jammer"))
+	var own_jam: Dictionary = Settings.airframe(jet_type).get("jammer", {})
+	ecm_fitted = ecm_fitted or (Settings.modern_ew() and not own_jam.is_empty() and not own_jam.get("pod", false))
 	flir_pod = flir_pod or bool(Settings.airframe(jet_type).get("flir", false))  # ours: a built-in one (the F-35I's EOTS)
 	f15e_delivery = (
 		Settings.modern_mfds()
@@ -815,7 +816,7 @@ func flir_on(mfd = null) -> bool:
 ## firing it cages / uncages the velocity vector; else event 0x6a, as the displays' LSR buttons always are.
 func laser_button() -> void:
 	var c = host.cockpit
-	if c != null and c.mpd != null:
+	if c != null and c.f15e():
 		var caged: int = ClassDB.class_call_static(
 			"IafRealHud", "cage_key", c.vv_caged, hud_mode, bool(c.mpd.state(0).hud_cmd), eo.laser
 		)
@@ -1633,6 +1634,7 @@ func _drop_stations(list: Array, rack: bool) -> void:
 	var was: bool = stores.unlimited
 	stores.set_unlimited(false)
 	var tank := false
+	ewws_jammer_sync.call_deferred()
 	for i in list:
 		var t: int = stores.type_of(i)
 		var is_tank: bool = "LB" in stores.name_of(i)
@@ -3553,9 +3555,21 @@ func jam_share() -> float:
 	if not Settings.modern_ew() or not ecm_on():
 		return 0.0
 	var jam: Dictionary = Settings.airframe(jet_type).get("jammer", {})
+	if bool(jam.get("pod", false)) and not _ecm_pod():
+		return 0.0
 	if bool(jam.get("ewws", false)) and not ewws_active():
 		return 0.0
 	return float(jam.get("burn_through", 0.0))
+
+
+## The jet has a jammer now: its own or its pod's.
+func jammer_aboard() -> bool:
+	return ecm_fitted and (not bool(Settings.airframe(jet_type).get("jammer", {}).get("pod", false)) or _ecm_pod())
+
+
+## A jammer pod hangs on the jet now: the F-15C Baz's jammer is its pod (`jammer.pod` in its definition).
+func _ecm_pod() -> bool:
+	return Stores.PYLONS.any(func(i: int) -> bool: return "ECM" in stores.name_of(i) and stores.displayed(i) > 0)
 
 
 ## Ours, the F-15I: the jammer is the EWWS's (`jammer.ewws` in its definition) and works only while the EWWS is enabled
@@ -3564,9 +3578,11 @@ func ewws_active() -> bool:
 	return ews != null and bool(ews.ewws_state().on)
 
 
-## The jammer's lamp goes out when the EWWS (its owner on the F-15I) is no longer active.
+## The jammer's lamp goes out when the EWWS (its owner on the F-15I) is no longer active, or its pod is gone.
 func ewws_jammer_sync() -> void:
-	if ecm_on() and bool(Settings.airframe(jet_type).get("jammer", {}).get("ewws", false)) and not ewws_active():
+	var jam: Dictionary = Settings.airframe(jet_type).get("jammer", {})
+	var gone: bool = bool(jam.get("pod", false)) and not _ecm_pod()
+	if ecm_on() and (gone or bool(jam.get("ewws", false)) and not ewws_active()):
 		host.cockpit.indicators[6] = false
 
 
@@ -3825,7 +3841,7 @@ func ecm_key() -> void:
 	if c.indicators[6]:
 		c.indicators[6] = false
 		return
-	if not ecm_fitted:
+	if not jammer_aboard():
 		return
 	if ewws_blocks_jammer():
 		host._cockpit_note("EWWS not active")
@@ -4196,6 +4212,7 @@ func _publish() -> void:
 		"stores_power": _up("st_sta"),
 		# Ours (Modern IAF's data rule): the selected store's unmet need ("laser": the SMS's NO LASER), "" none.
 		"need": unmet_need(),
+		"jammer": jammer_aboard(),
 		"need_legend": need_legend(unmet_need()),
 		"srm": srm,
 		"mrm": mrm,

@@ -8,6 +8,10 @@
 //! right side, PB16–PB20 along the top right to left (PB20 the top left one). Displays: 0 the left MPD, 1 the right MPD,
 //! 2 the MPCD (the colour one), in `mfd.gd`'s index order. Only the front seat: the player flies it (docs/research/
 //! f15i.md §3.3).
+//!
+//! A jet with other displays on the same frame gives them in its definition (`displays`, [`Mpd::fit`]): the F-15C Baz's
+//! radar scope and round warning scope show one format each, without push buttons, and its colour display's menus only
+//! the formats it has (modern-iaf/docs/research/f15baz.md §11).
 
 use crate::f15_formats::{Bit, HudPanel, OwsMatrix, Recording, Vtrs};
 use crate::jettison::Jettison;
@@ -65,7 +69,10 @@ const fn cmd(mut x: Format, soi: &'static str) -> Format {
 /// Ra'am the legend opens its threat display (inferred). The TO counts 18 selections on MENU 1, fig. 1-24 shows 16 with
 /// PB16 blank; fig. 1-48's MENU 1 has OWS on PB16 and DTM on PB19: OWS goes on PB16, DTM stays on MENU 2 so that EVENT
 /// keeps fig. 1-24's PB19 (inferred).
-pub const FORMATS: [Format; 18] = [
+///
+/// The last two are on no menu (menu 0): the F-15C's radar scope (VSD) and round warning scope (RWR), each the fixed
+/// format of its own display ([`Fit`]).
+pub const FORMATS: [Format; 20] = [
     f("ADI", "ADI", 1, 1),
     f("ARMT", "ARMT", 1, 2),
     f("HSI", "HSI", 1, 3),
@@ -84,6 +91,8 @@ pub const FORMATS: [Format; 18] = [
     f("BIT", "BIT", 1, 20),
     f("OWS", "OWS", 1, 16),
     f("DTM", "DTM", 2, 19),
+    cmd(f("VSD", "VSD", 0, 1), "FCR"),
+    f("RWR", "RWR", 0, 2),
 ];
 
 /// The frame's own buttons on the menus: PROG, the M/M legend (the master mode being programmed), M2 / M.
@@ -132,12 +141,31 @@ impl Display {
     }
 }
 
+/// What the jet's displays can show: the F-15I's by default (three displays with the menus), another jet's from its
+/// definition ([`Mpd::fit`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Fit {
+    /// A display with one format of its own and no push buttons (an index into FORMATS).
+    pub fixed: [Option<usize>; 3],
+    /// The menus' formats this jet has, by FORMATS' index.
+    pub has: [bool; FORMATS.len()],
+    /// The cautions written on the displays (else the jet's caution lights only).
+    pub cautions: bool,
+}
+
+impl Default for Fit {
+    fn default() -> Self {
+        Fit { fixed: [None; 3], has: std::array::from_fn(|i| FORMATS[i].menu > 0), cautions: true }
+    }
+}
+
 /// Take command: the display commanded (None the HUD) and its format.
 pub type Command = (Option<usize>, Option<usize>);
 
 /// The front cockpit's three displays.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Mpd {
+    pub fit: Fit,
     pub units: [Display; 3],
     pub master: u8,
     /// The format the front seat commands: (display, format), (None, None) the HUD ("IN CMD" in HUD window 4).
@@ -194,6 +222,7 @@ impl Default for Mpd {
     /// INST set: radar left, the map in colour, the HSI right).
     fn default() -> Self {
         Mpd {
+            fit: Fit::default(),
             units: [
                 Display::new("AA_RDR", &[("AA_RDR", &[AA, NAV]), ("AG_RDR", &[AG])]),
                 Display::new("HSI", &[("HSI", &[NAV]), ("ARMT", &[AA]), ("TGT_IR", &[AG])]),
@@ -222,10 +251,31 @@ impl Default for Mpd {
 }
 
 impl Mpd {
+    /// The jet's own displays (its definition's `displays`): `fixed` each display's one format ("" the menus'),
+    /// `formats` the menus' formats it has, `program` the colour display's rotation at power up (each format with its
+    /// master modes), `cautions` whether the displays carry the cautions. Unknown ids are left out.
+    pub fn fit(&mut self, fixed: [&str; 3], formats: &[&str], program: &[(&str, &[u8])], cautions: bool) {
+        self.fit =
+            Fit { fixed: fixed.map(index), has: std::array::from_fn(|i| formats.contains(&FORMATS[i].id)), cautions };
+        for (d, i) in self.units.iter_mut().zip(self.fit.fixed) {
+            if let Some(i) = i {
+                *d = Display::new(FORMATS[i].id, &[(FORMATS[i].id, &[])]);
+            }
+        }
+        let known: Vec<(&str, &[u8])> =
+            program.iter().filter(|p| formats.contains(&p.0) && index(p.0).is_some()).copied().collect();
+        if let Some(first) = known.first() {
+            self.units[MPCD] = Display::new(first.0, &known);
+        }
+    }
+
     /// Format `i` can be shown on display `u` now.
     pub fn offered(&self, u: usize, i: usize) -> bool {
+        if let Some(own) = self.fit.fixed[u] {
+            return i == own;
+        }
         let x = &FORMATS[i];
-        !(x.mono && u == MPCD) && !(x.video && !self.video) && !x.action
+        self.fit.has[i] && !(x.mono && u == MPCD) && !(x.video && !self.video) && !x.action
     }
 
     /// Display `u` shows format `i` (when offered there), its menu closed.
@@ -246,6 +296,9 @@ impl Mpd {
     /// A push button on display `u`: Some(pb) when it belongs to the format shown (its own legends), None when the
     /// frame took it.
     pub fn press(&mut self, u: usize, pb: u8) -> Option<u8> {
+        if self.fit.fixed[u].is_some() {
+            return None;
+        }
         let d = &mut self.units[u];
         if d.menu == 0 {
             if pb == PB_MENU {
@@ -268,7 +321,7 @@ impl Mpd {
             _ => {
                 let menu = d.menu;
                 if let Some(i) = FORMATS.iter().position(|x| x.menu == menu && x.pb == pb) {
-                    if FORMATS[i].action {
+                    if FORMATS[i].action && self.fit.has[i] {
                         self.marks += 1;
                         return None;
                     }
@@ -369,12 +422,12 @@ impl Mpd {
     /// programmed format (fig. 1-26; the MPCD's first aft move the ADI). True when something changed.
     pub fn castle(&mut self, dir: u8) -> bool {
         // MASTER CAUTION held: the castle switch moves the cautions toward a display (p. 1-37).
-        if self.mc_held && matches!(dir, AFT | TO_LEFT | TO_RIGHT) && !self.emer_only {
+        if self.fit.cautions && self.mc_held && matches!(dir, AFT | TO_LEFT | TO_RIGHT) && !self.emer_only {
             self.caution_unit = [MPCD, LEFT, RIGHT][usize::from(dir - AFT)];
             return true;
         }
         // On the emergency generator the aft move removes the cautions, a second one restores them (p. 1-38).
-        if self.emer_only && dir == AFT && self.arm <= 0.0 && !self.cautions.is_empty() {
+        if self.fit.cautions && self.emer_only && dir == AFT && self.arm <= 0.0 && !self.cautions.is_empty() {
             self.cautions_off = !self.cautions_off;
             return true;
         }
@@ -412,6 +465,9 @@ impl Mpd {
 
     /// The display showing the cautions now (None: removed on the emergency generator).
     pub fn cautions_on(&self) -> Option<usize> {
+        if !self.fit.cautions {
+            return None;
+        }
         match (self.emer_only, self.cautions_off) {
             (true, true) => None,
             (true, false) => Some(MPCD),
@@ -449,7 +505,7 @@ impl Mpd {
     pub fn scroll(&mut self, u: usize) -> bool {
         let mut list: Vec<usize> = self.units[u].program.iter().map(|p| p.0).filter(|&i| self.offered(u, i)).collect();
         let adi = fi("ADI");
-        if u == MPCD && !list.contains(&adi) {
+        if u == MPCD && !list.contains(&adi) && self.offered(u, adi) {
             list.insert(0, adi);
         }
         let d = &self.units[u];
@@ -487,12 +543,15 @@ impl Mpd {
         let mut t: [String; 20] = Default::default();
         let mut boxed = [false; 20];
         let pb = |n: u8| n as usize - 1;
+        if self.fit.fixed[u].is_some() {
+            return (t, boxed);
+        }
         if d.menu == 0 {
             t[pb(PB_MENU)] = "M".into();
             return (t, boxed);
         }
         for (i, x) in FORMATS.iter().enumerate() {
-            if x.menu == d.menu && (self.offered(u, i) || x.action) {
+            if x.menu == d.menu && (self.offered(u, i) || (x.action && self.fit.has[i])) {
                 t[pb(x.pb)] = x.legend.into();
                 boxed[pb(x.pb)] = d.prog && d.program.iter().any(|p| p.0 == i);
             }
@@ -691,8 +750,55 @@ mod tests {
     }
 
     #[test]
+    fn the_baz_has_two_fixed_scopes_and_its_own_menu() {
+        let mut m = Mpd::default();
+        assert!(!m.offered(LEFT, fi("VSD")) && !m.offered(RIGHT, fi("RWR")), "not the Ra'am's");
+        let menu = ["ADI", "ARMT", "HSI", "TSD", "BIT", "DTM"];
+        m.fit(["VSD", "RWR", ""], &menu, &[("TSD", &[NAV]), ("ARMT", &[AA, AG]), ("HSI", &[])], false);
+        let scopes = |m: &Mpd| (id(m, LEFT), id(m, RIGHT));
+        for k in [AA, AG, INST, NAV] {
+            m.set_master(k);
+            assert_eq!(scopes(&m), ("VSD", "RWR"), "master mode {k}");
+            assert_eq!(id(&m, MPCD), ["TSD", "ARMT", "ARMT", "ADI"][usize::from(k)]);
+        }
+        for pb in 1..=20 {
+            assert_eq!((m.press(LEFT, pb), m.press(RIGHT, pb)), (None, None), "the scopes have no push buttons");
+        }
+        for dir in [TO_LEFT, TO_RIGHT] {
+            assert!(!m.castle(dir), "nor another format");
+        }
+        assert_eq!((scopes(&m), m.legends(LEFT).0.concat()), (("VSD", "RWR"), String::new()));
+        m.press(MPCD, PB_MENU);
+        let (t, _) = m.legends(MPCD);
+        assert_eq!(
+            (t[0].as_str(), t[3].as_str(), t[11].as_str(), t[18].as_str()),
+            ("ADI", "", "", ""),
+            "no F-15E format"
+        );
+        m.press(MPCD, 19);
+        assert_eq!(m.marks, 0, "no EVENT");
+        m.press(MPCD, 4);
+        assert_eq!(id(&m, MPCD), "MENU", "no TF");
+        m.set_cautions(&["L GEN".into()], true);
+        assert!((0..3).all(|u| m.caution_lines(u).is_empty()), "its cautions are lights");
+        m.castle_press();
+        m.castle(TO_LEFT);
+        assert_eq!(m.soi(), "FCR", "take command of the radar scope");
+    }
+
+    #[test]
+    fn an_unknown_format_in_a_definition_is_left_out() {
+        let mut m = Mpd::default();
+        m.fit(["VSD", "RWR", ""], &["ADI", "TSD", "NEW"], &[("NEW", &[AA]), ("TSD", &[NAV]), ("NEW", &[AG])], false);
+        assert_eq!((id(&m, MPCD), m.units[MPCD].program.len()), ("TSD", 1));
+    }
+
+    #[test]
     fn formats_have_one_button_each() {
         for (i, a) in FORMATS.iter().enumerate() {
+            if a.menu == 0 {
+                continue;
+            }
             assert!((1..=20).contains(&a.pb) && ![PB_PROG, PB_MM, PB_MENU].contains(&a.pb), "{}", a.id);
             assert!(FORMATS[i + 1..].iter().all(|b| (a.menu, a.pb) != (b.menu, b.pb) && a.id != b.id), "{}", a.id);
         }

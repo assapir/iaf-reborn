@@ -5,8 +5,7 @@
 # - the release sequence drops each GBU-31, the jet lighter by them;
 # - the emergency jettison ejects the AIM-7Ms and keeps the Python 5s, the AIM-120 and the pod.
 # The Baz's own gun rounds, tanks and AIM-7 waiver: loadout::tests::baz_* and test_sim_baz.gd (the Rust rule and the
-# flight model). Not run until the Baz flies: the in-flight waiver and tanks line of unmet_need(), and Settings.arm_cft
-# reaching the flight.
+# flight model), test_f15c_avionics.gd (in the Baz itself).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_sim_baz_stores.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"

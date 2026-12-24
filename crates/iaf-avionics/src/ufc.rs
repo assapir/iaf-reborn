@@ -16,6 +16,7 @@ use crate::frame::{utm36n, utm36n_geo};
 
 mod f15;
 mod f15_nav;
+pub mod ufcd;
 pub use f15::{Air, F15, F15Key, F15Page};
 pub use f15_nav::{EMERGENCY_CODE, F15Nav, Iff, Phase, TcnStn};
 

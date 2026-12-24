@@ -381,7 +381,16 @@ func setup_more() -> bool:
 	return true
 
 
-const F15_PROPS := ["f15i/throttle/l", "f15i/throttle/r", "f15i/compass/sync-meter", "f15i/fuel/bingo-index"]
+const F15_PROPS := [
+	"f15i/throttle/l",
+	"f15i/throttle/r",
+	"f15i/compass/sync-meter",
+	"f15i/fuel/bingo-index",
+	"f15c/hsi/course",
+	"f15c/hsi/deviation",
+	"f15c/hsi/heading",
+	"f15c/hsi/bearing",
+]
 
 
 ## The cockpit's rules handed to Rust (IafCockpit3d): the animated parts, the scrolled textures, the lamp keys (the
@@ -823,6 +832,9 @@ func _lighting() -> void:
 		var f15_side: String = {"MPD_L": "l", "MPD_R": "r"}.get(String(e[2].name), "")
 		var f15_brt := float(switches.get("f15i/mpd/%s-brt" % f15_side, 1.0))
 		m.emission_energy_multiplier = (MFD_NIGHT if cockpit.night else 1.0) * mfd * f15_brt
+		for k: Array in F15C_BRT.get(String(e[2].name), []):  # the F-15C's scopes: their own knobs
+			if switches.has(k[0]):
+				m.emission_energy_multiplier *= lerpf(k[1], k[2], clampf(float(switches[k[0]]), 0.0, 1.0))
 		if f15_side != "" and switches.has("f15i/mpd/%s-con" % f15_side):
 			m.emission = Color.WHITE * (MFD_CON_FLOOR * (1.0 - float(switches["f15i/mpd/%s-con" % f15_side])))
 		# the F-15I's: each display by its own power rocker too (<model>.json blank_power)
@@ -1146,7 +1158,12 @@ func ext_lights() -> Dictionary:
 func _attach(mfd: Control, screen: MeshInstance3D, model: Node3D) -> void:
 	if mfd.f15 != null:
 		_fit_uvs(screen, model.get_child(0) as Node3D)
-	var vp := _screen_viewport(screen, Vector2i(SCREEN_PX, SCREEN_PX))
+	var px := Vector2i(SCREEN_PX, SCREEN_PX)
+	if mfd.f15 != null and bool(mfd.f15.st().get("fixed", false)):  # a scope of its own shape: its page as wide as high
+		var f := _uv_frame(screen)
+		px.y = roundi(SCREEN_PX * (f[2] as Vector3).length() / (f[1] as Vector3).length())
+		mfd.f15.page_h = Mfd.SIZE * px.y / px.x
+	var vp := _screen_viewport(screen, px)
 	if mfd.f15 != null:  # matte as its blank glass (_blank_screens): at 0.25 the sky's reflection turned it navy
 		var sm := screen.material_override as StandardMaterial3D
 		sm.roughness = 0.7
@@ -1174,8 +1191,12 @@ func _attach(mfd: Control, screen: MeshInstance3D, model: Node3D) -> void:
 		pts.sort_custom(func(x, y): return x[along] < y[along])
 		for i in pts.size():
 			entry[6][{"T": 1, "B": 6, "L": 11, "R": 16}[side] + i] = pts[i]
-	if entry[6].is_empty() and mfd.f15 != null:  # the F-15I's buttons: none in the model, the frame's places
+	var own_shape: bool = mfd.f15 != null and bool(mfd.f15.st().get("fixed", false))
+	# The F-15I's buttons: none in the model, the frame's places; a scope with one format has none.
+	if entry[6].is_empty() and mfd.f15 != null and not own_shape:
 		entry[6] = mfd.f15.osb_points()
+	elif mfd.f15 != null:
+		mfd.f15.places = entry[6]
 	_screens.append(entry)
 
 
@@ -1256,6 +1277,20 @@ func _blank_screens(model: Node3D) -> void:
 ## [the drawing, viewport, screen, origin, u, v, {key number: centre in Mfd px}], [] on every other jet.
 var _ufc: Array = []
 
+## The F-15C Baz's scopes' picture knobs: [the control, the level at its low and high end]; at rest (half, or CONT on)
+## the level is 1.
+const F15C_BRT := {
+	"MPD_L":
+	[
+		["f15i/console/baz_vsd_brt", 0.0, 2.0],
+		["f15i/console/baz_vsd_sym", 0.5, 1.5],
+		["f15i/console/baz_vsd_cont", 0.6, 1.0]
+	],
+	"MPD_R": [["f15i/console/baz_tews_int", 0.0, 2.0]]
+}
+const F15_UFC := preload("res://shared/cockpit/f15_ufc.gd")
+const F15C_UFCD := preload("res://shared/cockpit/f15c_ufcd.gd")
+
 
 func _attach_ufc(model: Node3D) -> void:
 	_ufc = []
@@ -1264,30 +1299,41 @@ func _attach_ufc(model: Node3D) -> void:
 	if cockpit.mpd == null or cockpit.ufc == null or mat == null:
 		return
 	_fit_uvs(screen, model.get_child(0) as Node3D)
+	var ufcd := bool(cockpit.displays.get("ufcd", false))  # the F-15C Baz's, higher than wide
+	var px := Vector2i(SCREEN_PX, SCREEN_PX)
+	if ufcd:
+		var f := _uv_frame(screen)
+		px.y = roundi(SCREEN_PX * (f[2] as Vector3).length() / (f[1] as Vector3).length())
 	var vp := SubViewport.new()
-	vp.size = Vector2i(SCREEN_PX, SCREEN_PX)
+	vp.size = px
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE  # again on each change of rows (f15_ufc.gd)
 	add_child(vp)
 	var bg := ColorRect.new()
 	var glow: Array = meta.get("blank", {}).get("UFC_LCD", [0, 0, 0])
 	bg.color = Color(glow[0], glow[1], glow[2])
-	bg.size = Vector2(SCREEN_PX, SCREEN_PX)
+	bg.size = Vector2(px)
 	vp.add_child(bg)
-	var u := preload("res://shared/cockpit/f15_ufc.gd").new()
+	var u: Control = (F15C_UFCD if ufcd else F15_UFC).new()
 	u.cockpit = cockpit
-	u.size = Vector2(SCREEN_PX, SCREEN_PX)
+	u.size = Vector2(px)
 	vp.add_child(u)
 	# The glow and the rows from the picture (the blank's gradient replaced; its emission energy stays _lighting's).
 	mat.emission = Color.WHITE
 	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY  # the picture times white: the picture
 	mat.emission_texture = vp.get_texture()
-	var keys: Dictionary = u.points(Mfd.SIZE)
+	var keys: Dictionary = {} if ufcd else u.points(Mfd.SIZE)
 	if meta.has("ufc_keys"):  # another unit's face (the F-15C Baz's): <model>.json key number -> its place on the glass
 		keys = {}
 		for k in meta.ufc_keys:
 			keys[int(k)] = Vector2(meta.ufc_keys[k][0], meta.ufc_keys[k][1]) * Mfd.SIZE
 	_ufc = [u, vp, screen] + _uv_frame(screen) + [keys]
+
+
+## The F-15C Baz's DSPLY switch: its up-front display's picture on or off, the unit working.
+func ufcd_lit(on: bool) -> void:
+	if not _ufc.is_empty() and _ufc[0].get("lit") != null:
+		_ufc[0].lit = on
 
 
 ## Ours, the F-15I's engine monitor display (docs/f15i.md §4.1): its readouts (f15_emd.gd) drawn over the EMD glass's
@@ -1337,6 +1383,16 @@ func _f15_levers(tv: Object) -> void:
 			l.text = "%05d" % (roundi(g[i + 1] / 10.0) * 10)
 	if _readouts.has("vtrs_min") and cockpit.mpd != null:
 		_readouts.vtrs_min.text = "%02d" % ceili(float(cockpit.mpd.vtrs().tape_min))
+	if not cockpit.displays.is_empty():
+		_f15c_hsi()
+
+
+## The F-15C's horizontal situation indicator's hands (tools/f15c/cockpit3d.py hsi_hands) from the cockpit's course,
+## command heading and steering source: deg from the lubber line; the deviation bar -1..1, two dots either way.
+func _f15c_hsi() -> void:
+	var v: Dictionary = cockpit.hsi_hands()
+	for k in v:
+		switches["f15c/hsi/" + k] = v[k]
 
 
 func _attach_emd(model: Node3D) -> void:

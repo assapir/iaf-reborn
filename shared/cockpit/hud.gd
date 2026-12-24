@@ -714,6 +714,22 @@ func real_hud() -> Dictionary:
 			"eta_s": minutes * 60.0 if minutes < 1000.0 / 60.0 else null,
 			"at": _hud_point(Vector3(wpt.world.x, wpt.world.y, z), true)
 		}
+	# The F-15C Baz: the steering mode knob picks the window's source (cockpit.gd steering).
+	var steering: String = cockpit.steering()
+	if steering in ["TCN", "ILS-T"]:
+		var tcn: Dictionary = cockpit.ufc.tacan(cockpit.ufc_nav())
+		var gs := float(st.get("ground_kt", 0.0)) / MS_TO_KT
+		steer = (
+			{}
+			if tcn.is_empty()
+			else {
+				"number": 0,
+				"bearing": float(tcn.bearing),
+				"dist_m": float(tcn.range_m),
+				"eta_s": float(tcn.range_m) / gs if gs > 5.0 and float(tcn.range_m) > 0.0 else null,
+				"at": null
+			}
+		)
 	var lk: Dictionary = rd.get("lock", {})
 	var target := {}
 	# Which sensor gives the HUD's target, and whether its range is measured (IafRealHud.target_from).
@@ -721,7 +737,7 @@ func real_hud() -> Dictionary:
 	var radar_ground: bool = not rd.get("real", {}).is_empty() and rd.get("designated", false)
 	var pod_at: Variant = cockpit.eo.get("tgp_at")
 	var from: Vector2i = ClassDB.class_call_static(
-		"IafRealHud", "target_from", not lk.is_empty(), radar_ground, pod_at != null, lasing, cockpit.mpd != null
+		"IafRealHud", "target_from", not lk.is_empty(), radar_ground, pod_at != null, lasing, cockpit.f15e()
 	)
 	var ag_ranged: bool = from.y == 1
 	if from.x == 1:
@@ -814,6 +830,8 @@ func real_hud() -> Dictionary:
 		"roll": st.get("roll", 0.0),
 		"mach": st.get("mach", 0.0),
 		"g": st.get("g", 1.0),
+		"inset": cockpit.layout.get("HUD", {}).get("Inset"),  # the Baz's narrow glass (the layout's own; null: none)
+		"no_g": cockpit.hud_vi,  # the F-15C's VI master mode (TO 1F-15A-1: the g in every mode but VI)
 		"g_limit": cockpit.ows_g if cockpit.ows_g > 0.0 else st.get("g_limit", 9.0),
 		"aoa": st.get("aoa", 0.0),
 		"gear_down": cockpit.gear_handle_down,
@@ -838,10 +856,11 @@ func real_hud() -> Dictionary:
 		"ils":
 		(
 			ils_lines(st.ils, _field(), not Settings.hud_subpixel())
-			if mode == 0 and cockpit.gear_handle_down and st.has("ils")
+			if mode == 0 and cockpit.gear_handle_down and st.has("ils") and steering in ["", "ILS-N", "ILS-T"]
 			else null
 		),
 		"steerpoint": steer,
+		"steer": steering,
 		"target": target,
 		# Ours, the real FCR's AGR slant range (m; docs/radar.md §9.7), null without one.
 		"agr_m": _agr_m(rd),

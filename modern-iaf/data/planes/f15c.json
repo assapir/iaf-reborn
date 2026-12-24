@@ -1,11 +1,34 @@
 {
   "plane": "f15c",
   "cockpit_3d": "res://shared/extra/models/cockpit3d/f15c.glb",
+  "hud": "f15",
+  "displays": {
+    "fixed": ["VSD", "RWR", ""],
+    "formats": ["ADI", "ARMT", "HSI", "TSD", "BIT", "DTM"],
+    "program": [["TSD", [0]], ["ARMT", [1, 2]], ["HSI", []]],
+    "cautions": false,
+    "without": ["LANT", "RALT", "AIU", "EMD", "EWWS", "MPDP", "RMR", "AFT UFC", "ICS", "TGT FLIR", "NAV FLIR", "TF RDR"],
+    "ufcd": true
+  },
+  "radar": { "row": 0, "km": 135.0, "fcr": { "sam_tracks": 1 } },
+  "ews": { "aiff": true, "maw": false },
+  "jammer": { "burn_through": 0.3, "pod": true },
+  "autopilot": { "coupled": false },
+  "warnings": "f15c",
+  "radios": "f15c",
   "exterior_lights": {"formation": [[-6.45, 0.168, 4.12, 0.44, 0.03, 0.0], [6.45, 0.168, 4.12, 0.44, 0.03, 0.0], [-0.64, -0.14, -5.85, 0.82, 0.07, 0.0], [0.64, -0.14, -5.85, 0.82, 0.07, 0.0], [-1.98, 0.165, 5.1, 0.5, 0.07, 0.0], [1.98, 0.165, 5.1, 0.5, 0.07, 0.0], [-1.75, 0.77, 7.2, 0.065, 0.1, 0.38], [1.75, 0.77, 7.2, 0.065, 0.1, 0.38]], "anti_collision": [[-2.3, 0.42, -0.48], [2.3, 0.42, -0.48], [1.82, 3.05, 7.8]], "tail_flood": [[[-1.2, 0.55, 5.2], [-1.75, 2.1, 7.2]], [[1.2, 0.55, 5.2], [1.75, 2.1, 7.2]]]},
   "notes": {
     "": "Modern IAF's F-15C Baz (merged over shared/extra/planes/f15c/airframe.json by sim_settings.gd airframe_def). The cockpit's and the avionics' keys come with those parts (modern-iaf/docs/research/f15baz.md).",
     "plane": "its own plane folder, assets/converted/own/planes/f15c (made by setup: iaf-sim models)",
     "cockpit_3d": "the 3D cockpit, Modern IAF only: ours, made in phase 3 (without the file the jet has no 3D cockpit); its instruments and switches are the folder modern-iaf/data/planes/f15c/cockpit, which makes the unit a flyable plane (sim_settings.gd _planes)",
+    "hud": "the Real HUD: the F-15A/C's (TO 1F-15A-1 figs. 1-14 / 1-15; docs/real-hud.md \"F-15A/C\")",
+    "displays": "the F-15I's display frame fitted with the Baz's own displays (crates/iaf-avionics mpd.rs Fit; research/f15baz.md §11): the radar scope and the round warning scope show one format each and have no push buttons; the lower left colour display's menu has the formats TO 1F-15A-1 names for it (ARMT, BIT, DTM) and the ADI, HSI and TSD, inferred from the F-15I's; the cautions are lamps, not display lines; without: the F-15E's systems its built-in test format does not list (no LANTIRN, no radar altimeter: TO 1F-15A-1; the rest are the F-15E's own units); ufcd: the up-front control display (ufc/ufcd.rs)",
+    "radar": "the F-15's row (radar.rs TABLES 0: long range search to 90 NM) with the shared real radar's controls; km 135 is the 73 NM the row's detection of a fighter gives (inferred: no public figure for the improved Baz's set, research/f15baz.md §5)",
+    "ews": "the interrogator (AAI panel, TO 1F-15A-1) and the data link; no source shows a missile approach warner on the F-15C, so it has none",
+    "jammer": "the EL/L-8222 pod's: works only while the pod hangs on the jet (player_weapons.gd); its burn-through share as the Ra'am's (inferred: the pod's power is not published)",
+    "radios": "two UHF radios with guard, presets and secure voice, as the F-15I's (TO 1F-15A-1's radio panel; the maker's picture of the up-front display shows two): a radio line is heard only on a radio tuned to it; the presets are the F-15I's",
+    "autopilot": "coupled false: the autopilot holds attitude and altitude only and steers to no TACAN station or ground track (TO 1F-15A-1 p. 1-31, \"Autopilot modes\")",
+    "warnings": "the F-15C's voice set: the engine fires, AMAD fire, FTIT overtemperature, bingo fuel, fuel low, and the gear-down angle of attack and departure tones (iaf_flight::ows Call::f15c; research/f15baz.md §10.7)",
     "exterior_lights": "formation: under the nose roundel, on the boom, on the outer fin beside the number, on the wing tips, as on the photos of 802 (modern-iaf/docs/research/f15baz.md §2.4); anti_collision and tail_flood the F-15I's, the red wing light checked on a night photo of 673"
   }
 }

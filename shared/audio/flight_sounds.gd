@@ -180,7 +180,8 @@ func _ready() -> void:
 	if _old != null:
 		_old.betty = betty
 	_real_voice = real_voice(type_code)
-	_ows = bool(Settings.airframe(type_code).get("ows", false))
+	_f15c = String(Settings.airframe(type_code).get("warnings", "")) == "f15c"
+	_ows = _f15c or bool(Settings.airframe(type_code).get("ows", false))
 	table = SoundTable.load_table()
 	if _ows and (Settings.core_sound_real() or not table.betty_rows.is_empty()):
 		# The F-15I speaks only its own voice warnings (_f15_warnings, TO 1F-15E-1 p. 1-39): none of the game's calls
@@ -777,6 +778,8 @@ func gear_horn(on: bool) -> void:
 ## steady; 1600 Hz with the gear down) and one voice call at a time (TO 1F-15E-1 p. 1-39) from the warning lights and
 ## cautions they come with (the 3D cockpit's lamp rules, IafFlight.f15_cautions, the navigation pod's fly-ups).
 var _ows := false
+## The F-15C's smaller voice set in the F-15I's place (its definition's `warnings`; iaf_flight::ows Call::f15c).
+var _f15c := false
 var _tone: AudioStreamPlayer
 var _tone_now := Vector2.ZERO
 var _voice: Node
@@ -801,6 +804,7 @@ func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
 		"airborne": airborne,
 		"voice_busy": busy,
 		"silence": vw_silence,
+		"f15c": _f15c,
 		"ftit_c": ck.state.get("ftit_c", PackedFloat32Array()),
 		"dt": get_process_delta_time(),
 	}
