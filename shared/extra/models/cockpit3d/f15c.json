@@ -4765,8 +4765,8 @@
      1.0,
      -0.0
     ],
-    "factor": -30.0,
-    "offset": 30.0
+    "factor": -300.0,
+    "offset": 150.0
    }
   ],
   "LT_TEST": [
@@ -4799,8 +4799,8 @@
      1.0,
      -0.0
     ],
-    "factor": -30.0,
-    "offset": 30.0
+    "factor": -300.0,
+    "offset": 150.0
    }
   ],
   "LT_STBY_COMP": [
@@ -4850,8 +4850,8 @@
      1.0,
      -0.0
     ],
-    "factor": -30.0,
-    "offset": 30.0
+    "factor": -300.0,
+    "offset": 150.0
    }
   ],
   "LT_WARN_CAUT": [
@@ -7256,12 +7256,12 @@
   },
   "BAZ_LT_CONSOLE_R": {
    "prop": "f15i/console/baz_lt_console_r",
-   "mode": "cycle",
+   "mode": "slide",
    "min": 0.0,
-   "max": 2.0,
-   "step": 1.0,
-   "wrap": true,
-   "modelled": 0.0
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
   },
   "LT_TEST": {
    "prop": "f15i/lights/test",
@@ -7275,12 +7275,12 @@
   },
   "BAZ_LT_AUX": {
    "prop": "f15i/console/baz_lt_aux",
-   "mode": "cycle",
+   "mode": "slide",
    "min": 0.0,
-   "max": 2.0,
-   "step": 1.0,
-   "wrap": true,
-   "modelled": 0.0
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
   },
   "LT_STBY_COMP": {
    "prop": "f15i/console/lt_stby_comp",
@@ -7302,12 +7302,12 @@
   },
   "BAZ_LT_ENG": {
    "prop": "f15i/console/baz_lt_eng",
-   "mode": "cycle",
+   "mode": "slide",
    "min": 0.0,
-   "max": 2.0,
-   "step": 1.0,
-   "wrap": true,
-   "modelled": 0.0
+   "max": 1.0,
+   "step": 0.05,
+   "wrap": false,
+   "modelled": 0.5
   },
   "LT_WARN_CAUT": {
    "prop": "f15i/console/lt_warn_caut",

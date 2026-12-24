@@ -232,6 +232,8 @@ Terms used on this page:
   handle and the canopy jettison handle. So are the F-16s' supply lever, AIR SOURCE, TEMP, DEFOG and CANOPY JETTISON and
   the F-35I's CABIN PRESSURE and DEFOG ([modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.14). With the TSD commanded, or the HUD in an A/G master mode, the cursor keys move
   its designated ground point.
+  The F-15C's CAS panel and gear panel take Ctrl + Shift keys, records 320–322 (command 326; no Ctrl + Alt letter is left): H ATT HOLD, L ALT HOLD
+  and W the gear warning's tone silence.
   Ctrl + Alt + A (record 319, command 327) is MASTER CAUTION, held: the lamp goes out until the next caution, and on
   the F-15I a castle switch move (the DMS keys) while it is held moves the MPD / MPCD cautions to that display
   ([f15i.md](f15i.md) §4.2).

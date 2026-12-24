@@ -194,6 +194,10 @@ pub struct SixDof {
     pub autopilot: F16Autopilot,
     pub ap_panel: ApPanel,
     ap_cmd: (f64, f64),
+    /// The gear warning's tone silenced (the F-15C's button).
+    tone_silenced: bool,
+    /// The gear handle down and the gear not yet locked, s.
+    handle_down_s: f64,
     /// While it flies, taken twice a second at the jet's weight and height (m/s): the level speeds of the two αs of
     /// `autopilot::REAL_CIRCUIT` with the flaps and the speed brake as they are ([`ApView::circuit`]), and the real
     /// final's speed ([`ApView::final_speed`]), and the level speed at its α limit ([`SixDof::corner_speed`]).
@@ -381,6 +385,8 @@ impl SixDof {
             autopilot: F16Autopilot::default(),
             ap_panel: ApPanel::default(),
             ap_cmd: (0.0, 0.0),
+            tone_silenced: false,
+            handle_down_s: 0.0,
             ap_speeds: None,
             aoa_ind: 0.0,
             tef: if st.airborne { 0.0 } else { jet.tef_deg },
@@ -401,6 +407,7 @@ impl SixDof {
             gear_overspeed: false,
             brakes: Brakes::default(),
         };
+        s.autopilot.f15c = jet.tank_set != TankSet::F16 && !jet.f15e_systems;
         s.fcs = Fcs::new(jet.g_limits, jet.roll.map(|r| (r, jet.airframe.b))).with_alpha_max(jet.alpha_max);
         if st.airborne {
             s.controls = Controls { throttle: MILITARY, gear_down: false, ..Controls::default() };
@@ -1124,6 +1131,15 @@ impl SixDof {
         {
             return true;
         }
+        if self.autopilot.f15c && name == "tone_sil" {
+            self.tone_silenced |= pos != 0 && self.gear_alarm();
+            return true;
+        }
+        if self.autopilot.f15c && matches!(name, "att_hold" | "alt_hold") {
+            let on = if pos < 0 { self.switch(name) == 0 } else { pos > 0 };
+            self.f15c_hold(name == "alt_hold", on);
+            return true;
+        }
         // A definition's `jett_locked`: the handle does nothing with the canopy open.
         if name == "canopy_jett"
             && self.ecs.is_some_and(|e| e.spec.jett_locked)
@@ -1179,6 +1195,15 @@ impl SixDof {
     pub fn switch(&self, name: &str) -> i8 {
         if let Some(v) = self.f15.as_ref().and_then(|r| r.get(name)) {
             return v;
+        }
+        if self.autopilot.f15c && name == "tone_sil" {
+            return 0;
+        }
+        if self.autopilot.f15c && name == "att_hold" {
+            return i8::from(self.autopilot.pitch_sw != 0);
+        }
+        if self.autopilot.f15c && name == "alt_hold" {
+            return i8::from(self.autopilot.pitch_sw == autopilot::ALT_HOLD);
         }
         if let Some(v) = self.ecs.as_ref().and_then(|e| e.get(name)) {
             return v;
@@ -1333,6 +1358,9 @@ impl SixDof {
         let (rho, _, _) = atmosphere(-b.pos.z);
         let cas_kt = flow.v * (rho / 1.225).sqrt() * 1.943844;
         self.aoa_ind = probe_aoa(self.aoa_ind, flow.alpha, cas_kt, dt);
+        let unlocked = self.controls.gear_down && self.gear > 0.0;
+        self.handle_down_s = if unlocked { self.handle_down_s + dt } else { 0.0 };
+        self.tone_silenced &= self.gear_alarm();
         if !self.ap_flying {
             self.ap_speeds = None;
         } else if self.ap_speeds.is_none() || (2.0 * self.t).floor() != (2.0 * (self.t - dt)).floor() {
@@ -1371,6 +1399,8 @@ impl SixDof {
             ralt: -b.pos.z - self.ground_height as f64,
             mpo: self.mpo,
             data_ok: self.power() >= 1 && self.ins_status().2 && self.damage & (1 << 6) == 0,
+            g: -self.accel_g.z,
+            cas_off: self.f15.as_ref().is_some_and(|r| r.cas.engaged.contains(&false)),
             other_ap: self.ap_flying,
         }
     }
@@ -1385,6 +1415,56 @@ impl SixDof {
             self.autopilot.set_roll(pos, &s);
             Ok(())
         }
+    }
+
+    /// The F-15C's attitude hold (`alt` false) or altitude hold switch moved to `on` (TO 1F-15A-1 p. 1-31): altitude
+    /// hold only with attitude hold on; a switch that will not stay, stays off.
+    fn f15c_hold(&mut self, alt: bool, on: bool) {
+        let s = self.ap_sensed();
+        match (alt, on) {
+            (false, true) if self.autopilot.pitch_sw == 0 => {
+                self.autopilot.set_roll(0, &s);
+                let _ = self.autopilot.set_pitch(autopilot::ATT_HOLD, &s, &self.ap_panel);
+            }
+            (false, false) => (self.autopilot.pitch_sw, self.autopilot.roll_sw) = (0, 0),
+            (true, true) if self.autopilot.pitch_sw != 0 => {
+                let _ = self.autopilot.set_pitch(autopilot::ALT_HOLD, &s, &self.ap_panel);
+            }
+            (true, false) if self.autopilot.pitch_sw == autopilot::ALT_HOLD => {
+                let _ = self.autopilot.set_pitch(autopilot::ATT_HOLD, &s, &self.ap_panel);
+            }
+            _ => {}
+        }
+    }
+
+    /// The F-15C's landing gear warning, the handle's red light and a tone (TO 1F-15A-1, gear warning system): with
+    /// the handle up, below 10,000 ft, under 200 kt and descending faster than 250 ft/min, or with the air data computer
+    /// lost with both generators off line (inferred for causes other than their failure).
+    pub fn gear_warning(&self) -> bool {
+        let b = self.body;
+        let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(self.wind), ..b });
+        let cas_kt = flow.v * (atmosphere(-b.pos.z).0 / 1.225).sqrt() * 1.943844;
+        let descent_fpm = b.att.rotate(b.vel).z * 196.850_393_700_787_4;
+        self.autopilot.f15c
+            && !self.controls.gear_down
+            && (self.twin_sys.power.gen_on == [false; 2]
+                || (-b.pos.z < 10_000.0 * 0.3048 && cas_kt < 200.0 && descent_fpm > 250.0))
+    }
+
+    /// What sounds the gear warning's tone: the warning, or the handle down for 10 s without all gear down and locked
+    /// (TO 1F-15A-791).
+    fn gear_alarm(&self) -> bool {
+        self.gear_warning() || (self.autopilot.f15c && self.handle_down_s > 10.0)
+    }
+
+    /// The gear warning's tone: on with the warning until the warning tone silence button, then off until the next.
+    pub fn gear_tone(&self) -> bool {
+        self.gear_alarm() && !self.tone_silenced
+    }
+
+    /// A hold switch moved itself since the last call (AUTO PLT).
+    pub fn take_ap_drop(&mut self) -> bool {
+        std::mem::take(&mut self.autopilot.dropped)
     }
 
     /// The F-15E's autopilot modes beyond the 1998 loops' level and NAV (TO 1F-15E-1 pp. 1-30 to 1-33), flown by the

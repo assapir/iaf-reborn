@@ -6,6 +6,9 @@
 //!
 //! The manual gives the modes, their limits and the disengage rules; the gains, the stick-steering threshold and the
 //! altitude ALT HOLD selects are inferred.
+//!
+//! The F-15C's attitude and altitude holds ([`F16Autopilot::f15c`], its CAS panel's two switches) fly the same loop
+//! under TO 1F-15A-1's rules (p. 1-31; modern-iaf/docs/research/f15baz.md §10.7).
 
 /// The PITCH switch's positions (FlightGear's `f16/fcs/switch-pitch-block20`): 1 ALT HOLD, 0 A/P OFF, −1 ATT HOLD.
 pub const ALT_HOLD: i8 = 1;
@@ -44,6 +47,10 @@ const DEGR_PITCH_S: f64 = 5.0;
 /// The low speed warning tone (figure 1-50, p. 1-132; the line as FlightGear reads it, `jsb-misc.xml`): with the
 /// gear handle up and ALT FLAPS at NORM, pitch above 45° and the calibrated airspeed below this line (deg, kt).
 const LOW_SPEED: [(f64, f64); 2] = [(45.0, 75.0), (90.0, 183.0)];
+/// The F-15C's attitude hold stops past this pitch (the switch stays ON), and both holds go OFF outside these load
+/// factors (TO 1F-15A-1 p. 1-31); its bank limit is the F-16's 60°.
+const F15C_PITCH: f64 = 45.0;
+const F15C_G: (f64, f64) = (0.0, 4.0);
 /// The gains (inferred): climb rate per metre of altitude error (1/s); g per m/s of climb-rate error × g (1/s);
 /// flight-path rate per pitch error (1/s); roll rate per degree of bank error (1/s); bank per degree of heading error.
 const K_ALT: f64 = 0.1;
@@ -95,6 +102,9 @@ pub struct Sensed {
     pub mpo: bool,
     /// The data the loop needs (power, the INS aligned, the autopilot not damaged): without it, A/P FAIL.
     pub data_ok: bool,
+    /// Load factor, g, and a CAS axis disengaged (the F-15C's holds).
+    pub g: f64,
+    pub cas_off: bool,
     /// The game's own autopilot (`crate::autopilot`, the A key) flies the jet.
     pub other_ap: bool,
 }
@@ -112,6 +122,10 @@ pub struct F16Autopilot {
     /// The F-15E's radar altitude modes (TO 1F-15E-1 pp. 1-31, 1-32), flown by ALT HOLD: the height above ground, m,
     /// and whether it was selected (typed: flown to at 6,000 ft/min) or held (the height at engagement).
     pub radar: Option<(f64, bool)>,
+    /// The F-15C's: its own disengage rules in place of the F-16's, and no A/P FAIL or DEGR.
+    pub f15c: bool,
+    /// A hold switch moved itself (the F-15C's AUTO PLT light), taken by [`super::SixDof::take_ap_drop`].
+    pub dropped: bool,
     /// The F-15E's basic engagement beyond 7° of bank (p. 1-30): attitude hold in roll until the bank is back within
     /// 7°, then heading hold.
     pub bank_then_hdg: bool,
@@ -152,6 +166,21 @@ pub fn inhibit(s: &Sensed, p: &Panel) -> Option<&'static str> {
         Some("TRIM/AP DISC at DISC")
     } else if low_speed_tone(s) {
         Some("low speed")
+    } else if s.other_ap {
+        Some("the game's autopilot flies")
+    } else {
+        None
+    }
+}
+
+/// Why the F-15C's holds cannot stay engaged (TO 1F-15A-1 p. 1-31), or None.
+pub fn f15c_inhibit(s: &Sensed) -> Option<&'static str> {
+    if !(F15C_G.0..=F15C_G.1).contains(&s.g) {
+        Some("load factor outside 0 to 4 g")
+    } else if s.cas_off {
+        Some("a CAS axis off")
+    } else if !s.data_ok {
+        Some("no INS attitude")
     } else if s.other_ap {
         Some("the game's autopilot flies")
     } else {
@@ -203,7 +232,15 @@ impl F16Autopilot {
     /// attempted with a failure … the autopilot does not engage").
     pub fn set_pitch(&mut self, pos: i8, s: &Sensed, p: &Panel) -> Result<(), &'static str> {
         let pos = pos.clamp(-1, 1);
-        if pos != 0 {
+        if pos != 0 && self.f15c {
+            if let Some(why) = f15c_inhibit(s) {
+                self.pitch_sw = 0;
+                return Err(why);
+            }
+            self.take_roll |= self.pitch_sw == 0;
+            self.take_pitch = true;
+            self.capture(s, true, self.take_roll);
+        } else if pos != 0 {
             if self.fail || fails(s) {
                 self.fail = true;
                 self.pitch_sw = 0;
@@ -243,7 +280,8 @@ impl F16Autopilot {
         if pitch {
             // ALT HOLD below 2,000 ft/min: the altitude where the jet levels off at the g limit (inferred).
             let a = (if s.vs > 0.0 { 1.0 - G_MIN } else { G_MAX - 1.0 }) * G;
-            let lead = if s.vs.abs() < CAPTURE_VS { s.vs * s.vs.abs() / (2.0 * a) } else { 0.0 };
+            // (The F-15C holds "the altitude at the time of engagement", TO 1F-15A-1 p. 1-31.)
+            let lead = if !self.f15c && s.vs.abs() < CAPTURE_VS { s.vs * s.vs.abs() / (2.0 * a) } else { 0.0 };
             (self.alt_ref, self.pitch_ref, self.take_pitch) = (s.alt + lead, s.pitch, false);
         }
         if roll {
@@ -254,11 +292,19 @@ impl F16Autopilot {
     /// One step of `dt` s: the commands added to the stick's, (g increment, roll rate deg/s). The PITCH switch drops to
     /// A/P OFF when a disengage condition holds.
     pub fn step(&mut self, s: &Sensed, p: &Panel, dt: f64) -> (f64, f64) {
-        if self.pitch_sw != 0 && fails(s) {
+        if self.pitch_sw != 0 && self.f15c {
+            // The paddle is the F-15's quick release: it moves the switches OFF.
+            if p.paddle || f15c_inhibit(s).is_some() {
+                (self.pitch_sw, self.roll_sw, self.dropped) = (0, 0, true);
+            } else if self.pitch_sw == ALT_HOLD && s.vs.abs() > CAPTURE_VS {
+                (self.pitch_sw, self.take_pitch, self.dropped) = (ATT_HOLD, true, true);
+            }
+        }
+        if self.pitch_sw != 0 && !self.f15c && fails(s) {
             self.fail = true;
             self.pitch_sw = 0;
         }
-        if self.pitch_sw != 0 && inhibit(s, p).is_some() {
+        if self.pitch_sw != 0 && !self.f15c && inhibit(s, p).is_some() {
             self.pitch_sw = 0;
         }
         // Radar altitude: off beyond 55° of bank or past the vertical speed limits (p. 1-32).
@@ -275,7 +321,8 @@ impl F16Autopilot {
         let quiet = sx.abs() <= STEER && sy.abs() <= STEER;
         // Stick steering, only in the attitude hold modes (p. 1-136): the axis's reference is dropped while the stick
         // is out and taken where it is let go.
-        let steer_pitch = self.pitch_sw == ATT_HOLD && sy.abs() > STEER;
+        // (The F-15C's altitude hold gives way to the stick too, and holds the altitude where it is let go.)
+        let steer_pitch = (self.pitch_sw == ATT_HOLD || self.f15c) && sy.abs() > STEER;
         let steer_roll = self.roll_sw == 0 && sx.abs() > STEER;
         self.take_pitch |= steer_pitch;
         self.take_roll |= steer_roll;
@@ -301,11 +348,15 @@ impl F16Autopilot {
             (level + K_PITCH * e.to_radians() * s.speed / G, e.abs())
         };
         let lo_hi = (G_MIN - 1.0, G_MAX - 1.0);
-        let dg = if steer_pitch || (self.pitch_sw == ATT_HOLD && s.pitch.abs() > ATT_LIMIT) {
-            0.0
-        } else {
-            want.clamp(lo_hi.0, lo_hi.1)
-        };
+        let pitch_limit = if self.f15c { F15C_PITCH } else { ATT_LIMIT };
+        // The F-15C's hold lets go of both axes past either limit, the switches staying ON, and holds what it finds
+        // when the jet is back inside them (p. 1-31; the re-take as after stick steering, inferred).
+        let banked = self.f15c && self.pitch_sw != 0 && s.roll.abs() > ATT_LIMIT;
+        let past = banked || (self.pitch_sw == ATT_HOLD && s.pitch.abs() > pitch_limit);
+        if self.f15c && past {
+            (self.take_pitch, self.take_roll) = (true, true);
+        }
+        let dg = if steer_pitch || past { 0.0 } else { want.clamp(lo_hi.0, lo_hi.1) };
         let pitch_max = dg <= lo_hi.0 || dg >= lo_hi.1;
 
         if self.bank_then_hdg && self.roll_sw == 0 && s.roll.abs() <= HDG_REVERT {
@@ -319,7 +370,7 @@ impl F16Autopilot {
             STRG_SEL => toward(p.steer.unwrap_or(self.hdg_ref)),
             _ => self.bank_ref,
         };
-        let dp = if steer_roll || s.roll.abs() > ATT_LIMIT {
+        let dp = if steer_roll || s.roll.abs() > ATT_LIMIT || (self.f15c && past) {
             0.0
         } else {
             (K_BANK * (bank_cmd - s.roll)).clamp(-ROLL_RATE_MAX, ROLL_RATE_MAX)
@@ -333,8 +384,8 @@ impl F16Autopilot {
         self.t_roll_max = tick(self.t_roll_max, self.roll_sw == 0 && dp.abs() >= ROLL_RATE_MAX);
         self.t_pitch_max = tick(self.t_pitch_max, pitch_max && quiet && err >= self.last_err);
         self.last_err = err;
-        self.degr |=
-            self.t_outside > DEGR_OUTSIDE_S || self.t_roll_max > DEGR_ROLL_S || self.t_pitch_max > DEGR_PITCH_S;
+        self.degr |= !self.f15c
+            && (self.t_outside > DEGR_OUTSIDE_S || self.t_roll_max > DEGR_ROLL_S || self.t_pitch_max > DEGR_PITCH_S);
         (dg, dp)
     }
 }
@@ -388,6 +439,38 @@ mod tests {
         assert_eq!(tcn_track(90.0, 100.0), 120.0);
         assert_eq!(tcn_track(90.0, 280.0), 60.0);
         assert_eq!(tcn_track(90.0, 180.0), 90.0);
+    }
+
+    #[test]
+    fn the_f15cs_holds_go_off_as_page_1_31_says() {
+        let p = Panel::default();
+        let s = Sensed { g: 1.0, ..level() };
+        let held = |pitch| {
+            let mut ap = F16Autopilot { f15c: true, ..F16Autopilot::default() };
+            ap.set_pitch(pitch, &s, &p).unwrap();
+            ap
+        };
+        // The F-16's conditions (the gear down, a high α) do not touch it; past 45° of pitch the switch stays ON.
+        let mut ap = held(ATT_HOLD);
+        ap.step(&Sensed { gear_handle_down: true, alpha: 25.0, ..s }, &p, 0.1);
+        assert_eq!((ap.pitch_sw, ap.fail, ap.dropped), (ATT_HOLD, false, false));
+        assert_eq!(ap.step(&Sensed { pitch: 50.0, ..s }, &p, 0.1).0, 0.0);
+        assert_eq!(ap.pitch_sw, ATT_HOLD);
+        // Outside 0 to 4 g, a CAS axis off, the paddle: OFF, AUTO PLT.
+        for (s, p) in [
+            (Sensed { g: 4.5, ..s }, p),
+            (Sensed { g: -0.5, ..s }, p),
+            (Sensed { cas_off: true, ..s }, p),
+            (s, Panel { paddle: true, ..p }),
+        ] {
+            let mut ap = held(ALT_HOLD);
+            ap.step(&s, &p, 0.1);
+            assert_eq!((ap.pitch_sw, ap.dropped), (0, true));
+        }
+        // Over 2,000 ft/min the altitude hold goes OFF, the attitude hold stays.
+        let mut ap = held(ALT_HOLD);
+        ap.step(&Sensed { vs: 12.0, ..s }, &p, 0.1);
+        assert_eq!((ap.pitch_sw, ap.dropped), (ATT_HOLD, true));
     }
 
     #[test]

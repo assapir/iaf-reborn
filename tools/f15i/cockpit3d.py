@@ -1278,7 +1278,8 @@ def _wired(node, m, mats):
 # positions, as the drawing draws it (f15i_status.json says what each does in the sim). The knobs that turn without
 # detents (volumes, dimmers, trims, latitude) slide; the others step through these positions, `deg` apart.
 SLIDE_KNOBS = {"RUD_TRIM", "LT_FORMATION", "RIC_ICS", "RIC_ILS", "OXY_COMM_OXY", "OXY_COMM_COMM", "TEMP_KNOB",
-               "ECS_FLOW", "LT_UFC", "LT_CHART", "LT_WARN_CAUT", "COMPASS_LAT", "AERP_KNOB"}
+               "ECS_FLOW", "LT_UFC", "LT_CHART", "LT_WARN_CAUT", "COMPASS_LAT", "AERP_KNOB",
+               "BAZ_LT_CONSOLE_R", "BAZ_LT_AUX", "BAZ_LT_ENG"}
 KNOB_STEPS = {"AIR_SOURCE": 4, "COMPASS_SLAVE": 3, "CFT_EMERG_TRANS": 3, "EXT_TRANS": 2}
 THREE_WAY = "T"  # consoles.json's 3-position toggle, drawn at its centre
 # The 2-position kinds (t, g, L) of three positions on the real jet (TO section I), drawn at the centre too

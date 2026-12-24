@@ -83,6 +83,9 @@ const JET_SWITCHES := [
 	["canopy_jett", "Canopy ", ["on", "jettisoned"]],
 	["defog", "", []],
 	["cabin_press", "CABIN PRESSURE ", ["air_source"]],
+	["att_hold", "ATT HOLD ", ["OFF", "ON"]],  # the F-15C's CAS panel
+	["alt_hold", "ALT HOLD ", ["OFF", "ON"]],
+	["tone_sil", "", []],  # its gear warning tone silence
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -4306,7 +4309,7 @@ func _command(cmd: Array) -> bool:
 				if cockpit_3d != null:
 					cockpit_3d.acknowledge()
 		326:
-			# Ours, Modern IAF: a jet system's switch, on a jet that has it (keys.json records 306-318, Ctrl + Alt; the
+			# Ours, Modern IAF: a jet system's switch, on a jet that has it (keys.json 306-318, 320-322; the
 			# 3D cockpit's switches, cockpit3d_controls.gd): p1 its index in JET_SWITCHES, p2 its position (-1 the next one
 			# round); the bingo (p1 2) steps Settings.bingo_lbs by p2 × 100 lb.
 			if flight != null and p1 >= 0 and p1 < JET_SWITCHES.size() and flight.switch(JET_SWITCHES[p1][0]) >= 0:

@@ -6,6 +6,7 @@
 use iaf_flight::Vec3;
 use iaf_flight::atmosphere::air;
 use iaf_flight::sixdof::aero::{Flow, Surfaces, coefficients, force_moment, lef_schedule};
+use iaf_flight::sixdof::failures::Failure;
 use iaf_flight::sixdof::{Airframe, Body, FT, Quat};
 
 const AF: Airframe = Airframe::TP1538;
@@ -1522,6 +1523,65 @@ fn eng_feed_and_the_fuel_quantity_selector_work_over_the_tanks() {
 // --- The F-16's own autopilot (modern-iaf/docs/research/f16-autopilot.md) ------------------------------------------
 
 use iaf_flight::sixdof::autopilot::{ALT_HOLD, ATT_HOLD, HDG_SEL, STRG_SEL};
+
+#[test]
+fn baz_holds_attitude_and_altitude() {
+    let baz = jets::by_type("F-15C").unwrap();
+    let mut f = flight(baz, 3048.0, 350.0 * KT, true);
+    let c = f.controls();
+    assert!(f.set_switch("att_hold", 1) && f.switch("att_hold") == 1);
+    assert!(f.set_switch("alt_hold", 1) && f.switch("alt_hold") == 1);
+    let mut dz: f64 = 0.0;
+    fly_for(&mut f, 60.0, |f| {
+        dz = dz.max((f.state().position.z - 3048.0).abs());
+        c
+    });
+    assert!(dz < 30.5 && f.switch("alt_hold") == 1, "altitude held: {dz} m");
+    // ATT HOLD: stick steering to a new attitude, which then holds.
+    f.set_switch("alt_hold", 0);
+    let steer = iaf_flight::Controls { stick_x: 0.2, stick_y: 0.2, ..c };
+    fly_for(&mut f, 1.5, |_| steer);
+    fly_for(&mut f, 6.0, |_| c);
+    let s0 = f.state();
+    fly_for(&mut f, 15.0, |_| c);
+    let s1 = f.state();
+    assert!((s1.pitch - s0.pitch).abs().to_degrees() < 2.0 && (s1.roll - s0.roll).abs().to_degrees() < 3.0);
+    assert!(s0.roll.to_degrees() > 3.0 && f.switch("att_hold") == 1, "held where the stick left it");
+    // Rolled past 60°: the switch stays ON and nothing rolls it back.
+    fly_for(&mut f, 10.0, |f| {
+        let past = f.state().roll.to_degrees() > 70.0;
+        iaf_flight::Controls { stick_x: if past { 0.0 } else { 0.6 }, ..c }
+    });
+    assert!(f.state().roll.to_degrees() > 60.0 && f.switch("att_hold") == 1, "{}", f.state().roll.to_degrees());
+}
+
+#[test]
+fn baz_gear_warning_tone() {
+    let baz = jets::by_type("F-15C").unwrap();
+    let fast = || flight(baz, 3048.0, 350.0 * KT, true);
+    // The handle down: a gear that locks gives no tone, a stuck one gives it after 10 s, until silenced.
+    let mut f = fast();
+    let down = iaf_flight::Controls { gear_down: true, ..f.controls() };
+    fly_for(&mut f, 11.0, |_| down);
+    assert!(!f.gear_tone(), "a normal extension");
+    let mut f = fast();
+    f.failures.start(Failure::GearFault);
+    fly_for(&mut f, 9.0, |_| down);
+    assert!(!f.gear_tone());
+    fly_for(&mut f, 2.0, |_| down);
+    assert!(f.gear_tone());
+    assert!(f.set_switch("tone_sil", 1) && !f.gear_tone(), "silenced");
+    // Both generators lost, the handle up: the warning, level and fast.
+    for failure in [Failure::GenBoth, Failure::GenEpu] {
+        let mut f = fast();
+        let c = f.controls();
+        fly_for(&mut f, 1.0, |_| c);
+        assert!(!f.gear_warning());
+        f.failures.start(failure);
+        fly_for(&mut f, 1.0, |_| c);
+        assert!(f.gear_warning() && f.gear_tone(), "{failure:?}");
+    }
+}
 
 #[test]
 fn f16_autopilot_flies_each_mode_through_the_control_laws() {

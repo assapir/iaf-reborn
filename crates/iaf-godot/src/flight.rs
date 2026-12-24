@@ -811,7 +811,7 @@ impl IafFlight {
     /// `anti_skid` (its caution with the gear down), `emer_brake`, `nws_high`, `hook` (0 up … 1 down), `hook_caution`;
     /// `cas_off` (pitch, roll, yaw disengaged), `pitch_ratio` (the indicator, 0…1), `pitch_ratio_caution`,
     /// `roll_ratio_caution`, `rudder_limited`, `to_trim_light`, `bit` (0 not run, 1 in test, 2 GO, 3 NO GO);
-    /// [`Self::cabin`]'s; `flaps` (the surfaces' travel, 0 up … 1 down); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`. Empty on
+    /// [`Self::cabin`]'s; `flaps` (the surfaces' travel, 0 up … 1 down); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`, the F-15C's `gear_warning`. Empty on
     /// another jet.
     #[func]
     fn f15_systems(&self) -> VarDictionary {
@@ -846,7 +846,23 @@ impl IafFlight {
         d.set("ahrs_heading", r.ahrs.heading(heading));
         d.set("ahrs_sync", r.ahrs.sync_error(heading));
         d.set("ahrs_mode", r.ahrs.mode as i64);
+        d.set("gear_warning", s.gear_warning());
         d
+    }
+
+    /// An F-15C hold switch went off by itself since the last call (AUTO PLT).
+    #[func]
+    fn take_ap_drop(&mut self) -> bool {
+        match self.aircraft.as_mut() {
+            Some(Fm::SixDof(s)) => s.take_ap_drop(),
+            _ => false,
+        }
+    }
+
+    /// The F-15C's gear warning tone sounds (until its silence button).
+    #[func]
+    fn gear_tone(&self) -> bool {
+        matches!(self.aircraft.as_ref(), Some(Fm::SixDof(s)) if s.gear_tone())
     }
 
     /// The F-15I's cautions on now: the MPD / MPCD cautions' legends, then the caution lights panel's ENGINE, FLT CONTR

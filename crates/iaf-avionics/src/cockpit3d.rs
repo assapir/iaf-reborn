@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 102] = [
+pub const INPUTS: [&str; 103] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -112,6 +112,7 @@ pub const INPUTS: [&str; 102] = [
     "vtrs_eot",      // its tape at the end
     "oxy_psi",       // the oxygen regulator's supply pressure, psi (IafFlight.cabin)
     "pitch_ratio",   // the F-15's pitch ratio, 0.05 to 1 (IafFlight.f15_systems)
+    "gear_warning",  // the F-15C's: the gear handle's red light
 ];
 
 fn slot(name: &str) -> usize {
@@ -1022,6 +1023,9 @@ impl Cockpit3d {
             GearLeft => i("leg_left") == 2.0,
             GearRight => i("leg_right") == 2.0,
             GearTransit => {
+                if b("gear_warning") {
+                    return true;
+                }
                 let down = if b("gear_down") { 2.0 } else { 0.0 };
                 ["leg_nose", "leg_left", "leg_right"].iter().any(|n| i(n) != down)
             }
@@ -1505,6 +1509,11 @@ mod tests {
         v[slot("gear_down")] = 1.0;
         v[slot("leg_nose")] = 2.0;
         assert!(lit(&c, &v, &s, "gear_transit") && lit(&c, &v, &s, "gear_nose"));
+        v[slot("leg_nose")] = 0.0;
+        v[slot("gear_down")] = 0.0;
+        assert!(!lit(&c, &v, &s, "gear_transit"));
+        v[slot("gear_warning")] = 1.0;
+        assert!(lit(&c, &v, &s, "gear_transit"), "the handle's lamp lit by the gear warning");
         assert!(!lit(&c, &v, &s, "caution_le_flaps"), "LE FLAPS at AUTO unset");
         assert!(lit(&c, &v, &sw(&c, &[(LE_FLAPS, 0.0)]), "caution_le_flaps"));
         v[slot("ufc_up")] = 1.0;

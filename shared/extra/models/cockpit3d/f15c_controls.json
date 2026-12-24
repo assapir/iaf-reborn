@@ -126,5 +126,8 @@
   "BAZ_CM_SW_3": {"system": "cmds_jmr"},
   "BAZ_COMPASS_KNOB": {"system": "sys:compass_slave"},
   "BAZ_COMPASS_SW": {"system": "sys:compass_ns"},
+  "BAZ_ATT_HOLD": {"system": "sys:att_hold"},
+  "BAZ_ALT_HOLD": {"system": "sys:alt_hold"},
+  "BAZ_TONE_SIL": {"system": "sys:tone_sil!"},
   "BAZ_CM_PUSH": {"system": "f15c_cm_push"}
 }

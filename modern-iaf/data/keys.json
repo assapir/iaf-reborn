@@ -320,6 +320,9 @@
     {"index": 316, "group": "flight", "label": {"en": "Oxygen regulator 100% / NORMAL", "he": "וסת החמצן 100% / NORMAL"}, "key": "Ctrl + Alt + O", "joystick": -1, "press": [326, 9, -1], "release": [0, 0, 0], "shown": true},
     {"index": 317, "group": "flight", "label": {"en": "Oxygen emergency lever: next position (EMERGENCY / NORMAL / TEST MASK)", "he": "ידית חמצן החירום: המצב הבא (EMERGENCY / NORMAL / TEST MASK)"}, "key": "Ctrl + Alt + X", "joystick": -1, "press": [326, 10, -1], "release": [0, 0, 0], "shown": true},
     {"index": 318, "group": "flight", "label": {"en": "Compass PUSH TO SYNC (held)", "he": "מצפן, PUSH TO SYNC (בלחיצה)"}, "key": "Ctrl + Alt + S", "joystick": -1, "press": [326, 11, 1], "release": [326, 11, 0], "shown": true},
-    {"index": 319, "group": "flight", "label": {"en": "MASTER CAUTION (held; F-15I: with the castle switch, moves the MPD cautions)", "he": "MASTER CAUTION (בלחיצה; F-15I: יחד עם Castle, העברת התרעות ה-MPD)"}, "key": "Ctrl + Alt + A", "joystick": -1, "press": [327, 1, -1], "release": [327, 0, -1], "shown": true}
+    {"index": 319, "group": "flight", "label": {"en": "MASTER CAUTION (held; F-15I: with the castle switch, moves the MPD cautions)", "he": "MASTER CAUTION (בלחיצה; F-15I: יחד עם Castle, העברת התרעות ה-MPD)"}, "key": "Ctrl + Alt + A", "joystick": -1, "press": [327, 1, -1], "release": [327, 0, -1], "shown": true},
+    {"index": 320, "group": "flight", "label": {"en": "ATT HOLD (F-15C: OFF / ON)", "he": "ATT HOLD (ב-F-15C: OFF / ON)"}, "key": "Ctrl + Shift + H", "joystick": -1, "press": [326, 40, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 321, "group": "flight", "label": {"en": "ALT HOLD (F-15C: OFF / ON)", "he": "ALT HOLD (ב-F-15C: OFF / ON)"}, "key": "Ctrl + Shift + L", "joystick": -1, "press": [326, 41, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 322, "group": "flight", "label": {"en": "Gear warning tone silence (F-15C)", "he": "השתקת צליל אזהרת כני הנסע (F-15C)"}, "key": "Ctrl + Shift + W", "joystick": -1, "press": [326, 42, 1], "release": [0, 0, 0], "shown": true}
   ]
 }

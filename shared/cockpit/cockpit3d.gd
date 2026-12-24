@@ -634,6 +634,8 @@ var _night_mats := {}  # material -> [its flood at night, its colour (× the day
 ## (_dimmer); a cockpit without the knobs keeps its night light whole.
 const F15_FLOOD := "f15i/lights/flood"
 const F15_LABELS := ["f15i/lights/console", "f15i/lights/inst"]
+## The F-15C's further ones (right console, auxiliary and engine instruments), in the same mean where modelled.
+const F15C_LABELS := ["f15i/console/baz_lt_console_r", "f15i/console/baz_lt_aux", "f15i/console/baz_lt_eng"]
 var _night_gains := Vector2(-1, -1)  # the F-15I's dimmers shown: flood, labels
 
 
@@ -857,7 +859,11 @@ func _lighting() -> void:
 		c = _sun.light_color * (FILL * _sun.light_energy)
 	c.a = 1.0
 	var g := Vector4(_dimmer(FLOOD_PANEL), _dimmer(FLOOD_CONSOLE), _dimmer(PRI_PANEL), _dimmer(PRI_CONSOLE))
-	var n := Vector2(_dimmer(F15_FLOOD), (_dimmer(F15_LABELS[0]) + _dimmer(F15_LABELS[1])) / 2.0)
+	var labels: Array = F15_LABELS + F15C_LABELS.filter(func(p): return _rest.has(p))
+	var lit := 0.0
+	for p: String in labels:
+		lit += _dimmer(p)
+	var n := Vector2(_dimmer(F15_FLOOD), lit / labels.size())
 	# Written only when it changed by more than an 8-bit step (the sun's colour moves once a sim second).
 	var same := maxf(maxf(absf(c.r - _lit.r), absf(c.g - _lit.g)), absf(c.b - _lit.b)) <= 1.0 / 255.0
 	if same and g == _gains and n == _night_gains:
@@ -2122,6 +2128,7 @@ func _inputs() -> PackedFloat64Array:
 	var flaps := 0.0
 	var to_trim := false
 	var pitch_ratio := 1.0
+	var gear_warning := false
 	var vtrs: Dictionary = cockpit.mpd.vtrs() if cockpit.mpd != null else {}
 	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
 		var f15: Dictionary = tv.flight.f15_systems()
@@ -2129,6 +2136,7 @@ func _inputs() -> PackedFloat64Array:
 		flaps = float(f15.get("flaps", 0.0))
 		to_trim = bool(f15.get("to_trim_light", false))
 		pitch_ratio = float(f15.get("pitch_ratio", 1.0))
+		gear_warning = cockpit.power >= 1 and bool(f15.get("gear_warning", false))
 		cockpit.cas_bit = int(f15.get("bit", 0))
 		cockpit.ahrs_hdg = float(f15.get("ahrs_heading", 0.0))
 	# The F-15I's CHAFF / FLARE / MINIMUM lights: the counts (-1 no dispenser), the CMDS's BINGO, the time since a release.
@@ -2269,6 +2277,7 @@ func _inputs() -> PackedFloat64Array:
 			float(bool(vtrs.get("eot", false))),
 			oxy_psi,
 			pitch_ratio,
+			float(gear_warning),
 		]
 	)
 
@@ -2675,6 +2684,7 @@ func _systems(delta: float) -> void:
 	if not switches.has(EPU_SW):
 		if cockpit.mpd != null and _tv() != null:
 			ap_inputs(_tv())  # the F-15I's autopilot, every frame
+			_f15c_systems(_tv())
 		return
 	_lox = move_toward(_lox, 0.0 if _sw(OXY_TEST) else LOX_FULL_L, LOX_TEST_LPS * delta)
 	var tv := _tv()
@@ -2695,6 +2705,16 @@ func _systems(delta: float) -> void:
 		tv.weapons.gnd_jett = _sw(GND_JETT)
 		tv.weapons.rwr.intercom = audio_gain("intercom")
 	ap_inputs(tv)
+
+
+## The F-15C's gear warning tone and its holds going off by themselves (AUTO PLT; iaf-flight `SixDof::gear_warning`).
+func _f15c_systems(tv: Object) -> void:
+	if tv.get("flight") == null:
+		return
+	if tv.get("sounds") != null:
+		tv.sounds.gear_horn(cockpit.power >= 1 and tv.flight.gear_tone())
+	if tv.flight.take_ap_drop():
+		tv.f15_auto_plt = true
 
 
 ## The autopilot's inputs each frame (IafFlight.set_ap_panel): the paddle and TRIM/AP DISC (the keys, terrain_view.gd),

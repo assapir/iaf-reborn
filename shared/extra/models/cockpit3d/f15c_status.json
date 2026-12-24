@@ -37,11 +37,12 @@
 "note": "The VI master mode: the air-to-air mode without the g on the HUD; again, or another master mode, ends it."
 },
 "PEDAL_ADJ": {
-"status": "moves"
+"status": "moves",
+"note": "Moves only. The sim has no seat or pedal fit to adjust."
 },
 "BAZ_TONE_SIL": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the landing gear warning tone silenced."
+"status": "works",
+"note": "Silences the landing gear warning's tone (Ctrl + Shift + W). The warning (the handle's red light and the tone): the gear up, below 10,000 ft, under 200 kt and descending over 250 ft/min, or both generators off line; the tone also 10 s after the handle goes down until all gear are down and locked."
 },
 "PITCH_RATIO": {
 "status": "works",
@@ -348,23 +349,23 @@
 },
 "BAZ_FOUR_1": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_FOUR_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_FOUR_3": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_FOUR_GUARD_GUARD": {
 "status": "moves",
-"note": "The guard lifts and closes."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_FOUR_GUARD": {
 "status": "moves",
-"note": "The guard lifts and closes."
+"note": "Moves only. No source shows its use."
 },
 "LT_FORMATION": {
 "status": "works",
@@ -424,7 +425,7 @@
 },
 "BAZ_PWR_1": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the power switches of the new panel."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_DL_2": {
 "status": "moves",
@@ -436,7 +437,7 @@
 },
 "BAZ_PWR_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the power switches of the new panel."
+"note": "Moves only. No source shows its use."
 },
 "FLAP": {
 "status": "works",
@@ -527,12 +528,12 @@
 "note": "OFF flies on the hydromechanical system (half the loop's gain and damping, no g command) and takes roll CAS off; ON engages it."
 },
 "BAZ_ALT_HOLD": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the autopilot's altitude hold."
+"status": "works",
+"note": "The altitude hold, with ATT HOLD on (Ctrl + Shift + L; TO 1F-15A-1 p. 1-31); OFF by itself over 2,000 ft/min (AUTO PLT)."
 },
 "BAZ_ATT_HOLD": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: the autopilot's attitude hold."
+"status": "works",
+"note": "The autopilot's attitude hold (Ctrl + Shift + H; TO 1F-15A-1 p. 1-31): holds the attitude; past 45° of pitch or 60° of bank it lets go with the switch ON, the stick steers it; OFF by itself outside 0 to 4 g, with a CAS axis off or by the paddle (AUTO PLT)."
 },
 "TO_TRIM": {
 "status": "works",
@@ -540,7 +541,7 @@
 },
 "BAZ_FREQ_KNOB": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "OXY_EMERG": {
 "status": "works",
@@ -680,11 +681,11 @@
 },
 "BAZ_BLANK_KNOB": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_BLANK_SW": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a new panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_COMPASS_KNOB": {
 "status": "works",
@@ -728,19 +729,19 @@
 },
 "LT_CONSOLE": {
 "status": "works",
-"note": "At night it dims the backlit labels, with INST (their mean): OFF dark, the middle as modelled, full brighter."
+"note": "At night it dims the backlit labels, in one mean with the other label knobs (one label material): OFF dark, the middle as modelled, full brighter."
 },
 "BAZ_LT_CONSOLE_R": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: a lights knob the shared lighting has no part for."
+"status": "works",
+"note": "Dims the backlit labels at night, in one mean with the other label knobs (one label material)."
 },
 "LT_TEST": {
 "status": "works",
 "note": "Held, every lamp lights."
 },
 "BAZ_LT_AUX": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: a lights knob the shared lighting has no part for."
+"status": "works",
+"note": "The auxiliary instruments' lights: dims the backlit labels at night, in one mean with the other label knobs."
 },
 "LT_STBY_COMP": {
 "status": "works",
@@ -748,11 +749,11 @@
 },
 "LT_INST": {
 "status": "works",
-"note": "At night it dims the backlit labels, with INST (their mean): OFF dark, the middle as modelled, full brighter."
+"note": "At night it dims the backlit labels, in one mean with the other label knobs (one label material): OFF dark, the middle as modelled, full brighter."
 },
 "BAZ_LT_ENG": {
-"status": "moves",
-"note": "Moves only. For the display and avionics jobs: a lights knob the shared lighting has no part for."
+"status": "works",
+"note": "The engine instruments' lights: dims the backlit labels at night, in one mean with the other label knobs."
 },
 "LT_WARN_CAUT": {
 "status": "works",
@@ -764,35 +765,35 @@
 },
 "BAZ_LAMPS_1": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the block of brown caps; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_LAMPS_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the block of brown caps; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_LAMPS_3": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the block of brown caps; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_WIN_1": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the panel with three windows; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_WIN_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the panel with three windows; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_WIN_3": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: the panel with three windows; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_SMALL_1": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a small panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "BAZ_SMALL_2": {
 "status": "moves",
-"note": "Moves only. For the display and avionics jobs: a small panel; no source shows its use."
+"note": "Moves only. No source shows its use."
 },
 "CANOPY_JETT": {
 "status": "works",

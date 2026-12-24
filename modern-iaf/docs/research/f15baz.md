@@ -255,11 +255,12 @@ between the radar scope and the warning scope on the TO's drawing.
 
 **The model.** `tools/f15c/cockpit3d.py` builds `shared/extra/models/cockpit3d/f15c.glb` from `front.json` and
 `consoles.json` beside it, with the F-15I's builder for the parts the two jets share (switches, throttles, canopy bow,
-mirrors); it sits in the Baz's setup-made shell (§6). The build stops on a legend a knob or handle hides from the pilot's
-eye. A control named `BAZ_*` is the Baz's own; `f15c_status.json` says what each does. The layout file
-`tools/f15c/cockpit.json` goes to `f15c/cockpit/` under `modern-iaf/data/planes/` when the consoles' switches
-are wired and the end-to-end pieces of §8 are in: that folder puts the jet on the Jet list (`sim_settings.gd`
-`_planes`).
+mirrors); it sits in the Baz's setup-made shell (§6). The build stops on a legend a knob or handle hides from the
+pilot's eye. A control named `BAZ_*` is the Baz's own; `f15c_status.json` says what each does, or why it only moves. The
+CAS panel's ATT HOLD and ALT HOLD (§10.7), the gear warning with its tone silence button (§10.6) and the interior light
+knobs (§10.10) work (`iaf-flight` `sixdof`). The layout file `tools/f15c/cockpit.json` goes to `f15c/cockpit/` under
+`modern-iaf/data/planes/` when the end-to-end pieces of §8 are in: that folder puts the jet on the Jet list
+(`sim_settings.gd` `_planes`).
 
 ```sh
 blender -b --python tools/f15c/cockpit3d.py -- $PWD/assets/converted/own/planes/f15i \
