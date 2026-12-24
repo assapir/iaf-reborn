@@ -209,6 +209,16 @@ impl IafSetup {
         iaf_setup::disk_bytes(&PathBuf::from(path.to_string())) as i64
     }
 
+    /// The ready-made photo of the imagery `id` ("mapi2015", "mapi2015-bases", "sentinel2") for the data in `assets`:
+    /// {download, disk (bytes)}; {} when setup reads the source itself (`iaf_setup::photo_size`).
+    #[func]
+    fn photo_size(assets: GString, id: GString) -> VarDictionary {
+        match iaf_setup::photo_size(&PathBuf::from(assets.to_string()), &id.to_string()) {
+            Some((download, disk)) => vdict! { "download" => download as i64, "disk" => disk as i64 },
+            None => VarDictionary::new(),
+        }
+    }
+
     /// The bytes the scenery's sources for `kinds` ("both", "buildings", "trees") download (the pinned sizes).
     #[func]
     fn scenery_download_bytes(kinds: GString) -> i64 {

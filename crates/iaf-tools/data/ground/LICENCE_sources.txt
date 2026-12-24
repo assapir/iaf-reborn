@@ -1,0 +1,28 @@
+iaf-reborn: copies of the scenery's open sources
+
+These files are the ones their makers publish, unchanged, kept here so that a setup does not depend on their servers.
+Each keeps its own licence, and each asks for its credit to stay with the data. The makers of the sources do not endorse
+the game. Nothing of the 1998 game is in them.
+
+Maps (*.osm.pbf): OpenStreetMap
+  © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+  Licence: Open Database Licence (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+  The database it comes from: the Geofabrik extracts of 1 January 2026, https://download.geofabrik.de
+    asia/israel-and-palestine-260101.osm.pbf, asia/lebanon-260101.osm.pbf, asia/syria-260101.osm.pbf,
+    asia/jordan-260101.osm.pbf, africa/egypt-260101.osm.pbf, europe/cyprus-260101.osm.pbf
+
+Building footprints (ms-*.csv.gz): Microsoft Global ML Building Footprints, release of 3 February 2026
+  Source: Microsoft, https://github.com/microsoft/GlobalMLBuildingFootprints
+  Licence: Community Data License Agreement - Permissive - Version 2.0; its text is at the end of this file.
+
+Building heights (GHS_*.zip): GHS-BUILT-H R2023A
+  European Commission, Joint Research Centre (JRC)
+  Source: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_H_GLOBE_R2023A/
+  © European Union, 2023. "Reuse is authorised, provided the source is acknowledged" (the terms of use in each zip's
+    GHSL_Data_Package_2023_light.pdf; Commission Decision 2011/833/EU)
+
+Tree cover (eth-*.tif): Global Canopy Height 2020
+  Lang, Jetz, Schindler, Wegner; ETH Zürich EcoVision Lab
+  Source: https://langnico.github.io/globalcanopyheight/
+  Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+

@@ -24,6 +24,7 @@ pub mod ground;
 pub mod guide_pdf;
 pub mod imagery;
 pub mod imagery_run;
+pub mod imagery_tiles;
 pub mod itm;
 pub mod loadout;
 pub mod mapi2015_fetch;

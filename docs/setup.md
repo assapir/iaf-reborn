@@ -56,9 +56,9 @@ and each step uses every core inside.
 | `extras` | the install | `assets/converted/extras/cockpit`: Modern IAF's TSD map and ground-map picture compiled into the 1998 frame (the picture's terrain from the install's `isr.bmp`), its RWR symbols and ADI ball, for the Extras options (docs/deviations.md §2: Briefing map Modern, MFDs (F-16) Real); no stamp, it runs each time (about a second) |
 | `textures` | | `assets/source/ambientcg`: the zips; `assets/thirdparty/ambientcg`: the CC0 textures of Ground textures and Model detail (about 310 MB download; docs/rendering.md §1.4, §9) |
 | `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am (reborn's), and Modern IAF's Ra'am with its pictures in `assets/converted/own/planes/f15i/` (its front view is the Ra'am's Arming art: docs/f15i.md §7.1; docs/aircraft-models.md §6, §6.7) |
-| `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases (`mapi2015-fetch` nothing) | `assets/converted/imagery` |
+| `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases (`mapi2015-fetch` nothing) | `assets/source/imagery/ready`: the photos ready-made ([imagery-package.md](imagery-package.md)), or their sources; `assets/converted/imagery` |
 | `imagery-refresh` | airbases | the imagery layers on disk that were not chosen, their units made under older rules converted again (`--refresh-imagery`, after a restore from a mirror; docs/imagery.md §2) |
-| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1) |
+| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1). From our copies first, then the sources' own servers ([imagery-package.md](imagery-package.md)) |
 | `scenery` | mapi2015, sentinel2 (when chosen), scenery-fetch, missions, objects, airbases | `assets/converted/roads`: the theatre's road layer (docs/scenery.md §6); `assets/converted/scenery`: the chosen kinds, buildings and trees, buildings only or trees only (docs/scenery.md §1.6) |
 | `bc1` | theatre, the imagery steps | a BC1 `.dds` beside each colour tile (docs/rendering.md §1.5) |
 | `guides` | the conversions and imagery | the pilot guides |
@@ -208,14 +208,14 @@ game then quits; `./setup` installs again. The launcher's INSTALL button opens t
 
 ## Outside programs
 
-- curl: `textures` (ambientCG), `models` (GitHub), the Survey sheets and `scenery-fetch`.
-- GDAL (`gdal_translate`, `gdalbuildvrt`, `gdalwarp`, `ogr2ogr` with its OSM driver): the imagery and `scenery` steps.
-  Without it they are skipped. Windows: the scripts give winget's install (`C:\Program Files\GDAL`) its PATH,
+- curl: `textures` (ambientCG), `models` (GitHub), the ready-made photos, the Survey sheets and `scenery-fetch`.
+- GDAL (`gdal_translate`, `gdalbuildvrt`, `gdalwarp`, `ogr2ogr` with its OSM driver): the `scenery` step, and the
+  imagery when it is not made from the ready-made photos. Without it they are skipped. Windows: the scripts give winget's install (`C:\Program Files\GDAL`) its PATH,
   `GDAL_DATA` and `PROJ_LIB` (`tools/windows/gdal.ps1`, windows.md).
 - A release bundle carries curl and GDAL in its `tools/` folder ([release.md](release.md) §1); the game puts them first on
   the PATH (`Settings._use_bundled_tools`).
 - Firefox's data.gov.il token (optional; without it the sheets download through the browser's tabs): the Survey
-  sheets (imagery.md §8).
+  sheets (imagery.md §8), read only when the ready-made photo cannot be had.
 - `tools/install-launcher.sh`: the desktop launcher (its `XDG_DATA_HOME` can be set). Windows:
   `tools/windows/install-launcher.ps1`, two Start Menu shortcuts (`-Menu` puts them under another folder; setup gives
   `<XDG_DATA_HOME>/Start Menu` when it has one). With `IAF_LAUNCHER_ROOT` set (the tests), both put every system's
@@ -267,15 +267,16 @@ menus' colours. Pages:
    "Bring the imagery up to date" (only with imagery on disk; it shows how many units older rules made) and the
    pilot guides. Each shows its downloads and disk use (no download times: they depend on the network), and is
    greyed with the reason when a program it needs is missing:
-   - Survey of Israel, all of Israel: 79 sheets, about 17 GB of downloads (kept in `assets/source`), about 14 GB
-     converted. Around the airbases: 9 sheets, about 2 GB of downloads. Sheets already downloaded are not
-     downloaded again. Under the scope: how to give setup Firefox's data.gov.il pass before Install (paste a sheet's
+   - Survey of Israel: the ready-made photo's download for all of Israel and for the area around the airbases
+     (`IafSetup.photo_size`, [imagery-package.md](imagery-package.md)). When setup reads the sheets instead: 79 sheets, about
+     17 GB of downloads (kept in `assets/source`), about 14 GB converted; around the airbases 9 sheets, about 2 GB.
+     Sheets already downloaded are not downloaded again. Under the scope there is then: how to give setup Firefox's data.gov.il pass before Install (paste a sheet's
      link into Firefox, cancel the download), what happens without it (the sheets open in the web browser, four at
      a time), and a "Copy a sheet's link" button (imagery.md §8).
    - Scenery: the download of the chosen kinds, from the pinned files' sizes, with the rest of the theatre's and the
      other countries' OpenStreetMap extracts (both 2.7 GB, buildings only 2.3 GB, trees only 0.9 GB; scenery.md §1.6,
      §1.7). Files already downloaded are kept.
-   - Sentinel-2: about 28 GB read over the network, about 11 GB on disk (the tiles 2.6 GB, their pre-compressed
+   - Sentinel-2: the ready-made photo's download, else about 28 GB read over the network; about 11 GB on disk (the tiles 2.6 GB, their pre-compressed
      copies 8.7 GB). Units already converted are not read again.
 
    Under the extras one line gives the expected size of `assets/` for the choices, updated as they change:

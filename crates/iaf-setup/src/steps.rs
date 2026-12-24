@@ -1,5 +1,6 @@
 //! The steps' work, through the iaf-tools library (outside programs as child processes).
 
+use std::collections::BTreeSet;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -7,9 +8,11 @@ use std::sync::atomic::AtomicBool;
 
 use anyhow::{Context, Result, bail};
 use iaf_tools::convert::{self, Options};
+use iaf_tools::ground::{self, Kind, Pin};
 use iaf_tools::imagery_run::{self, MAPI2015, Run, SENTINEL2};
+use iaf_tools::imagery_tiles::{self, Tiles};
 use iaf_tools::progress::{Progress, check, par_map, threads};
-use iaf_tools::{f15, foliage, terrain, thirdparty};
+use iaf_tools::{f15, foliage, mapi2015_fetch, terrain, thirdparty};
 
 use crate::bodies::{self, Quiet, remove_dir};
 use crate::{Ctx, Hebrew, Imagery, Outcome, Step};
@@ -200,10 +203,14 @@ pub(crate) fn run(step: &Step, ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool
             return Ok(Outcome::Skipped("a release bundle: the game is its own launcher".into()));
         }
         "launcher" => child(launcher(ctx), pr, cancel)?,
-        "sentinel2" | "mapi2015" => return imagery(step, ctx, pr, cancel),
+        "sentinel2" => return sentinel2(ctx, pr, cancel),
+        "mapi2015" => return survey(ctx, pr, cancel),
         "textures" => return textures_into(a, pr, cancel),
         "scenery-fetch" => {
             let list = ctx.inputs.scenery_kinds.downloads();
+            if copies(a, &list, ctx.inputs.scenery_kinds, pr, cancel)? {
+                return Ok(Outcome::Done);
+            }
             let scenery = scenery_fetch(&list, &a.join("source/scenery"), SCENERY_PROBE, pr, cancel)?;
             // The road layer's other countries (docs/scenery.md §1.1), each optional.
             // The rest of the theatre's sources (docs/scenery.md §1.7), each optional.
@@ -247,11 +254,11 @@ pub(crate) fn run(step: &Step, ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool
                 if chosen || !a.join("converted/imagery").join(id).is_dir() {
                     continue;
                 }
-                if id == "mapi2015" && !a.join("source/imagery/mapi2015").is_dir() {
+                let mut r = imagery_job(ctx, spec, true);
+                if id == "mapi2015" && r.ready.is_none() && !made_here(a) {
                     pr.warn("the Survey sheets are not here (assets/source/imagery/mapi2015): the mapi2015 units keep their older rules");
                     continue;
                 }
-                let mut r = imagery_job(ctx, spec, true);
                 r.stale = true;
                 if imagery_run::run(&r, pr, cancel)?.to_convert > 0 {
                     r.dry_run = false;
@@ -263,12 +270,7 @@ pub(crate) fn run(step: &Step, ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool
                 return Ok(Outcome::UpToDate);
             }
         }
-        "mapi2015-fetch" => {
-            let bases = ctx.inputs.imagery.contains(&Imagery::Mapi2015 { bases: true })
-                && !ctx.inputs.imagery.contains(&Imagery::Mapi2015 { bases: false });
-            let only = if bases { iaf_tools::mapi2015_fetch::BASES } else { &[] };
-            iaf_tools::mapi2015_fetch::fetch(&a.join("source/imagery/mapi2015"), only, pr, cancel)?;
-        }
+        "mapi2015-fetch" => return survey_fetch(ctx, pr, cancel),
         "guides" => {
             let Some(g) = ctx.guides else { return Ok(Outcome::Skipped("no guide renderer".into())) };
             g(pr, cancel)?;
@@ -486,18 +488,175 @@ fn scenery(a: &Path, kinds: iaf_tools::scenery::Kinds, pr: &dyn Progress, cancel
     Ok(if cells && lights && theatre && roads { Outcome::UpToDate } else { Outcome::Done })
 }
 
-/// A modern imagery layer: the estimate first; nothing to convert (every unit's mark holds) is up to date.
-fn imagery(step: &Step, ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
-    if !crate::tools().gdal {
-        return Ok(Outcome::Skipped("GDAL is needed (gdal_translate, gdalbuildvrt)".into()));
+/// The scenery's sources not on this disk, from our copies of them (`ground::copies`): true when that brought all of
+/// them.
+fn copies(
+    a: &Path,
+    list: &[thirdparty::Download],
+    kinds: iaf_tools::scenery::Kinds,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<bool> {
+    let (scenery, roads) = (a.join("source/scenery"), a.join("source/roads"));
+    let theatre = kinds.theatre_downloads();
+    let own = list.iter().chain(&theatre).map(|d| (*d, scenery.as_path()));
+    let all: Vec<_> = own.chain(thirdparty::ROADS.iter().map(|d| (*d, roads.as_path()))).collect();
+    let there = all.iter().all(|(d, dir)| thirdparty::file_done(dir, d));
+    Ok(!there && ground::copies(&all, pr, cancel)?)
+}
+
+const NEEDS_GDAL: &str = "GDAL is needed (gdal_translate, gdalbuildvrt)";
+/// The Survey of Israel's downloaded sheets under `assets/`.
+const SHEETS: &str = "source/imagery/mapi2015";
+/// A sheet's mean size, and the two photo layers' (docs/imagery.md §5): the space a build from the sources needs.
+const SHEET_BYTES: u64 = 17_270_000_000 / 79;
+const LAYER_BYTES: u64 = 5_200_000_000;
+
+/// The sheets the chosen Survey layer needs (file stems; empty: all of them).
+fn survey_only(inputs: &crate::Inputs) -> &'static [&'static str] {
+    let all = inputs.imagery.contains(&Imagery::Mapi2015 { bases: false });
+    if inputs.imagery.contains(&Imagery::Mapi2015 { bases: true }) && !all { mapi2015_fetch::BASES } else { &[] }
+}
+
+/// The ZIPs the finished Survey layer in `a` was made from (its `manifest.json`, written last).
+fn survey_made(a: &Path) -> BTreeSet<String> {
+    let text = std::fs::read(a.join("converted/imagery/mapi2015_modern/manifest.json")).unwrap_or_default();
+    let m: serde_json::Value = serde_json::from_slice(&text).unwrap_or_default();
+    let sheets = m["sheets"].as_array().into_iter().flatten().filter_map(|s| s.as_str());
+    sheets.filter_map(|s| s.split('/').next()).map(String::from).collect()
+}
+
+/// The finished layer holds every sheet of `only`.
+fn survey_whole(a: &Path, only: &[&str]) -> bool {
+    let made = survey_made(a);
+    if only.is_empty() { made.len() >= ground::SHEETS } else { only.iter().all(|z| made.contains(&format!("{z}.zip"))) }
+}
+
+/// The sheets the finished layer in `a` was made from are here (without one: any).
+fn made_here(a: &Path) -> bool {
+    let made = survey_made(a);
+    let made: Vec<&str> = made.iter().map(|z| z.trim_end_matches(".zip")).collect();
+    a.join(SHEETS).is_dir() && (made.is_empty() || mapi2015_fetch::missing(&a.join(SHEETS), &made) == 0)
+}
+
+/// The sheets of `only` are here, and those of the finished layer: a layer never loses a sheet it has.
+fn sheets_here(a: &Path, only: &[&str]) -> bool {
+    mapi2015_fetch::missing(&a.join(SHEETS), only) == 0 && made_here(a)
+}
+
+/// The ready-made photo the Survey layer is made from: none while the sheets themselves are here, and none that
+/// holds fewer sheets than the layer already does.
+fn survey_tiles(a: &Path, only: &[&str]) -> Option<Tiles> {
+    if sheets_here(a, only) {
+        return None;
     }
-    let spec = if step.id == "sentinel2" { &SENTINEL2 } else { &MAPI2015 };
-    let mut r = imagery_job(ctx, spec, true);
+    let t = Tiles::open(&a.join(imagery_tiles::READY), "mapi2015", !only.is_empty())?;
+    survey_made(a).is_subset(&t.zips()).then_some(t)
+}
+
+/// The packages still to fetch for the Survey layer's photo: none of them for a finished layer or with the photo here;
+/// None when the sheets are read instead (all here, the smaller download, or no package in this version).
+fn survey_pins(a: &Path, only: &[&str]) -> Option<Vec<Pin>> {
+    let missing = mapi2015_fetch::missing(&a.join(SHEETS), only) as u64 * SHEET_BYTES;
+    if missing == 0 {
+        return None;
+    }
+    if survey_whole(a, only) || survey_tiles(a, only).is_some() {
+        return Some(Vec::new());
+    }
+    let kinds = if only.is_empty() { &[Kind::SurveyBases, Kind::Survey][..] } else { &[Kind::SurveyBases] };
+    let pins: Vec<Pin> = kinds.iter().map(|k| Pin::of(*k).filter(|p| p.current(a))).collect::<Option<_>>()?;
+    let pins: Vec<Pin> = pins.into_iter().filter(|p| !p.here(a)).collect();
+    (!pins.is_empty() && pins.iter().map(|p| p.bytes).sum::<u64>() < missing).then_some(pins)
+}
+
+/// The ready-made photo of the imagery `id` ("mapi2015", "mapi2015-bases", "sentinel2"): the bytes setup would still
+/// download, and those it takes on the disk; None when the source itself is read.
+pub fn photo_size(a: &Path, id: &str) -> Option<(u64, u64)> {
+    let (pins, kinds) = if id == "sentinel2" {
+        let here = a.join("converted/imagery/sentinel2_modern/manifest.json").is_file();
+        let pin = Pin::of(Kind::Sentinel2).filter(|p| p.current(a))?;
+        (if here || pin.here(a) { Vec::new() } else { vec![pin] }, &[Kind::Sentinel2][..])
+    } else if id == "mapi2015" {
+        (survey_pins(a, &[])?, &[Kind::SurveyBases, Kind::Survey][..])
+    } else {
+        (survey_pins(a, mapi2015_fetch::BASES)?, &[Kind::SurveyBases][..])
+    };
+    let disk = kinds.iter().filter_map(|k| Pin::of(*k)).map(|p| p.unpacked).sum();
+    Some((pins.iter().map(|p| p.bytes).sum(), disk))
+}
+
+/// The Survey layer's photo: the ready-made one, or the sheets (`survey_pins`), these also when its server fails.
+fn survey_fetch(ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
+    let (a, only) = (ctx.assets.as_path(), survey_only(&ctx.inputs));
+    let sheets = a.join(SHEETS);
+    if let Some(pins) = survey_pins(a, only) {
+        if pins.is_empty() {
+            return Ok(Outcome::UpToDate);
+        }
+        let need = || mapi2015_fetch::missing(&sheets, only) as u64 * SHEET_BYTES + LAYER_BYTES;
+        let mut got = true;
+        for p in &pins {
+            got = got && crate::sim::ready_made(p, Some(&need), a, pr, cancel)?;
+        }
+        if got {
+            return Ok(Outcome::Done);
+        }
+    }
+    if mapi2015_fetch::missing(&sheets, only) > 0 && !crate::tools().gdal {
+        return Ok(Outcome::Skipped(NEEDS_GDAL.into()));
+    }
+    mapi2015_fetch::fetch(&sheets, only, pr, cancel)?;
+    Ok(Outcome::Done)
+}
+
+/// The Survey layer, from the sheets or the ready-made photo; without either a finished layer stays as it is.
+fn survey(ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
+    let (a, only) = (ctx.assets.as_path(), survey_only(&ctx.inputs));
+    let r = imagery_job(ctx, &MAPI2015, true);
+    if r.ready.is_none() && !sheets_here(a, only) && survey_whole(a, only) {
+        pr.log("the layer is finished and its photo is no longer on this disk: it stays as it is");
+        return Ok(Outcome::UpToDate);
+    }
+    if r.ready.is_none() && !crate::tools().gdal {
+        return Ok(Outcome::Skipped(NEEDS_GDAL.into()));
+    }
     if imagery_run::run(&r, pr, cancel)?.to_convert == 0 {
         return Ok(Outcome::UpToDate);
     }
-    r.dry_run = false;
-    imagery_run::run(&r, pr, cancel)?;
+    convert(r, pr, cancel)
+}
+
+/// The Sentinel-2 layer: from the ready-made photo, or from WorldCover's tiles when those not on this disk are the
+/// smaller download or the photo's server fails.
+fn sentinel2(ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
+    let a = ctx.assets.as_path();
+    // What is left to convert, without asking a server.
+    let dry = Run { ready: Some(Tiles::none("sentinel2")), ..imagery_job(ctx, &SENTINEL2, true) };
+    if imagery_run::run(&dry, pr, cancel)?.to_convert == 0 {
+        return Ok(Outcome::UpToDate);
+    }
+    let mut r = imagery_job(ctx, &SENTINEL2, true);
+    if let Some(p) = Pin::of(Kind::Sentinel2).filter(|p| r.ready.is_none() && p.current(a)) {
+        // A listing that does not come leaves the ready-made photo.
+        let own = imagery_run::run(&r, pr, cancel).map_or(u64::MAX / 2, |e| e.download_bytes as u64);
+        let take = own > p.bytes || !crate::tools().gdal;
+        if take && crate::sim::ready_made(&p, None, a, pr, cancel)? {
+            r = imagery_job(ctx, &SENTINEL2, true);
+        } else if take {
+            // A tile with no room on the disk is read over the network: no space to ask for.
+            pr.notice(crate::sim::NOT_READY_MADE);
+        }
+    }
+    convert(r, pr, cancel)
+}
+
+/// The layer `r` describes. Without the ready-made photo GDAL reads the source.
+fn convert(r: Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
+    if r.ready.is_none() && !crate::tools().gdal {
+        return Ok(Outcome::Skipped(NEEDS_GDAL.into()));
+    }
+    imagery_run::run(&Run { dry_run: false, ..r }, pr, cancel)?;
     Ok(Outcome::Done)
 }
 
@@ -510,8 +669,16 @@ fn imagery_job(ctx: &Ctx, spec: &'static imagery_run::Spec, dry_run: bool) -> Ru
         install: a.join("install"),
         theatre: a.join("converted/terrain/theatre"),
         out: a.join("converted/imagery"),
-        sheets: a.join("source/imagery/mapi2015"),
+        sheets: a.join(SHEETS),
         s2_cache: a.join(iaf_tools::imagery_run::S2_CACHE),
+        ready: if std::ptr::eq(spec, &SENTINEL2) {
+            Tiles::open(&a.join(imagery_tiles::READY), "sentinel2", false)
+        } else {
+            // A refresh, with no Survey layer chosen: the photo of whichever the layer is.
+            let any = !ctx.inputs.imagery.iter().any(|m| matches!(m, Imagery::Mapi2015 { .. }));
+            let photo = |only| survey_tiles(a, only);
+            photo(survey_only(&ctx.inputs)).or_else(|| photo(mapi2015_fetch::BASES).filter(|_| any))
+        },
         area: None,
         dry_run,
         stale: false,
@@ -566,6 +733,50 @@ mod tests {
         uninstall(&a, true).unwrap(); // nothing left to remove: fine
         assert_eq!(disk_bytes(&a), 1, "ghidra/iafjets.c");
         assert_eq!(disk_bytes(&a.join("nothing")), 0);
+        std::fs::remove_dir_all(&a).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod survey_tests {
+    use super::*;
+
+    /// A finished Survey layer whose sheets were deleted: nothing is downloaded and it stays, whichever scope is chosen;
+    /// a layer of the airbases' sheets does not stand in for all of Israel.
+    #[test]
+    fn a_finished_layer_needs_no_photo() {
+        let a = std::env::temp_dir().join(format!("iaf-survey-whole-{}", std::process::id()));
+        let dir = a.join("converted/imagery/mapi2015_modern");
+        std::fs::create_dir_all(&dir).unwrap();
+        let sheets = include_str!("../../../tools/imagery/mapi2015_sheets.tsv").lines().filter(|l| l.contains('\t'));
+        let sheets: Vec<String> = sheets.map(|l| format!("{}/x.tif", l.rsplit('/').next().unwrap())).collect();
+        assert_eq!(sheets.len(), ground::SHEETS);
+        let made = |list: &[String]| {
+            std::fs::write(dir.join("manifest.json"), serde_json::json!({ "sheets": list }).to_string()).unwrap();
+        };
+        let ctx = |bases: bool| {
+            let inputs = crate::Inputs { imagery: vec![Imagery::Mapi2015 { bases }], ..Default::default() };
+            Ctx { assets: a.clone(), repo: PathBuf::new(), inputs, guides: None }
+        };
+        made(&sheets);
+        let no = AtomicBool::new(false);
+        for bases in [true, false] {
+            assert!(matches!(survey_fetch(&ctx(bases), &Quiet, &no), Ok(Outcome::UpToDate)));
+            assert!(matches!(survey(&ctx(bases), &Quiet, &no), Ok(Outcome::UpToDate)));
+        }
+        assert_eq!(photo_size(&a, "mapi2015").unwrap().0, 0);
+        // The airbases' sheets alone do not take all of Israel's layer apart.
+        std::fs::create_dir_all(a.join(SHEETS)).unwrap();
+        for b in mapi2015_fetch::BASES {
+            std::fs::write(a.join(SHEETS).join(format!("{b}.zip")), "x").unwrap();
+        }
+        assert!(matches!(survey(&ctx(true), &Quiet, &no), Ok(Outcome::UpToDate)));
+        assert!(!made_here(&a));
+        let few = |s: &&String| mapi2015_fetch::BASES.iter().any(|b| s.starts_with(&format!("{b}.zip")));
+        made(&sheets.iter().filter(few).cloned().collect::<Vec<_>>());
+        assert!(survey_whole(&a, mapi2015_fetch::BASES) && !survey_whole(&a, &[]));
+        assert!(sheets_here(&a, mapi2015_fetch::BASES) && !sheets_here(&a, &[]));
+        assert!(survey_pins(&a, &[]).is_none_or(|p| !p.is_empty()), "the other sheets are still to come");
         std::fs::remove_dir_all(&a).unwrap();
     }
 }

@@ -38,7 +38,7 @@ Install these with your distribution's package manager:
 | Godot 4.7 or 4.8 | running the game (`iaf-reborn/`) |
 | the Vulkan driver for your GPU (Intel, AMD or NVIDIA) | Vulkan rendering |
 | Liberation fonts (or Microsoft's core fonts for real Arial) | menu text (the original uses Arial; Liberation Sans is metric-compatible, [docs/macos.md](../docs/macos.md#platform-differences)) |
-| GDAL _(optional)_ | modern terrain imagery |
+| GDAL _(optional)_ | the scenery; modern terrain imagery made from its sources |
 
 Then:
 
@@ -59,8 +59,8 @@ winget install Microsoft.VisualStudio.BuildTools --override "--wait --passive --
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-Then open a new terminal: it picks up the new PATH. Optional: `winget install GISInternals.GDAL` for the modern
-terrain imagery. The rest (the scripts, the optional extras, tests, contributing): [docs/windows.md](../docs/windows.md).
+Then open a new terminal: it picks up the new PATH. Optional: `winget install GISInternals.GDAL` for the
+scenery. The rest (the scripts, the optional extras, tests, contributing): [docs/windows.md](../docs/windows.md).
 
 ## Quick start
 
@@ -116,7 +116,9 @@ tools/setup-cli.sh --imagery sentinel2          # without the ISO: added to the 
 tools/setup-cli.sh --imagery mapi2015-bases     # or several: --imagery sentinel2,mapi2015
 ```
 
-Each source comes in two looks: 1998 colours and modern colours.
+Each source comes in two looks: 1998 colours and modern colours. Setup downloads the photos ready-made
+([docs/imagery-package.md](../docs/imagery-package.md)); the sizes and ways in the table are for the sources, which it
+reads when our server does not answer.
 
 | source | region | where from | licence / credit | size | how |
 |---|---|---|---|---|---|

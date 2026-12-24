@@ -171,8 +171,9 @@ func _copy_on_press(b: LinkButton, url: String, done: String) -> void:
 
 
 ## The Survey of Israel choice's own controls, under its tick in `box` (docs/setup.md): the scope (SURVEY_SCOPES), the
-## data.gov.il pass guidance and "Copy a sheet's link". Returns the scope pick.
-func _survey_controls(box: Control, disabled: bool) -> OptionButton:
+## data.gov.il pass guidance and "Copy a sheet's link" (without `sheets`, for a ready-made photo, neither). Returns the
+## scope pick.
+func _survey_controls(box: Control, disabled: bool, sheets := true) -> OptionButton:
 	var scope := OptionButton.new()
 	scope.name = "SurveyScope"
 	scope.add_item(s("survey_all"))
@@ -180,7 +181,8 @@ func _survey_controls(box: Control, disabled: bool) -> OptionButton:
 	scope.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	scope.disabled = disabled
 	box.add_child(scope)
-	_survey_pass(box)
+	if sheets:
+		_survey_pass(box)
 	return scope
 
 

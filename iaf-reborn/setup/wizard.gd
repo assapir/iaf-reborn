@@ -15,12 +15,17 @@ const INSTALL_GB := 0.69
 const CONVERTED_GB := 4.3
 const TEXTURES_GB := 0.26
 const BASE_GB := INSTALL_GB + CONVERTED_GB + TEXTURES_GB
-## Imagery (GB): the Survey's kept sheet downloads and its conversion (1998 and modern looks, with the pre-compressed
+## Imagery (GB), read from the sources (`_photo_gb` has a ready-made photo's sizes): the Survey's kept sheet downloads
+## and its conversion (1998 and modern looks, with the pre-compressed
 ## tiles: 4.66 GB a look), all of Israel (measured) / around the airbases (estimated); Sentinel-2 converted, both
 ## looks with their pre-compressed tiles (4.37 GB a look; its reads are not kept).
 const SURVEY_GB := [17.3, 14.5]
 const SURVEY_BASES_GB := [2.0, 1.7]
 const SENTINEL_GB := 11.3
+## What the Sentinel-2 layer reads of WorldCover's tiles.
+const SENTINEL_READ_GB := 28.0
+## The ready-made photos under assets/ (iaf_tools::imagery_tiles).
+const READY := "source/imagery/ready/"
 ## Scenery made, by kind (GB; the downloads come from IafSetup.scenery_download_bytes): both measured (cells 0.58 +
 ## work files 0.49); one kind computed from the cell format (a tree is 16 bytes: 28.6 M trees 0.46 GB, buildings
 ## 0.12 GB) and the work files (the OpenStreetMap extract 0.45 GB, the reduced canopy 0.04 GB for trees); each with
@@ -414,7 +419,10 @@ func _fill_requirements() -> void:
 	var headless := DisplayServer.get_name() == "headless"
 	var free := free_gb(assets)
 	var free_text := ("%.1f GB free" % free) if free >= 0 else "free space unknown"
-	var imagery_gb: float = SURVEY_GB[0] + SURVEY_GB[1] + SENTINEL_GB
+	var survey := _photo_gb("mapi2015")
+	var bases := _photo_gb("mapi2015-bases")
+	var sentinel := _photo_gb("sentinel2")
+	var imagery_gb: float = survey.kept + survey.made + sentinel.kept + sentinel.made
 	# [required, here, component, why it is needed, status when here, how to get it when missing]
 	var items := [
 		[
@@ -439,10 +447,10 @@ func _fill_requirements() -> void:
 			"Disk space: imagery",
 			(
 				(
-					"Survey of Israel: about %.0f GB of kept downloads + %.0f GB converted\n(around the airbases only: %.0f + "
+					"Survey of Israel: about %.1f GB of kept downloads + %.0f GB converted\n(around the airbases only: %.1f + "
 					+ "%.1f GB)\nSentinel-2: about %.1f GB"
 				)
-				% [SURVEY_GB[0], SURVEY_GB[1], SURVEY_BASES_GB[0], SURVEY_BASES_GB[1], SENTINEL_GB]
+				% [survey.kept, survey.made, bases.kept, bases.made, sentinel.kept + sentinel.made]
 			),
 			"room for all of it",
 			"%.1f GB left after the game: room for part of it" % maxf(0.0, free - BASE_GB)
@@ -451,7 +459,7 @@ func _fill_requirements() -> void:
 			false,
 			tools.get("gdal", false),
 			"GDAL",
-			"converts the terrain imagery",
+			"converts the terrain imagery and the scenery",
 			"found",
 			by_os(
 				"with your distribution's package manager",
@@ -463,7 +471,7 @@ func _fill_requirements() -> void:
 			false,
 			tools.get("curl", false),
 			"curl",
-			"downloads the Survey of Israel sheets",
+			"downloads the terrain imagery and the scenery",
 			"found",
 			by_os("with your distribution's package manager", "brew install curl", "winget install cURL.cURL")
 		],
@@ -471,7 +479,10 @@ func _fill_requirements() -> void:
 			false,
 			tools.get("firefox", false),
 			"Firefox",
-			"holds the Survey's download token",
+			(
+				"holds the Survey's download token"
+				+ (" (used when the ready-made photo cannot be had)" if survey.ready else "")
+			),
 			"found",
 			by_os(
 				"with your distribution's package manager",
@@ -772,13 +783,22 @@ func _page_extras() -> Control:
 	_text(v, "Extras, all optional. Each can also be added later by running setup again.")
 	var gdal: bool = tools.get("gdal", false)
 	var need_gdal := "" if gdal else "Needs GDAL (see Requirements)."
+	var need_curl := "" if tools.get("curl", false) else "Needs curl (see Requirements)."
+	var survey := _photo_gb("mapi2015")
+	var bases := _photo_gb("mapi2015-bases")
 	mapi_check = _extra(
 		v,
-		"Survey of Israel 2015 imagery (2 m, over Israel; up to 17 GB download)",
-		"All of Israel: 79 sheets, 17 GB download, 14 GB on disk. Around the airbases: 9 sheets, 2 GB.",
-		"" if gdal and tools.get("curl", false) else "Needs GDAL and curl (see Requirements)."
+		(
+			"Survey of Israel 2015 imagery (2 m, over Israel; up to %s download)"
+			% _gb(survey.download).trim_prefix("about ")
+		),
+		(
+			"All of Israel: %s download, %.0f GB on disk. Around the airbases: %s download."
+			% [_gb(survey.download), survey.kept + survey.made, _gb(bases.download)]
+		),
+		need_curl if survey.ready or not need_curl.is_empty() else need_gdal
 	)
-	mapi_scope = _survey_controls(mapi_check.get_parent(), mapi_check.disabled)
+	mapi_scope = _survey_controls(mapi_check.get_parent(), mapi_check.disabled, not survey.ready)
 	# Scenery (docs/scenery.md): only over the Survey 2 m photo, so only with it ticked or on disk (_update).
 	var mb := func(k: String) -> String: return "%.0f MB" % (IafSetup.scenery_download_bytes(k) / 1e6)
 	scenery_check = _extra(
@@ -794,7 +814,13 @@ func _page_extras() -> Control:
 	scenery_kinds.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	scenery_kinds.disabled = scenery_check.disabled
 	scenery_check.get_parent().add_child(scenery_kinds)
-	sentinel_check = _extra(v, "Sentinel-2 imagery (10 m, outside Israel; 28 GB read)", "11 GB on disk.", need_gdal)
+	var sentinel := _photo_gb("sentinel2")
+	sentinel_check = _extra(
+		v,
+		"Sentinel-2 imagery (10 m, outside Israel; %.1f GB download)" % sentinel.download,
+		"%.0f GB on disk." % (sentinel.kept + sentinel.made),
+		need_curl if sentinel.ready else need_gdal
+	)
 	refresh_check = _extra(v, "Bring the imagery up to date", "After copying imagery from another computer.", need_gdal)
 	refresh_note = refresh_check.get_parent().get_child(1)
 	refresh_check.get_parent().visible = _layers().size() > 0
@@ -805,6 +831,21 @@ func _page_extras() -> Control:
 		o.item_selected.connect(func(_i): _update())
 	size_label = _text(v, "")
 	return v
+
+
+## The imagery `id`'s sizes (GB): {ready (made ready by us, IafSetup.photo_size), download, kept (the photo or the
+## sources left on the disk), made (its layers)}.
+func _photo_gb(id: String) -> Dictionary:
+	var own: Array = {"mapi2015": SURVEY_GB, "mapi2015-bases": SURVEY_BASES_GB}.get(id, [0.0, SENTINEL_GB])
+	var p := IafSetup.photo_size(assets, id)
+	if p.is_empty():
+		return {
+			"ready": false,
+			"download": own[0] if id != "sentinel2" else SENTINEL_READ_GB,
+			"kept": own[0],
+			"made": own[1],
+		}
+	return {"ready": true, "download": p.download / 1e9, "kept": p.disk / 1e9, "made": own[1]}
 
 
 ## Bytes under `rel` in assets/ as GB, measured once per visit to Extras (`on_disk`).
@@ -834,16 +875,14 @@ func _expected() -> Dictionary:
 	for m in i.imagery:
 		match m:
 			"mapi2015", "mapi2015-bases":
-				var g: Array = SURVEY_GB if m == "mapi2015" else SURVEY_BASES_GB
-				parts.append(
-					[
-						g[0] + g[1],
-						g[0],
-						here.call(["source/imagery/mapi2015", imagery + "mapi2015", imagery + "mapi2015_modern"])
-					]
-				)
+				var g := _photo_gb(m)
+				var layers := [imagery + "mapi2015", imagery + "mapi2015_modern"]
+				var photo := [READY + "survey-bases", READY + "survey"] if g.ready else ["source/imagery/mapi2015"]
+				parts.append([g.kept + g.made, g.download, here.call(photo + layers)])
 			"sentinel2":
-				parts.append([SENTINEL_GB, 0.0, here.call([imagery + "sentinel2", imagery + "sentinel2_modern"])])
+				var g := _photo_gb(m)
+				var layers := [READY + "sentinel2", imagery + "sentinel2", imagery + "sentinel2_modern"]
+				parts.append([g.kept + g.made, g.download, here.call(layers)])
 	if i.scenery:
 		var dl: float = IafSetup.scenery_download_bytes(i.scenery_kinds) / 1e9
 		parts.append(

@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::georef::Georef;
 use crate::imagery::{self, Cache, Imagery, Key, Photo, ROOT_LEVEL, Rules, Source, Theatre};
+use crate::imagery_tiles::Tiles;
 use crate::log;
 use crate::progress::{Part, Progress, check, par_map, utf8};
 use crate::{bbox, itm};
@@ -61,17 +62,35 @@ pub(crate) struct Sheet {
     pub(crate) levels: [f32; 4],
 }
 
+impl Sheet {
+    /// A sheet of ready-made tiles: only its place is known.
+    pub(crate) fn known(name: &str, bbox: [f64; 4]) -> Sheet {
+        Sheet { name: name.into(), gdal: String::new(), bbox, levels: [0.0; 4] }
+    }
+
+    /// Its ZIP's name.
+    pub(crate) fn zip(&self) -> &str {
+        self.name.split('/').next().unwrap_or_default()
+    }
+}
+
 /// What a source needs per unit.
-enum Prep {
+pub(crate) enum Prep {
     /// The tiles (name → bytes) and, once fetched, their GDAL paths (`tile_sources`).
-    Sentinel {
-        tiles: BTreeMap<String, u64>,
-        paths: BTreeMap<String, String>,
-    },
+    Sentinel { tiles: BTreeMap<String, u64>, paths: BTreeMap<String, String> },
     Mapi {
         sheets: Vec<Sheet>,
-        zips: Vec<PathBuf>,
+        zips: usize,
+        /// The days they were downloaded.
+        dates: Vec<String>,
     },
+}
+
+impl Prep {
+    pub(crate) fn survey(sheets: Vec<Sheet>, zips: &[PathBuf]) -> Result<Prep> {
+        let dates: BTreeSet<String> = zips.iter().map(|z| file_date(z)).collect::<Result<_>>()?;
+        Ok(Prep::Mapi { sheets, zips: zips.len(), dates: dates.into_iter().collect() })
+    }
 }
 
 /// A work unit: its node, lon / lat box, and (mapi2015) its padded Israeli TM window and the sheets in it.
@@ -98,7 +117,7 @@ fn outline(k: Key) -> Vec<[f64; 2]> {
     v
 }
 
-fn overlap(a: &[f64; 4], b: &[f64; 4]) -> f64 {
+pub(crate) fn overlap(a: &[f64; 4], b: &[f64; 4]) -> f64 {
     ((a[2].min(b[2]) - a[0].max(b[0])).max(0.0)) * ((a[3].min(b[3]) - a[1].max(b[1])).max(0.0))
 }
 
@@ -589,6 +608,14 @@ pub(crate) fn tile_box(name: &str) -> Option<[f64; 4]> {
     Some([lon, lat, lon + 1.0, lat + 1.0])
 }
 
+/// The GDAL path of the tile: in `cache` when it is there whole, else over the network.
+pub(crate) fn tile_path(cache: &Path, tiles: &BTreeMap<String, u64>, n: &str) -> Result<String> {
+    if tile_whole(cache, tiles, n) {
+        return Ok(utf8(&cache.join(tile_file(n)))?.to_string());
+    }
+    Ok(format!("/vsicurl/{}", tile_url(BUCKET, n)))
+}
+
 pub(crate) fn tile_url(bucket: &str, name: &str) -> String {
     format!("{bucket}/{PREFIX}/{}/{}", &name[..3], tile_file(name))
 }
@@ -917,6 +944,8 @@ pub struct Run {
     pub sheets: PathBuf,
     /// sentinel2: the WorldCover tile cache (`assets/` + [`S2_CACHE`]).
     pub s2_cache: PathBuf,
+    /// The source's photos ready-made: read in the place of the ZIPs or the tiles.
+    pub ready: Option<Tiles>,
     /// Only the units overlapping lon0, lat0, lon1, lat1.
     pub area: Option<[f64; 4]>,
     /// Only the estimate.
@@ -974,10 +1003,16 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
     std::fs::create_dir_all(&work)?;
     let mut prep = match spec.id {
         "sentinel2" => Prep::Sentinel { tiles: BTreeMap::new(), paths: BTreeMap::new() },
-        _ => {
-            let (sheets, zips) = list_sheets(sheets_dir, &work, None, pr, cancel)?;
-            Prep::Mapi { sheets, zips }
-        }
+        _ => match &r.ready {
+            Some(t) => {
+                let zips = t.sheets.iter().map(Sheet::zip).collect::<BTreeSet<_>>().len();
+                Prep::Mapi { sheets: t.sheets.clone(), zips, dates: t.dates.clone() }
+            }
+            None => {
+                let (sheets, zips) = list_sheets(sheets_dir, &work, None, pr, cancel)?;
+                Prep::survey(sheets, &zips)?
+            }
+        },
     };
     // Work units: nodes of the unit level with layer pixels (land in the region, off airbases / insets) and,
     // for local sheets, at least one sheet.
@@ -1022,27 +1057,25 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
     let per_unit = 1usize << (2 * (spec.unit_level - spec.layer_level));
     let mut est = Estimate { units: units.len(), max_nodes: units.len() * per_unit, ..Default::default() };
     match &mut prep {
+        Prep::Sentinel { .. } if r.ready.is_some() => {
+            est.output_bytes = units.len() as f64 * per_unit as f64 * 2.0 * 0.45e6 * 1.33;
+            log!(pr, "{} work units (40 km), from the ready-made photo", units.len());
+        }
         Prep::Sentinel { tiles, .. } => {
             // Every band a padded unit window can touch.
             let lat0 = units.iter().map(|u| (u.geo[1] - 0.05).floor() as i32).min().unwrap_or(0);
             let lat1 = units.iter().map(|u| (u.geo[3] + 0.05).floor() as i32).max().unwrap_or(-1);
             *tiles = list_tiles(&r.s2_cache, BUCKET, lat0, lat1)?;
-            let mut download = 0.0;
-            for u in &units {
-                for (name, &bytes) in tiles.iter() {
-                    if let Some(tb) = tile_box(name) {
-                        download += bytes as f64 * overlap(&u.geo, &tb);
-                    }
-                }
-            }
-            est.download_bytes = download;
+            let missing = |n: &&String| !tile_whole(&r.s2_cache, tiles, n);
+            let download: u64 = tiles_read(tiles, &units, &work).iter().filter(missing).map(|n| tiles[n]).sum();
+            est.download_bytes = download as f64;
             est.output_bytes = units.len() as f64 * per_unit as f64 * 2.0 * 0.45e6 * 1.33;
             log!(
                 pr,
-                "{} work units (40 km), up to {} level-3 nodes; download ≈ {:.1} GB (WorldCover range reads), output ≈ {:.1} GB for both looks",
+                "{} work units (40 km), up to {} level-3 nodes; download ≈ {:.1} GB (WorldCover tiles), output ≈ {:.1} GB for both looks",
                 units.len(),
                 units.len() * per_unit,
-                download / 1e9,
+                est.download_bytes / 1e9,
                 est.output_bytes / 1e9
             );
         }
@@ -1058,7 +1091,7 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
                 pr,
                 "{} sheets in {} ZIPs ({:.0} km²); {} work units (20 km), {} to (re)convert, up to {} level-1 nodes; reads ≈ {:.1} GB from the ZIPs, output ≈ {:.1} GB for both looks",
                 sheets.len(),
-                zips.len(),
+                zips,
                 km2,
                 units.len(),
                 todo,
@@ -1087,19 +1120,10 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
         return Ok(est);
     }
     // The tiles the units to convert read, from the shared cache (fetched there when missing).
-    if let Prep::Sentinel { tiles, paths } = &mut prep {
-        let names: Vec<String> = tiles
-            .keys()
-            .filter(|n| {
-                units.iter().any(|u| {
-                    let b = u.geo;
-                    unit_done(&work, u).is_err()
-                        && tile_box(n)
-                            .is_some_and(|tb| overlap(&[b[0] - 0.01, b[1] - 0.01, b[2] + 0.01, b[3] + 0.01], &tb) > 0.0)
-                })
-            })
-            .cloned()
-            .collect();
+    if let Prep::Sentinel { tiles, paths } = &mut prep
+        && r.ready.is_none()
+    {
+        let names = tiles_read(tiles, &units, &work);
         // This step's bar is its units' 0..1 (below), as before the tile cache: a part from 0 to 0 holds the bar at 0
         // through the download (the tiles' lines still go to the log).
         let quiet = Part { pr, from: 0.0, to: 0.0 };
@@ -1112,7 +1136,17 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
             std::fs::create_dir_all(out.join(layer).join(format!("L{l}")))?;
         }
     }
-    let job = Job { spec, prep: &prep, theatre: &theatre, rules: &rules, warp: &warp, work: &work, out, pr };
+    let job = Job {
+        spec,
+        prep: &prep,
+        ready: r.ready.as_ref(),
+        theatre: &theatre,
+        rules: &rules,
+        warp: &warp,
+        work: &work,
+        out,
+        pr,
+    };
     let written = Mutex::new(BTreeSet::<Key>::new());
     let done_units = AtomicUsize::new(0);
     crate::progress::pool(threads)?.install(|| {
@@ -1177,6 +1211,18 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
     Ok(est)
 }
 
+/// A unit's window on the Sentinel-2 tiles (lon / lat), with the bilinear neighbours.
+fn s2_window(u: &Unit) -> [f64; 4] {
+    [u.geo[0] - 0.01, u.geo[1] - 0.01, u.geo[2] + 0.01, u.geo[3] + 0.01]
+}
+
+/// The Sentinel-2 tiles that the units not converted yet read.
+fn tiles_read(tiles: &BTreeMap<String, u64>, units: &[Unit], work: &Path) -> Vec<String> {
+    let windows: Vec<[f64; 4]> = units.iter().filter(|u| unit_done(work, u).is_err()).map(s2_window).collect();
+    let read = |n: &&String| tile_box(n).is_some_and(|tb| windows.iter().any(|w| overlap(w, &tb) > 0.0));
+    tiles.keys().filter(read).cloned().collect()
+}
+
 fn mark(work: &Path, u: &Unit) -> PathBuf {
     work.join(format!("done_{}_{}", u.k.1, u.k.2))
 }
@@ -1213,6 +1259,7 @@ fn mark_valid(text: &str, u: &Unit) -> std::result::Result<(), &'static str> {
 struct Job<'a> {
     spec: &'a Spec,
     prep: &'a Prep,
+    ready: Option<&'a Tiles>,
     theatre: &'a Theatre,
     rules: &'a Rules,
     warp: &'a Georef,
@@ -1221,89 +1268,90 @@ struct Job<'a> {
     pr: &'a dyn Progress,
 }
 
-/// Cuts one unit's source window and writes its layer-level nodes; returns the keys written.
-fn convert_unit(job: &Job, u: &Unit, cache: &mut Cache) -> Result<Vec<Key>> {
-    let Job { spec, prep, theatre, rules, warp, work, out, pr } = *job;
-    let (vrt_s, bin_s);
-    let k = u.k;
-    let tmp: PathBuf = work.join(format!("unit_{}_{}", k.1, k.2));
-    let vrt_unit = tmp.with_extension("vrt");
-    let bin = tmp.with_extension("bin");
-    (vrt_s, bin_s) = (utf8(&vrt_unit)?.to_string(), utf8(&bin)?.to_string());
-    let src: Box<dyn Imagery> = match prep {
+/// A source in memory, with its upper left corner and pixel size (x, y, dx, dy) on its own projection.
+pub(crate) type Cut = (Box<dyn Imagery>, [f64; 4]);
+
+/// The source over `b` (west, south, east, north on its own projection): the Sentinel-2 tiles, or of the Survey's
+/// sheets those in `open`, with the levels of `levels`. None when no Sentinel-2 tile is there. GDAL's files lie beside
+/// `tmp` meanwhile.
+pub(crate) fn cut(
+    prep: &Prep,
+    b: [f64; 4],
+    [open, levels]: [&[&Sheet]; 2],
+    tmp: &Path,
+    pr: &dyn Progress,
+) -> Result<Option<Cut>> {
+    let (vrt_file, bin) = (tmp.with_extension("vrt"), tmp.with_extension("bin"));
+    let (vrt, bin_s) = (utf8(&vrt_file)?, utf8(&bin)?);
+    let translate = ["-q", "-of", "ENVI", "-co", "INTERLEAVE=BIP", vrt, bin_s];
+    let src: Cut = match prep {
         Prep::Sentinel { paths, .. } => {
-            let b = u.geo;
-            let pad = 0.01;
-            let bb = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
-            let urls: Vec<String> = paths
+            let urls: Vec<&str> = paths
                 .iter()
-                .filter(|(n, _)| tile_box(n).is_some_and(|tb| overlap(&bb, &tb) > 0.0))
-                .map(|(_, p)| p.clone())
+                .filter(|(n, _)| tile_box(n).is_some_and(|tb| overlap(&b, &tb) > 0.0))
+                .map(|(_, p)| p.as_str())
                 .collect();
             if urls.is_empty() {
-                return Ok(Vec::new());
+                return Ok(None);
             }
             // The VRT is the window itself (on the source's pixel grid; no data where no tile is).
-            let te = bb.map(|v| format!("{v:.6}"));
+            let te = b.map(|v| format!("{v:.9}"));
             let res = format!("{:.12}", 1.0 / 12000.0);
-            let mut a =
-                vec!["-q", "-overwrite", "-te", &te[0], &te[1], &te[2], &te[3], "-tr", &res, &res, "-tap", &vrt_s];
-            a.extend(urls.iter().map(String::as_str));
+            let mut a = vec!["-q", "-overwrite", "-te", &te[0], &te[1], &te[2], &te[3], "-tr", &res, &res, "-tap", vrt];
+            a.extend(urls);
             gdal("gdalbuildvrt", &a)?;
-            let args = [
-                "-q",
-                "-of",
-                "ENVI",
-                "-co",
-                "INTERLEAVE=BIP",
-                "-b",
-                "1",
-                "-b",
-                "2",
-                "-b",
-                "3",
-                "-b",
-                "4",
-                &vrt_s,
-                &bin_s,
-            ];
             // Network hiccups (e.g. a TLS read cut short) make GDAL fail without a message: retry.
             let mut tries = 0;
-            while let Err(e) = gdal("gdal_translate", &args) {
+            while let Err(e) = gdal("gdal_translate", &translate) {
                 tries += 1;
                 if tries == 4 {
                     return Err(e);
                 }
-                pr.warn(&format!("  unit {k:?}: fetch failed, retrying ({tries}/3)"));
+                pr.warn(&format!("  {}: fetch failed, retrying ({tries}/3)", tmp.display()));
                 std::thread::sleep(std::time::Duration::from_secs(5 * tries));
             }
-            Box::new(Source::read_envi(&bin)?)
+            let s = Source::read_envi(&bin)?;
+            let at = [s.ulx, s.uly, s.dx, s.dy];
+            (Box::new(s), at)
         }
-        Prep::Mapi { sheets, .. } => {
-            // The window on the sheets' 2 m grid (black where no sheet is); only the unit's sheets are opened
-            // (opening a sheet inside its ZIP inflates it up to the TIFF directory, a second or two each).
-            let w = u.itm.map(|v| format!("{v:.0}"));
-            let mut a = vec![
-                "-q",
-                "-overwrite",
-                "-a_srs",
-                "EPSG:2039",
-                "-allow_projection_difference",
-                "-b",
-                "1",
-                "-b",
-                "2",
-                "-b",
-                "3",
-            ];
-            a.extend(["-te", &w[0], &w[1], &w[2], &w[3], "-tr", "2", "2", &vrt_s]);
-            a.extend(sheets.iter().filter(|s| u.sheets.contains(&s.name)).map(|s| s.gdal.as_str()));
+        Prep::Mapi { .. } => {
+            // The window on the sheets' 2 m grid (black where no sheet is); only the sheets in it are opened (opening a
+            // sheet inside its ZIP inflates it up to the TIFF directory, a second or two each).
+            let w = b.map(|v| format!("{v:.0}"));
+            let mut a = vec!["-q", "-overwrite", "-a_srs", "EPSG:2039", "-allow_projection_difference"];
+            a.extend(["-b", "1", "-b", "2", "-b", "3"]);
+            a.extend(["-te", &w[0], &w[1], &w[2], &w[3], "-tr", "2", "2", vrt]);
+            a.extend(open.iter().map(|s| s.gdal.as_str()));
             gdal("gdalbuildvrt", &a)?;
-            gdal("gdal_translate", &["-q", "-of", "ENVI", "-co", "INTERLEAVE=BIP", &vrt_s, &bin_s])?;
+            gdal("gdal_translate", &translate)?;
             let mut photo = Photo::read_envi(&bin, itm::from_wgs84)?;
-            photo.levels = sheets.iter().filter(|s| u.sheets.contains(&s.name)).map(|s| (s.bbox, s.levels)).collect();
-            Box::new(photo)
+            photo.levels = levels.iter().map(|s| (s.bbox, s.levels)).collect();
+            let at = [photo.ulx, photo.uly, photo.res, photo.res];
+            (Box::new(photo), at)
         }
+    };
+    let aux = PathBuf::from(format!("{}.aux.xml", bin.display()));
+    for f in [vrt_file, bin.clone(), bin.with_extension("hdr"), aux] {
+        let _ = std::fs::remove_file(f);
+    }
+    Ok(Some(src))
+}
+
+/// Cuts one unit's source window and writes its layer-level nodes; returns the keys written.
+fn convert_unit(job: &Job, u: &Unit, cache: &mut Cache) -> Result<Vec<Key>> {
+    let Job { spec, prep, ready, theatre, rules, warp, work, out, pr } = *job;
+    let k = u.k;
+    let (mut window, mut sheets) = (u.itm, Vec::new());
+    match prep {
+        Prep::Sentinel { .. } => window = s2_window(u),
+        Prep::Mapi { sheets: all, .. } => sheets.extend(all.iter().filter(|s| u.sheets.contains(&s.name))),
+    }
+    let src: Box<dyn Imagery> = if let Some(t) = ready {
+        Box::new(t.window(window)?)
+    } else {
+        let tmp = work.join(format!("unit_{}_{}", k.1, k.2));
+        let Some((src, _)) = cut(prep, window, [&sheets, &sheets], &tmp, pr)? else { return Ok(Vec::new()) };
+        src
     };
     let d = spec.unit_level - spec.layer_level;
     let mut nodes: Vec<Key> = (0..1u32 << (2 * d))
@@ -1331,10 +1379,6 @@ fn convert_unit(job: &Job, u: &Unit, cache: &mut Cache) -> Result<Vec<Key>> {
             }
             keys.push(n);
         }
-    }
-    drop(src);
-    for f in [vrt_unit, bin.clone(), bin.with_extension("hdr"), PathBuf::from(format!("{}.aux.xml", bin.display()))] {
-        let _ = std::fs::remove_file(f);
     }
     Ok(keys)
 }
@@ -1372,9 +1416,8 @@ fn write_manifest(prep: &Prep, dir: &Path, layer: &str) -> Result<()> {
             "attribution": "Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; ESA WorldCover project 2021 (CC BY 4.0)",
             "resolution_m": 10,
         }),
-        Prep::Mapi { sheets, zips, .. } => {
+        Prep::Mapi { sheets, dates, .. } => {
             // The data.gov.il licence in force at download time governs (docs/imagery.md §14.2).
-            let dates: BTreeSet<String> = zips.iter().map(|z| file_date(z)).collect::<Result<_>>()?;
             let downloaded = match (dates.first(), dates.last()) {
                 (Some(a), Some(b)) if a != b => format!("{a}..{b}"),
                 (Some(a), _) => a.clone(),

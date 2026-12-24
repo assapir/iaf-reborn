@@ -1,0 +1,11 @@
+iaf-reborn: the satellite photo of the theatre outside Israel
+
+This is data converted from the open source below. It keeps its own licence, which asks for its credit to stay with the
+data. The makers of the source do not endorse the game. Nothing of the 1998 game is in it.
+
+Satellite photo: ESA WorldCover 2021, Sentinel-2 composite
+  Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; ESA WorldCover project 2021
+  Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+  Source: https://esa-worldcover.org
+  Changed: its colours toned, cut into tiles on its own grid, stored as JPEG, the places with no photo and with
+    open water marked.

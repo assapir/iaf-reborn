@@ -284,7 +284,12 @@ the Copernicus programme by law or by delegation do not incur any liability for 
 The project shares the converted ground, scenery and Epic Fury map as downloads (modern-iaf/docs/ground-package.md): each
 carries its sources' credits and licence texts (`crates/iaf-tools/data/ground/LICENCE_*.txt`,
 `CDLA-Permissive-2.0.txt`). The buildings in them, merged from OpenStreetMap's and Microsoft's, are offered under the ODbL
-1.0. The raw source files are not shared.
+1.0.
+
+The 1998 game's setup downloads more of our copies ([imagery-package.md](imagery-package.md)): the Survey's photo and the Sentinel-2 composite
+cut into tiles (`LICENCE_survey.txt`, `LICENCE_sentinel2.txt`), and the scenery's sources as their makers publish them
+(OpenStreetMap, Microsoft, JRC, ETH; `LICENCE_sources.txt`). Nothing of the 1998 game is in any of them. The Survey's
+own sheets are not shared.
 
 The repo and the game carry one cut of OpenStreetMap: the coastline and the lakes over Modern IAF's theatre
 (`crates/iaf-tools/data/ground/osm_israel.zip`, © OpenStreetMap contributors, ODbL 1.0[^osm]; its `LICENCE.txt` and the

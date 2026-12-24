@@ -1,14 +1,16 @@
-//! Modern IAF's ready-made data (`iaf_tools::ground`, modern-iaf/docs/ground-package.md).
-//! `iaf-ground pack <israel|iran|scenery> <assets> <modern-iaf/data> <out> [manifest.json]`: a finished tree as a
-//! package; with the manifest of the package it follows, only the files that changed go into new parts.
+//! The setups' ready-made data (`iaf_tools::ground`, modern-iaf/docs/ground-package.md, docs/imagery-package.md).
+//! `iaf-ground pack <israel|iran|scenery|survey-bases|survey|sentinel2> <assets> <modern-iaf/data> <out>
+//! [manifest.json]`: a finished tree as a package; with the manifest of the package it follows, only the files that
+//! changed go into new parts.
 //! `iaf-ground fetch <pin.json> <base URL> <assets>`: a package into an assets folder (`file://` works too).
+//! `iaf-ground sources <assets> <out>`: our copies of the scenery's sources, as the server holds them.
 //! `iaf-ground cut <assets> <osm_israel.zip>`: the coastline and lakes the game carries (`iaf_tools::sim_coast`).
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 
 use anyhow::{Context, Result, bail};
-use iaf_tools::ground::{Got, Kind, Pin, fetch, pack};
+use iaf_tools::ground::{Got, Kind, Pin, fetch, pack, pack_copies};
 use iaf_tools::progress::Stdout;
 use iaf_tools::sim_coast::pack_cut;
 
@@ -28,9 +30,10 @@ fn main() -> Result<()> {
                 bail!("unavailable: {why}");
             }
         }
+        ["sources", assets, out] => pack_copies(Path::new(assets), Path::new(out), &Stdout)?,
         ["cut", assets, out] => pack_cut(Path::new(assets), Path::new(out))?,
         _ => bail!(
-            "usage: iaf-ground pack <israel|iran|scenery> <assets> <data> <out> [manifest] | fetch <pin> <url> <assets> | cut <assets> <zip>"
+            "usage: iaf-ground pack <name> <assets> <data> <out> [manifest] | fetch <pin> <url> <assets> | sources <assets> <out> | cut <assets> <zip>"
         ),
     }
     Ok(())

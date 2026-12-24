@@ -113,6 +113,7 @@ const SIM: &[&str] = &[
     "crates/iaf-tools/src/thirdparty.rs",
     "crates/iaf-tools/src/itm.rs",
     "crates/iaf-tools/src/imagery_run.rs",
+    "crates/iaf-tools/src/imagery_tiles.rs",
     "crates/iaf-formats/src/lzo.rs",
     "crates/iaf-formats/src/ptt.rs",
     "crates/iaf-tools/src/airbases.rs",
@@ -189,6 +190,7 @@ const SIM_TERRAIN: &[&str] = &[
     "crates/iaf-tools/src/sim_scenery.rs",
     "crates/iaf-tools/src/imagery.rs",
     "crates/iaf-tools/src/imagery_run.rs",
+    "crates/iaf-tools/src/imagery_tiles.rs",
     "crates/iaf-tools/src/thirdparty.rs",
     "crates/iaf-tools/src/mission_edit.rs",
     "crates/iaf-tools/src/mission_creator.rs",
@@ -863,7 +865,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0xa1ead65049f774cd,
+            0xbfbf02e448edccb7,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",

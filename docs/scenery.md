@@ -29,7 +29,8 @@ Terms used below:
 ### 1.1 Sources
 
 Setup downloads every source into `assets/source/scenery/` and checks it against the SHA-256 pinned in
-`crates/iaf-tools/src/thirdparty.rs` (`SCENERY`). The same files give the same scenery on every install.
+`crates/iaf-tools/src/thirdparty.rs` (`SCENERY`). The same files give the same scenery on every install. The files come
+from our copies of them first ([imagery-package.md](imagery-package.md)), then from the servers below.
 
 | Source | What it gives | Files (download) | Licence |
 |---|---|---|---|

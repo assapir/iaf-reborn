@@ -6,6 +6,8 @@ each player's computer. They are built once with the setup's own steps, packed b
 original sources ([terrain.md](terrain.md), [scenery.md](scenery.md)); the result is the same.
 The airbases are built on the player's computer from the game's own data, in both cases ([terrain.md](terrain.md) §12).
 
+The 1998 game's setup takes its photos and its scenery's sources the same way: [imagery-package.md](../../docs/imagery-package.md).
+
 The code is `crates/iaf-tools/src/ground.rs`; the steps that use it are in `crates/iaf-setup/src/sim.rs`.
 
 ## 1. The packages

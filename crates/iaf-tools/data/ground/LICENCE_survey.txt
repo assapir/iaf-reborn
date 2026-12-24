@@ -1,0 +1,17 @@
+iaf-reborn: the aerial photo of Israel
+
+This is data converted from the open source below. It keeps its own licence, which asks for its credit to stay with the
+data. The makers of the source do not endorse the game. Nothing of the 1998 game is in it.
+
+Aerial photo over Israel: Survey of Israel, 2015, 2 m, 79 sheets
+  © Survey of Israel 2015, via data.gov.il
+  Source: https://data.gov.il (the datasets "תצלום אויר 2015 2 מטר")
+  Licence: the data.gov.il terms of use, https://data.gov.il/he/terms-of-use, read on 1 October 2026:
+    "רישיון זה מעניק לך רישיון עולמי, ללא תמלוגים, בלתי מוגבל בזמן ולא בלעדי לשימוש במידע"
+    "אתה רשאי להעתיק את המידע, להפיץ אותו, להעמיד אותו לרשות לציבור, לשדר אותו, לבצע שינויים טכניים במידע וליצור
+    ממנו יצירות נגזרות בכל מדיום או פורמט. אתה רשאי לעשות שימוש במידע באופן מסחרי ובאופן שאינו מסחרי."
+    "בשימוש במידע, עליך לציין את מקור המידע."
+    (A worldwide, royalty-free, perpetual, non-exclusive licence to copy, distribute, publish, change and build on the
+    data, for commercial and other use, with its source named.)
+  Changed: its haze removed and its exposure evened, cut into tiles on its own grid, stored as JPEG, the places
+    with no photo marked.

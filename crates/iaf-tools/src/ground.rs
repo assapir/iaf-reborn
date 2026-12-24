@@ -9,6 +9,9 @@
 //! folder in the tree once the part's SHA-256 holds, and into place only when every one is there, the tree's last file
 //! (`Kind::last`: the one that says "finished") at the very end: a run stopped anywhere leaves nothing half made that
 //! counts as done, and the next one goes on from the files it has.
+//!
+//! The 1998 game's setup takes its photos the same way (docs/imagery-package.md), and the scenery's sources from our
+//! copies of them (`copies`).
 
 use std::collections::{BTreeMap, HashSet};
 use std::io::{Read, Write};
@@ -22,8 +25,8 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::progress::{Progress, check, download_line, par_map, par_map_all};
-use crate::thirdparty::{Download, fetch_files, sha256_file};
-use crate::{log, sim_scenery, sim_terrain};
+use crate::thirdparty::{Download, fetch_files, fetch_into, file_done, sha256_file};
+use crate::{imagery_tiles, log, sim_scenery, sim_terrain};
 
 /// Where the packages are; `IAF_GROUND_URL` names another place (a test server, a `file://` folder), "off" none: all is
 /// built here.
@@ -39,6 +42,8 @@ const WAITS_S: &[u64] = if cfg!(test) { &[0] } else { &[5, 20, 60] };
 /// The free space a download leaves beside its own files.
 const KEEP_FREE: u64 = 1_000_000_000;
 const FORMAT: u64 = 1;
+/// The licence of Microsoft's building footprints.
+const CDLA: &str = include_str!("../data/ground/CDLA-Permissive-2.0.txt");
 /// The Survey of Israel's sheets (`mapi2015_fetch`): a ground made from fewer is not whole.
 pub const SHEETS: usize = 79;
 
@@ -51,23 +56,41 @@ pub enum Kind {
     Iran,
     /// The theatre's buildings, trees, roads, city lights and towns' names (`iaf-sim scenery`).
     Scenery,
+    /// The 1998 game's photos (`imagery_tiles`): the Survey's sheets around its airbases.
+    SurveyBases,
+    /// The Survey's other sheets.
+    Survey,
+    /// The Sentinel-2 composite.
+    Sentinel2,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 3] = [Kind::Israel, Kind::Iran, Kind::Scenery];
+    pub const ALL: [Kind; 6] =
+        [Kind::Israel, Kind::Iran, Kind::Scenery, Kind::SurveyBases, Kind::Survey, Kind::Sentinel2];
 
     pub fn name(self) -> &'static str {
         match self {
             Kind::Israel => "israel",
             Kind::Iran => "iran",
             Kind::Scenery => "scenery",
+            Kind::SurveyBases => "survey-bases",
+            Kind::Survey => "survey",
+            Kind::Sentinel2 => "sentinel2",
         }
+    }
+
+    /// One of the 1998 game's photos.
+    fn photo(self) -> bool {
+        matches!(self, Kind::SurveyBases | Kind::Survey | Kind::Sentinel2)
     }
 
     /// Its tree under `assets/`.
     pub fn tree(self) -> &'static str {
         match self {
             Kind::Iran => sim_terrain::iran::THEATRE,
+            Kind::SurveyBases => "source/imagery/ready/survey-bases",
+            Kind::Survey => "source/imagery/ready/survey",
+            Kind::Sentinel2 => "source/imagery/ready/sentinel2",
             _ => "converted/terrain/israel",
         }
     }
@@ -91,6 +114,7 @@ impl Kind {
                 levels.chain(rest.into_iter().chain(more).map(String::from)).collect()
             }
             Kind::Scenery => ["scenery", "roads", "places.json"].map(String::from).to_vec(),
+            Kind::SurveyBases | Kind::Survey | Kind::Sentinel2 => ["t", "meta.json"].map(String::from).to_vec(),
         }
     }
 
@@ -104,9 +128,10 @@ impl Kind {
             Kind::Israel => include_str!("../data/ground/LICENCE_israel.txt"),
             Kind::Iran => include_str!("../data/ground/LICENCE_iran.txt"),
             Kind::Scenery => include_str!("../data/ground/LICENCE_scenery.txt"),
+            Kind::SurveyBases | Kind::Survey => include_str!("../data/ground/LICENCE_survey.txt"),
+            Kind::Sentinel2 => include_str!("../data/ground/LICENCE_sentinel2.txt"),
         };
-        let cdla = if self == Kind::Israel { "" } else { include_str!("../data/ground/CDLA-Permissive-2.0.txt") };
-        format!("{own}{cdla}")
+        format!("{own}{}", if matches!(self, Kind::Iran | Kind::Scenery) { CDLA } else { "" })
     }
 
     /// The licence text's name in the tree (two packages share the theatre's).
@@ -122,8 +147,16 @@ impl Kind {
             Kind::Scenery => {
                 json!({ "ground": sim_terrain::rules(airbases, zips), "scenery": sim_scenery::rules(airbases) })
             }
+            Kind::SurveyBases | Kind::Survey | Kind::Sentinel2 => imagery_tiles::rules(),
         }
     }
+}
+
+/// The server's address; None when `IAF_GROUND_URL` is "off".
+fn base() -> Option<String> {
+    let set = std::env::var("IAF_GROUND_URL").ok().filter(|u| !u.is_empty());
+    let url = set.unwrap_or_else(|| BASE_URL.into());
+    (url != "off").then(|| format!("{}/", url.trim_end_matches('/')))
 }
 
 /// A package this version of the game knows: its place, its manifest's hash and its sizes.
@@ -148,12 +181,11 @@ impl Pin {
             Kind::Israel => include_str!("../data/ground/israel.json"),
             Kind::Iran => include_str!("../data/ground/iran.json"),
             Kind::Scenery => include_str!("../data/ground/scenery.json"),
+            Kind::SurveyBases => include_str!("../data/ground/survey-bases.json"),
+            Kind::Survey => include_str!("../data/ground/survey.json"),
+            Kind::Sentinel2 => include_str!("../data/ground/sentinel2.json"),
         };
-        let base = std::env::var("IAF_GROUND_URL").ok().filter(|u| !u.is_empty());
-        if base.as_deref() == Some("off") {
-            return None;
-        }
-        Pin::parse(kind, text, base.as_deref().unwrap_or(BASE_URL))
+        Pin::parse(kind, text, &base()?)
     }
 
     /// A pin file's text (`pack` writes it); None for an empty one.
@@ -504,7 +536,16 @@ pub fn pack(kind: Kind, assets: &Path, data: &Path, out: &Path, on: Option<&Path
     let zips = sim_terrain::built_sheets(&theatre);
     let rules = kind.rules(&airbases, &zips);
     ensure!(marked(kind, assets).is_none(), "{}: came from a package itself", tree.display());
-    if kind != Kind::Iran {
+    if kind.photo() {
+        ensure!(imagery_tiles::finished(&tree), "{}: not finished: run iaf-imagery tiles", tree.display());
+        let (all, want) = (imagery_tiles::zips(&tree), crate::mapi2015_fetch::BASES.len());
+        let want = match kind {
+            Kind::SurveyBases => want,
+            Kind::Survey => SHEETS - want,
+            _ => 0,
+        };
+        ensure!(all.len() == want, "made from {} of the {want} Survey sheets", all.len());
+    } else if kind != Kind::Iran {
         ensure!(zips.len() == SHEETS, "the ground was built from {} of the {SHEETS} Survey sheets", zips.len());
         let ground = Kind::Israel.rules(&airbases, &zips);
         ensure!(
@@ -513,7 +554,6 @@ pub fn pack(kind: Kind, assets: &Path, data: &Path, out: &Path, on: Option<&Path
         );
     }
     match kind {
-        Kind::Israel => {}
         Kind::Iran => ensure!(
             sim_terrain::iran::built(&tree) && sim_terrain::iran::places_whole(&tree),
             "the Epic Fury map is not this version's, or its names lack an extract: run iaf-sim terrain-iran"
@@ -522,6 +562,7 @@ pub fn pack(kind: Kind, assets: &Path, data: &Path, out: &Path, on: Option<&Path
             sim_scenery::current(data, assets) && sim_scenery::missing(assets).is_empty(),
             "the scenery is not this version's, or lacks a source: run iaf-sim scenery"
         ),
+        _ => {}
     }
     write_package(kind, &tree, rules, out, on, pr)
 }
@@ -636,14 +677,14 @@ fn write_package(
     let pin = json!({ "id": id, "manifest_sha256": sum, "manifest_bytes": text.len(), "bytes": bytes,
         "unpacked": unpacked, "rules": rules });
     std::fs::write(out.join(format!("{}.json", kind.name())), serde_json::to_string_pretty(&pin)? + "\n")?;
-    let mut list = String::from("path\tcontent-type\tcache-control\tbytes\n");
+    let mut list = String::from(UPLOAD_HEAD);
     let types = [("LICENCE.txt", "text/plain; charset=utf-8"), ("manifest.json", "application/json")];
     let zips = names.iter().map(|n| (n.as_str(), "application/zip"));
     for (n, t) in zips.chain(types) {
         let folder = if n.ends_with(".zip") { "parts" } else { id };
         let len = std::fs::metadata(root.join(folder).join(n))?.len();
         let path = format!("ground/{}/{folder}/{n}", kind.name());
-        list += &format!("{path}\t{t}\tpublic, max-age=31536000, immutable\t{len}\n");
+        list += &upload_line(&path, t, len);
     }
     std::fs::write(out.join(format!("upload_{}.tsv", kind.name())), list)?;
     log!(
@@ -657,6 +698,68 @@ fn write_package(
         names.len()
     );
     Ok(pin)
+}
+
+const UPLOAD_HEAD: &str = "path\tcontent-type\tcache-control\tbytes\n";
+
+/// A file's line in an upload list: no path ever changes its content.
+fn upload_line(path: &str, kind: &str, bytes: u64) -> String {
+    format!("{path}\t{kind}\tpublic, max-age=31536000, immutable\t{bytes}\n")
+}
+
+/// Where our copy of the source `d` is on the server: by its pin, so a new pin is another file.
+fn copy_path(d: &Download) -> String {
+    format!("sources/{}/{}", &d.sha256[..16], d.file)
+}
+
+/// Downloads the sources `list` (each with its folder) from our copies of them (docs/imagery-package.md), those that are
+/// not there yet; each is checked against its pin and marked as its own server's file would be. True when all of them
+/// are there. A server that fails is no error: the caller's own download then takes what is missing, from the sources'
+/// own servers, and goes on from the parts.
+pub fn copies(list: &[(Download, &Path)], pr: &dyn Progress, cancel: &AtomicBool) -> Result<bool> {
+    base().map_or(Ok(false), |b| copies_from(&b, list, pr, cancel))
+}
+
+/// `copies` from the server `base`.
+fn copies_from(base: &str, list: &[(Download, &Path)], pr: &dyn Progress, cancel: &AtomicBool) -> Result<bool> {
+    let mut todo: Vec<_> = list.iter().filter(|(d, dir)| !file_done(dir, d)).copied().collect();
+    if todo.is_empty() {
+        return Ok(true);
+    }
+    for (d, _) in &mut todo {
+        // ponytail: leaks one address a file, as `get` does.
+        d.url = Box::leak(format!("{base}{}", copy_path(d)).into_boxed_str());
+    }
+    // The smallest first, alone: a server that is away is met once, not by every file.
+    todo.sort_by_key(|(d, _)| d.bytes);
+    let got = fetch_into(&todo[..1], None, pr, cancel).and_then(|_| fetch_into(&todo, None, pr, cancel));
+    let Err(e) = got else { return Ok(true) };
+    log!(pr, "our copies of the sources: {}", server_fault(e, cancel)?);
+    Ok(false)
+}
+
+/// Our copies of the scenery's sources, from the files in `assets/source`, as the server holds them, into `out`, with
+/// `upload_sources.tsv`. Files that are missing or other than their pins are an error.
+pub fn pack_copies(assets: &Path, out: &Path, pr: &dyn Progress) -> Result<()> {
+    use crate::thirdparty::{ROADS, SCENERY, SCENERY_THEATRE};
+    let (scenery, roads) = (assets.join("source/scenery"), assets.join("source/roads"));
+    let own = SCENERY.iter().chain(SCENERY_THEATRE).map(|d| (d, &scenery));
+    let mut list = String::from(UPLOAD_HEAD);
+    for (d, from) in own.chain(ROADS.iter().map(|d| (d, &roads))) {
+        // Copied as a download is: checked against the pin.
+        let from = std::path::absolute(from.join(d.file))?.to_string_lossy().replace('\\', "/");
+        let url = Box::leak(format!("file:///{}", from.trim_start_matches('/')).into_boxed_str());
+        let to = out.join(copy_path(d));
+        let dir = to.parent().unwrap_or(out);
+        fetch_into(&[(Download { url, ..*d }, dir)], None, pr, &AtomicBool::new(false))?;
+        remove(&dir.join(format!("{}.ok", d.file)))?;
+        list += &upload_line(&copy_path(d), "application/octet-stream", std::fs::metadata(&to)?.len());
+    }
+    let text = format!("{}{CDLA}", include_str!("../data/ground/LICENCE_sources.txt"));
+    std::fs::write(out.join("sources/LICENCE.txt"), &text)?;
+    // Read by people alone, and the one file that a new source changes.
+    list += &format!("sources/LICENCE.txt\ttext/plain; charset=utf-8\tpublic, max-age=3600\t{}\n", text.len());
+    Ok(std::fs::write(out.join("upload_sources.tsv"), list)?)
 }
 
 /// The credit lines of `kind`'s sources (the licence file has the terms).
@@ -679,6 +782,8 @@ fn attribution(kind: Kind) -> Vec<&'static str> {
             survey,
             sentinel,
         ],
+        Kind::SurveyBases | Kind::Survey => vec![survey],
+        Kind::Sentinel2 => vec![sentinel],
     }
 }
 
@@ -882,6 +987,38 @@ mod tests {
         assert_eq!(f.run(&pin).unwrap(), Got::Ready);
         f.whole();
         assert_eq!(hits.lock().unwrap().iter().filter(|h| h.0 == f.part()).count(), 1);
+    }
+
+    /// The sources from our copies: marked as their own server's files are; one that is not there leaves the others, and
+    /// the caller to fetch it.
+    #[test]
+    fn our_copies_stand_in_for_the_sources() {
+        let dir = std::env::temp_dir().join(format!("iaf-copies-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+        let of = |file: &'static str, text: &str| {
+            let sha256 = leak(format!("{:x}", Sha256::digest(text)));
+            let d = Download { file, url: "http://127.0.0.1:9/x", sha256, bytes: text.len() as u64 };
+            let to = dir.join("www").join(copy_path(&d));
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::write(to, text).unwrap();
+            d
+        };
+        let (small, large) = (of("a.osm.pbf", "roads"), of("b.zip", "many heights"));
+        let (one, two) = (dir.join("scenery"), dir.join("roads"));
+        let list = [(large, one.as_path()), (small, two.as_path())];
+        let base =
+            format!("file:///{}/", dir.join("www").display().to_string().replace('\\', "/").trim_start_matches('/'));
+        let no = AtomicBool::new(false);
+        let gone = dir.join("www").join(copy_path(&large));
+        std::fs::rename(&gone, dir.join("away")).unwrap();
+        assert!(!copies_from(&base, &list, &Quiet, &no).unwrap(), "one is missing");
+        assert!(file_done(&two, &small) && !file_done(&one, &large));
+        std::fs::rename(dir.join("away"), &gone).unwrap();
+        assert!(copies_from(&base, &list, &Quiet, &no).unwrap() && file_done(&one, &large));
+        std::fs::remove_dir_all(dir.join("www")).unwrap();
+        assert!(copies_from(&base, &list, &Quiet, &no).unwrap(), "all there: nobody is asked");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// The disk's free space is known on every system: the checks before a download rest on it.

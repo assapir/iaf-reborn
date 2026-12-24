@@ -1,0 +1,10 @@
+{
+  "bytes": 3727007671,
+  "id": "65bed002b99bde24",
+  "manifest_bytes": 271563,
+  "manifest_sha256": "65bed002b99bde244d52a960759a7c29897220a441463fd16da0b6afa079a8cf",
+  "rules": {
+    "tiles": 1
+  },
+  "unpacked": 3755030227
+}

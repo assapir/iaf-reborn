@@ -51,9 +51,9 @@ tools\windows\setup-cli.ps1 --patch "C:\path\to\v1.1.exe" "C:\path\to\Jane's IAF
 
 | tool | install | needed for |
 |---|---|---|
-| GDAL | `winget install GISInternals.GDAL` | modern terrain imagery, scenery (not yet tested on Windows) |
+| GDAL | `winget install GISInternals.GDAL` | scenery, and modern terrain imagery made from its sources (not yet tested on Windows) |
 | curl | ships with Windows (`C:\Windows\System32\curl.exe`) | the downloads |
-| Firefox | `winget install Mozilla.Firefox` | the Survey of Israel sheets' fast download: setup reads the data.gov.il token from its profile (imagery.md §8); without it the sheets download through the default browser's tabs |
+| Firefox | `winget install Mozilla.Firefox` | the Survey of Israel sheets' fast download, when the ready-made photo cannot be had: setup reads the data.gov.il token from its profile (imagery.md §8); without it the sheets download through the default browser's tabs |
 
 The GDAL installer puts it on no PATH and sets no data folders; without `PROJ_LIB` every reprojection fails with
 "Cannot find proj.db". The scripts (`tools/windows/gdal.ps1`) find it in `C:\Program Files\GDAL` and give their run,

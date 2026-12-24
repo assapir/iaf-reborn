@@ -7,6 +7,8 @@ it. Key facts:
 - Each modern source becomes its own **layer**: a node set on the game's terrain quadtree with the same keys as the
   converted map.ptt (`L<level>/c_<i>_<j>.jpg`).
 - A layer replaces only a node's colour texture. Heights, terrain types, missions and insets stay the original's.
+- Setup downloads the photos ready-made ([imagery-package.md](imagery-package.md)) and starts at the warp (§2, step 3). The fetch
+  below is what it does without them.
 - Why these sources, and their licences: the research (§10–§13, 2026-09-30) and the licence survey for sharper
   sources (§14, 2026-10-01). The warp into the game frame: docs/georef.md. The user-facing summary:
   iaf-reborn/README.md, "Terrain imagery data".
@@ -228,13 +230,16 @@ cargo build --release -p iaf-tools
 ```
 
 - A full `sentinel2` run: 318 work units, ≈ 28 GB of range reads (an upper bound: the estimate counts all four bands
-  of the overlapping tiles), ≈ 2.5 GB written for both looks (1.2 + 1.3 GB measured).
+  of the overlapping tiles; the whole tiles, which setup keeps when the disk has the room, are more), ≈ 2.5 GB written for both looks (1.2 + 1.3 GB measured).
 - To remove a layer, delete `assets/converted/imagery/<id>/`; the drop-down greys it out again.
 
 ## 8. Survey of Israel 2015 (2 m): `mapi2015`
 
 The Israel layers come from the Survey of Israel 2015 aerial photo: 79 ZIPs, one per 1:50 000 sheet, listed in
 tools/imagery/mapi2015_sheets.tsv.
+
+Setup takes the photo ready-made ([imagery-package.md](imagery-package.md)); it reads the sheets when they are all on the disk or
+when the package cannot be had.
 
 **Getting the sheets** (what `tools/setup-cli.sh --imagery mapi2015` runs):
 

@@ -5,6 +5,8 @@
 //! `iaf-imagery mapi2015  <install-dir> <theatre-dir> <out-root> [--sheets DIR] [--area …]
 //!   [--dry-run] [--stale] [--threads N]`
 //! `iaf-imagery fetch-mapi2015 <sheets-dir> [--bases]` (the Survey's sheets: iaf_tools::mapi2015_fetch)
+//! `iaf-imagery tiles sentinel2|mapi2015 <source-dir> <ready-dir> [--area …] [--quality N] [--threads N]` (the photos
+//!   ready-made, `iaf_tools::imagery_tiles`; a layer's run reads them with `--ready <ready-dir>`)
 //! `iaf-imagery compare <theatre-dir> <layers-root> <level> <i> <j> <out.png>` (one node: the original beside each
 //! layer, docs/imagery.md §6); `iaf-imagery footprints <install-dir> <theatre-dir> <out-dir>` (the airbase footprints
 //! the layers leave to the 1998 insets, docs/imagery.md §3)
@@ -27,10 +29,17 @@ use std::sync::atomic::AtomicBool;
 use anyhow::{Context, Result, bail};
 use iaf_tools::imagery::{Cache, Key, Theatre};
 use iaf_tools::imagery_run::{self, MAPI2015, Run, SENTINEL2};
+use iaf_tools::imagery_tiles::{Make, QUALITY, Tiles};
 use iaf_tools::progress::Stdout;
 
 /// Every layer `compare` looks for (1998 colours, modern colours).
 const ALL_LAYERS: [[&str; 2]; 2] = [["sentinel2", "sentinel2_modern"], ["mapi2015", "mapi2015_modern"]];
+
+/// "lon0,lat0,lon1,lat1".
+fn area(v: &str) -> Result<[f64; 4]> {
+    let v: Vec<f64> = v.split(',').map(str::parse).collect::<Result<_, _>>()?;
+    v.try_into().map_err(|_| anyhow::anyhow!("--area wants lon0,lat0,lon1,lat1"))
+}
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -66,6 +75,31 @@ fn main() -> Result<()> {
             _ => bail!("usage: iaf-imagery fetch-mapi2015 <sheets-dir> [--bases]"),
         };
         return iaf_tools::mapi2015_fetch::fetch(Path::new(dest), only, &Stdout, &AtomicBool::new(false));
+    }
+    if let [cmd, id, source, ready, rest @ ..] = &args[..]
+        && cmd == "tiles"
+    {
+        // The layers' photos ready-made (docs/imagery-package.md): from the open sources alone.
+        let mut m = Make {
+            id,
+            source: Path::new(source),
+            ready: Path::new(ready),
+            bases: iaf_tools::mapi2015_fetch::BASES,
+            area: None,
+            quality: QUALITY,
+            threads: 2,
+        };
+        for a in rest.chunks(2) {
+            match a {
+                [k, v] if k == "--area" => m.area = Some(area(v)?),
+                [k, v] if k == "--quality" => m.quality = v.parse()?,
+                [k, v] if k == "--threads" => m.threads = v.parse()?,
+                _ => bail!(
+                    "usage: iaf-imagery tiles sentinel2|mapi2015 <source-dir> <ready-dir> [--area …] [--quality N] [--threads N]"
+                ),
+            }
+        }
+        return iaf_tools::imagery_tiles::make(&m, &Stdout, &AtomicBool::new(false));
     }
     if let [cmd, install, theatre, out] = &args[..]
         && cmd == "footprints"
@@ -120,14 +154,15 @@ fn main() -> Result<()> {
         }
         return Ok(());
     }
-    let usage = "usage: iaf-imagery sentinel2|mapi2015 <install-dir> <theatre-dir> <out-root> [--sheets DIR] [--area lon0,lat0,lon1,lat1] [--dry-run] [--stale] [--threads N]\n       iaf-imagery compare <theatre-dir> <layers-root> <level> <i> <j> <out.png>\n       iaf-imagery footprints <install-dir> <theatre-dir> <out-dir>\n       iaf-imagery fetch-mapi2015 <sheets-dir> [--bases]";
+    let usage = "usage: iaf-imagery sentinel2|mapi2015 <install-dir> <theatre-dir> <out-root> [--sheets DIR] [--area lon0,lat0,lon1,lat1] [--dry-run] [--stale] [--threads N] [--ready DIR]\n       iaf-imagery compare <theatre-dir> <layers-root> <level> <i> <j> <out.png>\n       iaf-imagery footprints <install-dir> <theatre-dir> <out-dir>\n       iaf-imagery fetch-mapi2015 <sheets-dir> [--bases]";
     let [source, install, theatre, out, rest @ ..] = &args[..] else { bail!(usage) };
     let spec = match source.as_str() {
         "sentinel2" => &SENTINEL2,
         "mapi2015" => &MAPI2015,
         _ => bail!("unknown source '{source}' (known: sentinel2, mapi2015)\n{usage}"),
     };
-    let mut area: Option<[f64; 4]> = None;
+    let mut only = None;
+    let mut ready = None;
     let mut dry = false;
     let mut stale = false;
     let mut threads = 4;
@@ -135,9 +170,11 @@ fn main() -> Result<()> {
     let mut it = rest.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--area" => {
-                let v: Vec<f64> = it.next().context(usage)?.split(',').map(str::parse).collect::<Result<_, _>>()?;
-                area = Some(v.try_into().map_err(|_| anyhow::anyhow!("--area wants lon0,lat0,lon1,lat1"))?);
+            "--area" => only = Some(area(it.next().context(usage)?)?),
+            "--ready" => {
+                let dir = Path::new(it.next().context(usage)?);
+                let whole = Tiles::open(dir, source, false).or_else(|| Tiles::open(dir, source, true));
+                ready = Some(whole.with_context(|| format!("{}: no tiles", dir.display()))?);
             }
             "--dry-run" => dry = true,
             "--stale" => stale = true,
@@ -153,7 +190,8 @@ fn main() -> Result<()> {
         out: out.into(),
         sheets,
         s2_cache: Path::new(install).join("..").join(iaf_tools::imagery_run::S2_CACHE),
-        area,
+        ready,
+        area: only,
         dry_run: dry,
         stale,
         threads,

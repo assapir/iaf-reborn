@@ -356,11 +356,11 @@ pub const NOT_READY_MADE: &str = "ready-made data unavailable";
 
 /// The free space a build on this computer needs, asked for only once the server has failed: the other steps have
 /// downloaded theirs meanwhile. None: the data is not built here instead.
-type Here<'a> = Option<&'a dyn Fn() -> u64>;
+pub(crate) type Here<'a> = Option<&'a dyn Fn() -> u64>;
 
 /// Fetches the package `pin`; false when its server does not give it. The space `here` is checked before anything of
 /// that build is downloaded; then the player is told that it starts.
-fn ready_made(pin: &Pin, here: Here, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<bool> {
+pub(crate) fn ready_made(pin: &Pin, here: Here, assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<bool> {
     came(ground::fetch(pin, assets, pr, cancel)?, here, assets, pr)
 }
 
