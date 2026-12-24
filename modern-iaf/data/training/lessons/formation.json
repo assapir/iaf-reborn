@@ -6,7 +6,8 @@
     "f16d": "f16d_formation_wingman",
     "f16i": "f16i_formation_wingman",
     "f35i": "f35i_formation_wingman",
-    "f15i": "f15i_formation_wingman"
+    "f15i": "f15i_formation_wingman",
+    "f15c": "f15c_formation_wingman"
    },
    "briefing": {
     "mission": [
@@ -43,6 +44,13 @@
       ],
       "en": "Two F-35I: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
       "he": "שני F-35I: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Two {jet}: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
+      "he": "שני {jet}: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -64,7 +72,8 @@
      },
      {
       "jets": [
-       "f15i"
+       "f15i",
+       "f15c"
       ],
       "en": "Start-up as you know it. The lead has the flight's start-up clearance and starts with you; it taxis once your engines have run two minutes. Follow it out at taxi spacing.",
       "he": "יש להתניע כרגיל. אישור ההתנעה של המוביל חל על כל המבנה; המוביל מתניע איתכם ויוצא להסעה שתי דקות אחרי שהמנועים שלכם עובדים. יש להסיע אחריו, במרווח הסעה.",
@@ -82,9 +91,23 @@
       "diagram": "fingertip"
      },
      {
+      "jets": [
+       "f16d",
+       "f16i",
+       "f35i",
+       "f15i"
+      ],
       "en": "Close up: on the lead's \"close up\" move in to half the distance, 30 m; on the next, to the parade position, 12 m, two metres between the wingtips. \"Spread out\" takes you back one step.",
       "he": "בפקודה \"close up\" יש להתקרב לחצי המרחק, 30 מטר; בפקודה הבאה, למבנה מצעד, 12 מטר, שני מטר בין קצות הכנפיים. בפקודה \"spread out\" יש לחזור צעד אחד אחורה.",
       "diagram": "close_formation"
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Close up: on the lead's \"close up\" move in to half the distance, 30 m back and 30 m left; on the next, to the parade position, 12 m back and 12 m left. The Baz's span is 13 m: in the parade position stay behind the lead's wing, never level with it. \"Spread out\" takes you back one step.",
+      "he": "בפקודה \"close up\" יש להתקרב לחצי המרחק, 30 מטר אחורה ו-30 מטר שמאלה; בפקודה הבאה, למבנה מצעד, 12 מטר אחורה ו-12 מטר שמאלה. מוטת הכנפיים של הבז היא 13 מטר: במבנה מצעד יש להישאר מאחורי הכנף של המוביל, ולא להגיע לקו אחד איתו. בפקודה \"spread out\" יש לחזור צעד אחד אחורה.",
+      "diagram": "close_formation_baz"
      },
      {
       "en": "Trail: on \"trail\" drop back 600 m directly behind the lead, at its height. Rejoin: on \"rejoin\" fly back to fingertip on the inside of the lead's turn, with 30 to 50 kt more than the lead, and take the overtake off as you come in. The rejoin is graded from the order to in position.",
@@ -115,7 +138,8 @@
      },
      {
       "jets": [
-       "f35i"
+       "f35i",
+       "f15c"
       ],
       "en": "Callsign Kidon 1: the instructor leads as Kidon 1-1, you fly Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page.",
       "he": "אות קריאה כידון 1: המדריכה מובילה, כידון 1-1; אתם כידון 1-2. המובילה מול המגדל בשם המבנה; אתם עונים למובילה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
@@ -150,9 +174,23 @@
      "diagram": "fingertip"
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i",
+      "f15i"
+     ],
      "en": "Close up: 30 m, then 12 m",
      "he": "יש להתקרב למבנה צמוד: 30 מטר, אחר כך 12 מטר",
      "diagram": "close_formation"
+    },
+    {
+     "jets": [
+      "f15c"
+     ],
+     "en": "Close up: 30 m, then 12 m, behind the lead's wing",
+     "he": "יש להתקרב למבנה צמוד: 30 מטר, אחר כך 12 מטר, מאחורי הכנף של המוביל",
+     "diagram": "close_formation_baz"
     },
     {
      "en": "Trail: 600 m behind",
@@ -182,7 +220,8 @@
     },
     {
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "en": "Land behind the lead; taxi in; shut down",
      "he": "יש לנחות אחרי המוביל, להסיע ולכבות",
@@ -216,7 +255,8 @@
       "start"
      ],
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "lines": [
       {
@@ -329,7 +369,8 @@
     "f16d": "f16d_formation_tactical",
     "f16i": "f16i_formation_tactical",
     "f35i": "f35i_formation_tactical",
-    "f15i": "f15i_formation_tactical"
+    "f15i": "f15i_formation_tactical",
+    "f15c": "f15c_formation_tactical"
    },
    "briefing": {
     "mission": [
@@ -366,6 +407,13 @@
       ],
       "en": "Two F-35I: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
       "he": "שני F-35I: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Two {jet}: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
+      "he": "שני {jet}: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -423,7 +471,8 @@
      },
      {
       "jets": [
-       "f35i"
+       "f35i",
+       "f15c"
       ],
       "en": "Callsign Kidon 1: the instructor leads as Kidon 1-1, you fly Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page.",
       "he": "אות קריאה כידון 1: המדריכה מובילה, כידון 1-1; אתם כידון 1-2. המובילה מול המגדל בשם המבנה; אתם עונים למובילה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
@@ -474,7 +523,8 @@
     },
     {
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "en": "Fingertip; land behind the lead; taxi in; shut down",
      "he": "יש לחזור לארבע אצבעות, לנחות אחרי המוביל, להסיע ולכבות",
@@ -576,7 +626,8 @@
     "f16d": "f16d_formation_lead_pair",
     "f16i": "f16i_formation_lead_pair",
     "f35i": "f35i_formation_lead_pair",
-    "f15i": "f15i_formation_lead_pair"
+    "f15i": "f15i_formation_lead_pair",
+    "f15c": "f15c_formation_lead_pair"
    },
    "briefing": {
     "mission": [
@@ -613,6 +664,13 @@
       ],
       "en": "Two F-35I: Kidon 1-1, yours, the lead; Kidon 1-2, the instructor's, flies as your wingman. {base} tower on the radio.",
       "he": "שני F-35I: כידון 1-1, אתם, מוביל; כידון 1-2, המדריכה, מספר 2. מגדל {base} בקשר."
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Two {jet}: Kidon 1-1, yours, the lead; Kidon 1-2, the instructor's, flies as your wingman. {base} tower on the radio.",
+      "he": "שני {jet}: כידון 1-1, אתם, מוביל; כידון 1-2, המדריכה, מספר 2. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -650,7 +708,8 @@
      },
      {
       "jets": [
-       "f15i"
+       "f15i",
+       "f15c"
       ],
       "en": "Recovery: fly to the last steerpoint, 10 km out on the runway's centreline, and request landing ({key:47:1}). With your gear down near the base your wingman drops into trail and lands behind you. Taxi in; the lesson ends when both jets are down and you are parked with both engines off.",
       "he": "בחזרה יש לטוס לנקודת הציון האחרונה, 10 ק\"מ על קו המרכז של המסלול, ולבקש נחיתה ({key:47:1}). עם הורדת הגלגלים ליד הבסיס, מספר 2 יורד לטור ונוחת אחריכם. התרגול מסתיים כששני המטוסים על הקרקע ואתם בחניה, שני המנועים כבויים.",
@@ -675,7 +734,8 @@
      },
      {
       "jets": [
-       "f35i"
+       "f35i",
+       "f15c"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1; the instructor flies as Kidon 1-2. You talk to the tower for the whole flight. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}).",
       "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1; המדריכה כידון 1-2. אתם מול המגדל בשם כל המבנה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47})."
@@ -736,7 +796,8 @@
     },
     {
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "en": "Taxi in; shut down",
      "he": "יש להסיע ולכבות",
@@ -874,7 +935,8 @@
     "f16d": "f16d_formation_lead_four",
     "f16i": "f16i_formation_lead_four",
     "f35i": "f35i_formation_lead_four",
-    "f15i": "f15i_formation_lead_four"
+    "f15i": "f15i_formation_lead_four",
+    "f15c": "f15c_formation_lead_four"
    },
    "briefing": {
     "mission": [
@@ -911,6 +973,13 @@
       ],
       "en": "Four F-35I: Kidon 1-1, yours, the lead; Kidon 1-2, the instructor's, your wingman; Kidon 1-3 and 1-4 the second pair, in the next shelters. {base} tower on the radio.",
       "he": "ארבעה F-35I: כידון 1-1, אתם, מוביל; כידון 1-2, המדריכה, מספר 2; כידון 1-3 ו-1-4, הזוג השני, בדת\"קים הסמוכים. מגדל {base} בקשר."
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Four {jet}: Kidon 1-1, yours, the lead; Kidon 1-2, the instructor's, your wingman; Kidon 1-3 and 1-4 the second pair, in the next shelters. {base} tower on the radio.",
+      "he": "ארבעה {jet}: כידון 1-1, אתם, מוביל; כידון 1-2, המדריכה, מספר 2; כידון 1-3 ו-1-4, הזוג השני, בדת\"קים הסמוכים. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -949,7 +1018,8 @@
      },
      {
       "jets": [
-       "f15i"
+       "f15i",
+       "f15c"
       ],
       "en": "Recovery: fly to the last steerpoint and request landing ({key:47:1}). Once your gear is down near the base the flight goes into trail and lands in its order, 1-2, 1-3, 1-4, each about 30 s behind the one before. The lesson ends when all four are down and you are parked with both engines off.",
       "he": "בחזרה יש לטוס לנקודת הציון האחרונה ולבקש נחיתה ({key:47:1}). עם הורדת הגלגלים ליד הבסיס, המבנה עובר לטור ונוחת בסדרו, 1-2, 1-3, 1-4, כ-30 שניות בין מטוס למטוס. התרגול מסתיים כשכל הארבעה על הקרקע ואתם בחניה, שני המנועים כבויים.",
@@ -975,7 +1045,8 @@
      },
      {
       "jets": [
-       "f35i"
+       "f35i",
+       "f15c"
       ],
       "en": "Callsign Kidon 1: you lead as Kidon 1-1; the instructor flies as Kidon 1-2. You talk to the tower for the whole flight. {base} ground and tower: the frequencies are on the notebook's RADIO page. The orders to the flight from the radio menu's Wingmen page ({key:47}).",
       "he": "אות קריאה כידון 1: אתם המוביל, כידון 1-1; המדריכה כידון 1-2. אתם מול המגדל בשם כל המבנה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס. פקודות המבנה מדף המבנה בתפריט הקשר ({key:47})."
@@ -1037,7 +1108,8 @@
     },
     {
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "en": "Taxi in; shut down",
      "he": "יש להסיע ולכבות",
@@ -1163,7 +1235,8 @@
     "f16d": "f16d_formation_night",
     "f16i": "f16i_formation_night",
     "f35i": "f35i_formation_night",
-    "f15i": "f15i_formation_night"
+    "f15i": "f15i_formation_night",
+    "f15c": "f15c_formation_night"
    },
    "briefing": {
     "mission": [
@@ -1200,6 +1273,13 @@
       ],
       "en": "Two F-35I: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
       "he": "שני F-35I: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Two {jet}: Kidon 1-1, the instructor's, leads; Kidon 1-2 is yours. {base} tower on the radio.",
+      "he": "שני {jet}: כידון 1-1, המדריכה, מובילה; כידון 1-2, אתם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -1221,7 +1301,8 @@
      },
      {
       "jets": [
-       "f15i"
+       "f15i",
+       "f15c"
       ],
       "en": "Start-up as you know it. The lead has the flight's start-up clearance and starts with you; it taxis once your engines have run two minutes. Follow it out at taxi spacing.",
       "he": "יש להתניע כרגיל. אישור ההתנעה של המוביל חל על כל המבנה; המוביל מתניע איתכם ויוצא להסעה שתי דקות אחרי שהמנועים שלכם עובדים. יש להסיע אחריו, במרווח הסעה.",
@@ -1250,14 +1331,35 @@
       "he": "בלילה יש לכוון את התאורה הפנימית ללילה, CONSOLE, ‏INST ו-FLOOD, לפני ההסעה, כמו בתרגול ההתנעה בלילה. באוויר יש לשמור על המקום לפי אורות הניווט של המוביל: בארבע אצבעות, אור קצה הכנף השמאלי (האדום) שלו מעל החופה שלו. יש לזוז לאט יותר מביום; קשה יותר להעריך מרחק."
      },
      {
+      "jets": [
+       "f15c"
+      ],
+      "en": "By night: set the interior lights for the night, L CONSOLE, FLT INST and STORM FLOOD, before the taxi, as in the night start-up lesson. In the air judge your slot by the lead's navigation lights: in fingertip its left (red) wingtip light sits over its canopy. Move more slowly than by day; distance is harder to judge.",
+      "he": "בלילה יש לכוון את התאורה הפנימית ללילה, L CONSOLE, ‏FLT INST ו-STORM FLOOD, לפני ההסעה, כמו בתרגול ההתנעה בלילה. באוויר יש לשמור על המקום לפי אורות הניווט של המוביל: בארבע אצבעות, אור קצה הכנף השמאלי (האדום) שלו מעל החופה שלו. יש לזוז לאט יותר מביום; קשה יותר להעריך מרחק."
+     },
+     {
       "en": "Fingertip: your slot is 60 m behind and 60 m left of the lead, level with it. Hold it with small throttle and stick inputs; keep the lead's wingtip on its canopy.",
       "he": "בארבע אצבעות יש לשמור על מקום 60 מטר מאחורי המוביל ו-60 מטר משמאלו, באותו גובה, בתיקוני מצערת וסטיק קטנים: קצה הכנף של המוביל מול החופה שלו.",
       "diagram": "fingertip"
      },
      {
+      "jets": [
+       "f16d",
+       "f16i",
+       "f35i",
+       "f15i"
+      ],
       "en": "Close up: on the lead's \"close up\" move in to half the distance, 30 m; on the next, to the parade position, 12 m, two metres between the wingtips. \"Spread out\" takes you back one step.",
       "he": "בפקודה \"close up\" יש להתקרב לחצי המרחק, 30 מטר; בפקודה הבאה, למבנה מצעד, 12 מטר, שני מטר בין קצות הכנפיים. בפקודה \"spread out\" יש לחזור צעד אחד אחורה.",
       "diagram": "close_formation"
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Close up: on the lead's \"close up\" move in to half the distance, 30 m back and 30 m left; on the next, to the parade position, 12 m back and 12 m left. The Baz's span is 13 m: in the parade position stay behind the lead's wing, never level with it. \"Spread out\" takes you back one step.",
+      "he": "בפקודה \"close up\" יש להתקרב לחצי המרחק, 30 מטר אחורה ו-30 מטר שמאלה; בפקודה הבאה, למבנה מצעד, 12 מטר אחורה ו-12 מטר שמאלה. מוטת הכנפיים של הבז היא 13 מטר: במבנה מצעד יש להישאר מאחורי הכנף של המוביל, ולא להגיע לקו אחד איתו. בפקודה \"spread out\" יש לחזור צעד אחד אחורה.",
+      "diagram": "close_formation_baz"
      },
      {
       "en": "Trail: on \"trail\" drop back 600 m directly behind the lead, at its height. Rejoin: on \"rejoin\" fly back to fingertip on the inside of the lead's turn, with 30 to 50 kt more than the lead, and take the overtake off as you come in. The rejoin is graded from the order to in position.",
@@ -1288,7 +1390,8 @@
      },
      {
       "jets": [
-       "f35i"
+       "f35i",
+       "f15c"
       ],
       "en": "Callsign Kidon 1: the instructor leads as Kidon 1-1, you fly Kidon 1-2. The lead talks to the tower for the flight; you answer the lead's orders. {base} ground and tower: the frequencies are on the notebook's RADIO page.",
       "he": "אות קריאה כידון 1: המדריכה מובילה, כידון 1-1; אתם כידון 1-2. המובילה מול המגדל בשם המבנה; אתם עונים למובילה. תדרי הקרקע והמגדל של {base} בדף הקשר בפנקס."
@@ -1307,7 +1410,8 @@
     },
     {
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "en": "Interior lights for the night before the taxi",
      "he": "יש לכוון את התאורה הפנימית ללילה לפני ההסעה"
@@ -1339,9 +1443,23 @@
      "diagram": "fingertip"
     },
     {
+     "jets": [
+      "f16d",
+      "f16i",
+      "f35i",
+      "f15i"
+     ],
      "en": "Close up: 30 m, then 12 m",
      "he": "יש להתקרב למבנה צמוד: 30 מטר, אחר כך 12 מטר",
      "diagram": "close_formation"
+    },
+    {
+     "jets": [
+      "f15c"
+     ],
+     "en": "Close up: 30 m, then 12 m, behind the lead's wing",
+     "he": "יש להתקרב למבנה צמוד: 30 מטר, אחר כך 12 מטר, מאחורי הכנף של המוביל",
+     "diagram": "close_formation_baz"
     },
     {
      "en": "Trail: 600 m behind",
@@ -1371,7 +1489,8 @@
     },
     {
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "en": "Land behind the lead; taxi in; shut down",
      "he": "יש לנחות אחרי המוביל, להסיע ולכבות",
@@ -1405,7 +1524,8 @@
       "start"
      ],
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "lines": [
       {
@@ -1518,7 +1638,8 @@
     "f16d": "f16d_formation_check",
     "f16i": "f16i_formation_check",
     "f35i": "f35i_formation_check",
-    "f15i": "f15i_formation_check"
+    "f15i": "f15i_formation_check",
+    "f15c": "f15c_formation_check"
    },
    "briefing": {
     "mission": [
@@ -1555,6 +1676,13 @@
       ],
       "en": "Four F-35I: the instructor leads as Kidon 1-1 with Kidon 1-2; Kidon 1-3, yours, leads the second pair with Kidon 1-4 on your wing. {base} tower on the radio.",
       "he": "ארבעה F-35I: כידון 1-1, המדריכה, מובילה, כידון 1-2 עליה; כידון 1-3, אתם, מוביל את הזוג השני, כידון 1-4 על הכנף שלכם. מגדל {base} בקשר."
+     },
+     {
+      "jets": [
+       "f15c"
+      ],
+      "en": "Four {jet}: the instructor leads as Kidon 1-1 with Kidon 1-2; Kidon 1-3, yours, leads the second pair with Kidon 1-4 on your wing. {base} tower on the radio.",
+      "he": "ארבעה {jet}: כידון 1-1, המדריכה, מובילה, כידון 1-2 עליה; כידון 1-3, אתם, מוביל את הזוג השני, כידון 1-4 על הכנף שלכם. מגדל {base} בקשר."
      }
     ],
     "weather_area": [
@@ -1636,7 +1764,8 @@
     },
     {
      "jets": [
-      "f15i"
+      "f15i",
+      "f15c"
      ],
      "en": "Land in your turn; taxi in; shut down",
      "he": "יש לנחות בתורכם, להסיע ולכבות",
@@ -2858,6 +2987,99 @@
       92.0,
       42.0
      ]
+    ]
+   }
+  },
+  "close_formation_baz": {
+   "title": {
+    "en": "Close up, step by step",
+    "he": "מבנה צמוד, צעד אחר צעד"
+   },
+   "points": [
+    {
+     "en": "Fingertip",
+     "he": "ארבע אצבעות",
+     "hold": {
+      "en": "60 m back · 60 m left",
+      "he": "60 מטר אחורה · 60 מטר שמאלה"
+     }
+    },
+    {
+     "en": "Close",
+     "he": "צמוד",
+     "hold": {
+      "en": "30 m back · 30 m left",
+      "he": "30 מטר אחורה · 30 מטר שמאלה"
+     }
+    },
+    {
+     "en": "Parade",
+     "he": "מצעד",
+     "hold": {
+      "en": "12 m back · 12 m left",
+      "he": "12 מטר אחורה · 12 מטר שמאלה"
+     }
+    }
+   ],
+   "top": {
+    "paths": [
+     {
+      "track": [
+       [
+        62.0,
+        95.0
+       ],
+       [
+        62.0,
+        10.0
+       ]
+      ],
+      "kind": "other"
+     },
+     {
+      "track": [
+       [
+        22.0,
+        88.0
+       ],
+       [
+        34.0,
+        70.0
+       ],
+       [
+        44.0,
+        55.0
+       ],
+       [
+        54.0,
+        40.0
+       ]
+      ]
+     }
+    ],
+    "pins": [
+     [
+      26.0,
+      82.0
+     ],
+     [
+      40.0,
+      61.0
+     ],
+     [
+      54.0,
+      40.0
+     ]
+    ],
+    "notes": [
+     {
+      "at": [
+       66.0,
+       20.0
+      ],
+      "en": "lead",
+      "he": "מוביל"
+     }
     ]
    }
   }

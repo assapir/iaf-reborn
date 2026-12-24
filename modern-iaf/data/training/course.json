@@ -4,20 +4,21 @@
     "f16d": {"airframe": "f16", "base": "Ramat David", "instructor": "back_seat", "name": {"en": "F-16D Barak", "he": "ברק"}, "one": {"en": "one F-16D Barak", "he": "ברק אחד"}, "base_name": {"en": "Ramat David", "he": "רמת דוד"}},
     "f16i": {"airframe": "f16i", "base": "Ramon", "instructor": "back_seat", "name": {"en": "F-16I Sufa", "he": "סופה"}, "one": {"en": "one F-16I Sufa", "he": "סופה אחת"}, "base_name": {"en": "Ramon", "he": "רמון"}},
     "f35i": {"airframe": "f35i", "base": "Nevatim", "instructor": "lead", "name": {"en": "F-35I Adir", "he": "אדיר"}, "one": {"en": "one F-35I Adir", "he": "אדיר אחד"}, "base_name": {"en": "Nevatim", "he": "נבטים"}},
-    "f15i": {"airframe": "f15i", "base": "Hatzerim", "instructor": "back_seat", "name": {"en": "F-15I Ra'am", "he": "רעם"}, "one": {"en": "one F-15I Ra'am", "he": "רעם אחד"}, "base_name": {"en": "Hatzerim", "he": "חצרים"}}
+    "f15i": {"airframe": "f15i", "base": "Hatzerim", "instructor": "back_seat", "name": {"en": "F-15I Ra'am", "he": "רעם"}, "one": {"en": "one F-15I Ra'am", "he": "רעם אחד"}, "base_name": {"en": "Hatzerim", "he": "חצרים"}},
+    "f15c": {"airframe": "f15c", "base": "Tel Nof", "instructor": "lead", "name": {"en": "F-15C Baz", "he": "בז"}, "one": {"en": "one F-15C Baz", "he": "בז אחד"}, "base_name": {"en": "Tel Nof", "he": "תל נוף"}}
   },
   "emergencies": {
     "engine_fire_roll": {"at": "roll", "window_s": [3, 12], "label": {"en": "Engine fire on the take-off roll", "he": "אש במנוע בריצת ההמראה"}},
     "engine_fire": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Engine fire in flight", "he": "אש במנוע בטיסה"}},
     "flameout": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Flameout", "he": "המנוע כבה באוויר"}},
-    "hydraulic": {"at": "airborne", "window_s": [120, 900], "jets": ["f16d", "f16i", "f15i"], "label": {"en": "Hydraulic failure", "he": "תקלה הידראולית"}},
-    "gear_fault": {"at": "airborne", "window_s": [120, 900], "jets": ["f35i", "f15i"], "label": {"en": "Landing gear fault", "he": "תקלת כן נסע"}},
+    "hydraulic": {"at": "airborne", "window_s": [120, 900], "jets": ["f16d", "f16i", "f15i", "f15c"], "label": {"en": "Hydraulic failure", "he": "תקלה הידראולית"}},
+    "gear_fault": {"at": "roll", "window_s": [3, 8], "jets": ["f35i", "f15i", "f15c"], "label": {"en": "Landing gear fault", "he": "תקלת כן נסע"}},
     "epu": {"at": "airborne", "window_s": [120, 900], "jets": ["f16d", "f16i"], "label": {"en": "Flight on the EPU", "he": "טיסה על ה-EPU"}},
-    "emer_gen": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i"], "label": {"en": "Flight on the emergency generator", "he": "טיסה על גנרטור החירום"}},
+    "emer_gen": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Flight on the emergency generator", "he": "טיסה על גנרטור החירום"}},
     "flight_controls": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Flight control fault", "he": "תקלת בקרת טיסה"}},
     "trim_runaway": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Trim runaway", "he": "בריחת קיזוז"}},
-    "xfer_pump": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i"], "label": {"en": "Fuel transfer pump failure", "he": "תקלה במשאבת העברת הדלק"}},
-    "hydraulic_leak": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i"], "label": {"en": "Hydraulic leak", "he": "דליפה הידראולית"}},
+    "xfer_pump": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Fuel transfer pump failure", "he": "תקלה במשאבת העברת הדלק"}},
+    "hydraulic_leak": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Hydraulic leak", "he": "דליפה הידראולית"}},
     "electrical": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Electrical failure", "he": "תקלת חשמל"}}
   },
   "items": {
@@ -39,7 +40,7 @@
     "airspeed_error": {"occasion": "slow_flight", "label": {"en": "Airspeed held", "he": "החזקת המהירות"}, "standard": {"limit": "tol", "target": 0, "bands": [5, 10, 15], "unit": "kt"}},
     "approach_speed_error": {"occasion": "ils", "label": {"en": "Approach speed held", "he": "החזקת מהירות הגישה"}, "standard": {"limit": "tol", "target": 0, "bands": [5, 10, 15], "unit": "kt"}},
     "altitude_error": {"occasion": "level_leg", "label": {"en": "Altitude held", "he": "החזקת הגובה"}, "standard": {"limit": "tol", "target": 0, "bands": [100, 200, 300], "unit": "ft"}},
-    "max_g": {"label": {"en": "Highest load", "he": "העומס הגבוה ביותר"}, "standard": {"limit": "max", "bands": [8.5, 9, 9], "unit": "g"}},
+    "max_g": {"label": {"en": "Highest load", "he": "העומס הגבוה ביותר"}, "standard": {"limit": "max", "bands": [8.5, 9, 9], "unit": "g", "jets": {"f15c": {"limit": "max", "bands": [7.2, 7.4, 8], "unit": "g"}}}},
     "corner_speed_error": {"occasion": "corner_turn", "label": {"en": "Corner speed held in the turn", "he": "החזקת מהירות הפנייה המיטבית"}, "standard": {"limit": "tol", "target": 0, "bands": [10, 20, 30], "unit": "kt"}},
     "abort_stopped": {"label": {"en": "Stopped on the runway after the abort", "he": "עצירה על המסלול אחרי ביטול ההמראה"}, "standard": {"limit": "min", "bands": [1, 1, 1], "unit": ""}},
     "fire_throttle_time": {"label": {"en": "Engine fire: throttle back after the warning", "he": "אש במנוע: הורדת המצערת אחרי ההתרעה"}, "standard": {"limit": "max", "bands": [5, 10, 20], "unit": "s"}},
@@ -87,18 +88,18 @@
       {"id": "first_flight", "title": {"en": "Take-off and first flight", "he": "המראה וטיסה ראשונה"}, "line": {"en": "Take-off, climb, level turns, a straight-in landing.", "he": "המראה, טיפוס, פניות אופקיות, נחיתה ישירה."}, "items": ["max_centreline_offset", "liftoff_speed_error", "gear_up_time", "touchdown_distance", "sink_rate"]},
       {"id": "overhead", "title": {"en": "The overhead break and landing", "he": "הקפה עם שבירה ונחיתה"}, "line": {"en": "The instructor flies one pattern, then you.", "he": "הקפה אחת של המדריכה, ואחריה הקפות עצמאיות."}, "items": ["pattern_altitude_error", "final_aoa_error", "touchdown_distance", "landing_centreline"]},
       {"id": "touch_and_go", "title": {"en": "Touch-and-go and go-around", "he": "נגיעה והמראה, והליכה סביב"}, "line": {"en": "Closed patterns, a touch-and-go, a go-around.", "he": "הקפות סגורות, נגיעה והמראה, הליכה סביב."}, "items": ["pattern_altitude_error", "final_aoa_error", "go_around_height"]},
-      {"id": "high_aoa", "title": {"en": "High AoA and G", "he": "זווית התקפה גבוהה ועומסים"}, "line": {"en": "Slow flight, the AoA and G limiters, corner speed.", "he": "טיסה איטית, מגבילי זווית ההתקפה והעומס, מהירות פינה."}, "items": ["airspeed_error", "max_g", "corner_speed_error"]},
+      {"id": "high_aoa", "title": {"en": "High AoA and G", "he": "זווית התקפה גבוהה ועומסים"}, "line": {"en": "Slow flight, the AoA and G limiters, corner speed.", "he": "טיסה איטית, מגבילי זווית ההתקפה והעומס, מהירות הפנייה המיטבית."}, "lines": {"f15c": {"en": "Slow flight, a high angle of attack, the corner speed, in a jet with no limiters.", "he": "טיסה איטית, זווית התקפה גבוהה ומהירות הפנייה המיטבית, במטוס בלי מגבלים."}}, "items": ["airspeed_error", "max_g", "corner_speed_error"]},
       {"id": "engine_fire", "title": {"en": "Take-off abort and engine fire", "he": "ביטול המראה ואש במנוע"}, "line": {"en": "An engine fire on the roll, and one in flight.", "he": "אש במנוע בריצת ההמראה, ואש במנוע בטיסה."}, "items": ["abort_stopped", "fire_throttle_time", "emergency_checklist"], "emergencies": ["engine_fire_roll", "engine_fire"]},
-      {"id": "flameout", "title": {"en": "Flameout and airstart", "he": "המנוע כבה באוויר: התנעה באוויר"}, "line": {"en": "A flameout, the airstart, the flameout landing.", "he": "המנוע כבה, התנעה באוויר, נחיתה ללא מנוע."}, "items": ["airstart_done", "flameout_landing", "emergency_checklist"], "emergencies": ["flameout"]},
+      {"id": "flameout", "title": {"en": "Flameout and airstart", "he": "המנוע כבה באוויר: התנעה באוויר"}, "line": {"en": "A flameout, the airstart, the flameout landing.", "he": "המנוע כבה, התנעה באוויר, נחיתה ללא מנוע."}, "lines": {"f15c": {"en": "One engine flames out, the airstart, a single-engine landing.", "he": "מנוע אחד כבה, התנעה באוויר, נחיתה על מנוע אחד."}}, "items": ["airstart_done", "flameout_landing", "emergency_checklist"], "emergencies": ["flameout"]},
       {"id": "night", "kind": "night", "title": {"en": "At night: the pattern and landing", "he": "בלילה: הקפה ונחיתה"}, "line": {"en": "Take-off, the pattern and landing by night.", "he": "המראה, הקפה ונחיתה בלילה."}, "items": ["pattern_altitude_error", "final_aoa_error", "touchdown_distance"]},
       {"id": "check", "kind": "check", "title": {"en": "Check ride 2", "he": "טיסת מבחן 2"}, "line": {"en": "Everything of phases 1 and 2.", "he": "כל שלבים 1 ו-2."}}
     ]},
     {"id": "navigation", "title": {"en": "Navigation and instruments", "he": "ניווט וטיסת מכשירים"}, "lessons": [
-      {"id": "steerpoints", "title": {"en": "Waypoint navigation", "he": "ניווט בנקודות ציון"}, "line": {"en": "Waypoints at medium altitude with the ICP and the DED.", "he": "נקודות ציון בגובה בינוני עם ה-ICP וה-DED."}, "items": ["steerpoint_miss", "altitude_error", "time_on_target"]},
+      {"id": "steerpoints", "title": {"en": "Waypoint navigation", "he": "ניווט בנקודות ציון"}, "line": {"en": "Waypoints at medium altitude with the ICP and the DED.", "he": "נקודות ציון בגובה בינוני עם ה-ICP וה-DED."}, "lines": {"f15c": {"en": "Waypoints at medium altitude with the up-front display.", "he": "נקודות ציון בגובה בינוני עם התצוגה הקדמית."}}, "items": ["steerpoint_miss", "altitude_error", "time_on_target"]},
       {"id": "low_level", "title": {"en": "Low-level navigation", "he": "ניווט בגובה נמוך"}, "line": {"en": "A route of waypoints at low level.", "he": "מסלול של נקודות ציון בגובה נמוך."}, "items": ["steerpoint_miss", "low_level_height_error", "time_on_target"]},
       {"id": "instruments", "title": {"en": "Instrument approach", "he": "גישת מכשירים"}, "line": {"en": "In cloud: the TACAN and ILS approaches.", "he": "בעננים: גישות TACAN ו-ILS."}, "items": ["localizer_deviation", "glideslope_deviation", "approach_speed_error", "touchdown_distance"]},
       {"id": "systems", "title": {"en": "Systems failures", "he": "תקלות מערכות"}, "line": {"en": "Hydraulic and electrical failures, flown on the standby instruments.", "he": "תקלות הידראוליות וחשמליות, בטיסה על מכשירי הגיבוי."}, "items": ["emergency_checklist", "altitude_error"], "emergencies": ["hydraulic", "gear_fault", "electrical", "epu", "emer_gen", "flight_controls", "trim_runaway", "xfer_pump", "hydraulic_leak"]},
-      {"id": "night", "kind": "night", "title": {"en": "At night: low-level navigation", "he": "בלילה: ניווט בגובה נמוך"}, "line": {"en": "Low-level navigation by night.", "he": "ניווט בגובה נמוך בלילה."}, "items": ["steerpoint_miss", "low_level_height_error"]},
+      {"id": "night", "kind": "night", "jets": ["f16d", "f16i", "f35i", "f15i"], "title": {"en": "At night: low-level navigation", "he": "בלילה: ניווט בגובה נמוך"}, "line": {"en": "Low-level navigation by night.", "he": "ניווט בגובה נמוך בלילה."}, "items": ["steerpoint_miss", "low_level_height_error"]},
       {"id": "check", "kind": "check", "night": true, "title": {"en": "Check ride 3", "he": "טיסת מבחן 3"}, "line": {"en": "Everything of phases 1 to 3, at night.", "he": "כל שלבים 1 עד 3, בלילה."}}
     ]},
     {"id": "formation", "title": {"en": "Formation and flight lead", "he": "מבנה והובלה"}, "lessons": [
@@ -110,10 +111,10 @@
       {"id": "check", "kind": "check", "title": {"en": "Check ride 4", "he": "טיסת מבחן 4"}, "line": {"en": "Formation and flight lead.", "he": "מבנה והובלה."}}
     ]},
     {"id": "ground_attack", "title": {"en": "Air-to-ground", "he": "תקיפה"}, "lessons": [
-      {"id": "ccip", "title": {"en": "Unguided bombs with CCIP", "he": "פצצות לא מונחות ב-CCIP"}, "line": {"en": "Unguided bombs with CCIP at the range.", "he": "פצצות לא מונחות ב-CCIP במטווח."}, "items": ["bomb_hits", "dive_angle_error", "release_height_error"]},
+      {"id": "ccip", "jets": ["f16d", "f16i", "f35i", "f15i"], "title": {"en": "Unguided bombs with CCIP", "he": "פצצות לא מונחות ב-CCIP"}, "line": {"en": "Unguided bombs with CCIP at the range.", "he": "פצצות לא מונחות ב-CCIP במטווח."}, "items": ["bomb_hits", "dive_angle_error", "release_height_error"]},
       {"id": "strafe", "title": {"en": "Gun strafe", "he": "ירי תותח לקרקע"}, "line": {"en": "Gun strafe at the range.", "he": "ירי תותח לקרקע במטווח."}, "items": ["strafe_hits", "recovery_height"]},
-      {"id": "guided", "title": {"en": "Guided bombs", "he": "פצצות מונחות"}, "line": {"en": "GPS bombs, and laser bombs with the targeting pod.", "he": "פצצות GPS, ופצצות לייזר עם פוד הכוונה."}, "items": ["guided_hits"]},
-      {"id": "night", "kind": "night", "title": {"en": "At night: guided bombs", "he": "בלילה: פצצות מונחות"}, "line": {"en": "GPS and laser bombs at the range by night.", "he": "פצצות GPS ולייזר במטווח בלילה."}, "items": ["guided_hits"]},
+      {"id": "guided", "title": {"en": "Guided bombs", "he": "פצצות מונחות"}, "line": {"en": "GPS bombs, and laser bombs with the targeting pod.", "he": "פצצות GPS, ופצצות לייזר עם פוד הכוונה."}, "lines": {"f15c": {"en": "GPS bombs on the briefed targets, at the range.", "he": "פצצות GPS על המטרות מהתדריך, במטווח."}}, "items": ["guided_hits"]},
+      {"id": "night", "kind": "night", "title": {"en": "At night: guided bombs", "he": "בלילה: פצצות מונחות"}, "line": {"en": "GPS and laser bombs at the range by night.", "he": "פצצות GPS ולייזר במטווח בלילה."}, "lines": {"f15c": {"en": "GPS bombs at the range by night.", "he": "פצצות GPS במטווח בלילה."}}, "items": ["guided_hits"]},
       {"id": "check", "kind": "check", "night": true, "title": {"en": "Check ride 5", "he": "טיסת מבחן 5"}, "line": {"en": "Everything of phases 1 to 5, at night.", "he": "כל שלבים 1 עד 5, בלילה."}}
     ]},
     {"id": "control", "title": {"en": "AWACS, ground control, tanker", "he": "בקרה ותדלוק אווירי"}, "lessons": [

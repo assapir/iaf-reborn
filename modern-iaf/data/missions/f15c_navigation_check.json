@@ -1,0 +1,196 @@
+{
+  "category": "training",
+  "time": "20:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f15c",
+    "base": "Tel Nof",
+    "at": "parking",
+    "elevation_m": 59
+  },
+  "runway": "33L",
+  "route": [
+    {
+      "lat": 31.58,
+      "lon": 34.8,
+      "alt_m": 4572,
+      "speed_kmh": 778
+    },
+    {
+      "lat": 31.27,
+      "lon": 34.72,
+      "alt_m": 4572,
+      "speed_kmh": 778
+    },
+    {
+      "lat": 31.28,
+      "lon": 35.2,
+      "alt_m": 4572,
+      "speed_kmh": 778
+    },
+    {
+      "lat": 31.65019,
+      "lon": 34.94939,
+      "alt_m": 1583,
+      "speed_kmh": 556
+    },
+    {
+      "lat": 31.67933,
+      "lon": 34.93037,
+      "alt_m": 973,
+      "speed_kmh": 556
+    }
+  ],
+  "flights": [],
+  "targets": [],
+  "sam_sites": [],
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "a night lesson after dark (sunset at the bases about 16:45 in winter; training.md §18.1: check ride 3 is flown at night)",
+    "wind_kt": "calm (inferred: the route's times and the approach are learnt without a wind)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
+    "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
+    "route": "lesson 3.1's first three steerpoints and lesson 3.3's two fixes; no low leg: the Baz has no radar altimeter and no goggles, so its night route stays at 15,000 ft (inferred)",
+    "training.time_budget_s": "the start-up, the taxi and the lesson's flight with time to spare (inferred)",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)",
+    "failures": "none of its own: the check ride's unannounced emergency comes from training.md §13.4",
+    "training.checklist": "the cards from the start to the shutdown with the night lighting: a check ride covers phase 1's start-up and taxi (data/checklists, training.md §12)",
+    "training.calls": "the tower's four ground calls: phase 1's tower_calls item (training.md §3.3)",
+    "training.tasks": "the plan's manoeuvres the mission's data does not show: the timed route and the ILS (a check ride grades the items its mission gives occasion for, training.md §13)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLEK elevation 194 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "f15c_navigation_check",
+  "menu_id": 3365,
+  "lesson": "navigation.check",
+  "title": {
+    "en": "Check ride 3",
+    "he": "טיסת מבחן 3"
+  },
+  "win": {
+    "en": "Lesson complete.",
+    "he": "התרגול הושלם."
+  },
+  "lose": {
+    "en": "Lesson failed. Fly it again.",
+    "he": "התרגול נכשל. כדאי לטוס אותו שוב."
+  },
+  "training": {
+    "kind": "lesson",
+    "tasks": [
+      "timed_route",
+      "ils"
+    ],
+    "end": [
+      "parked",
+      "engine_off"
+    ],
+    "clearances": [
+      "startup",
+      "taxi",
+      "takeoff"
+    ],
+    "calls": [
+      "startup",
+      "taxi",
+      "lineup",
+      "takeoff"
+    ],
+    "checklist": [
+      "roll_ratio",
+      "anti_skid",
+      "land_taxi_off",
+      "fuel_panel",
+      "dump_norm",
+      "sensors_off",
+      "ext_lights",
+      "cas_on",
+      "flaps_up_start",
+      "alt_gear_in",
+      "hook_up",
+      "gear_down",
+      "pitch_ratio",
+      "master_arm_safe",
+      "hud_off",
+      "ufcd_off",
+      "oxygen_on",
+      "main_power",
+      "emer_gen",
+      "eng_contr",
+      "eng_master",
+      "air_cond",
+      "interior_lights",
+      "starter",
+      "fire_test",
+      "engine",
+      "engine_gauges",
+      "lamp_test",
+      "other_engine",
+      "jfs_off",
+      "avionics",
+      "hud_on",
+      "ins_align",
+      "oxygen",
+      "fuel",
+      "sensors",
+      "flaps_check",
+      "to_trim",
+      "flight_controls",
+      "speedbrakes",
+      "cautions",
+      "ins",
+      "altimeter",
+      "seat_arm_taxi",
+      "taxi_light",
+      "chocks",
+      "brakes_nws",
+      "radar_on",
+      "harness",
+      "seat_check",
+      "flight_controls_free",
+      "flaps_down",
+      "iff_norm",
+      "trim_check",
+      "canopy",
+      "cautions_to",
+      "gear_up",
+      "flaps_up",
+      "climb_checks",
+      "arm_safe_ldg",
+      "altimeters",
+      "hook_up_ldg",
+      "landing_light_on",
+      "gear_down_ldg",
+      "flaps_ldg",
+      "seat_safe",
+      "speedbrakes_closed",
+      "flaps_up_ldg",
+      "sensors_stby",
+      "taxi_light_in",
+      "formation_off",
+      "arm_safe",
+      "slipway_close",
+      "ins_off",
+      "hud_off_end",
+      "avionics_off",
+      "throttle_off",
+      "gen_out",
+      "canopy_open"
+    ],
+    "time_budget_s": 3600,
+    "end_hold_s": 5,
+    "goals": []
+  }
+}

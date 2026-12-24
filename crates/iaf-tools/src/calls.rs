@@ -891,7 +891,7 @@ mod tests {
     fn the_control_lessons_calls_open() {
         let b = ramon();
         for l in ["checkin", "vectors", "tanker", "night"] {
-            for jet in ["f16d", "f16i", "f35i"] {
+            for jet in ["f16d", "f16i", "f35i", "f15i", "f15c"] {
                 let c = Calls::open(&format!("control.{l}"), jet, &b, "", true).unwrap();
                 assert!(!c.left().is_empty(), "control.{l} {jet}");
             }
@@ -1066,7 +1066,7 @@ mod tests {
     fn the_early_power_off_is_said_until_the_lessons_late_step() {
         let radio = Now { called: vec!["radio_check".into()], ..Now::default() };
         let item = |i: &str| Now { items: vec![i.into()], ..Now::default() };
-        for jet in ["f16d", "f16i", "f35i", "f15i"] {
+        for jet in ["f16d", "f16i", "f35i", "f15i", "f15c"] {
             let late = item(if jet == "f35i" { "canopy" } else { "ins" });
             for (lesson, step) in [("ground.cockpit", &radio), ("ground.engine", &late)] {
                 let mut c = Calls::open(lesson, jet, &ramon(), "", false).unwrap();

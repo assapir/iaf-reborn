@@ -141,34 +141,42 @@ const SIM: &[&str] = &[
     "modern-iaf/data/missions/f16i_ground_check.json",
     "modern-iaf/data/missions/f35i_ground_check.json",
     "modern-iaf/data/missions/f15i_ground_check.json",
+    "modern-iaf/data/missions/f15c_ground_check.json",
     "modern-iaf/data/missions/f16d_pattern_check.json",
     "modern-iaf/data/missions/f16i_pattern_check.json",
     "modern-iaf/data/missions/f35i_pattern_check.json",
     "modern-iaf/data/missions/f15i_pattern_check.json",
+    "modern-iaf/data/missions/f15c_pattern_check.json",
     "modern-iaf/data/missions/f16d_navigation_check.json",
     "modern-iaf/data/missions/f16i_navigation_check.json",
     "modern-iaf/data/missions/f35i_navigation_check.json",
     "modern-iaf/data/missions/f15i_navigation_check.json",
+    "modern-iaf/data/missions/f15c_navigation_check.json",
     "modern-iaf/data/missions/f16d_formation_check.json",
     "modern-iaf/data/missions/f16i_formation_check.json",
     "modern-iaf/data/missions/f35i_formation_check.json",
     "modern-iaf/data/missions/f15i_formation_check.json",
+    "modern-iaf/data/missions/f15c_formation_check.json",
     "modern-iaf/data/missions/f16d_control_check.json",
     "modern-iaf/data/missions/f16i_control_check.json",
     "modern-iaf/data/missions/f35i_control_check.json",
     "modern-iaf/data/missions/f15i_control_check.json",
+    "modern-iaf/data/missions/f15c_control_check.json",
     "modern-iaf/data/missions/f16d_air_to_air_check.json",
     "modern-iaf/data/missions/f16i_air_to_air_check.json",
     "modern-iaf/data/missions/f35i_air_to_air_check.json",
     "modern-iaf/data/missions/f15i_air_to_air_check.json",
+    "modern-iaf/data/missions/f15c_air_to_air_check.json",
     "modern-iaf/data/missions/f16d_ground_attack_check.json",
     "modern-iaf/data/missions/f16i_ground_attack_check.json",
     "modern-iaf/data/missions/f35i_ground_attack_check.json",
     "modern-iaf/data/missions/f15i_ground_attack_check.json",
+    "modern-iaf/data/missions/f15c_ground_attack_check.json",
     "modern-iaf/data/missions/f16d_threats_check.json",
     "modern-iaf/data/missions/f16i_threats_check.json",
     "modern-iaf/data/missions/f35i_threats_check.json",
     "modern-iaf/data/missions/f15i_threats_check.json",
+    "modern-iaf/data/missions/f15c_threats_check.json",
     "crates/iaf-tools/src/roads.rs",
     "crates/iaf-tools/src/scenery.rs",
 ];
@@ -246,7 +254,7 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
 /// The steps whose stamp holds a number, not their code's fingerprint: the ground, the bases and the scenery take an
 /// hour or more, and most changes of their files change nothing they make. **A change that makes another output raises the
 /// step's number**; a test holds a fingerprint of the files that decide it, so none goes by unseen.
-const RULES: &[(&str, u32)] = &[("sim-terrain", 1), (crate::sim::IRAN, 1), ("sim-airbases", 1), ("sim-scenery", 2)];
+const RULES: &[(&str, u32)] = &[("sim-terrain", 1), (crate::sim::IRAN, 1), ("sim-airbases", 2), ("sim-scenery", 2)];
 
 /// The first line of step `id`'s stamp: its rules' number, else its code's fingerprint.
 fn head(id: &str) -> String {
@@ -254,25 +262,6 @@ fn head(id: &str) -> String {
         Some((_, n)) => format!("rules {n}"),
         None => format!("iaf-setup {:016x}", code(id, SOURCES)),
     }
-}
-
-/// The fingerprints the airbases' code had from 2026-12-20 (the arresting cables) until its stamp held a number: it
-/// made the same files.
-const OLD_AIRBASES: &[&str] = &[
-    "c3c0f0206fb4b241",
-    "61fbc3d6ddbc3120",
-    "ee1ed92941d73e3b",
-    "936c3aceca912fbe",
-    "8e8c525d3fe2470d",
-    "ec3166be3e7ac9f7",
-    "11dce91aeddc0862",
-    "40f3d21325b5155b",
-];
-
-/// Whether `old`, an airbases stamp of the form before 2026-12-22, is `now` but for its first line.
-fn old_airbases(old: &str, now: &str) -> bool {
-    let (Some((head, old)), Some((_, now))) = (old.split_once('\n'), now.split_once('\n')) else { return false };
-    old == now && head.strip_prefix("iaf-setup ").is_some_and(|h| OLD_AIRBASES.contains(&h))
 }
 
 type Counts = dyn Fn(&str, &str) -> bool + Send + Sync;
@@ -601,7 +590,6 @@ pub(crate) fn sim_of(step: &Step, ctx: &SimCtx) -> Result<Option<Stamp>> {
         "sim-scenery" => {
             Some(Old { counts: Box::new(move |_, _| sim_scenery::old_current(&data, &assets)), runs: true })
         }
-        "sim-airbases" => Some(Old { counts: Box::new(old_airbases), runs: false }),
         _ => None,
     };
     Ok(Some(Stamp { path: sim_stamp_path(a, step.id), text, output: Some(out), view, pending, again, old }))
@@ -865,7 +853,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0xbfbf02e448edccb7,
+            0xb6202cd40415884b,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",
@@ -879,7 +867,7 @@ mod tests {
         ),
         (
             "sim-terrain-iran",
-            0x3fe2ebaed71f9609,
+            0x019345549c325035,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -895,7 +883,7 @@ mod tests {
         ),
         (
             "sim-airbases",
-            0xd6370e9edea357cd,
+            0xc9ba73ffe9ae6845,
             &[
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",
@@ -907,7 +895,7 @@ mod tests {
         ),
         (
             "sim-scenery",
-            0x6f56b8c6ef5cbf3c,
+            0x23467bd1f2f04204,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",
@@ -952,18 +940,6 @@ mod tests {
             .map(|d| format!("{}: 0x{:016x}", d.0, fingerprint(d.2)))
             .collect();
         assert!(new.is_empty(), "read DECIDES's comment, then write these fingerprints:\n{}", new.join("\n"));
-    }
-
-    /// An airbases stamp of before 2026-12-22 counts when only the code's fingerprint, one of the known, differs.
-    #[test]
-    fn an_old_airbases_stamp_counts() {
-        let now = "rules 1\nstep sim-airbases\ninput a 1 2\nafter sim-terrain 3\n";
-        let old = |hash: &str, rest: &str| format!("iaf-setup {hash}\nstep sim-airbases\n{rest}");
-        let same = "input a 1 2\nafter sim-terrain 3\n";
-        assert!(old_airbases(&old(OLD_AIRBASES[0], same), now));
-        assert!(!old_airbases(&old("0000000000000000", same), now), "code from before the cables");
-        assert!(!old_airbases(&old(OLD_AIRBASES[0], "input a 1 9\nafter sim-terrain 3\n"), now), "another layout");
-        assert!(!old_airbases(&old(OLD_AIRBASES[0], "input a 1 2\nafter sim-terrain 4\n"), now), "other heights");
     }
 
     /// The voices' lock lies outside every sim step's inputs: a voices run that makes no clip leaves the player's

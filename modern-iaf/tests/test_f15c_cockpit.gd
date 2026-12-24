@@ -7,7 +7,6 @@
 extends "res://tests/test_mvp.gd"
 
 const MODEL := "res://shared/extra/models/cockpit3d/f15c"
-const Baz := preload("res://tests/_f15c_jet.gd")
 
 
 func run() -> void:

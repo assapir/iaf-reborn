@@ -512,9 +512,13 @@ const LINEUP_WALK: f32 = 2.0;
 /// the point alone a pairs wingman, swung 13 m past its line by the turn onto the runway, came to it 21° off and its
 /// last pivot left it 10 m beside its lead, not 15.
 const LINEUP_LOOK: f64 = 25.0;
+/// ... the F-15s, whose nose follows its wheel slower: on 25 m the F-15I swung 4 m past its line onto Hatzerim's edge.
+const LINEUP_LOOK_F15: f64 = 50.0;
 /// ... with up to this wheel (the rudder's share; elsewhere between the pivots 0.1): the leg is flown at or below the
 /// pivot's speed, slowing to [`LINEUP_WALK`].
 const LINEUP_WHEEL: f32 = 0.3;
+/// ... and the nose this far off that leg, rad (30°), it is still in the corner onto it.
+const LINEUP_CORNER: f32 = 0.52;
 /// Ours, an AI jet's taxi on the 6-DoF ([`Taxi::follow`], inferred): the look-ahead along the path, m, and per m/s;
 /// the wheelbase the pursuit's wheel angle is figured on, m; the share of the tyres' side grip a turn may use; the
 /// least pedal that keeps the nose wheel steering past 30 kt (sixdof `NWS_ON_PEDAL`, 1.25 times it) past this
@@ -524,12 +528,17 @@ const FOLLOW_WHEELBASE: f64 = 4.0;
 const FOLLOW_GRIP: f64 = 0.8 * 0.55 * 9.81;
 const FOLLOW_DEAD_DEG: f64 = 0.3;
 /// ... and the nose wheel's travel, deg (the F-16's ±32°).
-const FOLLOW_NWS_DEG: f64 = 32.0;
+pub(crate) const FOLLOW_NWS_DEG: f64 = 32.0;
 /// ... the turn rate's error's share in the wheel;
 const FOLLOW_RATE_K: f64 = 1.5;
 /// ... a corner's speed, m/s (about 12 kt), and the speed below which the lever works in a turn too (the start);
 const FOLLOW_CORNER: f32 = 6.0;
+/// ... the turn rate past which an F-15's nose still swings, rad/s (inferred: 5 deg/s);
+const SWING: f32 = 0.087;
 const FOLLOW_CREEP: f32 = 3.0;
+/// ... a corner sharper than this is taken at that creep: at 14 kt the F-15's swing ran it 13 m wide of Tel Nof's 109°
+/// corner past the far end, off the pavement.
+const TURN_ABOUT_DEG: f64 = 100.0;
 const FOLLOW_CREEP_DEG: f64 = 10.0;
 const FOLLOW_CREEP_THR: f32 = 0.15;
 /// ... the speed over the corner's a turn brakes from, m/s;
@@ -2021,12 +2030,13 @@ const CIRCUIT_LOOK_S: usize = 8;
 /// the parade's 30° leaves the wing the lift to climb at the circuit's α).
 const CIRCUIT_LOW: (f32, f32) = (10.0, 30.0);
 
-/// The overhead's downwind spacing for this jet, m: at least [`OVERHEAD`]'s 1 NM, and on the 6-DoF twice the radius of
+/// The overhead's downwind spacing for this jet, m: at least [`OVERHEAD`]'s 1 NM (or the jet's own least,
+/// [`ApView::overhead`]), and on the 6-DoF twice the radius of
 /// a 40° bank ([`OVERHEAD_BANK`]) at its speed of 11° α level (`ApView::circuit`), so the base turn's half-circle meets
 /// the final at the circuit's α (inferred: a laden Sufa, 11° α at 200 kt, overshot the 1 NM final by 4.7 km).
 fn overhead_side(v: &ApView) -> f32 {
     let r = v.circuit.map_or(0.0, |c| c.1.powi(2) / (G * OVERHEAD_BANK.to_radians().tan()));
-    (2.0 * r).max(OVERHEAD.side)
+    (2.0 * r).max(v.overhead.map_or(OVERHEAD.side, |o| o.0))
 }
 
 /// Ours, the overhead's turns ([`Leg::Turn`]): the turn onto the line `q` → `p` by the circle through the jet, tangent
@@ -3520,7 +3530,15 @@ impl Taxi {
                     let (s, c) = (e.hdg as f64).sin_cos();
                     let o = ap.lineup_offset as f64;
                     let n = path.len();
-                    for p in path.iter_mut().skip(n.saturating_sub(2)) {
+                    // (Past a corner of more than TURN_ABOUT_DEG the entry stays on the centreline: on the line 15 m left of
+                    // Hatzerim's 34 m runway the 133° turn ran the F-15I off its far edge, on the line right of it the
+                    // entry lay too near the taxiway. The last leg closes on the wingman's line.)
+                    let turn = match path.as_slice() {
+                        [.., a, b, _] => wrap(e.hdg - (b.x - a.x).atan2(b.y - a.y)),
+                        _ => 0.0,
+                    };
+                    let sharp = turn.abs() > (TURN_ABOUT_DEG as f32).to_radians();
+                    for p in path.iter_mut().skip(n.saturating_sub(if sharp { 1 } else { 2 })) {
                         let across = (p.x - e.x) as f64 * c - (p.y - e.y) as f64 * s;
                         if across.abs() < 10.0 {
                             (p.x, p.y) = ((p.x as f64 + o * c) as f32, (p.y as f64 - o * s) as f32);
@@ -3635,8 +3653,16 @@ impl Taxi {
         }
         // Ours, an AI jet on the 6-DoF: slow before a pivot to its wheel turn's speed ([`PIVOT_IN`]).
         let mut slow = false;
+        // The direction the way left to the point is measured in: the nose; ours, an AI jet on the 6-DoF on its last leg,
+        // the leg's own. (The nose still swung across it out of a 133° corner found the lineup abeam: the F-15I turned to
+        // the runway's heading there and took off 60 m short, 14 m off Hatzerim's centreline, onto rough ground.)
+        let nose = v.att.heading as f64;
+        let to_point = match self.path.get(self.i.wrapping_sub(1)..) {
+            Some([a, b]) if ai6 && !self.park => ((b.x - a.x) as f64).atan2((b.y - a.y) as f64),
+            _ => nose,
+        };
         if let Some(p) = self.path.get(self.i).filter(|_| ai6 && !self.turning) {
-            let h = v.att.heading as f64;
+            let h = to_point;
             let along = ((p.x as f64 - v.pos[0]) * h.sin() + (p.y as f64 - v.pos[1]) * h.cos()) as f32;
             let turn = wrap(p.hdg - v.att.heading).abs();
             let lineup = !self.park && self.i + 1 == self.path.len();
@@ -3653,14 +3679,29 @@ impl Taxi {
             let lineup = !self.park && self.i + 1 == self.path.len();
             (vt, slow) = (vt.min(if lineup { LINEUP_WALK } else { PIVOT_IN.0 }), true);
         }
+        // Ours, the F-15s: the leg after the turn onto it at the corner's speed, and no brakes to speak of while the nose
+        // still swings (on the wide steering range the braked mains let go and the jet spun round).
+        let swings = ai6 && v.nws_button && v.rates[2].abs() > SWING;
+        if ai6 && v.nws_button && !self.turning {
+            vt = vt.min(FOLLOW_CORNER);
+        }
+        // Ours: still in the corner onto the last leg, the nose off it, at the creep, idle past a walk, and with
+        // the whole wheel.
+        let in_corner = !self.turning && wrap((to_point - nose) as f32).abs() > LINEUP_CORNER;
+        if in_corner {
+            vt = vt.min(FOLLOW_CREEP);
+        }
         let mut thr = if ai6 && self.turning { 0.0 } else { l.taxi_thr(vt, &mut self.thr_i) };
+        if in_corner {
+            thr = if v.speed < LINEUP_WALK { thr.min(FOLLOW_CREEP_THR) } else { 0.0 };
+        }
         // Ours, an AI jet on the 6-DoF: its idle thrust runs it past the taxi speed (36 m/s on the taxiway); the
         // wheel brakes hold it within 3 m/s of it (inferred), and within 0.5 m/s of a pivot's speed.
-        l.brakes(ai6 && v.speed > vt + if slow { 0.5 } else { 3.0 });
+        l.brakes(ai6 && v.speed > vt + if slow && !swings { 0.5 } else { 3.0 });
         let mut done = false;
         if let Some(p) = self.path.get(self.i).copied() {
             // Along-track distance to the point.
-            let h = v.att.heading as f64;
+            let h = to_point;
             let along = (p.x as f64 - v.pos[0]) * h.sin() + (p.y as f64 - v.pos[1]) * h.cos();
             let lead_m = if ai6 { pivot_lead(wrap(p.hdg - v.att.heading).abs()) as f64 } else { 30.0 };
             if !self.turning && along <= lead_m {
@@ -3686,14 +3727,16 @@ impl Taxi {
             // at most a 3° wheel, gentle at taxi speed); the pivot's 30 m wheel turn leaves the jet off the next leg,
             // and on the heading alone it wandered to another shelter.
             if v.sixdof && l.mode != 0 && !self.turning && !done {
-                let (mut x, mut y, mut lim) = (p.x as f64, p.y as f64, 0.1);
+                let (mut x, mut y, mut gain, mut lim) = (p.x as f64, p.y as f64, 0.5, 0.1);
                 if lineup {
                     let (s, c) = (p.hdg as f64).sin_cos();
-                    let k = ((v.pos[0] - x) * s + (v.pos[1] - y) * c + LINEUP_LOOK).min(0.0);
-                    (x, y, lim) = (x + k * s, y + k * c, LINEUP_WHEEL);
+                    let look = if v.nws_button { LINEUP_LOOK_F15 } else { LINEUP_LOOK };
+                    let k = ((v.pos[0] - x) * s + (v.pos[1] - y) * c + look).min(0.0);
+                    (x, y) = (x + k * s, y + k * c);
+                    (gain, lim) = if in_corner { (1.5, 1.0) } else { (0.5, LINEUP_WHEEL) };
                 }
                 let e = wrap(((x - v.pos[0]) as f32).atan2((y - v.pos[1]) as f32) - v.att.heading);
-                l.out.rudder = Some((0.5 * e).clamp(-lim, lim));
+                l.out.rudder = Some((gain * e).clamp(-lim, lim));
             }
         } else {
             done = true;
@@ -3783,21 +3826,26 @@ impl Taxi {
             pedal = pedal.signum() * 1.25 * NWS_ON_PEDAL as f64;
         }
         l.out.rudder = Some(pedal as f32);
-        // The speed: down to the corner's by the time the look-ahead reaches point i (the turn's start), braking at most
-        // PIVOT_IN.1 to there.
+        // The speed: down to each corner's ahead by the time the look-ahead reaches its point (the turn's start), braking
+        // at most PIVOT_IN.1 to there: a sharp corner past a short leg (27 m before Hatzerim's 133°) counts from afar.
         let leg = |a: (f64, f64), b: (f64, f64)| (b.0 - a.0).atan2(b.1 - a.1);
-        let corner = self.path.get(self.i + 1).map(|n| {
-            let (a, b) = (start(self.i, &self.path), pt(&self.path[self.i]));
-            crate::vec3::wrap_pi(leg(b, pt(n)) - leg(a, b)).abs()
-        });
-        let v0 = match corner {
-            // (A turn about, the runway's far end: at a walk, its full wheel within the runway's width.)
-            Some(c) if c > std::f64::consts::FRAC_PI_2 * 4.0 / 3.0 => FOLLOW_CREEP,
-            Some(c) if c > (PIVOT_IN.2 as f64).to_radians() => FOLLOW_CORNER,
-            Some(_) => vt,
-            None => LINEUP_WALK.max(PIVOT_IN.0 / 2.0),
-        };
-        let cap = (v0 * v0 + 2.0 * PIVOT_IN.1 * (rest - look).max(0.0) as f32).sqrt();
+        let mut cap = f32::MAX;
+        let mut to = rest;
+        for k in self.i..self.path.len() {
+            let (a, b) = (start(k, &self.path), pt(&self.path[k]));
+            if k > self.i {
+                to += (b.0 - a.0).hypot(b.1 - a.1);
+            }
+            let corner = self.path.get(k + 1).map(|n| crate::vec3::wrap_pi(leg(b, pt(n)) - leg(a, b)).abs());
+            let v0 = match corner {
+                // (A turn about, the runway's far end, or near it: at a walk, its full wheel within the runway's width.)
+                Some(c) if c > TURN_ABOUT_DEG.to_radians() => FOLLOW_CREEP,
+                Some(c) if c > (PIVOT_IN.2 as f64).to_radians() => FOLLOW_CORNER,
+                Some(_) => vt,
+                None => LINEUP_WALK.max(PIVOT_IN.0 / 2.0),
+            };
+            cap = cap.min((v0 * v0 + 2.0 * PIVOT_IN.1 * (to - look).max(0.0) as f32).sqrt());
+        }
         let vt = if about { vt.min(FOLLOW_CREEP) } else { vt.min(cap) };
         let slow = cap < 15.4417;
         // (Braked tyres keep little side grip: the lever only while the wheel is near straight, else idle.)
@@ -4284,6 +4332,8 @@ impl Landing {
         };
         let bias = if v.final_speed.is_some() || along < -1000.0 { glide } else { glide * 2.0 / 3.0 };
         let kd = if v.final_speed.is_some() { REAL_FINAL_LAWS.1 } else { 0.5 };
+        // The jet's own overhead dives onto the path from no more than its height above it ([`ApView::overhead`]).
+        let above = v.overhead.filter(|_| self.overhead).map_or(above, |o| above.min(o.1));
         let mut pitch_deg = -kz * above - kd * v.rates[0].to_degrees() - bias;
         // The real final is met from below in level flight: it never climbs to its path.
         if v.final_speed.is_some() {

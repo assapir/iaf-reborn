@@ -1,0 +1,276 @@
+{
+  "category": "training",
+  "time": "21:00",
+  "wind_kt": 0,
+  "wind_from": 0,
+  "start": {
+    "unit": "f15c",
+    "base": "Tel Nof",
+    "at": "parking",
+    "elevation_m": 59
+  },
+  "runway": "33L",
+  "loadout": {
+    "1": {
+      "id": "python-5",
+      "count": 2
+    },
+    "9": {
+      "id": "python-5",
+      "count": 2
+    },
+    "2": "gbu-31",
+    "5": "gbu-31",
+    "8": "gbu-31",
+    "pre": {
+      "2": {
+        "target": 1
+      },
+      "5": {
+        "target": 2
+      },
+      "8": {
+        "target": 3
+      }
+    }
+  },
+  "fixed_loadout": true,
+  "range": "ovda",
+  "route": [
+    {
+      "lat": 30.09,
+      "lon": 34.86,
+      "alt_m": 3600,
+      "speed_kmh": 800,
+      "target": true
+    }
+  ],
+  "flights": [],
+  "targets": [
+    {
+      "unit": "target_mig29",
+      "name": "Target 1",
+      "lat": 30.09225,
+      "lon": 34.86,
+      "alt_m": 0,
+      "heading": 60,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_f16",
+      "name": "Target 2",
+      "lat": 30.09,
+      "lon": 34.8626,
+      "alt_m": 0,
+      "heading": 120,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_mig29",
+      "name": "Target 3",
+      "lat": 30.08775,
+      "lon": 34.86,
+      "alt_m": 0,
+      "heading": 180,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_f16",
+      "name": "Target 4",
+      "lat": 30.09,
+      "lon": 34.8574,
+      "alt_m": 0,
+      "heading": 240,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_mig29",
+      "name": "Target 5",
+      "lat": 30.0916,
+      "lon": 34.8618,
+      "alt_m": 0,
+      "heading": 300,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    },
+    {
+      "unit": "target_f16",
+      "name": "Target 6",
+      "lat": 30.0884,
+      "lon": 34.8582,
+      "alt_m": 0,
+      "heading": 0,
+      "sources": {
+        "lat": "inferred",
+        "lon": "inferred",
+        "heading": "inferred",
+        "alt_m": "inferred"
+      }
+    }
+  ],
+  "sam_sites": [],
+  "sources": {
+    "time": "inferred",
+    "wind_kt": "inferred",
+    "wind_from": "inferred",
+    "start.elevation_m": "oa",
+    "route": "inferred",
+    "training.time_budget_s": "inferred",
+    "training.end_hold_s": "inferred"
+  },
+  "notes": {
+    "time": "a night lesson after dark (training.md §18.1: phase 5's night lesson and its check ride at night)",
+    "wind_kt": "calm (inferred: the passes are learnt without a wind to allow for)",
+    "wind_from": "calm: no direction",
+    "start": "the base's parking spot for the unit (modern-iaf/data/airbases, airbases.md §5); the altitude: the terrain's ground there (elevation_m without the terrain)",
+    "runway": "the base's runway the take-off missions use; the tower turns it into the wind",
+    "range": "the one range of every course by Ovda (data-formats.md §5.2): its bull, the bombing circle's T-72 hulk, and its strafe row of four truck hulks; no SAM sites (range_threats false)",
+    "targets": "six retired airframes 250 m round the bull, one a pass, numbered for the GPS bombs' PRE picks (inferred: a hulk once destroyed takes no more hits)",
+    "loadout": "three GBU-31 with PRE targets 1 to 3 on the wing pylons and the centreline (the Baz carries no laser bomb); two Python 5 on each wing pylon's rails",
+    "route": "steerpoint 1 the bombing circle's bull, at 3,600 m (about 10,000 ft over the range's ground), the target steerpoint",
+    "training.checklist": "the jet's whole checklist card (data/checklists), its items a lesson must ask for included with the night lighting",
+    "training.time_budget_s": "the start-up by the F-15C's card, the taxi, the flight to the range (from Tel Nof about 195 km), the passes and the way home with time to spare (inferred)",
+    "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
+    "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)"
+  },
+  "footnotes": {
+    "oa": "OurAirports, airports.csv (public domain; LLEK elevation 194 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
+  },
+  "id": "f15c_ground_attack_night",
+  "menu_id": 3545,
+  "lesson": "ground_attack.night",
+  "title": {
+    "en": "At night: guided bombs",
+    "he": "בלילה: פצצות מונחות"
+  },
+  "win": {
+    "en": "Lesson complete.",
+    "he": "התרגול הושלם."
+  },
+  "lose": {
+    "en": "Lesson failed. Fly it again.",
+    "he": "התרגול נכשל. כדאי לטוס אותו שוב."
+  },
+  "training": {
+    "kind": "lesson",
+    "end": [
+      "parked",
+      "engine_off"
+    ],
+    "clearances": [
+      "startup",
+      "taxi",
+      "takeoff"
+    ],
+    "calls": [],
+    "checklist": [
+      "roll_ratio",
+      "anti_skid",
+      "land_taxi_off",
+      "fuel_panel",
+      "dump_norm",
+      "sensors_off",
+      "ext_lights",
+      "cas_on",
+      "flaps_up_start",
+      "alt_gear_in",
+      "hook_up",
+      "gear_down",
+      "pitch_ratio",
+      "master_arm_safe",
+      "hud_off",
+      "ufcd_off",
+      "oxygen_on",
+      "main_power",
+      "emer_gen",
+      "eng_contr",
+      "eng_master",
+      "air_cond",
+      "interior_lights",
+      "starter",
+      "fire_test",
+      "engine",
+      "engine_gauges",
+      "lamp_test",
+      "other_engine",
+      "jfs_off",
+      "avionics",
+      "hud_on",
+      "ins_align",
+      "oxygen",
+      "fuel",
+      "sensors",
+      "flaps_check",
+      "to_trim",
+      "flight_controls",
+      "speedbrakes",
+      "cautions",
+      "ins",
+      "altimeter",
+      "seat_arm_taxi",
+      "taxi_light",
+      "chocks",
+      "brakes_nws",
+      "radar_on",
+      "harness",
+      "seat_check",
+      "flight_controls_free",
+      "flaps_down",
+      "iff_norm",
+      "trim_check",
+      "canopy",
+      "cautions_to",
+      "gear_up",
+      "flaps_up",
+      "climb_checks",
+      "arm_safe_ldg",
+      "altimeters",
+      "hook_up_ldg",
+      "landing_light_on",
+      "gear_down_ldg",
+      "flaps_ldg",
+      "seat_safe",
+      "speedbrakes_closed",
+      "flaps_up_ldg",
+      "sensors_stby",
+      "taxi_light_in",
+      "formation_off",
+      "arm_safe",
+      "slipway_close",
+      "ins_off",
+      "hud_off_end",
+      "avionics_off",
+      "throttle_off",
+      "gen_out",
+      "canopy_open",
+      "gen_off"
+    ],
+    "time_budget_s": 5100,
+    "end_hold_s": 5,
+    "goals": []
+  }
+}

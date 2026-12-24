@@ -262,6 +262,7 @@ var kneeboard: Node
 ## failures already announced (master caution and the voice once each).
 var _failures_plan: Array = []
 var _failures_seen: Array = []
+var _fire_cut := false  # an engine fire came and its shutdown on the ground is not made yet (throttle_off)
 var _fire_was := false  # the engine fire burnt at the last check
 const STEP_IDS := ["main_power", "starter", "engine", "avionics", "ins", "canopy"]
 ## The F-16's power switches one by one (command 219's p2 → SYSTEMS[i]; iaf-flight start.rs SYSTEMS, the same order):
@@ -416,15 +417,15 @@ func start_calls(key: String) -> void:
 
 ## A call of the instructor said: "My controls" starts the F-16s' demonstration (instructor.gd demo, training.md §14);
 ## the lesson's calls say its hand-over lines with the voice, so the demonstration does not show them again. The
-## F-35I's instructor joins the player's flight on "join" (instructor.gd chase) and leads the pattern on "follow_me"
-## (lead, §16.7).
+## one-seat jets' instructor joins the player's flight on "join" (instructor.gd chase) and leads the pattern on
+## "follow_me" (lead, §16.7).
 func _on_call(id: String) -> void:
 	var ins: Node = Instructor.of(host)
 	match id:
 		"my_controls":
 			ins.voiced.append_array(["my_controls", "your_controls"])
 			ins.demo()
-		"join":
+		"join" when not _lesson.begins_with("control."):  # (the tanker lessons' "join" is the tanker's join-up)
 			ins.chase()
 		"follow_me":
 			ins.voiced.append("follow_me")
@@ -991,6 +992,7 @@ func pick(id: String) -> String:
 		return ""
 	if id == "landing":
 		r.contact_tower()
+		host._log_event(host._log_st, {"event": "radio", "call": id, "answer": ""})  # a check ride's `tower_calls`
 		return ""
 	var need := String(IafTraining.missing_before(id, answers, host.start_engine_on and not host.start_airborne))
 	var p: Dictionary
@@ -1153,6 +1155,7 @@ func _failures() -> void:
 	# A fire put out may break out again (a lesson's second fire): announced again.
 	var fire := bool(d.get("fire", false))
 	if fire and not _fire_was:
+		_fire_cut = true
 		_failures_seen.erase("engine_fire")
 	_fire_was = fire
 	for id in d.get("active", PackedStringArray()):
@@ -1605,8 +1608,11 @@ func throttle_off() -> void:
 		return
 	var fault: String = host.flight.start_step("cutoff")
 	if trainer != null and not rules.is_empty():
-		# A lesson's own shutdown, its card's item to do now, is no fault (training.md §16.2).
-		fault = String(trainer.step_fault("cutoff", fault, String(card.current().get("id", ""))))
+		# A lesson's own shutdown, its card's item to do now, is no fault, nor is the one after an engine fire,
+		# on the ground and once (training.md §16.2).
+		var fire: bool = _fire_cut and bool(host.flight.state().on_ground)
+		_fire_cut = _fire_cut and not fire
+		fault = String(trainer.step_fault("cutoff", fault, String(card.current().get("id", "")), fire))
 	var e := {"event": "checklist", "step": "cutoff"}
 	if fault != "":  # the fuel was on: the start's steps to take again (a cold or cranking engine keeps them)
 		e["fault"] = fault

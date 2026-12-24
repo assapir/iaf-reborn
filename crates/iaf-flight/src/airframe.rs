@@ -305,6 +305,9 @@ pub struct Weapons {
     pub release_order: Option<String>,
     /// Store needs ([`Weapons::loads`]' records' `needs`) this jet does not have.
     pub waived_needs: Option<Vec<String>>,
+    /// One bomb a press (player_weapons.gd): the jet has no PAIRS / SGL control.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub single_release: bool,
 }
 
 impl Airframe {

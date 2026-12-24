@@ -12846,7 +12846,17 @@
       "CANOPY": "קנופי",
       "BRAKE HOLD": "ברייק הולד",
       "STOR": "סטור",
-      "ENGINE": "אנג'ין"
+      "ENGINE": "אנג'ין",
+      "AIR SOURCE": "אייר סורס",
+      "BOTH": "בות'",
+      "CABIN TEMP": "קאבין טמפ",
+      "AUTO": "אוטו",
+      "STARTER": "סטארטר",
+      "UFCD": "יו-אף-סי-די",
+      "ILS/NAV": "איי-אל-אס נאב",
+      "7 G": "שבעה ג'י",
+      "1,900": "אלף ותשע מאות",
+      "8": "שמונה"
     },
     "note": "The Hebrew voices (modern-iaf/docs/sound.md §3.1): each radio clip with a say_he is said in every voice its role takes in the casts, into he/<voice>/<file>. A mission flies cast (mission id mod the casts' count): the tower, the AWACS, the player's own calls (pilot) and the wingmen Kidon 1-2 to 1-4 (wingman, in order), three men and three women in every cast. ipa: the words the RenikudPlus G2P misreads, read as given (checked by its transcription, 20 November 2026). instructor: the instructor's voice, kept out of every cast; it says the instructor's calls (the lesson files' `he` lines, modern-iaf/docs/training.md §17.3) into he/<voice>/ins_*.ogg and insr_*.ogg. ipa_f: the readings of the instructor's lines to a woman pilot (a line's he_f, clips under he/<voice>/f/), before ipa: the words written alike and said otherwise to a woman (איתך, תורך). terms: the readings of the English terms and the figures in the instructor's Hebrew lines, one per term (whole words, the longest first; `iaf-sim own` refuses a line with a Latin letter or a digit left over: sim.rs instructor_he)."
   }

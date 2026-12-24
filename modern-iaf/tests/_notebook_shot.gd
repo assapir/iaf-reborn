@@ -33,6 +33,8 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("iaf2026-shots-%d" % OS.get_process_id())
 	settings().show_info = false
+	if _env("NB_MISSION", "").begins_with("f15c"):  # the Baz, not in the Jet list yet
+		Baz.register(settings())
 	var tv := await _start(_env("NB_MISSION", "ramon_startup"))  # NB_MISSION: nevatim_startup for the F-35I
 	Engine.time_scale = 1.0
 	await fly(tv, 2.0)

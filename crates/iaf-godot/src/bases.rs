@@ -315,7 +315,8 @@ impl IafBases {
             let ends = main_runways(Path::new(&airbases.to_string()));
             let moves = MOVES.read().unwrap();
             for b in ibx {
-                let true_deg = moves.as_ref().and_then(|m| m.get(&b.name)).map_or(b.runway_deg, |m| m.heading as f32);
+                let true_deg =
+                    moves.as_ref().and_then(|m| m.get(&b.name)).map_or(b.runway_deg.round(), |m| m.heading as f32);
                 if wind_reverses(true_deg, knots as f32, from_deg as f32) {
                     // Only a runway of this frame (the original game over Modern IAF's theatre mixes two).
                     let e = b.own_runway(ends.iter().find(|(n, _)| *n == b.name).map(|(_, e)| *e));
@@ -336,7 +337,7 @@ impl IafBases {
         let g = INTO_WIND.read().unwrap();
         g.iter().map(|(_, r)| r).find(|b| b.name == name.to_string()).map_or_else(PackedFloat64Array::new, |b| {
             PackedFloat64Array::from(
-                &[b.lineup[0] as f64, b.lineup[1] as f64, b.lineup[2] as f64, b.runway_deg as f64][..],
+                &[b.lineup[0] as f64, b.lineup[1] as f64, b.lineup[2] as f64, b.runway_deg.round() as f64][..],
             )
         })
     }

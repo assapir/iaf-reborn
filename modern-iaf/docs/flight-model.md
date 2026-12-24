@@ -2009,6 +2009,11 @@ and no radar altitude hold; its own autopilot modes hold attitude and altitude. 
 has, is not switched off for it (open: the cockpit's autopilot panel, research/f15baz.md §9, phase 3). It has no terrain following and no overload
 warning system (whether the IAF's jets have it is open). The F-15's hydromechanical controls and CAS are the Ra'am's (§9.26).
 
+**The autopilot's overhead** (`Jet::overhead`, inferred). The downwind is 2.8 km out, where the other jets' is 1 NM at
+least, and the final dives onto its path at most 1.2° steeper than the path. Off 1 NM the light jet met its 1 NM final
+high and dropped onto the runway at 3.6 m/s, past the gear's 3.05. Test `overhead_pattern_on_the_sixdof`, 30 to 90 % of
+the internal fuel at ×1 and ×4: 1.7-1.9 m/s, 180-270 m past the lineup point.
+
 **The conformal tanks' switch.** `IafFlight.start` takes the flag `cft` (true: the tanks are on, for the whole flight). No
 screen sets it: it is there for the load's option (research/f15baz.md §9, phase 5).
 

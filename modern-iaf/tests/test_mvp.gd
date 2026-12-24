@@ -19,6 +19,7 @@ extends "res://../tests/godot/base.gd"
 
 const SoundBuses := preload("res://shared/audio/sound_buses.gd")
 const Click := preload("res://tests/test_switches_click.gd")
+const Baz := preload("res://tests/_f15c_jet.gd")
 const MISSIONS := "converted/modern-iaf/missions"
 ## airframe id -> [the jet, its base's missions' prefix, its iaf.ibx section]
 const JETS := {
@@ -1274,6 +1275,10 @@ static func _bearing_err(tv: Node, p: Vector2) -> float:
 ## Nose-wheel steering toward the bearing error (rudder right +), the speed held by throttle and brakes.
 func _drive(tv: Node, err: float, target_ms: float) -> void:
 	tv.scripted_rudder = clampf(err / 25.0, -1.0, 1.0)
+	# The F-15s' nosewheel steering button in a tight turn, as a pilot presses it (Shift + M), and again after it.
+	var wide: int = tv.flight.switch("nws_high")
+	if wide == 0 and absf(err) > 40.0 or wide == 1 and absf(err) < 10.0:
+		tv._command([280, 0, 0])
 	var v: float = tv.flight.state().speed
 	tv.throttle = clampf((target_ms - v) * 0.08, 0.0, 0.6)
 	tv.brakes = v > target_ms + 0.5

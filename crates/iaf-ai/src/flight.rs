@@ -41,8 +41,12 @@ const SPACING: (f64, f64, f32) = (30.0, 0.02, 85.0);
 /// gear down this low anywhere, m above the ground (or on the ground again).
 const CIRCUIT_M: f64 = 20_000.0;
 const LOW_M: f32 = 300.0;
-/// The jet ahead in taxi order has moved this far from its spot: the next one taxies, m.
+/// The jet ahead in taxi order has moved this far from its spot, and is on the next one's own way out or this much
+/// nearer the lineup by its own: the next one taxies, m. (Tel Nof's #3 in check ride 4 parks nearest the runway: on the distance alone it lined up first and the
+/// lead taxied into it; on the straight distance to the lineup too it came onto the taxiway in front of #2.)
 const MOVED_M: f64 = 150.0;
+/// A jet this near the way is on it, m (inferred: a taxiway's half width and a corner's swing).
+const ON_WAY_M: f64 = 15.0;
 /// A wingman changing slots flies this much lower per number (#2 one step, #4 three) until it is over its new slot,
 /// so paths that cross do not meet, m.
 const TRANSIT_STEP: f32 = 35.0;
@@ -411,6 +415,9 @@ pub struct Member {
     pub(crate) called: [bool; 2],
     pub(crate) calls: Vec<&'static str>,
     spot: Vec3,
+    /// The way out from its spot to the lineup; empty in the air and on a base turned into the wind (its jets go away
+    /// from the lineup first: `backtrack_hold` keeps their order).
+    way: Vec<Vec3>,
     pub(crate) transit: bool,
     /// Calls "in position" once in its slot: armed by a join-up or a command.
     pub(crate) report: bool,
@@ -590,6 +597,21 @@ pub(crate) fn flat(a: Vec3, b: Vec3) -> f64 {
     (a[0] - b[0]).hypot(a[1] - b[1])
 }
 
+/// How far `p` is off the line through `way`'s points, and how far along it is left to its end from there, level, m.
+fn on_way(p: Vec3, way: &[Vec3]) -> (f64, f64) {
+    let (mut best, mut after) = ((f64::MAX, 0.0), 0.0);
+    for w in way.windows(2).rev() {
+        let (d, q) = ((w[1][0] - w[0][0], w[1][1] - w[0][1]), (p[0] - w[0][0], p[1] - w[0][1]));
+        let t = ((q.0 * d.0 + q.1 * d.1) / (d.0 * d.0 + d.1 * d.1).max(1e-6)).clamp(0.0, 1.0);
+        let off = (q.0 - t * d.0).hypot(q.1 - t * d.1);
+        if off < best.0 {
+            best = (off, after + (1.0 - t) * d.0.hypot(d.1));
+        }
+        after += d.0.hypot(d.1);
+    }
+    best
+}
+
 /// `at` inside `m`'s radar's cone ([`RADAR`]).
 fn in_cone(m: &Member, at: Vec3) -> bool {
     let (d, v) = (at - m.v.pos, m.v.vel);
@@ -694,6 +716,7 @@ impl Flight {
         for m in &mut self.members {
             less(&mut m.v.pos);
             less(&mut m.spot);
+            m.way.iter_mut().for_each(less);
             m.order.leader.iter_mut().for_each(|l| less(&mut l.pos));
             m.order.steer.iter_mut().chain(m.task.as_mut()).for_each(|s| less(&mut s.to));
             m.threat.iter_mut().for_each(|t| less(&mut t.pos));
@@ -716,8 +739,14 @@ impl Flight {
             let v = |p: [f32; 3]| Vec3::new(p[0] as f64, p[1] as f64, p[2] as f64);
             (self.home, self.entry) = (Some(v(b.lineup)), b.backtrack.map(v));
         }
+        let mut way = Vec::new();
         if v.on_ground {
             let (x, y) = (v.pos[0] as f32, v.pos[1] as f32);
+            let at = Airbase::nearest(&ap.bases, [x, y, v.pos[2] as f32]);
+            if let Some(b) = at.filter(|b| b.backtrack.is_none()) {
+                let out = b.departure(b.hangar_near(x, y));
+                way = [v.pos].into_iter().chain(out.iter().map(|p| Vec3::new(p.x as f64, p.y as f64, 0.0))).collect();
+            }
             ap.home_hangar = ap.bases.iter().enumerate().find_map(|(i, b)| b.hangar_near(x, y).map(|h| (i, h)));
         }
         if ai {
@@ -758,6 +787,7 @@ impl Flight {
             called: [false; 2],
             calls: Vec::new(),
             spot: v.pos,
+            way,
             transit: false,
             report: false,
             rejoining: false,
@@ -1782,11 +1812,12 @@ impl Flight {
             let li = self.leader_index(i);
             let ld = leader_of(&self.members[li]);
             let lead_slot = table(self.members[li].number);
-            let ahead_moved = (0..i)
-                .rev()
-                .map(|j| &self.members[j])
-                .find(|a| a.alive)
-                .is_none_or(|a| flat(a.v.pos, a.spot) > MOVED_M);
+            let (way, at) = (&self.members[i].way, self.members[i].v.pos);
+            let ahead_moved = (0..i).rev().map(|j| &self.members[j]).find(|a| a.alive).is_none_or(|a| {
+                let nearer = || on_way(a.v.pos, &a.way).1 + MOVED_M < on_way(at, way).1;
+                let out = a.airborne || way.is_empty() || on_way(a.v.pos, way).0 < ON_WAY_M || nearer();
+                flat(a.v.pos, a.spot) > MOVED_M && out
+            });
             // The nearest other jet in the air, m.
             let me = &self.members[i];
             let nearest = (self.members.iter())

@@ -525,7 +525,8 @@
         "f16d": "f16d_control_checkin",
         "f16i": "f16i_control_checkin",
         "f35i": "f35i_control_checkin",
-        "f15i": "f15i_control_checkin"
+        "f15i": "f15i_control_checkin",
+        "f15c": "f15c_control_checkin"
       },
       "briefing": {
         "mission": [
@@ -554,7 +555,8 @@
             "en": "One {jet} from {base}, runway {runway}, by day: a climb to 20,000 ft over the work area, the check-in with the AWACS, a picture and a bogey dope, and the return home on the controller's vector.",
             "he": "{one}, {base}, מסלול {runway}, יום. טיפוס ל-20,000 רגל מעל אזור העבודה, כניסה לרשת ה-AWACS, תמונת מצב ומגע קרוב, וחזרה בכיוון מהבקר.",
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ]
           }
         ],
@@ -586,6 +588,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
             "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, Kidon 1, yours. The instructor on the radio. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
+            "he": "כידון 1: {jet}. המדריכה בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
           }
         ],
         "weather_area": [
@@ -624,6 +633,14 @@
             ]
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Check in with the AWACS once level: UHF 1 from the tower, preset 5, to Eitam, preset 6: the UFCD's left channel knob one step up ({key:171}; {key:172} is down), or 6 typed on the UFCD ({key:157}) and entered on UHF 1 ({key:165}), or the CHAN knob on the radio panel (left console). The UFCD's blue box shows UHF 1's channel, the red box UHF 2's. Then the radio menu's AWACS page ({key:47:3}), Check in. Eitam answers \"radar contact\": from then on the controller works with you. Check in before any other request.",
+            "he": "בגובה הטיסה יש להעביר את UHF 1 מהמגדל, ערוץ 5, לעיטם, ערוץ 6: צעד אחד למעלה בבורר הערוצים השמאלי של ה-UFCD ({key:171}; ‏{key:172} למטה), או להקיש 6 ב-UFCD ({key:157}) ולהזין ב-UHF 1 ({key:165}), או בבורר CHAN בלוח הקשר (הקונסולה השמאלית). המסגרת הכחולה ב-UFCD מציגה את הערוץ של UHF 1, והאדומה את זה של UHF 2. אחר כך, בתפריט הקשר, דף ה-AWACS ({key:47:3}), כניסה לרשת, ולהמתין לתשובת עיטם, \"מגע מכ\"מי\"; מכאן הבקר עובד מולנו. יש להיכנס לרשת לפני כל בקשה אחרת.",
+            "diagram": "awacs_braa"
+          },
+          {
             "diagram": "awacs_braa",
             "en": "The picture: AWACS page, Picture. The answer names the number of groups, then each one: \"group bearing 040, 30 miles, 20 thousand, hot, hostile\": the bearing from you, the range in nautical miles, the altitude in thousands of feet, and its aspect (hot: coming at you; flank, beam, drag).",
             "he": "יש לבקש תמונת מצב (דף ה-AWACS, תמונת מצב). התשובה מונה את המבנים, ואחר כך כל מבנה: \"מבנה, כיוון 040, 30 מייל, גובה עשרים אלף, מתקרב, עוין\": כיוון מהמטוס, טווח במייל ימי, גובה באלפי רגל וזווית (מתקרב, באלכסון, בניצב, מתרחק)."
@@ -647,6 +664,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back to {base}: ask the AWACS for a vector home ({key:47:3}, Vector home) and fly it; then UHF 1 back to the tower, preset 5 (the left channel knob, {key:172}), and the tower for landing ({key:47:1}): the overhead or a straight-in to a full stop, the taxi to the shelter and the shutdown. The lesson ends with the engines off on the spot.",
+            "he": "לחזרה ל{base} יש לבקש כיוון לבסיס מה-AWACS ({key:47:3}, כיוון לבסיס) ולטוס בו, להחזיר את UHF 1 למגדל, ערוץ 5 (בבורר הערוצים השמאלי, {key:172}), לקרוא למגדל לנחיתה ({key:47:1}), לנחות בהקפה עם שבירה או בגישה ישירה עד עצירה מלאה, להסיע לדת\"ק ולכבות. התרגול מסתיים כשהמנועים כבויים בעמדה."
           }
         ],
         "coordination": [
@@ -671,6 +695,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Stay above 10,000 ft and within 20 NM of the steerpoint; the drones fly 2,000 ft or more from your altitude. Bingo: 4,000 lb, then home to {base}. Alternate: Hatzerim. \"Knock it off\" from either of us ends the exercise.",
+            "he": "יש להישאר מעל 10,000 רגל ועד 20 מייל מנקודת הציון; המל\"טים טסים 2,000 רגל לפחות מגובה הטיסה. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: חצרים. \"סיום קרב\" מהטייס או מהמדריכה מסיים את התרגיל."
           }
         ],
         "signal": [
@@ -695,6 +726,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Callsign Kidon 1. At start-up, {base} ground and tower on UHF 1, preset 5, and the flight on UHF 2, preset 8; the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, preset 6, set on UHF 1 after the take-off; its calls on the radio menu's AWACS page ({key:47:3}). UHF 1 back to preset 5 for the landing. The instructor on the radio. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1. בהתנעה: קרקע ומגדל {base} ב-UHF 1, ערוץ 5; תדר המבנה ב-UHF 2, ערוץ 8; התדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, ערוץ 6, ב-UHF 1 אחרי ההמראה; הקריאות בדף ה-AWACS בתפריט הקשר ({key:47:3}). לנחיתה UHF 1 חוזר לערוץ 5. המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -762,7 +800,8 @@
             "he": "המנועים כבויים: הסוף"
           },
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         }
       ],
@@ -828,7 +867,8 @@
         {
           "id": "taxi_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "idle",
@@ -932,7 +972,8 @@
         "f16d": "f16d_control_vectors",
         "f16i": "f16i_control_vectors",
         "f35i": "f35i_control_vectors",
-        "f15i": "f15i_control_vectors"
+        "f15i": "f15i_control_vectors",
+        "f15c": "f15c_control_vectors"
       },
       "briefing": {
         "mission": [
@@ -961,7 +1002,8 @@
             "en": "One {jet} from {base}, runway {runway}, by day: the check-in with the AWACS, its vectors to a contact until you have it, the hand-off of the intercept (\"judy\"), and the return home on its vector.",
             "he": "{one}, {base}, מסלול {runway}, יום. כניסה לרשת ה-AWACS, כיוונים אל מגע עד שהוא אצלנו, העברת היירוט (\"Judy\"), וחזרה בכיוון מהבקר.",
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ]
           }
         ],
@@ -993,6 +1035,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
             "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, Kidon 1, yours. The instructor on the radio. {base} tower on the radio. The AWACS controller, Eitam, on the radio.",
+            "he": "כידון 1: {jet}. המדריכה בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) בקשר."
           }
         ],
         "weather_area": [
@@ -1031,6 +1080,14 @@
             ]
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Check in with the AWACS once level: UHF 1 from the tower, preset 5, to Eitam, preset 6: the UFCD's left channel knob one step up ({key:171}; {key:172} is down), or 6 typed on the UFCD ({key:157}) and entered on UHF 1 ({key:165}), or the CHAN knob on the radio panel (left console). The UFCD's blue box shows UHF 1's channel, the red box UHF 2's. Then the radio menu's AWACS page ({key:47:3}), Check in. Eitam answers \"radar contact\": from then on the controller works with you. Check in before any other request.",
+            "he": "בגובה הטיסה יש להעביר את UHF 1 מהמגדל, ערוץ 5, לעיטם, ערוץ 6: צעד אחד למעלה בבורר הערוצים השמאלי של ה-UFCD ({key:171}; ‏{key:172} למטה), או להקיש 6 ב-UFCD ({key:157}) ולהזין ב-UHF 1 ({key:165}), או בבורר CHAN בלוח הקשר (הקונסולה השמאלית). המסגרת הכחולה ב-UFCD מציגה את הערוץ של UHF 1, והאדומה את זה של UHF 2. אחר כך, בתפריט הקשר, דף ה-AWACS ({key:47:3}), כניסה לרשת, ולהמתין לתשובת עיטם, \"מגע מכ\"מי\"; מכאן הבקר עובד מולנו. יש להיכנס לרשת לפני כל בקשה אחרת.",
+            "diagram": "awacs_braa"
+          },
+          {
             "diagram": "vector_intercept",
             "en": "The vector: AWACS page, Vector to target. The answer is a heading and a range: \"vector 040, 30 miles, target\". Turn onto the heading at once and hold it within 5°; ask again every minute or so, and after each turn: the contact moves.",
             "he": "יש לבקש כיוון למטרה (דף ה-AWACS, כיוון למטרה); התשובה היא כיוון וטווח, \"כיוון 040, 30 מייל, מטרה\". יש לפנות לכיוון מיד, להחזיק אותו בתוך 5° ולבקש שוב בערך כל דקה ואחרי כל פנייה, כי המגע זז."
@@ -1055,6 +1112,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back to {base}: ask the AWACS for a vector home ({key:47:3}, Vector home) and fly it; then UHF 1 back to the tower, preset 5 (the left channel knob, {key:172}), and the tower for landing ({key:47:1}): the overhead or a straight-in to a full stop, the taxi to the shelter and the shutdown. The lesson ends with the engines off on the spot.",
+            "he": "לחזרה ל{base} יש לבקש כיוון לבסיס מה-AWACS ({key:47:3}, כיוון לבסיס) ולטוס בו, להחזיר את UHF 1 למגדל, ערוץ 5 (בבורר הערוצים השמאלי, {key:172}), לקרוא למגדל לנחיתה ({key:47:1}), לנחות בהקפה עם שבירה או בגישה ישירה עד עצירה מלאה, להסיע לדת\"ק ולכבות. התרגול מסתיים כשהמנועים כבויים בעמדה."
           }
         ],
         "coordination": [
@@ -1079,6 +1143,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Stay above 10,000 ft and at least 2,000 ft above or below the drone until judy; no closer than 2 NM to it. Bingo: 4,000 lb, then home to {base}. Alternate: Hatzerim. \"Knock it off\" from either of us ends the exercise.",
+            "he": "יש להישאר מעל 10,000 רגל, ו-2,000 רגל לפחות מעל המל\"ט או מתחתיו עד ה-Judy, ולא להתקרב אליו מ-2 מייל. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: חצרים. \"סיום קרב\" מהטייס או מהמדריכה מסיים את התרגיל."
           }
         ],
         "signal": [
@@ -1103,6 +1174,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Callsign Kidon 1. At start-up, {base} ground and tower on UHF 1, preset 5, and the flight on UHF 2, preset 8; the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, preset 6, set on UHF 1 after the take-off; its calls on the radio menu's AWACS page ({key:47:3}). UHF 1 back to preset 5 for the landing. The instructor on the radio. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1. בהתנעה: קרקע ומגדל {base} ב-UHF 1, ערוץ 5; תדר המבנה ב-UHF 2, ערוץ 8; התדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, ערוץ 6, ב-UHF 1 אחרי ההמראה; הקריאות בדף ה-AWACS בתפריט הקשר ({key:47:3}). לנחיתה UHF 1 חוזר לערוץ 5. המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -1175,7 +1253,8 @@
             "he": "המנועים כבויים: הסוף"
           },
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         }
       ],
@@ -1241,7 +1320,8 @@
         {
           "id": "taxi_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "idle",
@@ -1345,7 +1425,8 @@
         "f16d": "f16d_control_tanker",
         "f16i": "f16i_control_tanker",
         "f35i": "f35i_control_tanker",
-        "f15i": "f15i_control_tanker"
+        "f15i": "f15i_control_tanker",
+        "f15c": "f15c_control_tanker"
       },
       "briefing": {
         "mission": [
@@ -1374,7 +1455,8 @@
             "en": "One {jet} from {base}, runway {runway}, by day: the AWACS's vector to the tanker, the join-up, contact, fuel to full and the disconnect, then home.",
             "he": "{one}, {base}, מסלול {runway}, יום. כיוון מה-AWACS למטוס התדלוק, הצטרפות, מגע, דלק עד מלא, ניתוק וחזרה.",
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ]
           }
         ],
@@ -1406,6 +1488,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
             "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, Kidon 1, yours. The instructor on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
+            "he": "כידון 1: {jet}. המדריכה בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           }
         ],
         "weather_area": [
@@ -1444,6 +1533,14 @@
             ]
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Check in with the AWACS once level: UHF 1 from the tower, preset 5, to Eitam, preset 6: the UFCD's left channel knob one step up ({key:171}; {key:172} is down), or 6 typed on the UFCD ({key:157}) and entered on UHF 1 ({key:165}), or the CHAN knob on the radio panel (left console). The UFCD's blue box shows UHF 1's channel, the red box UHF 2's. Then the radio menu's AWACS page ({key:47:3}), Check in. Eitam answers \"radar contact\": from then on the controller works with you. Check in before any other request.",
+            "he": "בגובה הטיסה יש להעביר את UHF 1 מהמגדל, ערוץ 5, לעיטם, ערוץ 6: צעד אחד למעלה בבורר הערוצים השמאלי של ה-UFCD ({key:171}; ‏{key:172} למטה), או להקיש 6 ב-UFCD ({key:157}) ולהזין ב-UHF 1 ({key:165}), או בבורר CHAN בלוח הקשר (הקונסולה השמאלית). המסגרת הכחולה ב-UFCD מציגה את הערוץ של UHF 1, והאדומה את זה של UHF 2. אחר כך, בתפריט הקשר, דף ה-AWACS ({key:47:3}), כניסה לרשת, ולהמתין לתשובת עיטם, \"מגע מכ\"מי\"; מכאן הבקר עובד מולנו. יש להיכנס לרשת לפני כל בקשה אחרת.",
+            "diagram": "awacs_braa"
+          },
+          {
             "diagram": "tanker_join",
             "en": "Find the tanker: ask the AWACS for a vector to the tanker ({key:47:3}, Vector to tanker) and fly it, climbing to 29,000 ft, 1,000 ft below the tanker's track (30,000 ft). The tanker is also on the radar and the data link.",
             "he": "יש לבקש מה-AWACS כיוון למטוס התדלוק ({key:47:3}, כיוון למטוס התדלוק), לטוס בו ולטפס ל-29,000 רגל, 1,000 רגל מתחת למסלול מטוס התדלוק (30,000 רגל). מטוס התדלוק מופיע גם במכ\"ם ובקישור הנתונים."
@@ -1463,6 +1560,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Set UHF 2 to the tanker, preset 7 (Eitam stays on UHF 1): the UFCD's right channel knob one step down from 8 ({key:282}), or 7 typed on the UFCD ({key:158}) and entered on UHF 2 ({key:166}). Then the microphone switch aft ({key:281}: UHF 2 transmits, the radio menu opens), the Tanker page ({key:47:4}), Request refuelling, and wait for \"cleared pre-contact\". The AIR REFUEL page of the notebook holds the checks: MASTER ARM to SAFE and SLIPWAY to OPEN.",
+            "he": "יש להעביר את UHF 2 למטוס התדלוק, ערוץ 7 (עיטם נשאר ב-UHF 1): צעד אחד למטה מערוץ 8 בבורר הערוצים הימני של ה-UFCD ({key:282}), או להקיש 7 ב-UFCD ({key:158}) ולהזין ב-UHF 2 ({key:166}). אחר כך מתג השידור אחורה ({key:281}: שידור ב-UHF 2 ופתיחת תפריט הקשר), דף מטוס התדלוק ({key:47:4}), בקשת תדלוק, להמתין ל\"אישור לעמדת טרום מגע\" ולבצע את הבדיקות בדף התדלוק האווירי בפנקס: MASTER ARM ב-SAFE ו-SLIPWAY ב-OPEN."
           },
           {
             "diagram": "tanker_positions",
@@ -1492,6 +1596,13 @@
             ]
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Open the refuelling door: SLIPWAY to OPEN ({key:259}, or one click on the switch on the FUEL panel, left console), not on to ORIDE, where the tanker's own disconnect is lost. The slipway door in the left wing root opens and the READY light comes on; it goes out in contact. Held steady at pre-contact, the boom operator calls \"cleared contact\".",
+            "he": "יש לפתוח את דלת התדלוק: SLIPWAY ב-OPEN ({key:259}, או לחיצה אחת על המתג בלוח FUEL, בקונסולה השמאלית), ולא ב-ORIDE, שבו רק הטייס יכול לנתק. דלת התדלוק בשורש הכנף השמאלית נפתחת ונורית READY נדלקת; במגע היא כבה. יש להחזיק יציב בטרום מגע עד \"אישור למגע\" מהבומר."
+          },
+          {
             "diagram": "tanker_positions",
             "en": "Contact: move forward slowly, about 2 to 3 kt faster than the tanker, to the contact position; the boom operator flies the boom into the receptacle. Then hold the position by the pilot director lights under the tanker's belly: the lit lamp says which way to move, up or down, forward or aft; the green centre is the place.",
             "he": "יש להתקדם לאט לעמדת המגע, 2 עד 3 קשר מהר ממטוס התדלוק; הבומר מכניס את הבום לפתח התדלוק. אחר כך יש להחזיק את העמדה לפי נורות ההכוונה בבטן מטוס התדלוק: הנורה הדולקת מראה לאן לזוז, והמרכז הירוק הוא העמדה."
@@ -1515,6 +1626,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back to {base}: UHF 2 back to the flight, preset 8 (the right channel knob, {key:174}); the microphone switch forward ({key:280}: UHF 1) and ask the AWACS for a vector home ({key:47:3}, Vector home) and fly it; then UHF 1 back to the tower, preset 5 (the left channel knob, {key:172}), and the tower for landing ({key:47:1}): the overhead or a straight-in to a full stop, the taxi to the shelter and the shutdown. The lesson ends with the engines off on the spot.",
+            "he": "לחזרה ל{base} יש להחזיר את UHF 2 לתדר המבנה, ערוץ 8 (בבורר הערוצים הימני, {key:174}), להעביר את מתג השידור קדימה ({key:280}: UHF 1), לבקש כיוון לבסיס מה-AWACS ({key:47:3}, כיוון לבסיס) ולטוס בו, להחזיר את UHF 1 למגדל, ערוץ 5 (בבורר הערוצים השמאלי, {key:172}), לקרוא למגדל לנחיתה ({key:47:1}), לנחות בהקפה עם שבירה או בגישה ישירה עד עצירה מלאה, להסיע לדת\"ק ולכבות. התרגול מסתיים כשהמנועים כבויים בעמדה."
           }
         ],
         "coordination": [
@@ -1539,6 +1657,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Stay 1,000 ft below the tanker's altitude until you are behind it; never above it or ahead of its wing. \"Breakaway\" from the boom operator: power back and descend straight ahead, away from the boom. Bingo: 4,000 lb; without contact by then, go home. Alternate: Hatzerim. \"Knock it off\" from either of us ends the exercise.",
+            "he": "יש להישאר 1,000 רגל מתחת לגובה מטוס התדלוק עד ההגעה מאחוריו, ולעולם לא מעליו או לפני הכנף. ב\"ניתוק חירום\" מהבומר יש להוריד כוח ולרדת ישר קדימה, הרחק מהבום. בינגו: 4,000 ליברות; גם בלי מגע, חזרה. שדה חלופי: חצרים. \"סיום קרב\" מהטייס או מהמדריכה מסיים את התרגיל."
           }
         ],
         "signal": [
@@ -1563,6 +1688,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Callsign Kidon 1. At start-up, {base} ground and tower on UHF 1, preset 5, and the flight on UHF 2, preset 8; the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, preset 6, set on UHF 1 after the take-off; its calls on the radio menu's AWACS page ({key:47:3}). UHF 1 back to preset 5 for the landing. The tanker: Gideon, on UHF 2, preset 7, once it is in the air; its calls on the radio menu's Tanker page ({key:47:4}). The instructor on the radio. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1. בהתנעה: קרקע ומגדל {base} ב-UHF 1, ערוץ 5; תדר המבנה ב-UHF 2, ערוץ 8; התדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, ערוץ 6, ב-UHF 1 אחרי ההמראה; הקריאות בדף ה-AWACS בתפריט הקשר ({key:47:3}). לנחיתה UHF 1 חוזר לערוץ 5. מטוס תדלוק: גדעון, UHF 2, ערוץ 7, מרגע שהוא באוויר; הקריאות בדף מטוס התדלוק בתפריט הקשר ({key:47:4}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -1597,7 +1729,8 @@
           "en": "UHF 2 to preset 7, the tanker",
           "he": "יש להעביר את UHF 2 לערוץ 7, מטוס התדלוק",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -1621,7 +1754,8 @@
           "en": "AIR REFUEL page: MASTER ARM SAFE; SLIPWAY OPEN",
           "he": "יש להעביר את MASTER ARM ל-SAFE ואת SLIPWAY ל-OPEN, לפי דף התדלוק האווירי",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -1654,7 +1788,8 @@
           "en": "UHF 2 back to preset 8, the flight",
           "he": "יש להחזיר את UHF 2 לערוץ 8, תדר המבנה",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -1682,7 +1817,8 @@
             "he": "המנועים כבויים: הסוף"
           },
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         }
       ],
@@ -1748,7 +1884,8 @@
         {
           "id": "taxi_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "idle",
@@ -1817,7 +1954,8 @@
         {
           "id": "request_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "called:awacs:vector_tanker"
@@ -1885,7 +2023,8 @@
         {
           "id": "done_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "tanker:complete"
@@ -1928,7 +2067,8 @@
         "f16d": "f16d_control_night",
         "f16i": "f16i_control_night",
         "f35i": "f35i_control_night",
-        "f15i": "f15i_control_night"
+        "f15i": "f15i_control_night",
+        "f15c": "f15c_control_night"
       },
       "briefing": {
         "mission": [
@@ -1957,7 +2097,8 @@
             "en": "One {jet} from {base}, runway {runway}, by night: the AWACS's vector to the tanker, the join-up, contact, fuel to full and the disconnect, then home.",
             "he": "{one}, {base}, מסלול {runway}, לילה. כיוון מה-AWACS למטוס התדלוק, הצטרפות, מגע, דלק עד מלא, ניתוק וחזרה.",
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ]
           }
         ],
@@ -1989,6 +2130,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
             "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, Kidon 1, yours. The instructor on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
+            "he": "כידון 1: {jet}. המדריכה בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           }
         ],
         "weather_area": [
@@ -2028,6 +2176,14 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "Check in with the AWACS once level: UHF 1 from the tower, preset 5, to Eitam, preset 6: the UFCD's left channel knob one step up ({key:171}; {key:172} is down), or 6 typed on the UFCD ({key:157}) and entered on UHF 1 ({key:165}), or the CHAN knob on the radio panel (left console). The UFCD's blue box shows UHF 1's channel, the red box UHF 2's. Then the radio menu's AWACS page ({key:47:3}), Check in. Eitam answers \"radar contact\": from then on the controller works with you. Check in before any other request.",
+            "he": "בגובה הטיסה יש להעביר את UHF 1 מהמגדל, ערוץ 5, לעיטם, ערוץ 6: צעד אחד למעלה בבורר הערוצים השמאלי של ה-UFCD ({key:171}; ‏{key:172} למטה), או להקיש 6 ב-UFCD ({key:157}) ולהזין ב-UHF 1 ({key:165}), או בבורר CHAN בלוח הקשר (הקונסולה השמאלית). המסגרת הכחולה ב-UFCD מציגה את הערוץ של UHF 1, והאדומה את זה של UHF 2. אחר כך, בתפריט הקשר, דף ה-AWACS ({key:47:3}), כניסה לרשת, ולהמתין לתשובת עיטם, \"מגע מכ\"מי\"; מכאן הבקר עובד מולנו. יש להיכנס לרשת לפני כל בקשה אחרת.",
+            "diagram": "awacs_braa"
+          },
+          {
+            "jets": [
               "f16d",
               "f16i",
               "f15i"
@@ -2041,6 +2197,13 @@
             ],
             "en": "By night the tanker shows its navigation lights and its flashing strobe; the director lights are lit. Join on the lights from below and behind, slower than by day; the helmet's DAS night picture helps to find it.",
             "he": "בלילה מטוס התדלוק מציג אורות ניווט ואור הבהוב, ונורות ההכוונה דולקות. יש להצטרף על האורות, מלמטה ומאחור ולאט יותר מביום; תמונת הלילה של DAS בקסדה עוזרת באיתור."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "By night the tanker shows its navigation lights and its flashing strobe; the director lights are lit. The Baz has no goggles: find the tanker on the radar, and with it locked read the closure on the scope. Join on the lights from below and behind, slower than by day, the interior lights as low as the eyes need.",
+            "he": "בלילה מטוס התדלוק מציג אורות ניווט ואור הבהוב, ונורות ההכוונה דולקות. בבז אין אמצעי ראיית לילה: יש לאתר את מטוס התדלוק במכ\"ם, לנעול עליו ולקרוא את מהירות הסגירה בצג המכ\"ם. יש להצטרף על האורות, מלמטה ומאחור ולאט יותר מביום, עם תאורה פנימית נמוכה ככל שהעיניים צריכות."
           },
           {
             "diagram": "tanker_join",
@@ -2062,6 +2225,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Set UHF 2 to the tanker, preset 7 (Eitam stays on UHF 1): the UFCD's right channel knob one step down from 8 ({key:282}), or 7 typed on the UFCD ({key:158}) and entered on UHF 2 ({key:166}). Then the microphone switch aft ({key:281}: UHF 2 transmits, the radio menu opens), the Tanker page ({key:47:4}), Request refuelling, and wait for \"cleared pre-contact\". The AIR REFUEL page of the notebook holds the checks: MASTER ARM to SAFE and SLIPWAY to OPEN.",
+            "he": "יש להעביר את UHF 2 למטוס התדלוק, ערוץ 7 (עיטם נשאר ב-UHF 1): צעד אחד למטה מערוץ 8 בבורר הערוצים הימני של ה-UFCD ({key:282}), או להקיש 7 ב-UFCD ({key:158}) ולהזין ב-UHF 2 ({key:166}). אחר כך מתג השידור אחורה ({key:281}: שידור ב-UHF 2 ופתיחת תפריט הקשר), דף מטוס התדלוק ({key:47:4}), בקשת תדלוק, להמתין ל\"אישור לעמדת טרום מגע\" ולבצע את הבדיקות בדף התדלוק האווירי בפנקס: MASTER ARM ב-SAFE ו-SLIPWAY ב-OPEN."
           },
           {
             "diagram": "tanker_positions",
@@ -2091,6 +2261,13 @@
             ]
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Open the refuelling door: SLIPWAY to OPEN ({key:259}, or one click on the switch on the FUEL panel, left console), not on to ORIDE, where the tanker's own disconnect is lost. The slipway door in the left wing root opens and the READY light comes on; it goes out in contact. Held steady at pre-contact, the boom operator calls \"cleared contact\".",
+            "he": "יש לפתוח את דלת התדלוק: SLIPWAY ב-OPEN ({key:259}, או לחיצה אחת על המתג בלוח FUEL, בקונסולה השמאלית), ולא ב-ORIDE, שבו רק הטייס יכול לנתק. דלת התדלוק בשורש הכנף השמאלית נפתחת ונורית READY נדלקת; במגע היא כבה. יש להחזיק יציב בטרום מגע עד \"אישור למגע\" מהבומר."
+          },
+          {
             "diagram": "tanker_positions",
             "en": "Contact: move forward slowly, about 2 to 3 kt faster than the tanker, to the contact position; the boom operator flies the boom into the receptacle. Then hold the position by the pilot director lights under the tanker's belly: the lit lamp says which way to move, up or down, forward or aft; the green centre is the place.",
             "he": "יש להתקדם לאט לעמדת המגע, 2 עד 3 קשר מהר ממטוס התדלוק; הבומר מכניס את הבום לפתח התדלוק. אחר כך יש להחזיק את העמדה לפי נורות ההכוונה בבטן מטוס התדלוק: הנורה הדולקת מראה לאן לזוז, והמרכז הירוק הוא העמדה."
@@ -2114,6 +2291,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back to {base}: UHF 2 back to the flight, preset 8 (the right channel knob, {key:174}); the microphone switch forward ({key:280}: UHF 1) and ask the AWACS for a vector home ({key:47:3}, Vector home) and fly it; then UHF 1 back to the tower, preset 5 (the left channel knob, {key:172}), and the tower for landing ({key:47:1}): the overhead or a straight-in to a full stop, the taxi to the shelter and the shutdown. The lesson ends with the engines off on the spot.",
+            "he": "לחזרה ל{base} יש להחזיר את UHF 2 לתדר המבנה, ערוץ 8 (בבורר הערוצים הימני, {key:174}), להעביר את מתג השידור קדימה ({key:280}: UHF 1), לבקש כיוון לבסיס מה-AWACS ({key:47:3}, כיוון לבסיס) ולטוס בו, להחזיר את UHF 1 למגדל, ערוץ 5 (בבורר הערוצים השמאלי, {key:172}), לקרוא למגדל לנחיתה ({key:47:1}), לנחות בהקפה עם שבירה או בגישה ישירה עד עצירה מלאה, להסיע לדת\"ק ולכבות. התרגול מסתיים כשהמנועים כבויים בעמדה."
           }
         ],
         "coordination": [
@@ -2138,6 +2322,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Stay 1,000 ft below the tanker's altitude until you are behind it; never above it or ahead of its wing. \"Breakaway\" from the boom operator: power back and descend straight ahead, away from the boom. Bingo: 4,000 lb; without contact by then, go home. Alternate: Hatzerim. \"Knock it off\" from either of us ends the exercise.",
+            "he": "יש להישאר 1,000 רגל מתחת לגובה מטוס התדלוק עד ההגעה מאחוריו, ולעולם לא מעליו או לפני הכנף. ב\"ניתוק חירום\" מהבומר יש להוריד כוח ולרדת ישר קדימה, הרחק מהבום. בינגו: 4,000 ליברות; גם בלי מגע, חזרה. שדה חלופי: חצרים. \"סיום קרב\" מהטייס או מהמדריכה מסיים את התרגיל."
           }
         ],
         "signal": [
@@ -2162,6 +2353,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Callsign Kidon 1. At start-up, {base} ground and tower on UHF 1, preset 5, and the flight on UHF 2, preset 8; the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, preset 6, set on UHF 1 after the take-off; its calls on the radio menu's AWACS page ({key:47:3}). UHF 1 back to preset 5 for the landing. The tanker: Gideon, on UHF 2, preset 7, once it is in the air; its calls on the radio menu's Tanker page ({key:47:4}). The instructor on the radio. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1. בהתנעה: קרקע ומגדל {base} ב-UHF 1, ערוץ 5; תדר המבנה ב-UHF 2, ערוץ 8; התדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, ערוץ 6, ב-UHF 1 אחרי ההמראה; הקריאות בדף ה-AWACS בתפריט הקשר ({key:47:3}). לנחיתה UHF 1 חוזר לערוץ 5. מטוס תדלוק: גדעון, UHF 2, ערוץ 7, מרגע שהוא באוויר; הקריאות בדף מטוס התדלוק בתפריט הקשר ({key:47:4}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -2196,7 +2394,8 @@
           "en": "UHF 2 to preset 7, the tanker",
           "he": "יש להעביר את UHF 2 לערוץ 7, מטוס התדלוק",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -2220,7 +2419,8 @@
           "en": "AIR REFUEL page: MASTER ARM SAFE; SLIPWAY OPEN",
           "he": "יש להעביר את MASTER ARM ל-SAFE ואת SLIPWAY ל-OPEN, לפי דף התדלוק האווירי",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -2253,7 +2453,8 @@
           "en": "UHF 2 back to preset 8, the flight",
           "he": "יש להחזיר את UHF 2 לערוץ 8, תדר המבנה",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -2281,7 +2482,8 @@
             "he": "המנועים כבויים: הסוף"
           },
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         }
       ],
@@ -2347,7 +2549,8 @@
         {
           "id": "taxi_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "idle",
@@ -2416,7 +2619,8 @@
         {
           "id": "request_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "called:awacs:vector_tanker"
@@ -2484,7 +2688,8 @@
         {
           "id": "done_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "tanker:complete"
@@ -2527,7 +2732,8 @@
         "f16d": "f16d_control_check",
         "f16i": "f16i_control_check",
         "f35i": "f35i_control_check",
-        "f15i": "f15i_control_check"
+        "f15i": "f15i_control_check",
+        "f15c": "f15c_control_check"
       },
       "briefing": {
         "mission": [
@@ -2556,7 +2762,8 @@
             "en": "One {jet} from {base}, runway {runway}, by day: check ride 6. The start-up, the take-off, the check-in with the AWACS and the picture, the vector to the tanker, a refuelling to full, and the vector home to a full-stop landing.",
             "he": "{one}, {base}, מסלול {runway}, יום. טיסת מבחן 6. התנעה, המראה, כניסה לרשת ה-AWACS ותמונת מצב, כיוון למטוס התדלוק, תדלוק עד מלא, כיוון לבסיס ונחיתה לעצירה מלאה.",
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ]
           }
         ],
@@ -2588,6 +2795,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
             "he": "כידון 1: אדיר. כידון 2: אדיר המדריכה, מצטרפת אחרי ההמראה, בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, Kidon 1, yours. The instructor on the radio. {base} tower on the radio. The AWACS controller, Eitam, and the tanker, a KC-46A Gideon, on the radio.",
+            "he": "כידון 1: {jet}. המדריכה בקשר. מגדל {base} בקשר. עיטם (בקר מוטס) ומטוס התדלוק, KC-46A גדעון, בקשר."
           }
         ],
         "weather_area": [
@@ -2626,6 +2840,14 @@
             ]
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Check in with the AWACS once level: UHF 1 from the tower, preset 5, to Eitam, preset 6: the UFCD's left channel knob one step up ({key:171}; {key:172} is down), or 6 typed on the UFCD ({key:157}) and entered on UHF 1 ({key:165}), or the CHAN knob on the radio panel (left console). The UFCD's blue box shows UHF 1's channel, the red box UHF 2's. Then the radio menu's AWACS page ({key:47:3}), Check in. Eitam answers \"radar contact\": from then on the controller works with you. Check in before any other request.",
+            "he": "בגובה הטיסה יש להעביר את UHF 1 מהמגדל, ערוץ 5, לעיטם, ערוץ 6: צעד אחד למעלה בבורר הערוצים השמאלי של ה-UFCD ({key:171}; ‏{key:172} למטה), או להקיש 6 ב-UFCD ({key:157}) ולהזין ב-UHF 1 ({key:165}), או בבורר CHAN בלוח הקשר (הקונסולה השמאלית). המסגרת הכחולה ב-UFCD מציגה את הערוץ של UHF 1, והאדומה את זה של UHF 2. אחר כך, בתפריט הקשר, דף ה-AWACS ({key:47:3}), כניסה לרשת, ולהמתין לתשובת עיטם, \"מגע מכ\"מי\"; מכאן הבקר עובד מולנו. יש להיכנס לרשת לפני כל בקשה אחרת.",
+            "diagram": "awacs_braa"
+          },
+          {
             "diagram": "tanker_positions",
             "en": "At the work area: the picture (AWACS page, Picture). Then the vector to the tanker, the join-up and the refuelling to full, as in lesson 6.3.",
             "he": "באזור העבודה יש לבקש תמונת מצב (דף ה-AWACS), ואחר כך כיוון למטוס התדלוק, להצטרף ולתדלק עד מלא, כמו בתרגול 6.3."
@@ -2649,6 +2871,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back to {base}: UHF 2 back to the flight, preset 8 (the right channel knob, {key:174}); the microphone switch forward ({key:280}: UHF 1) and ask the AWACS for a vector home ({key:47:3}, Vector home) and fly it; then UHF 1 back to the tower, preset 5 (the left channel knob, {key:172}), and the tower for landing ({key:47:1}): the overhead or a straight-in to a full stop, the taxi to the shelter and the shutdown. The lesson ends with the engines off on the spot.",
+            "he": "לחזרה ל{base} יש להחזיר את UHF 2 לתדר המבנה, ערוץ 8 (בבורר הערוצים הימני, {key:174}), להעביר את מתג השידור קדימה ({key:280}: UHF 1), לבקש כיוון לבסיס מה-AWACS ({key:47:3}, כיוון לבסיס) ולטוס בו, להחזיר את UHF 1 למגדל, ערוץ 5 (בבורר הערוצים השמאלי, {key:172}), לקרוא למגדל לנחיתה ({key:47:1}), לנחות בהקפה עם שבירה או בגישה ישירה עד עצירה מלאה, להסיע לדת\"ק ולכבות. התרגול מסתיים כשהמנועים כבויים בעמדה."
           }
         ],
         "coordination": [
@@ -2673,6 +2902,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The rules of lessons 6.1 and 6.3: above 10,000 ft in the work area, 1,000 ft below the tanker until behind it. Bingo: 4,000 lb, then home to {base}. Alternate: Hatzerim. \"Knock it off\" from either of us ends the exercise.",
+            "he": "יש לשמור על כללי תרגולים 6.1 ו-6.3: מעל 10,000 רגל באזור העבודה, ו-1,000 רגל מתחת למטוס התדלוק עד ההגעה מאחוריו. בינגו: 4,000 ליברות, ואז חזרה ל{base}. שדה חלופי: חצרים. \"סיום קרב\" מהטייס או מהמדריכה מסיים את התרגיל."
           }
         ],
         "signal": [
@@ -2697,6 +2933,13 @@
             "jets": [
               "f15i"
             ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Callsign Kidon 1. At start-up, {base} ground and tower on UHF 1, preset 5, and the flight on UHF 2, preset 8; the frequencies are on the notebook's RADIO page ({key:118}). The AWACS: Eitam, preset 6, set on UHF 1 after the take-off; its calls on the radio menu's AWACS page ({key:47:3}). UHF 1 back to preset 5 for the landing. The tanker: Gideon, on UHF 2, preset 7, once it is in the air; its calls on the radio menu's Tanker page ({key:47:4}). The instructor on the radio. Code word: \"knock it off\".",
+            "he": "אות קריאה: כידון 1. בהתנעה: קרקע ומגדל {base} ב-UHF 1, ערוץ 5; תדר המבנה ב-UHF 2, ערוץ 8; התדרים בדף הקשר בפנקס ({key:118}). AWACS: עיטם, ערוץ 6, ב-UHF 1 אחרי ההמראה; הקריאות בדף ה-AWACS בתפריט הקשר ({key:47:3}). לנחיתה UHF 1 חוזר לערוץ 5. מטוס תדלוק: גדעון, UHF 2, ערוץ 7, מרגע שהוא באוויר; הקריאות בדף מטוס התדלוק בתפריט הקשר ({key:47:4}). המדריכה בקשר. מילת קוד: \"סיום קרב\"."
           }
         ]
       },
@@ -2736,7 +2979,8 @@
           "en": "UHF 2 to preset 7, the tanker",
           "he": "יש להעביר את UHF 2 לערוץ 7, מטוס התדלוק",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -2760,7 +3004,8 @@
           "en": "AIR REFUEL page: MASTER ARM SAFE; SLIPWAY OPEN",
           "he": "יש להעביר את MASTER ARM ל-SAFE ואת SLIPWAY ל-OPEN, לפי דף התדלוק האווירי",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -2793,7 +3038,8 @@
           "en": "UHF 2 back to preset 8, the flight",
           "he": "יש להחזיר את UHF 2 לערוץ 8, תדר המבנה",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         },
         {
@@ -2821,7 +3067,8 @@
             "he": "המנועים כבויים: הסוף"
           },
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ]
         }
       ]

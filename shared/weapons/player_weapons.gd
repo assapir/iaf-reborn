@@ -414,8 +414,10 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 		and str(Settings.airframe(jet_type).get("delivery", "")) == "f15e"
 		and host.get("cockpit") != null
 	)
-	# Ours: one bomb a press on the F-15I, which has no PAIRS / SGL control (its PACS pages are not public; inferred).
-	release_pairs = release_pairs and not f15e_delivery
+	# Ours: one bomb a press on the F-15I and the Baz, which have no PAIRS / SGL control (their PACS pages are not
+	# public; inferred).
+	var single: bool = Settings.airframe(jet_type).get("weapons", {}).get("single_release", false)
+	release_pairs = release_pairs and not f15e_delivery and not single
 	var pit = host.get("cockpit")  # the F-16's real MFDs (Settings.real_mfd: its definition's mfd) in this cockpit
 	modern_f16 = (
 		Settings.modern_mfds() and pit != null and Settings.real_mfd(Settings.cockpit_folder(pit.cockpit_dir)) != ""

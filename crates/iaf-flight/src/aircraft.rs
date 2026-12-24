@@ -340,6 +340,8 @@ pub struct ApView {
     /// Modern IAF's 6-DoF: the jet's own flare ceiling, rad ([`crate::sixdof::jets::Jet::flare_pitch`]); None: the
     /// shared one.
     pub flare_pitch: Option<f32>,
+    /// Modern IAF's 6-DoF: the jet's own overhead ([`crate::sixdof::jets::Jet::overhead`]).
+    pub overhead: Option<(f32, f32)>,
     /// Modern IAF's 6-DoF, airborne with an autopilot loop flying: the load factor the wing gives at this speed at
     /// the first α of [`crate::autopilot::REAL_CIRCUIT`], and the level speed, m/s, of its second; the landing
     /// circuit's legs fly inside them. None on the original model, whose circuit stays the original's.
@@ -347,6 +349,8 @@ pub struct ApView {
     /// Modern IAF's 6-DoF: its lever is the real throttle (0.74 military), so the autopilot's ground laws for an AI
     /// jet use their own levers there (`autopilot::Laws::taxi_thr`); false on the original model.
     pub sixdof: bool,
+    /// The F-15s' nosewheel steering button (the wide range, ±45°; `sixdof::gear::F15Brakes::nws_deg`).
+    pub nws_button: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -2689,8 +2693,10 @@ impl Aircraft {
             final_speed: None,
             nose_pitch: None,
             flare_pitch: None,
+            overhead: None,
             circuit: None,
             sixdof: false,
+            nws_button: false,
         }
     }
 

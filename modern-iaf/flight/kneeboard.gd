@@ -40,7 +40,7 @@ const GAP := 18.0
 const MIN_SHOWN := 220.0
 const RING := Color("6699ff")
 const NAVY := Color(0, 0, 0.333, 0.85)
-const JETS := {"f16i": "F-16I", "f16d": "F-16D", "f35i": "F-35I", "f15i": "F-15I"}
+const JETS := {"f16i": "F-16I", "f16d": "F-16D", "f35i": "F-35I", "f15i": "F-15I", "f15c": "F-15C"}
 
 var flight: Node  # sim_flight.gd
 var board: Notebook
@@ -621,10 +621,11 @@ static func _dial(c3d: Node, node: Node3D, radius: float) -> Dictionary:
 
 
 ## The 3D cockpit's needle that reads property `prop` (its animation, <model>.json), null for none. By the property, as
-## the model's node names change when it is rebuilt.
+## the model's node names change when it is rebuilt; by the needle's name where two dials read one
+## property (the F-15C's).
 static func _gauge(c3d: Node, prop: String) -> Node3D:
 	for a in c3d._anims:
-		if prop != "" and String(a[2][0].get("prop", "")) == prop:
+		if prop != "" and prop in [String(a[2][0].get("prop", "")), String(a[0].name)]:
 			return a[0]
 	return null
 

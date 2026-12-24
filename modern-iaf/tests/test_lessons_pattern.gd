@@ -12,7 +12,7 @@
 extends "res://../modern-iaf/tests/instructor_base.gd"
 
 const SECTIONS := ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"]
-const JETS := {"f16d": "David", "f16i": "Ramon", "f35i": "Nevatim", "f15i": "Hatzerim"}
+const JETS := {"f16d": "David", "f16i": "Ramon", "f35i": "Nevatim", "f15i": "Hatzerim", "f15c": "TelNof"}
 
 
 func run() -> void:

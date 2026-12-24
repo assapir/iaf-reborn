@@ -464,9 +464,9 @@ Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 | unit record with stores | `f15i.json` (stations, racks, real load) | `f15c.json` (stations, four ready-made loads) |
 | exterior, tail numbers | `raam.rs`, `f15i.tail.json` | `raam.rs` `BAZ`, `f15c.tail.json` (§6) |
 | 3D cockpit | `shared/extra/models/cockpit3d/f15i.glb`, `modern-iaf/data/planes/f15i/cockpit/` | the model `f15c.glb` (§3.3); its layout file waits in `tools/f15c/cockpit.json` |
-| switches, checklist, card | `modern-iaf/data/checklists/f15i.json` | none |
+| switches, checklist, card | `modern-iaf/data/checklists/f15i.json` | `modern-iaf/data/checklists/f15c.json` |
 | hangar still, front drawing, Arming art | made by setup | made by setup |
-| course, calls, notebook | the course's `f15i` jet, 13 lessons | none |
+| course, calls, notebook | the course's `f15i` jet | the course's `f15c` jet: every lesson but low level by night and the dive bombs ([../training.md](../training.md) §16.14), its recorded lines and its notebook pages |
 | parking | four Hatzerim spots | one apron spot in `llek.json`; four shelter spots S5 to S8 in `parking.json` that `llek.json` (no shelters) does not define |
 | campaign | 69 Squadron's strike and hunt four-ships | none: the Tel Nof F-15 sorties of §2.5 have no flight |
 | keys, controls doc, strings, terms | the F-15 HOTAS and UFC records | the F-15C's names (§5 N7) |
@@ -476,7 +476,7 @@ Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 
 ## 9. Proposed plan
 
-Phases 1, 2, 4a to 4e and 5 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
+Phases 1, 2, 4a to 4e, 5 and 6 and the model of phase 3 are built. Every other row is proposed: none is decided. The order is the Ra'am's: flyable first, then the Sufa's equal. Each phase
 ends playable and testable. Each one updates [../status.md](../status.md), the controls doc and this page. Each
 visible phase (2, 3, 4 drawings, the front end) waits on its own branch with before / after pictures on the Approvals
 page until the user says yes. A model or cockpit look is matched to its reference photo from the same camera.
@@ -492,7 +492,7 @@ page until the user says yes. A model or cockpit look is matched to its referenc
 | 4d EW (built, 24 December 2026, §11.2, §11.6) | the warning scope over `ews.rs`, the EL/L-8222 pod's jammer, chaff and flares; no MAW until sourced | data / adapted | S |
 | 4e Navigation, Betty (built, 24 December 2026, §11.5, §11.6) | INS / GPS, TACAN, ILS; the F-15C's voice set | data | S |
 | 5 Weapons and stores | the stations by TO 1F-15A-1, the CFT missile stations, a Python 4 and an EL/L-8222 record, the real loads of §2.3, the one-load rule on the loadout screen, presets and mission defaults | data | M |
-| 6 Training | the checklist and card from TO 1F-15A-1 (JFS start as the Ra'am's), the course's `f15c` jet at Tel Nof, its lessons and notebook pages | data difference over the course machinery | M |
+| 6 Training (built, 24 December 2026, [../training.md](../training.md) §16.14) | the checklist and card from TO 1F-15A-1 (JFS start as the Ra'am's), the course's `f15c` jet at Tel Nof, its lessons and notebook pages | data difference over the course machinery | M |
 | 7 Manuals and guides | the Baz's flight manual after its outline is agreed; pilot guides only as planned with the user | the manuals' build | L |
 | 8 Missions, campaign, front end | Tel Nof's Scramble start, 133 / 106 Squadron flights in the campaign (§2.5), strings and terms, credits, the showcase and Approvals pictures | the campaign planner | M |
 | later | the F-15D (two seats, the satcom dome; flown from the front); the F-15A/B | data difference | M |

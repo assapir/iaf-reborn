@@ -6,7 +6,8 @@
         "f16d": "f16d_navigation_steerpoints",
         "f16i": "f16i_navigation_steerpoints",
         "f35i": "f35i_navigation_steerpoints",
-        "f15i": "f15i_navigation_steerpoints"
+        "f15i": "f15i_navigation_steerpoints",
+        "f15c": "f15c_navigation_steerpoints"
       },
       "briefing": {
         "mission": [
@@ -33,7 +34,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After this lesson you can fly a route of steerpoints on the HUD's steering and the HSI, step them, pass each within half a mile, hold the height within 100 ft and reach the last one within 15 seconds of the plan.",
             "he": "בסיום התרגול הזה תדעו לטוס מסלול של נקודות ציון לפי ההיגוי ב-HUD וב-HSI, להחליף נקודות ציון, לעבור כל נקודה במרחק של עד חצי מייל ולהחזיק גובה בתוך 100 רגל, תוך עמידה בזמן המתוכנן לנקודה האחרונה, עד 15 שניות."
@@ -61,6 +63,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
             "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Two {jet}s: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
+            "he": "שני מטוסי {jet}: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -91,6 +100,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The route: four steerpoints over the northern Negev, about 60 NM from steerpoint 1 to steerpoint 4; the jet already holds them.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. המסלול: ארבע נקודות ציון מעל צפון הנגב, כ-60 מייל מנקודה 1 עד נקודה 4; הנקודות כבר במטוס."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The route: four steerpoints over the Lachish hills and the northern Negev, about 66 NM from steerpoint 1 to steerpoint 4; the jet already holds them.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. המסלול: ארבע נקודות ציון מעל גבעות לכיש וצפון הנגב, כ-66 מייל מנקודה 1 עד נקודה 4; הנקודות כבר במטוס."
           }
         ],
         "execution": [
@@ -127,6 +143,13 @@
             "he": "ההיגוי: סמן ההיגוי בסרגל הכיוון ב-HUD וה-HSI ב-MPD הימני (במצב NAV, ברירת המחדל שלו) מצביעים על נקודת הציון שנבחרה; {key:39} עובר לנקודה הבאה, {key:40} חוזר לקודמת. בפינה הימנית התחתונה של ה-HUD מופיעים NAV ומספר הנקודה, הטווח והזמן עד אליה; ב-DATA 1, הדף הראשון של ה-UFC, מופיעים הכיוון והטווח (PB1 עובר לזמן עד אליה; DATA, ‏{key:169}, מחליף בין DATA 1 ל-DATA 2). אם ב-MPD הימני מוצג דף אחר, Castle ימינה ({key:150}) מעביר אותו ל-HSI."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Steering: the steering knob (front panel, centre column) at NAV, where it stands by default. The HUD's vertical steering bar moves toward the steerpoint picked: turn toward it until it is centred. The bearing pointer of the HSI, on the front panel, points to the same steerpoint; {key:39} steps to the next one, {key:40} back. The HUD's lower right shows NAV with its number, the range and the time to go; the strip at the foot of every UFCD page shows its number, bearing, range and time (the leftmost key under the glass steps the time: TOT, ETE, ETA).",
+            "he": "ההיגוי: בורר ההיגוי (הלוח הקדמי, הטור המרכזי) ב-NAV, ברירת המחדל שלו. פס ההיגוי האנכי ב-HUD זז לצד של נקודת הציון שנבחרה: יש לפנות לכיוונו עד שהוא במרכז. מחט הכיוון ב-HSI שבלוח הקדמי מצביעה על אותה נקודה; {key:39} עובר לנקודה הבאה, {key:40} חוזר לקודמת. בפינה הימנית התחתונה של ה-HUD מופיעים NAV ומספר הנקודה, הטווח והזמן עד אליה; בשורה התחתונה של כל דף ב-UFCD מופיעים מספר הנקודה, הכיוון, הטווח והזמן (הלחצן השמאלי ביותר מתחת למסך מחליף את הזמן: TOT, ‏ETE, ‏ETA)."
+          },
+          {
             "en": "Steerpoint 1 starts the clock. Each leg at 420 kt and 15,000 ft; at each steerpoint turn at once to the next. Steerpoint 4 is the last, on the runway's line: the plan puts it a set time after steerpoint 1, so hold the speed and correct the time by a few knots.",
             "he": "נקודת ציון 1 מתחילה את מדידת הזמן. כל קטע ב-420 קשר וב-15,000 רגל; בכל נקודה יש לפנות מיד לנקודה הבאה. נקודה 4 היא האחרונה, על קו המסלול: התכנון קובע לה זמן מנקודה 1, ולכן יש להחזיק מהירות ולתקן את הזמן בכמה קשרים.",
             "diagram": "route_medium"
@@ -149,6 +172,13 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "Home: a straight-in to runway {runway}. 10 NM out at 3,000 ft above the field, gear down below 250 kt, three green, FLAP down; the 3° path at the on-speed angle of attack, 20 to 22 units.",
+            "he": "יש לחזור בגישה ישירה למסלול {runway}: 10 מייל בחוץ, 3,000 רגל מעל הבסיס; מתחת ל-250 קשר להוריד כן, לוודא שלושה ירוקים ולהוריד מדפים; שיפוע 3° בזווית התקפה לנחיתה, 20 עד 22 יחידות."
+          },
+          {
+            "jets": [
               "f16d",
               "f16i",
               "f35i"
@@ -158,7 +188,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After landing: clear the runway, the after-landing checks, taxi to the shelter and shut down with the checklist. The lesson ends with both engines off on the spot.",
             "he": "אחרי הנחיתה יש לפנות את המסלול, לבצע בדיקות אחרי נחיתה, להסיע לדת\"ק ולכבות לפי הבד\"ח. התרגול מסתיים כששני המנועים כבויים בעמדה."
@@ -181,7 +212,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Stay on the route, within 5 NM of each leg, between 10,000 and 20,000 ft. Bingo: 3,000 lb, then straight home. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise.",
             "he": "על המסלול, עד 5 מייל מכל קטע, בין 10,000 ל-20,000 רגל. בינגו: 3,000 ליברות, ואז ישר הביתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל."
@@ -206,7 +238,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
@@ -258,7 +291,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Straight-in: 10 NM, 3,000 ft; gear down, FLAP down",
           "he": "יש לגשת ישירות: 10 מייל, 3,000 רגל; להוריד כן ומדפים",
@@ -282,7 +316,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Clear the runway; shelter; shut down",
           "he": "יש לפנות את המסלול, להסיע לדת\"ק ולכבות",
@@ -343,7 +378,8 @@
             "aligned"
           ],
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "lines": [
             {
@@ -371,7 +407,8 @@
             "climb_out"
           ],
           "jets": [
-            "f35i"
+            "f35i",
+            "f15c"
           ],
           "lines": [
             {
@@ -461,7 +498,8 @@
         "f16d": "f16d_navigation_low_level",
         "f16i": "f16i_navigation_low_level",
         "f35i": "f35i_navigation_low_level",
-        "f15i": "f15i_navigation_low_level"
+        "f15i": "f15i_navigation_low_level",
+        "f15c": "f15c_navigation_low_level"
       },
       "briefing": {
         "mission": [
@@ -498,6 +536,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
             "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Two {jet}s: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
+            "he": "שני מטוסי {jet}: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -528,6 +573,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The route: four steerpoints over the northern Negev, the Negev highlands and the Arava down to the Dead Sea; the jet already holds them.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. המסלול: ארבע נקודות ציון מעל צפון הנגב, הר הנגב והערבה עד ים המלח; הנקודות כבר במטוס."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The route: four steerpoints over the Lachish hills and the northern Negev, then back north toward {base}; the jet already holds them.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. המסלול: ארבע נקודות ציון מעל גבעות לכיש וצפון הנגב, ומשם חזרה צפונה לכיוון {base}; הנקודות כבר במטוס."
           }
         ],
         "execution": [
@@ -564,8 +616,29 @@
             "he": "ההיגוי: סמן ההיגוי בסרגל הכיוון ב-HUD וה-HSI ב-MPD הימני (במצב NAV, ברירת המחדל שלו) מצביעים על נקודת הציון שנבחרה; {key:39} עובר לנקודה הבאה, {key:40} חוזר לקודמת. בפינה הימנית התחתונה של ה-HUD מופיעים NAV ומספר הנקודה, הטווח והזמן עד אליה; ב-DATA 1, הדף הראשון של ה-UFC, מופיעים הכיוון והטווח (PB1 עובר לזמן עד אליה; DATA, ‏{key:169}, מחליף בין DATA 1 ל-DATA 2). אם ב-MPD הימני מוצג דף אחר, Castle ימינה ({key:150}) מעביר אותו ל-HSI."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Steering: the steering knob (front panel, centre column) at NAV, where it stands by default. The HUD's vertical steering bar moves toward the steerpoint picked: turn toward it until it is centred. The bearing pointer of the HSI, on the front panel, points to the same steerpoint; {key:39} steps to the next one, {key:40} back. The HUD's lower right shows NAV with its number, the range and the time to go; the strip at the foot of every UFCD page shows its number, bearing, range and time (the leftmost key under the glass steps the time: TOT, ETE, ETA).",
+            "he": "ההיגוי: בורר ההיגוי (הלוח הקדמי, הטור המרכזי) ב-NAV, ברירת המחדל שלו. פס ההיגוי האנכי ב-HUD זז לצד של נקודת הציון שנבחרה: יש לפנות לכיוונו עד שהוא במרכז. מחט הכיוון ב-HSI שבלוח הקדמי מצביעה על אותה נקודה; {key:39} עובר לנקודה הבאה, {key:40} חוזר לקודמת. בפינה הימנית התחתונה של ה-HUD מופיעים NAV ומספר הנקודה, הטווח והזמן עד אליה; בשורה התחתונה של כל דף ב-UFCD מופיעים מספר הנקודה, הכיוון, הטווח והזמן (הלחצן השמאלי ביותר מתחת למסך מחליף את הזמן: TOT, ‏ETE, ‏ETA)."
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Low level: 500 ft above the ground at 420 kt. The eyes outside, on the ground ahead; a glance inside for the steering, the radar altimeter and the time. Over a ridge, climb before it and keep the height above it; in a turn, the nose up a little: the bank takes height.",
             "he": "בגובה נמוך: 500 רגל מעל הקרקע ב-420 קשר. העיניים בחוץ, על הקרקע שלפנים; מבט קצר פנימה להיגוי, למד הגובה הרדיו ולזמן. לפני רכס יש לטפס ולשמור גובה מעליו; בפנייה יש להרים מעט את האף, כי ההטיה מורידה גובה.",
+            "diagram": "low_level"
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Low level: 500 ft above the ground at 420 kt. The Baz has no radar altimeter: the eyes outside judge the height, by the size of trees, houses and roads. The HUD's altitude is above sea level and checks them: the ground at steerpoints 1 to 4 is at about 600, 750, 1,750 and 1,250 ft, so 500 ft above it reads about 1,100, 1,250, 2,250 and 1,750 ft. These numbers hold at the steerpoints only; in between, follow the ground. The highest ground is halfway from steerpoint 3 to 4, about 2,200 ft: at least 2,700 ft on the HUD there. Over a ridge, climb before it; in a turn, the nose up a little: the bank takes height.",
+            "he": "בגובה נמוך: 500 רגל מעל הקרקע ב-420 קשר. לבז אין מד גובה רדיו: את הגובה מעריכים בעיניים, בחוץ, לפי גודל העצים, הבתים והכבישים. הגובה ב-HUD נמדד מעל פני הים ומשמש לבדיקה: הקרקע בנקודות 1 עד 4 בגובה של כ-600, 750, 1,750 ו-1,250 רגל, ולכן 500 רגל מעליה הם כ-1,100, 1,250, 2,250 ו-1,750 רגל ב-HUD. המספרים נכונים בנקודות עצמן בלבד; ביניהן יש לעקוב אחרי הקרקע. הקרקע הגבוהה ביותר היא באמצע הדרך מנקודה 3 לנקודה 4, כ-2,200 רגל: שם לפחות 2,700 רגל ב-HUD. לפני רכס יש לטפס; בפנייה יש להרים מעט את האף, כי ההטיה מורידה גובה.",
             "diagram": "low_level"
           },
           {
@@ -590,6 +663,13 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "Home: a straight-in to runway {runway}. 10 NM out at 3,000 ft above the field, gear down below 250 kt, three green, FLAP down; the 3° path at the on-speed angle of attack, 20 to 22 units.",
+            "he": "יש לחזור בגישה ישירה למסלול {runway}: 10 מייל בחוץ, 3,000 רגל מעל הבסיס; מתחת ל-250 קשר להוריד כן, לוודא שלושה ירוקים ולהוריד מדפים; שיפוע 3° בזווית התקפה לנחיתה, 20 עד 22 יחידות."
+          },
+          {
+            "jets": [
               "f16d",
               "f16i",
               "f35i"
@@ -599,7 +679,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After landing: clear the runway, the after-landing checks, taxi to the shelter and shut down with the checklist. The lesson ends with both engines off on the spot.",
             "he": "אחרי הנחיתה יש לפנות את המסלול, לבצע בדיקות אחרי נחיתה, להסיע לדת\"ק ולכבות לפי הבד\"ח. התרגול מסתיים כששני המנועים כבויים בעמדה."
@@ -622,7 +703,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Stay within 3 NM of each leg. Climb at once to 2,000 ft above the ground if the ground ahead is unclear. Never below 300 ft above the ground on the low-level legs. Bingo: 3,000 lb, then straight home. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise.",
             "he": "עד 3 מייל מכל קטע. אם הקרקע שלפנים לא ברורה, יש לטפס מיד ל-2,000 רגל מעל הקרקע. בקטעים הנמוכים לא לרדת מתחת ל-300 רגל מעל הקרקע. בינגו: 3,000 ליברות, ואז ישר הביתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל."
@@ -647,7 +729,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
@@ -699,7 +782,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Straight-in: 10 NM, 3,000 ft; gear down, FLAP down",
           "he": "יש לגשת ישירות: 10 מייל, 3,000 רגל; להוריד כן ומדפים",
@@ -723,7 +807,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Clear the runway; shelter; shut down",
           "he": "יש לפנות את המסלול, להסיע לדת\"ק ולכבות",
@@ -784,7 +869,8 @@
             "aligned"
           ],
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "lines": [
             {
@@ -812,7 +898,8 @@
             "climb_out"
           ],
           "jets": [
-            "f35i"
+            "f35i",
+            "f15c"
           ],
           "lines": [
             {
@@ -902,7 +989,8 @@
         "f16d": "f16d_navigation_instruments",
         "f16i": "f16i_navigation_instruments",
         "f35i": "f35i_navigation_instruments",
-        "f15i": "f15i_navigation_instruments"
+        "f15i": "f15i_navigation_instruments",
+        "f15c": "f15c_navigation_instruments"
       },
       "briefing": {
         "mission": [
@@ -939,6 +1027,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
             "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Two {jet}s: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
+            "he": "שני מטוסי {jet}: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -976,6 +1071,13 @@
             "he": "לפני ההמראה יש לכוון את ה-TACAN של {base} ב-UFC: ‏MENU ({key:164}), את הערוץ מדף הקשר בפנקס בספרות המקלדת ({key:152} עד {key:161}), ואז את לחצן TCN, ‏PB2 ({key:162} ואחריו {key:153}). ה-HSI ב-MPD הימני מראה את הכיוון לתחנה, ולמטה משמאל את הטווח אליה; מצב TCN שלו (PB6, בלחיצה) מציג את חץ ה-CRS ואת הסטייה ממנו לפי ה-TACAN, ו-NAV (PB10) מחזיר למסלול לנקודות הגישה. ה-ILS פועל (MENU 2) ולא דורש כיוון: הוא משרת את מסלול {runway}."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Before the take-off set {base}'s TACAN on the UFCD: MENU ({key:164}) to MENU 1, the channel from the notebook's RADIO page on the keypad's digits ({key:152} to {key:161}), then TCN's button, the second on the left ({key:162}, then {key:153}). The steering knob (front panel, centre column) at TCN: the HUD's lower right shows TCN and the range, and the HSI's bearing pointer points to the station; the HSI's course knob set to the runway's heading, its deviation bar shows the side the line is on. Back to NAV for the fixes. The ILS is on (MENU 2) and needs no setting: it serves runway {runway}.",
+            "he": "לפני ההמראה יש לכוון את ה-TACAN של {base} ב-UFCD: ‏MENU ({key:164}) עד MENU 1, את הערוץ מדף הקשר בפנקס בספרות המקלדת ({key:152} עד {key:161}), ואז את לחצן TCN, השני משמאל ({key:162} ואחריו {key:153}). כשבורר ההיגוי (הלוח הקדמי, הטור המרכזי) ב-TCN, בפינה הימנית התחתונה של ה-HUD מופיעים TCN והטווח, ומחט הכיוון ב-HSI מצביעה על התחנה; יש לכוון את בורר ה-CRS של ה-HSI לכיוון המסלול, ופס הסטייה מראה באיזה צד נמצא הקו. לנקודות הגישה יש להחזיר את הבורר ל-NAV. ה-ILS פועל (MENU 2) ולא דורש כיוון: הוא משרת את מסלול {runway}."
+          },
+          {
             "en": "Take off and climb on the runway heading into the cloud: from here on the attitude, the height and the heading come from the instruments. At 6,000 ft above the field turn to steerpoint 1, the first fix, and level at 5,000 ft above the field.",
             "he": "יש להמריא ולטפס בכיוון המסלול לתוך הענן: מכאן והלאה הגובה, הכיוון והמצב של המטוס נלקחים רק מהמכשירים. ב-6,000 רגל מעל הבסיס יש לפנות לנקודת ציון 1, נקודת הגישה הראשונה, ולהתיישר ב-5,000 רגל מעל הבסיס.",
             "at": "lineup"
@@ -992,7 +1094,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "The fixes: steerpoint 1 at 12 NM from the TACAN, 5,000 ft above the field, 300 kt; on to steerpoint 2 at 10 NM, descending to 3,000 ft above the field, still 300 kt, on the runway's line.",
             "he": "נקודות הגישה: נקודת ציון 1 ב-12 מייל מה-TACAN, 5,000 רגל מעל הבסיס, 300 קשר; משם לנקודת ציון 2 ב-10 מייל, בירידה ל-3,000 רגל מעל הבסיס, עדיין 300 קשר, על קו המסלול.",
@@ -1016,6 +1119,13 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "The ILS: at steerpoint 2 throttles back, below 250 kt gear down and FLAP down, and the steering knob to ILS/NAV: the HUD shows the ILS only with the knob there and the gear handle down. The HUD's steering bar and the HSI's deviation bar, its course on the runway's heading, move to the localizer; hold them centred with small heading changes. The glide slope comes down to meet you at about 9.4 NM, soon after steerpoint 2: slow to the on-speed angle of attack, 20 to 22 units, and follow it down; the glide path is 3°. On it the HUD adds a horizontal bar, and the two make a cross: keep it centred. At 200 ft above the field, the decision height: land with the runway in sight, else go around.",
+            "he": "ה-ILS: בנקודת ציון 2 יש להוריד דחף, מתחת ל-250 קשר להוריד כן ומדפים, ולהעביר את בורר ההיגוי ל-ILS/NAV: ה-HUD מציג את ה-ILS רק כשהבורר שם וידית הכן למטה. פס ההיגוי ב-HUD ופס הסטייה ב-HSI, כשה-CRS על כיוון המסלול, עוברים ל-Localizer; יש להחזיק אותם במרכז בשינויי כיוון קטנים. בכ-9.4 מייל, זמן קצר אחרי נקודה 2, מגיעים ל-Glideslope: יש להאט לזווית התקפה לנחיתה, 20 עד 22 יחידות, ולרדת לאורכו; זווית הגלישה 3°. עליו מופיע ב-HUD גם פס אופקי, ושני הפסים יוצרים צלב: יש להחזיק אותו במרכז. ב-200 רגל מעל הבסיס, גובה ההחלטה: נוחתים כשהמסלול נראה, אחרת הליכה סביב."
+          },
+          {
+            "jets": [
               "f16d",
               "f16i",
               "f35i"
@@ -1025,7 +1135,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After landing: clear the runway, the after-landing checks, taxi to the shelter and shut down with the checklist. The lesson ends with both engines off on the spot.",
             "he": "אחרי הנחיתה יש לפנות את המסלול, לבצע בדיקות אחרי נחיתה, להסיע לדת\"ק ולכבות לפי הבד\"ח. התרגול מסתיים כששני המנועים כבויים בעמדה."
@@ -1048,7 +1159,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Stay on the runway's line and above 3,000 ft above the field until steerpoint 2. Lost the ILS: climb to 5,000 ft above the field on the runway heading and call the tower. Bingo: 3,000 lb, then straight home. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise.",
             "he": "על קו המסלול ומעל 3,000 רגל מעל הבסיס עד נקודת ציון 2. אם ה-ILS אבד: לטפס ל-5,000 רגל מעל הבסיס בכיוון המסלול ולקרוא למגדל. בינגו: 3,000 ליברות, ואז ישר הביתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל."
@@ -1073,7 +1185,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
@@ -1112,6 +1225,13 @@
           "he": "יש לכוון TACAN {base} ב-UFC (MENU, ‏TCN)"
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "en": "TACAN {base} on the UFCD (MENU 1, TCN)",
+          "he": "יש לכוון TACAN {base} ב-UFCD (MENU 1, ‏TCN)"
+        },
+        {
           "en": "Take-off into the cloud; on the instruments",
           "he": "יש להמריא לתוך הענן ולטוס לפי המכשירים"
         },
@@ -1127,7 +1247,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Steerpoint 1: 12 NM, 5,000 ft, 300 kt",
           "he": "נקודת ציון 1: 12 מייל, 5,000 רגל, 300 קשר",
@@ -1162,6 +1283,17 @@
           }
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Past 2: below 250 kt gear, FLAP down; knob ILS/NAV; 21 units",
+          "he": "אחרי נקודה 2: מתחת ל-250 קשר כן ומדפים; בורר ל-ILS/NAV; ‏21 יחידות",
+          "wait": {
+            "en": "three green",
+            "he": "שלושה ירוקים"
+          }
+        },
+        {
           "en": "200 ft: runway in sight, land; else go around",
           "he": "200 רגל: מסלול נראה, לנחות; אחרת הליכה סביב"
         },
@@ -1180,7 +1312,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Clear the runway; shelter; shut down",
           "he": "יש לפנות את המסלול, להסיע לדת\"ק ולכבות",
@@ -1251,6 +1384,22 @@
           ]
         },
         {
+          "id": "tacan_baz",
+          "when": [
+            "idle",
+            "aligned"
+          ],
+          "lines": [
+            {
+              "en": "Engines are good. Let's set the TACAN for the base on the up-front display, then call the tower and taxi to {rwy}.",
+              "he": "המנועים תקינים. נכוון את ה-TACAN לבסיס ב-UFCD, ואז נבקש מהמגדל הסעה ונסיע למסלול {rwy}."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "lined_up",
           "when": [
             "lined_up"
@@ -1269,7 +1418,8 @@
             "climb_out"
           ],
           "jets": [
-            "f35i"
+            "f35i",
+            "f15c"
           ],
           "lines": [
             {
@@ -1336,6 +1486,21 @@
           ]
         },
         {
+          "id": "sp2_baz",
+          "when": [
+            "steerpoint:2"
+          ],
+          "lines": [
+            {
+              "en": "Fix two. Power back, and under two-fifty we put the gear and flaps down. Steering knob to ILS NAV, so the HUD shows the ILS; when the glide slope comes down, we follow it.",
+              "he": "נקודה 2. נוריד דחף, ומתחת ל-250 נוריד כן ומדפים. בורר ההיגוי ל-ILS/NAV, כדי שה-HUD יציג את ה-ILS; כשנגיע לזווית הגלישה, נרד לאורכה."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "final",
           "when": [
             "final"
@@ -1379,7 +1544,8 @@
         "f16d": "f16d_navigation_systems",
         "f16i": "f16i_navigation_systems",
         "f35i": "f35i_navigation_systems",
-        "f15i": "f15i_navigation_systems"
+        "f15i": "f15i_navigation_systems",
+        "f15c": "f15c_navigation_systems"
       },
       "briefing": {
         "mission": [
@@ -1400,7 +1566,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "One {jet} from {base}, runway {runway}, by day: systems failures. A landing gear fault on the take-off, then a generator failure and a flight control (CAS) fault on the way out toward steerpoint 2 at 12,000 ft; back to a planned straight-in landing.",
             "he": "{jet}, {base}, מסלול {runway}, יום. תקלות מערכות: תקלת כן נסע בהמראה, ואז, בדרך לנקודת ציון 2 ב-12,000 רגל, תקלת גנרטור ותקלת בקרת טיסה (CAS). חזרה לגישה ישירה מתוכננת ונחיתה."
@@ -1424,7 +1591,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After this lesson you can recognise each failure by MASTER CAUTION and the voice, run its steps from the notebook's EMERGENCY tab, keep the speed under the gear's limit with the gear stuck down, fly gently with a CAS fault, and land straight in, holding the height within 100 ft while you work.",
             "he": "בסיום התרגול הזה תדעו לזהות כל תקלה לפי MASTER CAUTION והקול, לבצע את צעדיה מלשונית החירום בפנקס, לשמור מהירות מתחת למגבלת הכן כשהכן תקוע למטה, להטיס בעדינות כשה-CAS תקול ולנחות בגישה ישירה, תוך החזקת הגובה בתוך 100 רגל בזמן העבודה."
@@ -1452,6 +1620,13 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
             "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Two {jet}s: Kidon 1, yours, and the instructor's, Kidon 2, which joins you after the take-off and talks on the radio. {base} tower on the radio.",
+            "he": "שני מטוסי {jet}: כידון 1 (אתם) וכידון 2 (המדריכה), שמצטרפת אחרי ההמראה ומדברת בקשר. מגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -1482,6 +1657,13 @@
             ],
             "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The way out: steerpoints 1 and 2 over the northern Negev, at 12,000 ft.",
             "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. הדרך החוצה: נקודות ציון 1 ו-2 מעל צפון הנגב, ב-12,000 רגל."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Day, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The way out: steerpoints 1 and 2 over the Lachish hills and the northern Negev, at 12,000 ft.",
+            "he": "יום, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. הדרך החוצה: נקודות ציון 1 ו-2 מעל גבעות לכיש וצפון הנגב, ב-12,000 רגל."
           }
         ],
         "execution": [
@@ -1506,6 +1688,14 @@
             ],
             "en": "Take off and climb toward steerpoint 1 to 12,000 ft: 420 kt with the gear up, below 300 kt with it down. The failures come one after the other; the lesson's briefing names them, the flight does not say when.",
             "he": "יש להמריא ולטפס לכיוון נקודת ציון 1 ל-12,000 רגל: 420 קשר כשהכן למעלה, מתחת ל-300 קשר כשהוא למטה. התקלות מגיעות בטיסה בזו אחר זו; התדריך מציג אותן, והטיסה לא מודיעה מתי.",
+            "at": "lineup"
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Take off and climb toward steerpoint 1 to 12,000 ft: 420 kt with the gear up, below 250 kt with it down. The failures come one after the other; the lesson's briefing names them, the flight does not say when.",
+            "he": "יש להמריא ולטפס לכיוון נקודת ציון 1 ל-12,000 רגל: 420 קשר כשהכן למעלה, מתחת ל-250 קשר כשהוא למטה. התקלות מגיעות בטיסה בזו אחר זו; התדריך מציג אותן, והטיסה לא מודיעה מתי.",
             "at": "lineup"
           },
           {
@@ -1537,6 +1727,20 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "The failures, each with MASTER CAUTION and the voice. The gear stuck down on the take-off: the gear handle's light stays on with the handle up; below 250 kt the handle back DOWN, three green, and it stays there to a planned full-stop landing. One generator, L GEN or R GEN OUT on the EMERGENCY tab: the other one carries the jet; check the hydraulic gauges, cycle the failed side's GEN switch only (ENGINE CONTROL panel, right console), still out: OFF; land as soon as practical. The CAS: leave it on, below 250 kt, smooth inputs, a straight-in landing.",
+            "he": "התקלות, כל אחת עם MASTER CAUTION והקול. הכן תקוע למטה מההמראה: נורית ידית הכן נשארת דולקת כשהידית למעלה; מתחת ל-250 קשר להחזיר את הידית ל-DOWN, לוודא שלושה ירוקים ולהשאיר אותה כך עד נחיתה מתוכננת ועצירה. גנרטור אחד, L GEN OUT או R GEN OUT בלשונית החירום: הגנרטור השני מספק את כל החשמל; לבדוק את מדי הלחץ ההידראולי, להעביר רק את מתג ה-GEN של הצד התקול ל-OFF ובחזרה (לוח ENGINE CONTROL, הקונסולה הימנית), ואם הוא עדיין מנותק, ל-OFF; לנחות בהקדם המעשי. ה-CAS: לא לכבות אותו, מתחת ל-250 קשר, תנועות עדינות, נחיתה בגישה ישירה."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Other failures on the EMERGENCY tab, for the check rides. Hydraulic, the HYD light: PC1 or PC2 at zero needs no action, and a leak shuts itself off. With UTL A lost the gear handle does not lower the gear: below 250 kt the handle DOWN and the emergency landing gear handle pulled (front panel, lower left); on the runway, the nose wheel down and below 70 kt, the emergency brake handle (centre column). Both generators: only the UFCD stays lit; EMER BST ON out: EMERG GEN to ISOLATE, then MAN; then cycle GEN L, and after it GEN R. Trim runaway: the jet rolls by itself; hold the stick against it, PITCH RATIO and ROLL RATIO stay at AUTO. Transfer pump, XFER PUMP: the throttles back, below 3,500 lb an hour an engine, about 250 kt. After each one, land.",
+            "he": "תקלות נוספות בלשונית החירום, לקראת טיסות המבחן. הידראוליקה, נורית HYD: ‏PC1 או PC2 על אפס לא דורש פעולה, ודליפה נסגרת מעצמה. כש-UTL A אבד, ידית הכן לא מורידה את הכן: מתחת ל-250 קשר להעביר אותה ל-DOWN ולמשוך את ידית החירום של כן הנסע (הלוח הקדמי, למטה משמאל); על המסלול, כשגלגל האף על הקרקע ומתחת ל-70 קשר, למשוך את ידית בלם החירום (הטור המרכזי). שני הגנרטורים: רק ה-UFCD נשאר דולק; אם EMER BST ON כבויה, להעביר את EMERG GEN ל-ISOLATE ואז ל-MAN; אחר כך את GEN L ל-OFF ובחזרה, ואחריו את GEN R. בריחת קיזוז: המטוס מתגלגל מעצמו; להחזיק את הסטיק נגד הגלגול ולהשאיר את PITCH RATIO ואת ROLL RATIO ב-AUTO. משאבת העברת הדלק, נורית XFER PUMP: מצערות אחורה, פחות מ-3,500 ליברות לשעה לכל מנוע, כ-250 קשר. אחרי כל אחת מהן יש לנחות."
+          },
+          {
+            "jets": [
               "f16d",
               "f16i",
               "f35i"
@@ -1553,6 +1757,13 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "Home: a straight-in to runway {runway}. 10 NM out at 3,000 ft above the field, gear down below 250 kt, three green, FLAP down; the 3° path at the on-speed angle of attack, 20 to 22 units.",
+            "he": "יש לחזור בגישה ישירה למסלול {runway}: 10 מייל בחוץ, 3,000 רגל מעל הבסיס; מתחת ל-250 קשר להוריד כן, לוודא שלושה ירוקים ולהוריד מדפים; שיפוע 3° בזווית התקפה לנחיתה, 20 עד 22 יחידות."
+          },
+          {
+            "jets": [
               "f16d",
               "f16i",
               "f35i"
@@ -1562,7 +1773,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After landing: clear the runway, the after-landing checks, taxi to the shelter and shut down with the checklist. The lesson ends with both engines off on the spot.",
             "he": "אחרי הנחיתה יש לפנות את המסלול, לבצע בדיקות אחרי נחיתה, להסיע לדת\"ק ולכבות לפי הבד\"ח. התרגול מסתיים כששני המנועים כבויים בעמדה."
@@ -1585,7 +1797,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Stay within 20 NM of {base}, between 8,000 and 15,000 ft until the return. The failures are the lesson's own; any other trouble: \"knock it off\" and home. Bingo: 3,000 lb, then straight home. Alternate: Hatzerim. \"Knock it off\" from either jet ends the exercise.",
             "he": "עד 20 מייל מ{base}, בין 8,000 ל-15,000 רגל עד החזרה. התקלות הן חלק מהתרגול; כל בעיה אחרת: \"סיום קרב\" והביתה. בינגו: 3,000 ליברות, ואז ישר הביתה. שדה חלופי: חצרים. \"סיום קרב\" מכל מטוס עוצר את התרגיל."
@@ -1610,7 +1823,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
@@ -1637,7 +1851,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Take-off; to steerpoint 1, 12,000 ft",
           "he": "יש להמריא ולטוס לנקודת ציון 1, 12,000 רגל"
@@ -1677,7 +1892,15 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15c"
+          ],
+          "en": "Gear stuck down: below 250 kt, handle DOWN",
+          "he": "כן תקוע למטה: מתחת ל-250 קשר, הידית ב-DOWN"
+        },
+        {
+          "jets": [
+            "f15i",
+            "f15c"
           ],
           "en": "CAS fault: leave it on; below 250 kt",
           "he": "תקלת CAS: לא לכבות; מתחת ל-250 קשר"
@@ -1705,7 +1928,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Clear the runway; shelter; shut down",
           "he": "יש לפנות את המסלול, להסיע לדת\"ק ולכבות",
@@ -1766,7 +1990,8 @@
             "aligned"
           ],
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "lines": [
             {
@@ -1794,7 +2019,8 @@
             "climb_out"
           ],
           "jets": [
-            "f35i"
+            "f35i",
+            "f15c"
           ],
           "lines": [
             {
@@ -1818,6 +2044,21 @@
               "en": "The gear's stuck down. We keep it under three hundred knots the whole way, and plan a full-stop landing.",
               "he": "הכן תקוע למטה. נשמור מתחת ל-300 קשר כל הדרך, ונתכנן נחיתה עד עצירה."
             }
+          ]
+        },
+        {
+          "id": "gear_baz",
+          "when": [
+            "failure:gear_fault"
+          ],
+          "lines": [
+            {
+              "en": "The gear's stuck down. We keep it under two-fifty the whole way, leave the handle down, and plan a full-stop landing.",
+              "he": "הכן תקוע למטה. נשמור מתחת ל-250 קשר כל הדרך, הידית נשארת למטה, ונתכנן נחיתה עד עצירה."
+            }
+          ],
+          "jets": [
+            "f15c"
           ]
         },
         {
@@ -1855,7 +2096,8 @@
             "failure:standby_gains"
           ],
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "lines": [
             {
@@ -2434,19 +2676,46 @@
         "f16d": "f16d_navigation_check",
         "f16i": "f16i_navigation_check",
         "f35i": "f35i_navigation_check",
-        "f15i": "f15i_navigation_check"
+        "f15i": "f15i_navigation_check",
+        "f15c": "f15c_navigation_check"
       },
       "briefing": {
         "mission": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "One {jet} from {base}, runway {runway}, at night: check ride 3. Start-up, taxi, take-off; steerpoints 1 and 2 at 15,000 ft, steerpoints 3 and 4 at 1,000 ft above the ground; the TACAN to the fixes, steerpoints 5 and 6; the ILS to a landing; taxi back and shut down.",
             "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 3: התנעה, הסעה והמראה; נקודות ציון 1 ו-2 ב-15,000 רגל, נקודות 3 ו-4 ב-1,000 רגל מעל הקרקע; TACAN לנקודות הגישה, נקודות 5 ו-6; ILS עד נחיתה; הסעה חזרה וכיבוי."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet} from {base}, runway {runway}, at night: check ride 3. Start-up, taxi, take-off; steerpoints 1 to 3 at 15,000 ft; the descent to the fixes, steerpoints 4 and 5; the ILS to a landing; taxi back and shut down.",
+            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 3: התנעה, הסעה והמראה; נקודות ציון 1 עד 3 ב-15,000 רגל; ירידה לנקודות הגישה, נקודות 4 ו-5; ILS עד נחיתה; הסעה חזרה וכיבוי."
           }
         ],
         "target": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "This flight checks everything from phases 1 to 3, at night. The instructor gives no calls in flight; the notebook stays with you. One emergency already taught may come, unannounced.",
             "he": "בסיום התרגול הזה תדעו לבצע לבד ובלילה את כל מה שנלמד בשלבים 1 עד 3: להתניע, להמריא, לטוס מסלול בגובה ובגובה נמוך ולגשת בטיסת מכשירים לנחיתה, בלי הנחיות בטיסה ועם הפנקס בלבד, כולל טיפול בחירום שכבר נלמד, שעלול להגיע בלי הודעה מראש, תוך עמידה בזמנים ובגבולות."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "This flight checks phases 1 to 3 at night, without the low-level flying. The instructor gives no calls in flight; the notebook stays with you. One emergency already taught may come, unannounced.",
+            "he": "בסיום התרגול הזה תדעו לבצע לבד ובלילה את מה שנלמד בשלבים 1 עד 3, בלי הטיסה בגובה נמוך: להתניע, להמריא, לטוס מסלול בגובה בינוני ולגשת בטיסת מכשירים לנחיתה, בלי הנחיות בטיסה ועם הפנקס בלבד, כולל טיפול בחירום שכבר נלמד, שעלול להגיע בלי הודעה מראש, תוך עמידה בזמנים ובגבולות."
           }
         ],
         "enemy": [
@@ -2471,12 +2740,32 @@
             ],
             "en": "Two F-35I: Kidon 1, yours, and the instructor's, Kidon 2, which follows you and says nothing until the debrief. {base} ground and tower on the radio.",
             "he": "שני F-35I: כידון 1 (אתם) וכידון 2 (המדריכה), שעוקבת אחריכם ולא מדברת עד התחקיר. קרקע ומגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, Kidon 1, yours. The instructor on the radio, silent until the debrief. {base} ground and tower on the radio.",
+            "he": "כידון 1: {jet}. המדריכה בקשר, שותקת עד התחקיר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The route: steerpoints 1 and 2 of lesson 3.1, steerpoints 3 and 4 of lesson 3.2, and the two fixes of lesson 3.3 on the runway's line.",
             "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. המסלול: נקודות ציון 1 ו-2 של תרגול 3.1, נקודות 3 ו-4 של תרגול 3.2, ושתי נקודות הגישה של תרגול 3.3 על קו המסלול."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Night, the wind calm, the sky clear. {base}, runway {runway}; the jet starts cold on its parking spot. The route: steerpoints 1 to 3 of lesson 3.1 and the two fixes of lesson 3.3 on the runway's line.",
+            "he": "לילה, רוח שקטה, שמיים בהירים. {base}, מסלול {runway}. יציאה ממטוס קר בעמדת החניה. המסלול: נקודות ציון 1 עד 3 של תרגול 3.1, ושתי נקודות הגישה של תרגול 3.3 על קו המסלול."
           }
         ],
         "execution": [
@@ -2486,8 +2775,23 @@
             "at": "start"
           },
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Take off; steerpoints 1 and 2 at 15,000 ft and 420 kt; descend for steerpoints 3 and 4 at 1,000 ft above the ground, 420 kt; the clock runs from steerpoint 1.",
             "he": "יש להמריא; נקודות ציון 1 ו-2 ב-15,000 רגל וב-420 קשר; לרדת לנקודות 3 ו-4 ב-1,000 רגל מעל הקרקע, 420 קשר; הזמן נמדד מנקודה 1.",
+            "at": "lineup",
+            "diagram": "route_medium"
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Take off; steerpoints 1 to 3 at 15,000 ft and 420 kt; the clock runs from steerpoint 1.",
+            "he": "יש להמריא; נקודות ציון 1 עד 3 ב-15,000 רגל וב-420 קשר; הזמן נמדד מנקודה 1.",
             "at": "lineup",
             "diagram": "route_medium"
           },
@@ -2510,6 +2814,14 @@
             "diagram": "instrument_approach_f15"
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "After steerpoint 3: descend to 5,000 ft above the field and slow to 300 kt for steerpoint 4 (12 NM out), then steerpoint 5 (10 NM, 3,000 ft); past it below 250 kt gear and FLAP down, the steering knob to ILS/NAV, the ILS to the decision height and the landing.",
+            "he": "אחרי נקודה 3 יש לרדת ל-5,000 רגל מעל הבסיס ולהאט ל-300 קשר לנקודה 4 (12 מייל בחוץ), ומשם לנקודה 5 (10 מייל, 3,000 רגל); אחריה, מתחת ל-250 קשר, להוריד כן ומדפים, להעביר את בורר ההיגוי ל-ILS/NAV, לרדת ב-ILS עד גובה ההחלטה ולנחות.",
+            "diagram": "instrument_approach_f15"
+          },
+          {
             "en": "An emergency may come: fly the jet, run the EMERGENCY tab's steps, land as soon as practical.",
             "he": "חירום עלול להגיע: יש להטיס את המטוס, לבצע את הצעדים מלשונית החירום ולנחות בהקדם האפשרי."
           },
@@ -2524,7 +2836,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After landing: clear the runway, the after-landing checks, taxi to the shelter and shut down with the checklist. The lesson ends with both engines off on the spot.",
             "he": "אחרי הנחיתה יש לפנות את המסלול, לבצע בדיקות אחרי נחיתה, להסיע לדת\"ק ולכבות לפי הבד\"ח. התרגול מסתיים כששני המנועים כבויים בעמדה."
@@ -2558,6 +2871,13 @@
             ],
             "en": "As in lessons 3.1 to 3.3. Never below 300 ft above the ground on the low-level legs. Bingo: 4,000 lb, then straight home. Alternate: Nevatim. \"Knock it off\" from either seat ends the exercise.",
             "he": "כמו בתרגולים 3.1 עד 3.3. בקטעים הנמוכים לא לרדת מתחת ל-300 רגל מעל הקרקע. בינגו: 4,000 ליברות, ואז ישר הביתה. שדה חלופי: נבטים. \"סיום קרב\" מכל מושב עוצר את התרגיל."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "As in lessons 3.1 and 3.3: above 3,000 ft above the field until steerpoint 5. Bingo: 3,000 lb, then straight home. Alternate: Hatzerim. \"Knock it off\" from either of us ends the exercise.",
+            "he": "כמו בתרגולים 3.1 ו-3.3: מעל 3,000 רגל מעל הבסיס עד נקודה 5. בינגו: 3,000 ליברות, ואז ישר הביתה. שדה חלופי: חצרים. \"סיום קרב\" מכל אחד מאיתנו עוצר את התרגיל."
           }
         ],
         "signal": [
@@ -2572,7 +2892,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1; the instructor Kidon 2. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. TACAN: {base}'s station, on the notebook's RADIO page. The instructor on the tower's frequency. Code word: \"knock it off\".",
             "he": "אות קריאה: כידון 1; המדריכה כידון 2. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. TACAN: התחנה של {base}, בדף הקשר בפנקס. המדריכה בתדר המגדל. מילת קוד: \"סיום קרב\"."
@@ -2589,13 +2910,40 @@
           }
         },
         {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "en": "Steerpoints 1, 2: 15,000 ft, 420 kt",
           "he": "נקודות ציון 1 ו-2: 15,000 רגל, 420 קשר",
           "diagram": "route_medium"
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Steerpoints 1 to 3: 15,000 ft, 420 kt",
+          "he": "נקודות ציון 1 עד 3: 15,000 רגל, 420 קשר",
+          "diagram": "route_medium"
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "en": "Steerpoints 3, 4: 1,000 ft above the ground",
           "he": "נקודות ציון 3 ו-4: 1,000 רגל מעל הקרקע"
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "After steerpoint 3: down to 5,000 ft above the field, 300 kt",
+          "he": "אחרי נקודה 3: לרדת ל-5,000 רגל מעל הבסיס, 300 קשר"
         },
         {
           "jets": [
@@ -2613,6 +2961,14 @@
           ],
           "en": "Steerpoints 5, 6: the fixes; the ILS",
           "he": "נקודות ציון 5 ו-6: נקודות הגישה; ILS",
+          "diagram": "instrument_approach_f15"
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Steerpoints 4, 5: the fixes; steering knob ILS/NAV; the ILS",
+          "he": "נקודות ציון 4 ו-5: נקודות הגישה; בורר ההיגוי ל-ILS/NAV; ‏ILS",
           "diagram": "instrument_approach_f15"
         },
         {
@@ -2634,7 +2990,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Clear the runway; shelter; shut down",
           "he": "יש לפנות את המסלול, להסיע לדת\"ק ולכבות",

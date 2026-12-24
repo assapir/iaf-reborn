@@ -117,7 +117,7 @@ func set_waypoint(i: int) -> void:
 
 
 ## FUN_00452960, every controller update: the current waypoint is passed once the jet entered its box
-## (|dx| ≤ 1854, dy ≥ −1854: the box has no northern edge, as coded) and its distance then grows; the next
+## (|dx| ≤ 1854, dy ≥ −1854: no northern edge, as coded; Modern IAF closes it) and its distance then grows; the next
 ## waypoint is selected unless it was the last. An action-5 waypoint also counts from outside the box beyond
 ## 18.54 km, and within that only in NAV; the radio reports it 3 s later (docs/radio.md §4).
 func _nav_update(p: Vector2) -> void:
@@ -131,6 +131,8 @@ func _nav_update(p: Vector2) -> void:
 	var d := wp.distance_to(p)
 	var near := act5 and d < NAV_NEAR
 	var inside := p.x >= wp.x - NAV_BOX and p.x <= wp.x + NAV_BOX and p.y >= wp.y - NAV_BOX
+	if Settings.closed_nav_box():
+		inside = inside and p.y <= wp.y + NAV_BOX
 	if not nav_inside:
 		nav_inside = inside
 		return

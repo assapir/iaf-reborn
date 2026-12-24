@@ -33,10 +33,12 @@
     "modern": "always",
     "release_order": "CGEDFBH",
     "loads": {"1002": [2, "AI"], "1003": [1, "BEH"]},
-    "waived_needs": ["!tank"]
+    "waived_needs": ["!tank"],
+    "single_release": true
   },
   "receptacle": [2.3, -1.25, 0.45],
   "receptacle_door": "slipway",
+  "course": { "empty_kg": 12950, "takeoff_kt": [[12950, 133], [16783, 138], [25000, 158]], "final_aoa_deg": 10.8, "slow_kt": 200, "corner_kt": 350 },
   "notes": {
     "": "Modern IAF's F-15C Baz, a single-seater: the F-15 (type 110) with the F-15 switch on \"f15c\" (modern-iaf/sim_settings.gd set_jet). The 1998 game's Baz is the definition f15. TO 1F-15A-1's figures (page numbers in modern-iaf/docs/research/f15baz.md) where they are marked TO; the IAF's upgraded jet may differ.",
     "fm": "the flight-model type (iaf_flight::data_set TYPES / REAL) and the 6-DoF's jet (sixdof::jets::baz)",
@@ -46,9 +48,14 @@
     "engine_spool": "F100-PW-220: idle -> military 3.0 s, military -> idle 5.0 s (NASA TM-4320); light-off 0, fill 0.9 s as the F-15I's (inferred)",
     "gear_limit": "300 KCAS with the gear extended, clean or with missiles and conformal tanks (TO fig. 5-4; 250 KCAS with other stores, not modelled); the Mach 0.65 the F-16's (inferred)",
     "tail_strike": "the 6-DoF: at most 15 deg of pitch on the runway (TO section II, landing); the tail's end 7.3 m behind the main wheels as the F-15I's (inferred)",
-    "weapons": "research/f15baz.md §2.3; AIM-7 is carried with tanks on stations 2, 5 and 8 (TO p. 5-8A), so the Ra'am's \"!tank\" (an F-15E limit) is waived",
+    "weapons": "research/f15baz.md §2.3; AIM-7 is carried with tanks on stations 2, 5 and 8 (TO p. 5-8A), so the Ra'am's \"!tank\" (an F-15E limit) is waived. single_release: one bomb a press, as the F-15I: no PAIRS / SGL control is known (inferred)",
     "gun_rounds": "M61A1: 940 rounds (TO fig. A1-1)",
     "receptacle": "the F-15I's: the slipway in the left wing root (TO pp. 1-17 to 1-18 name it; the point read off our F-15I model, inferred)",
-    "receptacle_door": "the hydraulic slipway door (TO pp. 1-17 to 1-18)"
+    "receptacle_door": "the hydraulic slipway door (TO pp. 1-17 to 1-18)",
+    "course.empty_kg": "the sim's weight without fuel, 28,550 lb (crates/iaf-flight jets.rs BAZ_LB: the TO's 42,000 lb with full internal fuel less its 13,450 lb)",
+    "course.takeoff_kt": "the 6-DoF Baz's lift-off at military power with the pull from 110 kt to 12 deg (crates/iaf-flight/tests/sixdof.rs takeoff_reference_is_the_model_s_lift_off): 133 kt at 12,950 kg, 138 kt at 16,783 kg, 158 kt at 25,000 kg, linear between; TO 1F-15A-1 fig. A3-6 gives 148 kt at 45,000 lb with the normal, later pull",
+    "course.final_aoa_deg": "the sim's on-speed final, 10.83 deg rounded (jets.rs RAAM_FINAL_ALPHA, the Baz's too: the TO's 20 to 22 units at its approach speed; units to degrees open)",
+    "course.slow_kt": "inferred, as the F-16's",
+    "course.corner_kt": "the slowest speed at which the 6-DoF Baz's full pull gives the 7.33 g limit of an F-15C without the overload warning system (TO p. 5-10, up to 37,400 lb): 7.1 to 7.3 g at 340 kt and 7.7 to 7.8 g at 360 kt, at 36,000 lb and 10,000 to 15,000 ft (measured, 24 Dec 2026); no published F-15C corner speed in our sources"
   }
 }

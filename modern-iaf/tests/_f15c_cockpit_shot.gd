@@ -5,8 +5,6 @@
 #     --resolution 1920x1920 --path modern-iaf -s ../modern-iaf/tests/_f15c_cockpit_shot.gd [-- --hour 22]
 extends "res://tests/_f15i_cockpit_shot.gd"
 
-const Baz := preload("res://tests/_f15c_jet.gd")
-
 
 func run() -> void:
 	tag = "f15c"

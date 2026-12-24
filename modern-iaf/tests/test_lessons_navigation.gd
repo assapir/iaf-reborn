@@ -13,7 +13,7 @@
 extends "res://../modern-iaf/tests/instructor_base.gd"
 
 const SECTIONS := ["mission", "target", "enemy", "our_forces", "weather_area", "execution", "coordination", "signal"]
-const JETS := ["f16d", "f16i", "f35i", "f15i"]
+const JETS := ["f16d", "f16i", "f35i", "f15i", "f15c"]
 ## The route's start: this far before steerpoint 1, m; its altitude (m) and speed (m/s, 420 kt).
 const BEFORE_M := 6000.0
 const ALT_M := 4572.0
@@ -40,7 +40,8 @@ func _lessons(jet: String) -> void:
 	for p in course.phases:
 		if p.id == "navigation":
 			phase = p
-	check(phase.get("lessons", []).size() == 6, "%s: six lessons" % jet)
+	var want := 5 if jet == "f15c" else 6  # the Baz has no sensor for the low level by night (training.md §16.14)
+	check(phase.get("lessons", []).size() == want, "%s: %d lessons" % [jet, want])
 	for l in phase.get("lessons", []):
 		var what := "%s %s" % [jet, l.key]
 		var m := String(l.mission)
@@ -81,6 +82,8 @@ func _weather() -> void:
 ## Lesson 3.1 in `jet`, its route flown by the NAV autopilot and graded.
 func _route(jet: String) -> void:
 	var s := settings()
+	if jet == "f15c":
+		load("res://tests/_f15c_jet.gd").register(s)
 	var id := sim_mission("%s_navigation_steerpoints" % jet)
 	s.language = "en"
 	load("res://flight/fly.gd").start(id)
@@ -91,6 +94,11 @@ func _route(jet: String) -> void:
 	await frames(2)
 	tv.addon.rules = {}  # unscored: the lesson's checks would end the flight once the jet is put in the air
 	var sp1: Vector2 = tv.route[0].world
+	# Flown away from steerpoint 1 straight north of it, as after a take-off from there: it stays selected.
+	for k in 20:
+		tv.autopilot._nav_update(sp1 + Vector2(0.0, 20000.0 + 500.0 * k))
+	check(tv.cockpit.current_waypoint == 0, "%s: steerpoint 1 is not passed 20 km north of it" % jet)
+	tv.autopilot.set_waypoint(0)
 	var last: Vector2 = tv.route[-1].world
 	var fwd := Vector2(sp1.x - last.x, sp1.y - last.y).normalized()
 	var pos: Vector3 = tv.world_to_scene(Vector3(sp1.x - fwd.x * BEFORE_M, sp1.y - fwd.y * BEFORE_M, ALT_M))

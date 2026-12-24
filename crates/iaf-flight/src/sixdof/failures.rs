@@ -428,7 +428,7 @@ mod tests {
         assert_eq!(When::parse("later", 1.0), None);
         assert_eq!(from_course("hydraulic", "airborne", 300.0, 1), Some((Failure::HydB, When::Airborne(300.0))));
         assert_eq!(from_course("engine_fire_roll", "roll", 5.0, 0), Some((Failure::EngineFire, When::RollAfter(5.0))));
-        assert_eq!(from_course("gear_fault", "airborne", 300.0, 0), Some((Failure::GearFault, When::Airborne(300.0))));
+        assert_eq!(from_course("gear_fault", "roll", 8.0, 0), Some((Failure::GearFault, When::RollAfter(8.0))));
         let mut f = Failures::default();
         assert_eq!(
             from_course("trim_runaway", "airborne", 60.0, 0),

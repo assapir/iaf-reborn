@@ -18,7 +18,8 @@ pub struct Airbase {
     pub tower: [f32; 3],
     /// The runway start point (the take-off roll starts here; landings aim at it).
     pub lineup: [f32; 3],
-    /// Take-off / landing direction, degrees (`RunwayNumber`).
+    /// Take-off / landing direction, degrees (`RunwayNumber`; Modern IAF's iaf.ibx gives it exactly, `RunwayHeading`: half
+    /// a degree off, a pair's wingman rolled off the side of Hatzerim's 34 m runway).
     pub runway_deg: f32,
     /// Runway → hangars (arrival).
     pub to_taxi: Vec<TaxiPt>,
@@ -96,7 +97,7 @@ impl Airbase {
             name: s.name.clone(),
             tower: [f(s, "TowerLocX", 302020.0), f(s, "TowerLocY", 397900.0), f(s, "TowerLocZ", 585.0)],
             lineup: [f(s, "LineupLocX", 314800.0), f(s, "LineupLocY", 408890.0), f(s, "LineupLocZ", 585.0)],
-            runway_deg: s.i32("RunwayNumber").unwrap_or(5) as f32,
+            runway_deg: s.f32("RunwayHeading").unwrap_or(s.i32("RunwayNumber").unwrap_or(5) as f32),
             to_taxi: pts(s, "ToTaxiPt", n("TaxiWayPtsTo")),
             from_taxi: pts(s, "FromTaxiPt", n("TaxiWayPtsFrom")),
             hangars: pts(s, "HangarPt", nh),
@@ -318,8 +319,9 @@ pub fn ils(bases: &[Airbase], p: [f32; 3]) -> Option<(f32, f32)> {
     let glide = b.glide_path_deg.map_or(ILS_GLIDE_DEG, |g| -g);
     let gs = wrap_pi(glide.to_radians() - u[2].clamp(-1.0, 1.0).asin()).clamp(-lim_gs, lim_gs);
     let bearing = if u[0] == 0.0 && u[1] == 0.0 { 0.0 } else { u[0].atan2(u[1]) };
-    // RunwayNumber is read as an int (`54eda0` __ftol), then fmod 360 into ±180° (`459bd0`) and radians.
-    let rn = hdg((b.runway_deg as i32) as f32);
+    // RunwayNumber is read as an int (`54eda0` __ftol), then fmod 360 into ±180° (`459bd0`) and radians. Ours: a base
+    // with its own glide path (Modern IAF's) keeps the exact heading.
+    let rn = hdg(if b.glide_path_deg.is_some() { b.runway_deg } else { b.runway_deg.trunc() });
     let lim_loc = ILS_LOC_LIMIT_DEG.to_radians();
     let loc = wrap_pi(wrap_pi(bearing) - rn).clamp(-lim_loc, lim_loc);
     Some((loc, gs))

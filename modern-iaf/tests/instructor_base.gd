@@ -2,6 +2,7 @@
 # put in the air on a base's centreline before the overhead pattern's initial point. Not a test itself.
 extends "res://../tests/godot/base.gd"
 
+const Baz := preload("res://tests/_f15c_jet.gd")
 const TIME_SCALE := 8.0
 ## The player's start: this far before the lineup on the centreline, m; its height above the field, m; its speed, m/s.
 const START_OUT := 12000.0
@@ -17,6 +18,8 @@ var instructor_gd: GDScript
 ## up; null without the sim's data.
 func start_in_air(mission: String, base: String) -> Node:
 	var s := settings()
+	if mission.begins_with("f15c"):
+		Baz.register(s)
 	instructor_gd = load("res://flight/instructor.gd")
 	var id := sim_mission(mission)
 	if id < 0:

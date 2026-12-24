@@ -762,8 +762,9 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     a line (pure pursuit) up to the departure's last leg and over the whole arrival. The nose wheel aims at the point
     8 m + 2 s × the speed ahead along the path from the jet's place on it: the bicycle's wheel for the arc through that
     point, plus 1.5 × the error of the jet's own turn rate, within the turn 0.8 of the tyres' side grip allows at its
-    speed (a wheelbase of 4 m). A point is passed 2 m before its leg's end. Before a corner of more than 10° the jet
-    slows to 6 m/s by the time the look-ahead reaches the corner, braking at most 1 m/s² on the plan; before a turn
+    speed (a wheelbase of 4 m). A point is passed 2 m before its leg's end. Before each corner ahead of more than 10° the
+    jet slows to 6 m/s by the time the look-ahead reaches the corner, braking at most 1 m/s² on the plan (a sharp corner
+    past a short leg, 27 m at Hatzerim, counts from afar); before a turn
     about (more than 120°, the runway's far end on the arrival) to a walk of 3 m/s, and a path that turns back behind
     the jet takes the full wheel. The lever works only while the wheel is within 2° of straight or below 3 m/s (the
     start; there, past 10° of wheel, at most 0.15 of it: thrust in a tight wheel turn tipped the Barak onto its tail
@@ -776,16 +777,31 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     The departure's last leg is the lineup's (below): a pivot at the lineup point onto the runway's heading. A pivot
     (the original's motion 0x16, the 6-DoF's wheel turn on a 30 m radius) brakes straight only past 1.5 times that
     radius's grip speed (11 m/s) and holds the pivot's speed, 8 m/s (2 at the lineup), on its brakes.
+    A corner sharper than 100° is taken at a walk (3 m/s).
+    The F-15s taxi on the wide range of their nosewheel steering (its button: ±45° in place of ±15°, the TO's; the
+    pursuit uses the ±32° it is figured on), pivot on a 15 m radius, and fly the lineup's leg at 6 m/s, braking lightly
+    while the nose still turns faster than 5 deg/s (inferred: the braked mains let go there and the jet spun round).
+    The Ra'am at Hatzerim keeps within 5 m too, but for the arrival's hairpin before two of its shelters (139° at the
+    end of a 22 m leg): 13 m past the pavement's edge there (open).
     `crates/iaf-tools/tests/taxi_paved.rs` taxis the Sufa, the Barak and the Adir from every spot of Ramat David, Nevatim and
-    Ramon to the lineup and from a landing back to the spot, every frame within 5 m of the pavement (the training
-    missions' margin), with no crash and no tail strike: at worst 2.6 m past its edge.
+    Ramon, and the Baz from its shelters at Tel Nof, to the lineup and from a landing back to the spot, and the Ra'am
+    from its spots at Hatzerim to the lineup, alone and as a pairs wingman on either side: every frame within 5 m of the pavement (the training missions' margin),
+    with no crash and no tail strike, and lined up within 6 m of the runway's centreline.
+    From there it rolls to the lift-off on the runway itself past 25 m/s (rough ground is a crash there): the line is the
+    runway's exact heading (iaf.ibx `RunwayHeading`, modern-iaf/docs/data-formats.md §12); on whole degrees the F-15I's
+    pairs wingman, 15 m beside the centreline, ran off the side of Hatzerim's 34 m runway.
+    On the last leg the way left to the lineup is measured along the leg, whichever way the nose still swings out of
+    the corner before it (133° at Hatzerim); until the nose is within 30° of the leg the jet rolls at the creep, on
+    the whole wheel, on idle past a walk. A pairs wingman enters the runway 15 m beside the centreline, like its lineup;
+    past a corner of more than 100° it enters on the centreline and closes on its own line along the last leg.
     Tested and dropped (2026-11-28 and 29): the original's pivot at every point with the 6-DoF's wheel turn. Its 30 m
     radius was also the tyres' grip limit at 9 m/s, which the jet's idle thrust reached in every pivot, the wheel then
     on and off: the turns swung 33–47 m wide and the jets left Ramat David's and Nevatim's taxiways by 23 to 93 m (the
     formation lessons' test pilot found it at Ramat David, the Barak's base). Slower pivots, a gentler braking plan,
     steering every leg at its line, and the pursuit without the turn rate's term (it snaked ±50° along Nevatim's 2 km
     taxiway, the jet's yaw lagging its wheel about a second) were tried on the way and dropped.
-    The leg to the lineup (2026-11-23) steers at the runway's line through the lineup 25 m ahead of the jet, with up to
+    The leg to the lineup (2026-11-23) steers at the runway's line through the lineup 25 m ahead of the jet (the F-15s 50 m: their nose
+    follows the wheel slower, and on 25 m the Ra'am swung 4 m past its line at Hatzerim), with up to
     0.3 of the wheel, and its pivot onto the lineup ends within 0.1° of the runway's heading. A pairs wingman's turn
     onto the runway at Nevatim swung it 13 m past its line; steering at the point with a 3° wheel, it came to the lineup
     21° off, and the pivot, still near full lock at 0.5°, swung on 1.5° past: #2 rolled 9.6 m beside #1, not 15. A
@@ -797,6 +813,12 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     that are each in the other's way: the higher number holds. The player's jet counts, and holds for nobody. At 80 m
     along a jet stopped 21 m behind the one ahead; turning toward a jet stopped beside its turn point it came within
     31 m.
+  - **The taxi out's order** (Modern IAF's flights): a wingman leaves its spot once the jet ahead of it in order has
+    moved 150 m and is on the wingman's own way out (within 15 m of it), or 150 m nearer the lineup than the wingman,
+    each measured along its own way (so it passes the junction first; without this #4 at Ramon lined up 70 s later). A
+    jet parked nearer the runway than its lead (the player's #3 of check ride 4 at Tel Nof) so falls in behind; on the 150 m alone it lined up first and was
+    taxied into, and on the straight distance to the lineup it came onto the taxiway in front of #2. On a base turned
+    into the wind the 150 m alone count.
   - **The take-off roll** (an AI jet on the 6-DoF): the nose wheel turns onto the runway's heading (a pedal of 1 per
     radian of error less 0.5 per rad/s of turn, at most 0.1) below 30 kt; above, the 6-DoF's nose wheel castors unless
     a pedal of 0.02 engages it and then turns the jet hard, so the pedal falls with the speed squared and only an error

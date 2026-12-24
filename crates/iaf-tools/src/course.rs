@@ -30,34 +30,42 @@ const CHECK_MISSIONS: &[(&str, &str)] = &[
     ("f16i_ground_check", include_str!("../../../modern-iaf/data/missions/f16i_ground_check.json")),
     ("f35i_ground_check", include_str!("../../../modern-iaf/data/missions/f35i_ground_check.json")),
     ("f15i_ground_check", include_str!("../../../modern-iaf/data/missions/f15i_ground_check.json")),
+    ("f15c_ground_check", include_str!("../../../modern-iaf/data/missions/f15c_ground_check.json")),
     ("f16d_pattern_check", include_str!("../../../modern-iaf/data/missions/f16d_pattern_check.json")),
     ("f16i_pattern_check", include_str!("../../../modern-iaf/data/missions/f16i_pattern_check.json")),
     ("f35i_pattern_check", include_str!("../../../modern-iaf/data/missions/f35i_pattern_check.json")),
     ("f15i_pattern_check", include_str!("../../../modern-iaf/data/missions/f15i_pattern_check.json")),
+    ("f15c_pattern_check", include_str!("../../../modern-iaf/data/missions/f15c_pattern_check.json")),
     ("f16d_navigation_check", include_str!("../../../modern-iaf/data/missions/f16d_navigation_check.json")),
     ("f16i_navigation_check", include_str!("../../../modern-iaf/data/missions/f16i_navigation_check.json")),
     ("f35i_navigation_check", include_str!("../../../modern-iaf/data/missions/f35i_navigation_check.json")),
     ("f15i_navigation_check", include_str!("../../../modern-iaf/data/missions/f15i_navigation_check.json")),
+    ("f15c_navigation_check", include_str!("../../../modern-iaf/data/missions/f15c_navigation_check.json")),
     ("f16d_formation_check", include_str!("../../../modern-iaf/data/missions/f16d_formation_check.json")),
     ("f16i_formation_check", include_str!("../../../modern-iaf/data/missions/f16i_formation_check.json")),
     ("f35i_formation_check", include_str!("../../../modern-iaf/data/missions/f35i_formation_check.json")),
     ("f15i_formation_check", include_str!("../../../modern-iaf/data/missions/f15i_formation_check.json")),
+    ("f15c_formation_check", include_str!("../../../modern-iaf/data/missions/f15c_formation_check.json")),
     ("f16d_control_check", include_str!("../../../modern-iaf/data/missions/f16d_control_check.json")),
     ("f16i_control_check", include_str!("../../../modern-iaf/data/missions/f16i_control_check.json")),
     ("f35i_control_check", include_str!("../../../modern-iaf/data/missions/f35i_control_check.json")),
     ("f15i_control_check", include_str!("../../../modern-iaf/data/missions/f15i_control_check.json")),
+    ("f15c_control_check", include_str!("../../../modern-iaf/data/missions/f15c_control_check.json")),
     ("f16d_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f16d_air_to_air_check.json")),
     ("f16i_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f16i_air_to_air_check.json")),
     ("f35i_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f35i_air_to_air_check.json")),
     ("f15i_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f15i_air_to_air_check.json")),
+    ("f15c_air_to_air_check", include_str!("../../../modern-iaf/data/missions/f15c_air_to_air_check.json")),
     ("f16d_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f16d_ground_attack_check.json")),
     ("f16i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f16i_ground_attack_check.json")),
     ("f35i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f35i_ground_attack_check.json")),
     ("f15i_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f15i_ground_attack_check.json")),
+    ("f15c_ground_attack_check", include_str!("../../../modern-iaf/data/missions/f15c_ground_attack_check.json")),
     ("f16d_threats_check", include_str!("../../../modern-iaf/data/missions/f16d_threats_check.json")),
     ("f16i_threats_check", include_str!("../../../modern-iaf/data/missions/f16i_threats_check.json")),
     ("f35i_threats_check", include_str!("../../../modern-iaf/data/missions/f35i_threats_check.json")),
     ("f15i_threats_check", include_str!("../../../modern-iaf/data/missions/f15i_threats_check.json")),
+    ("f15c_threats_check", include_str!("../../../modern-iaf/data/missions/f15c_threats_check.json")),
 ];
 
 /// The tasks a mission's plan flies that its data does not show otherwise (`training.tasks`): the occasion of the items
@@ -285,6 +293,8 @@ pub struct Lesson {
     pub title: Value,
     /// What it trains, one line for the lesson list.
     pub line: Value,
+    /// The line of a jet that trains it another way, by jet (course.json `lines`).
+    pub lines: Map<String, Value>,
     /// Its graded items' ids (a check ride: `Course::items`).
     pub items: Vec<String>,
     /// The emergencies it teaches.
@@ -326,6 +336,8 @@ impl Emergency {
 pub struct Item {
     pub label: Value,
     pub standard: Standard,
+    /// The standard of a jet with another limit, by jet (course.json `jets` in the standard).
+    pub jets: Map<String, Value>,
     /// What a check ride's mission must give for the item to be graded there (`occasion`); None: every sortie gives it.
     pub occasion: Option<String>,
     /// The instructor's comments on the item flown (`{"above", "below"}`, each `{"en", "he"}`: Above average; Below
@@ -336,6 +348,11 @@ pub struct Item {
 }
 
 impl Item {
+    /// The standard `jet` is graded against.
+    pub fn standard(&self, jet: &str) -> Standard {
+        self.jets.get(jet).and_then(|v| Standard::parse(v).ok()).unwrap_or_else(|| self.standard.clone())
+    }
+
     /// The instructor's comment on the item graded `g` and what to do next time: Above average its `above` comment;
     /// Below average and Unsatisfactory its `below` comment and the tip; Average none.
     pub fn comment(&self, g: Grade) -> (Option<Value>, Option<Value>) {
@@ -584,6 +601,11 @@ impl Course {
             .iter()
             .map(|(id, i)| {
                 let standard = Standard::parse(&i["standard"]).with_context(|| format!("item {id}"))?;
+                let jets = i["standard"]["jets"].as_object().cloned().unwrap_or_default();
+                for (jet, s) in &jets {
+                    ensure!(v["jets"][jet].is_object(), "item {id}: a standard for {jet}, no jet of the course");
+                    Standard::parse(s).with_context(|| format!("item {id}, {jet}"))?;
+                }
                 let text = |v: &Value, what: &str| (!v.is_null()).then(|| label(v, &format!("item {id}: {what}")));
                 let tip = text(&i["tip"], "tip").transpose()?;
                 let comments = (!i["comments"].is_null()).then(|| i["comments"].clone());
@@ -597,7 +619,7 @@ impl Course {
                         "item {id}: \"occasion\" {o} is no occasion"
                     );
                 }
-                Ok((id.clone(), Item { label: label(&i["label"], id)?, standard, occasion, comments, tip }))
+                Ok((id.clone(), Item { label: label(&i["label"], id)?, standard, jets, occasion, comments, tip }))
             })
             .collect::<Result<Vec<_>>>()?;
         let emergencies = v["emergencies"]
@@ -656,11 +678,17 @@ impl Course {
                         }
                     }
                 }
+                let lines = l["lines"].as_object().cloned().unwrap_or_default();
+                for (jet, line) in &lines {
+                    ensure!(v["jets"][jet].is_object(), "{key}: \"lines\" names {jet}, no jet of the course");
+                    label(line, &format!("{key}: \"lines\" {jet}"))?;
+                }
                 lessons.push(Lesson {
                     jets: strings(&l["jets"], &key)?,
                     night: kind == Kind::Night || l["night"] == true,
                     title: label(&l["title"], &key)?,
                     line: label(&l["line"], &format!("{key}: \"line\""))?,
+                    lines,
                     id,
                     kind,
                     items,
@@ -784,11 +812,19 @@ impl Course {
         let jet = mission["start"]["unit"].as_str().unwrap_or("");
         let lessons = || self.phases[..=phase].iter().flat_map(|p| &p.lessons).filter(|x| Self::flies(x, jet));
         // An item is given when a lesson grading it teaches no emergency and the mission gives its occasion, or one of
-        // the lesson's emergencies came (a failure's altitude held, without a level leg).
+        // the lesson's emergencies came (a failure's altitude held, without a level leg). One come on the ground gives
+        // only the emergency lessons' own items: nothing in the air to hold an altitude from (a gear fault on the roll).
+        let own = |i: &String, e: &String| {
+            came(e) && (self.emergency(e).is_some_and(|x| x.at != "roll") || self.emergency_only(phase, i))
+        };
         let given = |i: &String| {
             lessons().any(|x| {
                 x.items.contains(i)
-                    && if x.emergencies.is_empty() { self.given(i, mission) } else { x.emergencies.iter().any(came) }
+                    && if x.emergencies.is_empty() {
+                        self.given(i, mission)
+                    } else {
+                        x.emergencies.iter().any(|e| own(i, e))
+                    }
             })
         };
         self.ride_items(phase, lesson, mission, given)
@@ -867,7 +903,7 @@ impl Course {
                             .iter()
                             .filter_map(|id| {
                                 let i = self.item(id)?;
-                                Some(json!({"id": id, "label": i.label, "standard": i.standard.to_json()}))
+                                Some(json!({"id": id, "label": i.label, "standard": i.standard(jet).to_json()}))
                             })
                             .collect();
                         let emergencies: Vec<Value> = l
@@ -881,7 +917,7 @@ impl Course {
                             "kind": match l.kind { Kind::Day => "day", Kind::Night => "night", Kind::Check => "check" },
                             "night": l.night,
                             "title": l.title,
-                            "line": l.line,
+                            "line": l.lines.get(jet).unwrap_or(&l.line),
                             "mission": l.missions.get(jet).cloned().unwrap_or(Value::Null),
                             "items": items,
                             "emergencies": emergencies,
@@ -1017,6 +1053,7 @@ mod tests {
             "f16d" => iaf_flight::sixdof::jets::by_type("F-16"),
             "f16i" => iaf_flight::sixdof::jets::by_type("F-16I"),
             "f15i" => iaf_flight::sixdof::jets::by_type("F-15I"),
+            "f15c" => iaf_flight::sixdof::jets::by_type("F-15C"),
             _ => iaf_flight::sixdof::jets::by_type("F-35I"),
         };
         for (id, e) in &course().emergencies {
@@ -1031,14 +1068,16 @@ mod tests {
     }
 
     /// Every failure built for a jet has a way into its course (a lesson teaches an emergency that starts it, so a
-    /// check ride can give it): the F-15I all of its failures, every jet the trim runaway. A failure that came is
+    /// check ride can give it): the F-15s all of their failures, every jet the trim runaway. A failure that came is
     /// recognised for its grade, whichever of the emergency's failures the pick chose.
     #[test]
     fn built_failures_have_a_way_into_the_course() {
         use iaf_flight::sixdof::failures::{Failure, from_course};
         use iaf_flight::sixdof::jets::Systems;
         let c = course();
-        for (jet, systems) in [("f15i", Systems::F15), ("f16i", Systems::F16), ("f35i", Systems::None)] {
+        for (jet, systems) in
+            [("f15i", Systems::F15), ("f15c", Systems::F15), ("f16i", Systems::F16), ("f35i", Systems::None)]
+        {
             let taught = c.taught(c.phases.len() - 1, jet);
             let starts: Vec<(Failure, &str, bool)> = taught
                 .iter()
@@ -1049,7 +1088,7 @@ mod tests {
                 .collect();
             let want = Failure::ALL.into_iter().filter(|f| f.allowed(systems).is_ok());
             let lacking: Vec<&str> = want
-                .filter(|f| jet == "f15i" || *f == Failure::TrimRunaway)
+                .filter(|f| systems == Systems::F15 || *f == Failure::TrimRunaway)
                 .filter(|f| !starts.iter().any(|s| s.0 == *f))
                 .map(Failure::id)
                 .collect();
@@ -1275,6 +1314,15 @@ mod tests {
             let m = check_mission(m.as_str().unwrap()).unwrap();
             let mut got = c.graded_items(p, l, m, &[]);
             got.sort();
+            let mut want = want.clone();
+            if jet == "f15c" {
+                // No low level by night (no sensor for it, lesson 3.5) and no dive passes (no dumb bomb, lesson 5.1).
+                want.retain(|i| match key {
+                    "navigation.check" => *i != "low_level_height_error",
+                    "ground_attack.check" => !["bomb_hits", "dive_angle_error", "release_height_error"].contains(i),
+                    _ => true,
+                });
+            }
             assert_eq!(got, want, "{key} {jet}");
         }
     }
@@ -1353,6 +1401,14 @@ mod tests {
         let has = |f: &[(&str, bool)]| c.graded_items(p, l, m, f).contains(&"altitude_error".to_string());
         let (hyd, _) = iaf_flight::sixdof::failures::from_course("hydraulic", "airborne", 0.0, 0).unwrap();
         assert!(!has(&[]) && has(&[(hyd.id(), false)]));
+        // A gear fault comes on the take-off roll: no altitude to hold from it, its checklist only.
+        for ride in ["f15c_control_check", "f15i_ground_attack_check", "f35i_control_check"] {
+            let key = if ride.ends_with("control_check") { "control.check" } else { "ground_attack.check" };
+            let (p, l) = c.find(key).unwrap();
+            let got = c.graded_items(p, l, check_mission(ride).unwrap(), &[("gear_fault", true)]);
+            assert!(got.iter().any(|i| i == "emergency_checklist"), "{ride}");
+            assert!(!got.iter().any(|i| i == "altitude_error"), "{ride}: no altitude to grade");
+        }
     }
 
     /// Red 1's three engagements; no tanker and no picture, so neither's items.
@@ -1493,6 +1549,8 @@ mod tests {
         let adir: Vec<String> =
             (0..200).filter_map(|s| c.check_ride_emergency("f35i", "threats.check", s)).map(|e| e.0).collect();
         assert!(adir.iter().any(|e| e == "gear_fault") && !adir.iter().any(|e| e == "hydraulic"), "the F-35I's own");
+        // Before the lift-off: the fault holds the gear where it is, and up there is no landing.
+        assert_eq!(c.emergency("gear_fault").unwrap().at, "roll");
         assert!(!adir.iter().any(|e| e == "epu") && adir.iter().any(|e| e == "flight_controls"), "no EPU in the F-35I");
         let later: Vec<String> =
             (0..200).filter_map(|s| c.check_ride_emergency("f16i", "threats.check", s)).map(|e| e.0).collect();

@@ -1136,11 +1136,12 @@ impl Watch {
     /// A start-up step's fault as this run counts it: the throttle to OFF with the engine running (`cutoff`'s
     /// `shutdown`) is the shutdown a lesson asks for when its card holds `throttle_off` (its `checklist` names it, or a
     /// lesson that names none flies the whole card) and the card's item to do now (`current`) is it (training.md
-    /// §16.2), no fault (""); any other fault stands, a cut-off earlier in the lesson too.
-    pub fn step_fault<'a>(&self, step: &str, fault: &'a str, current: &str) -> &'a str {
+    /// §16.2), no fault (""), and so is the one cut-off on the ground after an engine fire (`fire`), which the EMERGENCY
+    /// tab asks for; any other fault stands, a cut-off earlier in the lesson too.
+    pub fn step_fault<'a>(&self, step: &str, fault: &'a str, current: &str, fire: bool) -> &'a str {
         let whole_card = matches!(self.rules.kind, Kind::Lesson { .. }) && self.rules.checklist.is_empty();
         let asked = whole_card || self.rules.checklist.iter().any(|i| i == "throttle_off");
-        let taught = step == "cutoff" && fault == "shutdown" && asked && current == "throttle_off";
+        let taught = step == "cutoff" && fault == "shutdown" && (fire || asked && current == "throttle_off");
         if taught { "" } else { fault }
     }
 
@@ -1713,7 +1714,8 @@ fn lesson(
     let c = course::course();
     // The pattern items' field: a mission with a runway has one; a lesson on the ground, without, has none.
     let field = if mission["runway"].is_string() { Some(Field::of(mission, airbases)?) } else { None };
-    let figures = c.figures(mission["start"]["unit"].as_str().unwrap_or(""));
+    let jet = mission["start"]["unit"].as_str().unwrap_or("");
+    let figures = c.figures(jet);
     let (p, l) = c.find(key).with_context(|| format!("{mission_id}: \"lesson\" {key} is no lesson of the course"))?;
     let Kind::Lesson { end, .. } = &r.kind else { bail!("{mission_id}: not a lesson") };
     let end = end_at(f, end, mission["start"]["count"].as_u64().unwrap_or(1) as usize);
@@ -1747,7 +1749,7 @@ fn lesson(
                 return None;
             }
             let at = at.map(|k| [f.samples[k].x, f.samples[k].y]);
-            Some(Graded { label: i.label.clone(), standard: i.standard.clone(), flown, at, item: i.clone(), id })
+            Some(Graded { label: i.label.clone(), standard: i.standard(jet), flown, at, item: i.clone(), id })
         })
         .collect::<Vec<Graded>>();
     // A lesson passes when no item is Unsatisfactory (training.md §18.2.4): its end come with one is a fail.
@@ -2248,8 +2250,8 @@ impl Nav {
                 let ils = |x: &Sample| {
                     let (along, right) = rw.local(x.x, x.y);
                     let out = lineup - along;
-                    // The sim's localizer runs down the runway's whole-degree heading through the lineup point.
-                    let loc = (rw.heading - rw.heading.round()) - right.atan2(out).to_degrees();
+                    // The sim's localizer runs down the runway's heading through the lineup point (`airbase::ils`).
+                    let loc = -right.atan2(out).to_degrees();
                     let gs =
                         (x.alt_m.unwrap_or(0.0) - self.field_m).atan2(out).to_degrees() - sim_bases::GLIDE_PATH_DEG;
                     (out, loc, gs)
@@ -2427,15 +2429,14 @@ fn flown(
                 if w.last().is_none_or(|b| b.t - a.t < SLOW_HOLD_S * 0.9) {
                     continue;
                 }
-                let dev = w.iter().map(|b| (b.speed_kt - fig.slow_kt).abs()).fold(0.0, f64::max);
+                let dev = w.iter().map(|b| (kcas(b) - fig.slow_kt).abs()).fold(0.0, f64::max);
                 best = Some(best.map_or(dev, |d| d.min(dev)));
             }
             (best, None)
         }
         "corner_speed_error" => {
             let Some(fig) = fig else { return none };
-            let v: Vec<f64> =
-                air().filter(|(_, x)| x.g.is_some_and(|g| g >= CORNER_G)).map(|(_, x)| x.speed_kt).collect();
+            let v: Vec<f64> = air().filter(|(_, x)| x.g.is_some_and(|g| g >= CORNER_G)).map(|(_, x)| kcas(x)).collect();
             ((!v.is_empty()).then(|| v.iter().sum::<f64>() / v.len() as f64 - fig.corner_kt), None)
         }
         "abort_stopped" => {
@@ -2472,7 +2473,9 @@ fn flown(
                     // the throttle through OFF on every jet (flight.rs `start_step`), so the relight counts it.
                     "flameout" => {
                         let relit = relit(rest);
-                        let back = rest.iter().position(|x| x.throttle <= 0.0).or(relit);
+                        // The landing's idle after the relight is no OFF step.
+                        let off = rest.iter().position(|x| x.throttle <= 0.0);
+                        let back = off.filter(|o| relit.is_none_or(|r| *o <= r)).or(relit);
                         vec![back.is_some(), back.is_some_and(|k| relit.is_some_and(|r| r >= k))]
                     }
                     // The systems failures (training.md §16.10): their limits held after them, and a landing on a runway.
@@ -3353,7 +3356,9 @@ mod tests {
         assert!((v("final_aoa_error").unwrap() + 1.0).abs() < 0.01, "12° against the Sufa's 13°");
         assert!((v("go_around_height").unwrap() - 50.0 * FT_PER_M).abs() < 1.0, "{:?}", v("go_around_height"));
         assert_eq!(v("max_g"), Some(7.0));
-        assert!((v("corner_speed_error").unwrap() + 5.0).abs() < 0.01, "380 kt against the Sufa's 385");
+        let turn = kcas(&f.samples[fire - 1]);
+        assert!(turn < 340.0, "380 kt true at 3,000 m reads {turn:.0} on the HUD");
+        assert!((v("corner_speed_error").unwrap() - (turn - 385.0)).abs() < 0.01, "against the Sufa's 385 calibrated");
         assert_eq!(v("fire_throttle_time"), Some(4.0));
         assert_eq!(v("abort_stopped"), None, "a fire in the air: no abort");
         assert_eq!(flown(&f, "touchdown_distance", &field, fig).1, Some(touch), "the marker at the touchdown");
@@ -3459,10 +3464,9 @@ mod tests {
         let rw = runway(airbase_of(&m, &ab).unwrap(), "25R").unwrap();
         let lineup = rw.start_m + sim_bases::LINEUP_IN_M;
         let mut f = Flight { samples: vec![ground.clone()], ..Default::default() };
-        let tilt = rw.heading - rw.heading.round();
         for (i, out) in (500..7000).step_by(100).rev().enumerate() {
             let out = out as f64;
-            let right = out * (tilt - 0.625).to_radians().tan();
+            let right = out * (-0.625_f64).to_radians().tan();
             let h = out * (sim_bases::GLIDE_PATH_DEG + 0.35).to_radians().tan();
             let along = lineup - out;
             let (x, y) = (
@@ -3486,6 +3490,17 @@ mod tests {
         let get = |id: &str| nav.measure(&f, id, &[]).unwrap().0.unwrap();
         assert!((get("glideslope_deviation") - 1.0).abs() < 0.05, "{}", get("glideslope_deviation"));
         assert!((get("localizer_deviation") - 0.5).abs() < 0.05, "{}", get("localizer_deviation"));
+        // The HUD's localizer reads the same there.
+        let base = iaf_flight::airbase::Airbase {
+            lineup: [(rw.from[0] + rw.dir[0] * lineup) as f32, (rw.from[1] + rw.dir[1] * lineup) as f32, 648.0],
+            runway_deg: rw.heading as f32,
+            glide_path_deg: Some(sim_bases::GLIDE_PATH_DEG as f32),
+            ..Default::default()
+        };
+        let far = &f.samples[1];
+        let p = [far.x as f32, far.y as f32, far.alt_m.unwrap() as f32];
+        let (loc, _) = iaf_flight::airbase::ils(&[base], p).unwrap();
+        assert!((loc.to_degrees().abs() - 0.625).abs() < 0.02, "{}", loc.to_degrees());
         assert!(nav.measure(&f, "touchdown_distance", &[]).is_none(), "the field's own measure");
         // The EPU started by hand (the displays dark, then back) and the landing: every step done; without it, half.
         let td = rw.start_m + 200.0;
@@ -3519,6 +3534,8 @@ mod tests {
         assert_eq!(flown(&f3, "airstart_done", &field, None).0, Some(0.0));
         (f3.samples[20].engine, f3.samples[20].rpm) = (true, Some(IDLE_RPM));
         assert_eq!(flown(&f3, "emergency_checklist", &field, None).0, Some(100.0));
+        f3.samples.last_mut().unwrap().throttle = 0.0;
+        assert_eq!(flown(&f3, "emergency_checklist", &field, None).0, Some(100.0), "the landing's idle");
         assert_eq!(flown(&f3, "airstart_done", &field, None).0, Some(1.0));
         // The taxi speed: the landing's roll-out on the runway is no taxi; a taxi off it is.
         let td_roll = Sample { t: 301.0, speed_kt: 140.0, ..f2.samples[f2.samples.len() - 1].clone() };
@@ -4087,11 +4104,20 @@ mod tests {
         let open = |m: &str| Watch::open(&data.join(format!("missions/{m}.json")), &data.join("airbases")).unwrap();
         for m in ["f16i_ground_engine", "f16i_pattern_first_flight", "f35i_air_to_air_drone"] {
             let w = open(m);
-            assert_eq!(w.step_fault("cutoff", "shutdown", "throttle_off"), "", "{m}: the card's shutdown");
-            assert_eq!(w.step_fault("cutoff", "shutdown", "gear_up"), "shutdown", "{m}: a cut-off before it");
-            assert_eq!(w.step_fault("starter", "no_fuel", "throttle_off"), "no_fuel", "{m}: another fault");
+            assert_eq!(w.step_fault("cutoff", "shutdown", "throttle_off", false), "", "{m}: the card's shutdown");
+            assert_eq!(w.step_fault("cutoff", "shutdown", "gear_up", false), "shutdown", "{m}: a cut-off before it");
+            assert_eq!(
+                w.step_fault("cutoff", "shutdown", "gear_up", true),
+                "",
+                "{m}: on the ground after an engine fire"
+            );
+            assert_eq!(w.step_fault("starter", "no_fuel", "throttle_off", true), "no_fuel", "{m}: another fault");
         }
-        assert_eq!(open("ramon_takeoff").step_fault("cutoff", "shutdown", "throttle_off"), "shutdown", "no lesson");
+        assert_eq!(
+            open("ramon_takeoff").step_fault("cutoff", "shutdown", "throttle_off", false),
+            "shutdown",
+            "no lesson"
+        );
     }
 
     #[test]

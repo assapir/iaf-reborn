@@ -1874,6 +1874,8 @@ fn ibx_section(b: &Base, rt: &Routes, z: &mut dyn FnMut([f64; 2]) -> f64) -> Str
     s += &format!("LineupLocX={:.1}\nLineupLocY={:.1}\nLineupLocZ={:.1}\n", lineup[0], lineup[1], z(lineup));
     // The reader truncates RunwayNumber to whole degrees (Section::i32): rounded here.
     s += &format!("RunwayNumber={}\n", r.heading(k).round().rem_euclid(360.0));
+    // Ours: the exact heading, for the line the AI rolls and lands on and the ILS.
+    s += &format!("RunwayHeading={:.2}\n", r.heading(k).rem_euclid(360.0));
     // Ours: the take-off end's designator and the other end's, as painted and signed (the tower says these, not
     // RunwayNumber / 10: Nevatim's 256° is "26L", not "25").
     s += &format!("RunwayDesignator={}\nRunwayDesignatorOpposite={}\n", r.designators[k], r.designators[1 - k]);
@@ -1885,7 +1887,7 @@ fn ibx_section(b: &Base, rt: &Routes, z: &mut dyn FnMut([f64; 2]) -> f64) -> Str
         *s += &format!("{count}={}\n", p.len());
         for (i, q) in p.iter().enumerate() {
             let h = p.get(i + 1).map_or(last, |n| bearing(*q, *n));
-            *s += &format!("{prefix}X{i}={:.1}\n{prefix}Y{i}={:.1}\n{prefix}Hdg{i}={:.0}\n", q[0], q[1], h.round());
+            *s += &format!("{prefix}X{i}={:.1}\n{prefix}Y{i}={:.1}\n{prefix}Hdg{i}={h:.2}\n", q[0], q[1]);
         }
     };
     // The first spot's paths, for the readers of one path (the original's keys): the arrival ends at its way out (the
@@ -1899,10 +1901,8 @@ fn ibx_section(b: &Base, rt: &Routes, z: &mut dyn FnMut([f64; 2]) -> f64) -> Str
         let to_spot = bearing(way, p.at);
         let from_spot = rt.out[i].get(1).map_or(to_spot, |f| bearing(way, *f));
         s += &format!(
-            "ToHangarTurnPtX{i}={:.1}\nToHangarTurnPtY{i}={:.1}\nToHangarTurnPtHdg{i}={:.0}\n",
-            way[0],
-            way[1],
-            to_spot.round()
+            "ToHangarTurnPtX{i}={:.1}\nToHangarTurnPtY{i}={:.1}\nToHangarTurnPtHdg{i}={to_spot:.2}\n",
+            way[0], way[1]
         );
         s += &format!(
             "HangarPtX{i}={:.1}\nHangarPtY{i}={:.1}\nHangarPtHdg{i}={:.0}\n",
@@ -1911,10 +1911,8 @@ fn ibx_section(b: &Base, rt: &Routes, z: &mut dyn FnMut([f64; 2]) -> f64) -> Str
             p.heading.round()
         );
         s += &format!(
-            "FromHangarTurnPtX{i}={:.1}\nFromHangarTurnPtY{i}={:.1}\nFromHangarTurnPtHdg{i}={:.0}\n",
-            way[0],
-            way[1],
-            from_spot.round()
+            "FromHangarTurnPtX{i}={:.1}\nFromHangarTurnPtY{i}={:.1}\nFromHangarTurnPtHdg{i}={from_spot:.2}\n",
+            way[0], way[1]
         );
         // Ours: the spot's own departure and arrival along the taxiways (data-formats.md §12).
         path(&mut s, &format!("FromHangar{i}Pt"), &format!("HangarPtsFrom{i}"), &rt.out[i], r.heading(k));
@@ -3040,7 +3038,7 @@ mod tests {
             let (ri, k) = b.main;
             let l = b.runways[ri].lineup(k);
             assert!((f64::from(a.lineup[0]) - l[0]).abs() < 0.1 && (f64::from(a.lineup[1]) - l[1]).abs() < 0.1);
-            assert_eq!(a.runway_deg, b.runways[ri].heading(k).round() as f32);
+            assert!((f64::from(a.runway_deg) - b.runways[ri].heading(k)).abs() < 0.01, "the exact heading");
             assert_eq!(a.glide_path_deg, Some(3.0), "Modern IAF's 3° glide path");
             assert_eq!(a.hangars.len(), b.parking.len());
             assert!((f64::from(a.hangars[0].x) - b.parking[0].at[0]).abs() < 0.1);

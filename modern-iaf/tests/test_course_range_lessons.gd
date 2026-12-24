@@ -37,6 +37,8 @@ func run() -> void:
 	for unit in UNITS:
 		if only != "" and unit != only:
 			continue
+		if unit == "f15c":
+			Baz.register(settings())
 		if runs > 0:
 			for _r in runs:
 				await _countermeasure(unit)
@@ -46,13 +48,17 @@ func run() -> void:
 		var course = JSON.parse_string(IafTraining.course(unit))
 		for phase in [GA, THREATS]:
 			var lessons: Array = course.phases.filter(func(p): return p.id == phase)[0].lessons
-			check(lessons.size() == 5, "%s: phase %s's five lessons" % [unit, phase])
+			var ccip := lessons.any(func(l): return String(l.key).ends_with(".ccip"))  # the Baz has no dumb bomb: no lesson 5.1
+			var want := 4 if phase == GA and not ccip else 5
+			check(ccip == (phase == GA and unit != "f15c"), "%s: lesson 5.1 for the jets with a dive bomb" % unit)
+			check(lessons.size() == want, "%s: phase %s's %d lessons" % [unit, phase, want])
 			for le: Dictionary in lessons:
 				_ga_content(unit, le)
 			for le: Dictionary in lessons:
 				await _a2a_loads(unit, le)
 		if not args.has("--load-only"):
-			await _pass(unit, "ccip", [], ["bomb_hits", "dive_angle_error", "release_height_error"])
+			if unit != "f15c":  # no dumb bomb: no lesson 5.1
+				await _pass(unit, "ccip", [], ["bomb_hits", "dive_angle_error", "release_height_error"])
 			await _pass(unit, "strafe", ["strafe_hits"])
 			await _site(unit)
 			await _countermeasure(unit)

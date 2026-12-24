@@ -6,7 +6,8 @@
         "f16d": "f16d_ground_cockpit",
         "f16i": "f16i_ground_cockpit",
         "f35i": "f35i_ground_cockpit",
-        "f15i": "f15i_ground_cockpit"
+        "f15i": "f15i_ground_cockpit",
+        "f15c": "f15c_ground_cockpit"
       },
       "briefing": {
         "mission": [
@@ -37,6 +38,13 @@
             ],
             "en": "After this lesson you can set the cockpit for the start in the checklist's order, bring the jet to power with the generator switches, test the fire and warning lights, check the radio with the tower and power the jet down.",
             "he": "בסיום התרגול הזה תדעו להכין את תא הטייס להתנעה לפי סדר הבד\"ח, להזין חשמל במתגי הגנרטורים, לבדוק את נוריות האש והאזהרה, לבצע בדיקת קשר עם המגדל ולכבות את החשמל."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "After this lesson you can set the cockpit for the start in the checklist's order, bring the jet to power on the generator switches, test the fire and warning lights, check the radio with the tower and power the jet down.",
+            "he": "בסיום התרגול הזה תדעו להכין את התא להתנעה לפי סדר הבד\"ח, להזין חשמל במתגי הגנרטורים, לבדוק את נוריות האש והאזהרה, לבצע בדיקת קשר עם המגדל ולכבות את החשמל."
           }
         ],
         "enemy": [
@@ -61,6 +69,13 @@
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} tower on the radio.",
             "he": "F-35I אחד. המדריכה בקשר. מגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, yours. The instructor on the radio. {base} tower on the radio.",
+            "he": "{one}. המדריכה בקשר. מגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -108,6 +123,14 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "BEFORE STARTING ENGINES, from the top of the card. Left console: ROLL RATIO at AUTO, ANTI-SKID at NORM, the LDG/TAXI light OFF, the fuel panel's WING and CTR at NORM and CONF TANK at STOP TRANS, DUMP at NORM, SLIPWAY at CLOSE, RADAR and AAI OFF, ANTI COLLISION on, CAS PITCH, ROLL and YAW on. Front: FLAP UP, HOOK UP, the gear handle DOWN, PITCH RATIO at AUTO, MASTER ARM at SAFE, the HUD and the UFCD OFF. Right console: OXY SUPPLY on. Each switch answers a click in the 3D cockpit; the notebook ({key:118}) ticks each item as it is set.",
+            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס. בקונסולה השמאלית: ROLL RATIO ב-AUTO, ‏ANTI-SKID ב-NORM, ‏LDG/TAXI כבוי, בלוח הדלק WING ו-CTR ב-NORM ו-CONF TANK ב-STOP TRANS, ‏DUMP ב-NORM, ‏SLIPWAY ב-CLOSE, ‏RADAR ו-AAI כבויים, ANTI COLLISION דולק, CAS PITCH, ‏ROLL ו-YAW פועלים. בלוח הקדמי: FLAP ו-HOOK למעלה, ידית כן הנסע ב-DOWN, ‏PITCH RATIO ב-AUTO, ‏MASTER ARM ב-SAFE, ה-HUD וה-UFCD כבויים. בקונסולה הימנית: OXY SUPPLY פועל. כל מתג מופעל בלחיצה בתא הטייס התלת-ממדי, והפנקס ({key:118}) מסמן כל סעיף שבוצע.",
+            "at": "start"
+          },
+          {
+            "jets": [
               "f15i"
             ],
             "switches": [
@@ -118,7 +141,18 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15c"
+            ],
+            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): in the sim either switch powers the jet at once, as a battery; the real jet's power comes once the engines turn the generators. Then EMERG GEN at AUTO, both ENG CONTR on, both ENG MASTER on (lift each red guard first), AIR SOURCE at BOTH and CABIN TEMP at AUTO.",
+            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): בסימולטור כל אחד מהמתגים מזין את המטוס מיד, כמו מצבר; במטוס האמיתי החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMERG GEN ל-AUTO, להפעיל את שני ה-ENG CONTR, להרים את המכסים האדומים ולהפעיל את שני ה-ENG MASTER, ולהעביר את AIR SOURCE ל-BOTH ואת CABIN TEMP ל-AUTO.",
+            "switches": [
+              "main_power"
+            ]
+          },
+          {
+            "jets": [
+              "f15i",
+              "f15c"
             ],
             "en": "The fire and warning lights: FIRE EXT to TEST (the fire panel, on the left side of the main panel): the fire lights come on and the voice warns; let go. Then LT TEST held: every warning and caution light comes on; let go.",
             "he": "בדיקת נוריות האש והאזהרה: להעביר את FIRE EXT ל-TEST (לוח האש, בצד שמאל של לוח המחוונים): נוריות האש נדלקות ונשמעת אזהרה קולית; לשחרר. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות; לשחרר."
@@ -170,7 +204,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "Power down: GEN L and GEN R to OFF; with both off the jet goes dark. The lesson ends when the jet is dark.",
             "he": "בסוף יש לכבות את החשמל: להעביר את GEN L ו-GEN R ל-OFF; כששניהם כבויים המטוס כבה. התרגול מסתיים כשהמטוס כבוי."
@@ -194,7 +229,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
@@ -213,7 +249,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "BEFORE STARTING ENGINES: the card from the top",
           "he": "יש לעבור על BEFORE STARTING ENGINES מההתחלה"
@@ -267,7 +304,19 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15c"
+          ],
+          "en": "GEN L, R – ON; EMERG GEN – AUTO; ENG CONTR, ENG MASTER – ON",
+          "he": "GEN L, ‏R – ‏ON; ‏EMERG GEN – ‏AUTO; ‏ENG CONTR, ‏ENG MASTER – ‏ON",
+          "wait": {
+            "en": "the lamps and gauges live",
+            "he": "נוריות ומחוונים פועלים"
+          }
+        },
+        {
+          "jets": [
+            "f15i",
+            "f15c"
           ],
           "en": "FIRE EXT – TEST; LT TEST held",
           "he": "FIRE EXT – ‏TEST; ‏LT TEST בהחזקה",
@@ -338,7 +387,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "GEN L, R – OFF",
           "he": "GEN L, ‏R – ‏OFF",
@@ -412,6 +462,21 @@
           ]
         },
         {
+          "id": "first_baz",
+          "when": [
+            "start"
+          ],
+          "lines": [
+            {
+              "en": "We start on the left console, front to back, then the front panel. Then GEN L and GEN R on, on the ENGINE CONTROL panel, right console.",
+              "he": "נתחיל בקונסולה השמאלית, מלפנים לאחור, ואז בלוח הקדמי. אחר כך GEN L ו-GEN R ל-ON, בלוח ENGINE CONTROL בקונסולה הימנית."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "batt",
           "jets": [
             "f16d",
@@ -466,7 +531,8 @@
         {
           "id": "gen_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "item:main_power"
@@ -490,6 +556,21 @@
             {
               "en": "Good. Now the lights: FIRE EXT to TEST, on the left side of the main panel, then we hold LT TEST, right console.",
               "he": "יפה. עכשיו הנוריות: FIRE EXT ל-TEST, בצד שמאל של הלוח הראשי, ואז נחזיק את LT TEST, בקונסולה הימנית."
+            }
+          ]
+        },
+        {
+          "id": "lights_baz",
+          "jets": [
+            "f15c"
+          ],
+          "when": [
+            "item:eng_master"
+          ],
+          "lines": [
+            {
+              "en": "Good. Now AIR SOURCE to BOTH and CABIN TEMP to AUTO, right here. After that the lights: FIRE EXT to TEST, on the left side of the main panel, then we hold LT TEST, right console.",
+              "he": "יפה. עכשיו AIR SOURCE ל-BOTH ו-CABIN TEMP ל-AUTO, כאן לידנו. אחר כך הנוריות: FIRE EXT ל-TEST, בצד שמאל של הלוח הראשי, ואז נחזיק את LT TEST, בקונסולה הימנית."
             }
           ]
         },
@@ -573,7 +654,8 @@
         {
           "id": "radio_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "item:fire_test",
@@ -605,7 +687,8 @@
         {
           "id": "power_down_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "called:radio_check"
@@ -681,7 +764,8 @@
         {
           "id": "early_off_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "power_off"
@@ -701,7 +785,8 @@
         "f16d": "f16d_ground_engine",
         "f16i": "f16i_ground_engine",
         "f35i": "f35i_ground_engine",
-        "f15i": "f15i_ground_engine"
+        "f15i": "f15i_ground_engine",
+        "f15c": "f15c_ground_engine"
       },
       "briefing": {
         "mission": [
@@ -728,7 +813,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After this lesson you can start the engines with the jet fuel starter in the checklist's order, bring up the avionics, align the INS on the stored heading and shut the jet down again, within the time allowed.",
             "he": "בסיום התרגול הזה תדעו להניע את המנועים עם המתנע לפי הבד\"ח, להפעיל את האוויוניקה, ליישר את ה-INS בכיוון השמור ולכבות את המטוס, תוך עמידה בזמנים."
@@ -756,6 +842,13 @@
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
             "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, yours. The instructor on the radio. {base} ground and tower on the radio.",
+            "he": "{one}. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -828,6 +921,16 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "BEFORE STARTING ENGINES, from the top of the card, as in lesson 1.1: the switches set, GEN L and R to ON, EMERG GEN at AUTO, ENG CONTR and ENG MASTER on.",
+            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס, כמו בתרגול 1.1: להעמיד את המתגים במקומם, להעביר את GEN L ו-GEN R ל-ON ואת EMERG GEN ל-AUTO, ולהפעיל את ENG CONTR ואת ENG MASTER.",
+            "switches": [
+              "main_power"
+            ]
+          },
+          {
+            "jets": [
               "f15i"
             ],
             "switches": [
@@ -836,6 +939,17 @@
             ],
             "en": "STARTING ENGINES: the JFS switch at ON, then the JFS handle (front panel, lower right) pulled and let go: JFS READY lights within 10 s and the JFS cranks the engines to 18 % RPM in about 15 s, holding them there. FIRE EXT to TEST: the fire lights and the voice. At 18 %, not before, the throttles from OFF to IDLE: the engines light about 5 s later and run up to idle. Then LT TEST held: every warning and caution light comes on. Below 18 % it is a hot start, and the engines shut down. In the sim the two engines start as one. At about 57 % the generators come on line, the JFS shuts down by itself and JFS READY goes out.",
             "he": "התנעה: להעביר את מתג JFS ל-ON, ואז למשוך את ידית ה-JFS (הלוח הקדמי, למטה מימין) ולשחרר: נורית JFS READY נדלקת תוך 10 שניות, וה-JFS מסובב את המנועים עד 18% סל\"ד תוך כ-15 שניות ומחזיק אותם שם. להעביר את FIRE EXT ל-TEST: נוריות האש והאזהרה הקולית. ב-18%, ולא לפני, יש להעביר את המצערות מ-OFF לסרק: המנועים ניצתים כעבור כ-5 שניות ומאיצים לסרק. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות. מתחת ל-18% זה Hot start, והמנועים נכבים. בסימולטור שני המנועים מותנעים כאחד. בסביבות 57% הגנרטורים נכנסים, ה-JFS נכבה מעצמו ונורית JFS READY כבה."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "STARTING ENGINES: the STARTER switch at ON, then the JET FUEL STARTER handle (front panel, lower right) pulled and let go: READY lights within 10 s, and the starter turns the right engine first, to 18 % RPM, and holds it there. FIRE EXT to TEST: the fire lights and the voice. At 18 %, not before, the finger lifts up and the throttles from OFF to IDLE: the right engine lights and runs up to idle, and the left follows by itself in the sim. At about 44 % each generator comes on line; the starter shuts down after the second engine and READY goes out. Then LT TEST held: every warning and caution light comes on. An engine lit below 18 % is a hot start, and it shuts down.",
+            "he": "התנעה: להעביר את מתג STARTER ל-ON, ואז למשוך את ידית JET FUEL STARTER (הלוח הקדמי, למטה מימין) ולשחרר: נורית READY נדלקת תוך 10 שניות, והמתנע מסובב קודם את המנוע הימני עד 18% סל\"ד ומחזיק אותו שם. להעביר את FIRE EXT ל-TEST: נוריות האש והאזהרה הקולית. ב-18%, ולא לפני, יש להרים את מנופי האצבע ולהעביר את המצערות מ-OFF לסרק: המנוע הימני ניצת ועולה לסרק, והשמאלי מותנע אחריו לבד בסימולטור. בסביבות 44% כל גנרטור נכנס לעבודה; המתנע נכבה אחרי המנוע השני ונורית READY כבה. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות. הצתה מתחת ל-18% היא Hot start, והמנוע נכבה.",
+            "switches": [
+              "starter",
+              "engine"
+            ]
           },
           {
             "jets": [
@@ -849,6 +963,16 @@
           },
           {
             "jets": [
+              "f15c"
+            ],
+            "en": "AFTER ENGINE START: the UFCD's power switch and the HUD's BRT knob to on (front panel; {key:122} turns them on together, the radar too), the INS knob beside the UFCD one click to STOR, AAI on, FLAP down and both flaps checked, T/O TRIM held until its light, the speed brake out and in, the cautions read and MASTER CAUTION out. The radar stays off until the take-off checks.",
+            "he": "יש לבצע את AFTER ENGINE START: להפעיל את מתג ה-UFCD ואת בורר BRT של ה-HUD (הלוח הקדמי; {key:122} מפעיל את שניהם יחד, וגם את המכ\"ם), להעביר את בורר ה-INS שליד ה-UFCD בלחיצה אחת ל-STOR, להפעיל את AAI, להוריד FLAP ולבדוק את שני המדפים, להחזיק את T/O TRIM עד שהנורית שלו נדלקת, לפתוח ולסגור את מעצור האוויר, לקרוא את נוריות האזהרה ולכבות את MASTER CAUTION. המכ\"ם נשאר כבוי עד הבדיקות לפני המראה.",
+            "switches": [
+              "avionics"
+            ]
+          },
+          {
+            "jets": [
               "f15i"
             ],
             "switches": [
@@ -857,6 +981,17 @@
             ],
             "en": "The stored-heading alignment takes 90 s from STOR; the notebook counts it. Then the knob two more clicks, through GC, to NAV. Then the canopy as BEFORE TAKEOFF has it: the CANOPY handle on the right wall forward: it closes and locks.",
             "he": "היישור בכיוון השמור נמשך 90 שניות מ-STOR, והפנקס סופר אותן. אחר כך יש ללחוץ עוד פעמיים על הבורר, דרך GC, ל-NAV. אחר כך החופה, כמו ב-BEFORE TAKEOFF: ידית CANOPY בדופן הימנית קדימה: החופה נסגרת וננעלת."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The stored-heading alignment takes 90 s from STOR in the sim; the notebook counts it. Then the INS knob two more clicks, through GC, to NAV. Then the CANOPY handle on the right wall: the canopy closes and locks.",
+            "he": "היישור בכיוון השמור נמשך בסימולטור 90 שניות מ-STOR, והפנקס סופר אותן. אחר כך יש ללחוץ עוד פעמיים על בורר ה-INS, דרך GC, עד NAV, ואז על ידית CANOPY בדופן הימנית: החופה נסגרת וננעלת.",
+            "switches": [
+              "ins",
+              "canopy"
+            ]
           },
           {
             "jets": [
@@ -910,6 +1045,13 @@
             ],
             "en": "The shutdown, ENGINE SHUTDOWN: BRAKE HOLD on, NAV FLIR off (the instructor turns TGT FLIR off in the back seat), the INS off, RDR ALT and the HUD's BRT knob off, then the throttles to OFF over the idle detent (Throttle OFF, {key:121}). The RPM runs down for about a minute; at 57 % the generators drop off and the displays go dark. Then the canopy open, and GEN L and R to OFF.",
             "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: להעביר את BRAKE HOLD ל-HOLD, לכבות את NAV FLIR (המדריכה במושב האחורי מכבה את TGT FLIR), לכבות את ה-INS, לכבות את RDR ALT ואת בורר BRT של ה-HUD, ואז להעביר את המצערות ל-OFF מעבר לנקודת הסרק (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה; ב-57% הגנרטורים מתנתקים והתצוגות כבות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The shutdown, ENGINE SHUTDOWN: SLIPWAY at CLOSE, the INS off, the HUD and the UFCD off, and 15 s after the INS the throttles to OFF over the finger lifts (Throttle OFF, {key:121}). The RPM runs down for about a minute and the GEN OUT lights come on. Then the canopy open, and GEN L and R to OFF.",
+            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: ‏SLIPWAY ב-CLOSE, לכבות את ה-INS, את ה-HUD ואת ה-UFCD, ו-15 שניות אחרי ה-INS להעביר את המצערות ל-OFF מעל מנופי האצבע (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה ונוריות GEN OUT נדלקות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
           }
         ],
         "coordination": [
@@ -930,7 +1072,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
@@ -1024,7 +1167,8 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "BEFORE STARTING ENGINES: the card from the top; GEN L, R – ON",
           "he": "יש לעבור על BEFORE STARTING ENGINES מההתחלה; ‏GEN L, ‏R – ‏ON"
@@ -1042,6 +1186,17 @@
         },
         {
           "jets": [
+            "f15c"
+          ],
+          "en": "STARTER – ON; JET FUEL STARTER handle – pull",
+          "he": "STARTER – ‏ON; ידית JET FUEL STARTER – משיכה",
+          "wait": {
+            "en": "READY; the right engine at 18 % RPM",
+            "he": "READY; המנוע הימני ב-18% סל\"ד"
+          }
+        },
+        {
+          "jets": [
             "f15i"
           ],
           "en": "FIRE EXT – TEST; throttles – IDLE at 18 % RPM, not before",
@@ -1049,6 +1204,17 @@
           "wait": {
             "en": "idle; the generators at 57 %, the JFS off",
             "he": "סרק; גנרטורים ב-57%, ‏JFS כבוי"
+          }
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "FIRE EXT – TEST; throttles – IDLE at 18 % RPM, not before",
+          "he": "FIRE EXT – ‏TEST; מצערות – סרק ב-18% סל\"ד, לא לפני",
+          "wait": {
+            "en": "both at idle; the generators at 44 %, READY out",
+            "he": "שניהם בסרק; גנרטורים ב-44%, ‏READY כבויה"
           }
         },
         {
@@ -1064,7 +1230,19 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15c"
+          ],
+          "en": "AFTER ENGINE START: the UFCD, the HUD, INS – STOR, AAI, FLAP, T/O TRIM",
+          "he": "AFTER ENGINE START: ‏UFCD, ‏HUD, ‏INS – ‏STOR, ‏AAI, ‏FLAP, ‏T/O TRIM",
+          "wait": {
+            "en": "aligned: 90 s",
+            "he": "יישור: 90 שנ'"
+          }
+        },
+        {
+          "jets": [
+            "f15i",
+            "f15c"
           ],
           "en": "INS – NAV; CANOPY closed and locked",
           "he": "INS – ‏NAV; ‏CANOPY סגורה ונעולה"
@@ -1082,7 +1260,19 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15c"
+          ],
+          "en": "INS, HUD, UFCD off; 15 s later throttles – OFF",
+          "he": "יש לכבות INS, ‏HUD ו-UFCD; ‏15 שנ' אחרי ה-INS מצערות – OFF",
+          "wait": {
+            "en": "the RPM down, about a minute",
+            "he": "הסל\"ד יורד, כדקה"
+          }
+        },
+        {
+          "jets": [
+            "f15i",
+            "f15c"
           ],
           "en": "CANOPY – open; GEN L, R – OFF",
           "he": "CANOPY – פתיחה; ‏GEN L, ‏R – ‏OFF",
@@ -1286,6 +1476,21 @@
           ]
         },
         {
+          "id": "jfs_baz",
+          "when": [
+            "item:eng_master"
+          ],
+          "lines": [
+            {
+              "en": "The engine panel is set. STARTER switch on, right console; then we pull the JET FUEL STARTER handle, front panel, lower right.",
+              "he": "לוח המנועים מוכן. מתג STARTER ל-ON, בקונסולה הימנית; ואז נמשוך את ידית המתנע, בלוח הקדמי למטה מימין."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "rpm_f15",
           "jets": [
             "f15i"
@@ -1298,6 +1503,21 @@
               "en": "JFS ready. FIRE EXT to TEST, on the left side of the main panel. Then at eighteen percent, not before, the throttles to idle.",
               "he": "המתנע מוכן. FIRE EXT ל-TEST, בצד שמאל של הלוח הראשי. ואז בשמונה עשר אחוז, לא לפני, המצערות לסרק."
             }
+          ]
+        },
+        {
+          "id": "rpm_baz",
+          "when": [
+            "item:starter"
+          ],
+          "lines": [
+            {
+              "en": "The starter is running. FIRE EXT to TEST, on the left side of the front panel. Then at eighteen percent, not before, the throttles to idle.",
+              "he": "המתנע עובד. FIRE EXT ל-TEST, בצד שמאל של הלוח הקדמי. ואז בשמונה עשר אחוז, לא לפני, המצערות לסרק."
+            }
+          ],
+          "jets": [
+            "f15c"
           ]
         },
         {
@@ -1316,6 +1536,21 @@
           ]
         },
         {
+          "id": "lightoff_baz",
+          "when": [
+            "item:engine"
+          ],
+          "lines": [
+            {
+              "en": "There's the light-off, the right engine first. The left follows, and the starter shuts down after it.",
+              "he": "יש הצתה, קודם במנוע הימני. השמאלי יבוא אחריו, ואז המתנע נכבה."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "after_start_f15",
           "jets": [
             "f15i"
@@ -1331,6 +1566,21 @@
           ]
         },
         {
+          "id": "after_start_baz",
+          "when": [
+            "item:jfs_off"
+          ],
+          "lines": [
+            {
+              "en": "Both engines are running and the generators are in. The UFCD on, then the HUD, both on the front panel.",
+              "he": "שני המנועים עובדים והגנרטורים בפנים. נפעיל את ה-UFCD ואז את ה-HUD, שניהם בלוח הקדמי."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "align_f15",
           "jets": [
             "f15i"
@@ -1343,6 +1593,21 @@
               "en": "Avionics are up. INS knob to STOR, on the SENSOR panel, left console: ninety seconds. Meanwhile we carry on.",
               "he": "האוויוניקה עלתה. בורר INS ל-STOR, בלוח SENSOR בקונסולה השמאלית: תשעים שניות. בינתיים נמשיך."
             }
+          ]
+        },
+        {
+          "id": "align_baz",
+          "when": [
+            "item:hud_on"
+          ],
+          "lines": [
+            {
+              "en": "The displays are up. The INS knob to STOR, right beside the UFCD: ninety seconds. Meanwhile we carry on down the card.",
+              "he": "התצוגות עלו. בורר INS ל-STOR, ממש ליד ה-UFCD: תשעים שניות. בינתיים נמשיך לפי הכרטיס."
+            }
+          ],
+          "jets": [
+            "f15c"
           ]
         },
         {
@@ -1377,6 +1642,21 @@
           ]
         },
         {
+          "id": "nav_baz",
+          "when": [
+            "aligned"
+          ],
+          "lines": [
+            {
+              "en": "We're aligned. The INS knob to NAV, beside the UFCD, then the CANOPY handle, on the right wall.",
+              "he": "היישור הסתיים. בורר INS ל-NAV, ליד ה-UFCD, ואז ידית CANOPY, בדופן הימנית."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "shutdown",
           "jets": [
             "f16d",
@@ -1407,6 +1687,21 @@
               "en": "Ready to taxi, but not today. BRAKE HOLD on, the SENSOR panel off, left console, then the throttles to OFF.",
               "he": "המטוס מוכן להסעה, אבל לא היום. BRAKE HOLD, אחר כך נכבה את לוח SENSOR, בקונסולה השמאלית, ואז המצערות ל-OFF."
             }
+          ]
+        },
+        {
+          "id": "shutdown_baz",
+          "when": [
+            "item:ins"
+          ],
+          "lines": [
+            {
+              "en": "Ready to taxi, but not today. The INS off, the HUD and the UFCD off; we count fifteen seconds, then the throttles to OFF.",
+              "he": "המטוס מוכן להסעה, אבל לא היום. נכבה את ה-INS, את ה-HUD ואת ה-UFCD, נספור חמש עשרה שניות, ואז המצערות ל-OFF."
+            }
+          ],
+          "jets": [
+            "f15c"
           ]
         },
         {
@@ -1531,7 +1826,8 @@
         {
           "id": "gens_off_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "engine_off"
@@ -1592,7 +1888,8 @@
         {
           "id": "early_off_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "power_off"
@@ -1612,7 +1909,8 @@
         "f16d": "f16d_ground_taxi",
         "f16i": "f16i_ground_taxi",
         "f35i": "f35i_ground_taxi",
-        "f15i": "f15i_ground_taxi"
+        "f15i": "f15i_ground_taxi",
+        "f15c": "f15c_ground_taxi"
       },
       "briefing": {
         "mission": [
@@ -1649,6 +1947,13 @@
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
             "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, yours. The instructor on the radio. {base} ground and tower on the radio.",
+            "he": "{one}. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -1680,7 +1985,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "The start-up by the checklist, as in lesson 1.2, up to BEFORE TAXIING: idle, the avionics up, the INS in NAV. The canopy may stay open for the taxi.",
             "he": "התנעה לפי הבד\"ח, כמו בתרגול 1.2, עד BEFORE TAXIING: סרק, האוויוניקה פועלת, ה-INS ב-NAV. החופה יכולה להישאר פתוחה בהסעה."
@@ -1704,6 +2010,14 @@
             "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את BRAKE HOLD. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Ready to taxi: the LDG/TAXI light to TAXI, and the jet let go with the Parking brake key ({key:208}): the Baz has no parking brake switch, and on the ground it stands on chocks. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
+            "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את המטוס במקש Parking brake ‏({key:208}): לבז אין מתג בלם חניה, ובעמדה הוא עומד על סדי גלגלים. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול.",
+            "at": "start"
+          },
+          {
             "at": "hold",
             "en": "The taxi: a little power to roll, then back toward idle; steer with the rudder pedals, brake with the toe brakes. Keep the nosewheel on the taxiway's centreline, below 20 kt on the straights and slower in the turns. Follow the taxiways to the holding point of runway {runway} and stop short of the runway.",
             "he": "בהסעה יש לתת מעט כוח כדי להתחיל לנוע ולחזור לכיוון הסרק, לנווט בדוושות ההגה ולבלום בבלמי הגלגלים. יש לשמור את גלגל האף על קו המרכז של מסלול ההסעה, עד 20 קשר בקטעים הישרים ולאט יותר בפניות, ולהסיע עד נקודת ההמתנה של מסלול {runway} ולעצור לפני המסלול."
@@ -1711,6 +2025,13 @@
           {
             "en": "At the holding point: stopped, the brakes held. Then taxi back the same way to the spot you started from and stop on it.",
             "he": "בנקודת ההמתנה יש לעצור ולהחזיק את הבלמים, ואז להסיע חזרה באותה דרך לעמדת היציאה ולעצור עליה."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The turn back at the holding point is a tight one: at a walking pace, the nosewheel steering button on the stick ({key:224}) gives the wide steering range, ±45° in place of ±15°. Press it again once the turn is done.",
+            "he": "הסיבוב חזרה בנקודת ההמתנה חד: בקצב הליכה, לחצן היגוי גלגל האף שבסטיק ({key:224}) נותן את תחום ההיגוי הרחב, ±45° במקום ±15°. אחרי הסיבוב יש ללחוץ עליו שוב."
           },
           {
             "jets": [
@@ -1733,6 +2054,13 @@
             ],
             "en": "Back on the spot: AFTER LANDING (the radar and TF radar off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
             "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לכבות את המכ\"ם ואת מכ\"ם עקיבת הקרקע, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR and AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, לכבות את RADAR ואת AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
           }
         ],
         "coordination": [
@@ -1753,7 +2081,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
@@ -1784,6 +2113,13 @@
           ],
           "en": "LDG/TAXI – TAXI; BRAKE HOLD – OFF",
           "he": "LDG/TAXI – ‏TAXI; ‏BRAKE HOLD – ‏OFF"
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "LDG/TAXI – TAXI; Parking brake off",
+          "he": "LDG/TAXI – ‏TAXI; שחרור Parking brake"
         },
         {
           "wait": {
@@ -1841,7 +2177,8 @@
           "jets": [
             "f16d",
             "f16i",
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "idle",
@@ -1895,6 +2232,21 @@
           ]
         },
         {
+          "id": "turn_back_baz",
+          "jets": [
+            "f15c"
+          ],
+          "when": [
+            "hold_point"
+          ],
+          "lines": [
+            {
+              "en": "It's a tight turn back. Walking pace, then the nosewheel steering button on the stick for the wide range. Once we're round, press it again.",
+              "he": "הסיבוב חזרה חד. נאט לקצב הליכה, ונלחץ על לחצן היגוי גלגל האף בסטיק כדי לקבל את התחום הרחב. אחרי הסיבוב נלחץ שוב."
+            }
+          ]
+        },
+        {
           "id": "back",
           "when": [
             "parked"
@@ -1939,7 +2291,8 @@
         "f16d": "f16d_ground_night",
         "f16i": "f16i_ground_night",
         "f35i": "f35i_ground_night",
-        "f15i": "f15i_ground_night"
+        "f15i": "f15i_ground_night",
+        "f15c": "f15c_ground_night"
       },
       "briefing": {
         "mission": [
@@ -1966,7 +2319,8 @@
           },
           {
             "jets": [
-              "f15i"
+              "f15i",
+              "f15c"
             ],
             "en": "After this lesson you can set the cockpit lighting for the night, start up within the time allowed and taxi by night within the taxi speed.",
             "he": "בסיום התרגול הזה תדעו לכוון את תאורת התא ללילה, להניע ולהסיע בלילה, תוך עמידה בזמנים ובגבולות מהירות ההסעה."
@@ -1994,6 +2348,13 @@
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
             "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, yours. The instructor on the radio. {base} ground and tower on the radio.",
+            "he": "{one}. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -2028,7 +2389,14 @@
               "f15i"
             ],
             "en": "At night, with the generators on: the interior lights for the night, CONSOLE, INST and FLOOD each turned down from its middle, short of OFF (INTERIOR LIGHTS panel, right console): the floods and the backlit labels light the cockpit as low as the eyes need.",
-            "he": "בלילה, אחרי הפעלת הגנרטורים, יש לכוון את התאורה הפנימית ללילה: להנמיך את CONSOLE, ‏INST ו-FLOOD מהאמצע, בלי להגיע ל-OFF (לוח INTERIOR LIGHTS, הקונסולה הימנית): הפנסים והכיתובים המוארים מאירים את התא נמוך ככל שהעיניים צריכות."
+            "he": "בלילה, אחרי הפעלת הגנרטורים, יש לכוון את התאורה הפנימית ללילה: להנמיך את CONSOLE, ‏INST ו-FLOOD מהאמצע, בלי להגיע ל-OFF (לוח INTERIOR LIGHTS, הקונסולה הימנית): תאורת ההצפה והכיתובים המוארים מאירים את התא נמוך ככל שהעיניים צריכות."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "At night, with the generators on: the interior lights for the night, L CONSOLE, FLT INST and STORM FLOOD each turned down from its middle, short of OFF (INTERIOR LT panel, right console): the floods and the backlit labels as low as the eyes need.",
+            "he": "בלילה, אחרי הפעלת הגנרטורים, יש לכוון את התאורה הפנימית ללילה: להנמיך את L CONSOLE, ‏FLT INST ו-STORM FLOOD מהאמצע, בלי להגיע ל-OFF (לוח INTERIOR LT, הקונסולה הימנית): תאורת ההצפה והכיתובים המוארים נמוכים ככל שהעיניים צריכות."
           },
           {
             "en": "The start-up by the checklist, as in lesson 1.2, up to BEFORE TAXI.",
@@ -2053,6 +2421,14 @@
             "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את BRAKE HOLD. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Ready to taxi: the LDG/TAXI light to TAXI, and the jet let go with the Parking brake key ({key:208}): the Baz has no parking brake switch, and on the ground it stands on chocks. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
+            "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את המטוס במקש Parking brake ‏({key:208}): לבז אין מתג בלם חניה, ובעמדה הוא עומד על סדי גלגלים. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול.",
+            "at": "start"
+          },
+          {
             "at": "hold",
             "en": "The taxi: a little power to roll, then back toward idle; steer with the rudder pedals, brake with the toe brakes. Keep the nosewheel on the taxiway's centreline, below 20 kt on the straights and slower in the turns. Follow the taxiways to the holding point of runway {runway} and stop short of the runway.",
             "he": "בהסעה יש לתת מעט כוח כדי להתחיל לנוע ולחזור לכיוון הסרק, לנווט בדוושות ההגה ולבלום בבלמי הגלגלים. יש לשמור את גלגל האף על קו המרכז של מסלול ההסעה, עד 20 קשר בקטעים הישרים ולאט יותר בפניות, ולהסיע עד נקודת ההמתנה של מסלול {runway} ולעצור לפני המסלול."
@@ -2060,6 +2436,13 @@
           {
             "en": "At the holding point: stopped, the brakes held. Then taxi back the same way to the spot you started from and stop on it.",
             "he": "בנקודת ההמתנה יש לעצור ולהחזיק את הבלמים, ואז להסיע חזרה באותה דרך לעמדת היציאה ולעצור עליה."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The turn back at the holding point is a tight one: at a walking pace, the nosewheel steering button on the stick ({key:224}) gives the wide steering range, ±45° in place of ±15°. Press it again once the turn is done.",
+            "he": "הסיבוב חזרה בנקודת ההמתנה חד: בקצב הליכה, לחצן היגוי גלגל האף שבסטיק ({key:224}) נותן את תחום ההיגוי הרחב, ±45° במקום ±15°. אחרי הסיבוב יש ללחוץ עליו שוב."
           },
           {
             "jets": [
@@ -2082,6 +2465,13 @@
             ],
             "en": "Back on the spot: AFTER LANDING (the radar and TF radar off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
             "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לכבות את המכ\"ם ואת מכ\"ם עקיבת הקרקע, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR and AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, לכבות את RADAR ואת AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
           }
         ],
         "coordination": [
@@ -2106,7 +2496,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."
@@ -2137,6 +2528,13 @@
           "he": "גנרטורים פועלים; תאורה פנימית: CONSOLE, ‏INST, ‏FLOOD מעומעמים"
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Generators on; interior lights: L CONSOLE, FLT INST, STORM FLOOD dimmed",
+          "he": "גנרטורים פועלים; תאורה פנימית: L CONSOLE, ‏FLT INST, ‏STORM FLOOD מעומעמים"
+        },
+        {
           "wait": {
             "en": "idle, the avionics up, aligned",
             "he": "סרק, אוויוניקה למעלה, יישור הושלם"
@@ -2159,6 +2557,13 @@
           ],
           "en": "LDG/TAXI – TAXI; BRAKE HOLD – OFF",
           "he": "LDG/TAXI – ‏TAXI; ‏BRAKE HOLD – ‏OFF"
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "LDG/TAXI – TAXI; Parking brake off",
+          "he": "LDG/TAXI – ‏TAXI; שחרור Parking brake"
         },
         {
           "wait": {
@@ -2245,7 +2650,8 @@
         {
           "id": "lights_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "item:eng_master"
@@ -2253,7 +2659,7 @@
           "lines": [
             {
               "en": "We have power. Let's set the cockpit for the night: the consoles, the instruments and the floods, as low as our eyes need.",
-              "he": "יש חשמל. נכין את התא ללילה: תאורת הקונסולות, המכשירים והפנסים, נמוך ככל שהעיניים צריכות."
+              "he": "יש חשמל. נכין את התא ללילה: תאורת הקונסולות, תאורת המכשירים ותאורת ההצפה, נמוך ככל שהעיניים צריכות."
             }
           ]
         },
@@ -2262,7 +2668,8 @@
           "jets": [
             "f16d",
             "f16i",
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "idle",
@@ -2320,6 +2727,21 @@
           ]
         },
         {
+          "id": "turn_back_baz",
+          "jets": [
+            "f15c"
+          ],
+          "when": [
+            "hold_point"
+          ],
+          "lines": [
+            {
+              "en": "It's a tight turn back. Walking pace, then the nosewheel steering button on the stick for the wide range. Once we're round, press it again.",
+              "he": "הסיבוב חזרה חד. נאט לקצב הליכה, ונלחץ על לחצן היגוי גלגל האף בסטיק כדי לקבל את התחום הרחב. אחרי הסיבוב נלחץ שוב."
+            }
+          ]
+        },
+        {
           "id": "back",
           "when": [
             "parked"
@@ -2364,7 +2786,8 @@
         "f16d": "f16d_ground_check",
         "f16i": "f16i_ground_check",
         "f35i": "f35i_ground_check",
-        "f15i": "f15i_ground_check"
+        "f15i": "f15i_ground_check",
+        "f15c": "f15c_ground_check"
       },
       "briefing": {
         "mission": [
@@ -2401,6 +2824,13 @@
             ],
             "en": "One F-35I, yours. The instructor on the radio. {base} ground and tower on the radio.",
             "he": "F-35I אחד. המדריכה בקשר. קרקע ומגדל {base} בקשר."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet}, yours. The instructor on the radio. {base} ground and tower on the radio.",
+            "he": "{one}. המדריכה בקשר. קרקע ומגדל {base} בקשר."
           }
         ],
         "weather_area": [
@@ -2445,6 +2875,13 @@
             ],
             "en": "Back on the spot: AFTER LANDING (the radar and TF radar off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
             "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לכבות את המכ\"ם ואת מכ\"ם עקיבת הקרקע, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR and AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, לכבות את RADAR ואת AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
           }
         ],
         "coordination": [
@@ -2465,7 +2902,8 @@
           },
           {
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ],
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page. The instructor on the radio, on the tower's frequency.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base} – התדרים בדף הקשר בפנקס. המדריכה בקשר, בתדר המגדל."

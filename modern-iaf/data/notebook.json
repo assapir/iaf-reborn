@@ -1,10 +1,11 @@
 {
-  "about": "The pilot's checklist notebook's own pages and places (modern-iaf/docs/training.md §11): the radio frequencies by base, the calls, the landing, weapons (each step's key record of data/keys.json) and emergency pages by jet family (f16: the Sufa and the Barak; f35i; f15i: the Ra'am), the stowed board's place on the right knee in each 3D cockpit's frame (by the cockpit model's name), and the gauge each start-up step watches. The start-up and taxi / take-off pages come from the missions' training data. Read by modern-iaf/flight/kneeboard.gd.",
+  "about": "The pilot's checklist notebook's own pages and places (modern-iaf/docs/training.md §11): the radio frequencies by base, the calls, the landing, weapons (each step's key record of data/keys.json) and emergency pages by jet family (f16: the Sufa and the Barak; f35i; f15i: the Ra'am; f15c: the Baz), the stowed board's place on the right knee in each 3D cockpit's frame (by the cockpit model's name), and the gauge each start-up step watches. The start-up and taxi / take-off pages come from the missions' training data. Read by modern-iaf/flight/kneeboard.gd.",
   "radio": {
     "Ramon": [["GND", 275.8], ["TWR", 251.15], ["APP", 120.9]],
     "Ramat David": [["GND", 285.25], ["TWR", 118.6], ["APP", 125.8]],
     "Nevatim": [["GND", 264.35], ["TWR", 240.25], ["APP", 120.9]],
-    "Hatzerim": [["GND", 268.7], ["TWR", 256.9], ["APP", 122.15]]
+    "Hatzerim": [["GND", 268.7], ["TWR", 256.9], ["APP", 122.15]],
+    "Tel Nof": [["GND", 279.65], ["TWR", 247.35], ["APP", 120.9]]
   },
   "calls": [
     {"call": "startup", "on": "GND", "en": "“{cs}, cleared to start”", "he": "\"{cs}, אישור התנעה\""},
@@ -274,6 +275,117 @@
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
         ]}
       ]
+    },
+    "f15c": {
+      "landing": [
+        {"en": "Tower: contact for landing", "he": "מגדל: קריאה לנחיתה", "wait": {"en": "then wait for “proceed to runway …”", "he": "ואז המתנה ל\"המשך למסלול …\""}},
+        {"en": "Landing gear: DOWN, three green", "he": "כן הנסע: למטה, שלוש ירוקות", "where": {"en": "gear panel: front panel, lower left", "he": "לוח כן הנסע: הלוח הקדמי, למטה משמאל"}},
+        {"en": "FLAP: DN", "he": "FLAP: DN", "where": {"en": "flap switch, on the left throttle", "he": "מתג המדפים, במצערת השמאלית"}},
+        {"en": "Final: on-speed AOA, 20 to 22 units", "he": "גמר: זווית התקפה לנחיתה, 20 עד 22 יחידות", "where": {"en": "AOA indicator, front panel", "he": "מחוון זווית ההתקפה, הלוח הקדמי"}},
+        {"en": "Touchdown: throttles IDLE, wheel brakes", "he": "נגיעה: מצערות לסרק, בלמי גלגלים", "where": {"en": "throttles, left console; brakes on the rudder pedals", "he": "המצערות, הקונסולה השמאלית; בלמים בדוושות"}},
+        {"en": "On the parking spot: throttles OFF", "he": "בחנייה: מצערות OFF", "where": {"en": "throttles, over the idle detent", "he": "המצערות, מעבר לעצירת הסרק"}}
+      ],
+      "weapons": [
+        {"title": {"en": "ARMING", "he": "דריכה"}, "steps": [
+          {"en": "MASTER ARM: ARM (every flight starts SAFE)", "he": "MASTER ARM: ARM (כל טיסה מתחילה ב־SAFE)", "where": {"en": "armament panel: front panel, left side", "he": "לוח החימוש: הלוח הקדמי, בצד שמאל"}, "key": 125},
+          {"en": "Gear UP: nothing fires with the gear handle down", "he": "כן הנסע למעלה: אין ירי כשידית כן הנסע למטה", "where": {"en": "gear panel: front panel, lower left", "he": "לוח כן הנסע: הלוח הקדמי, למטה משמאל"}, "key": 20}
+        ]},
+        {"title": {"en": "AIR-TO-GROUND", "he": "אוויר-קרקע"}, "steps": [
+          {"en": "The bombs: hung on the briefing's Arming page before Fly", "he": "הפצצות: נתלות בדף החימוש בתדריך לפני הטיסה", "where": {"en": "the mission's briefing, Arming tab", "he": "תדריך המשימה, לשונית החימוש"}},
+          {"en": "GBU-31: the next air-to-ground weapon; the ARMT page of the colour display shows it", "he": "GBU-31: חימוש האוויר-קרקע הבא; הוא מוצג בדף ARMT בתצוגה הצבעונית", "where": {"en": "colour display, lower left", "he": "התצוגה הצבעונית, למטה משמאל"}, "key": 65},
+          {"en": "PRE (the briefed target) or VIS (the HUD's aim point)", "he": "PRE (המטרה מהתדריך) או VIS (נקודת הכיוון בתע\"ל)", "key": 206},
+          {"en": "PRE: the next target", "he": "PRE: המטרה הבאה", "key": 207},
+          {"en": "In the range the HUD gives: the weapon release button", "he": "בטווח שמוצג בתע\"ל: לחצן שחרור החימוש", "where": {"en": "stick grip, weapon release button", "he": "ידית הסטיק, לחצן שחרור החימוש"}, "key": 69},
+          {"en": "Emergency jettison: all stores but the Pythons and the AIM-120 (the AIM-7Ms go too)", "he": "השלכת חירום: כל החימוש מלבד הפיתון וה־AIM-120 (גם טילי ה־AIM-7M מושלכים)", "where": {"en": "armament panel: front panel, left side", "he": "לוח החימוש: הלוח הקדמי, בצד שמאל"}, "key": 72},
+          {"en": "Jammer: the EL/L-8222 pod only, with the ECM key", "he": "חסמן: רק עם פוד EL/L-8222, במקש ECM"}
+        ]},
+        {"title": {"en": "AIR-TO-AIR", "he": "אוויר-אוויר"}, "steps": [
+          {"en": "Short range (Python 5, Python 4): weapon mode select SRM", "he": "טווח קצר (פיתון 5, פיתון 4): בורר מצב החימוש ל־SRM", "where": {"en": "throttles, weapon mode select switch, centre", "he": "המצערות, בורר מצב החימוש, באמצע"}, "key": 177},
+          {"en": "Medium range (AIM-120, AIM-7M): weapon mode select MRM", "he": "טווח בינוני (AIM-120, AIM-7M): בורר מצב החימוש ל־MRM", "where": {"en": "throttles, weapon mode select switch, forward", "he": "המצערות, בורר מצב החימוש, קדימה"}, "key": 178},
+          {"en": "Next missile: BOAT forward; the HUD shows its letter and count", "he": "הטיל הבא: BOAT קדימה; בתע\"ל מוצגים האות שלו ומספר הטילים", "where": {"en": "throttles, BOAT switch", "he": "המצערות, מתג BOAT"}, "key": 66},
+          {"en": "Raid or high data rate: auto acquisition switch forward (RAM in search, HDR in TWS)", "he": "מבנה מטרות או קצב עדכון גבוה: מתג הרכישה האוטומטית קדימה (RAM בחיפוש, HDR ב־TWS)", "where": {"en": "stick grip, auto acquisition switch", "he": "ידית הסטיק, מתג הרכישה האוטומטית"}, "key": 266},
+          {"en": "Next target: the radar locks it", "he": "המטרה הבאה: המכ\"ם ננעל עליה", "where": {"en": "radar scope, front panel, upper left", "he": "צג המכ\"ם, הלוח הקדמי, למעלה משמאל"}, "key": 58},
+          {"en": "IR missile: UNCAGE once the tone is heard, the seeker tracks the target", "he": "טיל מונחה חום: UNCAGE כשנשמע הצליל, ראש הביות עוקב אחר המטרה", "where": {"en": "stick grip, nosewheel steering button", "he": "ידית הסטיק, לחצן היגוי גלגל האף"}, "key": 224},
+          {"en": "AIM-7M: guided only while the radar holds the lock", "he": "AIM-7M: מונחה רק כל עוד המכ\"ם נעול"},
+          {"en": "Fire: the weapon release button", "he": "שיגור: לחצן שחרור החימוש", "where": {"en": "stick grip, weapon release button", "he": "ידית הסטיק, לחצן שחרור החימוש"}, "key": 69},
+          {"en": "Gun: weapon mode select GUN", "he": "תותח: בורר מצב החימוש ל־GUN", "where": {"en": "throttles, weapon mode select switch, aft", "he": "המצערות, בורר מצב החימוש, אחורה"}, "key": 265},
+          {"en": "Gun: the trigger, held (940 rounds)", "he": "תותח: ההדק, לחוץ (940 פגזים)", "where": {"en": "stick grip, under the index finger", "he": "ידית הסטיק, מתחת לאצבע"}, "key": 64}
+        ]}
+      ],
+      "emergency": [
+        {"title": {"en": "ENGINE FIRE ON THE GROUND", "he": "אש במנוע על הקרקע"}, "steps": [
+          {"en": "ENG FIRE light — PUSH", "he": "נורית ENG FIRE — לחיצה"},
+          {"en": "Light stays on: THROTTLES — OFF", "he": "הנורית דולקת: מצערות — OFF"},
+          {"en": "FIRE EXT — DISCH", "he": "FIRE EXT — DISCH"},
+          {"en": "JFS — OFF", "he": "JFS — OFF"},
+          {"en": "Canopy open, leave the jet", "he": "פתיחת החופה ויציאה מהמטוס"}
+        ]},
+        {"title": {"en": "ENGINE FIRE ON TAKE-OFF", "he": "אש במנוע בהמראה"}, "steps": [
+          {"en": "Runway left: ABORT — THROTTLES IDLE, full brakes", "he": "נותר מסלול: ביטול המראה — מצערות IDLE, בלימה מלאה"},
+          {"en": "ENG FIRE light — PUSH; stays on: its THROTTLE — OFF, FIRE EXT — DISCH", "he": "נורית ENG FIRE — לחיצה; עדיין דולקת: המצערת שלה — OFF, ‏FIRE EXT — DISCH"},
+          {"en": "Take-off continued: CLIMB to a safe height, then ENGINE FIRE IN FLIGHT", "he": "המשך ההמראה: טיפוס לגובה בטוח, ואז \"אש במנוע בטיסה\""}
+        ]},
+        {"title": {"en": "ENGINE FIRE IN FLIGHT", "he": "אש במנוע בטיסה"}, "steps": [
+          {"en": "THROTTLE — IDLE", "he": "מצערת — IDLE"},
+          {"en": "Light stays on: ENG FIRE light — PUSH, THROTTLE — OFF, FIRE EXT — DISCH", "he": "הנורית דולקת: נורית ENG FIRE — לחיצה, מצערת — OFF, ‏FIRE EXT — DISCH"},
+          {"en": "Fire goes on: EJECT", "he": "האש נמשכת: נטישה"},
+          {"en": "Fire out: FIRE EXT — TEST; LAND AS SOON AS POSSIBLE", "he": "האש כבתה: FIRE EXT — TEST; נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "FLAMEOUT: AIR START", "he": "המנוע כבה באוויר: התנעה באוויר"}, "steps": [
+          {"en": "One engine out: the other flies the jet; hold 350 kt or more", "he": "מנוע אחד כבה: השני מטיס את המטוס; החזקת 350 קשר לפחות"},
+          {"en": "Its THROTTLE — OFF", "he": "המצערת שלו — OFF", "key": 301},
+          {"en": "As the RPM falls through 50 to 30 %, FTIT below 800 °C: THROTTLE — MID RANGE", "he": "כשהסל\"ד יורד בין 50% ל־30%, ‏FTIT מתחת ל־800°C: מצערת — לאמצע המהלך", "key": 299},
+          {"en": "The RPM steady or rising: THROTTLE — IDLE", "he": "הסל\"ד יציב או עולה: מצערת — לסרק", "key": 299},
+          {"en": "RPM below 12 %: up to 450 kt to win it back", "he": "סל\"ד מתחת ל־12%: האצה עד 450 קשר כדי להחזיר אותו"},
+          {"en": "Still below: THROTTLE — OFF, JETTISON the centreline store, 210 kt", "he": "עדיין מתחת: מצערת — OFF, השלכת המטען בתחנה המרכזית, 210 קשר"},
+          {"en": "Below 30 %: JET FUEL STARTER — PULL; THROTTLE — MID RANGE at 26 to 29 %", "he": "מתחת ל־30%: ידית JET FUEL STARTER — משיכה; מצערת — לאמצע המהלך ב־26% עד 29%", "key": 120},
+          {"en": "No relight: SINGLE-ENGINE LANDING, on-speed AOA, power on to touchdown", "he": "אין התנעה: נחיתה על מנוע אחד, זווית התקפה לנחיתה, דחף עד הנגיעה"},
+          {"en": "Both out, no relight below 2,000 ft above the ground: EJECT", "he": "שניהם כבו, אין התנעה מתחת ל־2,000 רגל מעל הקרקע: נטישה"}
+        ]},
+        {"title": {"en": "L GEN OR R GEN OUT", "he": "L GEN OUT או R GEN OUT"}, "steps": [
+          {"en": "The other generator carries the jet; the emergency generator comes on", "he": "הגנרטור השני מספק את כל החשמל; גנרטור החירום נכנס לפעולה"},
+          {"en": "Hydraulic gauges — CHECK", "he": "מדי הלחץ ההידראולי — בדיקה"},
+          {"en": "Its GEN switch — CYCLE; still out: OFF", "he": "מתג ה־GEN שלו — OFF ובחזרה; עדיין מנותק: OFF"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "DOUBLE GENERATOR FAILURE", "he": "שני הגנרטורים נפלו"}, "steps": [
+          {"en": "Emergency generator only: the up-front display stays lit; HUD, radar and warning scopes dark", "he": "רק גנרטור החירום: התצוגה הקדמית נשארת דולקת; התע\"ל, צג המכ\"ם וצג האזהרה כבויים"},
+          {"en": "EMER BST ON out: EMERG GEN — ISOLATE, then MAN", "he": "EMER BST ON כבויה: EMERG GEN — ‏ISOLATE, ואז MAN"},
+          {"en": "GEN L, then R — CYCLE", "he": "GEN L ואז R — ‏OFF ובחזרה"},
+          {"en": "Standby instruments; the standby attitude reads for 9 minutes without power", "he": "מכשירי החירום; מד האופק לחירום מראה עוד 9 דקות בלי חשמל"},
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "GEAR STUCK DOWN", "he": "כן נסע תקוע למטה"}, "steps": [
+          {"en": "Gear handle light stays on, the handle up: below 250 kt, handle — DOWN", "he": "נורית ידית הכן נשארת דולקת כשהידית למעלה: מתחת ל־250 קשר, ידית — DOWN"},
+          {"en": "Three green — CHECK; the handle stays DOWN", "he": "שלושה ירוקים — בדיקה; הידית נשארת ב־DOWN"},
+          {"en": "LAND AS SOON AS PRACTICAL, full stop", "he": "נחיתה בהקדם המעשי, עד עצירה"}
+        ]},
+        {"title": {"en": "HYDRAULIC: PC1, PC2, UTL A", "he": "הידראוליקה: PC1, ‏PC2, ‏UTL A"}, "steps": [
+          {"en": "HYD light: read the three hydraulic gauges; a leak shuts itself off", "he": "נורית HYD: בדיקת שלושת מדי הלחץ ההידראולי; דליפה נסגרת מעצמה"},
+          {"en": "PC1 or PC2 alone: no action; LAND AS SOON AS PRACTICAL", "he": "PC1 או PC2 לבד: אין פעולה; נחיתה בהקדם המעשי"},
+          {"en": "UTL A: gear — EMERGENCY EXTENSION (the emergency gear handle)", "he": "UTL A: כן הנסע — הורדת חירום (ידית החירום של כן הנסע)"},
+          {"en": "After the nose wheel is down, below 70 kt: EMERGENCY BRAKE/STEER HANDLE — PULL", "he": "אחרי שגלגל האף על הקרקע, מתחת ל־70 קשר: ידית בלם/היגוי החירום — משיכה"}
+        ]},
+        {"title": {"en": "FLIGHT CONTROLS (CAS)", "he": "בקרת טיסה (CAS)"}, "steps": [
+          {"en": "Odd handling, the jet under control: do not turn the CAS off", "he": "טיסה חריגה והמטוס בשליטה: אין לכבות את ה־CAS"},
+          {"en": "CAS dropped off: one reset, no repeated ones; smooth inputs", "he": "ה־CAS נפל: איפוס אחד בלבד; תנועות עדינות"},
+          {"en": "Try the approach speed high up; PITCH RATIO at EMERG and the CAS off: a flat approach at 18 units", "he": "ניסוי מהירות הגישה בגובה; ‏PITCH RATIO ב־EMERG וה־CAS כבוי: גישה שטוחה ב־18 יחידות"},
+          {"en": "LAND STRAIGHT-IN", "he": "נחיתה בגישה ישירה"}
+        ]},
+        {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
+          {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
+          {"en": "There is control enough to land; PITCH and ROLL RATIO stay at AUTO", "he": "יש די שליטה לנחיתה; ‏PITCH RATIO ו־ROLL RATIO נשארים ב־AUTO"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "TRANSFER PUMP", "he": "תקלה במשאבת העברת הדלק"}, "steps": [
+          {"en": "Fuel gauge and selector — CHECK; a wing tank feeds by gravity alone", "he": "מד הדלק והבורר — בדיקה; מכל כנף מזין בכוח הכובד בלבד"},
+          {"en": "THROTTLES — back, below 3,500 lb an hour an engine; about 250 kt", "he": "מצערות — אחורה, פחות מ־3,500 ליברות לשעה לכל מנוע; כ־250 קשר"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
+          {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
+        ]}
+      ]
     }
   },
   "stowed": {
@@ -294,6 +406,9 @@
     },
     "f15i": {
       "engine": {"emd": [[0.29, 0.22], [0.71, 0.22]], "radius": 0.1, "label": {"en": "RPM · watch 18 %", "he": "סל\"ד · 18%"}}
+    },
+    "f15c": {
+      "engine": {"prop": "RPM_R", "radius_m": 0.024, "label": {"en": "RPM · watch 18 %", "he": "סל\"ד · 18%"}}
     }
   },
   "sources": {
@@ -301,6 +416,7 @@
     "radio.Ramat David.TWR": "oa_llrd",
     "radio.Ramat David.APP": "oa_llrd",
     "radio.Nevatim.APP": "oa_llnv",
+    "radio.Tel Nof.APP": "oa_llek",
     "radio": "invented: every other frequency (no published military frequency found)",
     "calls": "the tower's answers (modern-iaf/docs/training.md §8)",
     "pages.f16.landing": "inferred, the on-speed AOA 13° open",
@@ -310,6 +426,10 @@
     "pages.f35i": "inferred",
     "stowed": "the card's place on the man's body's kneeboard plate (tools/f16d/pilot.py, node kneeboard), by cockpit model",
     "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-15I's two RPM readouts on the engine monitor display (f15_emd.gd: centres and radius as fractions of the glass's width and height) for the throttles' step, IDLE at 18 % RPM (the card's item, data/checklists/f15i.json). The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
+    "pages.f15c.landing": "TO 1F-15A-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15C's 3D cockpit (modern-iaf/docs/research/f15baz.md §10.9)",
+    "pages.f15c.weapons": "the Baz's stores, displays and keys (modern-iaf/docs/research/f15baz.md §2.3, §11): the shared weapons code's steps, without the pages, pods and bombs it lacks",
+    "pages.f15c.emergency": "TO 1F-15A-1 section III: the fire during the start, on take-off and in flight pp. 3-2, 3-8 and 3-17, the restart and the JFS-assisted restart pp. 3-12 and 3-13, the generators pp. 3-23 and 3-24, the runaway trim and the CAS p. 3-25, the transfer pump p. 3-21, utility circuit A pp. 3-30 to 3-32 (modern-iaf/docs/research/f15baz.md §10.11); leaving the jet, the straight-in landing with a flight control fault, the height for the ejection without a restart and what stays lit on the emergency generator (the 3D cockpit's) inferred",
+    "gauges.f15c": "the right engine's RPM needle (it starts first), by its name in the model; the dial's radius from the model's build (tools/f15c/front.json)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
     "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",
     "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
@@ -317,6 +437,7 @@
   "footnotes": {
     "oa_llrm": "OurAirports, Ramon Airbase (LLRM), frequencies, https://ourairports.com/airports/LLRM/",
     "oa_llrd": "OurAirports, Ramat David Airbase (LLRD), frequencies, https://ourairports.com/airports/LLRD/",
+    "oa_llek": "OurAirports, Tel Nof Airbase (LLEK), frequencies, https://ourairports.com/airports/LLEK/frequencies.html",
     "oa_llnv": "OurAirports, Nevatim Airbase (LLNV), frequencies, https://ourairports.com/airports/LLNV/"
   }
 }

@@ -1,8 +1,8 @@
 //! The AI's taxi on the 6-DoF keeps to the pavement (modern-iaf/docs/training.md §16.8, docs/ai.md §8.7; the Sufa,
-//! the Barak and the Adir): from each parking spot of Ramat David, Nevatim and Ramon to the lineup, and from a landing
-//! back to the spot, every frame on the ground within the training missions' margin of the base's pavement
-//! (`sim_bases::Base::paved`, the check a lesson fails on), with no crash or tail strike. Skips with a message when
-//! `assets/converted/own` is not built.
+//! the Barak and the Adir at Ramat David, Nevatim and Ramon, the Baz at Tel Nof, the Ra'am at Hatzerim): from each
+//! parking spot to the lineup, on the runway's centreline, and from a landing back to the spot, every frame on the
+//! ground within the training missions' margin of the base's pavement (`sim_bases::Base::paved`, the check a lesson
+//! fails on), with no crash or tail strike. Skips with a message when `assets/converted/own` is not built.
 
 use std::path::{Path, PathBuf};
 
@@ -17,6 +17,11 @@ const DT: f64 = 1.0 / 60.0;
 static HANGARS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 /// The bases' sections in iaf.ibx and their ICAO codes in modern-iaf/data/airbases.
 const BASES: [(&str, &str); 3] = [("David", "LLRD"), ("Nevatim", "LLNV"), ("Ramon", "LLRM")];
+/// The Baz's own base, and the Ra'am's.
+const TEL_NOF: [(&str, &str); 1] = [("TelNof", "LLEK")];
+const HATZERIM: [(&str, &str); 1] = [("Hatzerim", "LLHB")];
+/// A jet lined up is this near the runway's centreline, m (a 40 m runway's edge is rough ground to a wide jet).
+const LINED_UP_M: f64 = 6.0;
 
 fn own() -> Option<PathBuf> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/converted/own");
@@ -75,14 +80,15 @@ fn step(fm: &mut Fm, ap: &mut Autopilot, z: f32) {
     fm.step(DT);
 }
 
-fn taxi_on_pavement(ty: &str) {
+/// `home`: the taxi back in too; `offset`: a pairs take-off's wingman, lined up this far right of the lineup, m.
+fn taxi_on_pavement(ty: &str, at: &[(&str, &str)], home: bool, offset: f32) {
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
     let _turn = HANGARS.lock().unwrap_or_else(|e| e.into_inner());
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/airbases");
     let all = sim_bases::load(&data).unwrap();
     let bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
     let mut bad = vec![];
-    for (section, icao) in BASES {
+    for &(section, icao) in at {
         let base = all.iter().find(|b| b.icao == icao).unwrap();
         let bi = bases.iter().position(|b| b.name == section).unwrap();
         let rb = &bases[bi];
@@ -106,6 +112,7 @@ fn taxi_on_pavement(ty: &str) {
             ap.route =
                 vec![Waypoint { x: l[0] + 15_000.0 * s, y: l[1] + 15_000.0 * c, z: l[2] + 1500.0, t: 0.0, action: 2 }];
             ap.release_takeoff(0.0);
+            ap.lineup_offset = offset;
             ap.set_mode(&mut fm, MODE_TAKE_OFF);
             let mut run = Run { base, worst: f64::MIN, at: String::new(), pitch: f32::MIN, crashed: false };
             let mut t = 0.0;
@@ -114,12 +121,38 @@ fn taxi_on_pavement(ty: &str) {
                 run.check(&fm, &ap, t);
                 t += DT;
             }
-            println!("{section} spot {h} out: {:.1} m off at worst ({}), lined up after {t:.0} s", run.worst, run.at);
-            if run.worst > PAVEMENT_MARGIN_M || t >= 900.0 || run.crashed || run.pitch > 15.0 {
+            let q = fm.state().position;
+            let across = (q.x - l[0]) * c - (q.y - l[1]) * s - offset as f64;
+            println!(
+                "{section} spot {h} out: {:.1} m off at worst ({}), lined up after {t:.0} s, {across:.1} m across",
+                run.worst, run.at
+            );
+            // On to the lift-off: past the speed rough ground is a crash at, on the runway itself.
+            let mut roll = 0.0_f64;
+            while !run.crashed && t < 990.0 && fm.state().on_ground {
+                step(&mut fm, &mut ap, z);
+                let st = fm.state();
+                if st.on_ground && st.speed > 25.0 {
+                    roll = roll.max(base.paved_dist([st.position.x, st.position.y]));
+                }
+                t += DT;
+            }
+            if roll > 0.5 || fm.state().on_ground {
+                bad.push(format!("{section} spot {h} roll: {roll:.1} m off the runway"));
+            }
+            if run.worst > PAVEMENT_MARGIN_M
+                || t >= 900.0
+                || run.crashed
+                || run.pitch > 15.0
+                || across.abs() > LINED_UP_M
+            {
                 bad.push(format!(
-                    "{section} spot {h} out: {:.1} m off ({}), pitch {:.0}°",
+                    "{section} spot {h} out: {:.1} m off ({}), pitch {:.0}°, lined up {across:.1} m across",
                     run.worst, run.at, run.pitch
                 ));
+            }
+            if !home {
+                continue;
             }
             // In: 15 km out on the runway's line at 1,500 m (the ground runs' landing waypoint), home to the spot
             // (GoHomeCL's circuit, landing, roll and taxi, ParkInHangar).
@@ -151,16 +184,31 @@ fn taxi_on_pavement(ty: &str) {
 
 #[test]
 fn sufa_taxis_on_the_pavement() {
-    taxi_on_pavement("F-16I");
+    taxi_on_pavement("F-16I", &BASES, true, 0.0);
 }
 
 /// The Barak (the player's, on the 6-DoF: a test pilot flies it in the formation lessons).
 #[test]
 fn barak_taxis_on_the_pavement() {
-    taxi_on_pavement("F-16");
+    taxi_on_pavement("F-16", &BASES, true, 0.0);
 }
 
 #[test]
 fn adir_taxis_on_the_pavement() {
-    taxi_on_pavement("F-35I");
+    taxi_on_pavement("F-35I", &BASES, true, 0.0);
+}
+
+/// The Baz from its own shelters.
+#[test]
+fn baz_taxis_on_the_pavement() {
+    taxi_on_pavement("F-15C", &TEL_NOF, true, 0.0);
+}
+
+/// The Ra'am from its own spots (its corner onto the runway is 133°), out only: the hairpin before two of its shelters
+/// is open (docs/ai.md §8.7). Alone, and as a pairs take-off's wingman on either side.
+#[test]
+fn raam_taxis_on_the_pavement() {
+    taxi_on_pavement("F-15I", &HATZERIM, false, 0.0);
+    taxi_on_pavement("F-15I", &HATZERIM, false, -15.0);
+    taxi_on_pavement("F-15I", &HATZERIM, false, 15.0);
 }

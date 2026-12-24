@@ -1,12 +1,13 @@
-# The Ra'am's checklist card on its 3D cockpit (modern-iaf/docs/training.md §12): from the cold jet of its check ride
-# (f15i_ground_check), every card item is worked by real clicks on the cockpit's controls, in the card's order
+# The F-15s' checklist cards on their 3D cockpits (the Ra'am's and the Baz's, modern-iaf/docs/training.md §12): from the
+# cold jet of its check ride (<jet>_ground_check), every card item is worked by real clicks on the cockpit's controls,
+# in the card's order
 # (test_mvp.gd _do_item, as the lessons' runs; the start-up's power, JFS and engines too; the light knobs by the
 # wheel), and each switch reaches the position the card asks for. The taxi, take-off and landing items are checked on
 # the ground: their switches, not the flight (the gear handle and the throttle to OFF are the lessons' own). Then the
 # start's sounds: the canopy's own clip, the F-15's JFS and both engines' loops.
 # The clicks act once a frame: run it with `--fixed-fps 60` (test_checklist_card.gd).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
-#     -s ../modern-iaf/tests/test_raam_card_switches.gd --log-file <temp>
+#     -s ../modern-iaf/tests/test_raam_card_switches.gd --log-file <temp> [-- --jet f15c]
 extends "res://tests/test_mvp.gd"
 
 
@@ -15,12 +16,22 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-raam-card-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(out)
-	var tv := await _start("f15i_ground_check", true)
+	var args := OS.get_cmdline_user_args()
+	var only := args[args.find("--jet") + 1] if args.has("--jet") else ""
+	for jet in ["f15i", "f15c"]:
+		if only == "" or only == jet:
+			await _card(jet)
+
+
+func _card(jet: String) -> void:
+	if jet == "f15c":
+		Baz.register(settings())
+	var tv := await _start(jet + "_ground_check", true)
 	tv.addon.rules = {}  # unscored: the items are worked out of the flight's order
 	Engine.time_scale = 1.0
 	await fly(tv, 1.0)
 	var card = tv.addon.card
-	var d: Dictionary = settings().load_json("res://data/checklists/f15i.json")
+	var d: Dictionary = settings().load_json("res://data/checklists/%s.json" % jet)
 	var n := 0
 	var jfs_heard := false  # the JFS's sound playing after some card item (between or during the starts)
 	for sec in d.sections:
@@ -38,6 +49,7 @@ func run() -> void:
 			if it.id == "starter":  # the JFS turning: the engine monitor shows RPM and TEMP (TO p. 1-13)
 				var on_jfs := func() -> bool: return bool(tv.flight.twin_power().jfs_gen)
 				check(await _until(tv, on_jfs, 30.0), "the JFS generator runs")
+			if it.id == "starter" and jet == "f15i":  # (the Baz has round gauges)
 				var emd: Array = tv.flight.instruments([]).get("emd", [])
 				var main := bool(tv.flight.twin_power().main)
 				check(
@@ -55,7 +67,7 @@ func run() -> void:
 	# Its sounds (modern-iaf/docs/sound.md §1.4, §1.7): the hydraulic canopy's own clip, the F-15's JFS for both
 	# engines, wound down once both run, and each engine's own loop.
 	var snd = tv.sounds
-	check(snd.played.has("SFX_DOOR_CLOSE/F15"), "the canopy closes with the F-15I's own sound")
+	check(snd.played.has("SFX_DOOR_CLOSE/F15"), "%s: the canopy closes with the F-15's own sound" % jet)
 	check(snd.played.has("SFX_JFS_F15/None") and jfs_heard, "the F-15's JFS heard during the start")
 	var st: Dictionary = tv.flight.state()
 	var phases := PackedStringArray(st.get("twin_phase", []))

@@ -438,15 +438,21 @@ fn overhead_pattern_on_the_sixdof() {
     use iaf_flight::autopilot::{Autopilot, Config, OVERHEAD, Waypoint};
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own") };
     let bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
-    // (jet, base, the player's autopilot, fuel share, stores kg and their ΔCD a side)
+    // (jet, base, the player's autopilot, fuel share, stores kg and their ΔCD a side, steps a tick: ×4 time's 4)
     let jets = [
-        ("F-16", "David", true, 0.5, 0.0, 0.0),
-        ("F-16I", "Ramon", true, 0.5, 0.0, 0.0),
-        ("F-16I", "Ramon", true, 1.0, 2000.0, 0.004),
-        ("F-35I", "Nevatim", false, 0.5, 0.0, 0.0),
-        ("F-35I", "Nevatim", false, 1.0, 0.0, 0.0),
+        ("F-16", "David", true, 0.5, 0.0, 0.0, 1),
+        ("F-16I", "Ramon", true, 0.5, 0.0, 0.0, 1),
+        ("F-16I", "Ramon", true, 1.0, 2000.0, 0.004, 1),
+        ("F-35I", "Nevatim", false, 0.5, 0.0, 0.0, 1),
+        ("F-35I", "Nevatim", false, 1.0, 0.0, 0.0, 1),
+        ("F-15I", "Hatzerim", true, 0.5, 0.0, 0.0, 1),
+        ("F-15I", "Hatzerim", true, 1.0, 0.0, 0.0, 4),
+        ("F-15C", "TelNof", true, 0.3, 0.0, 0.0, 1),
+        ("F-15C", "TelNof", true, 0.5, 0.0, 0.0, 1),
+        ("F-15C", "TelNof", true, 0.5, 0.0, 0.0, 4),
+        ("F-15C", "TelNof", true, 0.9, 0.0, 0.0, 4),
     ];
-    for (name, base, player, fuel, stores, dcd) in jets {
+    for (name, base, player, fuel, stores, dcd, steps_a_tick) in jets {
         let b = bases.iter().find(|b| b.name == base).unwrap().clone();
         let z = b.lineup[2] as f64;
         let (rs, rc) = (b.runway_deg as f64).to_radians().sin_cos();
@@ -489,14 +495,16 @@ fn overhead_pattern_on_the_sixdof() {
         // The way left to the lineup (`Autopilot::to_go`, the flight's spacing) the tick before the landing begins and
         // the tick after: the same pattern, so within 5 % (the light jets' 1 NM downwind is a laden jet's 2.6 km).
         let (mut go_before, mut go_jump) = (None, None);
-        for _ in 0..900 * 60 {
+        for _ in 0..900 * 60 / steps_a_tick {
             let landing = ap.stage().starts_with("landing");
             if let Fm::SixDof(s) = &mut fm {
                 s.set_ground_height(z as f32);
                 s.ap_landing = landing;
             }
             ap.step(&mut fm, &|_: f64, _: f64| z as f32);
-            fm.step(1.0 / 60.0);
+            for _ in 0..steps_a_tick {
+                fm.step(1.0 / 60.0);
+            }
             let s = fm.state();
             assert!(s.crashed.is_none(), "{name}: crashed ({:?}) in {}", s.crashed, ap.stage());
             let go = ap.to_go(s.position);

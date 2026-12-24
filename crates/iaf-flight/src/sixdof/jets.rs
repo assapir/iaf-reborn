@@ -133,6 +133,9 @@ pub struct Jet {
     /// 14.5° from there ballooned it at full fuel and dropped it onto the runway at 3.6 m/s (inferred from the TO
     /// as the flare's ceiling; modern-iaf/docs/flight-model.md §9.24).
     pub flare_pitch: Option<f64>,
+    /// The overhead where the shared one does not settle the jet on its final: the least downwind spacing, m (else
+    /// `autopilot::OVERHEAD`'s 1 NM), and the height above the glide path, m, past which the final dives no steeper.
+    pub overhead: Option<(f32, f32)>,
     /// The ground start's sequence ([`super::start`]).
     pub start: StartSpec,
     /// The speed brake's openings ([`SpeedBrake`]).
@@ -324,6 +327,7 @@ pub fn mig29a() -> Jet {
         tef_deg: 20.0,
         flap_switch: None,
         flare_pitch: None,
+        overhead: None,
         start: JFS,
         systems: Systems::None,
         speed_brake: F16_SPEED_BRAKE,
@@ -391,6 +395,7 @@ pub fn yak130() -> Jet {
         tef_deg: 20.0,
         flap_switch: None,
         flare_pitch: None,
+        overhead: None,
         start: JFS,
         systems: Systems::None,
         speed_brake: F16_SPEED_BRAKE,
@@ -464,6 +469,7 @@ pub fn g550() -> Jet {
         tef_deg: 20.0,
         flap_switch: None,
         flare_pitch: None,
+        overhead: None,
         start: JFS,
         systems: Systems::None,
         speed_brake: F16_SPEED_BRAKE,
@@ -501,6 +507,7 @@ pub fn tp1538() -> Jet {
         tef_deg: 20.0,
         flap_switch: None,
         flare_pitch: None,
+        overhead: None,
         start: JFS,
         systems: Systems::F16,
         speed_brake: F16_SPEED_BRAKE,
@@ -701,6 +708,7 @@ pub fn all() -> [Jet; 4] {
             tef_deg: 20.0,
             flap_switch: None,
             flare_pitch: None,
+            overhead: None,
             start: JFS,
             systems: Systems::F16,
             speed_brake: F16_SPEED_BRAKE,
@@ -737,6 +745,7 @@ pub fn all() -> [Jet; 4] {
             tef_deg: 20.0,
             flap_switch: None,
             flare_pitch: None,
+            overhead: None,
             start: JFS,
             systems: Systems::F16,
             speed_brake: F16_SPEED_BRAKE,
@@ -776,6 +785,7 @@ pub fn all() -> [Jet; 4] {
             tef_deg: 20.0,
             flap_switch: None,
             flare_pitch: None,
+            overhead: None,
             start: IPP,
             systems: Systems::None,
             speed_brake: F35_SPEED_BRAKE,
@@ -823,6 +833,7 @@ pub fn all() -> [Jet; 4] {
             tef_deg: 30.0,
             flap_switch: Some((250.0, 240.0)),
             flare_pitch: Some(13.0),
+            overhead: None,
             start: RAAM_JFS,
             systems: Systems::F15,
             // The F-15's dorsal speed brake: no gear-down limit (inferred: nothing near the runway).
@@ -866,6 +877,12 @@ pub fn baz() -> Jet {
         tank_set: super::fuel::TankSet::F15c,
         cft: Some(&BAZ_CFT),
         f15e_systems: false,
+        // Inferred, swept 2026-12-24 (test `overhead_pattern_on_the_sixdof`): off the shared 1 NM downwind the light Baz
+        // met its 1 NM final high, dived onto the path at 8 m/s, flared from 43 m and dropped onto the runway at
+        // 3.6 m/s, past the gear's 3.05 (4.1 in the game). From 2,800 m, at most 1.2° steeper than the path, it touches
+        // at 1.7-1.9 m/s, 180-270 m past the lineup, at 0.3 to 0.9 of its fuel. The spacing alone left it 2-2.9 m/s
+        // and up to 145 m short.
+        overhead: Some((2800.0, 12.0)),
         drag: Some(&BAZ_DRAG),
         stores_mach: Some(BAZ_STORES),
         // The structural limit of the turn charts, 9 g at 35,000 lb (TO 1F-15A-1 fig. A9-31). The control system holds

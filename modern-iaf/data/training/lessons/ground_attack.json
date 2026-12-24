@@ -492,6 +492,170 @@
           ]
         ]
       }
+    },
+    "level_release_baz": {
+      "title": {
+        "en": "A guided bomb's level release",
+        "he": "שחרור פצצה מונחית בטיסה ישרה"
+      },
+      "points": [
+        {
+          "en": "Run-in",
+          "he": "כניסה",
+          "hold": {
+            "en": "level, the bomb selected, MASTER ARM at ARM",
+            "he": "טיסה ישרה, הפצצה נבחרה, MASTER ARM ב-ARM"
+          }
+        },
+        {
+          "en": "Target set",
+          "he": "המטרה נקבעה",
+          "hold": {
+            "en": "PRE, the target planned for the bomb",
+            "he": "PRE, המטרה המתוכננת לפצצה"
+          }
+        },
+        {
+          "en": "Release",
+          "he": "שחרור",
+          "hold": {
+            "en": "level flight, IN RNG on the HUD",
+            "he": "טיסה ישרה, IN RNG ב-HUD"
+          }
+        },
+        {
+          "en": "Impact",
+          "he": "פגיעה",
+          "hold": {
+            "en": "the bomb glides to the target",
+            "he": "הפצצה דואה אל המטרה"
+          }
+        }
+      ],
+      "top": {
+        "paths": [
+          {
+            "track": [
+              [
+                50,
+                95
+              ],
+              [
+                50,
+                60
+              ],
+              [
+                50,
+                45
+              ],
+              [
+                60,
+                30
+              ],
+              [
+                80,
+                25
+              ]
+            ]
+          },
+          {
+            "track": [
+              [
+                50,
+                45
+              ],
+              [
+                50,
+                15
+              ]
+            ],
+            "kind": "other"
+          }
+        ],
+        "pins": [
+          [
+            50,
+            88
+          ],
+          [
+            50,
+            65
+          ],
+          [
+            50,
+            45
+          ],
+          [
+            50,
+            15
+          ]
+        ],
+        "notes": [
+          {
+            "at": [
+              58,
+              10
+            ],
+            "en": "the target",
+            "he": "המטרה"
+          }
+        ]
+      },
+      "side": {
+        "paths": [
+          {
+            "track": [
+              [
+                5,
+                70
+              ],
+              [
+                45,
+                70
+              ],
+              [
+                95,
+                70
+              ]
+            ]
+          },
+          {
+            "track": [
+              [
+                45,
+                70
+              ],
+              [
+                65,
+                55
+              ],
+              [
+                80,
+                0
+              ]
+            ],
+            "kind": "other"
+          }
+        ],
+        "pins": [
+          [
+            10,
+            70
+          ],
+          [
+            30,
+            70
+          ],
+          [
+            45,
+            70
+          ],
+          [
+            80,
+            0
+          ]
+        ]
+      }
     }
   },
   "lessons": {
@@ -621,12 +785,24 @@
             "diagram": "dive_bomb"
           },
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
             "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
             "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
           }
@@ -690,6 +866,12 @@
           }
         },
         {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
           "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
@@ -833,7 +1015,8 @@
         "f16d": "f16d_ground_attack_strafe",
         "f16i": "f16i_ground_attack_strafe",
         "f35i": "f35i_ground_attack_strafe",
-        "f15i": "f15i_ground_attack_strafe"
+        "f15i": "f15i_ground_attack_strafe",
+        "f15c": "f15c_ground_attack_strafe"
       },
       "briefing": {
         "mission": [
@@ -868,7 +1051,8 @@
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
             "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ],
@@ -897,19 +1081,66 @@
             "he": "התותח: בורר מצב החימוש לאחור, GUN ({key:265}); בתע\"ל מופיעים GUN וכוונת התותח. בתצורה ארבעה טילי פיתון 5, שניים על פסי כל עמוד כנף; בתותח M61 יש 500 קליעים."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The gun: one press of {key:65}, or the A/G button right of the attitude indicator. With no bombs on the jet A-G master mode selects the gun: the ARMT page on the colour display shows GUN and its rounds, and on the HUD the gun's reticle, a ring with the pipper in its middle, lies on the ground where the rounds go. The load is four Python 5, two on each wing pylon's rails; the M61 has 940 rounds.",
+            "he": "התותח: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק. כשאין פצצות על המטוס, מצב A-G בוחר את התותח: בדף ARMT בתצוגה הצבעונית מופיעים GUN ומספר הפגזים, וב-HUD כוונת התותח, טבעת שהסמן במרכזה, מונחת על הקרקע במקום הפגיעה. בתצורה ארבעה טילי פיתון 5, שניים על פסי כל עמוד כנף; בתותח M61 יש 940 פגזים."
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "diagram": "strafe",
             "en": "The strafe pass, one truck each: run in from the east towards the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the truck, short bursts ({key:64}), then pull out above 500 ft.",
             "he": "מעבר ירי תותח, משאית אחת בכל מעבר: יש להיכנס מהמזרח לעבר השורה, להעביר את MASTER ARM ל-ARM ({key:125}), להניח את סמן התותח על המשאית, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The strafe pass, one truck each: run in from the east towards the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the truck, short bursts ({key:64}), then pull out above 500 ft. The trucks stand about 1,400 ft above sea level: the HUD's altitude scale stays above 1,900 ft.",
+            "he": "מעבר ירי תותח, משאית אחת בכל מעבר: יש להיכנס מהמזרח לעבר השורה, להעביר את MASTER ARM ל-ARM ‏({key:125}), להניח את סמן התותח על המשאית, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל. המשאיות בגובה של כ-1,400 רגל מעל פני הים: אין לרדת מתחת ל-1,900 רגל בסולם הגובה ב-HUD.",
+            "diagram": "strafe"
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
             "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ‏({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "MASTER ARM to ARM only over the range, and back to OFF after the last pass. Fire only at the range's targets. At bingo fuel, head home to {base}.",
             "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי המעבר האחרון. ירי רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "MASTER ARM to ARM only over the range, and back to SAFE after the last pass. Fire only at the range's targets. Bingo: 4,000 lb, then home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-SAFE אחרי המעבר האחרון. ירי רק על מטרות המטווח. בינגו: 4,000 ליברות, ואז חזרה ל{base}."
           }
         ],
         "signal": [
@@ -926,7 +1157,8 @@
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ]
@@ -945,6 +1177,12 @@
           "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
         },
         {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "diagram": "strafe",
           "en": "Strafe passes on the trucks: short bursts, pull out above 500 ft",
           "he": "יש לבצע מעברי ירי על המשאיות: צרורות קצרים, יציאה מעל 500 רגל",
@@ -954,11 +1192,40 @@
           }
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Strafe passes on the trucks: short bursts, pull out above 1,900 ft on the HUD",
+          "he": "יש לבצע מעברי ירי על המשאיות: צרורות קצרים, יציאה מעל 1,900 רגל ב-HUD",
+          "diagram": "strafe",
+          "wait": {
+            "en": "the passes flown",
+            "he": "המעברים הושלמו"
+          }
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
           "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
+          }
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "MASTER ARM SAFE; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "both engines off on the parking spot",
+            "he": "שני המנועים כבויים בעמדת החניה"
           }
         }
       ],
@@ -1031,6 +1298,21 @@
           ]
         },
         {
+          "id": "range_baz",
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range. Let's go to A-G for the gun, arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above nineteen hundred feet on the HUD.",
+              "he": "הגענו למטווח. נעבור ל-A-G בשביל התותח, נחמש וניכנס על המשאיות מהמזרח. צרורות קצרים כשהכוונת על המשאית, ונצא מוקדם, מעל 1,900 רגל ב-HUD."
+            }
+          ],
+          "jets": [
+            "f15c"
+          ]
+        },
+        {
           "id": "rollout",
           "when": [
             "slowed"
@@ -1077,7 +1359,8 @@
         "f16d": "f16d_ground_attack_guided",
         "f16i": "f16i_ground_attack_guided",
         "f35i": "f35i_ground_attack_guided",
-        "f15i": "f15i_ground_attack_guided"
+        "f15i": "f15i_ground_attack_guided",
+        "f15c": "f15c_ground_attack_guided"
       },
       "briefing": {
         "mission": [
@@ -1102,6 +1385,13 @@
             ],
             "en": "After this lesson you can release a guided bomb in level flight, a GPS bomb on its PRE target or a laser bomb on the pod's laser, and hit the target with every bomb.",
             "he": "בסיום התרגול הזה תדעו לשחרר פצצה מונחית בטיסה ישרה, פצצת GPS על מטרת ה-PRE שלה או פצצת לייזר בהארת הפוד, תוך פגיעה במטרה בכל פצצה."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "After this lesson you can release a GPS bomb in level flight on its PRE target, and hit the target with every bomb.",
+            "he": "בסיום התרגול הזה תדעו לשחרר פצצת GPS בטיסה ישרה על מטרת ה-PRE שלה, תוך פגיעה במטרה בכל פצצה."
           }
         ],
         "enemy": [
@@ -1124,7 +1414,8 @@
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
             "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ],
@@ -1168,6 +1459,13 @@
             "he": "התצורה קבועה: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The load is fixed: three GBU-31 (GPS), on the wing pylons (planned on Targets 1 and 3) and the centreline (Target 2). The Baz carries no laser bomb. A-G master mode with the bombs: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bombs and their stations. Each bomb starts in PRE on its planned target, and the HUD shows PRE under the g; {key:207} steps to the next PRE target. The centreline's bomb leaves first, then the wings'. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שלוש פצצות GBU-31 ‏(GPS), על עמודי הכנף (מתוכננות על מטרות 1 ו-3) ובתחנה המרכזית (מטרה 2). לבז אין פצצות לייזר. מצב A-G עם הפצצות: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצות והתחנות שלהן. כל פצצה במצב PRE על המטרה המתוכננת לה, וב-HUD מופיע PRE מתחת לעומס ה-G; {key:207} עובר למטרת ה-PRE הבאה. הפצצה שבתחנה המרכזית יוצאת ראשונה, ואחריה הפצצות שבכנפיים. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
+          },
+          {
             "diagram": "level_release",
             "en": "The level release, one bomb a target: fly level towards the target and release ({key:69}): a GPS bomb as soon as the HUD shows IN RNG, a laser bomb (the F-16s) with the cue on the target and the laser on it. A guided bomb released in a dive does not count.",
             "he": "שחרור בטיסה ישרה, פצצה אחת לכל מטרה: יש לטוס ישר לעבר המטרה ולשחרר ({key:69}): פצצת GPS ברגע שב-HUD מופיע IN RNG, פצצת לייזר (ב-F-16) כשהסמן על המטרה והלייזר מאיר אותה. פצצה מונחית ששוחררה בצלילה אינה נספרת.",
@@ -1186,14 +1484,48 @@
             "diagram": "level_release"
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The level release, one bomb a target: the HUD puts a small square on the target and a line through it. Fly level with the velocity vector on the line and release ({key:69}) when IN RNG shows under the range scale. A guided bomb released in a dive does not count.",
+            "he": "שחרור בטיסה ישרה, פצצה אחת לכל מטרה: ב-HUD מופיע ריבוע קטן על המטרה וקו העובר דרכו. יש לטוס ישר ואופקי כשסמן נתיב הטיסה על הקו, ולשחרר ({key:69}) כש-IN RNG מופיע מתחת לסולם הטווח. פצצה מונחית ששוחררה בצלילה אינה נספרת.",
+            "diagram": "level_release_baz"
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
             "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ‏({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
             "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "MASTER ARM to ARM only over the range, and back to SAFE after the last release. Release only on the range's targets. Bingo: 4,000 lb, then home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-SAFE אחרי השחרור האחרון. שחרור רק על מטרות המטווח. בינגו: 4,000 ליברות, ואז חזרה ל{base}."
           }
         ],
         "signal": [
@@ -1210,7 +1542,8 @@
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ]
@@ -1229,6 +1562,12 @@
           "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
         },
         {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "diagram": "level_release",
           "en": "Level releases, one bomb a target",
           "he": "יש לשחרר בטיסה ישרה, פצצה אחת לכל מטרה",
@@ -1238,11 +1577,40 @@
           }
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "diagram": "level_release_baz",
+          "en": "Level releases, one bomb a target",
+          "he": "יש לשחרר בטיסה ישרה, פצצה אחת לכל מטרה",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
+          }
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
           "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
+          }
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "MASTER ARM SAFE; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "both engines off on the parking spot",
+            "he": "שני המנועים כבויים בעמדת החניה"
           }
         }
       ],
@@ -1341,7 +1709,8 @@
         "f16d": "f16d_ground_attack_night",
         "f16i": "f16i_ground_attack_night",
         "f35i": "f35i_ground_attack_night",
-        "f15i": "f15i_ground_attack_night"
+        "f15i": "f15i_ground_attack_night",
+        "f15c": "f15c_ground_attack_night"
       },
       "briefing": {
         "mission": [
@@ -1366,6 +1735,13 @@
             ],
             "en": "After this lesson you can release a guided bomb in level flight on its target by night, on the pod's picture, and hit it with every bomb.",
             "he": "בסיום התרגול הזה תדעו לשחרר בלילה פצצה מונחית בטיסה ישרה על המטרה, לפי תמונת הפוד, תוך פגיעה במטרה בכל פצצה."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "After this lesson you can release a GPS bomb in level flight on its PRE target by night, on the HUD's cues alone, and hit the target with every bomb.",
+            "he": "בסיום התרגול הזה תדעו לשחרר בלילה פצצת GPS בטיסה ישרה על מטרת ה-PRE שלה, לפי סימני ה-HUD בלבד, תוך פגיעה במטרה בכל פצצה."
           }
         ],
         "enemy": [
@@ -1388,7 +1764,8 @@
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
             "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ],
@@ -1432,6 +1809,13 @@
             "he": "התצורה קבועה: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The load is fixed: three GBU-31 (GPS), on the wing pylons (planned on Targets 1 and 3) and the centreline (Target 2). The Baz carries no laser bomb. A-G master mode with the bombs: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bombs and their stations. Each bomb starts in PRE on its planned target, and the HUD shows PRE under the g; {key:207} steps to the next PRE target. The centreline's bomb leaves first, then the wings'. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: שלוש פצצות GBU-31 ‏(GPS), על עמודי הכנף (מתוכננות על מטרות 1 ו-3) ובתחנה המרכזית (מטרה 2). לבז אין פצצות לייזר. מצב A-G עם הפצצות: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצות והתחנות שלהן. כל פצצה במצב PRE על המטרה המתוכננת לה, וב-HUD מופיע PRE מתחת לעומס ה-G; {key:207} עובר למטרת ה-PRE הבאה. הפצצה שבתחנה המרכזית יוצאת ראשונה, ואחריה הפצצות שבכנפיים. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
+          },
+          {
             "en": "What changes at night: the goggles down before the take-off ({key:255}) in the F-16s, the helmet's night camera on ({key:254}) in the F-35I. The range is dark: the targets show in the targeting pod's picture in the F-16s and in the EOTS picture in the F-35I ({key:41}).",
             "he": "מה משתנה בלילה: ב-F-16 יש להוריד את אמר\"ל לפני ההמראה ({key:255}), וב-F-35I להפעיל את מצלמת הלילה בקסדה ({key:254}). המטווח חשוך: את המטרות רואים בתמונת הפוד ב-F-16 ובתמונת ה-EOTS ב-F-35I ({key:41}).",
             "jets": [
@@ -1446,6 +1830,13 @@
             ],
             "en": "What changes at night: the range is dark, so the targets show in the targeting pod's picture ({key:41}).",
             "he": "מה משתנה בלילה: המטווח חשוך, ולכן את המטרות רואים בתמונת הפוד ({key:41})."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "What changes at night: the range is dark, and the Baz has no targeting pod and no night vision goggles. The bombs need no picture: the square on the HUD marks the target in the dark, and the coordinates take the bomb there. Keep the height on the HUD's altitude scale: the ground cannot be judged by eye.",
+            "he": "מה משתנה בלילה: המטווח חשוך, ולבז אין פוד הכוונה ואין אמר\"ל. הפצצות לא צריכות תמונה: הריבוע ב-HUD מסמן את המטרה בחושך, והפצצה מגיעה אליה לפי הקואורדינטות. יש לשמור גובה לפי סולם הגובה ב-HUD: אי אפשר להעריך את המרחק מהקרקע בעין."
           },
           {
             "diagram": "level_release",
@@ -1466,14 +1857,48 @@
             "diagram": "level_release"
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The level release as by day, one bomb a target: the HUD puts a small square on the target and a line through it. Fly level with the velocity vector on the line and release ({key:69}) when IN RNG shows under the range scale. A guided bomb released in a dive does not count.",
+            "he": "שחרור בטיסה ישרה כמו ביום, פצצה אחת לכל מטרה: ב-HUD מופיע ריבוע קטן על המטרה וקו העובר דרכו. יש לטוס ישר ואופקי כשסמן נתיב הטיסה על הקו, ולשחרר ({key:69}) כש-IN RNG מופיע מתחת לסולם הטווח. פצצה מונחית ששוחררה בצלילה אינה נספרת.",
+            "diagram": "level_release_baz"
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
             "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ‏({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
             "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "MASTER ARM to ARM only over the range, and back to SAFE after the last release. Release only on the range's targets. Bingo: 4,000 lb, then home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-SAFE אחרי השחרור האחרון. שחרור רק על מטרות המטווח. בינגו: 4,000 ליברות, ואז חזרה ל{base}."
           }
         ],
         "signal": [
@@ -1490,7 +1915,8 @@
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ]
@@ -1515,12 +1941,19 @@
         },
         {
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "en": "Take-off; steerpoint 1, the bombing circle",
           "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
         },
         {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "diagram": "level_release",
           "en": "Level releases, one bomb a target",
           "he": "יש לשחרר בטיסה ישרה, פצצה אחת לכל מטרה",
@@ -1530,11 +1963,40 @@
           }
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "diagram": "level_release_baz",
+          "en": "Level releases, one bomb a target",
+          "he": "יש לשחרר בטיסה ישרה, פצצה אחת לכל מטרה",
+          "wait": {
+            "en": "the bombs gone",
+            "he": "הפצצות שוחררו"
+          }
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
           "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
+          }
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "MASTER ARM SAFE; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "both engines off on the parking spot",
+            "he": "שני המנועים כבויים בעמדת החניה"
           }
         }
       ],
@@ -1597,7 +2059,8 @@
         {
           "id": "lined_up_f15",
           "jets": [
-            "f15i"
+            "f15i",
+            "f15c"
           ],
           "when": [
             "lined_up"
@@ -1624,6 +2087,21 @@
             "f16d",
             "f16i",
             "f35i"
+          ]
+        },
+        {
+          "id": "range_baz",
+          "when": [
+            "steerpoint:1"
+          ],
+          "lines": [
+            {
+              "en": "We're over the range, in the dark. We can't see the targets, and we don't need to: the square on the HUD marks ours. Let's arm, select the bombs, fly level down the line, and release on in range.",
+              "he": "הגענו למטווח, בחושך. את המטרות לא רואים, וגם לא צריך: הריבוע ב-HUD מסמן את המטרה שלנו. נחמש, נבחר פצצות, נטוס ישר ואופקי על הקו ונשחרר כשנהיה בטווח."
+            }
+          ],
+          "jets": [
+            "f15c"
           ]
         },
         {
@@ -1673,13 +2151,27 @@
         "f16d": "f16d_ground_attack_check",
         "f16i": "f16i_ground_attack_check",
         "f35i": "f35i_ground_attack_check",
-        "f15i": "f15i_ground_attack_check"
+        "f15i": "f15i_ground_attack_check",
+        "f15c": "f15c_ground_attack_check"
       },
       "briefing": {
         "mission": [
           {
             "en": "One {jet} from {base}, runway {runway}, by night: check ride 5. The start-up, the take-off, dive passes, guided releases and strafe passes at the Ovda range, and the landing.",
-            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה, שחרור פצצות מונחות וירי תותח במטווח עובדה, נחיתה."
+            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, מעברי הפצצה בצלילה, שחרור פצצות מונחות וירי תותח במטווח עובדה, נחיתה.",
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ]
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "One {jet} from {base}, runway {runway}, by night: check ride 5. The start-up, the take-off, a guided release and strafe passes at the Ovda range, and the landing.",
+            "he": "{jet}, {base}, מסלול {runway}, לילה. טיסת מבחן 5: התנעה, המראה, שחרור פצצה מונחית וירי תותח במטווח עובדה, נחיתה."
           }
         ],
         "target": [
@@ -1708,7 +2200,8 @@
             "en": "One {jet}, Kidon 1, with the instructor on the radio. {base} tower on the radio.",
             "he": "כידון 1, {jet}. בקשר: המדריכה ומגדל {base}.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ],
@@ -1752,6 +2245,13 @@
             "he": "התצורה קבועה: שלוש פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים למעברי הצלילה, על כוונת ה-CDIP, פצצת GBU-31 אחת (GPS, מתוכננת על מטרה 1) ושתי פצצות GBU-28 על עמודי הכנף (לייזר). יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The load is fixed: one GBU-31 on the centreline (GPS, planned on Target 1) and the gun. A-G master mode with the bomb: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bomb and its station. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "התצורה קבועה: פצצת GBU-31 אחת בתחנה המרכזית (GPS, מתוכננת על מטרה 1) והתותח. מצב A-G עם הפצצה: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצה והתחנה שלה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
+          },
+          {
             "diagram": "dive_bomb",
             "en": "The dive passes: CCIP, a 30° dive, the release at 4,500 ft above the ground.",
             "he": "במעברי הצלילה יש לשחרר ב-CCIP, בצלילה של 30°, ב-4,500 רגל מעל הקרקע.",
@@ -1792,23 +2292,71 @@
             "he": "את הפצצות המונחות יש לשחרר בטיסה ישרה, כל פצצה על מטרתה: פצצת GPS ב-IN RNG, פצצת לייזר ב-AUTO, כשהפוד על המטרה והלייזר מאיר עד הפגיעה: יש להחזיק את לחצן השחרור עד שהפצצה יוצאת מעצמה."
           },
           {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The guided release first, in level flight: on the ARMT page press the button above C, the top row's middle one, for the bomb. The HUD shows PRE and the square on Target 1; release on IN RNG.",
+            "he": "קודם השחרור המונחה, בטיסה ישרה: בדף ARMT יש ללחוץ על הלחצן שמעל C, האמצעי בשורה העליונה, לבחירת הפצצה. ב-HUD מופיעים PRE והריבוע על מטרה 1; יש לשחרר ב-IN RNG.",
+            "diagram": "level_release_baz"
+          },
+          {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "diagram": "strafe",
             "en": "The strafe passes on the trucks: short bursts, then a pull-out above 500 ft.",
             "he": "במעברי הירי על המשאיות יש לירות צרורות קצרים ולצאת מעל 500 רגל."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "The strafe passes on the trucks: the gun with {key:65}, short bursts, then a pull-out above 500 ft, 1,900 ft on the HUD.",
+            "he": "במעברי הירי על המשאיות יש לבחור בתותח עם {key:65}, לירות צרורות קצרים ולצאת מעל 500 רגל, 1,900 רגל ב-HUD.",
+            "diagram": "strafe"
           },
           {
             "en": "This is a check ride: the instructor gives no calls in flight. An emergency you have already been taught may come, unannounced.",
             "he": "זו טיסת מבחן: המדריכה לא נותנת קריאות בטיסה. ייתכן חירום אחד שכבר נלמד, בלי הודעה מראש."
           },
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "Then MASTER ARM to OFF ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
             "he": "בסיום יש להעביר את MASTER ARM ל-OFF ({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "Then MASTER ARM to SAFE ({key:125}), back to {base} and a full-stop landing, the shelter and the shutdown by the checklist.",
+            "he": "בסיום יש להעביר את MASTER ARM ל-SAFE ‏({key:125}), לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות לפי הבד\"ח."
           }
         ],
         "coordination": [
           {
+            "jets": [
+              "f16d",
+              "f16i",
+              "f35i",
+              "f15i"
+            ],
             "en": "MASTER ARM to ARM only over the range, and back to OFF after the last release. Release only on the range's targets. At bingo fuel, head home to {base}.",
             "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-OFF אחרי השחרור האחרון. שחרור רק על מטרות המטווח. דלק בינגו: חזרה ל{base}."
+          },
+          {
+            "jets": [
+              "f15c"
+            ],
+            "en": "MASTER ARM to ARM only over the range, and back to SAFE after the last release. Release only on the range's targets. Bingo: 4,000 lb, then home to {base}.",
+            "he": "MASTER ARM ל-ARM רק מעל המטווח, וחזרה ל-SAFE אחרי השחרור האחרון. שחרור רק על מטרות המטווח. בינגו: 4,000 ליברות, ואז חזרה ל{base}."
           }
         ],
         "signal": [
@@ -1825,7 +2373,8 @@
             "en": "Callsign Kidon 1. {base} ground and tower: the frequencies are on the notebook's RADIO page ({key:118}); call the tower with {key:47}. The instructor on the radio.",
             "he": "אות קריאה: כידון 1. קרקע ומגדל {base}: התדרים בדף הקשר בפנקס ({key:118}); מגדל ב-{key:47}. המדריכה בקשר.",
             "jets": [
-              "f35i"
+              "f35i",
+              "f15c"
             ]
           }
         ]
@@ -1844,15 +2393,39 @@
           "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
         },
         {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Guided release first: ARMT, the button above C; level, IN RNG",
+          "he": "קודם שחרור מונחה: ARMT, הלחצן שמעל C; טיסה ישרה, IN RNG",
+          "diagram": "level_release_baz",
+          "wait": {
+            "en": "the bomb gone",
+            "he": "הפצצה שוחררה"
+          }
+        },
+        {
           "diagram": "dive_bomb",
           "en": "Dive passes",
           "he": "יש לבצע מעברי צלילה",
           "wait": {
             "en": "the bombs gone",
             "he": "הפצצות שוחררו"
-          }
+          },
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ]
         },
         {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "diagram": "level_release",
           "en": "Guided releases",
           "he": "יש לשחרר פצצות מונחות",
@@ -1871,11 +2444,28 @@
           }
         },
         {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i",
+            "f15i"
+          ],
           "en": "MASTER ARM OFF; back to {base}; full stop; shelter; shut down",
           "he": "יש להעביר את MASTER ARM ל-OFF, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
           "wait": {
             "en": "the engine off on the parking spot",
             "he": "מנוע כבוי בעמדת החניה"
+          }
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "MASTER ARM SAFE; back to {base}; full stop; shelter; shut down",
+          "he": "יש להעביר את MASTER ARM ל-SAFE, לחזור ל{base}, לנחות עד עצירה, להסיע לדת\"ק ולכבות",
+          "wait": {
+            "en": "both engines off on the parking spot",
+            "he": "שני המנועים כבויים בעמדת החניה"
           }
         }
       ]

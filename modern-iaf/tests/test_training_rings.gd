@@ -8,10 +8,10 @@
 # Then every lesson of the course on each jet, its start-up cleared: its current item ringed (a check ride rings none).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_training_rings.gd --log-file <temp>
-# IAF_SIM_JET=<f16d|f16i|f35i|f15i> runs one jet.
+# IAF_SIM_JET=<f16d|f16i|f35i|f15i|f15c> runs one jet.
 extends "res://tests/test_switches_click.gd"
 
-const JETS_ALL := ["f16d", "f16i", "f35i", "f15i"]
+const JETS_ALL := ["f16d", "f16i", "f35i", "f15i", "f15c"]
 
 var jets: Array = [OS.get_environment("IAF_SIM_JET")] if OS.get_environment("IAF_SIM_JET") in JETS_ALL else JETS_ALL
 
@@ -21,7 +21,10 @@ func run() -> void:
 	var s := settings()
 	s.cockpit_3d = "3d"
 	s.language = "en"
+	if "f15c" in jets:
+		load("res://tests/_f15c_jet.gd").register(s)
 	for jet in jets:
+		s.set_jet(jet)
 		s.pilot_body = true  # _lesson_ring's covered switch: the body switched on
 		var tv: Node = await start_mission(sim_mission(jet + "_ground_cockpit"))
 		await frames(30)
@@ -39,6 +42,7 @@ func run() -> void:
 ## Each lesson of `jet`'s course: once the tower cleared the start, its current item ringed (marks[0] round its
 ## controls, or its gauge's), in the 3D cockpit, through the notebook's own gates (kneeboard.gd _marks).
 func _every_lesson(jet: String) -> void:
+	settings().set_jet(jet)
 	var course: Dictionary = JSON.parse_string(IafTraining.course(jet))
 	for ph in course.phases:
 		for le in ph.lessons:
@@ -75,7 +79,9 @@ func _every_step(tv: Node, kb: Node, jet: String) -> void:
 			for id in kb._missions.get(str(le.get("mission", "")), {}).get("training", {}).get("checklist", []):
 				asked[id] = true
 	var card: Dictionary = settings().load_json(
-		tv.addon.card.DIR.path_join({"f35i": "f35i.json", "f15i": "f15i.json"}.get(jet, "f16.json"))
+		tv.addon.card.DIR.path_join(
+			{"f35i": "f35i.json", "f15i": "f15i.json", "f15c": "f15c.json"}.get(jet, "f16.json")
+		)
 	)
 	var rings := 0
 	for sec in card.sections:
@@ -146,7 +152,7 @@ func _lesson_ring(tv: Node, kb: Node, jet: String) -> void:
 			"%s 1.1 %s: %s ringed in the view (%s)" % [jet, lang, it.id, kb.marks]
 		)
 	settings().language = "en"
-	check(c3d.pilot_body != null or jet == "f15i", "%s: the pilot's body" % jet)
+	check(c3d.pilot_body != null or jet in ["f15i", "f15c"], "%s: the pilot's body" % jet)
 	if c3d.pilot_body == null:
 		return  # the F-15I's front seat has no pilot's body: nothing covers a switch
 	var p: Vector3 = e[0].global_transform * e[0].get_aabb().get_center()

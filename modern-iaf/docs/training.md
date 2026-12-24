@@ -572,7 +572,11 @@ and, past phase 1, BEFORE TAKEOFF, the line-up, the take-off, `SWEEP_SECONDS` (1
 the overhead pattern on the autopilot to a stop (the take-off at military power, rotating 10 kt before the
 reference speed, at ×1; the rest at the game's highest time compression, ×4); then the taxi back and the card to the shutdown, and the flight ended
 into the debrief. The tower's call the menu marks is made as it comes, and the radio call (the tower's or the AWACS') the lesson's
-next instructor call waits on; at a missile launched at the jet it presses the chaff and the flare keys. A wingman's lesson (`start.seat` past 1) is started and shut down on its spot: the
+next instructor call waits on; at a missile launched at the jet it presses the chaff and the flare keys. It works the
+F-15s' emergencies (a fire on the roll aborts, a second start follows; a fire in flight holds the throttles at IDLE until it is out; the
+flameout's relight), tunes UHF 1 before a call on it, times phase 3's route at its speeds, and flies by hand what the
+autopilot has no mode for: the route at 500 ft (3.2), the ILS (3.3, check ride 3), the route and landing with the gear stuck down or on standby gains
+(3.4), a go-around (2.3, check ride 2) and the slow flight, the high angle of attack and the corner turn (2.4). A wingman's lesson (`start.seat` past 1) is started and shut down on its spot: the
 probe's taxi and line-up are the lead's; `test_formation_lessons.gd` flies 4.1 and 4.2 end to end. Each lesson prints one `SWEEP` line: the live
 result, the instructor's calls said and the first not said with its tests (the calls come in order), the grades live
 and of the recording with the autopilot column cleared (the samples the autopilot flies are left out live), the sortie,
@@ -613,10 +617,10 @@ edge, the text right to left.
 | CHECKLIST / בד"ח | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged until its section opens in its phase, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); a start-up lesson's tower call above it |
 | TAXI / T-O / הסעה / המראה | the radio calls, the taxi and the take-off as numbered steps, the runway's designator, heading, length and elevation | the take-off mission's `training.steps` (§8) of the flight's base (else its jet); the base's airbase file |
 | RADIO / קשר | the callsign, the base's frequencies (name, MHz, VHF / UHF), the five calls with the frequency to call on and the tower's answer | `data/notebook.json` `radio` and `calls`; the call names are the radio menu's (`sim_flight.gd` `ITEMS`) |
-| LANDING / נחיתה | the call, the gear, the final's AOA, the touchdown, the throttle to OFF on the spot | `data/notebook.json` `pages.<f16 / f35i / f15i>.landing` |
+| LANDING / נחיתה | the call, the gear, the final's AOA, the touchdown, the throttle to OFF on the spot | `data/notebook.json` `pages.<f16 / f35i / f15i / f15c>.landing` |
 | WEAPONS / חימוש | arming (ST STA on the F-16s, MASTER ARM, the gear up), air-to-ground (the stores from the Arming page, the master mode and the CCIP cue, the release, the jettison) and air-to-air (the master mode, the radar lock, the release, the gun); the F-15I's in its own switches: the weapon mode select switch (SRM, MRM, GUN), BOAT forward for the next missile, the nosewheel steering button to uncage, the GPS bombs' PRE / VIS, the GBU-28's laser, the AIM-7M's lock and tank rule; each step with its switch, its place and its key as bound: the one page with keys, as the weapons' controls have no switch to click (2026-11-14, [weapons.md](weapons.md) §5) | `pages.<family>.weapons` (`key`: a record of `data/keys.json`) |
 | AIR REFUEL / תדלוק אווירי (only with a tanker on the flight) | the jet's air refuelling checklist: BEFORE CONTACT, CONTACT, AFTER REFUELLING, ticked as the CHECKLIST's items are (the item to do now on the yellow band), its read-and-acknowledge items with ○. F-16s: the real -1's normal air refuelling procedure in outline (the -1's air refuelling section, p. 8-34)[^haf]; F-35I: inferred from the F-16's and the two public rules of research/air-refuelling.md. With eight tabs each tab is shorter (68 px in place of 78) to stay on the board | the card file's `refuel` sections, a second `card.gd` (`sim_flight.gd` `refuel_card`); the user, 2026-11-25: "the notebook should have air-refuling part for checklitst of it" |
-| EMERGENCY / חירום (a red tab, a red strip down the page) | the hot start (the F-16s), an engine fire on the ground, the failures of §15 with their checklist steps (the F-16s: the fire on take-off and in flight, the air start, hydraulic system A and B, the generators, STBY GAIN, the trim runaway; the F-35I: the fire, the air start, ELEC FAIL, FCS DEGD, the trim runaway; the F-15I: the fire on the ground, on take-off and in flight with the extinguisher, one engine's air start and the single-engine landing, a generator, both generators, the hydraulics (PC1, PC2, UTL A, a circuit's leak), the CAS, the trim runaway, the transfer pump), the ejection | `pages.<family>.emergency`: the jet's own key in `pages` (`f35i`, `f15i`), else `f16` (`kneeboard.gd` `_family`) |
+| EMERGENCY / חירום (a red tab, a red strip down the page) | the hot start (the F-16s), an engine fire on the ground, the failures of §15 with their checklist steps (the F-16s: the fire on take-off and in flight, the air start, hydraulic system A and B, the generators, STBY GAIN, the trim runaway; the F-35I: the fire, the air start, ELEC FAIL, FCS DEGD, the trim runaway; the F-15I: the fire on the ground, on take-off and in flight with the extinguisher, one engine's air start and the single-engine landing, a generator, both generators, the hydraulics (PC1, PC2, UTL A, a circuit's leak), the CAS, the trim runaway, the transfer pump), the ejection | `pages.<family>.emergency`: the jet's own key in `pages` (`f35i`, `f15i`, `f15c`), else `f16` (`kneeboard.gd` `_family`) |
 | DATA / נתונים | the mission, the base and its ICAO code, the time, the wind, the jet, the runway, the route's first point | the mission's readable file; the airbase file |
 
 A section is cut into pages that fit the paper: its blocks (a step, a table, a heading) are measured at the page's
@@ -654,6 +658,7 @@ while the step waits on it (the user, 2026-12-03: "where do I see RPM gets to 20
 | F-16I, F-16D | MAIN PWR – OFF, below 20 % RPM (`main_power_off`) | the RPM gauge | "RPM · below 20 %" |
 | F-35I | ENG – NORM (`engine`), the self test's wait (`selftest`), while the engine runs up to idle | the RPM dial and value at the left end of the panoramic display's top strip | "RPM · watch idle" |
 | F-15I | Throttles – IDLE at 18 % RPM (`engine`) | both RPM readouts on the engine monitor display, at the main panel's lower right (`emd`: their centres and radius as fractions of the glass) | "RPM · watch 18 %" |
+| F-15C | Throttles – IDLE at 18 % RPM (`engine`) | the right engine's RPM dial, as it starts first (`prop`: its needle's name) | "RPM · watch 18 %" |
 
 The F-16s' HUD shows no RPM. A part out of the view (or behind the eye) gets a
 pointer at the screen's edge toward it, with the step's line ("▼ Throttle to idle at 20 % RPM"). When the raised
@@ -675,8 +680,8 @@ keys hold it. Pictures: `modern-iaf/tests/_click_areas_shot.gd`.
 | WEAPONS (ARMING) | FCR, RDR ALT | yes: their own switches on the SNSR PWR panel (cockpit.md §5.2); Ctrl+A turns them on with the avionics |
 
 **The radio frequencies.** `data/notebook.json` `radio`, by base, in MHz. Published: Ramon APP 120.9[^oa-llrm],
-Ramat David TWR 118.6 and APP 125.8[^oa-llrd], Nevatim APP 120.9[^oa-llnv]. Every other frequency (the ground and the
-tower at Ramon and Nevatim, Ramat David's ground, all of Hatzerim's) is invented: no published military frequency was
+Ramat David TWR 118.6 and APP 125.8[^oa-llrd], Nevatim APP 120.9[^oa-llnv], Tel Nof APP 120.9[^oa-llek]. Every other frequency (the ground and the
+tower at Ramon, Nevatim and Tel Nof, Ramat David's ground, all of Hatzerim's) is invented: no published military frequency was
 found. The page shows them all alike. The calls' "on" (ground for the start-up and the taxi, the tower for the
 take-off and the landing) is inferred: the sim has one tower voice for all four.
 
@@ -684,6 +689,9 @@ take-off and the landing) is inferred: the sim has one tower voice for all four.
 ground, the ejection and the F-35I's pages are inferred; the F-16's on-speed AOA of 13° is open (no primary source
 checked). The F-15I's pages follow TO 1F-15E-1 sections II and III as its flight manual gives them, in the sim's
 terms (the extinguisher, the relight from OFF); its weapons page holds the arming, the bombs (the CDIP reticle, the GPS bombs' PRE and VIS, the GBU-28's laser, the GBU-39), the air-to-air missiles (the weapon mode select SRM / MRM, BOAT forward, the AIM-7M's lock) and the gun, with the stick's and throttles' switches of TO 1F-15E-1 figs. 1-13 and 1-14 and the emergency jettison button left of the MPCD (p. 1-164).
+The F-15C's pages follow TO 1F-15A-1 section III (the fire on the ground, on take-off and in flight with the push
+lights, the restart and the one on the JFS, the generators, utility circuit A, the CAS, the trim, the transfer pump)
+and its own weapons ([research/f15baz.md](research/f15baz.md) §2.3).
 The F-15I's board lies between the centre stick and the right console, its edges under
 them.
 
@@ -725,9 +733,10 @@ switch. An item read off a display, or worked by a key with no part of its own (
 ring. Its line says where to look. The F-35I's self test rings the RPM on the panoramic display. An item with no
 `check` ticks as its section opens and is never the one to do. `modern-iaf/tests/test_training_rings.gd` checks every
 item a course lesson asks for, on every jet: its parts are in the 3D cockpit and outlined in the view with the head
-turned to them, its line in both languages; and lesson 1.1's ring with the body, switched on, hidden off it (the F-15I has no
-body in the seat). `modern-iaf/tests/test_raam_card_switches.gd` works every switch item of the F-15I's card on its
-3D cockpit by clicks (the light knobs by the wheel) to the position the card asks for. The notebook has no GUIDE tab:
+turned to them, its line in both languages; and lesson 1.1's ring with the body, switched on, hidden off it (the F-15I has
+no body in the seat). `modern-iaf/tests/test_raam_card_switches.gd` works every switch item of the F-15I's and the F-15C's
+cards on their 3D cockpits by clicks (the light knobs by the wheel) to the position the card asks for. The notebook has no
+GUIDE tab:
 Modern IAF's pilot guides are planned with the user before any is written (CLAUDE.md).
 
 
@@ -737,7 +746,8 @@ the checklist full", "try to find a real checklist and use it", "right now the c
 "ok so all of this should be part of the checklist, ya? turning radar on etc"), the same card in every mission: the
 notebook's first tab, CHECKLIST / בד"ח (§11). The card is the jet's data, not a lesson's:
 `modern-iaf/data/checklists/f16.json` (the F-16I Sufa and the F-16D Barak, one cockpit), `f35i.json` (the F-35I
-Adir) and `f15i.json` (the F-15I Ra'am); `modern-iaf/flight/card.gd` ticks it.
+Adir), `f15i.json` (the F-15I Ra'am) and `f15c.json` (the F-15C Baz, TO 1F-15A-1 section II);
+`modern-iaf/flight/card.gd` ticks it.
 
 **The source.** The F-16 card follows the real F-16C/D normal procedures: their sections and their order[^haf], cross
 checked with a checklist card derived from the real one for Falcon BMS[^bmscl]. Each item is written in our own words:
@@ -866,8 +876,8 @@ listed in no front-end section (the user, 28 Nov 2026: "The current existing tra
 replaces them"): their files stay for the automated tests and `--mission <id>` runs.
 
 ### 13.1 The course
-- `jets`: per jet's unit id (`f16d`, `f16i`, `f35i`, `f15i`) its home base, where its instructor flies (`back_seat`, or
-  `lead`: a second F-35I), and the names a lesson's texts fill in: `name` (the jet's), `one` (one of it, the number agreeing in
+- `jets`: per jet's unit id (`f16d`, `f16i`, `f35i`, `f15i`, `f15c`) its home base, where its instructor flies (`back_seat`, or
+  `lead`: a second jet of the same type), and the names a lesson's texts fill in: `name` (the jet's), `one` (one of it, the number agreeing in
   Hebrew: "סופה אחת", "ברק אחד") and `base_name` (its home base's), each `{"en", "he"}`.
 - `phases`: the eight phases in order, each with `id`, `title` (`{"en", "he"}`) and `lessons`. A lesson has `id`,
   `title`, `line` (`{"en", "he"}`: one line on what it trains, the lesson list's), `kind` (`day` by default, `night`,
@@ -888,7 +898,7 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
 
 The course has 31 day lessons, 8 night lessons and 8 check rides. A jet's course is built phase by phase (a phase without its missions shows its lessons as Coming later, `front_end.gd`
 `_lesson_side`); the F-16s, the F-35I and
-the F-15I fly all eight. The F-15I's missions `f15i_<phase>_<lesson>` fly from Hatzerim: phases 3, 4 and 6 to 8 over the F-35I's areas from Nevatim, 33 km east (the northern Negev, the Ovda range), their points on Nevatim's
+the F-15I fly all eight, and so does the F-15C, all but low level by night and the dive bombs (§16.14). The F-15I's missions `f15i_<phase>_<lesson>` fly from Hatzerim: phases 3, 4 and 6 to 8 over the F-35I's areas from Nevatim, 33 km east (the northern Negev, the Ovda range), their points on Nevatim's
 runway line moved to Hatzerim's 28L at the same distance; its loads are its own (two Python 5 on each wing pylon's
 rails, AIM-120 on the conformal tanks); its systems lesson flies the F-35I's failures (the gear, a generator, the CAS) until its emergency
 generator and hydraulic systems are built. A phase has a mission for each of its lessons or for none of them (`course` test `flown`). A check ride grades the items of its phase's and the
@@ -932,6 +942,10 @@ the last one the item is Unsatisfactory, and an item not flown is Unsatisfactory
 | `max` | at most each band | the Average band | flown − that band |
 | `min` | at least each band (the bands fall) | the Average band | flown − that band |
 | `tol` | its distance from `target` at most each band (degrees: the shorter way round) | `target` | flown − `target` |
+
+A jet with another limit has its own standard inside the item's (`"jets": {"f15c": {…}}`): the Baz's `max_g`, 7.2 G
+for Above average (the lesson's 7 G turn as a hand holds it), 7.4 G for Average, 8 G for Below average (inferred).
+Its call `home_baz` comes at 6 G, where the corner turn is graded, so a turn short of 7 G does not hold up the calls.
 
 The goals of today's missions (§4) are graded by the same rule, their standard taken from the goal: a tolerance gives
 half of it for Above average, the tolerance for Average and twice it for Below average; an upper limit gives half of
@@ -1001,7 +1015,7 @@ turn descending at least at 3° (the laden Sufa's test landing at 4.5 m/s). In a
 before the gear the circuit's 11° α) at the load factor of the circle it flies, at most a 40° bank's. The base turn's
 speed law keeps that speed, not the circuit's 11° α the other gear-down legs keep, and the final's speed law starts
 from the turn's summed error, so the final begins on speed and flies the jet's on-speed angle of attack. The downwind
-is twice the radius of a 40° bank at the jet's speed of 11° α level, at least 1 NM: a Sufa with full fuel and 2 t of stores flies it 2.6 km out (inferred). Tried and dropped (28 November 2026): the
+is twice the radius of a 40° bank at the jet's speed of 11° α level, at least 1 NM (the Baz 2.8 km, and its final dives at most 1.2° steeper than the path: off 1 NM the light jet met its final high and touched at 3.6 m/s): a Sufa with full fuel and 2 t of stores flies it 2.6 km out (inferred). Tried and dropped (28 November 2026): the
 1 NM downwind and a perch at 1,500 ft for every jet; the laden Sufa sank into the ground in the base turn at the
 11° α speed, and at a higher speed overshot the final by 4.7 km. The pattern's sources are the manuals' landing sections
 (`modern-iaf/manuals/text/en/f16/ch2/landing.typ`, `f35i/ch2/landing.typ`).
@@ -1115,7 +1129,7 @@ the recording gets a `failure` event with its id.
 | both generators (`gen_both`) | the F-15I | the displays stay up; the L GEN, R GEN and EMER BST ON lights on the caution lights panel, MASTER CAUTION | the emergency generator holds the essential buses and the displays (§7.2) | the displays checked on, the GEN switches cycled; land as soon as possible | p. 3-23, "Double generator failure"[^raam-to] |
 | the generators and the EPU's automatic start (`gen_epu`) | the F-16s | as `gen_both`, EPU run and AIR dark, the displays dark | the EPU gets no automatic start | EPU switch to ON: it runs and the displays come back | p. 3-44 ("manually turning the EPU on may correct this failure")[^haf3] |
 | both generators and the emergency generator's automatic start (`gen_epu`) | the F-15I | the displays and the caution lights dark (no bus powers them) | the emergency generator does not come on in AUTO | EMER GEN through ISOLATE to MAN: it comes on and the displays come back | p. 3-23, step 1[^raam-to] |
-| gear fault (`gear_fault`) | all (the course gives it the F-35I and the F-15I) | GEAR FAIL on the ICAWS (the F-16s' fault list), the gear handle's light with the handle moved | the gear stays where it is, down or up; down past its speed limit it is damaged as any gear (§9.20 of flight-model.md) | stay below 300 kt with the gear down, hold, then a planned full-stop landing straight in | the F-35A at Eielson, 28 January 2025: the gear did not retract after take-off, and the board's lesson is the planned full-stop landing[^aviationist-2025]; the steps' wording and the 300 kt (the gear limit, flight-model.md §9.20) inferred |
+| gear fault (`gear_fault`) | all (the course gives it the F-35I and the F-15s) | GEAR FAIL on the ICAWS (the F-16s' fault list), the gear handle's light with the handle moved | the gear stays where it is, down or up (a check ride's comes on the take-off roll, the gear down: there is no landing with it up); down past its speed limit it is damaged as any gear (§9.20 of flight-model.md) | stay below 300 kt with the gear down, hold, then a planned full-stop landing straight in | the F-35A at Eielson, 28 January 2025: the gear did not retract after take-off, and the board's lesson is the planned full-stop landing[^aviationist-2025]; the steps' wording and the 300 kt (the gear limit, flight-model.md §9.20) inferred |
 | trim runaway (`trim_runaway`) | all | none | the roll trim runs to its stop; the trim switch no longer moves it | hold the stick against it and land | the sim's own |
 | transfer pump (`xfer_pump`) | F-15I | TRANSFER PUMP | the left wing tank feeds by gravity alone | watch the fuel, land | TO 1F-15E-1 section III; which tank: inferred |
 | hydraulic leak (`leak_pc1_a` … `leak_utl_b`) | F-15I | the circuit's caution light (PC1 A / B, PC2 A / B, UTL B) | the reservoir level sensing shuts the circuit; a B circuit's leak shuts A first for 5 s | no action; land | TO 1F-15E-1 p. 1-20[^raam-to]; the 5 s inferred |
@@ -1188,7 +1202,7 @@ check ride, and a lesson file naming a lesson its phase does not have.
 A lesson's mission is a mission file ([data-formats.md](data-formats.md) §5) with:
 
 - `id` `<jet>_<phase id>_<lesson id>` and `menu_id` 3000 + 100 × phase + 10 × lesson + jet (F-16D 1, F-16I 2,
-  F-35I 3, F-15I 4): lesson 1.1 in the Sufa is 3112;
+  F-35I 3, F-15I 4, F-15C 5): lesson 1.1 in the Sufa is 3112;
 - `lesson`, the lesson's key (`ground.cockpit`): the briefing comes from the lesson file, so the mission has no
   `briefing` of its own. The compiler writes the jet's sections into the compiled file's `sim.briefing` (`lesson`,
   `sections`), with the Target's first paragraph as `purpose` and the Execution as `how` for the briefing page; it
@@ -1259,8 +1273,8 @@ spot. A card item with `"lesson": true` (the night lighting: the F-16s' and the 
 is only on a lesson's card that asks for it; elsewhere, and in the manuals, it is left out. The throttle to OFF with
 the engine running is the shutdown a lesson teaches when its card holds `throttle_off`: its `checklist` names it, or
 it names no item and flies the whole card (phases 2 on) (`Watch::step_fault`):
-no fault while the card's item to do now is `throttle_off`, so the lesson goes on; a cut-off earlier in the lesson,
-and any elsewhere, still fails the mission (§7.2).
+no fault while the card's item to do now is `throttle_off`, so the lesson goes on. After an engine fire one cut-off on
+the ground is no fault either, in any training mission: the EMERGENCY tab asks for it. Any other cut-off fails the mission (§7.2).
 
 **The power off too early.** A lesson that ends dark names in its `end`, beside `power_off`, a step that comes late in
 it (the radio check, the alignment, the jet moved and parked again). The power off before that step ends nothing: the
@@ -1408,8 +1422,8 @@ inferred.
 | `final_aoa_error` | on final to the runway in use with the gear down (up to 6 km before the threshold, within 150 m of the centreline, on its heading within 10°, as the call engine's `final`; 50 to 1,000 ft up): the mean angle of attack against the jet's |
 | `go_around_height` | each final left without a touchdown within 20 s: its lowest height |
 | `max_g` | the highest load factor in the air |
-| `airspeed_error` | the slow flight: the 30 s above 3,000 ft held nearest the jet's slow speed, its largest deviation from it |
-| `corner_speed_error` | the mean speed at 6 g or more against the jet's corner speed |
+| `airspeed_error` | the slow flight: the 30 s above 3,000 ft held nearest the jet's slow speed, the calibrated airspeed's largest deviation from it |
+| `corner_speed_error` | the mean calibrated airspeed at 6 g or more against the jet's corner speed |
 | `abort_stopped` | an engine fire on the ground: stopped on the runway before a lift-off (1, else 0) |
 | `fire_throttle_time` | each engine fire, the worst: from its start to the throttle at minimum practical (a quarter of its travel, §15); never throttled back: to the recording's end |
 | `emergency_checklist` | the recovery steps the recording shows, done after each failure: the fire on the ground the throttle back, the stop and the engine off; in the air the throttle back and the landing; the flameout the throttle back to idle and the relight. MASTER FUEL and the JFS are not recorded and not counted |
@@ -1616,7 +1630,7 @@ the systems failures add their steps there.
 | `time_on_target` | the time from steerpoint 1's pass to the last's, less the planned time (each leg at the speed of the steerpoint it flies to), s |
 | `altitude_error` | after a failure in the air: the largest change of altitude in its first minute, ft; else on the legs between two steerpoints at one altitude, neither low, the largest difference from it, ft; the 1 NM round each steerpoint left out |
 | `low_level_height_error` | on the legs between two low steerpoints, the largest difference of the height above the ground from the leg's `agl_ft`, ft; the 1 NM round each steerpoint left out |
-| `localizer_deviation`, `glideslope_deviation` | the largest deviation in dots from 4 NM out down to 200 ft above the field, heading for the runway; one dot is half the ADI's full scale (1.25° of localizer, 0.35° of glide slope, `instruments::pnp_bars`), on the sim's ILS: a 3° path[^aim-gs] down to the lineup point along the runway's whole-degree heading (`sim_bases::GLIDE_PATH_DEG`, the bases' iaf.ibx `GlidePath`, read by `iaf_flight::airbase::ils`) |
+| `localizer_deviation`, `glideslope_deviation` | the largest deviation in dots from 4 NM out down to 200 ft above the field, heading for the runway; one dot is half the ADI's full scale (1.25° of localizer, 0.35° of glide slope, `instruments::pnp_bars`), on the sim's ILS: a 3° path[^aim-gs] down to the lineup point along the runway's heading (`sim_bases::GLIDE_PATH_DEG`, the bases' iaf.ibx `GlidePath`, read by `iaf_flight::airbase::ils`) |
 | `approach_speed_error` | from the last steerpoint (the second fix) to the gear down, the largest difference of the calibrated airspeed (`iaf_avionics::release::kcas`) from 300 kt |
 | `emergency_checklist` (§16.6's, with the systems failures' steps) | a landing on a runway after the failure (every failure); `gen_epu` the displays dark, then back (the `power` column below 2, then 2: the EPU on by hand); `standby_gains` 12° of angle of attack at most, 230 to 650 kt calibrated with the gear up; `gear_fault` at most the jet's gear limit (`gear_limit.kcas`) + 10 kt calibrated |
 
@@ -1789,6 +1803,44 @@ decoy roll is random (`randf`): `-- --runs N` flies only that engagement N times
 `cargo test -p iaf-tools --lib the_air_to_ground_items_read_the_passes the_threat_items_read_the_sites
 the_countermeasure_time_reads_the_keys check_ride_5 check_ride_8 a_mission_picks_the_ranges_sites`.
 
+### 16.14 The F-15C Baz's course
+
+The Baz (`f15c`, Tel Nof, runway 33L) flies the course as a data difference over the F-15I's: the same lessons,
+machinery and tests with its own texts, card, figures and routes. It has one seat, so its instructor flies a second
+Baz, Kidon 2, as the F-35I's does (`instructor.gd` `chase`, `lead`). The Jet list does not offer the Baz yet
+(front_end.gd `SOON`), so no player sees the course. `iaf-sim voices` records its instructor's lines like every jet's.
+
+- **Left out:** lesson 3.5, low level by night. The jet has no goggles, no radar altimeter and no terrain-following
+  radar. Check ride 3 flies its route at 15,000 ft, so it grades no low-level height. Lesson 5.1, unguided bombs in a
+  dive: the jet carries GBU-31 only. Check ride 5 flies one guided release and the gun passes, so it grades no dive.
+- **Within the lessons:** no laser bombs, no targeting or navigation pod, no missile approach warner. Lessons 5.3 and
+  5.4 release GBU-31 on the briefed targets (PRE).
+- **Speeds and limits** are TO 1F-15A-1's ([research/f15baz.md](research/f15baz.md) §10) or the sim's own measured
+  ones: half the stick back at 120 kt and the nose at 10°, 12° at most; the climb at 350 kt; the gear below 300 kt
+  clean or with missiles, 250 kt with any other load; the flaps below 250 kt; 7.33 G up to 37,400 lb.
+- **High AoA and G (2.4):** the jet has no limiter and no overload warning. The lesson pulls slowly to the stop, where
+  the sim's jet settles at about 26°, and turns at 7 G by the HUD's figure at 350 kt.
+- **Taxi (1.3, 1.4):** the turn back at the holding point needs the wide steering range, so the instructor names the
+  nosewheel steering button (Shift + M): ±45° in place of ±15° (TO 1F-15A-1, [research/f15baz.md](research/f15baz.md)
+  §10.6).
+- **Engine fire (2.5)** follows the TO's order: the light pushed, the throttle OFF, DISCH.
+- **Bingo:** 3,000 lb within 40 NM of Tel Nof, 4,000 lb from the Negev, the Ovda range and the AWACS and tanker areas:
+  the TO's cruise charts for the way home, a go-around and the 1,500 lb of FUEL LOW (inferred). The alternate is
+  Hatzerim.
+- **Routes** (inferred, away from the borders and the prohibited areas): 3.1 over the northern Negev at 15,000 ft; 3.2
+  at 500 ft between Kiryat Gat and Be'er Sheva; the formation's box over the sea off Ashdod; the fights and the range
+  as every jet's, the way there and back over 31.35° N 34.69° E. Missions `f15c_<phase>_<lesson>`, menu ids ending in 5.
+- **A jet's own list line:** `course.json` `lines` (`{jet: {"en", "he"}}`) on a lesson replaces its `line` for that
+  jet, where the common one names a display, a limiter or a weapon the jet lacks.
+
+| Figure (§16.6) | the Baz |
+|---|---|
+| Empty mass | 12,950 kg |
+| Take-off speed | 133 kt at 12,950 kg, 138 kt at 16,783 kg, 158 kt at 25,000 kg (the model's lift-off) |
+| Final AoA | 10.8° (the 6-DoF's on-speed final: the TO's 20 to 22 units) |
+| Slow flight | 200 kt (inferred) |
+| Corner speed | 350 kt: the slowest speed at which the full pull gives 7.33 G (the model's; no published figure) |
+
 ## 17. The instructor's calls
 The instructor's calls in flight (§18.2.3) are data: each lesson's `calls` in its
 phase's lesson file (§16.1), read by `crates/iaf-tools/src/calls.rs` (module `calls`, the call engine). The game runs
@@ -1892,7 +1944,7 @@ the subtitles in English and Hebrew.
 
 This section is the plan for Modern IAF's training lessons: the course for each jet, what a lesson is, how the instructor
 works, and how a lesson is briefed and graded. The course's data, its grades and its screens are built
-(§18.5), and the lessons of all eight phases for the four jets (§16.4, §16.7 to §16.13). The ten earlier training missions are not part of it: the course replaces them in
+(§18.5), and the lessons of all eight phases for the four jets (§16.4, §16.7 to §16.13) and the Baz (§16.14). The ten earlier training missions are not part of it: the course replaces them in
 the front end (the user, 28 Nov 2026: "The current existing train should be deleted, o/c. It replaces them"). The user decided it in a planning talk on 28 November 2026; the 12 and 13 November
 decisions that still stand are marked with their date.
 
@@ -2262,6 +2314,7 @@ what the sections above name.
 [^oa-llrm]: OurAirports, Ramon Airbase (LLRM), frequencies: APP 120.9 MHz, https://ourairports.com/airports/LLRM/
 [^oa-llrd]: OurAirports, Ramat David Airbase (LLRD), frequencies: TWR 118.6 MHz, APP 125.8 MHz, https://ourairports.com/airports/LLRD/
 [^oa-llnv]: OurAirports, Nevatim Airbase (LLNV), frequencies: APP 120.9 MHz, https://ourairports.com/airports/LLNV/
+[^oa-llek]: OurAirports, Tel Nof Airbase (LLEK), frequencies: APP 120.9 MHz, https://ourairports.com/airports/LLEK/
 [^haf]: Lockheed Martin, T.O. GR1F-16CJ-1, Flight Manual, Hellenic Air Force F-16C/D Block 50/52+, 15 October 2002, change 1 of 15 June 2003, section II "Normal Procedures" (the parent text of the -1CL-1 checklist), pp. 2-3 to 2-30; the scramble's STOR HDG alignment p. 2-30; a public copy, https://archive.org/details/haf-f-16
 [^bmscl]: Combat sim checklists, Falcon BMS "Main Volume" (derived from the -1CL-1; weak: a simulation's), http://www.ravico.com/ST/Download/Checklists/BMS/Checklists/1107_02_main.pdf
 [^afi]: US Air Force, Air Force Instruction 11-2F-35A, Volume 3, "F-35A Operations Procedures", 7 June 2012 (OPR ACC/A3TO; its cover: "RELEASABILITY: There are no releasability restrictions on this publication"; a text of the jet's development years, which leaves limits and checklists to the flight manual), published on the Air Force's e-Publishing site, https://www.e-publishing.af.mil

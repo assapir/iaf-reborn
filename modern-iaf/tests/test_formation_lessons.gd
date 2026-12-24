@@ -10,14 +10,15 @@
 # - with `-- --full`, lessons 4.1 and 4.2 flown end to end by a test pilot (IafAi.pilot: the AI #2's tree flies the
 #   player's jet through its autopilot): the pairs take-off, the lead's orders and tac turns, the rejoin, home and the
 #   landing, parked with the engine off; the lesson's end (flight_landed among its end tests) and its graded items
-#   formation_position and rejoin_time with the values flown.
+#   formation_position and rejoin_time with the values flown (`--lessons night,check`: 4.5 and check ride 4 instead,
+#   the check ride's flight commands given to the wingman in the air).
 # The flights' grades repeat only with a fixed frame time (`--fixed-fps 60`; else the ×4 time compression scales the
 # machine's own frame time: 38 and 44 m for one F-16I 4.2 on two machines).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_formation_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only] [-- --full]
 extends "res://tests/test_mvp.gd"
 
-const UNITS := ["f16d", "f16i", "f35i", "f15i"]
+const UNITS := ["f16d", "f16i", "f35i", "f15i", "f15c"]
 const TESTS := [
 	"start",
 	"idle",
@@ -56,6 +57,8 @@ func run() -> void:
 	for unit in UNITS:
 		if only != "" and unit != only:
 			continue
+		if unit == "f15c":
+			Baz.register(settings())
 		var course = JSON.parse_string(IafTraining.course(unit))
 		var phase: Dictionary = course.phases.filter(func(p): return p.id == "formation")[0]
 		check(phase.lessons.size() == 6, "%s: six formation lessons" % unit)
@@ -66,7 +69,8 @@ func run() -> void:
 		if not args.has("--load-only"):
 			await _tac_turn(unit)
 			if args.has("--full"):  # (the whole flights: 25 min a jet at --fixed-fps 60)
-				for l in ["wingman", "tactical"]:
+				var few := args[args.find("--lessons") + 1] if args.has("--lessons") else "wingman,tactical"
+				for l in few.split(","):
 					await _full_flight(unit, l)
 	Engine.time_scale = 1.0
 
@@ -197,7 +201,12 @@ func _full_flight(unit: String, lesson: String) -> void:
 			break
 		result = addon.result.duplicate()
 		var st: Dictionary = tv.flight.state()
-		up = up or not st.on_ground
+		if not up and tv.player_world().z > 500.0:
+			if tv.flight.switch("nws_high") >= 0:  # an F-15: the flight on UHF 2, the microphone switch aft
+				tv._command([306, 1, 0])
+			for c in m.training.calls:  # check ride 4's: "<command>:<addressee>"
+				addon.flight_command(int(String(c).get_slice(":", 1)), String(c).get_slice(":", 0))
+			up = true
 		said = tv.ai.flight_facts().get("orders", [])
 		landed = bool(tv.ai.flight_facts().get("landed", false))
 		if tv._sim_time - t0 >= next:  # the flight's progress every 30 s (a failed run's trace)
@@ -211,7 +220,8 @@ func _full_flight(unit: String, lesson: String) -> void:
 	var plan: Array = m.lead_plan.map(func(p): return String(p.order))
 	check(plan.all(func(o): return o in said), "%s: the lead's plan given (%s of %s)" % [name, said, plan])
 	check(not result.is_empty(), "%s: the lesson ends" % name)
-	check(bool(result.get("pass", false)), "%s: a Pass (%s)" % [name, result.get("reasons")])
+	var bad: Array = result.get("graded", []).filter(func(g): return g.get("grade") == "unsat")
+	check(bool(result.get("pass", false)), "%s: a Pass (%s %s)" % [name, result.get("reasons"), bad])
 	var got := {}
 	for g in result.get("graded", []):
 		got[String(g.id)] = g

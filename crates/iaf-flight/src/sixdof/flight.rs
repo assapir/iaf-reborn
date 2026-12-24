@@ -45,6 +45,9 @@ const PROBE_MIN_KT: f64 = 60.0;
 const PROBE_TAU: f64 = 0.25;
 /// The autopilot's taxi turn radius, m: the original's pivot arc (`Aircraft::set_pivot`).
 const PIVOT_RADIUS: f64 = 30.0;
+/// ... and the F-15's, on its button's wide range (inferred: half the arc, inside a taxiway's corner; its last pivot
+/// starts on the runway's edge at Hatzerim and Tel Nof, and 30 m swung it 17 m off the pavement).
+const PIVOT_RADIUS_F15: f64 = 15.0;
 /// The pivot brakes straight only past this many times [`PIVOT_RADIUS`]'s grip speed squared (inferred: 11 m/s); slower
 /// it steers on the wider radius the grip allows. With the bound at the radius itself (9 m/s) the jet's idle thrust
 /// held it there in every pivot, the wheel on and off, and its turns swung 47 m wide, 23 to 93 m off Ramat David's
@@ -1610,9 +1613,11 @@ impl SixDof {
         // speed brake is on the utility system, not PC1 (TO 1F-15E-1 p. 3-32's flow diagram), electrically controlled
         // (p. 1-23): on "either a hydraulic or electric failure" it "will be closed by air pressure" (p. 3-26). Its
         // electric failure here: no generator of any kind on line (the bus is not given; inferred).
+        // On its wheels the jet has no angle of attack to speak of: standing, the flow's is noise.
+        let past_units = !self.on_ground && crate::ows::units(flow.alpha) > SB_MAX_UNITS;
         let speed_brake = match self.jet.systems {
             // Above 25 units of angle of attack it does not extend, and retracts when extended (p. 1-23).
-            jets::Systems::F15 if !hyd[1] || self.power() < 2 || crate::ows::units(flow.alpha) > SB_MAX_UNITS => {
+            jets::Systems::F15 if !hyd[1] || self.power() < 2 || past_units => {
                 self.sb_cmd = 0.0;
                 0.0
             }
@@ -2093,11 +2098,18 @@ impl SixDof {
             gear_speed_wait: p.gear_speed_wait,
             stick_centre: [0.0, 0.0, 1.0],
             lift_factor: 1.0,
-            final_speed: self.ap_speeds.filter(|_| self.controls.gear_down && !s.on_ground).map(|v| v.2),
+            // (Or the legs down with the handle up: a gear fault. By the handle alone the final had no speed to hold,
+            // and an F-15I sank into the ground on idle.)
+            final_speed: self
+                .ap_speeds
+                .filter(|_| (self.controls.gear_down || self.gear <= 0.0) && !s.on_ground)
+                .map(|v| v.2),
             nose_pitch: Some(s.pitch),
             flare_pitch: self.jet.flare_pitch.map(|d| d.to_radians() as f32),
+            overhead: self.jet.overhead,
             circuit: self.ap_speeds.filter(|_| !s.on_ground).map(|v| ((s.speed / v.0).powi(2), v.1)),
             sixdof: true,
+            nws_button: self.f15.is_some(),
         }
     }
 
@@ -2167,8 +2179,12 @@ impl SixDof {
     fn wheels(&self, c: &Controls) -> super::gear::Wheels {
         // The brakes' heat takes their braking away ([`limits::Brakes`]).
         let brake = self.brake * self.brakes.left(self.brake_limit());
-        // The F-15E's anti-skid / pulser / emergency brakes and its two steering ranges.
+        // The F-15E's anti-skid / pulser / emergency brakes and its two steering ranges. A loop that flies the jet holds
+        // the button: its pedal is figured on the wheel's travel there ([`crate::autopilot::FOLLOW_NWS_DEG`]).
         let (brake, nws) = match &self.f15 {
+            Some(r) if self.ap_flying => {
+                (r.brakes.braking(brake), crate::autopilot::FOLLOW_NWS_DEG.min(self.jet.nws_deg))
+            }
             Some(r) => (r.brakes.braking(brake), r.brakes.nws_deg(self.jet.nws_deg)),
             None => (brake, self.jet.nws_deg),
         };
@@ -2181,7 +2197,8 @@ impl SixDof {
         let wheelbase = s[0].pos.x - s[1].pos.x;
         let v = self.body.speed();
         let grip = 0.5 * super::gear::TYRES.side * G;
-        let radius = PIVOT_RADIUS.max(v * v / grip);
+        let tight = if self.f15.is_some() { PIVOT_RADIUS_F15 } else { PIVOT_RADIUS };
+        let radius = tight.max(v * v / grip);
         let err = (target - self.body.att.euler().2 + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU)
             - std::f64::consts::PI;
         let max = (wheelbase / radius).atan().to_degrees();
@@ -3181,6 +3198,27 @@ mod tests {
             f.engine_off();
             f.start_engine();
             assert!(!f.ecs.unwrap().ipp_cut, "{}", jet.name);
+        }
+    }
+
+    /// The checklist's speed brake cycle on the parking spot, whatever the still air's angle of attack.
+    #[test]
+    fn the_f15s_speed_brake_cycles_standing_still() {
+        for jet in [raam(), jets::baz()] {
+            let mut f = on_runway(jet);
+            for w in [-0.01, 0.0, 0.01] {
+                f.body.vel.z = w;
+                f.sb_switch = Some(1);
+                for _ in 0..90 {
+                    f.step(1.0 / 60.0);
+                }
+                assert!(f.surfaces().dsb > 10.0, "{}: {}", jet.name, f.surfaces().dsb);
+                f.sb_switch = Some(-1);
+                for _ in 0..180 {
+                    f.step(1.0 / 60.0);
+                }
+                assert!(f.surfaces().dsb < 0.1, "{}: {}", jet.name, f.surfaces().dsb);
+            }
         }
     }
 

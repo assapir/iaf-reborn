@@ -32,11 +32,12 @@ impl IafTraining {
     }
 
     /// A start-up step's fault as the run counts it (`training::Watch::step_fault`): "" when the lesson asks for it now
-    /// (the shutdown of a lesson that teaches it, `current` the card's item to do now), else `fault`.
+    /// (the shutdown of a lesson that teaches it, `current` the card's item to do now; `fire`: after an engine fire), else `fault`.
     #[func]
-    fn step_fault(&self, step: GString, fault: GString, current: GString) -> GString {
+    fn step_fault(&self, step: GString, fault: GString, current: GString, fire: bool) -> GString {
         let f = fault.to_string();
-        let out = self.watch.as_ref().map_or(f.as_str(), |w| w.step_fault(&step.to_string(), &f, &current.to_string()));
+        let out =
+            self.watch.as_ref().map_or(f.as_str(), |w| w.step_fault(&step.to_string(), &f, &current.to_string(), fire));
         GString::from(out)
     }
 

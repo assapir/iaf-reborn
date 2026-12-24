@@ -1309,6 +1309,12 @@ func modern_ew() -> bool:
 	return false
 
 
+## Ours: the box that passes a waypoint has its northern edge too (docs/autopilot.md §2.2). The 1998 game's has none, so
+## a take-off north of the first waypoint, flown away from it, passes it at any distance; Modern IAF says yes.
+func closed_nav_box() -> bool:
+	return false
+
+
 ## Ours: Modern IAF's proximity fuzes (docs/real-weapons.md §2.5): a physical missile bursts within its warhead's
 ## radius and is a dud before it arms. The 1998 game (and its Extras' physical missiles) keeps the burst at the closest
 ## pass; Modern IAF says yes.

@@ -1772,6 +1772,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   (Ctrl + Shift + H / L) under the F-15C's disengage rules with AUTO PLT, the landing gear warning (the handle's red light
   and a tone, silenced with Ctrl + Shift + W) and the right console's and instruments' light knobs.
   `test_f15c_switches.gd`.
+- **The F-15C Baz's course, card and notebook (2026-12-24, [training.md](training.md) §16.14):** the Ra'am's lessons
+  flown by the Baz from Tel Nof with TO 1F-15A-1's steps, speeds and limits (all but low level by night and
+  the dive bombs), its checklist card, its notebook pages and the instructor in a second Baz. The front end does not
+  offer it while the jet is SOON.
 - **Compact JSON (2026-11-09, [plan.md](plan.md#rules-the-user-3-november-2026) rules):** every JSON file the
   sim writes is on one line ([data-formats.md](data-formats.md) §7).
 - **The cockpit sound model (2026-11-09, Approvals A13):** from the cockpit the outside sounds (engine, airframe, weapons, the world) come through the canopy and
@@ -2342,7 +2346,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts) and its 3D cockpit's model (§3.3 there; the
   cockpit's layout file waits in `tools/f15c/cockpit.json`), its displays and avionics (§11 there) and its exterior (§6
   there); the end-to-end pieces are missing (§8 there), so the Jet list
-  shows it as SOON and no mission flies it; an AI-flown Baz flies the F-15I's entry. Its stations,
+  shows it as SOON and only its course's missions fly it; an AI-flown Baz flies the F-15I's entry. Its stations,
   loads and ready loads are in ([research/f15baz.md](research/f15baz.md) §2.3; `test_sim_baz_stores.gd`,
   `loadout::tests::baz_*`). The Python 4 is drawn as the Python 5 and the EL/L-8222 as an ALQ-131. Open: the take-off
   run with the conformal tanks is 20 % short of the TO's ([flight-model.md](flight-model.md) §9.27);

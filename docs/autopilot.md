@@ -95,6 +95,9 @@ if d < +0x40: +0x40 = d; return                      // still closing
 if near && mode != 2: return
 if +0x44 + 1 < count:  next waypoint (4532a0); +0x40 = distance to it; event "FlightControllerWayptReport" at +3 s
 ```
+Modern IAF closes the box to the north (`Settings.closed_nav_box`, y ≤ w.y + 1854): with the open one a take-off from
+a base north of the first waypoint, on a heading away from it, passed the waypoint at any distance (Tel Nof's 33L, the
+first waypoint 27 km south of it).
 Next / previous waypoint (`4532a0` / `453370`, also the W / Shift+W keys) wraps the index, clears +0x48, sets +0x40 =
 1112400, and in NAV posts motion 0xf (2, new index). The waypoint-report radio (`54dc00`, 3 s later) is built
 (docs/radio.md §4). `4532a0` then calls `440e90(index)` on the jet's brain (`S+0x2c`): it sets the brain's waypoint

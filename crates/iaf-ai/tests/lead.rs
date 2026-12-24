@@ -18,17 +18,21 @@ fn own() -> Option<PathBuf> {
 }
 
 fn jet(dir: &Path, pos: Vec3, speed: f64, airborne: bool) -> (Fm, Autopilot) {
-    let (prm, env) = iaf_flight::load_with(dir, "F-16I", DataSet::Original).unwrap();
+    jet_of(dir, "F-16I", pos, 0.0, speed, airborne)
+}
+
+fn jet_of(dir: &Path, ty: &str, pos: Vec3, heading: f32, speed: f64, airborne: bool) -> (Fm, Autopilot) {
+    let (prm, env) = iaf_flight::load_with(dir, ty, DataSet::Original).unwrap();
     let st = Start {
         position: pos,
         pitch: 0.0,
         roll: 0.0,
-        heading: 0.0,
+        heading,
         velocity: Vec3::NORTH * speed,
         airborne,
         engine_on: airborne,
     };
-    (Fm::start("F-16I", prm, env, st), Autopilot::new(Config::load(dir)))
+    (Fm::start(ty, prm, env, st), Autopilot::new(Config::load(dir)))
 }
 
 /// Two jets and their flight; #1 the AI lead on its route (or the player's under a test's pilot), #2 `ai` (else the
@@ -237,6 +241,44 @@ fn a_test_pilots_lead_starts_taxies_and_takes_off() {
     }
     println!("the lead airborne {:.0} s after the clearance", p.t);
     assert!(p.jets[0].1.airborne, "the lead takes off");
+}
+
+/// Check ride 4's flight on its spots at Tel Nof, #3's the one nearest the runway: the jets taxi out in order, none
+/// near another, and #3 falls in behind #2.
+#[test]
+fn a_wingman_nearer_the_runway_lets_the_jets_ahead_pass() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let base = bases.iter().find(|b| b.name == "TelNof").unwrap();
+    let r = Vec3::new(base.lineup[0] as f64, base.lineup[1] as f64, base.lineup[2] as f64);
+    let out = Waypoint { x: r[0], y: r[1] + 30_000.0, z: r[2] + 3000.0, t: 0.0, action: 0 };
+    let spot = |k: usize| Vec3::new(base.hangars[k].x as f64, base.hangars[k].y as f64, r[2]);
+    let mut jets: Vec<_> = [1, 2, 0, 3].map(|k| jet_of(&dir, "F-15C", spot(k), base.hangars[k].hdg, 0.0, false)).into();
+    let mut flight = Flight::default();
+    flight.pairs(true);
+    for (i, (fm, ap)) in jets.iter_mut().enumerate() {
+        ap.bases = bases.clone();
+        ap.route = vec![out];
+        flight.add(i as u8 + 1, i != 0, fm, ap);
+    }
+    assert!(flight.pilot(1, true, &mut jets[0].1));
+    let mut p = Pair { jets, flight, t: 0.0, ground: r[2] as f32 };
+    p.flight.start_up(0.0);
+    let pos = |p: &Pair, i: usize| p.jets[i].0.ap_view().pos;
+    let mut near = f64::MAX;
+    // Until #3 is in the air, at most 15 minutes.
+    while p.t < 900.0 && p.jets[2].0.state().on_ground {
+        p.step(1.0);
+        for i in 0..4 {
+            for j in 0..i {
+                near = near.min((pos(&p, i) - pos(&p, j)).length());
+            }
+        }
+    }
+    println!("nearest {near:.0} m, #3 off the ground at {:.0} s", p.t);
+    assert!(p.t < 900.0, "#3 takes off");
+    // (A pair lines up 15 m abreast.)
+    assert!(near > 13.0, "two jets came within {near:.0} m");
 }
 
 /// The player's jet as the lead under a test's pilot past its target (modern-iaf/tests/test_campaign_sortie.gd's last

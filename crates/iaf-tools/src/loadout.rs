@@ -778,7 +778,7 @@ mod tests {
             assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["tank_fuel_kg"], json!(0.0), "{id}: tank fuel");
             basic += 1;
         }
-        assert_eq!(basic, 52, "13 basic lessons × 4 jets");
+        assert_eq!(basic, 65, "13 basic lessons × 5 jets");
     }
 
     /// Every mission's load for its player's jet (its own `loadout`, else the unit record's) hangs as written, can

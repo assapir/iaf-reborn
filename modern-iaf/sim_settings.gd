@@ -584,6 +584,11 @@ func new_ai() -> bool:
 	return true
 
 
+## A steerpoint is passed only near it, also from the north (docs/autopilot.md §2.2).
+func closed_nav_box() -> bool:
+	return true
+
+
 ## Modern IAF's countermeasures: the seekers' decoy chance and the jammers' burn-through.
 func modern_ew() -> bool:
 	return true

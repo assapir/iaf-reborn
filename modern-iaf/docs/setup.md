@@ -265,8 +265,9 @@ is the same in every checkout and on every system. The step runs again when the 
   outlines, pavement and parking spots, and the airbases' ground types and inland water. It makes again only the
   blocks that changed ([scenery.md](scenery.md) §5).
 
-A stamp written before 22 December 2026 holds a fingerprint of the code and every byte of the airbases' files. It still
-counts when what the step made is what it would make now (`stamp::Old`), and the next run writes it in today's form.
+A stamp written before 22 December 2026 holds a fingerprint of the code and every byte of the airbases' files. For
+the terrain and the scenery it still counts when what the step made is what it would make now (`stamp::Old`), and the next
+run writes it in today's form; the airbases are made again.
 
 Inside a step the terrain resumes by its own marks (`.work/`): a cancelled or failed run keeps its finished units and DEM
 tiles. The OpenStreetMap coastline it cuts stays there for the airbases' step, which deletes it.

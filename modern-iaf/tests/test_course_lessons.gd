@@ -13,7 +13,7 @@
 #     -s ../modern-iaf/tests/test_course_lessons.gd --log-file <temp> [-- --jet f16i] [-- --load-only]
 extends "res://tests/test_mvp.gd"
 
-const UNITS := ["f16d", "f16i", "f35i", "f15i"]
+const UNITS := ["f16d", "f16i", "f35i", "f15i", "f15c"]
 const GOOD := ["average", "above"]
 
 
@@ -29,6 +29,8 @@ func run() -> void:
 	for unit in UNITS:
 		if only != "" and unit != only:
 			continue
+		if unit == "f15c":
+			Baz.register(settings())
 		var course = JSON.parse_string(IafTraining.course(unit))
 		var lessons: Array = course.phases[0].lessons
 		var ids := _card_ids(unit)
@@ -75,7 +77,7 @@ func _content(unit: String, le: Dictionary, ids: Array, calls: Array) -> void:
 		var arg := t.get_slice(":", 1)
 		match t.get_slice(":", 0):
 			"item":
-				check(arg in ids, "%s: %s is a card item" % [what, t])
+				check(arg in m.training.checklist, "%s: %s is an item its card holds" % [what, t])
 			"called":
 				check(arg in calls, "%s: %s is a radio call" % [what, t])
 	for i in m.training.checklist:
@@ -191,7 +193,7 @@ func work_card(tv: Node, what: String) -> void:
 ## Lesson 1.1's power off before the radio check: the instructor says so once and the lesson goes on; then on again.
 func _early_off(tv: Node, what: String) -> void:
 	var nodes := ["GEN_L", "GEN_R"]
-	if tv.addon.plane != "f15i":
+	if not tv.addon.plane in ["f15i", "f15c"]:
 		nodes = ["BATT" if tv.addon.plane == "f35i" else "MAIN_PWR"]
 	var clicks := func(want: Callable) -> void:
 		for node: String in nodes:

@@ -5,9 +5,10 @@
 #   landing at the base nearest it (IafFlight ap_set_overhead, the landing waypoint at the pattern's initial point); the
 #   stick and the throttle move with it in the 3D cockpit (terrain_view.gd's levers). Stopped on the runway, or once the
 #   player takes the stick past the autopilot's break-out, "Your controls".
-# - F-35I (`chase`, `lead`): the instructor flies a second F-35I. `chase` puts it beside the player as Kidon 1-2 of the
-#   player's flight (ai_flights.gd join_flight: its slot, the commands and the landing sequence); `lead` takes it out of
-#   the flight (or places it 400 m ahead) and it leads the same pattern to its landing, "Follow me".
+# - F-35I and F-15C (`chase`, `lead`): one seat, so the instructor flies a second jet of the player's type. `chase`
+#   puts it beside the player as Kidon 1-2 of the player's flight (ai_flights.gd join_flight: its slot, the commands
+#   and the landing sequence); `lead` takes it out of the flight (or places it 400 m ahead) and it leads the same
+#   pattern to its landing, "Follow me".
 # The lines are subtitles only for now (the voice comes with the course's script).
 extends Node
 
@@ -25,7 +26,7 @@ const LEAD_LEFT := 100.0
 var host: Node  # terrain_view.gd
 ## "demo" (the F-16 instructor flies the player's jet), "lead", "chase"; "" none.
 var role := ""
-## The F-35I instructor's jet (ai_flights.gd spawn), {} none.
+## The instructor's own jet (ai_flights.gd spawn), {} none.
 var jet := {}
 ## The lines said, by id (tests).
 var said: Array = []
@@ -72,7 +73,7 @@ func demo() -> bool:
 	return true
 
 
-## F-35I: the instructor's F-35I beside the player as Kidon 1-2 of the player's flight. False: no flight AI.
+## One seat: the instructor's jet beside the player as Kidon 1-2 of the player's flight. False: no flight AI.
 func chase() -> bool:
 	if jet.is_empty() and not _spawn():
 		return false
@@ -82,7 +83,7 @@ func chase() -> bool:
 	return true
 
 
-## F-35I: the instructor leads the overhead pattern and lands ("Follow me"); from `chase` it leaves the flight first.
+## One seat: the instructor leads the overhead pattern and lands ("Follow me"); from `chase` it leaves the flight first.
 func lead() -> bool:
 	if jet.is_empty() and not _spawn():
 		return false
@@ -100,7 +101,7 @@ func lead() -> bool:
 	return true
 
 
-## The instructor's F-35I ahead and left of the player's jet, at its height, heading and speed.
+## The instructor's jet (the player's type) ahead and left of the player's, at its height, heading and speed.
 func _spawn() -> bool:
 	var st: Dictionary = host.flight.state()
 	var h := deg_to_rad(float(st.heading))
@@ -108,7 +109,7 @@ func _spawn() -> bool:
 	var left := Vector3(-cos(h), sin(h), 0.0)
 	var at: Vector3 = host.player_world() + fwd * LEAD_AHEAD + left * LEAD_LEFT
 	var side := int(host.runtime.player_entity().get("side", 2))
-	jet = host.ai.spawn("f35i", at, rad_to_deg(h), [], side, {}, float(st.speed))
+	jet = host.ai.spawn(host.player.plane, at, rad_to_deg(h), [], side, {}, float(st.speed))
 	return not jet.is_empty()
 
 
