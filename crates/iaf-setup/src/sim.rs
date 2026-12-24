@@ -489,7 +489,11 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     add("sim-db", "units and weapons", &[]);
     add("sim-fm", "flight data: the jets' bd.ibx and envelopes", &[]);
     add("sim-own", "sounds, voices, keys and effects art", &[]);
-    add("sim-models", "the F-15I Ra'am: the FlightGear F-15 in our paint (download, about 18 MB)", &[]);
+    add(
+        "sim-models",
+        "the F-15I Ra'am and the F-15C Baz: the FlightGear F-15 in our paint (download, about 18 MB)",
+        &[],
+    );
     add("sim-airbases", "airbases: Ramon, Hatzerim, Nevatim, Ramat David, Tel Nof", &["sim-terrain"]);
     add("sim-missions", "training missions", &["sim-airbases", "sim-db"]);
     // Optional: the sim flies without it (no GDAL, offline, or left out).

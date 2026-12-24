@@ -174,7 +174,9 @@ var seat_h := 0.0
 const SEAT_TRAVEL := 0.127
 const SEAT_RATE := 0.025
 ## Ours, detailed cockpit model: looking back the head rises and leans forward by up to this (m: +y up, −z forward),
-## as a pilot checking six looks over the headrest, not into it; blended in from 90° to 150° of head yaw.
+## as a pilot checking six looks over the headrest, not into it; blended in from 90° to 150° of head yaw. A cockpit of
+## ours whose headrest stands close behind the eye has its own (<model>.json "look_back": aside, to the side looked to,
+## up and forward, m; the F-15s').
 const LOOK_BACK_LEAN := Vector3(0, 0.1, -0.1)
 ## Ours, the F-15I: command 320's switches (p1; cockpit3d_controls.gd TWIN_SWITCHES): the flight model's name, the
 ## note's label, its positions (TO 1F-15E-1 section I, "Engine"; p. 1-18A).
@@ -3013,6 +3015,8 @@ func _spawn_cockpit(loading := false) -> bool:
 				cockpit_3d = null
 			else:
 				cockpit.on_sbc = cockpit_3d.sbc  # the MFD RESET MENU's SBC entries (f16_mfd.gd)
+				if cockpit_3d.meta.has("look_back"):  # its headrest, 5 cm off the turning head, at the model's scale
+					camera.near = 0.05 * float(cockpit_3d.meta.get("scale", 1.0))
 			_lap("3D cockpit model")
 			if loading and not await _next_frame():
 				return false
@@ -3126,11 +3130,14 @@ func _apply_view() -> void:
 				var h := SEAT_TRAVEL / 2.0
 				seat_h = clampf(seat_h + (sa - 1.0) * SEAT_RATE * dt, -h, h)  # a motor: sim time
 				bend.y += seat_h * float(cockpit_3d.meta.get("scale", 1.0))
+		var yaw: float = views.head_angles().x
+		var lean := smoothstep(PI / 2.0, PI * 5.0 / 6.0, absf(yaw))
 		if _own_eye != null:
-			var lean := smoothstep(PI / 2.0, PI * 5.0 / 6.0, absf(views.head_angles().x))
 			var at: Vector3 = _own_eye + LOOK_BACK_LEAN * lean + bend
 			own_bc.position = -(at + _lean_off(at)) * aircraft.scale
 		elif cockpit_3d != null:
+			var back: Array = cockpit_3d.meta.get("look_back", [0.0, 0.0, 0.0])
+			bend += Vector3(back[0] * signf(yaw), back[1], back[2]) * lean * float(cockpit_3d.meta.get("scale", 1.0))
 			var at: Vector3 = -_bc_rest / aircraft.scale.x + bend
 			own_bc.position = _bc_rest - (bend + _lean_off(at)) * aircraft.scale
 	camera.current = inside

@@ -7,7 +7,7 @@
 # trackpad's pan zooms the same way. The wheel zooms toward the pointer: the cockpit's point under it
 # stays under it. The lean keys (command 204), held, ease the eye to their side, the release brings it back to the
 # seat. The pilot's body: the man's or the woman's by the pilot's Gender; the gloves on the stick's and the
-# throttle's grips; the throttle's shape keys move the arm only.
+# throttle's grips; the throttle's shape keys move the arm only. The F-15I looking back: the head past its headrest.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_cockpit_view.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -61,6 +61,7 @@ func run() -> void:
 	check(body != null and body.name == _body("f15i"), "f15i: the man's body (%s)" % [body.name if body else ""])
 	_gloves_on_grips(tv.cockpit_3d, "f15i")
 	_legs_still(tv.cockpit_3d, "f15i")
+	await _past_headrest(tv)
 	_stick_glove(tv.cockpit_3d)
 	_glove_follows(tv.cockpit_3d)
 	await _woman("f15i", f15i)
@@ -645,3 +646,21 @@ func _start(id: int) -> Node:
 	tv.addon.result = {"pass": true}
 	await frames(3)
 	return tv
+
+
+## The F-15I looking back (f15i.json "look_back"): its headrest stands close behind the eye, so the head goes aside, to
+## the side looked to, up and forward, and the near plane does not cut into the seat.
+func _past_headrest(tv: Node) -> void:
+	var k: float = tv.cockpit_3d.meta.scale
+	var ahead: Vector3 = tv.own_bc.position
+	for side in [-1.0, 1.0]:
+		tv.views.snap = Vector2(side * deg_to_rad(155.0), 0.0)
+		await frames(3)
+		var eye: Vector3 = -(tv.own_bc.position - ahead) / (k * tv.aircraft.scale.x)  # m, at the cockpit's scale
+		check(eye.is_equal_approx(Vector3(0.15 * side, 0.1, -0.1)), "f15i: looking back, past the headrest (%s)" % eye)
+	tv.views.snap = null
+	check(tv.camera.near <= 0.05 * k + 1e-6, "f15i: the near plane short of the headrest (%.3f)" % tv.camera.near)
+	var baz: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://shared/extra/models/cockpit3d/f15c.json")
+	)
+	check(baz.get("look_back") == tv.cockpit_3d.meta.look_back, "f15c: the same lean (%s)" % [baz.get("look_back")])

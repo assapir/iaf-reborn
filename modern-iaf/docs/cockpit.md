@@ -1332,6 +1332,9 @@ What each view shows, against the cockpit photos the docs use (docs/f16i.md, doc
 - **Left and right (the F-16s):** the side consoles under the canopy sill, with the pilot's arms and knees in view
   and the side-stick on the right console. As the photos' consoles; the panels are FlightGear's flat sheet (no depth
   in the knobs).
+- **Back (the F-15s):** past the headrest, which starts 4 to 14 cm behind the eye: the head leans 15 cm toward the
+  side looked to, 10 cm up and 10 cm forward (inferred; `f15i.json` and `f15c.json` `look_back`), blended in from 90°
+  to 150° of head yaw as the F-16s' `LOOK_BACK_LEAN`; the camera's near plane is 5 cm there, so the headrest is whole.
 - **Back (the F-16s):** the seat's headrest, the rear cockpit's helmet, the clean wing (the free flight carries no
   stores), the canopy frame.
 - **Down (the F-16s):** the whole front panel between the pilot's legs, the gear panel left of the centre pedestal

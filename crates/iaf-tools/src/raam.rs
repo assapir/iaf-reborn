@@ -280,6 +280,15 @@ const CANOPY_INSIDE: Mat = Mat { texture: "", rgba: [30, 31, 33, 255], two_sided
 /// The windscreen's aft arch: the canopy frame's triangles ahead of this z (m; the arch is 4 cm deep at -5.97..-5.93,
 /// the canopy's next frame at -4.39). It stays when the canopy opens (the photo from the sill shows it, canopy up).
 const BOW_Z: f32 = -5.5;
+/// The canopy's seal: aft of its frame's inner flange the frame's foot hangs 1 to 2 cm over the sill's ledge, an open
+/// slot from the seat. The seal's top on the left, front to back (m), 1 cm up inside the foot, and how far down it goes,
+/// into the ledge.
+const SEAL: [V; 2] = [[-0.499, 0.834, -4.97], [-0.415, 0.914, -4.2]];
+const SEAL_DOWN: f32 = 0.04;
+/// FlightGear's frame stands this far left of the middle: the right foot's line is the left's mirrored, less this (m).
+const SEAL_LEFT: f32 = 0.014;
+/// The equipment bay's front bulkhead: its corners' top, under the sill's ledge (FlightGear's stand 1 cm over it).
+const BAY_TOP: f32 = 0.80;
 
 /// The FlightGear cockpit ([`COCKPIT_SOURCE`]) into `<dir>/`[`COCKPIT_FG`], fitted as the exterior is
 /// (`p · s + shift`): the shell the 3D cockpit (tools/f15i/cockpit3d.py) sits in, as two nodes: `shell` (the tub,
@@ -292,16 +301,29 @@ pub fn cockpit(src: &Path, dir: &Path, st: &Stats, jet: &Jet) -> Result<(usize, 
     let mut shell: Vec<Tri> = f15::pieces(&m, place, COCKPIT_TEXTURES)
         .into_iter()
         .filter(|p| !p.is(COCKPIT_DROP) && !p.top.starts_with("mm_") && (!jet.two_seat || !p.is(COCKPIT_BAY)))
-        .flat_map(|p| p.tris)
+        .flat_map(|mut p| {
+            if p.is(COCKPIT_BAY) {
+                for v in p.tris.iter_mut().flat_map(|t| &mut t.1).filter(|v| v[2] < -5.0) {
+                    v[1] = v[1].min(BAY_TOP);
+                }
+            }
+            p.tris
+        })
         .collect();
     ensure!(!shell.is_empty(), "all-interior.ac: no surfaces");
     let inside = |t: &Tri| (CANOPY_INSIDE, t.1, t.2, t.3);
     let (bow, canopy): (Vec<&Tri>, Vec<&Tri>) = st.canopy.iter().partition(|t| t.1.iter().all(|v| v[2] < BOW_Z));
     ensure!(!bow.is_empty() && !canopy.is_empty(), "the canopy: no windscreen arch or no frame");
     shell.extend(bow.into_iter().map(inside));
+    let mut canopy: Vec<Tri> = canopy.into_iter().map(inside).collect();
+    for side in [1.0, -1.0] {
+        let [a, b] = SEAL.map(|p| [p[0] * side - if side < 0.0 { SEAL_LEFT } else { 0.0 }, p[1], p[2]]);
+        let [c, d] = [b, a].map(|p| [p[0], p[1] - SEAL_DOWN, p[2]]);
+        canopy.extend([[a, b, c], [a, c, d]].map(|t| (CANOPY_INSIDE, t, [[side, 0.0, 0.0]; 3], [[0.0; 2]; 3])));
+    }
     let nodes = vec![
         Node { name: "shell".into(), at: centre(&shell), tris: shell },
-        Node { name: "canopy_frame".into(), at: st.hinge, tris: canopy.into_iter().map(inside).collect() },
+        Node { name: "canopy_frame".into(), at: st.hinge, tris: canopy },
     ];
     let tris = nodes.iter().map(|n| n.tris.len()).sum();
     let images: Vec<(&'static str, Vec<u8>, &'static str)> = vec![
@@ -1413,6 +1435,12 @@ mod tests {
             assert!(made[2].at == st.hinge && !made[2].tris.is_empty());
             let bay = made[1].tris.iter().filter(|t| t.1.iter().all(|v| v[2] > -5.3 && v[1] < 0.3));
             assert!(bay.count() > 0, "the equipment bay's floor behind the seat");
+            // Aft of the frame's flange the canopy's foot meets the sill's ledge on both sides (SEAL).
+            for x in [-0.499, 0.485] {
+                let foot = made[2].tris.iter().flat_map(|t| t.1).filter(|v| (v[0] - x).abs() < 0.005);
+                let low = foot.filter(|v| (-4.98..-4.96).contains(&v[2])).map(|v| v[1]).fold(9.0, f32::min);
+                assert!(low < 0.81, "the canopy's seal at {x}: {low}");
+            }
         }
         std::fs::remove_dir_all(&dir).unwrap();
     }

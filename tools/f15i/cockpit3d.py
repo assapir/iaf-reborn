@@ -1829,7 +1829,9 @@ def export(out):
                 flat.lens[key].node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value[:3]]
     meta = {"source": f"ours, tools/{NAME}/cockpit3d.py --glb", "eye": [round(v, 5) for v in EYE_G],
             "shell": SHELL, "shell_tint": SHELL_TINT,
-            "lean_forward": [-0.10, -0.30], "scale": 1.0 / PRESENT_SCALE,
+            # Looking back (terrain_view.gd LOOK_BACK_LEAN): aside past the headrest (FlightGear's, its front 4 to 14 cm
+            # behind the eye), up and forward, m.
+            "lean_forward": [-0.10, -0.30], "look_back": [0.15, 0.1, -0.1], "scale": 1.0 / PRESENT_SCALE,
             "day_fill": DAY_FILL, "day_fills": DAY_FILLS,
             "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
             "night_atlas": f35.NIGHT_ATLAS,
