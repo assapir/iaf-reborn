@@ -73,6 +73,7 @@ const F15: &[&str] = &[
     "crates/iaf-formats/src/ac3d.rs",
     "crates/iaf-tools/data/f15-livery",
     "Cargo.lock:image",
+    "Cargo.lock:earcut",
 ];
 /// Modern IAF's Ra'am and Baz made from the FlightGear F-15 (iaf_tools::raam): its paint, pictures and descriptor
 /// (aircraft::describe_glb), our parts and points, their tail numbers.

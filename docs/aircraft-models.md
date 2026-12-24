@@ -758,6 +758,9 @@ pipeline and in tools/setup-cli.sh alike. It:
    and blended, its material named `canopy_glass`: only Modern IAF's cockpit views read that name, reborn's look is
    the same), the textures as JPEG / PNG inside.
 
+**The cut.** A concave source polygon is cut into triangles that stay inside it (`f15::triangles`, with the `earcut`
+crate), in every model `f15::pieces` reads.
+
 ### 6.2 The livery: F-15C 802
 
 The detailed F-15 wears the markings of one real jet: **F-15C 802** (USAF serial 80-0122), the first F-15C of the
@@ -867,6 +870,9 @@ the same FlightGear files as the F-15C plus two (`livery.IAF.jpg`, `f15-interior
 
 Everything else is the F-15C's conversion (§6.1): the same scale (0.982), helpers, hinges, gear doors, pylons and
 afterburners. The conformal tanks' pylons stay empty: the game hangs the F-15's stores on the original's stations.
+
+**The back panel.** The rear instrument panel's plate is single-sided and has slivers wound backwards in the source; the
+conversion turns them to face the way the plate does (`f15::face_one_way`).
 
 **Pictures.** The model and its textures are never committed, as §6 says. Pictures rendered from the Ra'am (screenshots,
 the public site's pictures) may be committed and published with the FlightGear F-15's credit beside them: the 3D model's

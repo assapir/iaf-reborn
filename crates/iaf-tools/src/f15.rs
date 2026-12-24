@@ -378,6 +378,41 @@ impl Piece {
     }
 }
 
+/// The corners' triangles of the polygon `ring` facing `normal` (unit): the fan from the first corner where it stays
+/// inside (every triangle faces the polygon's way), else the ears `earcut` cuts in the polygon's own plane.
+fn triangles(ring: &[V], normal: V) -> Vec<[usize; 3]> {
+    let faces_it = |[a, b, c]: [usize; 3]| dot(cross(sub(ring[b], ring[a]), sub(ring[c], ring[a])), normal) >= -1e-7;
+    let fan: Vec<[usize; 3]> = (1..ring.len() - 1).map(|k| [0, k, k + 1]).collect();
+    if fan.iter().all(|&t| faces_it(t)) {
+        return fan;
+    }
+    // The plane's two axes, the one the normal points most along left out.
+    let skip = (0..3).max_by(|&a, &b| normal[a].abs().total_cmp(&normal[b].abs())).unwrap_or(2);
+    let flat = ring.iter().map(|v| [v[(skip + 1) % 3], v[(skip + 2) % 3]]);
+    let mut out: Vec<usize> = Vec::new();
+    earcut::Earcut::new().earcut(flat, &[], &mut out);
+    let ears = out.as_chunks::<3>().0.iter();
+    ears.map(|&[a, b, c]| if faces_it([a, b, c]) { [a, b, c] } else { [a, c, b] }).collect()
+}
+
+/// The back cockpit's instrument panel and its plate's place (our z). Some of the plate's single-sided slivers are
+/// wound backwards in the source: seen from the front seat they are a hairline across the panel's back.
+const BACK_PANEL: &str = "backseat-instrument-panel";
+const BACK_PANEL_PLATE: f32 = -4.2419;
+
+/// The single-sided triangles within 1 mm of the plate at `z` (a slab 2 mm behind it has real faces both ways) turned to face the way most of the plate (by area) does.
+fn face_one_way(tris: &mut [Tri], z: f32) {
+    let in_plate = |t: &Tri| t.1.iter().all(|v| (v[2] - z).abs() < 0.001) && !t.0.two_sided;
+    let facing = |t: &Tri| cross(sub(t.1[1], t.1[0]), sub(t.1[2], t.1[0]))[2];
+    let way: f32 = tris.iter().filter(|t| in_plate(t)).map(facing).sum();
+    for t in tris.iter_mut().filter(|t| in_plate(t) && facing(t) * way < 0.0) {
+        t.1.swap(1, 2);
+        t.2.swap(1, 2);
+        t.3.swap(1, 2);
+        t.2 = t.2.map(|n| n.map(|c| -c));
+    }
+}
+
 /// `textures`: the AC3D files' texture names -> ours (any other texture: a dark grey).
 pub(crate) fn pieces(m: &ac3d::Model, f: impl Fn(V) -> V, textures: &[(&str, &'static str)]) -> Vec<Piece> {
     let mut out = Vec::new();
@@ -454,9 +489,9 @@ pub(crate) fn pieces(m: &ac3d::Model, f: impl Fn(V) -> V, textures: &[(&str, &'s
                 };
                 (p, n, [uv[0], 1.0 - uv[1]])
             };
-            let c0 = corner(0);
-            for k in 1..s.refs.len() - 1 {
-                let (c1, c2) = (corner(k), corner(k + 1));
+            let ring: Vec<V> = s.refs.iter().map(|r| verts[r.0]).collect();
+            for t in triangles(&ring, fnorm) {
+                let [c0, c1, c2] = t.map(corner);
                 tris.push((mat.clone(), [c0.0, c1.0, c2.0], [c0.1, c1.1, c2.1], [c0.2, c1.2, c2.2]));
             }
         }
@@ -635,7 +670,11 @@ pub(crate) fn assemble(src: &Path, o: &Original, var: Variant) -> Result<Assembl
     if var.two_seat {
         for p in pieces(&read("f15-interior-back.ac")?, ac, TEXTURES) {
             if COCKPIT_BACK.contains(&p.top.as_str()) {
-                all.push(Piece { top: "cockpitB".into(), ..p });
+                let mut p = Piece { top: "cockpitB".into(), ..p };
+                if p.name == BACK_PANEL {
+                    face_one_way(&mut p.tris, BACK_PANEL_PLATE);
+                }
+                all.push(p);
             }
         }
     }
@@ -1341,6 +1380,43 @@ mod tests {
             assert!(d.sha256.len() == 64 && d.sha256.bytes().all(|b| b.is_ascii_hexdigit()), "{}", d.file);
             assert!(d.url.contains(COMMIT) && !d.url.contains(' '), "{}", d.file);
         }
+    }
+
+    /// A concave polygon (an arrow head, its notch away from the first corner): the triangles cover it once, all
+    /// facing its way, none across the notch, where a fan from the first corner folds over.
+    #[test]
+    fn a_concave_polygon_is_cut_inside_it() {
+        let ring: [V; 4] = [[-1.0, 0.0, 0.0], [0.0, 2.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]];
+        for (ring, z) in [(ring.to_vec(), -1.0), (ring.iter().rev().copied().collect(), 1.0)] {
+            let areas: Vec<f32> = triangles(&ring, [0.0, 0.0, z])
+                .iter()
+                .map(|&[a, b, c]| cross(sub(ring[b], ring[a]), sub(ring[c], ring[a]))[2] * z / 2.0)
+                .collect();
+            assert!(areas.iter().all(|&a| a > 0.0), "{areas:?}");
+            assert!((areas.iter().sum::<f32>() - 1.0).abs() < 1e-6, "{areas:?}");
+        }
+        // A convex one stays the fan, as before.
+        let square: [V; 4] = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
+        assert_eq!(triangles(&square, [0.0, 0.0, 1.0]), [[0, 1, 2], [0, 2, 3]]);
+    }
+
+    /// A plate with one sliver wound backwards: the sliver is turned to the plate's way, its normals with it; a face
+    /// out of the plate is left.
+    #[test]
+    fn a_plates_backward_slivers_are_turned() {
+        let mat = Mat { texture: "", rgba: [255; 4], two_sided: false };
+        let tri = |c: [V; 3], n: f32| -> Tri { (mat.clone(), c, [[0.0, 0.0, n]; 3], [[0.0; 2]; 3]) };
+        let big = [[0.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.0, 1.0, 1.0]];
+        let sliver = [[1.0, 0.0, 1.0], [0.9, 0.0, 1.0], [0.0, 1.0, 1.0]];
+        let other = [[0.0, 0.0, 2.0], [0.0, 1.0, 2.0], [1.0, 0.0, 2.0]];
+        // A slab's face 2 mm off the plate, facing the other way.
+        let slab = other.map(|[x, y, _]| [x, y, 1.002]);
+        let mut tris = [tri(big, 1.0), tri(sliver, -1.0), tri(other, -1.0), tri(slab, -1.0)];
+        face_one_way(&mut tris, 1.0);
+        assert_eq!(tris[0].1, big);
+        assert_eq!(tris[1].1, [sliver[0], sliver[2], sliver[1]]);
+        assert_eq!(tris[1].2, [[0.0, 0.0, 1.0]; 3]);
+        assert_eq!((tris[2].1, tris[3].1), (other, slab));
     }
 
     #[test]
