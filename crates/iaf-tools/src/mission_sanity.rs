@@ -115,6 +115,7 @@ fn stores_of(e: &Value, obj: Option<&Value>, weapons: &HashMap<i64, &Value>) -> 
             initial: count as f64,
             unlimited: false,
             arm: 0.0,
+            rails: Vec::new(),
             rack_kg: 0.0,
             rack_drag: 0.0,
         })

@@ -19,7 +19,13 @@ func run() -> void:
 	# Loaded here: a preload compiles it before the Settings autoload exists (-s).
 	var AircraftModel: GDScript = load("res://shared/aircraft/aircraft_model.gd")
 	var planes: Dictionary = AircraftModel.index()
-	check(planes.has("f16") and planes.has("f35i"), "the jets' folders (%s)" % [planes.keys()])
+	# The F-35I is in the repo; the other jets' models are converted data.
+	var s := settings()
+	if not FileAccess.file_exists(s.converted(s.planes_folder().path_join("aircraft.json"))):
+		print("NOTE: no converted jets (./modern-iaf-setup); only the repo's are checked")
+		check(planes.has("f35i"), "the repo's jets (%s)" % [planes.keys()])
+	else:
+		check(planes.has("f16") and planes.has("f35i"), "the jets' folders (%s)" % [planes.keys()])
 	for plane: String in planes:
 		# The F-16's folder is two jets: the Barak and the Sufa, each its own model.
 		for jet: String in ["f16", "f16i"] if plane == "f16" else [plane]:

@@ -112,6 +112,10 @@ displays (§11) in Modern IAF. Modern IAF lacks the end-to-end pieces (§8).
 | M61A1 | 940 rounds (`f15c.json`) | `20mm` |
 | Derby, GBU-39, AIM-9X | no Baz source found | not offered |
 
+A wing pylon's two rails stand 3.355 m (outer) and 2.545 m from the jet's middle, and the outer one empties last: two
+missiles act on the balance at 2.95 m, one at 3.355 m ([../../../docs/flight-model.md](../../../docs/flight-model.md)
+§10; the F-15I's rails are 3.12 and 2.78 m).
+
 The stations are TO 1F-15A-1's: the wing stations 2 and 8 with their missile rails, the centreline 5, the four
 fuselage missile stations, and on a jet with conformal tanks the stations LCFT and RCFT (§10.2). No source shows a
 store on the LCFT / RCFT bomb racks, so the tanks add no station: they are a load option, off by default (jet 802

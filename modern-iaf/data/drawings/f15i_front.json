@@ -1,7 +1,8 @@
 {
-  "_doc": "The Ra'am's stations on the front drawing setup makes from its model (assets/converted/own/planes/f15i/front.png and front.json, crates/iaf-tools/src/raam.rs: the same numbers): briefing::arming reads each station's distance from the jet's middle (the wings' balance) here, before setup has run too.",
+  "_doc": "The Ra'am's stations on the front drawing setup makes from its model (assets/converted/own/planes/f15i/front.png and front.json, crates/iaf-tools/src/raam.rs: the same numbers): briefing::arming reads each station's distance from the jet's middle (the wings' balance) here, before setup has run too; rails_m: the wing pylons' rails from the jet's middle, as its model has them.",
   "image": "converted/own/planes/f15i/front.png",
   "px_per_m": 90.0,
+  "rails_m": {"1": [-3.12, -2.78], "9": [3.12, 2.78]},
   "stations": {
     "1": [
       895.0,

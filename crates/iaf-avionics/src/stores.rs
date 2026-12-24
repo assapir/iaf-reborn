@@ -96,6 +96,9 @@ pub struct Station {
     pub unlimited: bool,
     /// The attach point's lateral position (glTF x, metres, + right wing); ours, for the asymmetric stores option.
     pub arm: f64,
+    /// Ours: the lateral positions of a pylon's rails (the F-15s' two a wing pylon), the last one to empty first; its
+    /// stores' arm is [`rail_arm`]. Empty: every store at `arm`.
+    pub rails: Vec<f64>,
     /// Ours (Modern IAF's racks, a TER-9/A of Mk 82s): the rack's weight (kg) and carriage drag (the weapons' `drag`
     /// unit), carried while the station is loaded and kept when its stores go.
     pub rack_kg: f64,
@@ -117,6 +120,16 @@ impl Station {
 
     fn same_weapon(&self, w: &Weapon) -> bool {
         self.weapon.type_code == w.type_code && self.weapon.name == w.name
+    }
+}
+
+/// The lateral arm of `n` stores on a station at `arm` with `rails` (the aircraft descriptor's, in loading order, so the
+/// stores leave from the last): the mean of the `n` rails they hang on; `arm` where the rails do not place them. The
+/// flight's moment and the Arming screen's balance both use it.
+pub fn rail_arm(arm: f64, rails: &[f64], n: usize) -> f64 {
+    match rails.get(..n) {
+        Some(r) if n > 0 => r.iter().sum::<f64>() / n as f64,
+        _ => arm,
     }
 }
 
@@ -396,7 +409,11 @@ impl Stores {
                     None => {
                         let m = self.roll_moment() + self.tank_moment();
                         let after = |i: usize| {
-                            let s = self.station(i).map_or(0.0, |s| s.weapon.weight_lb * KG_PER_LB * s.arm);
+                            // The store that leaves next hangs on the last rail still loaded.
+                            let s = self.station(i).map_or(0.0, |s| {
+                                let x = s.rails.get((s.count as usize).wrapping_sub(1)).copied().unwrap_or(s.arm);
+                                s.weapon.weight_lb * KG_PER_LB * x
+                            });
                             ((m - s).abs() * 1e6).round() as i64
                         };
                         (0..10).filter(|&i| has(i)).min_by_key(|&i| (after(i), i)).into_iter().collect()
@@ -461,7 +478,10 @@ impl Stores {
                 match (s.weapon.is_tank(), tanks) {
                     (true, true) => n * s.weapon.weight_lb * KG_PER_LB * s.arm,
                     (true, false) => (n * s.weapon.empty_lb * KG_PER_LB + s.rack_kg) * s.arm,
-                    (false, false) => (n * s.weapon.weight_lb * KG_PER_LB + s.rack_kg) * s.arm,
+                    (false, false) => {
+                        let x = rail_arm(s.arm, &s.rails, n as usize);
+                        n * s.weapon.weight_lb * KG_PER_LB * x + s.rack_kg * s.arm
+                    }
                     (false, true) => 0.0,
                 }
             })
@@ -610,7 +630,8 @@ mod tests {
     fn st(type_code: i64, name: &str, count: f64) -> Option<Station> {
         let weapon =
             Weapon { type_code, name: name.into(), weight_lb: 200.0, drag: 10.0, rounds_per_tick: None, empty_lb: 0.0 };
-        Some(Station { weapon, count, initial: count, unlimited: false, arm: 0.0, rack_kg: 0.0, rack_drag: 0.0 })
+        let rails = Vec::new();
+        Some(Station { weapon, count, initial: count, unlimited: false, arm: 0.0, rails, rack_kg: 0.0, rack_drag: 0.0 })
     }
 
     fn f16() -> Stores {
@@ -629,6 +650,24 @@ mod tests {
         }
         s.setup(stations);
         s
+    }
+
+    /// The F-15C's wing pylon (rails 3.355 and 2.545 m out, the outer one the last to empty): two missiles act at the
+    /// rails' mean, one at its own rail.
+    #[test]
+    fn a_railed_pylons_arm_is_its_loaded_rails() {
+        let mut s = Stores { player: true, ..Stores::default() };
+        let mut stations: [Option<Station>; STATIONS] = Default::default();
+        stations[8] = st(570, "PYTHON 5", 2.0);
+        if let Some(p) = stations[8].as_mut() {
+            (p.arm, p.rails) = (3.355, vec![3.355, 2.545]);
+        }
+        s.setup(stations);
+        let kg = 200.0 * KG_PER_LB;
+        assert!((s.roll_moment() - 2.0 * kg * 2.95).abs() < 1e-9, "{}", s.roll_moment());
+        s.fired(8);
+        assert!((s.roll_moment() - kg * 3.355).abs() < 1e-9, "{}", s.roll_moment());
+        assert_eq!(rail_arm(2.95, &[], 2), 2.95);
     }
 
     #[test]

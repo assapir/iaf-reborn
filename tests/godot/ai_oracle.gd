@@ -214,7 +214,7 @@ class OldModel:
 			0x14, 0x15:
 				return [0.0, crew_visible and not ejected]
 			0x16, 0x17:
-				if ejected:
+				if ejected or canopy_gone:
 					return [0.0, not canopy_gone]
 				return [canopy_angle, crew_visible]
 			0x27:

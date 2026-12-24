@@ -529,6 +529,13 @@ mod tests {
         assert_eq!((at(&lo, 1), at(&lo, 9), at(&lo, 4)), (("python-5", 2), ("python-5", 2), ("aim-120", 1)));
         assert_eq!((mirror(&u, 1), mirror(&u, 3), mirror(&u, 4), mirror(&u, 5)), (Some(9), Some(7), Some(6), None));
         assert_eq!((letter(&u, 3), letter(&u, 5)), (Some(2), Some(4)), "3 the CFT's rear rack C, 5 the centreline E");
+        // One Python off the left pylon: the two acted at its rails' mean (2.95 m), the one left at its own (3.12 m).
+        let moment = |lo: &Loadout| crate::briefing::arming(&u, &weapons(), lo)["moment_kgm"].as_f64().unwrap();
+        let mut one = lo.clone();
+        one.insert(1, ("python-5".into(), 1));
+        let record: Value = serde_json::from_slice(&std::fs::read(weapons().join("python-5.json")).unwrap()).unwrap();
+        let change = moment(&one) - moment(&lo);
+        assert!((change - record["kg"].as_f64().unwrap() * (2.0 * 2.95 - 3.12)).abs() <= 1.0, "{change}");
         // The 2,000 lb penetrators on the wing pylons and both CFT racks, as the 2024 photos; none on the rails.
         for st in [2, 3, 4] {
             assert!(put(&u, &mut lo, st, "gbu-31v3", true), "{st}");

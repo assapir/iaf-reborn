@@ -178,6 +178,7 @@ func setup(load: Array, db: RefCounted, descriptor: Dictionary, pilon_of: Callab
 			"drag": 0.0 if load[i].size() > 4 and int(load[i][4]) == 1 else w.get("drag", 0.0),
 			"count": n,
 			"arm": attach.x,
+			"rails": PackedFloat64Array(descriptor.get("rails", {}).get(FRAMES[i], []).map(func(r): return r[0])),
 			"rack_kg": st.rack_kg,
 			"rack_drag": st.rack_drag,
 		}

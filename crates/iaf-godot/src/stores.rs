@@ -73,7 +73,7 @@ impl IafStores {
 
     /// The 14 stations (stores.rs STATIONS): {} none, else {type, name, weight_lb, empty_lb (a tank's own, optional), drag, rounds_per_tick
     /// (optional), count, arm (the attach
-    /// point's glTF x, + right), rack_kg / rack_drag (optional: the rack the stores hang on)}.
+    /// point's glTF x, + right), rails (optional: the pylon's rails' x, `stores::rail_arm`), rack_kg / rack_drag (optional: the rack the stores hang on)}.
     #[func]
     fn setup(&mut self, stations: VarArray, player: bool, weight_fix: bool, unlimited: bool) {
         let station = |i: usize| {
@@ -90,7 +90,8 @@ impl IafStores {
             let arm = num(&d, "arm").unwrap_or_default();
             let (rack_kg, rack_drag) =
                 (num(&d, "rack_kg").unwrap_or_default(), num(&d, "rack_drag").unwrap_or_default());
-            Some(Station { weapon, count, initial: count, unlimited: false, arm, rack_kg, rack_drag })
+            let rails = get::<PackedFloat64Array>(&d, "rails").map_or_else(Vec::new, |r| r.to_vec());
+            Some(Station { weapon, count, initial: count, unlimited: false, arm, rails, rack_kg, rack_drag })
         };
         self.stores.player = player;
         self.stores.weight_fix = weight_fix;

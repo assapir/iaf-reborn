@@ -1,7 +1,8 @@
 {
-  "_doc": "The Baz's stations on its front drawing (made by setup: iaf-sim models): briefing::arming reads each station's distance from the jet's middle (the wings' balance) here.",
+  "_doc": "The Baz's stations on its front drawing (made by setup: iaf-sim models): briefing::arming reads each station's distance from the jet's middle (the wings' balance) here; rails_m: the wing pylons' rails from the jet's middle, as its model has them.",
   "image": "converted/own/planes/f15c/front.png",
   "px_per_m": 90.0,
+  "rails_m": {"1": [-3.355, -2.545], "9": [3.355, 2.545]},
   "stations": {
     "1": [
       916.2,

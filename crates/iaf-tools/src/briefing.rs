@@ -712,7 +712,8 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
         .iter()
         .filter(|(_, (id, _))| !conformal(id))
         .map(|(&st, (id, n))| {
-            let a = arm.iter().find(|x| x.0 == st).map_or(0.0, |x| x.1);
+            let a = arm.iter().find(|x| x.0 == st);
+            let a = a.map_or(0.0, |x| iaf_avionics::stores::rail_arm(x.1, &x.2, *n as usize));
             Some((a, (kg(id)? + empty(id)) * f64::from(*n) + loadout::rack_kg(unit, st, id)))
         })
         .collect();
@@ -1004,9 +1005,9 @@ const CENTRE_M: f64 = 0.05;
 
 /// Each station's distance from the jet's middle (m, + toward the right wing) in the drawing
 /// (`data/drawings/<unit id>_front.json` beside `weapons`' folder, its `px_per_m`; station 1, the left wing tip, at the
-/// drawing's right). Empty without the drawing.
-fn arms(unit: &Value, weapons: &Path) -> Vec<(u32, f64)> {
-    let read = || -> Option<Vec<(u32, f64)>> {
+/// drawing's right), and its rails' distances (the drawing's `rails_m`, the model's). Empty without the drawing.
+fn arms(unit: &Value, weapons: &Path) -> Vec<(u32, f64, Vec<f64>)> {
+    let read = || -> Option<Vec<(u32, f64, Vec<f64>)>> {
         let path = weapons.join("../../drawings").join(format!("{}_front.json", unit["id"].as_str()?));
         let d: Value = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
         let px = d["px_per_m"].as_f64()?;
@@ -1016,7 +1017,11 @@ fn arms(unit: &Value, weapons: &Path) -> Vec<(u32, f64)> {
         // The drawing faces the reader: the left wing (station 1) on its right, x above the middle. A station within
         // CENTRE_M of the middle is on it (the Ra'am's centreline: the drawing's places are rounded to 0.1 px).
         let arm = |x: f64| if ((mid - x) / px).abs() > CENTRE_M { (mid - x) / px } else { 0.0 };
-        Some(xs.into_iter().map(|(st, x)| (st, arm(x))).collect())
+        let rails = |st: u32| {
+            let r = d["rails_m"][st.to_string()].as_array();
+            r.into_iter().flatten().filter_map(Value::as_f64).collect()
+        };
+        Some(xs.into_iter().map(|(st, x)| (st, arm(x), rails(st))).collect())
     };
     read().unwrap_or_default()
 }
@@ -1331,5 +1336,26 @@ mod tests {
         let l = layers(&map(), None, &places(), view_box(both, origin), origin, TRUNK_FROM_M_PX).unwrap();
         assert_eq!(l.places.iter().map(|p| p.1.as_str()).collect::<Vec<_>>(), ["Eilat"]);
         assert_eq!(l.to_json()["places"][0]["kind"], "city");
+    }
+
+    /// The Arming screen's rails (the committed front drawings' `rails_m`) are the flown model's.
+    #[test]
+    fn the_drawings_rails_are_the_models() {
+        for (points, drawing) in [
+            (
+                include_str!("../data/raam/aircraft.json"),
+                include_str!("../../../modern-iaf/data/drawings/f15i_front.json"),
+            ),
+            (
+                include_str!("../data/baz/aircraft.json"),
+                include_str!("../../../modern-iaf/data/drawings/f15c_front.json"),
+            ),
+        ] {
+            let [p, d] = [points, drawing].map(|t| serde_json::from_str::<Value>(t).unwrap());
+            for (station, st) in [("1", "StationA"), ("9", "StationI")] {
+                let x: Vec<&Value> = p["rails"][st].as_array().unwrap().iter().map(|r| &r[0]).collect();
+                assert_eq!(d["rails_m"][station].as_array().unwrap().iter().collect::<Vec<_>>(), x, "{st}");
+            }
+        }
     }
 }

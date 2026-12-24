@@ -588,7 +588,9 @@ Where our port differs from the original. Everything else follows §15 (status i
       (the keyboard table has no trim command).
     * BP: the stores' lateral moment `Mₛ = Σ count · weight · arm` (kg·m) comes from the pylons: each store at its bdb
       weight in kg (a gun pod as one store), the arm the station attach point's lateral position in the model (glTF
-      x, F-16 wingtip 4.78 m). A fuel tank counts at its full fuel × the share of the external fuel left
+      x, F-16 wingtip 4.78 m). A pylon with rails (the descriptor's `rails`: the F-15I's and F-15C's wing pylons, the
+      outer rail emptying last) takes the mean of its loaded rails, so one missile acts at its own rail's arm
+      (`stores::rail_arm`; the Arming screen's balance uses the same rule over the drawing's `rails_m`). A fuel tank counts at its full fuel × the share of the external fuel left
       (`aircraft::tank_share`: the one pool burns the fuel above the internal capacity first, docs/weapons.md "Fuel
       tanks"), so an empty tank adds no moment. The host
       sends the stores' and the tanks' moments with `set_stores_moment` after every release. The rolling moment is
