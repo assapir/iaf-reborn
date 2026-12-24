@@ -47,6 +47,9 @@ const LOW_M: f32 = 300.0;
 const MOVED_M: f64 = 150.0;
 /// A jet this near the way is on it, m (inferred: a taxiway's half width and a corner's swing).
 const ON_WAY_M: f64 = 15.0;
+/// A jet on the ground this near the lineup starts lined up on the runway, with no way out, m (the start rule that starts
+/// its engine, docs/ai.md §7.1).
+const LINED_UP_M: f64 = 100.0;
 /// A wingman changing slots flies this much lower per number (#2 one step, #4 three) until it is over its new slot,
 /// so paths that cross do not meet, m.
 const TRANSIT_STEP: f32 = 35.0;
@@ -415,8 +418,9 @@ pub struct Member {
     pub(crate) called: [bool; 2],
     pub(crate) calls: Vec<&'static str>,
     spot: Vec3,
-    /// The way out from its spot to the lineup; empty in the air and on a base turned into the wind (its jets go away
-    /// from the lineup first: `backtrack_hold` keeps their order).
+    /// The way out from its spot to the lineup; empty in the air, for a jet that starts lined up on the runway
+    /// ([`LINED_UP_M`]) and on a base turned into the wind (its jets go away from the lineup first: `backtrack_hold` keeps
+    /// their order).
     way: Vec<Vec3>,
     pub(crate) transit: bool,
     /// Calls "in position" once in its slot: armed by a join-up or a command.
@@ -743,7 +747,8 @@ impl Flight {
         if v.on_ground {
             let (x, y) = (v.pos[0] as f32, v.pos[1] as f32);
             let at = Airbase::nearest(&ap.bases, [x, y, v.pos[2] as f32]);
-            if let Some(b) = at.filter(|b| b.backtrack.is_none()) {
+            let lined_up = |b: &Airbase| (b.lineup[0] - x).hypot(b.lineup[1] - y) as f64 <= LINED_UP_M;
+            if let Some(b) = at.filter(|b| b.backtrack.is_none() && !lined_up(b)) {
                 let out = b.departure(b.hangar_near(x, y));
                 way = [v.pos].into_iter().chain(out.iter().map(|p| Vec3::new(p.x as f64, p.y as f64, 0.0))).collect();
             }

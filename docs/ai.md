@@ -818,7 +818,8 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     each measured along its own way (so it passes the junction first; without this #4 at Ramon lined up 70 s later). A
     jet parked nearer the runway than its lead (the player's #3 of check ride 4 at Tel Nof) so falls in behind; on the 150 m alone it lined up first and was
     taxied into, and on the straight distance to the lineup it came onto the taxiway in front of #2. On a base turned
-    into the wind the 150 m alone count.
+    into the wind, and for a flight that starts lined up on the runway (within 100 m of the lineup), the 150 m alone
+    count: the wingman rolls while its lead is still on the take-off run.
   - **The take-off roll** (an AI jet on the 6-DoF): the nose wheel turns onto the runway's heading (a pedal of 1 per
     radian of error less 0.5 per rad/s of turn, at most 0.1) below 30 kt; above, the 6-DoF's nose wheel castors unless
     a pedal of 0.02 engages it and then turns the jet hard, so the pedal falls with the speed squared and only an error

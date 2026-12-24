@@ -854,6 +854,35 @@ fn pairs_take_off_at_nevatim() {
     pairs_take_off_at("Nevatim");
 }
 
+/// Scramble's runway start (`free_combat::runway_start`): the flight lined up in pairs with the engines running. The lead
+/// (the player) rolls at full power and stays on the runway; #2 rolls once it has moved 150 m, not once it is airborne.
+#[test]
+fn a_runway_starts_wingman_rolls_behind_the_lead() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
+    let bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    for base in bases.iter().filter(|b| ["Ramon", "Nevatim", "Hatzerim", "TelNof"].contains(&b.name.as_str())) {
+        let l = Vec3::new(base.lineup[0] as f64, base.lineup[1] as f64, base.lineup[2] as f64);
+        let at = iaf_ai::free_combat::runway_start(l, base.runway_deg as f64, 4);
+        let starts = [0, 1, 2, 3].map(|i| (Vec3::new(at[i][0], at[i][1], l[2]), at[i][2] as f32));
+        let mut w = World::new(&dir, starts, 0.0, false, base.lineup[2]);
+        for (fm, ap) in &mut w.jets {
+            fm.set_engine_on(true);
+            ap.route = vec![Waypoint { x: l[0], y: l[1] + 30_000.0, z: l[2] + 3000.0, t: 0.0, action: 3 }];
+        }
+        w.flight.pairs(true);
+        w.run(3.0);
+        assert!(w.jets[1].0.state().speed < 1.0, "{}: #2 waits for the lead", base.name);
+        let mut c = w.jets[0].0.controls();
+        (c.throttle, c.brakes) = (1.0, false);
+        w.jets[0].0.set_controls(c);
+        w.jets[0].0.set_switch("parking_brake", 0);
+        let rolls = w.until(20.0, &|w| w.jets[1].0.state().speed > 20.0);
+        let lead = w.jets[0].0.state();
+        println!("{}: #2 rolls {rolls:?} s after the lead ({:.0} m/s)", base.name, lead.speed);
+        assert!(rolls.is_some() && lead.on_ground, "{}: #2 rolls while the lead is on the runway", base.name);
+    }
+}
+
 /// The four Sufas take off in pairs ([`Flight::pairs`]): #2 lines up beside #1 (the scripted lead, as the player,
 /// waits for it), #4 beside #3 (the AI element lead waits for it), each wingman rolls with its lead; then the join-up.
 fn pairs_take_off_at(base: &str) {
