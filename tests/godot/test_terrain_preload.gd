@@ -67,12 +67,13 @@ func run() -> void:
 		"Fly starts the flight"
 	)
 	tv = current_scene
+	# The flight's loading shows its first frame before it takes the ground (terrain_view.gd _ready).
+	check(await until(func(): return not tp._alive(), 30.0), "the preload's terrain node is gone")
 	var res: Dictionary = tv.terrain._res
 	check(
 		loaded.keys().all(func(k): return res.has(k) and res[k].tex == loaded[k]),
 		"the flight's terrain holds the preloaded nodes (the same textures)"
 	)
-	check(not tp._alive(), "the preload's terrain node is gone")
 	check(await until(func(): return tv.get("flight") != null and not tv.waiting_for_ground, 60.0), "the flight runs")
 	var w: Vector3 = tv.player_world()
 	check(Vector2(w.x, w.y).distance_to(Vector2(s2.x, s2.y)) < 2000.0, "the jet starts at the chosen flight's start")

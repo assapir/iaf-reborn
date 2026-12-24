@@ -845,7 +845,8 @@ func ground_progress() -> float:
 	for k in _near:
 		if _near[k]:
 			n += 1
-	return float(n) / float(_near.size())
+	var cells: Vector2i = scenery.near_done() if scenery != null and focus != null else Vector2i.ZERO
+	return float(n + cells.y) / float(_near.size() + cells.x)
 
 
 ## Takes over the textures another terrain node has loaded (the front end's preload of the start

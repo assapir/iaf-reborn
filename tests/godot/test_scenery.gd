@@ -92,6 +92,8 @@ func run() -> void:
 	for mode in ["on", "detailed"]:
 		await _stream(Scenery, meta, c, mode)
 
+	await _hand_over(meta, c)
+
 	# --- the rest of the theatre (docs/scenery.md §1.7): its Israel-region cells always, its outside ones over
 	# Sentinel-2 only, their roofs in Sentinel-2's look ---
 	var inside := Vector2i(200, 250)
@@ -205,6 +207,100 @@ func _stream(sc: GDScript, meta: Dictionary, c: Vector2i, mode: String) -> void:
 	t.queue_free()
 	focus.queue_free()
 	await frames(2)
+
+
+## The front end's preload handed to the flight (TerrainPreload.hand_over) more than RESELECT_MS after the preload last
+## chose its cells: IafScenery keeps the cells the flight took. A cell file that cannot be read, or whose buildings
+## cannot be made, does not hold the flight's start.
+func _hand_over(meta: Dictionary, c: Vector2i) -> void:
+	settings().scenery = "on"
+	var tp: GDScript = load("res://shared/terrain/terrain_preload.gd")
+	var bad := c + Vector2i(1, 0)
+	var f := FileAccess.open(TMP.path_join("converted/scenery/L1/s_%d_%d.bin" % [bad.x, bad.y]), FileAccess.WRITE)
+	f.store_string("not a cell")
+	f.close()
+	var ids: Array[String] = ["mapi2015"]
+	var made := []
+	for i in 2:  # the preload's terrain, the flight's
+		var focus := Node3D.new()
+		root.add_child(focus)
+		var t: Node3D = _terrain.new()
+		t.draw_nodes = i == 1
+		t.process_mode = Node.PROCESS_MODE_INHERIT if i == 0 else Node.PROCESS_MODE_DISABLED
+		t.set_layers(ids)
+		t.focus = focus
+		made.append([t, focus])
+	var pre: Node3D = made[0][0]
+	root.add_child(pre)
+	var span: float = pre._span(1)
+	for m in made:
+		m[1].position = pre.terrain_to_godot((c.x + 0.9) * span, (c.y + 0.5) * span) + Vector3(0, 500, 0)
+	var t0 := Time.get_ticks_msec()
+	while not (pre.ground_ready() and pre.scenery._cells[c].state == "prepared") and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	check(pre.ground_ready(), "the preload's near ground, a cell file unreadable")
+	check(pre.scenery._cells[bad].state == "none", "the unreadable cell is given up")
+	# Another drawing terrain over the same cells (the TSD's target window) opened and closed: the preload has them
+	# again afterwards.
+	var win_focus := Node3D.new()
+	root.add_child(win_focus)
+	win_focus.position = made[0][1].position
+	var win: Node3D = _terrain.new()
+	win.set_layers(ids)
+	win.focus = win_focus
+	root.add_child(win)
+	t0 = Time.get_ticks_msec()
+	while not win.ground_ready() and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	check(win.ground_ready(), "a second terrain over the same cells is ready")
+	win.queue_free()
+	win_focus.queue_free()
+	await create_timer(2.5).timeout
+	check(IafScenery.top(_house(meta, c)) > 10.0, "the second one gone: the preload has the cells")
+	tp._terrain = pre
+	tp._focus = made[0][1]
+	var t: Node3D = made[1][0]
+	root.add_child(t)
+	# A long frame, as the flight's build makes them: a node after the terrains in the tree takes 200 ms.
+	var slow := Node.new()
+	var code := GDScript.new()
+	code.source_code = "extends Node\n\n\nfunc _process(_delta: float) -> void:\n\tOS.delay_msec(200)\n"
+	code.reload()
+	slow.set_script(code)
+	root.add_child(slow)
+	await process_frame
+	pre.scenery._last_select = -1000000
+	tp.hand_over(t)
+	t.process_mode = Node.PROCESS_MODE_INHERIT
+	await frames(2)
+	slow.queue_free()
+	var house := _house(meta, c)
+	check(
+		IafScenery.top(house) > 10.0, "hand-over: IafScenery keeps the flight's cells (%.1f m)" % IafScenery.top(house)
+	)
+	t0 = Time.get_ticks_msec()
+	while not t.ground_ready() and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	check(t.ground_ready(), "hand-over: the flight's ground is ready")
+	check(
+		t.scenery._cells[c].has("node") and t.scenery._cells[c].node.get_child_count() >= 2,
+		"hand-over: the focus' cell has its buildings"
+	)
+	# A cell whose mesh never comes.
+	var sc: GDScript = t.scenery.get_script()
+	t.scenery._cells[bad] = {"state": "preparing"}
+	sc._owner[bad] = t.scenery.get_instance_id()
+	check(not t.ground_ready(), "a cell's mesh under way holds the start")
+	sc.give_up_ms = 500
+	t0 = Time.get_ticks_msec()
+	while not t.ground_ready() and Time.get_ticks_msec() - t0 < 10000:
+		await process_frame
+	check(t.ground_ready() and t.scenery._cells[bad].state == "none", "given up after give_up_ms: the flight goes on")
+	sc.give_up_ms = 20000
+	t.queue_free()
+	made[1][1].queue_free()
+	await frames(2)
+	_write_cell(meta, bad)
 
 
 ## The north-west corner of cell `k` (world X east, Y north; IafScenery.cell_origin).

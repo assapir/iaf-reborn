@@ -314,7 +314,14 @@ Measured on this machine (Intel laptop, 8 threads, 2026-10-30), both kinds:
      most 60 000 vertices each, or a cell's trees (the frame's last piece). A dense Tel Aviv cell reaches the GPU over
      several frames.
 
-  The front end's preload (briefing, TSD, arming) already has the near cells made.
+  The front end's preload (briefing, TSD, arming) already has the near cells made. `IafScenery` is one store for the
+  process, by cell, and several scenery nodes can be alive (the preload, the TSD's target window, the flight), so each
+  cell has one owner (`_owner`) and only the owner unloads it. A drawing node takes a cell over, the preload leaves
+  another's alone, and a node that lost a cell loads it again.
+
+  The flight's start waits for the cells within 2.5 km (`ground_ready()`). A file that cannot be read counts as an
+  empty cell. When cells are missing and no more came for 20 s (`give_up_ms`), the flight starts without them; one
+  whose meshes never come (a damaged file) is left out. Each case is one `scenery:` warning in the log.
 - **Per cell:**
   - the buildings in 250 m tiles (and at most 60 000 vertices per mesh), a near mesh (walls with windows, roofs) and a
     far one (bare prisms). Godot tests a visibility range against a mesh's centre, so a cell-wide mesh would swap models

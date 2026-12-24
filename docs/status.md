@@ -182,6 +182,8 @@ Checked against the code on 2026-12-01 (each doc's own "not built" notes have th
   the thread ends (`exit_wake.rs`). The engine bug itself is open upstream.
 - **3D cockpit look-down (Modern IAF)**: with the pilot's body switched on (it is off), its right glove stays still while the side-stick moves its few
   degrees (modern-iaf/docs/cockpit.md §5.3); the left glove follows the throttle.
+- **Scenery meshes**: a cell's meshes still being made when another terrain takes the cell over can arrive late and be
+  drawn twice (a narrow race; needs a generation number per build in `crates/iaf-godot/src/scenery.rs`).
 - **Scenery trees**: a forest is an even stand, a pine in every 10 m canopy cell of 4 m or more; the real Carmel and
   Galilee are a mosaic of pine, oak maquis and open scrub (needs the cell data rebuilt, scenery.md §3.2 "The hills'
   look"). The near pine model still reads as a fir up close.

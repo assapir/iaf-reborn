@@ -138,6 +138,16 @@ var _last_damage := 0
 var _night_shown := false
 var _materials: Array[ShaderMaterial] = []
 var _lit_cells := 0  # the cells lit per pixel (_light_cells)
+## The longest a flight's start waits for the near cells (ms): they take a few seconds at most; under the 30 s after
+## which Modern IAF's loading counts as stuck (modern-iaf/flight/loading_screen.gd STUCK_MS).
+static var give_up_ms := 20000
+var _late_since := 0  # when the count of missing near cells last changed (ground_ready)
+var _late_cells := 0  # how many were missing at the last look
+var _gave_up := false  # reported
+## IafScenery is one store for the process, by cell: Vector2i -> the instance id of the scenery node whose cell it is.
+## Only that node unloads it. A drawing node (the flight's, the TSD's target window) takes a cell over; the front end's
+## preload leaves another's alone. A node that lost a cell loads it again (_build_some).
+static var _owner := {}
 ## The cells of the scenery beside the theatre's (Settings.extra_scenery_dirs(): Modern IAF's Epic Fury map), Vector2i
 ## -> their folder; the theatre's own cells are in dir(). Read by the workers, written only in _ready.
 var _cell_dirs := {}
@@ -980,8 +990,16 @@ func _reselect(fp: Vector3) -> void:
 			_live.append(k)
 		if d > RANGE + KEEP and _cells[k].state in ["loaded", "preparing", "prepared", "uploading", "built"]:
 			_drop(k)
-		elif d <= RANGE + AHEAD and _cells[k].state == "wait" and not busy.has(k):
+		elif (
+			d <= RANGE + AHEAD
+			and _cells[k].state == "wait"
+			and not busy.has(k)
+			and (draw or not _owner.has(k) or _owns(k))
+		):
 			want.append([d, k])
+			if _owner.has(k) and not _owns(k):
+				IafScenery.drop_cell(k.x, k.y)  # with the meshes made for the other node
+			_owner[k] = get_instance_id()
 	want.sort()
 	_mutex.lock()
 	_queue = want.map(func(w): return w[1])
@@ -1022,6 +1040,9 @@ func _finish_jobs() -> void:
 	for k in done:
 		if done[k] == null:
 			_cells[k] = {"state": "none"}  # no file for it (or unreadable): never retried
+			var path: String = _cell_dirs.get(k, dir()).path_join("L1/s_%d_%d.bin" % [k.x, k.y])
+			if FileAccess.file_exists(path):
+				push_warning("scenery: cannot read %s, the flight goes on without it" % path)
 		else:
 			_cells[k] = {"state": "loaded", "origin": done[k]}
 
@@ -1034,6 +1055,8 @@ func _build_some(fp: Vector3) -> void:
 	var waiting := []
 	var preparing := 0
 	for k in _live:
+		if not _cells[k].state in ["wait", "none"] and not _owns(k):
+			_drop(k)  # another node took it meanwhile
 		var c: Dictionary = _cells[k]
 		if c.state == "preparing":
 			preparing += 1
@@ -1208,22 +1231,68 @@ func _drop(k: Vector2i) -> void:
 		c.node.queue_free()
 	for m in c.get("mats", []):
 		_materials.erase(m)
-	if c.has("origin"):
-		IafScenery.drop_cell(k.x, k.y)
+	_unload(k)
 	_cells[k] = {"state": "wait"}
 
 
-## The near cells are drawn (ground_ready() waits for them): every cell within NEAR of the focus is built or has
-## no file.
+func _owns(k: Vector2i) -> bool:
+	return _owner.get(k) == get_instance_id()
+
+
+func _unload(k: Vector2i) -> void:
+	if _owns(k):
+		_owner.erase(k)
+		IafScenery.drop_cell(k.x, k.y)
+
+
+## The cells within NEAR of the focus: [their number, those not drawn yet (made or loaded, for the preload)]; one with
+## no file counts as drawn.
+func _near() -> Array:
+	var fp: Vector3 = terrain.focus_at()
+	var n := 0
+	var late := []
+	for k in _around(fp, NEAR):
+		if _dist(k, fp) <= NEAR:
+			n += 1
+			var c: Dictionary = _cells[k]
+			if not (c.state in ["none", "built"] or (c.state in ["loaded", "preparing", "prepared"] and not draw)):
+				late.append(k)
+	return [n, late]
+
+
+## The near cells for terrain.gd ground_progress(): Vector2i(their number, the drawn ones).
+func near_done() -> Vector2i:
+	var near := _near()
+	return Vector2i(near[0], near[0] - near[1].size())
+
+
+## The near cells are drawn (terrain.gd ground_ready() asks last, once its own ground is there), or no more of them
+## came for give_up_ms (a damaged file must not hold the start).
 func ground_ready() -> bool:
 	if terrain.focus == null:
 		return false
-	var fp: Vector3 = terrain.focus_at()
-	for k in _around(fp, NEAR):
-		if _dist(k, fp) <= NEAR:
-			var c: Dictionary = _cells[k]
-			if not (c.state in ["none", "built"] or (c.state in ["loaded", "preparing", "prepared"] and not draw)):
-				return false
+	var late: Array = _near()[1]
+	var now := Time.get_ticks_msec()
+	if late.size() != _late_cells:
+		_late_cells = late.size()
+		_late_since = now
+	if late.is_empty():
+		return true
+	if now - _late_since < give_up_ms:
+		return false
+	if not _gave_up:
+		_gave_up = true
+		push_warning(
+			(
+				"scenery: cells not ready, none came for %d s, the flight goes on without them: %s"
+				% [give_up_ms / 1000, ", ".join(late.map(func(k): return "%s %s" % [k, _cells[k].state]))]
+			)
+		)
+	for k in late:
+		# Its mesh never came: the next cells get its place.
+		if _cells[k].state == "preparing" and IafScenery.prepared(k.x, k.y) != 1:
+			_unload(k)
+			_cells[k] = {"state": "none"}
 	return true
 
 
@@ -1244,8 +1313,14 @@ func adopt(other: Node) -> void:
 		return
 	for k in other._cells:
 		var c: Dictionary = other._cells[k]
-		if _cells.has(k) and c.state in ["loaded", "preparing", "prepared", "none"]:
+		if (
+			_cells.has(k)
+			and c.state in ["loaded", "preparing", "prepared", "none"]
+			and (c.state == "none" or other._owns(k))
+		):
 			_cells[k] = c
+			if c.state != "none":
+				_owner[k] = get_instance_id()
 		other._cells[k] = {"state": "wait"}
 	_last_focus = Vector3(INF, INF, INF)
 
@@ -1262,6 +1337,5 @@ func _stop_jobs() -> void:
 func _exit_tree() -> void:
 	_stop_jobs()
 	_finish_jobs()
-	for k in _cells:
-		if _cells[k].has("origin"):
-			IafScenery.drop_cell(k.x, k.y)
+	for k in _owner.keys():
+		_unload(k)
