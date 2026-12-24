@@ -45,9 +45,10 @@ ROOT_AT = Vector((0.001, 0.001, 0.001))
 # eye than the torso is deep (`seated`).
 # `stick_anim`, `stick_pivot`: a stick that turns in the game (the F-15I's centre stick, its record in <model>.json
 # and its node's origin about the eye, m): the right arm follows it in shape keys (STICK_KEYS).
-# `reach`, `lean`: to grips far ahead both shoulders rolled forward (deg, the collarbones turned about the vertical)
-# and the upper back bent forward (deg; the woman's, whose arms are shorter); the left hand then keeps the turn it has at
-# rest over the throttle's whole travel, so it stays put on the lever.
+# `reach`, `lean`: to grips far ahead the shoulders are rolled forward (deg, the collarbones turned about the vertical;
+# further where a grip's travel needs it, `stretch`) and the upper back bent forward (deg; the woman's, whose arms are
+# shorter), the elbows out beside the trunk; the left hand keeps the turn it has at rest over the throttle's whole
+# travel, so it stays put on the lever.
 JETS = {
     # The F-16: the ACES II seat leans back 30°. The pedals: FlightGear's F-16 boots' soles (toes 1.07 m ahead of the
     # eye, 0.61 m under it). The throttle turns about its pivot (f16.glb's THROTTLE node), 40° either way (f16.json
@@ -72,7 +73,7 @@ JETS = {
 # The F-15C: the F-15I's seat and pedals; its throttles stand 14 cm further ahead and 5.5 cm lower, its stick 6 cm ahead
 # with a taller grip (f15c.glb, tools/f15c/cockpit3d.py).
 JETS["f15c"] = JETS["f15i"] | {"stick": Vector((0.02, -0.546, -0.431)), "throttle": Vector((-0.329, -0.475, -0.342)),
-                               "stick_pivot": Vector((0.0, -1.0, -0.42)), "reach": 45.0 if FEMALE else 35.0,
+                               "stick_pivot": Vector((0.0, -1.0, -0.42)), "reach": 36.0 if FEMALE else 15.0,
                                "lean": 15.0 if FEMALE else 0.0}
 JET = JETS[MODEL]
 META = json.load(open(os.path.join(os.path.dirname(OUT), MODEL + ".json")))
@@ -676,7 +677,7 @@ def swing(name, deg, axis):
 
 if "lean" in JET:
     swing("spine_03", -JET["lean"], "X")
-hand = {}
+hand, aim = {}, {}  # aim: where each palm was last sent
 for s, throttle in (("r", False), ("l", True)):
     if "reach" in JET:
         swing("clavicle_" + s, JET["reach"] * (1.0 if s == "r" else -1.0), "Z")
@@ -689,7 +690,8 @@ for s, throttle in (("r", False), ("l", True)):
     c = pb["hand_" + s].constraints.new("COPY_ROTATION")
     c.target = turn
     sh = rig.matrix_world @ pb["upperarm_" + s].head
-    elbow = sh + Vector((0.12 if s == "l" else -0.12, -0.05, -0.30))
+    out = -1.0 if s == "l" else 1.0
+    elbow = sh + Vector((out * (0.10 if "reach" in JET else -0.12), -0.05, -0.30))
     wrist = empty("wrist_" + s, sh)
     hand[s] = (wrist, turn, ik("lowerarm_" + s, wrist, empty("elbow_pole_" + s, elbow)), elbow)
     if s == "r" and "stick_anim" in JET and "reach" not in JET:
@@ -701,6 +703,7 @@ for s, throttle in (("r", False), ("l", True)):
 def place_hand(s, palm_at):
     """The wrist's target moved until the palm's centre sits at `palm_at` (Blender, world)."""
     wrist, turn, cons, elbow = hand[s]
+    aim[s] = palm_at
     wrist.location = palm_at
     bpy.context.view_layer.update()
     solve_pole(cons, "lowerarm_" + s, elbow)
@@ -708,6 +711,20 @@ def place_hand(s, palm_at):
         wrist.location += palm_at - palm(s)[0]
         bpy.context.view_layer.update()
     return palm(s)[0]
+
+
+def stretch(s, place):
+    """The palm where `place()` puts it; when the arm is too short for it, the shoulder rolls on forward (JET "reach")
+    until it gets there. The palm, and the way back to the shoulder's place at rest."""
+    side = 1.0 if s == "r" else -1.0
+    deg, got = 0.0, place()
+    while "reach" in JET and deg < 40.0 and (got - aim[s]).length > 0.004:
+        swing("clavicle_" + s, 4.0 * side, "Z")
+        deg += 4.0
+        got = place()
+    if deg:
+        print("PILOT", s, "shoulder rolls on", deg, "deg, the palm off by", round((got - aim[s]).length, 3))
+    return got, lambda: swing("clavicle_" + s, -deg * side, "Z")
 
 
 BONE_OF = {g.index: g.name for g in body.vertex_groups if g.name in rig.data.bones}
@@ -940,6 +957,9 @@ def slim(s, k):
 
 # Each elbow's pole moves (m, about JETS' place): out, up, back.
 ARM_MOVES = {k: (0.0, 0.04, -0.04, 0.08, -0.08, 0.12, -0.12, 0.16) for k in ("elbow_out", "elbow_up", "elbow_back")}
+# The elbows of a `reach` pose stay out and down beside the trunk: free to turn in, they fold over the lap to clear the
+# console.
+OUTBOARD = {k: (0.0, 0.04, -0.04) for k in ("elbow_out", "elbow_up")} if "reach" in JET else {}
 # The left hand may also turn on the throttle's grip (deg).
 LEFT_ARM_MOVES = dict(ARM_MOVES, wrist_pitch=(0.0, 8.0, -8.0, 16.0, -16.0), wrist_yaw=(0.0, 8.0, -8.0, 16.0, -16.0))
 # Each leg's moves from JETS (m; `girth` a factor), the first of each its rest; the least change that cuts nothing wins.
@@ -1051,7 +1071,7 @@ def place_arm_r(t):
     place_hand("r", target(JET["stick"]))
 
 
-descend("r arm", ARM_MOVES, place_arm_r, lambda: sum(clashes(arm_r).values()))
+descend("r arm", ARM_MOVES | OUTBOARD, place_arm_r, lambda: sum(clashes(arm_r).values()))
 # The left arm at each of the throttle's places on its own (the shape keys hold each), the throttle's lever left out at
 # its ends (the game moves it with the grip).
 arm_l = faces_on(("upperarm_l", "lowerarm_l"))
@@ -1060,7 +1080,7 @@ for name in (None,) + KEYS:
         ARM_AT[name] = t
         throttle(name)
 
-    moves = LEFT_ARM_MOVES
+    moves = LEFT_ARM_MOVES | OUTBOARD
     if name and "reach" in JET:
         moves = moves | {k: (ARM_AT[None][k],) for k in ("wrist_pitch", "wrist_yaw")}
     descend(f"l arm at {name or 'rest'}", moves, place_arm_l,
@@ -1072,8 +1092,9 @@ print("PILOT left palm", godot(got_l) - EYE, "on the throttle", JET["throttle"])
 
 keys = {}
 for name in KEYS:
-    throttle(name)
+    back = stretch("l", lambda: throttle(name))[1]
     keys[name] = seated(posed())
+    back()
 got_l = throttle(None)
 # A stick that turns (JET "stick_anim": the F-15I's centre stick): the right glove on its grip at each record's full
 # turn either way, a shape key each (stick_<record>_pos / _neg; cockpit3d.gd _pilot_stick), the hand turned with the
@@ -1090,9 +1111,10 @@ if "stick_anim" in JET:
             deg = float(rec["factor"]) * (1.0 if sign == "pos" else -1.0) + float(rec.get("offset", 0.0))
             r = Matrix.Rotation(math.radians(deg), 3, blender(Vector(rec["axis"])))
             turn_r.rotation_quaternion = r.to_quaternion() @ q_r
-            got = place_hand("r", piv + r @ (target(JET["stick"]) - piv))
+            got, back = stretch("r", lambda: place_hand("r", piv + r @ (target(JET["stick"]) - piv)))
             print(f"PILOT right palm at stick_{i}_{sign}", godot(got) - EYE)
             keys[f"stick_{i}_{sign}"] = seated(posed())
+            back()
     turn_r.rotation_quaternion = q_r
     got_r = place_hand("r", target(JET["stick"]))
 pose = seated(posed())

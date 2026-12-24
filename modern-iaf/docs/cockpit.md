@@ -734,9 +734,9 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   each by the stick's turn (`_pilot_stick`); the shoulder comes forward to reach the grip between the knees (the IK
   chain from the collarbone). The F-15s' left palm lies over both throttles' heads. The Baz's
   throttles stand 14 cm further ahead than the Ra'am's and its stick 6 cm, so its pilot's shoulders are rolled forward
-  (`JETS` `reach`: 35° at the collarbones, the woman's 45°, her upper
-  back bent 15° too, as her arms are shorter). With the stick full forward the arms are at full stretch: the man's palm
-  stops 1 cm short of the grip and the woman's 4 cm. The F-35I's body is scaled to the cockpit's half
+  (`JETS` `reach`: 15° at the collarbones, the woman's 36°, her upper back bent 15° too, as her arms are shorter) and
+  roll on where a grip's travel needs it. The elbows stay out and down beside the trunk, clear of the lap and the belt.
+  The palms are on the grips over the whole travel; the woman's is 1 cm short with the stick full forward. The F-35I's body is scaled to the cockpit's half
   size about the eye (`f35i.json` `scale`), the F-15I's likewise (`f15i.json` `scale`). In the F-15I the body is
   also tested against the setup-made shell (`f15i.json` `shell`, its seat, tub and pedals) when the shell lies beside
   the build's output. Its seat back lies 3 to 5 cm behind the eye, nearer than the posed torso is deep, so `pilot.py`

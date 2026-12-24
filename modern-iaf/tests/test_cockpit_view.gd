@@ -78,6 +78,8 @@ func _f15_body(tv: Node, jet: String) -> void:
 	_off_seat(tv.cockpit_3d, jet)
 	_stick_glove(tv.cockpit_3d, jet)
 	_glove_follows(tv.cockpit_3d, jet)
+	if jet.begins_with("f15c"):
+		_elbow_out(tv.cockpit_3d, jet)
 
 
 ## The body file's name for `jet`'s 3D cockpit (cockpit3d.gd names the body's node after it).
@@ -555,6 +557,26 @@ func _off_seat(c3d: Node3D, jet: String) -> void:
 			if absf(p.x) < 0.2 and p.y > -0.35:
 				aft = maxf(aft, p.z)
 	check(aft > 0.0 and aft < 0.045, "%s: the shoulders ahead of the seat's back (%.3f m aft of the eye)" % [jet, aft])
+
+
+## The Baz's left arm (what the throttle's idle key moves by over 1 cm of the real jet; the full key rolls the shoulder
+## and its strap too) beside the trunk, not over the lap: all of it 10 cm or more left of the middle.
+func _elbow_out(c3d: Node3D, jet: String) -> void:
+	var m: ArrayMesh = c3d._pilot.mesh
+	var k := float(c3d.meta.scale)
+	var idle: int = c3d._pilot_keys[0]
+	var inner := -INF
+	for s in m.get_surface_count():
+		var base: PackedVector3Array = m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+		var to: PackedVector3Array = m.surface_get_blend_shape_arrays(s)[idle][Mesh.ARRAY_VERTEX]
+		for i in base.size():
+			var d: Vector3 = to[i] - base[i] if m.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED else to[i]
+			if d.length() > 0.01 * k:
+				inner = maxf(inner, base[i].x / k)
+	check(
+		m.get_blend_shape_name(idle) == "throttle_idle" and inner > -INF and inner < -0.1,
+		"%s: the left elbow out beside the trunk (%.3f m from the middle)" % [jet, inner]
+	)
 
 
 ## An F-15's left glove goes with its levers from OFF to full (cockpit3d.gd _pilot_throttle): the vertices around the
