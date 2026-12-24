@@ -3,34 +3,56 @@
 Our own low-poly models, built by `tools/tanker/build.py` in Blender (no free model was on disk;
 [modern-iaf/docs/research/air-refuelling.md](../../../../modern-iaf/docs/research/air-refuelling.md) §8.1). Each has its
 refuelling boom as separate nodes (`boom_pivot`, `boom`, `boom_inner`, `nozzle`) and two markers for the pilot director
-lights (`pdl_l`, `pdl_r`), which `shared/ai/tanker.gd` moves and lights.
+lights (`pdl_l`, `pdl_r`), which `shared/ai/tanker.gd` moves and lights, and a marker for the white navigation light
+(`tail_light`, `shared/terrain/night_lights.gd`) at the tail cone's tip. The KC-46A has a white cover there[^p-below]
+[^p-side]; on the Re'em the place is inferred (no photograph found shows the lamp).
 
 | file | aircraft | dimensions used | source |
 |---|---|---|---|
-| `kc46.glb` | KC-46A Pegasus (IAF: Gideon), a Boeing 767-2C | 50.5 m long, 47.6 m span, 15.9 m high; the 767's 5.03 m wide fuselage and 31.5° wing sweep; two engines; the boom 57.5 ft at full extension | Boeing, "KC-46 Pegasus" product page[^boeing46]; the 767's body and sweep: Wikipedia, "Boeing 767"[^w767] (taken for the KC-46: inferred) |
+| `kc46.glb` | KC-46A Pegasus (IAF: Gideon), a Boeing 767-2C | 50.5 m long, 47.6 m span, 15.9 m high, a 5.03 m wide fuselage, two engines; the boom 57.5 ft at full extension | Boeing, "KC-46 Pegasus" product page[^boeing46]; the fuselage's width and the 18.62 m tailplane span: Wikipedia, "Boeing 767"[^w767] (taken for the KC-46: inferred); every other measure from the photographs below |
 | `reem.glb` | Boeing 707-320C (IAF: Re'em) | 46.6 m long, 44.4 m span, 12.9 m high, a 3.76 m wide fuselage, four engines; the KC-135's boom, 47 ft at full extension | Wikipedia, "Boeing 707"[^w707]; the boom: US Patent 4,129,270[^pat]; every other measure from the photographs below |
 
-The KC-46A's shapes between those figures (the nose and tail profiles, the nacelles, the tail surfaces, the boom's
-ruddevators) are inferred, by eye. Licence: the repository's.
+Licence: the repository's.
 
 ## The KC-46A
 
-The KC-46A's paint and details were matched in the sim, from the same camera, to US Air Force photographs on Wikimedia
-Commons (25 November 2026; reference only, none shipped): in flight from the left[^p-side], refuelling an F-16 from
-the front left[^p-f16], from below behind[^p-below], the boom close up[^p-boom] and the boom from an F-16's
-cockpit[^p-cockpit]. They show one medium blue-grey all over (sRGB 156, 165, 177 in the model, matched under the sim's
-light, a shade darker toward the belly), faint panel lines, door outlines and antennas (an image the build draws on
-the fuselage), the radome a shade darker, the dark flight deck windows, bare-metal inlet lips, bronze exhaust cones, a
-yellow line on the belly up to the boom operator's camera fairing (a grey pod with a dark window band), blade
-antennas on the spine and the belly, access panels and the hinge opening's dark seal on the tail cone, the APU's
-exhaust at its tip. The boom (round 3, 25 November 2026, from the boom close-up[^p-boom]): a rounded square tube with
-its joints, seams and access panels, a wider box at the hinge and a wider open shroud at its end, dark inside; the
-dark grey swept ruddevators on the shroud; the dark telescope with its range bands on each side (from the nozzle:
-pale yellow-green, orange, red, orange with black ticks, yellow and green ticks) and a dark rail along each side; the
-nozzle assembly: a pale green housing with its fitting and light, a dark blue-grey ring, the machined aluminium nozzle
-stepping down to its tip with its latches. Inferred: the IAF roundels (`tools/eitam/markings.png`, ours) where the
-USAF star sits and on the wings (no photograph of an IAF KC-46A was found), the bands' lengths, the panel lines',
-antennas' and doors' places, the nozzle's light.
+Shape, paint and markings follow five photographs of the IAF's first Gideon, No. 301, by the IDF Spokesperson's Unit on
+Wikimedia Commons; the boom and the underside follow US Air Force photographs there (all reference only, none shipped).
+
+### How the Gideon was measured
+
+The cameras of four photographs (No. 301 from the left on approach[^g-02], on the runway[^g-03] and taxiing[^g-05],
+and from the front right[^g-06]) were solved together with points of the aircraft, held to the published length, span
+and tailplane span. The points fall back on the photographs within 2 to 6 pixels (root mean square, pictures 1,600
+pixels wide). The figures are the `kc46` tables in `tools/tanker/build.py`; the model was then drawn from the same
+cameras and laid over the photographs.
+
+### What the photographs show
+
+| part | what it looks like | photographs |
+|---|---|---|
+| nacelle | a pale lip and inlet round a dark fan; one wide fan cowl, 3.9 m long; a step with a dark gap facing aft, where the fan's air leaves; the bare-metal core cowl; a brown tail pipe with a round, open, dark end | [^g-02] [^g-03] [^g-05] [^g-06] [^p-side] [^p-below] |
+| engine places | 7.8 m from the middle, the inlets 15.9 m aft of the nose, 6.4 m long; the pylon runs from the cowl's top back under the wing | [^g-03] [^g-05] [^g-06] |
+| paint | one blue-grey all over, the radome too (only its seam shows); bare-metal leading edges on the wings, the tailplane and the fin | [^g-02] [^g-03] [^g-05] |
+| flight deck | three windows a side in white frames; black bars for the receptacle on top of the head | [^g-05] [^g-06] [^g-07] |
+| doors | the front doors outlined in black; the exits over the wing and the aft doors in dashed black | [^g-03] [^g-05] [^g-07] |
+| markings | a black 301 on both sides of the nose; on the right side a blue star on a white disc aft of it[^g-07]; the serial 25-46421 in a white frame on the fin | [^g-03] [^g-05] [^g-06] [^g-07] |
+| underside | a pod behind the wing[^g-03]; three flap track fairings under each wing[^p-below]; the yellow line on the belly up to the boom's fairing, a teardrop with the boom operator's dark camera windows, and the hinge's dark seal | [^p-below] [^p-boom] |
+| boom | a rounded square tube with its joints, seams and access panels, a wider box at the hinge and a wider open shroud at its end, dark inside; dark grey swept ruddevators on the shroud; the dark telescope with its range bands on each side (from the nozzle: pale yellow-green, orange, red, orange with black ticks, yellow and green ticks) and a dark rail along each side; the nozzle assembly: a pale green housing with its fitting and light, a dark blue-grey ring, the machined aluminium nozzle with its latches | [^p-boom] [^p-cockpit] |
+
+The blue-grey is sRGB 147, 164, 186 in the model. It reads greyer in the sim, whose light from the ground is warm: at
+midday under a clear sky, seen as in the taxiing picture[^g-05], the sunlit side has 19 more blue than red (of 255)
+and the shaded side 13. The photographs of No. 301 have about 25 to 45 on the lit sides in clear air[^g-02] [^g-05]
+[^g-06] [^g-07] and 0 to 15 in the runway's haze[^g-03]; a US Air Force KC-46A in flight has 4 to 18[^p-side].
+
+### Choices and what is open
+
+- The star follows the picture of the arrival ceremony[^g-07]; on the taxiing aircraft[^g-06] it is not there yet.
+- Open, in no photograph found: the left side of the nose once the star was applied, the right side aft of the wing, the
+  wings' upper side and the right wing's underside. The model has no roundel there; the left wing's underside has none in
+  the photograph[^g-05].
+- The number and the serial are in a plain typeface, the aircraft's in a squarer one.
+- Inferred: the range bands' lengths, the panel lines' and the belly antenna's places, the nozzle's light.
 
 ## The Re'em
 
@@ -42,7 +64,7 @@ The cameras of six photographs (No. 275 in flight from the left rear[^r-275], No
 approach[^r-272], No. 272 taking off[^r-nellis], No. 260 taking off[^r-260], and an IAF 707-344C from the side[^r-side]) were solved
 together with 22 points of the aircraft, held to the published span, length and tailplane span. The points fall back on
 the photographs within 3 to 7 pixels (root mean square, pictures 1,024 to 1,920 pixels wide). The figures are the
-`REEM_` tables in `tools/tanker/build.py`; the model was then drawn from the same cameras and laid over the photographs.
+`reem` tables in `tools/tanker/build.py`; the model was then drawn from the same cameras and laid over the photographs.
 
 ### What the photographs show
 
@@ -75,14 +97,21 @@ the photographs within 3 to 7 pixels (root mean square, pictures 1,024 to 1,920 
 [^pat]: <https://patents.google.com/patent/US4129270A/en>
 [^p-side]: "KC-46 Pegasus prepares to refuel C-17 (cropped)", US Air Force, public domain:
   <https://commons.wikimedia.org/wiki/File:KC-46_Pegasus_prepares_to_refuel_C-17_(cropped).jpg>
-[^p-f16]: "Boeing KC-46A Pegasus of the 916th ARW refuels a General Dynamics F-16C of the 309th FS on 3 November
-  2023", US Air Force, public domain:
-  <https://commons.wikimedia.org/wiki/File:Boeing_KC-46A_Pegasus_of_the_916th_ARW_refuels_a_General_Dynamics_F-16C_of_the_309th_FS_on_3_November_2023_(231103-F-RL243-9102).JPG>
 [^p-below]: "190129-F-ZZ999-002", US Air Force, public domain: <https://commons.wikimedia.org/wiki/File:190129-F-ZZ999-002.JPG>
 [^p-boom]: "USAF KC-46A Pegasus Refuels RAAF F-35 Lightning", US Air Force, public domain:
   <https://commons.wikimedia.org/wiki/File:USAF_KC-46A_Pegasus_Refuels_RAAF_F-35_Lightning_(7951709).jpg>
 [^p-cockpit]: "KC-46 refuels 480th EFS F-16s during NATO air policing operations", US Air Force, public domain:
   <https://commons.wikimedia.org/wiki/File:KC-46_refuels_480th_EFS_F-16s_during_NATO_air_policing_operations_(7178389).jpg>
+[^g-02]: "Boeing KC-46 Gideon 02", No. 301, IDF Spokesperson's Unit, CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:Boeing_KC-46_Gideon_02.jpg>
+[^g-03]: "Boeing KC-46 Gideon 03", No. 301, IDF Spokesperson's Unit, CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:Boeing_KC-46_Gideon_03.jpg>
+[^g-05]: "Boeing KC-46 Gideon 05", No. 301, IDF Spokesperson's Unit, CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:Boeing_KC-46_Gideon_05.jpg>
+[^g-06]: "Boeing KC-46 Gideon 06", No. 301, IDF Spokesperson's Unit, CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:Boeing_KC-46_Gideon_06.jpg>
+[^g-07]: "Boeing KC-46 Gideon 07", No. 301, IDF Spokesperson's Unit, CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:Boeing_KC-46_Gideon_07.jpg>
 [^r-275]: "Boeing 707-3P1C (KC) No.275 Re'em of the Israeli Air Force", Amit Agronov, CC BY-SA 3.0:
   <https://commons.wikimedia.org/wiki/File:Boeing_707-3P1C_(KC)_No.275_Re%27em_of_the_Israeli_Air_Force.jpg>
 [^r-272]: "Boeing KC-707 Re'em '272'", Alan Wilson, CC BY-SA 2.0:

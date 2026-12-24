@@ -65,6 +65,16 @@ func run() -> void:
 	check(tk != null and tv.tanker == tk, "the tanker placed (hook)")
 	if tk == null:
 		return
+	# Each tanker's white light sits on its tail cone, not on the boom behind it.
+	for kind: String in tk.MODELS:
+		var model: Node3D = tk.Gltf.instance(tk.Gltf.open(tk.MODELS[kind]))
+		var spot: Vector3 = tk.NightLights._light_spots(model)[2]
+		var tail: AABB = (model.find_child(kind, true, false) as MeshInstance3D).get_aabb()
+		check(
+			absf(spot.z - tail.end.z) < 0.2 and absf(spot.x) < 0.01,
+			"%s: the tail light on the tail (%s)" % [kind, spot]
+		)
+		model.free()
 	# Its damage fields: every blast reads them on every entity (mission_runtime.gd area_damage).
 	check(tk.ent.damageable and tk.ent.size > 0.0, "the tanker takes damage")
 	tv.runtime.area_damage(tv.player_world() + Vector3(0, 0, 3000), 50.0, 30.0, {})

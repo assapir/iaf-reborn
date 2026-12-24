@@ -5,23 +5,18 @@
 #   blender -b --factory-startup -P tools/tanker/build.py -- kc46 shared/extra/models/tanker/kc46.glb
 #   blender -b --factory-startup -P tools/tanker/build.py -- reem shared/extra/models/tanker/reem.glb
 #
-# Blender frame: +Y forward (glTF and Godot -Z), +Z up, +X right; metres; the origin on the fuselage axis at about the
-# wing's quarter chord. Nodes: <type> (the airframe), boom_pivot (the boom's hinge: its local -Y aft, the boom along it
-# at zero elevation), boom (the fixed tube), boom_inner (the telescope at zero extension: tanker.gd moves it aft by the
-# extension), nozzle (the tip, a marker), pdl_l / pdl_r (the pilot director lights' rows on the belly, markers:
-# tanker.gd draws their lamps). The boom's figures match crates/iaf-ai/src/tanker.rs (KC46, REEM): the hinge `pivot`
-# (forward, right, up), the nozzle at `boom_len` + the extension from the hinge.
+# Blender frame: +Y forward (glTF and Godot -Z), +Z up, +X right; metres; the origin at about the wing's quarter
+# chord, `z0` under the line the shape's tables measure from. Nodes: <type> (the airframe), boom_pivot (the boom's
+# hinge: its local -Y aft, the boom along it at zero elevation), boom (the fixed tube), boom_inner (the telescope at
+# zero extension: tanker.gd moves it aft by the extension), nozzle (the tip, a marker), pdl_l / pdl_r (the pilot
+# director lights' rows on the belly, markers: tanker.gd draws their lamps), tail_light (the white navigation light at
+# the tail cone's tip, a marker: shared/terrain/night_lights.gd). The boom's figures match crates/iaf-ai/src/tanker.rs
+# (KC46, REEM): the hinge `pivot` (forward, right, up), the nozzle at `boom_len` + the extension from the hinge.
 # Dimensions (sources in modern-iaf/docs/research/air-refuelling.md §8.1 and shared/extra/models/tanker/SOURCES.md):
-# KC-46A 50.5 m long, 47.6 m span, 15.9 m high, the 767's 5.03 m wide body and 31.5° sweep, two engines; 707-320C
-# 46.6 m long, 44.4 m span, 12.9 m high, a 3.76 m wide body, four engines. The KC-46A's shapes between those are
-# inferred; the Re'em's are measured in photographs (the REEM_ tables).
-# Paint and details matched side by side to public photographs of the KC-46A (Wikimedia Commons, US Air Force photos;
-# reference only, listed in shared/extra/models/tanker/SOURCES.md): the one medium blue-grey all over, the radome a
-# shade darker, the dark flight deck windows, the bare-metal inlet lips and bronze exhaust cones, the yellow belly line
-# to the boom operator's camera fairing, IAF roundels (tools/eitam/markings.png, ours) where the USAF star sits; the
-# boom's rounded square tube with its panel lines between the hinge's box and the open shroud at its end, the dark swept V
-# ruddevators on the shroud, the dark telescope with its range bands, the pale green nozzle housing, the dark ring and
-# the machined nozzle. The Re'em's paint and markings: photographs of the IAF's 707s, in SOURCES.md.
+# KC-46A 50.5 m long, 47.6 m span, 15.9 m high, two engines; 707-320C 46.6 m long, 44.4 m span, 12.9 m high, four
+# engines. The shapes between those, the paint and the markings are measured in photographs of the IAF's own aircraft;
+# the KC-46A's boom, its fairing and its belly follow US Air Force photographs. All are reference only, listed in
+# SOURCES.md.
 import math
 import os
 import sys
@@ -33,68 +28,92 @@ import numpy as np
 
 KIND, OUT = sys.argv[sys.argv.index("--") + 1 : sys.argv.index("--") + 3]
 FT = 0.3048
+# Each type's shape is measured in photographs of the IAF's own aircraft: the cameras of several solved together with
+# points of the aircraft, held to its published dimensions (SOURCES.md). `s` m aft of the nose's tip, `x` m to the side,
+# `z` m above a line through the fuselage; the boom's hinge lands on `pivot`, so s 0 is y `nose` and z 0 is `z0`.
+# fuse: s, half width, top, bottom.
+# wing, stab: x, the leading edge's s and z, the trailing edge's s and z, the thickness to the chord.
+# fin: z, the leading edge's s, the trailing edge's s, the thickness to the chord.
+# engines: x, the inlet's s, z, and whether the right and the left pylon's front carry a compressor's fairing with its
+# small round inlet (the Re'em's: three of the four, the left outer engine has none).
+# nacelle, front to back: m aft of the inlet's lip, radius, how far its underside sags (the Re'em's fan ducts), the
+# material of the skin behind (0 cowl, 1 bare metal, 2 dark, 3 the hot section's metal, 4 blow-in doors between strips
+# of the cowl): the fan and its spinner, the inlet, the fan cowl, the dark ring facing aft where the fan's air leaves,
+# the core.
+# pylon: half its width, its outline's front and its aft end: m aft of the lip, m above the nacelle's middle.
 TYPES = {
-    "kc46": {
-        "nose": 25.5, "tail": -25.0, "r": 2.515, "h": 2.7,
-        "semi": 23.8, "root": 8.6, "tip": 2.2, "sweep": 31.5, "dihedral": 6.0, "wing_y": 4.0, "wing_z": -1.6,
-        "engines": [(7.6, 1.4, 5.2)], "eng_z": -2.9,
-        "stab": (9.3, 6.2, 2.2, 36.0, -16.0), "fin": (9.0, 9.0, 3.2, 40.0, -14.0),
+    "kc46": {  # two PW4062
+        "nose": 20.6, "z0": 1.55,
         "pivot": (0.0, -20.6, -0.6), "boom_len": (57.5 - 21.0) * FT, "ext_max": 21.0 * FT,
-        "grey": (156, 165, 177),  # sRGB: matched in the sim to the photographs (kc46_side_1, boom_outside_2)
-        "radome": (138, 147, 159), "boom": (156, 165, 177), "exhaust": (168, 138, 104),
+        "grey": (147, 164, 186),  # sRGB: bluer than it reads, as the sim's warm bounce light takes blue off
+        "boom": (147, 164, 186), "exhaust": (112, 98, 86),
+        "fuse": [
+            (0.0, 0.06, -0.62, -0.78), (0.12, 0.34, -0.36, -1.08), (0.4, 0.62, -0.1, -1.42), (1.1, 1.06, 0.36, -1.73),
+            (1.9, 1.48, 1.0, -2.08), (2.8, 1.84, 1.54, -2.36), (4.5, 2.27, 2.14, -2.72), (7.0, 2.49, 2.45, -2.97),
+            (10.0, 2.515, 2.48, -3.03), (34.0, 2.515, 2.48, -3.01), (37.7, 2.36, 2.45, -2.72), (41.2, 1.95, 2.36, -2.2),
+            (43.6, 1.5, 2.05, -1.52), (45.6, 1.04, 1.67, -0.81), (47.4, 0.62, 1.29, -0.21), (48.9, 0.32, 0.88, 0.09),
+            (49.1, 0.16, 0.7, 0.3),
+        ],
+        "wing": [
+            (1.8, 14.3, -1.4, 26.7, -1.75, 0.11), (3.7, 17.3, -1.2, 26.8, -1.6, 0.12),
+            (7.9, 20.2, -0.72, 27.0, -1.05, 0.11), (22.6, 30.15, 0.95, 32.4, 0.8, 0.09),
+            (23.78, 31.6, 1.08, 32.5, 1.0, 0.05),
+        ],
+        "stab": [(0.6, 39.9, 0.1, 46.4, 0.3, 0.09), (9.0, 47.2, 1.42, 48.85, 1.5, 0.09),
+                 (9.31, 48.0, 1.5, 48.87, 1.54, 0.05)],
+        "fin": [(1.2, 36.8, 46.3, 0.07), (2.5, 37.5, 46.86, 0.08), (3.1, 39.4, 47.1, 0.1), (11.2, 47.85, 50.4, 0.09),
+                (11.35, 48.2, 50.45, 0.05)],
+        "engines": [(7.8, 15.9, -2.52, (False, False))],
+        "nacelle": [
+            (0.95, 0.02, 0, 2), (1.2, 0.26, 0, 2), (1.35, 1.12, 0, 0), (0.06, 1.12, 0, 1), (0.0, 1.21, 0, 1),
+            (0.14, 1.31, 0, 0), (0.9, 1.38, 0, 0), (2.5, 1.37, 0, 0), (3.9, 1.2, 0, 2), (3.9, 0.95, 0, 1),
+            (5.1, 0.68, 0, 3), (6.4, 0.54, 0, 2), (6.4, 0.5, 0, 2), (5.3, 0.46, 0, 2),
+        ],
+        "pylon": (0.2, [(1.3, 1.25), (2.7, 1.62)], [(7.6, 0.95), (6.2, 0.42), (5.0, 0.5), (3.7, 1.1)]),
+        "tail_no": "301",
     },
-    "reem": {
-        "nose": 19.0, "tail": -25.2, "r": 1.88, "h": 2.2,
+    "reem": {  # four JT3D-7
+        "nose": 19.0, "z0": 0.6,
         "pivot": (0.0, -19.0, -0.5), "boom_len": (47.0 - 18.0) * FT, "ext_max": 18.0 * FT,
         "grey": (226, 229, 231),  # sRGB: the white of the fuselage's upper half and the fin
         "belly": (188, 189, 187),  # the lower half, the wings, the tailplane: 0.67 of the white's light (No. 275)
         "cowl": (208, 207, 201),  # the nacelles and pylons
-        "radome": (22, 23, 26), "boom": (58, 61, 67), "exhaust": (128, 123, 118),
+        "boom": (58, 61, 67), "exhaust": (128, 123, 118),
+        "fuse": [
+            (0.0, 0.05, -0.42, -0.58), (0.12, 0.26, -0.24, -0.76), (0.45, 0.5, 0.0, -1.08), (1.4, 0.95, 0.3, -1.68),
+            (2.2, 1.24, 0.98, -1.93), (3.1, 1.48, 1.5, -2.08), (4.5, 1.7, 1.88, -2.24), (6.5, 1.86, 2.08, -2.32),
+            (9.0, 1.88, 2.12, -2.32), (28.5, 1.88, 2.12, -2.22), (33.5, 1.79, 2.05, -1.7), (37.0, 1.46, 1.95, -0.87),
+            (40.3, 0.98, 1.74, -0.22), (43.6, 0.46, 1.6, 0.42), (44.2, 0.2, 1.3, 0.74),
+        ],
+        "wing": [
+            (1.3, 14.4, -1.42, 25.8, -1.5, 0.1), (3.2, 15.6, -1.18, 25.8, -1.4, 0.115),
+            (9.7, 20.7, -0.3, 25.9, -0.85, 0.1),
+            (21.6, 30.2, 1.8, 33.0, 1.55, 0.09), (22.2, 31.6, 1.9, 33.2, 1.65, 0.05),
+        ],
+        "stab": [(0.5, 39.2, 0.5, 44.1, 0.72, 0.1), (6.7, 44.0, 1.6, 46.45, 1.7, 0.08),
+                     (6.97, 44.7, 1.67, 46.6, 1.75, 0.05)],
+        "fin": [
+            (1.3, 36.3, 43.2, 0.075), (2.35, 37.35, 43.45, 0.1), (8.95, 42.25, 44.77, 0.09), (9.08, 42.6, 44.7, 0.05),
+        ],
+        "engines": [(10.3, 16.9, -1.58, (True, True)), (16.2, 21.55, -0.62, (True, False))],
+        "nacelle": [
+            (0.42, 0.02, 0, 1), (0.6, 0.17, 0, 2), (0.75, 0.56, 0, 0), (0.0, 0.645, 0, 1), (0.1, 0.69, 0, 0),
+            (0.18, 0.7, 0, 4),
+            (0.46, 0.715, 0, 0), (1.72, 0.71, 0, 2), (1.72, 0.6, 0.05, 0), (3.95, 0.59, 0.05, 3), (4.75, 0.52, 0, 3),
+            (5.55, 0.42, 0, 2), (5.55, 0.39, 0, 2), (4.7, 0.36, 0, 2),
+        ],
+        "pylon": (0.17, [(1.45, 0.66), (2.4, 0.98)], [(5.4, 0.62), (4.3, 0.45), (1.9, 0.5)]),
         "tail_no": "275",
     },
 }
-# The Re'em's shape, measured in the photographs of the IAF's 707s: the cameras of six of them solved together with 22
-# points of the aircraft, held to the published span, length and tailplane (SOURCES.md, "How the Re'em was measured").
-# `s` m aft of the nose's tip, `x` m to the side, `z` m above the fuselage's middle. The boom's hinge, 38.0 m aft and
-# 1.1 m below the middle, lands on `pivot`; so s 0 is y 19.0 and z 0 is REEM_Z.
-REEM_Z = 0.6
-REEM_FUSE = [  # s, half width, top, bottom
-    (0.0, 0.05, -0.42, -0.58), (0.12, 0.26, -0.24, -0.76), (0.45, 0.5, 0.0, -1.08), (1.4, 0.95, 0.3, -1.68),
-    (2.2, 1.24, 0.98, -1.93), (3.1, 1.48, 1.5, -2.08), (4.5, 1.7, 1.88, -2.24), (6.5, 1.86, 2.08, -2.32),
-    (9.0, 1.88, 2.12, -2.32), (28.5, 1.88, 2.12, -2.22), (33.5, 1.79, 2.05, -1.7), (37.0, 1.46, 1.95, -0.87),
-    (40.3, 0.98, 1.74, -0.22), (43.6, 0.46, 1.6, 0.42), (44.2, 0.2, 1.3, 0.74),
-]
-REEM_WING = [  # x, the leading edge's s and z, the trailing edge's s and z, the thickness to the chord
-    (1.3, 14.4, -1.42, 25.8, -1.5, 0.1), (3.2, 15.6, -1.18, 25.8, -1.4, 0.115), (9.7, 20.7, -0.3, 25.9, -0.85, 0.1),
-    (21.6, 30.2, 1.8, 33.0, 1.55, 0.09), (22.2, 31.6, 1.9, 33.2, 1.65, 0.05),
-]
-REEM_STAB = [(0.5, 39.2, 0.5, 44.1, 0.72, 0.1), (6.7, 44.0, 1.6, 46.45, 1.7, 0.08),
-             (6.97, 44.7, 1.67, 46.6, 1.75, 0.05)]
-REEM_FIN = [  # z, the leading edge's s, the trailing edge's s, the thickness to the chord
-    (1.3, 36.3, 43.2, 0.075), (2.35, 37.35, 43.45, 0.1), (8.95, 42.25, 44.77, 0.09), (9.08, 42.6, 44.7, 0.05),
-]
-# The engines (JT3D-7): x, the inlet's s, z, and whether the pylon's front carries the cabin air compressor's fairing
-# with its small round inlet (three of the four: the left outer engine has none).
-REEM_ENGINES = [(10.3, 16.9, -1.58, (True, True)), (16.2, 21.55, -0.62, (True, False))]
-# The nacelle front to back: m aft of the inlet's lip, radius, how far its underside sags (the fan's ducts), the
-# material of the skin behind (0 cowl, 1 bare metal, 2 dark, 3 the hot section's metal, 4 the blow-in doors between strips
-# of the cowl). The fan and its spinner, the inlet, the fan cowl, the dark ring facing aft where the fan's air leaves, the
-# narrower core cowl, the bare tail pipe, open at its end.
-REEM_NACELLE = [
-    (0.42, 0.02, 0, 1), (0.6, 0.17, 0, 2), (0.75, 0.56, 0, 0), (0.0, 0.645, 0, 1), (0.1, 0.69, 0, 0), (0.18, 0.7, 0, 4),
-    (0.46, 0.715, 0, 0), (1.72, 0.71, 0, 2), (1.72, 0.6, 0.05, 0), (3.95, 0.59, 0.05, 3), (4.75, 0.52, 0, 3),
-    (5.55, 0.42, 0, 2), (5.55, 0.39, 0, 2), (4.7, 0.36, 0, 2),
-]
 T = TYPES[KIND]
 HERE = os.path.dirname(os.path.abspath(__file__))
 # sRGB, roughness, metallic.
 PAINT = {
     "grey": (T["grey"], 0.5, 0.0),
     "skin": (T["grey"], 0.5, 0.0),
-    "radome": (T["radome"], 0.5, 0.0),
     "boom": (T["boom"], 0.5, 0.0),  # the boom's tube with its panel lines (boom_image)
     "rudder": ((72, 76, 84), 0.5, 0.0),  # the boom's ruddevators: dark grey (boom_outside_3)
-    "window": ((22, 26, 30), 0.12, 0.0),
     "dark": ((30, 32, 35), 0.4, 0.0),
     "metal": ((182, 184, 188), 0.3, 0.85),
     # The hot section's metal: the KC-46A's bronze-brown, the 707's bare.
@@ -102,12 +121,9 @@ PAINT = {
     "nozzle": ((206, 208, 212), 0.22, 0.9),  # the nozzle's machined aluminium
     "collar": ((150, 178, 140), 0.5, 0.0),  # the nozzle assembly's pale green housing
     "ring": ((58, 64, 78), 0.4, 0.3),  # the dark blue-grey ring between the housing and the nozzle
-    "glass": ((14, 16, 20), 0.08, 0.0),  # the boom operator's camera windows
     "black": ((18, 18, 18), 0.5, 0.0),
     "lamp": ((255, 250, 235), 0.3, 0.0),  # the boom's lights (emissive)
-    "yellow": ((222, 178, 30), 0.5, 0.0),
     "telescope": ((58, 62, 60), 0.45, 0.1),  # the boom's inner tube: dark, its range bands (telescope_image)
-    "decal": ((255, 255, 255), 0.5, 0.0),
     "belly": (T.get("belly", T["grey"]), 0.5, 0.0),
     "cowl": (T.get("cowl", T["grey"]), 0.45, 0.1),
     "door": ((150, 150, 146), 0.5, 0.1),  # the nacelles' blow-in doors, in shade
@@ -115,7 +131,6 @@ PAINT = {
     "blue": ((22, 38, 128), 0.5, 0.0),  # the star's
     "white": ((235, 235, 232), 0.5, 0.0),  # the boom's lettering
 }
-ROUNDEL = (0, 0, 256, 256)  # its box in tools/eitam/markings.png (1024 x 512 px)
 # The fixed tube ends half a metre before boom_len: the telescope's half metre of tip shows at zero extension.
 BOOM_LEN = T["boom_len"] - 0.5
 INNER_LEN = T["ext_max"] + 1.0
@@ -147,78 +162,69 @@ def grid(w, h):
     return np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
 
 
-def skin_image():
-    """The KC-46A's fuselage paint as an image on its lathe's UVs (u round from the right side, v from the tail): the
-    paint, a shade darker toward the belly (the photographs' shaded underside), faint panel lines (the circumferential joints,
-    two lap joints a side, closer on the tail cone), the doors' outlines, access panels on the tail cone's
-    belly round the boom and the boom's hinge opening's dark seal (photographs; places inferred)."""
-    w, h = SKIN
-    nose, tail = T["nose"], T["tail"]
-    length = nose - tail
-    uu, vv = grid(w, h)
-    ang = uu * 360.0  # deg round from the right side, 90 the top
-    y = tail + vv * length
-    shade = 1.0 - 0.1 * np.clip(-np.sin(np.radians(ang)), 0.0, None)
-    line = np.zeros((h, w), bool)
-    px_m = length / h
-    px_a = 360.0 / w
-    cone = tail + 0.26 * length  # the tail cone's forward end
-    for yy in np.arange(cone, nose - 0.1 * length, 5.3):  # the circumferential joints
-        line |= np.abs(y - yy) < px_m
-    for yy in np.arange(tail + 0.03 * length, cone, 1.6):  # the tail cone's
-        line |= np.abs(y - yy) < px_m
-    for a in (35, 145, 215, 325):  # the lap joints
-        line |= (np.abs(ang - a) < px_a) & (y > tail + 0.03 * length) & (y < nose - 0.1 * length)
+def places(n=1):
+    """The fuselage image's pixels, `n` x `n` samples each, as places on the aircraft: the turn round from the right
+    (deg), s, x, z."""
+    uu, vv = grid(SKIN[0] * n, SKIN[1] * n)
+    st = np.array(T["fuse"])
+    s = (1.0 - vv) * st[-1, 0]
+    rx, top, bot = (np.interp(s, st[:, 0], st[:, k]) for k in (1, 2, 3))
+    a = uu * 2 * math.pi
+    return uu * 360.0, s, rx * np.cos(a), (top + bot) / 2 + (top - bot) / 2 * np.sin(a)
 
-    def box(y_fwd, y_aft, a_mid, a_half):
-        """A panel's outline."""
-        inside = (y < y_fwd + px_m) & (y > y_aft - px_m) & (np.abs(ang - a_mid) <= a_half + px_a)
-        edge = (np.abs(y - y_fwd) < px_m) | (np.abs(y - y_aft) < px_m) | (np.abs(np.abs(ang - a_mid) - a_half) < px_a)
-        return inside & edge
 
-    r = T["r"]
-    doors = np.zeros((h, w), bool)
-    door_a = math.degrees(0.95 / r)  # a 1.9 m door's half height in degrees round the side
-    for a_mid in (5.0, 175.0):  # the right side and the left (round from the right, up)
-        for yy in (nose - 0.13 * length, tail + 0.3 * length):
-            doors |= box(yy, yy - 1.05, a_mid, door_a)
-    doors |= box(nose - 0.2 * length, nose - 0.2 * length - 3.4, 170.0, math.degrees(1.3 / r))  # the cargo door
-    py = T["pivot"][1]
-    for k, (yy, a, l, wa) in enumerate(((py + 4.0, 270, 0.8, 9), (py + 5.4, 262, 0.6, 5), (py + 5.4, 278, 0.6, 5),
-                                        (py + 1.8, 250, 0.7, 6), (py + 1.8, 290, 0.7, 6), (py + 7.5, 270, 1.0, 7))):
-        line |= box(yy, yy - l, a, wa)  # the access panels round the boom (boom_outside_3)
-    seal = box(py + 0.9, py - 1.2, 270.0, math.degrees(0.48 / r))  # the hinge opening's seal
-    seal |= np.roll(seal, 1, axis=1)
-    base = np.array(T["grey"], float) / 255.0
-    rgb = base[None, None, :] * shade[:, :, None]
+def kc46_skin_image():
+    """The Gideon's fuselage on its lathe's UVs, from the photographs of No. 301 (SOURCES.md): one blue-grey, a shade
+    darker toward the belly; the radome's seam and faint panel lines; the flight deck's windows in white frames; the
+    black marks on the head for the receptacle; the front doors outlined in black, the exits over the wing and the aft
+    doors dashed; a window behind each front door; the yellow belly line and the hinge opening's dark seal."""
+    deg, s, x, z = places(3)
+    up, ax = np.sin(np.radians(deg)) > 0, np.abs(x)
+    shade = 1.0 - 0.1 * np.clip(-np.sin(np.radians(deg)), 0.0, None)
+    rgb = (np.array(T["grey"], float) / 255.0)[None, None, :] * shade[:, :, None]
+    line = np.abs(s - 0.85 - 0.1 * (z + 0.7)) < 0.02
+    for at in np.arange(7.0, 48.0, 5.3):
+        line |= np.abs(s - at) < 0.025
+    for a in (5, 175, 215, 325):
+        line |= (np.abs(deg - a) < 0.18) & (s > 4) & (s < 44)
     rgb[line] *= 0.93
-    rgb[doors] *= 0.9
-    rgb[seal] = 0.08
-    return packed("skin", rgb)
+    black, white = (np.array(c, float) / 255.0 for c in ((24, 27, 32), (225, 228, 228)))
+    zone = up & (z > 0.3) & (z < 0.98) & (s < 2.95)  # the windows: a white band round the head, its panes
+    rgb[zone & (s > 0.9)] = white
+    post = ax + 0.15 * (z - 0.36)  # the windscreen's posts lean inward, the side windows' aft
+    side = s - 0.5 * (z - 0.36)
+    pane = ((ax > 0.05) & (post < 0.84)) | ((post > 0.91) & (side < 2.2)) | ((side > 2.28) & (s < 2.88))
+    rgb[zone & (z > 0.36) & (z < 0.92) & pane] = black
+    marks = (ax < 0.04) & (s > 3.05) & (s < 3.85)
+    for at, half in ((3.1, 0.5), (3.3, 0.42), (3.5, 0.32), (3.7, 0.17)):
+        marks |= (np.abs(s - at + 0.1 * ax) < 0.05) & (ax < half)
+    rgb[marks & up & (z > 0.98)] = black
+    dash = ((s + z) % 0.36) < 0.22
+    for at, zc, hw, hh, on in ((5.75, 0.3, 0.54, 0.93, True), (20.15, 0.28, 0.31, 0.56, dash),
+                               (37.0, 0.26, 0.55, 0.95, dash)):
+        rgb[(np.abs(np.maximum(np.abs(s - at) - hw, np.abs(z - zc) - hh)) < 0.035) & on] = black
+    for at, zc in ((7.92, 0.36), (20.15, 0.42)):
+        rgb[(np.abs(s - at) < 0.11) & (np.abs(z - zc) < 0.17)] = black
+    rgb[(np.abs(deg - 270) < 1.2) & (s > 13.0) & (s < 37.0)] = np.array((222, 178, 30), float) / 255.0
+    rgb[~up & (np.abs(np.maximum(np.abs(s - 41.35) - 1.05, ax - 0.48)) < 0.03)] = 0.08
+    return packed("skin", rgb.reshape(SKIN[1], 3, SKIN[0], 3, 3).mean((1, 3)))
 
 
 def reem_skin_image():
     """The Re'em's fuselage on its lathe's UVs, painted by the place on the aircraft (s aft of the nose, x, z), from the
     photographs (SOURCES.md): white above, grey below a line under the windows, rising to the tailplane; the black tip
     of the nose; the flight deck's windows; the cabin windows in their two groups; the doors and the exits over the wing
-    outlined in yellow; on the
-    belly the red stripe right of the middle and the two dark strips; faint panel lines."""
-    w, h = SKIN
-    uu, vv = grid(w, h)
-    s = (1.0 - vv) * (T["nose"] - T["tail"])
-    st = np.array(REEM_FUSE)
-    rx, top, bot = (np.interp(s, st[:, 0], st[:, k]) for k in (1, 2, 3))
-    a = uu * 2 * math.pi
-    x, z = rx * np.cos(a), (top + bot) / 2 + (top - bot) / 2 * np.sin(a)
-    left, up = x < 0, np.sin(a) > 0
+    outlined in yellow; on the belly the red stripe right of the middle and the two dark strips; faint panel lines."""
+    deg, s, x, z = places()
+    left, up = x < 0, np.sin(np.radians(deg)) > 0
     white, grey = (np.array(T[k], float) / 255.0 for k in ("grey", "belly"))
     split = np.interp(s, (0.5, 2.7, 6.0, 25.0, 30.0, 35.0, 39.0, 44.2), (-0.35, -0.3, 0.0, 0.0, 0.2, 0.35, 0.68, 0.85))
     rgb = np.where((z < split)[:, :, None], grey, white)
-    line = np.zeros((h, w), bool)
+    line = np.zeros(s.shape, bool)
     for at in np.arange(5.9, 36.0, 5.1):
         line |= np.abs(s - at) < 0.022
-    for deg in (35, 145, 215, 325):
-        line |= (np.abs(uu * 360 - deg) < 0.18) & (s > 5) & (s < 42)
+    for a in (35, 145, 215, 325):
+        line |= (np.abs(deg - a) < 0.18) & (s > 5) & (s < 42)
     rgb[line] *= 0.93
     yellow, dark = np.array((232, 176, 40), float) / 255.0, np.array((24, 27, 32), float) / 255.0
     for lf, at, zc, hw, hh in ((1, 5.05, 0.6, 0.45, 0.95), (1, 36.3, 0.5, 0.45, 0.92), (0, 7.55, 0.2, 0.42, 0.64),
@@ -236,8 +242,7 @@ def reem_skin_image():
     wind |= up & (s > 2.52) & (s < 3.2) & (z > 0.4 + 0.35 * np.clip(s - 2.8, 0, 1)) & (z < 1.02)
     wind |= up & (s > 2.5) & (s < 2.78) & (ax > 0.32) & (ax < 0.7)  # the small ones above
     rgb[wind & (s < 3.3)] = dark
-    rgb[s < 0.42] = np.array(T["radome"], float) / 255.0
-    deg = uu * 360
+    rgb[s < 0.42] = np.array((22, 23, 26), float) / 255.0
     for lo, hi in ((286.5, 293.5), (246.0, 253.5)):
         rgb[(s > 28.6) & (s < 32.3) & (deg > lo) & (deg < hi)] = dark
     rgb[(s > 17.9) & (s < 26.0) & (np.abs(deg - 312.0) < 1.5)] = np.array((196, 44, 34), float) / 255.0
@@ -258,7 +263,8 @@ def boom_image():
     for yy, l in ((2.2, 0.7), (4.4, 0.5), (6.6, 0.9), (BOOM_LEN - 0.4, 0.8)):
         for u in (0.0, 0.5, 1.0):
             inside = (along > yy - 0.01) & (along < yy + l + 0.01) & (np.abs(uu - u) < 0.065)
-            edge = (np.abs(along - yy) < 0.012) | (np.abs(along - yy - l) < 0.012) | (np.abs(np.abs(uu - u) - 0.06) < 0.6 / w)
+            edge = (np.abs(along - yy) < 0.012) | (np.abs(along - yy - l) < 0.012)
+            edge |= np.abs(np.abs(uu - u) - 0.06) < 0.6 / w
             line |= inside & edge
     base = np.array(T["boom"], float) / 255.0
     rgb = np.broadcast_to(base, (h, w, 3)).copy()
@@ -297,7 +303,8 @@ def telescope_image():
     return packed("telescope", rgb)
 
 
-IMAGES = {"skin": reem_skin_image if KIND == "reem" else skin_image, "boom": boom_image, "telescope": telescope_image}
+IMAGES = {"skin": reem_skin_image if KIND == "reem" else kc46_skin_image, "boom": boom_image,
+          "telescope": telescope_image}
 
 
 def material(name):
@@ -318,14 +325,6 @@ def material(name):
     if name == "lamp":
         bsdf.inputs["Emission Color"].default_value = (*lin(rgb), 1.0)
         bsdf.inputs["Emission Strength"].default_value = 1.5
-    if name == "decal":  # the markings cut out by their alpha (glTF MASK), as the Eitam's
-        tex = nt.nodes.new("ShaderNodeTexImage")
-        tex.image = bpy.data.images.load(os.path.join(HERE, "..", "eitam", "markings.png"))
-        cut = nt.nodes.new("ShaderNodeMath")
-        cut.operation = "ROUND"
-        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-        nt.links.new(tex.outputs["Alpha"], cut.inputs[0])
-        nt.links.new(cut.outputs[0], bsdf.inputs["Alpha"])
     MATS[name] = m
     return m
 
@@ -339,7 +338,7 @@ def obj(name, bm, mats, parent=None, loc=(0, 0, 0)):
     for m in [mats] if isinstance(mats, str) else mats:
         me.materials.append(material(m))
     for p in me.polygons:
-        p.use_smooth = me.materials[p.material_index].name not in ("decal", "rudder")
+        p.use_smooth = me.materials[p.material_index].name != "rudder"
     o = bpy.data.objects.new(name, me)
     bpy.context.collection.objects.link(o)
     o.parent = parent
@@ -398,27 +397,11 @@ def plate(bm, root, tip, t_root, t_tip, axis="x"):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
-# The fuselage: the nose, the constant section, the tail cone rising to the fin.
-nose, tail, R, H = T["nose"], T["tail"], T["r"], T["h"]
-L = nose - tail
-FUSE = [
-        (tail, 0.06 * R, 0.09 * H, 0.6 * H),
-        (tail + 0.06 * L, 0.36 * R, 0.37 * H, 0.45 * H),
-        (tail + 0.16 * L, 0.76 * R, 0.78 * H, 0.22 * H),
-        (tail + 0.26 * L, R, H, 0.0),
-        (nose - 0.15 * L, R, H, 0.0),
-        (nose - 0.08 * L, 0.92 * R, 0.93 * H, -0.06 * H),
-        (nose - 0.04 * L, 0.68 * R, 0.67 * H, -0.15 * H),
-        (nose - 0.012 * L, 0.36 * R, 0.37 * H, -0.26 * H),
-        (nose, 0.06 * R, 0.07 * H, -0.33 * H),
-]
+nose, Z0 = T["nose"], T["z0"]
+FUSE = [(nose - s, w, (t - b) / 2, (t + b) / 2 + Z0) for s, w, t, b in reversed(T["fuse"])]
 bm = bmesh.new()
-if KIND == "reem":
-    FUSE = [(nose - s, w, (t - b) / 2, (t + b) / 2 + REEM_Z) for s, w, t, b in reversed(REEM_FUSE)]
-    lathe(bm, FUSE)
-else:
-    lathe(bm, FUSE, mats=[0] * (len(FUSE) - 3) + [1, 1], caps=(2, 1))  # the last two segments: the radome
-body = obj(KIND, bm, ["skin", "radome", "dark"])  # the tail cone's tip: the APU's exhaust
+lathe(bm, FUSE)
+body = obj(KIND, bm, "skin")
 
 
 def section(y):
@@ -430,136 +413,26 @@ def section(y):
     return FUSE[-1][1:] if y > nose else FUSE[0][1:]
 
 
-def skin(y, ang, out=0.02):
-    """The point on the fuselage at `y`, `ang` deg round from the right (90 the top), `out` m off the skin."""
-    rx, rz, zc = section(y)
-    a = math.radians(ang)
-    return ((rx + out) * math.cos(a), y, zc + (rz + out) * math.sin(a))
-
-
-def band(bm, y0, y1, a0, a1, k, n=6, out=0.03):
-    """A painted patch `out` m off the skin from y0 to y1 and a0 to a1 deg, material index k."""
-    rows = [[bm.verts.new(skin(y0 + (y1 - y0) * i / n, a0 + (a1 - a0) * j / n, out)) for j in range(n + 1)]
-            for i in range(n + 1)]
-    for i in range(n):
-        for j in range(n):
-            f = bm.faces.new((rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]))
-            f.material_index = k
-
-
-def decal(bm, uv, pts, box, k):
-    """A marking on the quad `pts` (counter-clockwise from outside, from its lower left), `box` in markings.png."""
-    u0, v0, u1, v1 = box
-    f = bm.faces.new([bm.verts.new(p) for p in pts])
-    f.material_index = k
-    for loop, (u, v) in zip(f.loops, [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]):
-        loop[uv].uv = (u / 1024.0, 1.0 - v / 512.0)
-
-
-def kc46_airframe():
-    """Everything on the KC-46A's fuselage but the boom: paint, fairing, antennas, wings, engines, tail."""
-    # The paint on the fuselage: the flight deck's windows, the belly line, the roundels (IAF roundels where
-    # the photographs' USAF star is, inferred).
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new("uv")
-    for s in (1, -1):
-        a0, a1 = (22, 36) if s > 0 else (144, 158)
-        band(bm, nose - 0.078 * L, nose - 0.05 * L, a0, a1, 0)  # the side windows
-    y, rr = tail + 0.3 * L, 1.1
-    for s in (1, -1):
-        x = s * (section(y)[0] + 0.03)
-        zc = section(y)[2] + 0.15 * H
-        pts = [(x, y - s * rr, zc - rr), (x, y + s * rr, zc - rr), (x, y + s * rr, zc + rr), (x, y - s * rr, zc + rr)]
-        decal(bm, uv, pts, ROUNDEL, 2)
-    band(bm, nose - 0.057 * L, nose - 0.047 * L, 36, 144, 0)  # the windshield's front panels
-    band(bm, T["wing_y"] - T["root"], T["pivot"][1] + 3.2, -91.2, -88.8, 1, 8, 0.05)  # the yellow belly line
-    obj("paint", bm, ["window", "yellow", "decal"], body)
-    # The boom operator's camera fairing on the belly before the hinge: a grey pod, its dark window band aft and down
-    # (boom_outside_3).
-    bm = bmesh.new()
-    yc = T["pivot"][1] + 2.6
-    rz = section(yc)
-    lathe(bm, [(yc + 1.0, 0.05, 0.04, 0), (yc + 0.5, 0.5, 0.32, 0), (yc - 0.5, 0.5, 0.36, 0),
-               (yc - 0.9, 0.3, 0.22, 0)], 16, caps=(0, 1), sq=3.0)
-    obj("camera_fairing", bm, ["grey", "glass"], body, (0, 0, rz[2] - rz[1] + 0.05))
-    bm = bmesh.new()  # the windows: a dark band round its aft lower face
-    lathe(bm, [(yc - 0.52, 0.53, 0.38, 0.0), (yc - 0.86, 0.33, 0.25, 0.0)], 16, sq=3.0)
-    for f in list(bm.faces):
-        if f.calc_center_median().z > -0.05:  # only the lower half
-            bm.faces.remove(f)
-    obj("camera_windows", bm, "glass", body, (0, 0, rz[2] - rz[1] + 0.05))
-    # The antennas: blades on the spine and the belly (photographs; places inferred).
-    for y, up in ((nose - 0.25 * L, 1), (0.0, 1), (-6.0, 1), (nose - 0.3 * L, -1), (-9.0, -1), (-3.0, -1),
-                  (nose - 0.2 * L - 2.5, -1)):
-        rx, rz, zc = section(y)
-        z = zc + up * (rz - 0.02)
-        bm = bmesh.new()
-        plate(bm, ((0.0, y + 0.25, z), 0.55), ((0.0, y - 0.05, z + up * 0.4), 0.3), 0.14, 0.12, "z")
-        obj("antenna", bm, "dark", body)
-    sw = math.tan(math.radians(T["sweep"]))
-    for s, side in ((1, "r"), (-1, "l")):
-        # The wing: low, swept at the quarter chord, with dihedral.
-        bm = bmesh.new()
-        root_x = 0.95 * R
-        y0, z0, semi = T["wing_y"], T["wing_z"], T["semi"]
-        tip_y = y0 - 0.25 * T["root"] - (semi - root_x) * sw + 0.25 * T["tip"]
-        tip_z = z0 + (semi - root_x) * math.tan(math.radians(T["dihedral"]))
-        plate(bm, ((s * root_x, y0, z0), T["root"]), ((s * semi, tip_y, tip_z), T["tip"]), 0.13, 0.10)
-        uv = bm.loops.layers.uv.new("uv")
-        rx, rr = s * (semi - 5.0), 1.0
-        ry = y0 - 0.25 * T["root"] - (semi - 5.0 - root_x) * sw - 0.6
-        rz = z0 + (semi - 5.0 - root_x) * math.tan(math.radians(T["dihedral"]))
-        for up in (1, -1):  # the roundels on the wing, above and below
-            zz = rz + up * 0.2
-            pts = [(rx - rr, ry - rr, zz), (rx + rr, ry - rr, zz), (rx + rr, ry + rr, zz), (rx - rr, ry + rr, zz)]
-            decal(bm, uv, pts if up > 0 else [pts[1], pts[0], pts[3], pts[2]], ROUNDEL, 1)
-        obj("wing_" + side, bm, ["grey", "decal"], body)
-        # The engines: nacelles under and ahead of the wing, each on a pylon.
-        for i, (ex, er, el) in enumerate(T["engines"]):
-            le = y0 - (ex - root_x) * sw  # the wing's leading edge there
-            z = z0 + (ex - root_x) * math.tan(math.radians(T["dihedral"])) + T["eng_z"] - z0 + 0.0
-            bm = bmesh.new()
-            lathe(bm, [(el, 0.9 * er, 0.9 * er, 0), (el - 0.6, er, er, 0), (1.2, 0.95 * er, 0.95 * er, 0),
-                       (0.0, 0.62 * er, 0.62 * er, 0), (-0.9, 0.42 * er, 0.42 * er, 0), (-1.6, 0.08 * er, 0.08 * er, 0)],
-                  20, [2, 1, 1, 3, 3], (0, 3))  # the inlet's lip in bare metal, the exhaust and its cone bronze
-            obj("engine_%s%d" % (side, i), bm, ["dark", "grey", "metal", "exhaust"], body, (s * ex, le - 0.55 * el, z))
-            bm = bmesh.new()
-            plate(bm, ((s * ex, le + 0.6, z + er * 0.7), 0.95 * el), ((s * ex, le - 0.6, z + er + 0.7), 0.85 * el),
-                  0.16, 0.12, "z")  # the pylon: from the nacelle's top back under the wing (photographs)
-            obj("pylon_%s%d" % (side, i), bm, "grey", body)
-        # The horizontal tail.
-        span, rc, tc, sweep, y = T["stab"]
-        bm = bmesh.new()
-        plate(bm, ((s * 0.4 * R, y, 0.35 * H), rc), ((s * span, y - (span - 0.4 * R) * math.tan(math.radians(sweep)),
-              0.6 * H), tc), 0.1, 0.09)
-        obj("stab_" + side, bm, "grey", body)
-
-    # The fin.
-    height, rc, tc, sweep, y = T["fin"]
-    bm = bmesh.new()
-    plate(bm, ((0.0, y, 0.85 * H), rc), ((0.0, y - height * math.tan(math.radians(sweep)), 0.85 * H + height), tc), 0.11,
-          0.09, "z")
-    obj("fin", bm, "grey", body)
-
-
-def flight_surface(name, stations, mat, vertical=False):
+def flight_surface(name, stations, mats, vertical=False):
     """A wing, a tailplane half or the fin lofted through `stations`: (x, the leading edge's s and z, the trailing
-    edge's s and z, thickness to chord); vertical: x is the height and the z's the sideways place."""
+    edge's s and z, thickness to chord); vertical: x is the height and the z's the sideways place.
+    `mats`: the skin's and, if it differs, the leading edge's."""
     bm = bmesh.new()
     rings = []
     for x, s0, z0, s1, z1, t in stations:
         ring = []
         for f, up in ((0.0, 0.0), (0.08, 0.36), (0.38, 0.5), (1.0, 0.0), (0.38, -0.5), (0.08, -0.36)):
             y, z = nose - s0 - f * (s1 - s0), z0 + f * (z1 - z0) + up * t * (s1 - s0)
-            ring.append(bm.verts.new((z, y, x + REEM_Z) if vertical else (x, y, z + REEM_Z)))
+            ring.append(bm.verts.new((z, y, x + Z0) if vertical else (x, y, z + Z0)))
         rings.append(ring)
     for a, b in zip(rings, rings[1:]):
         for j in range(6):
-            bm.faces.new((a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]))
+            f = bm.faces.new((a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]))
+            f.material_index = int(j in (0, 5) and len(mats) > 1)
     bm.faces.new(rings[0][::-1])
     bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return sharp(obj(name, bm, mat, body))
+    return sharp(obj(name, bm, mats, body))
 
 
 def sharp(o, deg=35):
@@ -598,8 +471,8 @@ def lettering(name, text, size, mat, place, parent):
 def on_side(side, s, z, out=0.02):
     """The point of the fuselage's skin `s` aft of the nose at height `z`, on the right (1) or the left (-1)."""
     rx, rz, zc = section(nose - s)
-    q = max(1.0 - ((z + REEM_Z - zc) / rz) ** 2, 0.0)
-    return (side * (rx * math.sqrt(q) + out), nose - s, z + REEM_Z)
+    q = max(1.0 - ((z + Z0 - zc) / rz) ** 2, 0.0)
+    return (side * (rx * math.sqrt(q) + out), nose - s, z + Z0)
 
 
 def star(bm, side, s, z, r):
@@ -615,27 +488,30 @@ def star(bm, side, s, z, r):
 
 
 def nacelle(name, x, s, z, side):
-    """One JT3D-7 in its nacelle (REEM_NACELLE)."""
+    """One engine in its nacelle."""
     bm = bmesh.new()
-    mats = [k for *_, k in REEM_NACELLE[:-1]]
-    lathe(bm, [(-d, r, r + sag, -sag) for d, r, sag, _ in REEM_NACELLE], 16, [k % 4 for k in mats], (1, 2))
+    mats = [k for *_, k in T["nacelle"][:-1]]
+    n = 24 if KIND == "kc46" else 16  # the Gideon's are twice as wide
+    lathe(bm, [(-d, r, r + sag, -sag) for d, r, sag, _ in T["nacelle"]], n, [k % 4 for k in mats],
+          (1, T["nacelle"][-1][3]))
     bm.faces.ensure_lookup_table()
-    for j in range(16):  # the blow-in doors: every other face of their ring
-        bm.faces[16 * mats.index(4) + j].material_index = 4 if j % 2 else 0
-    sharp(obj(name, bm, ["cowl", "metal", "dark", "exhaust", "door"], body, (side * x, nose - s, z + REEM_Z)))
+    for j in range(n if 4 in mats else 0):  # the blow-in doors: every other face of their ring
+        bm.faces[n * mats.index(4) + j].material_index = 4 if j % 2 else 0
+    sharp(obj(name, bm, ["cowl", "metal", "dark", "exhaust", "door"], body, (side * x, nose - s, z + Z0)))
 
 
 def pylon(name, x, s, z, side, fairing):
     """The pylon: a thin slab from the nacelle's top to the wing's leading edge and back under the wing. With `fairing`,
     its front carries the cabin air compressor's rounded housing out over the fan cowl, open in front."""
-    le, zle = (np.interp(x, [w[0] for w in REEM_WING], [w[k] for w in REEM_WING]) for k in (1, 2))
+    le, zle = (np.interp(x, [w[0] for w in T["wing"]], [w[k] for w in T["wing"]]) for k in (1, 2))
     at = le - s  # the leading edge, m aft of the inlet
     up = zle - z
-    front = [(0.75, 0.68), (1.3, 1.02)] if fairing else [(1.45, 0.66), (2.4, 0.98)]
-    outline = front + [(at - 0.1, up + 0.12), (at + 0.9, up + 0.1), (at + 3.2, up - 0.35), (5.4, 0.62), (4.3, 0.45),
-                       (1.9, 0.5)]
+    half, front, aft = T["pylon"]
+    if fairing:
+        front = [(0.75, 0.68), (1.3, 1.02)]
+    outline = front + [(at - 0.1, up + 0.12), (at + 0.9, up + 0.1), (at + 3.2, up - 0.35)] + aft
     bm = bmesh.new()
-    sides = [[bm.verts.new((side * x + w, nose - s - d, z + h + REEM_Z)) for d, h in outline] for w in (-0.17, 0.17)]
+    sides = [[bm.verts.new((side * x + w, nose - s - d, z + h + Z0)) for d, h in outline] for w in (-half, half)]
     n = len(outline)
     for j in range(n):
         bm.faces.new((sides[0][j], sides[0][(j + 1) % n], sides[1][(j + 1) % n], sides[1][j]))
@@ -647,24 +523,88 @@ def pylon(name, x, s, z, side, fairing):
                    (-2.6, 0.2, 0.28, 0.2), (-3.6, 0.1, 0.16, 0.3)], 8, [1, 0, 0, 0, 0], (1, 0))
         bm.verts.ensure_lookup_table()
         for v in bm.verts[2 * n:]:
-            v.co += mathutils.Vector((side * x, nose - s, z + 0.8 + REEM_Z))
+            v.co += mathutils.Vector((side * x, nose - s, z + 0.8 + Z0))
     sharp(obj(name, bm, ["cowl", "dark"], body))
 
 
-def reem_airframe():
-    """Everything on the Re'em's fuselage but the boom."""
-    for i, (x, s, z, fairings) in enumerate(REEM_ENGINES):
+def airframe():
+    """The engines, the wings and the tail."""
+    edge = ["metal"] if KIND == "kc46" else []  # the leading edges: the Gideon's bare metal
+    for i, (x, s, z, fairings) in enumerate(T["engines"]):
         for side, end, fairing in ((1, "r", fairings[0]), (-1, "l", fairings[1])):
             nacelle("engine_%s%d" % (end, i), x, s, z, side)
             pylon("pylon_%s%d" % (end, i), x, s, z, side, fairing)
     for side, end in ((1, "r"), (-1, "l")):
-        flight_surface("wing_" + end, [(side * x, *rest) for x, *rest in REEM_WING], "belly")
-        flight_surface("stab_" + end, [(side * x, *rest) for x, *rest in REEM_STAB], "belly")
-    flight_surface("fin", [(z, s0, 0.0, s1, 0.0, t) for z, s0, s1, t in REEM_FIN], "grey", True)
+        flight_surface("wing_" + end, [(side * x, *rest) for x, *rest in T["wing"]], ["belly", *edge])
+        flight_surface("stab_" + end, [(side * x, *rest) for x, *rest in T["stab"]], ["belly", *edge])
+    flight_surface("fin", [(z, s0, 0.0, s1, 0.0, t) for z, s0, s1, t in T["fin"]],
+                   ["grey", *edge], True)
+
+
+def fin_half(s, z):
+    """Half the fin's thickness at (s, z): flight_surface's section."""
+    s0, s1, t = (np.interp(z, [f[0] for f in T["fin"]], [f[k] for f in T["fin"]]) for k in (1, 2, 3))
+    return np.interp((s - s0) / (s1 - s0), (0.0, 0.08, 0.38, 1.0), (0.0, 0.36, 0.5, 0.0)) * t * (s1 - s0)
+
+
+def kc46_details():
+    """What the photographs of No. 301 show on the Gideon's airframe besides its paint image."""
+    for s, up, size, mat in ((14.8, 1, 0.75, "white"), (18.8, 1, 0.35, "dark"), (31.5, 1, 0.35, "dark"),
+                             (13.2, -1, 0.3, "dark")):
+        rx, rz, zc = section(nose - s)
+        z = zc + up * (rz - 0.02)
+        bm = bmesh.new()
+        y = nose - s + 0.2
+        plate(bm, ((0.0, y, z), 0.7 * size), ((0.0, y - 0.6 * size, z + up * size), 0.35 * size), 0.12, 0.1, "z")
+        obj("antenna", bm, mat, body)
+    # The fairing before the boom's hinge: a teardrop with the boom operator's dark camera windows on its underside.
+    bm = bmesh.new()
+    lathe(bm, [(nose - s, w, h, section(nose - s)[2] - section(nose - s)[1]) for s, w, h in
+               ((40.6, 0.45, 0.12), (39.2, 0.7, 0.3), (38.95, 0.72, 0.31), (38.4, 0.74, 0.3), (37.7, 0.66, 0.24),
+                (37.0, 0.1, 0.04))], 16)
+    bm.faces.ensure_lookup_table()
+    for ring in (1, 3):
+        for j in (10, 11, 12, 13):
+            bm.faces[16 * ring + j].material_index = 1
+    sharp(obj("camera_fairing", bm, ["grey", "dark"], body), 50)
+    # The pod on the belly behind the wing; the flap tracks' fairings under the wing.
+    bm = bmesh.new()
+    pod = ((30.5, 0.1, 0.05), (30.9, 0.55, 0.36), (32.6, 0.55, 0.42), (33.6, 0.1, 0.06))
+    lathe(bm, [(nose - s, w, h, Z0 - 3.03) for s, w, h in pod], 12)
+    for side in (1, -1):
+        for x, s in ((6.4, 24.9), (10.9, 25.9), (16.2, 28.6)):
+            z = np.interp(x, [w[0] for w in T["wing"]], [w[4] for w in T["wing"]]) + Z0 - 0.28
+            first = len(bm.verts)
+            lathe(bm, [(nose - s - d, w, h, z + 0.05 * d) for d, w, h in
+                       ((-1.0, 0.03, 0.03), (-0.3, 0.2, 0.26), (1.4, 0.2, 0.26), (2.9, 0.03, 0.03))], 8)
+            bm.verts.ensure_lookup_table()
+            for v in bm.verts[first:]:
+                v.co.x += side * x
+    sharp(obj("fairings", bm, "grey", body), 50)
+    # The markings: the number each side of the nose, the star aft of it on the right side only, the framed serial on
+    # the fin.
+    bm = bmesh.new()
+    star(bm, 1, 4.62, -0.66, 0.33)
+    for side in (1, -1):
+        def on_fin(u, v, sd=side):
+            return (sd * (fin_half(43.6 - sd * u, 5.15 + v) + 0.04), nose - 43.6 + sd * u, 5.15 + v + Z0)
+
+        lettering("nose_number", T["tail_no"], 0.88, "black",
+                  lambda u, v, sd=side: on_side(sd, 3.55 - sd * u, -0.66 + v), body)
+        lettering("serial", "25-46421", 0.55, "black", on_fin, body)
+        cuts = np.linspace(-1.27, 1.27, 7)  # the frame bends with the fin
+        for u0, u1, v0, v1 in [(a, b, v, v + 0.04) for a, b in zip(cuts, cuts[1:]) for v in (0.32, -0.36)] + [
+                (-1.27, -1.23, -0.32, 0.32), (1.23, 1.27, -0.32, 0.32)]:
+            bm.faces.new([bm.verts.new(on_fin(u, v)) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))])
+    obj("markings", bm, ["white", "blue"], body)
+
+
+def reem_details():
+    """What the photographs show on the Re'em's airframe besides its paint image."""
     # The probe forward of the fin's tip, the rods aft of the wing's tips; the antennas on the spine and the belly, the
     # dark dome on the spine; the rudder's outline.
     bm = bmesh.new()
-    zt = REEM_Z
+    zt = Z0
     rod(bm, (0, nose - 42.7, 8.92 + zt), (0, nose - 41.7, 8.97 + zt), 0.12, 0.06)
     rod(bm, (0, nose - 41.7, 8.97 + zt), (0, nose - 40.0, 9.02 + zt), 0.05, 0.02, 6, 1)
     for side in (1, -1):
@@ -685,10 +625,8 @@ def reem_airframe():
                                    ((43.25, 7.62), (44.45, 7.7))):
             q = []
             for s, z, w in ((s0, z0, 0.0), (s1, z1, 0.0), (s1, z1, 0.035), (s0, z0, 0.035)):
-                e = [np.interp(z, [f[0] for f in REEM_FIN], [f[k] for f in REEM_FIN]) for k in (1, 2, 3)]
-                f = (s + w - e[0]) / (e[1] - e[0])  # the fin's half thickness there (flight_surface's section)
-                half = np.interp(f, (0.38, 1.0), (0.5, 0.0)) * e[2] * (e[1] - e[0])
-                q.append(bm.verts.new((side * (half + 0.025), nose - s - w, z + zt - (w if z0 > 7 else 0))))
+                q.append(bm.verts.new((side * (fin_half(s + w, z) + 0.025), nose - s - w,
+                                       z + zt - (w if z0 > 7 else 0))))
             bm.faces.new(q)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     obj("rudder_lines", bm, "dark", body)
@@ -713,17 +651,18 @@ def reem_airframe():
         lettering("nose_number", T["tail_no"], 0.5, "black", lambda u, v, sd=side: on_side(sd, 2.62 - sd * u, 0.06 + v),
                   body)
         z0, s0 = 4.05, 40.45
-        e = [np.interp(z0, [f[0] for f in REEM_FIN], [f[k] for f in REEM_FIN]) for k in (1, 2, 3)]
+        e = [np.interp(z0, [f[0] for f in T["fin"]], [f[k] for f in T["fin"]]) for k in (1, 2, 3)]
         half = 0.5 * e[2] * (e[1] - e[0]) + 0.02
         lettering("tail_number", T["tail_no"], 0.78, "black",
-                  lambda u, v, sd=side: (sd * half, nose - s0 + sd * u, z0 + v + REEM_Z), body)
+                  lambda u, v, sd=side: (sd * half, nose - s0 + sd * u, z0 + v + Z0), body)
     obj("star", bm, ["grey", "blue", "badge"], body)
 
 
+airframe()
 if KIND == "reem":
-    reem_airframe()
+    reem_details()
 else:
-    kc46_airframe()
+    kc46_details()
 
 # The boom: its hinge under the tail cone; at zero elevation it lies along -Y (aft).
 pivot = empty("boom_pivot", body, T["pivot"])
@@ -786,9 +725,11 @@ obj("nozzle_assembly", bm, ["collar", "ring", "nozzle", "dark", "lamp"], inner)
 empty("nozzle", inner, (0, -INNER_LEN - 0.3, 0))
 
 # The pilot director lights: two rows on the belly behind the nose gear, left elevation, right telescope.
-pdl_z = -0.98 * H if KIND == "kc46" else REEM_Z - 2.14  # the belly there
+L = T["fuse"][-1][0]
+pdl_z = Z0 - (2.14 if KIND == "reem" else 2.92)  # the belly there
 empty("pdl_l", body, (-0.8, nose - 0.2 * L, pdl_z))
 empty("pdl_r", body, (0.8, nose - 0.2 * L, pdl_z))
+empty("tail_light", body, (0.0, nose - L - 0.05, FUSE[0][3]))
 
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_apply=True)
 print("wrote", OUT)

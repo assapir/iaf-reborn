@@ -754,6 +754,10 @@ static func _light_spots(frame: Node3D) -> Array:
 		var on_it := absf(v.x - top.x) < 0.1 * half and v.y > 0.5 * top.y if twin else absf(v.x) < 0.1 * half
 		if on_it and v.z > tail.z:
 			tail = v
+	# A model whose rearmost part is not its body says where its light is (the tankers: their boom reaches past the tail).
+	var mark := frame.find_child("tail_light", true, false) as Node3D
+	if mark != null:
+		tail = _rel(frame, mark).origin
 	return [l, r, tail if tail.z > -INF else top, top]
 
 

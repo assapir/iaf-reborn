@@ -1876,7 +1876,8 @@ a small cost. The parts:
    wings), 0.5 % of the span outside the skin; or its EndWing helpers when they sit at the wingtips within the mesh
    (the F-16's sit a third of the way out, the F-15's 0.1 m past its tips: the mesh's tips then). The tail light is
    the body's rearmost point on the centre line (not the hook or the gear); with twin fins (F-15) it sits on the
-   strobe's fin, at its trailing edge. A helicopter (CH-53, Mi-8, Mi-24, UH-60) leaves its rotors out (their blade
+   strobe's fin, at its trailing edge; a model with a `tail_light` marker has it there (the tankers, whose boom
+   reaches past the tail). A helicopter (CH-53, Mi-8, Mi-24, UH-60) leaves its rotors out (their blade
    tips turn): its red and green lights are a mirrored pair on the cabin's widest point in its front 60 %, above the
    gear's lowest quarter (the CH-53's sponsons, the Mi-24's stub wings). Cached per file drawn (the Detailed model and
    the Sufa have their own). Each light is a point as bright as its lamp at that distance (2026-11-25, the user on the
