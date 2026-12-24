@@ -14,7 +14,7 @@ from base import (CAMO, FG_PAINT, FG_RADOME, FS, RADOME, camo_weights, fg, insid
 
 # The vents on each side of the dorsal spine ahead of the fin (centre y, width; below the spine's top; height; m).
 SPINE_VENTS = ([(-2.80, 0.12), (-3.03, 0.12), (-3.26, 0.12)], 0.18, 0.14)
-MATTE = 0.0  # added to the paint's roughness
+MATTE = 0.25  # added to the paint's roughness: flat, as the Sufa's
 
 
 def nozzle():

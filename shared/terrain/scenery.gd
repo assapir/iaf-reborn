@@ -89,9 +89,10 @@ const FOLIAGE := [
 	[2, Color(0.1, 0.13, 0.045), Color(0.15, 0.13, 0.1)],  # palm
 	[1, Color(0.045, 0.07, 0.03), Color(0.11, 0.085, 0.065)],  # cypress (dark green)
 ]
-## With the foliage textures: the full model to FOLIAGE_NEAR m (its leaf cards cost more to fill than the plain
-## canopy), cross-faded to the light one over TREES_BAND m each side.
-const FOLIAGE_NEAR := 250.0
+## With the foliage textures: the full model to foliage_near m (its leaf cards cost more to fill than the plain
+## canopy), cross-faded to the light one over TREES_BAND m each side. A picture through a long lens (the shot scripts)
+## sets it farther before its flight starts, then reset_trees(): the light model's six sides show there.
+static var foliage_near := 250.0
 const TREES_BAND := 50.0
 
 ## The folder holding converted/<Settings.scenery_dir()> ("" = Settings.assets_dir(); tests point it elsewhere).
@@ -456,7 +457,7 @@ static func _foliage_tree(kind: int, tex: Texture2DArray) -> ArrayMesh:
 	m.set_shader_parameter("layer", float(FOLIAGE[kind][0]))
 	m.set_shader_parameter("albedo", _linear(FOLIAGE[kind][1]))
 	m.set_shader_parameter("trunk", _linear(FOLIAGE[kind][2]))
-	m.set_shader_parameter("near_m", FOLIAGE_NEAR)
+	m.set_shader_parameter("near_m", foliage_near)
 	m.set_shader_parameter("band_m", TREES_BAND)
 	mesh.surface_set_material(0, m)
 	return mesh
@@ -468,7 +469,7 @@ static func _far_foliage_material(kind: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(FOLIAGE_FAR_SHADER)
 	m.set_shader_parameter("albedo", _linear(FOLIAGE[kind][1]))
-	m.set_shader_parameter("near_m", FOLIAGE_NEAR)
+	m.set_shader_parameter("near_m", foliage_near)
 	m.set_shader_parameter("band_m", TREES_BAND)
 	m.set_shader_parameter("far_m", trees_m())
 	m.set_shader_parameter("grow_m", TREES_GROW)
@@ -1152,7 +1153,7 @@ func _upload(k: Vector2i) -> int:
 				var mmi := MultiMeshInstance3D.new()
 				mmi.multimesh = mm
 				# The ranges only cull whole tiles; the shader cuts each tree at its own distance.
-				var near_m := FOLIAGE_NEAR if foliage() != null else TREES_NEAR
+				var near_m := foliage_near if foliage() != null else TREES_NEAR
 				mmi.visibility_range_begin = maxf(0.0, near_m - TILE_REACH) if far else 0.0
 				mmi.visibility_range_end = (trees_m() if far else near_m) + TILE_REACH
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

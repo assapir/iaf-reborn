@@ -88,10 +88,18 @@ func _exterior() -> void:
 	check(seen == 3, "the anti-collision lights flash")
 	var floods: Array = tv.aircraft.root_frame.find_children("TailFlood*", "SpotLight3D", false, false)
 	check(floods.size() == 2 and floods.all(func(l): return l.visible), "the tail floods")
+	var aims: Array = settings().airframe(110).exterior_lights.tail_flood
+	for i in 2:  # each beam runs from its lamp to its fin in the jet's own frame, whatever the jet's attitude
+		var want := (_v3(aims[i][1]) - _v3(aims[i][0])).normalized()
+		check((-floods[i].basis.z).dot(want) > 0.999, "tail flood %d lights its fin: %s" % [i, -floods[i].basis.z])
 	var bright: float = floods[0].light_energy
 	await _turn_to("LT_TAIL_FLOOD", "f15i/console/lt_tail_flood", 1.0)
 	await fly(tv, 0.2)
 	check(floods[0].light_energy < bright, "DIM is dimmer than BRT")
+
+
+func _v3(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
 
 
 func _energy(name: String) -> float:

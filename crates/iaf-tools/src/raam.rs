@@ -191,6 +191,40 @@ const MARGIN: f32 = 4.0;
 /// The fins' outer faces carry the eagle's head: their charts this many times denser.
 const FIN_BOOST: f32 = 2.0;
 
+/// FlightGear's objects inside the air intakes, ahead of DUCT_END (z, m: just behind the fans' faces); `convexhull` is
+/// the right duct's last metre before the fan (the left one's is in its engine's object).
+const DUCT_PARTS: &[&str] =
+    &["Intake.002", "left-engine-and-inlet", "right-engine-and-inlet", "convexhull", "IntakeRamp", "Fan"];
+const DUCT_END: f32 = 3.6;
+/// The duct's paint, a warm off-white as on photos of F-15 intakes (docs/f15i.md §7.1); its texture ([`duct_shade`]) is
+/// the sky light left `u` · DUCT_M m behind the lip.
+const DUCT: Mat = Mat { texture: f15::SHADE, rgba: [205, 200, 188, 255], two_sided: false };
+/// The paint's linear albedo: what a wall passes on to the next.
+const DUCT_ALBEDO: f32 = 0.6;
+const DUCT_M: f32 = 8.0;
+
+/// The duct's shade along its depth (a strip, u the depth): the sky the walls see past the lip over the duct's 0.76 m
+/// and what they pass on to each other.
+fn duct_shade() -> RgbaImage {
+    RgbaImage::from_fn(256, 4, |x, _| {
+        let sky = raam_paint::sky_open((x as f32 + 0.5) / 256.0 * DUCT_M, 0.76);
+        let v = (sky / (1.0 - DUCT_ALBEDO * (1.0 - sky)) * 255.0).round() as u8;
+        Rgba([v, v, v, 255])
+    })
+}
+
+/// A face of the skin inside an intake, from its raked lip to the duct: the splitter plate (|x| 0.75), the cowl's inside
+/// (1.50) or the roof's underside.
+fn lip_wall(t: &Tri) -> bool {
+    let within = |a: f32, b: f32| t.1.iter().all(|v| (a..b).contains(&v[0].abs()));
+    let n = norm(cross(sub(t.1[1], t.1[0]), sub(t.1[2], t.1[0])));
+    let out = n[0] * t.1[0][0].signum();
+    t.1.iter().all(|v| (-0.8..0.75).contains(&v[1]) && (-6.0..0.0).contains(&v[2]))
+        && (within(0.69, 0.8) && out > 0.5
+            || within(1.38, 1.54) && out < -0.5
+            || within(0.69, 1.54) && n[1] < -0.5 && t.1.iter().all(|v| v[1] > 0.4))
+}
+
 /// What [`build`] made.
 pub struct Stats {
     pub triangles: usize,
@@ -480,13 +514,6 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
             launchers: jet.launchers,
         },
     )?;
-    // The intake ramps' undersides in the duct's shade (FlightGear's texture has them bright; raam_paint's
-    // intake_light does the painted walls).
-    for t in body.iter_mut().filter(|p| p.name.starts_with("IntakeRamp")).flat_map(|p| &mut p.tris) {
-        if t.0.texture == "common.png" {
-            t.0.rgba = [125, 125, 128, 255];
-        }
-    }
     // The wing and the stabilators to their true spans: outboard of their roots FlightGear's wing (with its flaps,
     // ailerons and their hinge helpers) and stabilators stretched across, the pylons left on their stations.
     let half = |ts: &mut dyn Iterator<Item = &Tri>| ts.flat_map(|t| t.1).map(|v| v[0].abs()).fold(0.0f32, f32::max);
@@ -505,6 +532,19 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
             if parts.iter().any(|w| h.0.strip_prefix(w).is_some_and(|n| n == "1" || n == "2")) {
                 h.1 = widen_at(h.1, r, k);
             }
+        }
+    }
+    // The intakes' ducts, ramps and fans, and the walls from the lip to them, in the shade of their depth (raam_paint's
+    // intake_light does the body beside them).
+    for p in body.iter_mut() {
+        let duct = DUCT_PARTS.iter().any(|d| p.name.starts_with(d));
+        for t in p.tris.iter_mut().filter(|t| match t.0.texture {
+            "common.png" => duct && t.1.iter().all(|v| v[2] < DUCT_END),
+            "livery" => lip_wall(t),
+            _ => false,
+        }) {
+            t.0 = Mat { two_sided: t.0.two_sided, ..DUCT };
+            t.3 = t.1.map(|v| [raam_paint::behind_lip(-v[2], v[1]).max(0.02) / DUCT_M, 0.5]);
         }
     }
     let place = |v: V| add(scale(v, s), shift);
@@ -582,8 +622,11 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
     let common = std::fs::read(src.join("common.png"))?;
     let aces = std::fs::read(src.join("aces2.png"))?;
     let patch = std::fs::read(src.join("patch.IAF.jpg"))?;
+    let mut shade = std::io::Cursor::new(Vec::new());
+    duct_shade().write_to(&mut shade, image::ImageFormat::Png)?;
     let images: Vec<(&'static str, Vec<u8>, &'static str)> = vec![
         ("livery", jpg, "image/jpeg"),
+        (f15::SHADE, shade.into_inner(), "image/png"),
         ("common.png", common.clone(), "image/png"),
         ("aces2.png", aces.clone(), "image/png"),
         ("patch.IAF.jpg", patch.clone(), "image/jpeg"),
@@ -591,6 +634,7 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
     // Pictures are drawn from the model as made (before write_glb takes the nodes).
     let decoded: Vec<(&str, RgbaImage)> = vec![
         ("livery", skin_img),
+        (f15::SHADE, duct_shade()),
         ("common.png", image::load_from_memory(&common)?.to_rgba8()),
         ("aces2.png", image::load_from_memory(&aces)?.to_rgba8()),
         ("patch.IAF.jpg", image::load_from_memory(&patch)?.to_rgba8()),
@@ -1370,6 +1414,37 @@ mod tests {
         }
     }
 
+    /// Every surface inside the intakes, ahead of the fans, takes its light by its depth: none in the full sky's.
+    fn shaded_ducts(glb: &[u8], body: &GlbNode) {
+        let n = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
+        let j: Value = serde_json::from_slice(&glb[20..20 + n]).unwrap();
+        let shade = j["materials"].as_array().unwrap().iter().filter(|m| m.get("occlusionTexture").is_some());
+        assert!(shade.count() >= 1, "the duct's material holds the shade as occlusion");
+        let inside = |t: &&Tri| {
+            t.1.iter().all(|v| {
+                (0.55..1.45).contains(&v[0].abs()) && (-0.6..0.55).contains(&v[1]) && (-2.4..DUCT_END).contains(&v[2])
+            })
+        };
+        let (shaded, lit): (Vec<&Tri>, Vec<&Tri>) =
+            body.tris.iter().filter(inside).partition(|t| t.0.rgba == DUCT.rgba);
+        // The others: the painted walls' ends at the lip (intake_light).
+        assert!(shaded.len() > 300 && lit.len() < 10, "{} of the duct's faces shaded, {} not", shaded.len(), lit.len());
+        // The walls ahead of them, from the lip: the splitter plates, the cowls' insides and the roofs.
+        let ahead = body.tris.iter().filter(|t| t.0.rgba == DUCT.rgba && t.1.iter().all(|v| v[2] < -2.2 && v[1] < 0.6));
+        assert!(ahead.count() >= 100, "the walls from the lip shaded");
+        // The left duct's wall round the fan where the right's is, across the middle: no sky past a fan.
+        let wall = |right: bool| -> Vec<f32> {
+            let duct = body.tris.iter().filter(|t| t.0.rgba == DUCT.rgba && t.1.iter().all(|v| v[2] > 3.42));
+            duct.flat_map(|t| t.1).filter(|v| (v[0] > 0.0) == right).map(|v| v[0].abs()).collect()
+        };
+        let far = |x: &[f32]| x.iter().copied().fold(0.0, f32::max);
+        let (right, left) = (wall(true), wall(false));
+        assert!(right.len() > 200 && left.len() > 200, "the walls at the fans: {}, {}", right.len(), left.len());
+        assert!((far(&right) - far(&left)).abs() < 0.05, "out to {} right, {} left", far(&right), far(&left));
+        let at = |d: f32| duct_shade().get_pixel((d / DUCT_M * 256.0) as u32, 0)[0];
+        assert!(at(0.3) > 100 && at(1.5) < 40 && at(4.0) < 8, "pale at the lip, dark at the fan");
+    }
+
     /// The Baz on the downloaded sources, when they are there: one seat, FlightGear's gear, the conformal tanks a node
     /// of their own that is not shown, its paint without two triangles on a texel.
     #[test]
@@ -1397,6 +1472,7 @@ mod tests {
         assert!(d["parts"].get(f15::TANKS_NODE).is_none(), "the tanks are no part: AircraftModel hides them");
         let glb = std::fs::read(dir.join("f15c.glb")).unwrap();
         let made = read_glb(&glb).unwrap();
+        shaded_ducts(&glb, &made[0]);
         let deck = made.iter().filter(|n| n.name == "canopy").flat_map(|n| &n.tris);
         assert_eq!(deck.filter(|t| t.0.rgba == CANOPY_INSIDE.rgba).count(), 7, "the deck behind the seat");
         // A launcher on each side of both wing pylons, its face a missile's radius from the rail's point.
@@ -1473,7 +1549,9 @@ mod tests {
         );
         let eye = d["eye"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect::<Vec<_>>();
         assert!(eye[0].abs() < 0.05 && (0.6..1.4).contains(&eye[1]) && (-6.5..-4.5).contains(&eye[2]), "eye {eye:?}");
-        let made = read_glb(&std::fs::read(dir.join("f15i.glb")).unwrap()).unwrap();
+        let glb = std::fs::read(dir.join("f15i.glb")).unwrap();
+        let made = read_glb(&glb).unwrap();
+        shaded_ducts(&glb, &made[0]);
         let half = made.iter().flat_map(|n| &n.tris).flat_map(|t| t.1).map(|v| v[0].abs()).fold(0.0f32, f32::max);
         assert!((half - HALF_SPAN).abs() < 0.01, "half span {half}");
         let stab = made.iter().filter(|n| n.name.starts_with("Eleva")).flat_map(|n| &n.tris).flat_map(|t| t.1);

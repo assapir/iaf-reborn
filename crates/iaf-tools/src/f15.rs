@@ -247,7 +247,6 @@ const DROP: &[&str] = &[
     "adu552-r2",
     "aircraft-ladder",
     "radio-call",
-    "convexhull",
     "canopy-outside-handle",
     "WindscreenFasteners",
     "CanopyFasteners",
@@ -287,6 +286,9 @@ const PYLONS: &[(&str, &str)] = &[("su59-l", "StationB"), ("su59-r", "StationH")
 /// The left wing pylon's outer missile launcher (LAU-128) with its adapter (ADU-552), beside [`PYLONS`]' first.
 /// FlightGear's other three stand at other heights and places along their pylons, so this one is mirrored for them.
 pub(crate) const LAUNCHER: &[&str] = &["lau128-l1", "adu552-l1"];
+
+/// The right duct's last metre with the wall round its fan.
+const FAN_WALL: &str = "convexhull";
 
 /// The nozzles' rings: each petal object `<name>.<k>` is FlightGear's petal turned k · 22.5° about the nozzle's axis
 /// (x) through its centre (nozzle-L/R.xml).
@@ -360,6 +362,10 @@ pub(crate) struct Mat {
 
 /// The canopy's glass: tinted, blended.
 pub(crate) const GLASS: Mat = Mat { texture: "", rgba: [38, 44, 52, 90], two_sided: true };
+
+/// The texture name of a shade: how much of the sky each point sees (raam.rs, the intakes). [`write_glb`] writes it as
+/// the material's occlusion, so it dims the sky's light and its reflection and leaves the sun's to the shadows.
+pub(crate) const SHADE: &str = "shade";
 
 /// A triangle: its paint, corners, corner normals and uvs.
 pub(crate) type Tri = (Mat, [V; 3], [V; 3], [[f32; 2]; 3]);
@@ -642,6 +648,12 @@ pub(crate) fn assemble(src: &Path, o: &Original, var: Variant) -> Result<Assembl
             (!p.is(DROP) || var.launchers && p.is(LAUNCHER)) && !p.is(canopy_drop) && (var.tanks || !p.is(TANKS))
         })
         .collect();
+    // The wall round the right engine's fan, on the left too: FlightGear has none there, and the sky showed past the fan.
+    for p in all.iter_mut().filter(|p| p.name == FAN_WALL) {
+        let wall = |t: &&Tri| t.1.iter().all(|v| v[2] > 2.0 && (v[2] - t.1[0][2]).abs() < 0.06);
+        let left: Vec<Tri> = p.tris.iter().filter(wall).map(|t| mirrored(t, 0.0)).collect();
+        p.tris.extend(left);
+    }
     let skin: Vec<Skin> =
         all.iter().flat_map(|p| &p.tris).filter(|t| t.0.texture == "livery").map(|t| (t.1, t.2, t.3)).collect();
     for (file, c) in NOZZLES {
@@ -1300,19 +1312,23 @@ pub(crate) fn write_glb(
         .map(|(i, m)| {
             let c = m.rgba.map(|v| v as f32 / 255.0);
             let lin = |v: f32| if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
-            let (metal, rough) = if flat && m.texture == "livery" { FLAT_PAINT } else { (0.1, 0.6) };
+            let (metal, rough) =
+                if flat && (m.texture == "livery" || m.texture == SHADE) { FLAT_PAINT } else { (0.1, 0.6) };
             let mut pbr = json!({
                 "baseColorFactor": [lin(c[0]), lin(c[1]), lin(c[2]), c[3]],
                 "metallicFactor": metal,
                 "roughnessFactor": rough
             });
-            if !m.texture.is_empty() {
+            if !m.texture.is_empty() && m.texture != SHADE {
                 pbr["baseColorTexture"] = json!({"index": tex_index[m.texture]});
             }
             // The canopy's glass by the name the game knows it by (aircraft_model.gd: left out from the seat).
             let name =
                 if m.texture.is_empty() && m.rgba == GLASS.rgba { "canopy_glass".into() } else { format!("m{i}") };
             let mut v = json!({"name": name, "pbrMetallicRoughness": pbr, "doubleSided": m.two_sided});
+            if m.texture == SHADE {
+                v["occlusionTexture"] = json!({"index": tex_index[SHADE]});
+            }
             if m.rgba[3] < 255 {
                 v["alphaMode"] = json!("BLEND");
             } else if m.texture.ends_with("_clip") {

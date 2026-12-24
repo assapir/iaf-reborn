@@ -241,8 +241,8 @@ across parts and UV seams. Before it, the Sufa's `livery` updates the scene, so 
 stabilators) are where the rig put them. It covers the texels of the livery's camouflage colours on faces looking up
 or sideways, the CFTs' and the spine's own UV islands (`CFT_UV`, `SP_ISLAND`) and the fin's old markings; texels
 between UV islands take the colour round them. The livery's panel lines and rivets stay (each texel times its
-brightness over the local brightest, as `panel_maps` finds the lines). The paint's roughness is `MATTE` (0.25)
-above the F-16D's.
+brightness over the local brightest, as `panel_maps` finds the lines). Both layers' paint is flat: `MATTE` (0.25) is
+added to its roughness, so it shows its own colour and not the sky's.
 
 Checks: `tests/godot/test_sufa_model.gd`: with Barak the F-16 is the original or the F-16D as before; with Sufa
 `f16i.glb` loads under both Models settings, keeps every helper of the original within 1 cm, and the player's and
@@ -486,8 +486,12 @@ The build is the F-16 base plus one variant layer, in `tools/f16/`:
 |---|---|
 | `rig.py` | the entry: loads the base and the layer named by the last argument |
 | `base.py` | the F-16 base: every step below, and the paint tools the layers share (`recolour`, `texels`, `camo_weights`, `skin_bvh`, the FS colours) |
-| `barak.py` | the F-16D Barak layer: the GE F110 nozzle, three spine vents, the Barak's colours (`livery`, constants `BARAK`, `BARAK_Z_CAMO`), the fin as 034's (`fin`, `BARAK_FIN`, §1.6) |
+| `barak.py` | the F-16D Barak layer: the GE F110 nozzle, three spine vents, the Barak's colours (`livery`, constants `BARAK`, `BARAK_Z_CAMO`), the fin as 034's (`fin`, `BARAK_FIN`, §1.6), the matte paint (`MATTE`, as the Sufa's) |
 | `sufa.py` | the F-16I Sufa layer (§1.3, docs/f16i.md §8.1): FlightGear's CFTs and P&W F100 nozzle, two taller spine vents, the nose and tail-box fairings (`nose_fairings`), 846's paint and markings (`livery`), the matte paint (`MATTE`) |
+
+The air intake's duct and the fan (`base.py` `duct`) have their own material on both jets: a warm off-white, as
+on photos of F-16 intakes[^f16duct-denmark][^f16duct-hill], its occlusion the sky's light left at each depth behind
+the lip, pale at the lip and black at the fan (the rule of the F-15's, docs/f15i.md §7.1).
 
 A layer is a module with `SPINE_VENTS` (the spine's vents), `MATTE` (added to the paint's roughness), `nozzle()`,
 `fg_parts(body)` (its FlightGear parts, added before the two-seat stretch so they stretch with the skin),
@@ -1082,3 +1086,10 @@ three pylons under each wing and the centre line tank between the engines. What 
 [^iraqf16d]: Senior Airman Jordan Castelan, U.S. Air Force, "Iraqi F-16 (3).JPG", Wikimedia Commons, public domain
     (an Iraqi F-16D, the front cockpit from ahead and left with the canopy up: the actuator's body and rod),
     https://commons.wikimedia.org/wiki/File:Iraqi_F-16_(3).JPG. Used only as a reference.
+[^f16duct-denmark]: "F-16B Denmark (ET 612) Tour de Sky 2014-08-10 03.JPG", Wikimedia Commons, public domain (the
+    intake from the side and ahead),
+    https://commons.wikimedia.org/wiki/File:F-16B_Denmark_(ET_612)_Tour_de_Sky_2014-08-10_03.JPG. Used only as a
+    reference.
+[^f16duct-hill]: U.S. Air Force, an airman of the 421st Fighter Squadron in an F-16's intake, Wikimedia Commons (DPLA
+    4535fd503bc786359c61c265d25b318f), public domain,
+    https://commons.wikimedia.org/w/index.php?search=4535fd503bc786359c61c265d25b318f. Used only as a reference.

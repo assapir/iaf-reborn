@@ -512,33 +512,29 @@ fn markings(p: V, n: V, mut out: Rgb, pal: &Palette, side: bool, fit: &Fit) -> R
     out
 }
 
-/// The light left in the air intake, 1 outside it: the game draws no sky occlusion there, so the paint holds it. The
-/// cowl's side (|x| 1.50) and the splitter plate facing it (0.74) start on one raked lip, y 4.12 at z 0.38 to y 2.52 at
-/// z -0.47; a point `d` behind the lip and `w` from the other wall sees (1 - d / hypot(d, w)) / 2 of its side open.
+/// How far behind the intake's raked lip (m, square to its plane) a point of this frame lies: the lip runs from y 4.12
+/// at z 0.38 to y 2.52 at z -0.47.
+pub(crate) fn behind_lip(y: f32, z: f32) -> f32 {
+    (4.12 + (z - 0.38) * 1.882 - y) / 2.131
+}
+
+/// The share of the sky a wall `d` m behind the lip sees past the opposite wall, `w` m from it.
+pub(crate) fn sky_open(d: f32, w: f32) -> f32 {
+    (1.0 - d / d.hypot(w)) / 2.0
+}
+
+/// The light left on the body beside the air intake, 1 elsewhere: the game draws no sky occlusion there, so the paint
+/// holds it, fading out up to the cowl's roof, down to its floor and forward of the raked lip ([`behind_lip`]). The
+/// intake's own walls hold their shade in their material (raam.rs `DUCT`).
 fn intake_light(p: V, n: V) -> f32 {
     let (ax, y, z) = (p[0].abs(), p[1], p[2]);
-    let out = n[0] * p[0].signum();
-    if !(0.3..1.52).contains(&ax) || !(1.0..6.5).contains(&y) || !(-0.8..0.6).contains(&z) {
+    if !(0.3..0.7).contains(&ax) || !(1.0..6.5).contains(&y) || !(-0.8..0.6).contains(&z) || n[0] * p[0].signum() <= 0.3
+    {
         return 1.0;
     }
-    let d = (4.12 + (z - 0.38) * 1.882 - y) / 2.131;
-    let open = |w: f32| (1.0 - d / d.hypot(w)) / 2.0;
-    let light = if out < -0.5 && ax > 1.4 {
-        open(0.76) * 0.7 // the cowl's inside: the body beside it closes the front too
-    } else if n[2] < -0.5 && z > 0.5 && ax > 0.7 {
-        open(0.9) // the ramp's underside
-    } else if out > 0.3 && (0.7..0.8).contains(&ax) {
-        // The splitter plate, seen past the lip: the photos' dark gap, darkest at the floor.
-        open(0.76).powf(1.4) * (0.4 + 0.6 * clamp01((z + 0.5) / 1.0))
-    } else if out > 0.3 && ax < 0.7 {
-        // The body ahead of it, fading out up to the cowl's roof, down to its floor and forward.
-        let fade = clamp01((0.6 - z) / 0.35) * clamp01((z + 0.65) / 0.3) * clamp01((d + 1.2) / 0.8);
-        1.0 - (1.0 - open(0.9).powf(0.8).max(0.3)) * fade
-    } else {
-        1.0
-    };
-    // Below the cowl's floor: back to full light.
-    light + (1.0 - light) * clamp01((-0.6 - z) / 0.2)
+    let d = behind_lip(y, z);
+    let fade = clamp01((0.6 - z) / 0.35) * clamp01((z + 0.65) / 0.3) * clamp01((d + 1.2) / 0.8);
+    1.0 - (1.0 - sky_open(d, 0.9).powf(0.8).max(0.3)) * fade
 }
 
 /// The paint as 232 shows it after years of desert sun: panels of slightly different shade, a mottled fade, bleached
@@ -656,14 +652,17 @@ mod tests {
     }
 
     #[test]
-    fn the_intake_is_dark_behind_its_lip() {
+    fn the_body_beside_the_intake_is_shaded() {
         let out = [-1.0, 0.0, 0.0];
-        assert!(intake_light([-0.74, 2.6, -0.2], out) < 0.15, "the splitter plate behind the lip");
         assert!(intake_light([-0.62, 3.9, 0.0], out) < 0.8, "the body beside the lip");
         assert!(intake_light([-0.62, 5.8, 0.2], out) > 0.95, "the body well ahead");
         assert!(intake_light([-0.6, 4.4, 0.59], out) > 0.95, "no edge along the roof's height");
-        for p in [[-1.55, 3.0, 0.2], [-0.5, 3.5, 0.9], [-0.6, -5.0, 0.0]] {
-            assert_eq!(intake_light(p, out), 1.0, "the cowl's outside, the body above it, the tail: {p:?}");
+        for p in [[-1.55, 3.0, 0.2], [-0.74, 2.6, -0.2], [-0.5, 3.5, 0.9], [-0.6, -5.0, 0.0]] {
+            assert_eq!(
+                intake_light(p, out),
+                1.0,
+                "the cowl's outside, the splitter plate, the body above, the tail: {p:?}"
+            );
         }
     }
 

@@ -761,12 +761,16 @@ func _spot_lights(e: Dictionary) -> void:
 			var at := Vector3(f[0][0], f[0][1], f[0][2])
 			var l := SpotLight3D.new()
 			l.name = "TailFlood%d" % _spot.flood.size()
-			l.spot_range = 5.0
-			l.spot_angle = 35.0
+			# The fin from its foot up, evenly, fading out at the cone's edge; wider, it lights the stabilator through the fin.
+			l.spot_range = 7.0
+			l.spot_angle = 34.0
+			l.spot_angle_attenuation = 2.0
+			l.spot_attenuation = 0.0
 			l.light_color = Color(1.0, 0.96, 0.9)
+			# In the jet's frame: a light shines along -Z, and look_at would aim it in the world's.
+			var aim := Vector3(f[1][0], f[1][1], f[1][2])
+			l.transform = Transform3D(Basis.looking_at(aim - at, Vector3.FORWARD), at)
 			root_frame.add_child(l)
-			l.look_at_from_position(at, Vector3(f[1][0], f[1][1], f[1][2]), Vector3.FORWARD, true)
-			l.position = at
 			_spot.flood.append(l)
 	_spot.form.visible = _lit and float(e.form) > 0.0
 	_spot.form.material_override.albedo_color = NightLights.STRIP_GREEN * clampf(float(e.form), 0.0, 1.0)
@@ -778,7 +782,7 @@ func _spot_lights(e: Dictionary) -> void:
 		l.light_energy = FLOOD_ENERGY * float(e.flood)
 
 
-const FLOOD_ENERGY := 2.0
+const FLOOD_ENERGY := 5.0
 
 
 ## The landing (1) or taxi (-1) light on, with the gear down at night; 0 off.

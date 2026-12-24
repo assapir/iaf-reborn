@@ -794,6 +794,7 @@ def build(variant):
     variant.own_parts(body)
     canopy_rails(body)
     strut = canopy_strut(body)
+    duct(body)
     if os.environ.get("F16D_DEBUG") == "1":
         for o in kit.scene().objects:
             if o.type == 'MESH':
@@ -1186,6 +1187,38 @@ def materials(variant):
                 if key not in paint:
                     paint[key] = pbr("f16d_paint" + ("" if key else "_2s"), col_img, orm_img, nor_img, key)
                 o.data.materials[i] = paint[key]
+
+
+# The air intake's duct: a warm off-white (as on photos of F-16 intakes, docs/aircraft-models.md §2), its occlusion the
+# sky light left at a depth behind the lip (a strip, u the depth over DUCT_M m): what a wall sees past the opposite
+# one, DUCT_W m from it, and what the paint (DUCT_ALBEDO, linear) passes on from wall to wall; the F-15's duct_shade in
+# crates/iaf-tools/src/raam.rs is the same. FlightGear's texels there are one short piece for the whole length, so the
+# paint cannot hold it.
+DUCT_PAINT, DUCT_ALBEDO, DUCT_M, DUCT_W = (0.80, 0.78, 0.74), 0.6, 8.0, 0.55
+
+
+def duct_shade():
+    d = (np.arange(256) + 0.5) / 256 * DUCT_M
+    sky = (1 - d / np.hypot(d, DUCT_W)) / 2
+    return sky / (1 - DUCT_ALBEDO * (1 - sky))
+
+
+def duct(body):
+    """The duct and the fan at its end in their own material, their UVs the depth behind the lip."""
+    shade = duct_shade()
+    assert shade[8] > 0.4 and shade[48] < 0.1 and shade[128] < 0.02, "the duct: pale at the lip, dark at the fan"
+    orm = np.ones((4, 256, 4), dtype=np.float32)
+    orm[..., 0], orm[..., 1], orm[..., 2] = shade, 0.9, 0.0
+    flat = lambda rgb: np.full((4, 4, 4), (*rgb, 1), dtype=np.float32)
+    mat = pbr("f16d_duct", new_image("f16d_duct", flat(DUCT_PAINT)), new_image("f16d_duct_orm", orm, "Non-Color"),
+              new_image("f16d_duct_normal", flat((0.5, 0.5, 1)), "Non-Color"), False)
+    lip = bounds([body["AirIntake"]])[1].y
+    for o in (body[n] for n in ("AirIntake", "FanR", "FanRCentre")):
+        uv = o.data.uv_layers.active.data
+        for loop in o.data.loops:
+            uv[loop.index].uv = ((lip - (o.matrix_world @ o.data.vertices[loop.vertex_index].co).y) / DUCT_M, 0.5)
+        o.data.materials.clear()
+        o.data.materials.append(mat)
 
 
 def pbr(name, col, orm, nor, cull):
