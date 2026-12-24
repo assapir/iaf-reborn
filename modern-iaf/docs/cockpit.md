@@ -680,8 +680,9 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   Elvaerwyn (MakeHuman's Suits03 pack, CC BY) as the flight suit, with our own G-suit, harness, gloves, boots and
   kneeboard over it (`shared/extra/models/cockpit3d/SOURCES.md`). It has no head: the view is from the eye.
   `tools/f16d/pilot.py` (Blender 5.2 LTS with MPFB 2.0.18) builds it and poses it per jet: `f16_pilot.glb` for the
-  Sufa and the Barak, `f35i_pilot.glb` for the F-35I, `f15i_pilot.glb` for the Ra'am, each beside a woman's (`_pilot_female.glb`: MakeHuman's
-  female body, the same suit refitted, the same gear and pose). Both bodies have a lean build (MakeHuman weight 0.4).
+  Sufa and the Barak, `f35i_pilot.glb` for the F-35I, `f15i_pilot.glb` for the Ra'am, `f15c_pilot.glb` for the Baz,
+  each beside a woman's (`_pilot_female.glb`: MakeHuman's female body, the same suit refitted, the same gear and pose).
+  Both bodies have a lean build (MakeHuman weight 0.4).
 - **Which body**: the active pilot's Gender on the Pilot screen (Man / Woman, `Settings.radio_voice()`, the pilot
   record's `voice`; the user, 2026-12-03: "It should follow the female/male in the pilot record"). Woman
   shows the woman's body, any other the man's. `Settings.cockpit_pilot_body_file` makes that choice for every
@@ -700,11 +701,10 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
 - **Clean edges**: every gear outline is a set of planes (a band across a limb, a wedge round it, a strap's sides and
   mitred corners). The suit is split along each plane before the faces are picked by their centres, so the edges are
   straight. MakeHuman's coverall comes in pieces (its zip, collar and pockets apart), welded where they meet; it is
-  not decimated (a collapse opened tears along the zip). What no eye sees goes instead: the faces whose centres no
-  eye position reaches, in the rest pose and the throttle's two poses, kept two faces wide round what is seen. The
-  eye positions: upright, the head bent forward looking down (`LOOK_DOWN_LEAN`, at seven yaws) and leaned looking
-  back (`LOOK_BACK_LEAN`). The man's F-16 body has 29,998 triangles, the woman's 31,529; the F-35I's 28,349 and
-  30,540; each file about 2 MB.
+  not decimated (a collapse opened tears along the zip) and keeps every face: the eye leans and turns too widely to
+  cut any safely. The neck's opening is closed by a cap sunk 6 cm inside the collar, its cloth a blank part
+  of the coverall's sheet at the suit's own scale. A body has about 44,000 triangles; the F-16's and F-35I's files are
+  about 2.5 MB, the F-15s' 4.2 MB.
 - **The pose**: MPFB's game-engine skeleton, the torso reclined as the seat (the F-16's ACES II 30°, the F-35I's US16E
   18°, the F-15I's ACES II 10°: the setup-made shell's seat, its pan 10° up at the front and its back 7° back), the neck and the head bent forward half the recline each so the head is upright, the eye on the cockpit's eye (9
   cm ahead of the head joint and 7.5 cm over it). The ankles are on the pedals and the knees out of the hip-ankle line
@@ -732,11 +732,18 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
   each way in pitch and roll (about 7 cm at the grip): four more keys (`stick_0_pos` / `_neg` pitch, `stick_1_pos` /
   `_neg` roll) hold the right arm re-posed onto the grip turned that far, the hand turned with it, and the game weights
   each by the stick's turn (`_pilot_stick`); the shoulder comes forward to reach the grip between the knees (the IK
-  chain from the collarbone). The F-15I's left palm lies over both throttles' heads. The F-35I's body is scaled to the cockpit's half
+  chain from the collarbone). The F-15s' left palm lies over both throttles' heads. The Baz's
+  throttles stand 14 cm further ahead than the Ra'am's and its stick 6 cm, so its pilot's shoulders are rolled forward
+  (`JETS` `reach`: 35° at the collarbones, the woman's 45°, her upper
+  back bent 15° too, as her arms are shorter). With the stick full forward the arms are at full stretch: the man's palm
+  stops 1 cm short of the grip and the woman's 4 cm. The F-35I's body is scaled to the cockpit's half
   size about the eye (`f35i.json` `scale`), the F-15I's likewise (`f15i.json` `scale`). In the F-15I the body is
   also tested against the setup-made shell (`f15i.json` `shell`, its seat, tub and pedals) when the shell lies beside
-  the build's output: the hips and the back sink into the seat's cushions (the shell's seat back lies 5 cm behind the
-  eye, the body's back about 15 cm), out of the eye's sight.
+  the build's output. Its seat back lies 3 to 5 cm behind the eye, nearer than the posed torso is deep, so `pilot.py`
+  `seated` clears it from the shoulders to the ribs (`JETS` `back`, the seat's face): a shoulder comes forward until its
+  joint is 3.5 cm ahead of the face, the upper arm turning about its elbow, the forearm and the hand in place; the back
+  is pressed flat ahead of the face and the collar's points down to 14 cm under the eye. Looking back, the seat stands
+  whole behind the shoulders. The hips and the lower back sink into the cushions, out of the eye's sight.
 - **The kneeboard** is strapped on the right thigh at the knee (2026-12-04, the user: "The board isn't on the knee"): a
   black plate the size of the checklist card, its centre 8 cm above the knee joint, its lower half over the knee, with a
   strap round the thigh. The body carries the card's place as its node `kneeboard` (the plate's top face: x the pilot's
@@ -746,7 +753,8 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
 - **The head bends forward looking down** (`terrain_view.gd` `LOOK_DOWN_LEAN`): from 25° to 60° of head pitch the eye
   moves up to 0.2 m forward, toward the head's yaw (aside, never aft: looking back and down it would undo
   `LOOK_BACK_LEAN`), and 0.06 m down, as a neck bends; the F-35I's is scaled by its cockpit's `scale`. Turned about
-  the eye alone, at 60° down the eye stood over the neck opening and looked into the torso.
+  the eye alone, at 60° down the eye stood over the neck opening and looked into the torso. In a cockpit with a `scale`
+  the camera's near plane is 0.05 m times it, so the shoulders a few centimetres from the eye stay whole.
 - **Where**: `cockpit3d.gd` hangs the body beside the model when `Settings.cockpit_pilot_body()` is true: true in
   Modern IAF, false in the original game, whose 3D cockpit stays as it was (docs/cockpit.md "Looking down at the
   pilot"). The body takes the footwell's dim fill (`UNLIT` `pilot_`), casts no shadow and hides with the head off
@@ -760,6 +768,9 @@ Modern IAF shows that body in every jet's 3D cockpit; the original game shows no
 - **Cost** on the Iris Xe (1920 × 1080, `modern-iaf/tests/_fov_shot.gd` in the F-35I, the frame's CPU + GPU time,
   60 frames each, with the body and with `SHOT_BODY=0`): ahead 17.8 / 17.5 ms at 85° and 18.3 / 17.9 ms at 100°;
   45° down 12.5 / 12.2 ms and 13.1 / 13.1 ms: at most 0.4 ms. It draws only in the cockpit view.
+  Looking back (yaw −155° and 175°, 60° down, 1600 × 900, frames alternating with and without), the body with every
+  face costs 0.4 ms on average over the F-35I, the F-15I and the F-16I, 0.06 ms more than one with its unseen faces cut
+  away (0.2 ms at most in one view; single frames vary by more than 1 ms).
 - **References** for the gear (seen in each, the colours inferred from daylight photos): IDF Spokesperson's Unit (Ori
   Shifrin), "Landing and Take-Off Exercise" (CC BY-SA 3.0, 8 Aug 2012), two IAF pilots in full gear from the front and
   the side[^iafgear]: the grey-green sage suit, the centre zip, the zipped upper-left sleeve pocket, the flag patch,

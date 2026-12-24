@@ -3019,7 +3019,8 @@ func _spawn_cockpit(loading := false) -> bool:
 				cockpit_3d = null
 			else:
 				cockpit.on_sbc = cockpit_3d.sbc  # the MFD RESET MENU's SBC entries (f16_mfd.gd)
-				if cockpit_3d.meta.has("look_back"):  # its headrest, 5 cm off the turning head, at the model's scale
+				# Surfaces 5 cm off the eye: the headrest, and at half scale the pilot's shoulders.
+				if cockpit_3d.meta.has("look_back") or (cockpit_3d.meta.has("scale") and Settings.cockpit_pilot_body()):
 					camera.near = 0.05 * float(cockpit_3d.meta.get("scale", 1.0))
 			_lap("3D cockpit model")
 			if loading and not await _next_frame():

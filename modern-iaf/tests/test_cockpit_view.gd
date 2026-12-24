@@ -14,6 +14,7 @@ extends "res://../tests/godot/base.gd"
 
 ## keys.json records 126-131 as iaf-sim own compiles them: [DIK, axis, way] (Shift: modifiers 0x22).
 const LEAN_RECORDS := [[0xcb, 0, -1], [0xcd, 0, 1], [0xc8, 2, -1], [0xd0, 2, 1], [0xc9, 1, 1], [0xd1, 1, -1]]
+const Baz := preload("res://tests/_f15c_jet.gd")
 ## Each sim jet's start-up mission.
 const JETS := {"f16i": 2011, "f16d": 2021, "f35i": 2031}
 
@@ -41,6 +42,7 @@ func run() -> void:
 		else:
 			_gloves_on_grips(tv.cockpit_3d, jet)
 		_legs_still(tv.cockpit_3d, jet)
+		_whole(tv, jet)
 		var body: Node3D = tv.cockpit_3d.pilot_body
 		check(body != null and body.name == _body(jet), "%s: the man's body (%s)" % [jet, body.name if body else ""])
 		await _zoom_out(tv, jet)
@@ -53,18 +55,29 @@ func run() -> void:
 			await _padlock(tv, jet, up)
 		await _blanking(tv, jet)
 		await _woman(jet, JETS[jet])
-	# The F-15I's body (tools/f16d/pilot.py): the gloves on the centre stick's grip and the throttles' heads, the legs
-	# still with the throttles, the right glove following the stick; the man's and the woman's.
-	var f15i := sim_mission("f15i_ground_cockpit")
-	var tv := await _start(f15i)
-	var body: Node3D = tv.cockpit_3d.pilot_body
-	check(body != null and body.name == _body("f15i"), "f15i: the man's body (%s)" % [body.name if body else ""])
-	_gloves_on_grips(tv.cockpit_3d, "f15i")
-	_legs_still(tv.cockpit_3d, "f15i")
-	await _past_headrest(tv)
-	_stick_glove(tv.cockpit_3d)
-	_glove_follows(tv.cockpit_3d)
-	await _woman("f15i", f15i)
+	# The F-15s' bodies (tools/f16d/pilot.py): the gloves on the centre stick's grip and the throttles' heads, the legs
+	# still with the throttles, the gloves following stick and throttles; the man's and the woman's. The Baz last: it
+	# is registered for the rest of the run.
+	for jet in ["f15i", "f15c"]:
+		if jet == "f15c":
+			Baz.register(s)
+		var id := sim_mission("f15i_ground_cockpit") if jet == "f15i" else 0
+		var tv := await _start(id)
+		var body: Node3D = tv.cockpit_3d.pilot_body
+		check(body != null and body.name == _body(jet), "%s: the man's body (%s)" % [jet, body.name if body else ""])
+		_f15_body(tv, jet)
+		if jet == "f15i":
+			await _past_headrest(tv)
+		await _woman(jet, id)
+
+
+func _f15_body(tv: Node, jet: String) -> void:
+	_gloves_on_grips(tv.cockpit_3d, jet)
+	_legs_still(tv.cockpit_3d, jet)
+	_whole(tv, jet)
+	_off_seat(tv.cockpit_3d, jet)
+	_stick_glove(tv.cockpit_3d, jet)
+	_glove_follows(tv.cockpit_3d, jet)
 
 
 ## The body file's name for `jet`'s 3D cockpit (cockpit3d.gd names the body's node after it).
@@ -83,12 +96,16 @@ func _woman(jet: String, id: int) -> void:
 	check(
 		body != null and body.name == _body(jet, true), "%s: the woman's body (%s)" % [jet, body.name if body else ""]
 	)
-	if jet.begins_with("f16"):
-		_right_glove(tv.cockpit_3d, jet + " (woman)")
-		_left_glove(tv.cockpit_3d, jet + " (woman)")
+	if jet.begins_with("f15"):
+		_f15_body(tv, jet + " (woman)")
 	else:
-		_gloves_on_grips(tv.cockpit_3d, jet + " (woman)")
-	_legs_still(tv.cockpit_3d, jet)
+		if jet.begins_with("f16"):
+			_right_glove(tv.cockpit_3d, jet + " (woman)")
+			_left_glove(tv.cockpit_3d, jet + " (woman)")
+		else:
+			_gloves_on_grips(tv.cockpit_3d, jet + " (woman)")
+		_legs_still(tv.cockpit_3d, jet)
+		_whole(tv, jet + " (woman)")
 	IafPilotLog.set_voice(s.records_db(), s.pilot(), 0)
 
 
@@ -358,7 +375,7 @@ func _right_glove(c3d: Node3D, jet: String) -> void:
 		return
 	var to_model := c3d.global_transform.affine_inverse()
 	var grip := _centre(c3d.find_children("anim00?", "MeshInstance3D", true, false), to_model)
-	var glove := _centre([body], to_model)
+	var glove := _centre([body], to_model, "pilot_glove")  # the glove alone: the sleeve and thigh lie by it
 	check(
 		Vector2(grip.x - glove.x, grip.z - glove.z).length() < 0.03,
 		"%s: the right glove around the stick's grip (grip %s, glove %s)" % [jet, grip, glove]
@@ -440,9 +457,9 @@ func _legs_still(c3d: Node3D, jet: String) -> void:
 
 ## The F-15I's right arm follows its centre stick (cockpit3d.gd _pilot_stick): the body's two stick keys each way
 ## each move the arm (more than 100 vertices by over 1 cm in the model's half size).
-func _stick_glove(c3d: Node3D) -> void:
+func _stick_glove(c3d: Node3D, jet: String) -> void:
 	var keys: Array = c3d._pilot_stick_keys
-	check(keys.size() == 2, "f15i: the body's stick keys (%s)" % [keys])
+	check(keys.size() == 2, "%s: the body's stick keys (%s)" % [jet, keys])
 	var m: ArrayMesh = c3d._pilot.mesh if c3d._pilot != null else null
 	if keys.size() != 2 or m == null:
 		return
@@ -459,7 +476,7 @@ func _stick_glove(c3d: Node3D) -> void:
 					moved += int(d.length() > 0.01)
 			check(
 				moved > 100,
-				"f15i: the stick key %s moves the right arm (%d vertices)" % [m.get_blend_shape_name(key), moved]
+				"%s: the stick key %s moves the right arm (%d vertices)" % [jet, m.get_blend_shape_name(key), moved]
 			)
 
 
@@ -474,11 +491,11 @@ func _gloves_on_grips(c3d: Node3D, jet: String) -> void:
 	var to_model := c3d.global_transform.affine_inverse()
 	for name in ["side_stick", "throttle"]:
 		var box := _rest_box(c3d, name, to_model)
-		# The F-15I has two throttle levers (`throttle` the right one) and one hand over both heads.
+		# An F-15 has two throttle levers (`throttle` the right one) and one hand over both heads.
 		if name == "throttle" and c3d.find_child("throttle_l", true, false) != null:
 			box = box.merge(_rest_box(c3d, "throttle_l", to_model))
 		var grip := box.get_center()
-		if jet.begins_with("f15i"):  # the grips at the top: the centre stick's, the two throttles' heads
+		if jet.begins_with("f15"):  # the grips at the top: the centre stick's, the two throttles' heads
 			grip.y = box.end.y - (0.03 if name == "side_stick" else 0.015)
 		var near := _points(
 			[body], to_model * body.global_transform, func(g: Vector3) -> bool: return g.distance_to(grip) < 0.04
@@ -500,9 +517,50 @@ func _rest_box(c3d: Node3D, name: String, to_model: Transform3D) -> AABB:
 	return (to_model * mi.get_parent().global_transform * rest) * mi.get_aabb()
 
 
-## The F-15I's left glove goes with its levers from OFF to full (cockpit3d.gd _pilot_throttle): the vertices around the
-## grips move by the shape keys as far as the right lever slides (the model's -z forward), within 2 mm.
-func _glove_follows(c3d: Node3D) -> void:
+## The pilot's body is whole looking back (tools/f16d/pilot.py): straight down from round the eye, forward of the seat's
+## back, the cloth of the chest, the neck's cap or the back lies within 35 cm; the shoulders are not cut by the near
+## plane, 5 cm of the real jet or less.
+func _whole(tv: Node, jet: String) -> void:
+	var c3d: Node3D = tv.cockpit_3d
+	var k := float(c3d.meta.get("scale", 1.0))
+	var mi: MeshInstance3D = c3d._pilot
+	var to_eye := c3d.global_transform.affine_inverse() * mi.global_transform
+	to_eye.origin -= c3d._v3(c3d.meta.eye)
+	# In centimetres: the ray test drops faces with an area under 1e-5.
+	var cm := TriangleMesh.new()
+	cm.create_from_faces(to_eye.scaled(Vector3.ONE * 100.0 / k) * mi.mesh.get_faces())
+	var deepest := 0.0
+	for z in range(-4, 3 if jet.begins_with("f15") else 13):
+		for x in range(-5, 6):
+			var hit: Dictionary = cm.intersect_ray(Vector3(x + 0.13, 0.0, z + 0.07), Vector3.DOWN)
+			deepest = maxf(deepest, INF if hit.is_empty() else -hit.position.y)
+	check(deepest < 35.0, "%s: the neck closed and the back whole (%.0f cm down)" % [jet, deepest])
+	if c3d.meta.has("scale"):
+		check(
+			tv.camera.near <= 0.05 * k + 1e-6,
+			"%s: the near plane short of the shoulders (%.3f)" % [jet, tv.camera.near]
+		)
+
+
+## The F-15s' shoulders and back stand ahead of the seat's back, 5 cm behind the eye (tools/f16d/pilot.py `seated`):
+## no point of the body under the headrest and between the seat's sides is further aft.
+func _off_seat(c3d: Node3D, jet: String) -> void:
+	var to_model: Transform3D = c3d.pilot_body.get_parent().global_transform.affine_inverse()
+	var eye: Vector3 = c3d._v3(c3d.meta.eye)
+	var k := float(c3d.meta.scale)
+	var aft := -INF
+	for mi: MeshInstance3D in c3d.pilot_body.find_children("*", "MeshInstance3D", true, false):
+		for g: Vector3 in _points([mi], to_model * mi.global_transform, func(_g: Vector3) -> bool: return true):
+			var p := (g - eye) / k
+			if absf(p.x) < 0.2 and p.y > -0.35:
+				aft = maxf(aft, p.z)
+	check(aft > 0.0 and aft < 0.045, "%s: the shoulders ahead of the seat's back (%.3f m aft of the eye)" % [jet, aft])
+
+
+## An F-15's left glove goes with its levers from OFF to full (cockpit3d.gd _pilot_throttle): the vertices around the
+## grips move by the shape keys as far as the right lever slides (the model's -z forward), within 2 mm; the F-15I
+## woman's within 6 mm, as her hand turns at full throttle and goes 5 mm past the lever.
+func _glove_follows(c3d: Node3D, jet: String) -> void:
 	var body: MeshInstance3D = c3d._pilot
 	var m: ArrayMesh = body.mesh
 	var xf := c3d.global_transform.affine_inverse() * body.global_transform
@@ -530,31 +588,34 @@ func _glove_follows(c3d: Node3D) -> void:
 		var hand := sum / maxi(n / 2, 1)
 		var lever: float = -c3d._angle(c3d.meta.animations.throttle[0])
 		check(
-			n > 200 and absf(hand - lever) < 0.002,
-			"f15i: the glove with the lever at %.1f (%.4f, %.4f m)" % [v, hand, lever]
+			n > 200 and absf(hand - lever) < (0.006 if jet == "f15i (woman)" else 0.002),
+			"%s: the glove with the lever at %.1f (%.4f, %.4f m)" % [jet, v, hand, lever]
 		)
 
 
 ## The centre of `meshes`' vertices right of x 0.2, y 0.29-0.35, z -3.6 to -3.3 (the stick's grip and the hand on it);
 ## Vector3.INF when none is there, so the distance check fails.
-func _centre(meshes: Array, to_model: Transform3D) -> Vector3:
+func _centre(meshes: Array, to_model: Transform3D, material := "") -> Vector3:
 	var all := []
 	for mi: MeshInstance3D in meshes:
 		all.append_array(
 			_points(
 				[mi],
 				to_model * mi.global_transform,
-				func(g: Vector3) -> bool: return g.x > 0.2 and g.y > 0.29 and g.y < 0.35 and g.z > -3.6 and g.z < -3.3
+				func(g: Vector3) -> bool: return g.x > 0.2 and g.y > 0.29 and g.y < 0.35 and g.z > -3.6 and g.z < -3.3,
+				material
 			)
 		)
 	return _mean(all)
 
 
-## `meshes`' vertices through `xf` that pass `keep`.
-func _points(meshes: Array, xf: Transform3D, keep: Callable) -> Array:
+## `meshes`' vertices through `xf` that pass `keep`, of the surfaces with the material `material` ("" all).
+func _points(meshes: Array, xf: Transform3D, keep: Callable, material := "") -> Array:
 	var out := []
 	for mi: MeshInstance3D in meshes:
 		for si in mi.mesh.get_surface_count():
+			if material != "" and mi.mesh.surface_get_material(si).resource_name != material:
+				continue
 			for v: Vector3 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
 				var g := xf * v
 				if keep.call(g):
@@ -634,8 +695,21 @@ func _event(e: InputEvent) -> void:
 	await frames(1)
 
 
+## Mission `id` flown to its first frames; 0: the F-15I's ground check in the Baz (_f15c_jet.gd).
 func _start(id: int) -> Node:
-	load("res://flight/fly.gd").start(id)
+	var fly: GDScript = load("res://flight/fly.gd")
+	if id == 0:
+		var s := settings()
+		var name := "f15i_ground_check"
+		var m: Dictionary = s.load_json(s.converted(s.missions_folder()).path_join(name + ".json"))
+		Baz.rebadge(m)
+		fly.set_jet(m)
+		s.arm_loadouts = {}
+		s.mission_files_override = [{"name": name, "data": m}]
+		s.mission_id = int(m.sim.menu_id)
+		change_scene_to_file("res://shared/terrain/terrain_view.tscn")
+	else:
+		fly.start(id)
 	await frames(2)
 	var tv: Node = null
 	while tv == null or tv.get("flight") == null or tv.waiting_for_ground:

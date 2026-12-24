@@ -33,6 +33,15 @@ const C4B := [
 const Shot := preload("res://tests/_controls_shot.gd")
 
 
+## The cockpit's command path to nowhere (the commands are test_switches_click's). A switch reads its flight off it
+## (terrain_view.gd): one with no jet systems' switches and no weapons, so nothing answers and puts a switch back.
+class NoFlight:
+	const JET_SWITCHES := []
+
+	func run(_cmd: Array) -> void:
+		pass
+
+
 func run() -> void:
 	await require_data()
 	var fly_gd: GDScript = load("res://flight/fly.gd")
@@ -48,7 +57,8 @@ func run() -> void:
 		check(c3d != null and c3d.clickable != null, "%s: the clickable controls" % id)
 		if c3d == null or c3d.clickable == null:
 			continue
-		c3d.command = func(_cmd): pass  # the table rows' commands are test_switches_click's
+		var none := NoFlight.new()
+		c3d.command = none.run
 		var ctl = c3d.clickable
 		var found := {}
 		for e in ctl._controls:

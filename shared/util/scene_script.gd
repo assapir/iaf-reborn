@@ -1,17 +1,32 @@
 # Base for the scripted runs (-s): the headless Godot tests (tools/test.sh, through tests/godot/base.gd) and the pilot
 # guides' shots (iaf-reborn/setup/guide_shots.gd, which a release bundle runs too, so this lives in the projects). Run
 # with IAF_DEFAULT_SETTINGS=1 so the player's settings are never read or written. Prints PASS/FAIL lines and exits 1 on
-# any failure.
+# any failure, a script error included.
 # A test script compiles before the autoloads exist: game scripts that use Settings are load()ed in
 # run(), not preloaded.
 extends SceneTree
 
 var failures := 0
+var _script_errors := ScriptErrors.new()
+
+
+## Counts the run's script errors: one ends its function early, so the checks after it never ran.
+class ScriptErrors:
+	extends Logger
+	var n := 0
+
+	func _log_error(_fn, _file, _line, _code, _why, _notify, error_type: int, _traces) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			n += 1
 
 
 func _initialize() -> void:
+	OS.add_logger(_script_errors)
 	await process_frame
 	await run()
+	OS.remove_logger(_script_errors)
+	if _script_errors.n > 0:
+		check(false, "no script errors (%d)" % _script_errors.n)
 	print("RESULT %s" % ("FAIL" if failures > 0 else "PASS"))
 	await _quit(1 if failures > 0 else 0)
 

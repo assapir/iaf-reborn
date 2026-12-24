@@ -41,8 +41,13 @@ ROOT_AT = Vector((0.001, 0.001, 0.001))
 # glove's middle sits on its grip (the throttle at rest; test_cockpit_view.gd); `ankle`: the left ankle joint (the right one mirrored); `knee_out`: how far out of the hip-ankle line the
 # knees go (m). The grips are measured on each cockpit model (f16.glb anim006, the stick's grip, and THROTTLE's head;
 # f35i.glb side_stick and throttle; f15i.glb side_stick, the centre stick, and throttle, both throttles' heads).
+# `back`: the seat back's face, rows of (height about the eye, how far aft of it), where the seat stands nearer the
+# eye than the torso is deep (`seated`).
 # `stick_anim`, `stick_pivot`: a stick that turns in the game (the F-15I's centre stick, its record in <model>.json
 # and its node's origin about the eye, m): the right arm follows it in shape keys (STICK_KEYS).
+# `reach`, `lean`: to grips far ahead both shoulders rolled forward (deg, the collarbones turned about the vertical)
+# and the upper back bent forward (deg; the woman's, whose arms are shorter); the left hand then keeps the turn it has at
+# rest over the throttle's whole travel, so it stays put on the lever.
 JETS = {
     # The F-16: the ACES II seat leans back 30°. The pedals: FlightGear's F-16 boots' soles (toes 1.07 m ahead of the
     # eye, 0.61 m under it). The throttle turns about its pivot (f16.glb's THROTTLE node), 40° either way (f16.json
@@ -61,8 +66,14 @@ JETS = {
     # throttles slide (f15i.json throttle), the stick turns 9° about its foot (f15i.json side_stick).
     "f15i": {"recline": 10.0, "stick": Vector((0.017, -0.60, -0.375)), "throttle": Vector((-0.33, -0.42, -0.215)),
              "ankle": Vector((-0.17, -1.0, -0.78)), "knee_out": 0.07,
+             "back": [(-0.45, -0.015), (-0.35, 0.035)],
              "stick_anim": "side_stick", "stick_pivot": Vector((0.0, -1.0, -0.36))},
 }
+# The F-15C: the F-15I's seat and pedals; its throttles stand 14 cm further ahead and 5.5 cm lower, its stick 6 cm ahead
+# with a taller grip (f15c.glb, tools/f15c/cockpit3d.py).
+JETS["f15c"] = JETS["f15i"] | {"stick": Vector((0.02, -0.546, -0.431)), "throttle": Vector((-0.329, -0.475, -0.342)),
+                               "stick_pivot": Vector((0.0, -1.0, -0.42)), "reach": 45.0 if FEMALE else 35.0,
+                               "lean": 15.0 if FEMALE else 0.0}
 JET = JETS[MODEL]
 META = json.load(open(os.path.join(os.path.dirname(OUT), MODEL + ".json")))
 EYE = Vector(META["eye"])
@@ -189,6 +200,39 @@ SX = {"l": 1.0, "r": -1.0}  # the body's left is +X
 hz = hip["l"].z
 sh_z = bones["clavicle_l"][1].z
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+
+def texel_m(o, size):
+    """The suit's mean size of one texel on the body (m)."""
+    uv = o.data.uv_layers.active.data
+    area = uv_area = 0.0
+    for p in o.data.polygons:
+        area += p.area
+        u = [uv[i].uv for i in p.loop_indices]
+        uv_area += abs(sum(u[i].x * u[i - 1].y - u[i - 1].x * u[i].y for i in range(len(u)))) / 2.0
+    return math.sqrt(area / (uv_area * size[0] * size[1]))
+
+
+# The collar closed: the head and neck are gone, and looking back and down the eye saw into the torso through it. Only
+# the widest rim (the neck's; the collar's and the zip's own slits stay), its cap sunk 6 cm so it lies inside the suit
+# and never on it. Its cloth is a blank part of the coverall's sheet, flat and at the suit's own scale.
+CAP_UV = Vector((0.83, 0.57))
+uv_m = texel_m(cloth, (1, 1))
+bm = bmesh.new()
+bm.from_mesh(cloth.data)
+rim = [e for e in bm.edges if e.is_boundary and all(v.co.z > sh_z and abs(v.co.x) < 0.15 for v in e.verts)]
+caps = bmesh.ops.holes_fill(bm, edges=rim, sides=0)["faces"]
+neck = max(caps, key=lambda f: max(v.co.x for v in f.verts) - min(v.co.x for v in f.verts))  # the widest
+bmesh.ops.delete(bm, geom=[f for f in caps if f is not neck], context="FACES_ONLY")
+print("PILOT collar closed, rim of", len(neck.verts))
+cap = bmesh.ops.poke(bm, faces=[neck])
+uv = bm.loops.layers.uv.active
+mid_cap = cap["verts"][0].co.copy()
+for f in cap["faces"]:
+    for c in f.loops:
+        c[uv].uv = CAP_UV + (c.vert.co - mid_cap).xy / uv_m
+cap["verts"][0].co.z -= 0.06
+bm.to_mesh(cloth.data)
+bm.free()
 
 
 # --- Our gear's outlines are planes: the suit is split along each before the faces are picked by their centres, so
@@ -434,17 +478,6 @@ def noise(shape, size, rng):
     return 0.5 + 0.5 * np.clip(n / (3.0 * n.std()), -1.0, 1.0)
 
 
-def texel_m(o, size):
-    """The suit's mean size of one texel on the body (m)."""
-    uv = o.data.uv_layers.active.data
-    area = uv_area = 0.0
-    for p in o.data.polygons:
-        area += p.area
-        u = [uv[i].uv for i in p.loop_indices]
-        uv_area += abs(sum(u[i].x * u[i - 1].y - u[i - 1].x * u[i].y for i in range(len(u)))) / 2.0
-    return math.sqrt(area / (uv_area * size[0] * size[1]))
-
-
 for m in cloth.data.materials[:1]:
     m.name = "pilot_suit"
     nodes = m.node_tree.nodes
@@ -632,8 +665,21 @@ def curl(s, deg_fingers, deg_thumb):
         b.rotation_euler.x = math.radians(deg) * (1.0 if z.dot(n) > 0.0 else -1.0)
 
 
+def swing(name, deg, axis):
+    """The bone `name` turned `deg` about the world's `axis` at its head."""
+    b = pb[name]
+    at = Matrix.Translation(rig.matrix_world @ b.head)
+    turn = at @ Matrix.Rotation(math.radians(deg), 4, axis) @ at.inverted()
+    b.matrix = rig.matrix_world.inverted() @ turn @ rig.matrix_world @ b.matrix
+    bpy.context.view_layer.update()
+
+
+if "lean" in JET:
+    swing("spine_03", -JET["lean"], "X")
 hand = {}
 for s, throttle in (("r", False), ("l", True)):
+    if "reach" in JET:
+        swing("clavicle_" + s, JET["reach"] * (1.0 if s == "r" else -1.0), "Z")
     curl(s, 45.0 if throttle else 62.0, 25.0)
     rest = palm(s)[1]
     turn = empty("turn_" + s, Vector())
@@ -646,7 +692,7 @@ for s, throttle in (("r", False), ("l", True)):
     elbow = sh + Vector((0.12 if s == "l" else -0.12, -0.05, -0.30))
     wrist = empty("wrist_" + s, sh)
     hand[s] = (wrist, turn, ik("lowerarm_" + s, wrist, empty("elbow_pole_" + s, elbow)), elbow)
-    if s == "r" and "stick_anim" in JET:
+    if s == "r" and "stick_anim" in JET and "reach" not in JET:
         # The centre stick lies further ahead than the arm alone reaches (the woman's by 10 cm): the shoulder comes
         # forward too, as a seated pilot's does reaching it.
         hand[s][2].chain_count = 3
@@ -685,6 +731,59 @@ def posed(vs=None):
         assert tw > 0.0, f"vertex {v.index} on no bone"
         out[i] = acc / tw
     return list(out.values()) if vs is None else out
+
+
+def ease(a, b, x):
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+# The torso is pressed flat over this depth ahead of the seat's face; a shoulder's joint is this far ahead of the face;
+# the collar's points are pressed down to this height about the eye, over this depth (m).
+PRESS, JOINT, COLLAR = 0.09, 0.035, (-0.14, 0.02)
+
+
+def pressed(v, start, depth):
+    """`v` past `start` squeezed into `depth` past it, its order kept."""
+    return v if v <= start else start + depth * (1.0 - math.exp((start - v) / depth))
+
+
+def seated(pts):
+    """`pts` (all the body's, as posed now) clear of the seat's back (JET "back"), which cut the shoulders off along its
+    frame's own edges: each shoulder comes forward until its joint is JOINT ahead of the seat's face, the upper arm
+    turning about the elbow, the forearm and the hand as they are; then what is still behind is pressed flat ahead of
+    the face, in order (the straps stay over the suit). Under the ribs the back sinks into the cushion as before,
+    unseen."""
+    rows = JET.get("back")
+    if rows is None:
+        return pts
+
+    def face(up):
+        return float(np.interp(up, [h for h, _ in rows], [a for _, a in rows]))
+
+    out = [godot(p - eye_b) for p in pts]
+    free = [0.0] * len(out)  # how far down an upper arm: past the seat's side, not pressed
+    for s in "lr":
+        sh = godot(rig.matrix_world @ pb["upperarm_" + s].head - eye_b)
+        el = godot(rig.matrix_world @ pb["upperarm_" + s].tail - eye_b)
+        by = Vector((0.0, 0.0, min(face(sh.y) - JOINT - sh.z, 0.0)))
+        arm, new = sh - el, sh + by - el
+        turn = arm.rotation_difference(new).to_matrix()
+        print(f"PILOT {s} shoulder {round(-by.z, 3)} m forward of", tuple(round(c, 3) for c in sh))
+        for i, v in enumerate(body.data.vertices):
+            w = {BONE_OF.get(g.group): g.weight for g in v.groups}
+            wa, wc = w.get("upperarm_" + s, 0.0), w.get("clavicle_" + s, 0.0)
+            if wa + wc > 0.0:
+                p = out[i] - el
+                t = p.dot(arm) / arm.length_squared  # 0 the elbow, 1 the shoulder
+                moved = turn @ p + new.normalized() * (new.length - arm.length) * t
+                out[i] = out[i] + (moved - p) * wa + by * wc
+                free[i] = wa * (1.0 - ease(0.3, 0.8, t))
+    for g, f in zip(out, free):
+        k = (1.0 - ease(0.25, 0.32, abs(g.x))) * ease(-0.55, -0.40, g.y) * (1.0 - f)
+        g.z += (pressed(g.z, face(g.y) - PRESS, PRESS) - g.z) * k
+        g.y = pressed(g.y, *COLLAR)
+    return [eye_b + blender(g) for g in out]
 
 
 # --- Clear of the cockpit (the user, 2026-12-04: "the body are passing through the central console"): the cockpit's
@@ -961,7 +1060,10 @@ for name in (None,) + KEYS:
         ARM_AT[name] = t
         throttle(name)
 
-    descend(f"l arm at {name or 'rest'}", LEFT_ARM_MOVES, place_arm_l,
+    moves = LEFT_ARM_MOVES
+    if name and "reach" in JET:
+        moves = moves | {k: (ARM_AT[None][k],) for k in ("wrist_pitch", "wrist_yaw")}
+    descend(f"l arm at {name or 'rest'}", moves, place_arm_l,
             lambda name=name: sum(clashes(arm_l, skip=LEVER if name else ()).values()))
 got_r = place_hand("r", target(JET["stick"]))
 got_l = throttle(None)
@@ -971,7 +1073,7 @@ print("PILOT left palm", godot(got_l) - EYE, "on the throttle", JET["throttle"])
 keys = {}
 for name in KEYS:
     throttle(name)
-    keys[name] = posed()
+    keys[name] = seated(posed())
 got_l = throttle(None)
 # A stick that turns (JET "stick_anim": the F-15I's centre stick): the right glove on its grip at each record's full
 # turn either way, a shape key each (stick_<record>_pos / _neg; cockpit3d.gd _pilot_stick), the hand turned with the
@@ -990,10 +1092,10 @@ if "stick_anim" in JET:
             turn_r.rotation_quaternion = r.to_quaternion() @ q_r
             got = place_hand("r", piv + r @ (target(JET["stick"]) - piv))
             print(f"PILOT right palm at stick_{i}_{sign}", godot(got) - EYE)
-            keys[f"stick_{i}_{sign}"] = posed()
+            keys[f"stick_{i}_{sign}"] = seated(posed())
     turn_r.rotation_quaternion = q_r
     got_r = place_hand("r", target(JET["stick"]))
-pose = posed()
+pose = seated(posed())
 ALL = [i for i in faces_on(("",)) if i not in FEET]
 half = {name + " half-way": [a.lerp(b, 0.5) for a, b in zip(pose, keys[name])] for name in keys}
 for name, pts in [("rest", pose)] + list(keys.items()) + list(half.items()):
@@ -1021,36 +1123,7 @@ for name, pts in keys.items():
     for i, p in enumerate(pts):
         k.data[i].co = to_model @ p - ROOT_AT
 
-# What the eye never sees goes: the faces whose centres no eye reaches (none in the throttle's poses either), kept two
-# faces wide round what it does. The eyes: the head upright, bent forward looking down (terrain_view.gd
-# LOOK_DOWN_LEAN, turned with the head's yaw, never aft) and leaned looking back (LOOK_BACK_LEAN).
-bends = [Vector((-0.2 * math.sin(math.radians(a)), -0.06, -0.2 * abs(math.cos(math.radians(a)))))
-         for a in (-90, -60, -30, 0, 30, 60, 90)]
-eyes = [eye_b + blender(o) for o in [Vector()] + bends + [Vector((0, 0.1, -0.1)) + b for b in [Vector()] + bends]]
-polys = [tuple(p.vertices) for p in body.data.polygons]
-seen = set()
-for pts in [pose] + list(keys.values()):
-    bvh = BVHTree.FromPolygons(pts, polys)
-    for i, f in enumerate(polys):
-        if i in seen:
-            continue
-        c = sum((pts[j] for j in f), Vector()) / len(f)
-        for e in eyes:
-            d = c - e
-            if bvh.ray_cast(e, d, d.length - 0.003)[0] is None:
-                seen.add(i)
-                break
-bm = bmesh.new()
-bm.from_mesh(body.data)
-bm.faces.ensure_lookup_table()
-keep = {bm.faces[i] for i in seen}
-for _ in range(2):
-    keep |= {g for f in keep for v in f.verts for g in v.link_faces}
-bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in keep], context="FACES_ONLY")
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-bm.to_mesh(body.data)
-bm.free()
-print("PILOT seen", len(seen), "of", len(polys), "faces; kept triangles", tris(body))
+print("PILOT body triangles", tris(body))
 body.vertex_groups.clear()
 bpy.data.objects.remove(rig)
 for o in list(scene.objects):
