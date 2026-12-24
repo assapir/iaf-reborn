@@ -8,10 +8,12 @@ lights (`pdl_l`, `pdl_r`), which `shared/ai/tanker.gd` moves and lights.
 | file | aircraft | dimensions used | source |
 |---|---|---|---|
 | `kc46.glb` | KC-46A Pegasus (IAF: Gideon), a Boeing 767-2C | 50.5 m long, 47.6 m span, 15.9 m high; the 767's 5.03 m wide fuselage and 31.5° wing sweep; two engines; the boom 57.5 ft at full extension | Boeing, "KC-46 Pegasus" product page[^boeing46]; the 767's body and sweep: Wikipedia, "Boeing 767"[^w767] (taken for the KC-46: inferred) |
-| `reem.glb` | Boeing 707-320C (IAF: Re'em) | 46.6 m long, 44.4 m span, 12.9 m high, a 3.76 m wide fuselage, 35° sweep, four engines; the KC-135's boom, 47 ft at full extension | Wikipedia, "Boeing 707"[^w707]; the boom: US Patent 4,129,270[^pat] |
+| `reem.glb` | Boeing 707-320C (IAF: Re'em) | 46.6 m long, 44.4 m span, 12.9 m high, a 3.76 m wide fuselage, four engines; the KC-135's boom, 47 ft at full extension | Wikipedia, "Boeing 707"[^w707]; the boom: US Patent 4,129,270[^pat]; every other measure from the photographs below |
 
-Every shape between those figures (the nose and tail profiles, the nacelles, the tail surfaces, the boom's
-ruddevators) is inferred, by eye. Licence: the repository's.
+The KC-46A's shapes between those figures (the nose and tail profiles, the nacelles, the tail surfaces, the boom's
+ruddevators) are inferred, by eye. Licence: the repository's.
+
+## The KC-46A
 
 The KC-46A's paint and details were matched in the sim, from the same camera, to US Air Force photographs on Wikimedia
 Commons (25 November 2026; reference only, none shipped): in flight from the left[^p-side], refuelling an F-16 from
@@ -30,11 +32,42 @@ stepping down to its tip with its latches. Inferred: the IAF roundels (`tools/ei
 USAF star sits and on the wings (no photograph of an IAF KC-46A was found), the bands' lengths, the panel lines',
 antennas' and doors' places, the nozzle's light.
 
-The Re'em's paint was matched to photographs of IAF 707s No. 275 in flight with its boom down[^r-275] and No. 272
-on approach[^r-272] (reference only, none shipped): white all over, the belly a shade greyer in shade, the radome
-white, a row of cabin windows a side, the doors outlined in yellow, a small blue star aft above the windows and on the
-nose, the black tail number on the fin (275), bare-metal exhausts, a dark grey boom with red and yellow rings by the
-nozzle. Its boom has the KC-46A's shape (inferred; its own is a KC-135-type boom).
+## The Re'em
+
+Shape, paint and markings follow photographs of the IAF's own 707s on Wikimedia Commons (reference only, none shipped).
+
+### How the Re'em was measured
+
+The cameras of six photographs (No. 275 in flight from the left rear[^r-275], No. 275 from below[^r-below], No. 272 on
+approach[^r-272], No. 272 taking off[^r-nellis], No. 260 taking off[^r-260], and an IAF 707-344C from the side[^r-side]) were solved
+together with 22 points of the aircraft, held to the published span, length and tailplane span. The points fall back on
+the photographs within 3 to 7 pixels (root mean square, pictures 1,024 to 1,920 pixels wide). The figures are the
+`REEM_` tables in `tools/tanker/build.py`; the model was then drawn from the same cameras and laid over the photographs.
+
+### What the photographs show
+
+| part | what it looks like | photographs |
+|---|---|---|
+| nacelle, front | a thin bare-metal lip round a pale inlet, the fan with a pale spinner; behind the lip a ring of blow-in doors; the fan cowl, 1.7 m long and the widest part | [^r-260] [^r-nellis] [^r-taxi] |
+| nacelle, middle | a step with a dark gap facing aft, where the fan's air leaves; then the core cowl, narrower and longer, its underside fuller with the fan's ducts | [^r-275] [^r-272] |
+| nacelle, rear | a bare-metal tail pipe that narrows to a round, open, dark nozzle; no plug is seen in it | [^r-275] [^r-272] |
+| engine places | 10.3 m and 16.2 m from the middle, the inlets 16.9 m and 21.6 m aft of the nose, 5.6 m long | the six |
+| pylons | slim, from the nacelle's top to the wing's leading edge and back under the wing; on three of the four the front carries a rounded fairing with a small inlet, the left outer one has none | [^r-front] [^r-260] [^r-nellis] [^r-275] |
+| wing and tail | a straight leading edge, the trailing edge with a kink by the inner engine; a thin rod aft of each wingtip; the fin with a fillet at its root and a probe forward of its tip; a blunt tail end | [^r-below] [^r-below2] [^r-275] [^r-side] |
+| paint | the upper half and the fin white; the lower half grey, the line just under the windows; the wings and the tailplane grey below; the nose's tip black | [^r-nose] [^r-nose2] [^r-nellis] [^r-260] |
+| markings | the black number on the nose and the fin; 120 Squadron's badge on the nose; aft of the last door a blue star, on a white disc; doors and exits outlined in yellow; a red stripe on the belly under the wing, right of the middle; no roundel under the wing | [^r-nose] [^r-below] [^r-below2] [^r-260] |
+| boom | dark grey, thick at the hinge, slim, a bulge at the ruddevators and a slim open end; the telescope green, yellow with marks, red, then bare metal; on the black ruddevators DESERT on the left one's outer face and the right one's inner face[^r-275], GIANTS on the right one's outer face[^r-below] | [^r-275] [^r-below] |
+
+### Choices and what is open
+
+- The nose follows the photographs of 2007 to 2023: a black tip and the number. In No. 275's picture in flight[^r-275]
+  (published by June 2024, its day unknown) the tip is white and no number is seen.
+- The badge is a plain blue disc: its drawing is finer than the model shows from a receiver's place.
+- The star's disc on No. 275's left side is inferred from its right side[^r-below2] and from No. 260[^r-260].
+- Dark panels along the wing's and the tailplane's trailing edges, seen from below[^r-below] [^r-below2], are left out.
+- Open, in no photograph found: the wing's upper side (it carries no markings on the model), the left ruddevator's inner
+  face (it has no lettering), the nozzle's inside.
+- The nozzle assembly at the telescope's end has the KC-46A's shape (inferred).
 
 [^boeing46]: <https://www.boeing.com/defense/tankers-and-transports/kc-46-pegasus>
 [^w707]: <https://en.wikipedia.org/wiki/Boeing_707>
@@ -54,3 +87,22 @@ nozzle. Its boom has the KC-46A's shape (inferred; its own is a KC-135-type boom
   <https://commons.wikimedia.org/wiki/File:Boeing_707-3P1C_(KC)_No.275_Re%27em_of_the_Israeli_Air_Force.jpg>
 [^r-272]: "Boeing KC-707 Re'em '272'", Alan Wilson, CC BY-SA 2.0:
   <https://commons.wikimedia.org/wiki/File:Boeing_KC-707_Re%E2%80%99em_%E2%80%98272%E2%80%99_(48644154358).jpg>
+[^r-side]: "Israeli Air Force Boeing 707-344C Re'em Freer", Mike Freer, GFDL 1.2:
+  <https://commons.wikimedia.org/wiki/File:Israeli_Air_Force_Boeing_707-344C_Re%27em_Freer.jpg>
+[^r-below]: "Independence 150421 Reem 01", No. 275, 15 April 2021, Oren Rozen, CC BY-SA 4.0:
+  <https://commons.wikimedia.org/wiki/File:Independence_150421_Reem_01.jpg>
+[^r-below2]: "Hatzerim 280616 Karnaf Reem 01", No. 275, 28 June 2016, Oren Rozen, CC BY-SA 4.0:
+  <https://commons.wikimedia.org/wiki/File:Hatzerim_280616_Karnaf_Reem_01.jpg>
+[^r-260]: "IAF in Falcon Strike 21, June 2021. XII", No. 260, 13 June 2021, Amit Agronov, CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:IAF_in_Falcon_Strike_21,_June_2021._XII.jpg>
+[^r-nellis]: "230320-F-UT528-1004 - Red Flag-Nellis 23-2 Operations", No. 272, 20 March 2023, William Lewis, US Air Force,
+  public domain:
+  <https://commons.wikimedia.org/wiki/File:230320-F-UT528-1004_-_Red_Flag-Nellis_23-2_Operations.jpg>
+[^r-nose]: "RamatDavid 020517 Reem 01", No. 275, 2 May 2017, Oren Rozen, CC BY-SA 4.0:
+  <https://commons.wikimedia.org/wiki/File:RamatDavid_020517_Reem_01.jpg>
+[^r-nose2]: "275 KC-707 Reem 120 Sqdn IDFAF", 21 March 2007, Jerry Gunner, CC BY 2.0:
+  <https://commons.wikimedia.org/wiki/File:275_KC-707_Reem_120_Sqdn_IDFAF_(2999888052).jpg>
+[^r-taxi]: "KC-707 Reem 120 Sqdn IDFAF", No. 275, 21 March 2007, Jerry Gunner, CC BY 2.0:
+  <https://commons.wikimedia.org/wiki/File:KC-707_Reem_120_Sqdn_IDFAF_(2999494818).jpg>
+[^r-front]: "IAF TLV 260412 Fuel 01", 26 April 2012, Oren Rozen, CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:IAF_TLV_260412_Fuel_01.JPG>

@@ -114,7 +114,8 @@ No iaf.org.il page came up for these (open). The radio calls' Hebrew (§8.4) is 
 
 - **Type:** the KC-46A Gideon, the IAF's new tanker (§1); the 707 Re'em, which still serves, is the second type. A
   tanker is one record of figures in the AI's crate and one model. Both models are ours, low-poly, from the
-  published dimensions (no free model was on disk), built by a script of our own.
+  published dimensions (no free model was on disk), built by a script of our own; the Re'em's shape is measured in
+  photographs of the IAF's 707s ([SOURCES.md](../../../shared/extra/models/tanker/SOURCES.md)).
 - **Where:** a tanker is there only when the flight has one: a mission's flag, or Scramble's draw (not every flight;
   the user, 25 November 2026). It flies a left-hand racetrack, legs 50 NM long and 20 NM apart (§4), at 30,000 ft and
   310 KCAS: 480 kt true (ISA; inferred conversion), so its turns are flown at 18.6° of bank. The track is a path, not
