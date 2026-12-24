@@ -590,7 +590,7 @@ start-up / take-off, 2021 / 2022 Ramat David, 2031 / 2032 Nevatim, 2041 / 2042 H
 `modern-iaf/tests/_training_shot.gd` takes the pictures in a real render (its header).
 
 ## 11. The pilot's checklist notebook
-Every flight of the sim carries a paper notebook on the pilot's right thigh (the user's decisions of 2026-11-13: "a
+Every flight of the sim carries a paper notebook (the user's decisions of 2026-11-13: "a
 checklist notebook that opens on a key press, in every mission"; look A of the second mock-up approved the same day).
 `modern-iaf/flight/notebook.gd` draws the notebook; `modern-iaf/flight/kneeboard.gd` gathers the flight's facts and
 places it; the pages' blocks, their cutting into pages, the turns, the runway row and the current item's hint are
@@ -600,12 +600,27 @@ places it; the pages' blocks, their cutting into pages, the turns, the runway ro
 other) raises it and stows it again. The flight keeps running. The notebook itself names no key. It has its own key (the user, 2026-11-13: "Give
 notebook its own key"); K is the GPS bomb's PRE / VIS switch ([weapons.md](../../docs/weapons.md) §13.2).
 
-**Stowed** it lies on the right thigh in the 3D cockpit, a 13 cm board (its place and tilt per cockpit model:
-`stowed` in `data/notebook.json`). The notebook is drawn into a texture only when its page changes (a step taken, a
-turn), so stowed it costs one textured quad.
+**Stowed** it is out of sight: nothing of it stands in the 3D cockpit, in any jet (the user, 2026-12-24: "the checklist
+board is a bit strange in the air"). **Raised** while the checklist has an item to do now, it opens at that item: the
+current step is one key away in every flight.
+
+Tested and dropped (2026-12-24): a board clipped to the cockpit's side or frame, covering nothing. From the pilot's eye
+rays 1° apart (110° to each side, 45° up to 75° down) found what stands in each direction. The largest
+upright board that hides no clickable control, no display and no outside view, at 1920 x 1080 in the wide view, with
+everything else counted as free (panel plates, printed labels, consoles, the throttle), so each figure is the most a
+place could offer:
+
+| jet | the board's width | its body text (15 px raised) | where |
+|---|---|---|---|
+| F-16D, F-16I | 13° (239 px) | 8 px | 65° left, 49° down |
+| F-15I | 20° (369 px) | 12 px | 58° left, 62° down |
+| F-15C | 20° (369 px) | 12 px | 95° right, 51° down |
+| F-35I | 28° (522 px) | 17 px | 35° left, 57° down |
+
+The F-16s have no place for a readable board, and the jets stay alike, so no jet has one.
 
 **Raised** it is a 460 x 620 px panel (at the 1080-high canvas) at the screen's lower right, 26 px from the edge, in
-Hebrew too (the thigh's side), never the screen's centre. A start-up mission starts with it raised at its CHECKLIST
+Hebrew too, never the screen's centre. A start-up mission starts with it raised at its CHECKLIST
 page; every other flight starts with it stowed. In Hebrew the page is mirrored: the tabs run down the board's left
 edge, the text right to left.
 
@@ -692,16 +707,12 @@ terms (the extinguisher, the relight from OFF); its weapons page holds the armin
 The F-15C's pages follow TO 1F-15A-1 section III (the fire on the ground, on take-off and in flight with the push
 lights, the restart and the one on the JFS, the generators, utility circuit A, the CAS, the trim, the transfer pump)
 and its own weapons ([research/f15baz.md](research/f15baz.md) §2.3).
-The F-15I's board lies between the centre stick and the right console, its edges under
-them.
 
 **The frame cost** (`_notebook_shot.gd` with `NB_BENCH=1`, 1920 x 1080, this Linux laptop's Intel Iris Xe, 300 frames
 each, the scripts' process time and the GPU's render time of the window and the cockpit's world):
 
 | head and notebook | GPU, notebook off | GPU, notebook on | the notebook's script |
 |---|---|---|---|
-| stowed, looking ahead (the thigh out of view) | 26.3 ms | 29.8 ms | 0.022 ms |
-| stowed, looking down at it | 43.2 ms | 44.2 ms | 0.031 ms |
 | raised | 34.1 ms | 28.5 ms | 0.011 ms |
 | raised, the training ring in view | 32.4 ms | 32.5 ms | 0.015 ms |
 
@@ -715,13 +726,13 @@ frame.
 |---|---|
 | ![The first start-up: the raised notebook with its help line](pictures/notebook/first_training.webp) | ![Raised at START-UP, the step to take now on its yellow band](pictures/notebook/raised_en.webp) |
 | ![The Hebrew notebook, mirrored](pictures/notebook/raised_he.webp) | ![The RADIO page: Ramon's frequencies and the calls](pictures/notebook/radio.webp) |
-| ![A section's second page, ‹ and › both live](pictures/notebook/pages.webp) | ![Stowed on the right thigh](pictures/notebook/stowed.webp) |
+| ![A section's second page, ‹ and › both live](pictures/notebook/pages.webp) | |
 | ![The training ring on the RPM gauge, the notebook slid down off it](pictures/notebook/training.webp) | ![A step's part out of the view: the pointer at the screen's edge](pictures/notebook/edge.webp) |
 
 Taken 2026-11-16 at 1920 x 1080 on this Linux laptop.
 
 **Checks.** `modern-iaf/tests/test_notebook.gd` (headless): the start-up mission raises it at CHECKLIST with the first
-step current and no key on the page, the help line once, H stows it into the thigh's texture and raises it (K leaves it), a step
+step current and no key on the page, the help line once, H stows it out of sight and raises it at the item to do now (K leaves it), a step
 ticks, a tab click, the wheel, PgUp / PgDn and the page's ‹ › turn it across the sections, every section has a page,
 RADIO holds Ramon's frequencies, the board at the right edge, the JFS step's mark, Hebrew mirrored, a take-off flight
 stowed with the Sufa's start-up checklist and runway 25R on TAXI / T-O. `test_mvp.gd` and `test_flight_ui.gd` read the

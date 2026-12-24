@@ -458,7 +458,7 @@ for s in "lr":
 parts.append(box("buckle", (0.07, 0.02, 0.05), front_of(Vector((0, -0.15, hz - 0.012)), 0.1)
                  + Vector((0, -0.02, 0)), mats["pilot_metal"], "pelvis"))
 # The kneeboard's plate under the notebook's card, strapped on the right thigh, carried by it: its top face's centre and
-# axes become the node `kneeboard` (kneeboard.gd lays the card on it).
+# axes become the node `kneeboard` (the plate's top face).
 kc = hip["r"].lerp(knee["r"], KNEEBOARD_T)
 top = front_of(Vector((kc.x, kc.y - 0.1, kc.z)), 0.15)
 board = box("board", (0.145, 0.01, 0.205), Vector((kc.x, top.y - 0.014, kc.z)), mats["pilot_board"], "thigh_r")

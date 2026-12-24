@@ -7,13 +7,15 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the Barak and the Sufa shows the ACES II seat with its belts, the rudder pedals in their wells, a throttle with grey
   buttons and a clean grey floor. The yellow ejection handle is clickable: three pulls eject, as the E key. Open: the
   seat's safety lever and the pedals do not move, and no open photograph shows an Israeli jet's seat.
+- **No checklist board in the cockpits (2026-12-24, the user: "the checklist board is a bit strange in the air";
+  [training.md](training.md) §11):** in all five jets the notebook is out of sight until its key (H) raises it, at the
+  checklist item to do now while there is one. The F-15I's chart light shines on its aim, the pilot's lap.
 - **Every Baz its own name (2026-12-24, the user: "in baz it also should change the plane name";
   [research/f15baz.md](research/f15baz.md) §2.6):** 28 real single-seaters, each with its own Hebrew name beside its
   number and its kill marks, on the left side of the nose alone as in the photos; the right side, 802's too, carries the
   number only. Wingmen and Tel Nof's parked jets are 133 Squadron's first. `modern-iaf/tests/test_baz_model.gd`.
 - **The pilot's body off in every jet (2026-12-24, the user: "turn the pilot body off in all jets";
-  [cockpit.md](cockpit.md) §5.3):** no 3D cockpit loads the legs, arms and hands; the kneeboard stays at the knee's
-  place; the pilot seen from outside stays. The Pilot screen's Gender sets the radio voice, the Hebrew address and the
+  [cockpit.md](cockpit.md) §5.3):** no 3D cockpit loads the legs, arms and hands; the pilot seen from outside stays. The Pilot screen's Gender sets the radio voice, the Hebrew address and the
   cast. `sim_settings.gd` `pilot_body` brings the body back.
 - **The F-15C Baz from outside (2026-12-23; [research/f15baz.md](research/f15baz.md) §6):** `iaf-sim models` makes its
   model from the FlightGear F-15 as 802 of 133 Squadron: one seat, our paint after photos, launchers on the
@@ -566,8 +568,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   doesn't looks great", "see if we can have female body based on the character", "It should follow the female/male in
   the pilot record"; [cockpit.md](cockpit.md) §5.3):** every jet's 3D cockpit shows a MakeHuman body (MPFB 2) in an
   IAF sage flight suit with the zip, the velcro name field, the sleeve's pen pocket and the flag's plain patch, under
-  a grey-green G-suit with thigh pockets and a pale blue-grey harness; gloves on the grips, the kneeboard strapped on
-  the right thigh with the checklist card laid on it. A pilot whose Gender on the Pilot screen is Woman
+  a grey-green G-suit with thigh pockets and a pale blue-grey harness; gloves on the grips, a kneeboard strapped on
+  the right thigh. A pilot whose Gender on the Pilot screen is Woman
   flies with the woman's body. Test: `test_cockpit_view.gd`.
 - **Settings → General (2026-12-03, the user: "can we move updates and language to the same "general" settings
   page?", "and move it to the buttom"; [front-end.md](front-end.md) §14):** the last section holds the Language row and
@@ -1660,7 +1662,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   wheel take `Settings.zoom_steps` / `wheel_steps`; the Settings' shared rows take their choices and greying from
   `shared/util/pref_choices.gd` (MetalFX named on a Mac).
 - **The pilot's checklist notebook, part 1 (2026-11-13, the approved mock-up's look A):** in every flight a paper
-  notebook on the right thigh; H raises it at the screen's lower right and stows it. Tabs START-UP, TAXI / T-O, RADIO,
+  notebook; H raises it at the screen's lower right and stows it. Tabs START-UP, TAXI / T-O, RADIO,
   LANDING, EMERGENCY, DATA; a tab click, the wheel or a trackpad's scroll (`Settings.wheel_steps`, as reborn's
   text windows, 2026-11-14), PgUp / PgDn and the page's own ‹ › with its page count turn it. No
   key hints on it; a help line in the first start-up mission only. It replaces the start-up card: the steps whose

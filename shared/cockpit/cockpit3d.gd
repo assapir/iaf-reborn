@@ -1011,8 +1011,8 @@ func _cabin_lamps(powered: bool) -> void:
 			_chart.light_color = Color(1.0, 0.93, 0.82)
 			_cabin.add_child(_chart)
 			var from := Vector3(at[0], at[1], at[2])
-			_chart.look_at_from_position(from, Vector3(aim[0], aim[1], aim[2]), Vector3.UP, true)
-			_chart.position = from
+			# A spot shines along its -Z; `at` and `aim` are in the cabin's frame.
+			_chart.transform = Transform3D(Basis.looking_at(Vector3(aim[0], aim[1], aim[2]) - from), from)
 	if _chart != null:
 		_chart.visible = chart > 0.0
 		_chart.light_energy = CHART_ENERGY * chart

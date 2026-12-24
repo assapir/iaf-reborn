@@ -751,10 +751,8 @@ The F-16s' seat, pedals, throttle and floor as they show with the body off: §5.
   whole behind the shoulders. The hips and the lower back sink into the cushions, out of the eye's sight.
 - **The kneeboard** is strapped on the right thigh at the knee (2026-12-04, the user: "The board isn't on the knee"): a
   black plate the size of the checklist card, its centre 8 cm above the knee joint, its lower half over the knee, with a
-  strap round the thigh. The body carries the card's place as its node `kneeboard` (the plate's top face: x the pilot's
-  right, y toward the knee). With the body on, `kneeboard.gd` lays the stowed checklist card on it. With the body off
-  the card stands at the same place by itself: `data/notebook.json` "stowed", by cockpit model, holds the man's body's
-  plate. The card need not be readable there: the checklist key raises it.
+  strap round the thigh. It is part of the body and goes with it: the checklist notebook itself is out of the cockpit
+  until its key raises it ([training.md](training.md) §11).
 - **The head bends forward looking down** (`terrain_view.gd` `LOOK_DOWN_LEAN`): from 25° to 60° of head pitch the eye
   moves up to 0.2 m forward, toward the head's yaw (aside, never aft: looking back and down it would undo
   `LOOK_BACK_LEAN`), and 0.06 m down, as a neck bends; the F-35I's is scaled by its cockpit's `scale`. Turned about
@@ -765,7 +763,7 @@ The F-16s' seat, pedals, throttle and floor as they show with the body off: §5.
   `pilot_body`; always false in the original game, docs/cockpit.md "Looking down at the pilot"). The body takes the footwell's dim fill (`UNLIT` `pilot_`), casts no shadow and hides with the head off
   the seat and on Alt + H / Alt + G. The cut model leaves the rear cockpit's footwell out of the front seat's well
   (docs/aircraft-models.md §1.4).
-- **Checks**: `test_cockpit_view.gd` in each jet: by default no body and the kneeboard where the body had it; switched
+- **Checks**: `test_cockpit_view.gd` in each jet: by default no body and no checklist board; switched
   on, the man's body and the woman's with the Gender Woman;
   on each body the right glove on the stick's grip and the left palm on the throttle's head (the F-35I and the F-15I:
   each glove within 1.5 cm of its grip, 3 cm real; the F-15I's stick keys each move the right arm; the F-15I's left glove moves as far as the levers at OFF, idle and

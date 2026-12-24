@@ -4,9 +4,9 @@
 #   base's take-off mission's steps), RADIO (the base's frequencies, the calls and the tower's answers), LANDING,
 #   WEAPONS (with each step's key), EMERGENCY (data/notebook.json) and DATA (the mission's figures, its start time
 #   the flight's: a Scramble's set or drawn time, and a Scramble's date);
-# - stowed: a board on the pilot's right thigh in the 3D cockpit (the notebook drawn into a texture when it changes);
-#   raised by the Checklist notebook key (H, keys.json record 118): a panel at the screen's lower right (in Hebrew
-#   too: the thigh's side), never its centre; a start-up mission starts with it raised;
+# - stowed: out of sight, nothing of it in the 3D cockpit; raised by the Checklist notebook key (H, keys.json record
+#   118): a panel at the screen's lower right (in Hebrew too), never its centre, at the CHECKLIST page's item to do now
+#   while there is one; a start-up mission starts with it raised;
 # - in a Training lesson that starts cold an outline round the current item's controls (and the gauge it watches): the
 #   part's own shape seen from the eye (the hull of its mesh's points, the gauge's dial as the ellipse it shows),
 #   through the camera every frame; a part out of the view gets a pointer at the screen's edge; the raised board
@@ -92,8 +92,6 @@ var marks: Array = []
 var _holder: Control  # the raised board's place on the flight's text layer
 var _overlay: Control  # the outlines, the pointers, the help line
 var _help: PanelContainer
-var _vp: SubViewport
-var _quad: MeshInstance3D
 var _y := -1.0  # the raised board's top (canvas px), sliding
 var _points := {}  # Mesh -> its distinct vertices (the mesh's frame), for its outline
 var _missions := {}  # data/missions/*.json, by name
@@ -129,12 +127,7 @@ func _ready() -> void:
 	_overlay.draw.connect(_draw_marks)
 	flight.ui.add_child(_overlay)
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_vp = SubViewport.new()
-	_vp.size = Vector2i(int(Notebook.W), int(Notebook.H))
-	_vp.transparent_bg = true
-	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(_vp)
-	board.turned.connect(_changed)
+	_holder.add_child(board)
 	flight.ui.language_changed.connect(refresh)
 	set_raised(is_startup())  # in the tree before its pages are measured
 	refresh()
@@ -161,17 +154,13 @@ func toggle() -> void:
 	set_raised(not raised)
 
 
+## Raised, it opens at the card's item to do now while its phase has one: the current step one key away.
 func set_raised(on: bool) -> void:
 	raised = on
-	var parent: Node = _holder if on else _vp
-	if board.get_parent() != parent:
-		if board.get_parent() != null:
-			board.get_parent().remove_child(board)
-		parent.add_child(board)
-		board.position = Vector2.ZERO
 	_holder.visible = on
 	_y = -1.0
-	_changed()
+	if on and not board.sections.is_empty() and not flight.card.current().is_empty() and flight.card.phase_ok():
+		board.open("startup", _cur_block)
 
 
 ## The pages again from the flight's state (a step taken, a fault, the language).
@@ -191,11 +180,6 @@ func refresh() -> void:
 func turn(way: int) -> void:
 	if raised:
 		board.turn(way)
-
-
-func _changed() -> void:
-	if not raised:
-		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 # --- the pages --------------------------------------------------------------------------------------------------------
@@ -457,11 +441,10 @@ func _help_line() -> void:
 	_help.position = Vector2(0, -36)
 
 
-# --- every frame: the raised board's place, the 3D board, the outlines ------------------------------------------
+# --- every frame: the raised board's place, the outlines --------------------------------------------------------------
 
 
 func _process(delta: float) -> void:
-	_stowed_board()
 	_covered = false
 	marks = _marks()
 	var c3d = flight.host.get("cockpit_3d")
@@ -471,7 +454,7 @@ func _process(delta: float) -> void:
 	if not raised:
 		return
 	var view: Vector2 = flight.ui.size
-	var x: float = view.x - Notebook.W - MARGIN.x  # the right side in both languages: the thigh's side (the mock-up)
+	var x: float = view.x - Notebook.W - MARGIN.x  # the right side in both languages
 	var home: float = view.y - Notebook.H - MARGIN.y
 	var want := home
 	var r := Rect2(x, home, Notebook.W, Notebook.H)
@@ -485,43 +468,6 @@ func _process(delta: float) -> void:
 			)
 	_y = want if _y < 0.0 else lerpf(_y, want, minf(1.0, delta * 10.0))
 	_holder.position = Vector2(x, _y)
-
-
-## The 3D board on the right thigh: made once the 3D cockpit is up (its place in data/notebook.json "stowed"), shown
-## while the notebook is stowed.
-func _stowed_board() -> void:
-	var c3d = flight.host.get("cockpit_3d")
-	if not is_instance_valid(_quad) and is_instance_valid(c3d):
-		var model: String = c3d.model_for(flight.host.player.type).get_file().get_basename()
-		var at: Dictionary = data.get("stowed", {}).get(model, {})
-		if at.is_empty():
-			return
-		var w := float(at.width_m)
-		var q := QuadMesh.new()
-		q.size = Vector2(w, w * Notebook.H / Notebook.W)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = _vp.get_texture()
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.62, 0.62, 0.62)  # in the cockpit's shade (inferred, matched by eye to the mock-up)
-		_quad = MeshInstance3D.new()
-		_quad.name = "Kneeboard"
-		_quad.mesh = q
-		_quad.material_override = mat
-		_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var p: Array = at.position
-		var rot: Array = at.rotation_deg
-		_quad.position = Vector3(p[0], p[1], p[2])
-		_quad.rotation_degrees = Vector3(rot[0], rot[1], rot[2])
-		_quad.scale = Vector3.ONE * float(at.get("scale", 1.0))  # half in a cockpit at half size about the eye
-		c3d.add_child(_quad)
-		# With the pilot's body drawn: on its kneeboard's plate (tools/f16d/pilot.py's node `kneeboard`, the card's place on
-		# the thigh of the body shown, in real metres).
-		var mark: Node3D = c3d.pilot_body.find_child("kneeboard", true, false) if c3d.pilot_body != null else null
-		if mark != null:
-			_quad.transform = c3d.global_transform.affine_inverse() * mark.global_transform
-	if is_instance_valid(_quad):
-		_quad.visible = not raised
 
 
 ## The outlines and pointers of this frame: the card's current item's controls (its "control" nodes; those its check

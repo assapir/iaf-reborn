@@ -22,7 +22,7 @@ The interior lights' controls are on the interior lights control panel on the ri
 
 - *Instrument and panel lights* (INST PNL): every instrument and panel of the front instrument panel, the displays, the upfront control (#row("LT_UFC")), the standby compass (#row("LT_STBY_COMP")) and the #term("HUD") have their own lighting#to[section I, "Instrument lighting"].
 - *The utility light* in the front cockpit is the only cockpit light that works on the starter's generator#to[section I, "Instrument lighting"].
-- *Chart light* (#row("LT_CHART")): on the canopy bow, for the kneeboard#to[section I, "Chart lights"].
+- *Chart light* (#row("LT_CHART")): on the canopy bow, for the pilot's lap#to[section I, "Chart lights"].
 - *DISPLAY* (#row("LT_DISPLAY")): DAY or NIGHT, the displays' greatest brightness#to[section I, "Display lighting switch"].
 - *WARNING CAUTION* (#row("LT_WARN_CAUT")): puts the warning, caution and advisory lights from their bright day level into a dim night range, set with the knob from RESET. They go back to day brightness when the power is lost, the INST PNL lights are off, or the storm flood lights are at full#to[section I, "Warning/caution lights control knob"].
 

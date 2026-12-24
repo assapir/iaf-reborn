@@ -125,6 +125,9 @@ func _interior() -> void:
 	await _turn_to("LT_STBY_COMP", "f15i/console/lt_stby_comp", 1.0)
 	await fly(tv, 0.3)
 	check(c3d._chart != null and c3d._chart.visible and c3d._chart.light_energy > 0.0, "the chart light")
+	var cl: Dictionary = settings().airframe(tv.player.type).chart_light
+	var aim := Vector3(cl.aim[0] - cl.at[0], cl.aim[1] - cl.at[1], cl.aim[2] - cl.at[2]).normalized()
+	check((-c3d._chart.transform.basis.z).dot(aim) > 0.999, "the chart light shines on its aim")
 	check(c3d._compass != null and c3d._compass.visible, "the standby compass's light")
 
 

@@ -9,9 +9,6 @@
 # a heading (a block that starts with HEADING: it goes to the next page with the block it heads).
 extends Control
 
-## The page shown changed (a tab, a turn).
-signal turned
-
 ## A heading block's start (kneeboard.gd's section and procedure titles): kept with the block after it.
 const HEADING := "[font_size=16]"
 
@@ -265,7 +262,6 @@ func _show() -> void:
 			_body.append_text(String(b))
 	_count.text = "%d / %d" % [page + 1, _pages[tab].size()]
 	queue_redraw()
-	turned.emit()
 
 
 func _gui_input(event: InputEvent) -> void:

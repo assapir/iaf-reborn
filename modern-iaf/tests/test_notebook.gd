@@ -53,13 +53,15 @@ func run() -> void:
 	await frames(3)
 	for i in nb.sections.size():
 		check(nb._pages[i].size() >= 1 and not nb.sections[i].blocks.is_empty(), "%s has a page" % ids[i])
-	# H stows it (into the thigh's texture) and raises it again; K (the GPS bomb's PRE / VIS) leaves it.
+	# H stows it (nothing of it left in the cockpit) and raises it again at the item to do now; K (the GPS bomb's PRE /
+	# VIS) leaves it.
+	nb.open("radio")
 	_key(tv, KEY_H)
-	check(not kb.raised and nb.get_parent() == kb._vp, "H stows the notebook")
+	check(not kb.raised and not nb.is_visible_in_tree(), "H stows the notebook")
 	_key(tv, KEY_K)
 	check(not kb.raised, "K leaves the notebook stowed")
 	_key(tv, KEY_H)
-	check(kb.raised and nb.get_parent() == kb._holder, "H raises it")
+	check(nb.is_visible_in_tree() and nb.current_id() == "startup", "H raises it at the item to do now")
 	_key(tv, KEY_K)
 	check(kb.raised, "K leaves the notebook raised")
 	# A step taken: ticked, the next current.

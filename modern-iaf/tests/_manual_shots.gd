@@ -98,7 +98,7 @@ func run() -> void:
 		await create_timer(2.0).timeout
 		tv.addon.ui.visible = false
 		if tv.addon.kneeboard != null:
-			tv.addon.kneeboard.set_raised(true)  # off the knee, and hidden with the overlays
+			tv.addon.kneeboard.set_raised(true)  # hidden with the overlays
 		var c3d = tv.cockpit_3d
 		c3d.body_off = true  # the body covers the consoles
 		if OS.get_environment("SHOT_NO_EXTERIOR") != "":

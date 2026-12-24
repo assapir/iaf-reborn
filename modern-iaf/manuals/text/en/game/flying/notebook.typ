@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Notebook")#idx("Kneeboard")Every flight carries the pilot's #term("notebook"): a paper kneeboard on the right thigh. It holds the jet's checklist, the radio calls, the mission's data and short pages for the landing, the weapons and emergencies.
+#idx("Notebook")#idx("Kneeboard")Every flight carries the pilot's #term("notebook"): a paper kneeboard. It holds the jet's checklist, the radio calls, the mission's data and short pages for the landing, the weapons and emergencies.
 
 #screen("notebook_raised", [The notebook raised at its CHECKLIST tab.])
 
@@ -9,9 +9,11 @@
 + Press #key("Checklist notebook").
   #then[The notebook rises to the lower corner of the screen. The flight goes on.]
 + Press #key("Checklist notebook") again.
-  #then[The notebook goes back to the thigh.]
+  #then[The notebook leaves the screen.]
 
-A flight starts with the notebook stowed.
+While the card has an item to do now, the notebook opens at that item.
+
+A flight starts with the notebook stowed, out of sight.
 
 === The tabs <notebook-tabs>
 
