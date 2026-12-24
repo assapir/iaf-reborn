@@ -43,13 +43,33 @@ func run() -> void:
 		check(_no_key_hint(tv), "%s: no key hint later" % lang)
 		# The tower's answer and the pilot's call: in the band, in the game's language, each as its voice starts.
 		sim_flight.pick("startup")
-		var band: Array = []
+		# Each line stays only while its voice plays (A141) and the radio net says one at a time, so the band is polled.
+		var said: Array = []  # each line the band showed, in order
+		var sizes: Array = []
+		var inside := true
 		for i in 200:  # 20 s real time at most
-			band = ui.band_texts()
-			if band.size() >= 2:
+			for line in ui.band_texts():
+				if line in said:
+					continue
+				said.append(line)
+				await frames(1)  # laid out
+				inside = inside and Rect2(Vector2.ZERO, ui.size).encloses(ui.find_child("Band", true, false).get_rect())
+				sizes.append_array(ui._lines.map(func(x): return x[0].get_child(0).get_theme_font_size("font_size")))
+				# The lines said in English show in Hebrew after a switch (the Mac's take-off, 2026-11-13).
+				if lang == "en" and said.size() == 1:
+					s.language = "he"
+					await frames(2)
+					var shown: Array = ui.band_texts()
+					check(shown.any(func(t): return "מגדל" in t), "en → he: the band in Hebrew (%s)" % [shown])
+					_no_english("en → he", shown)
+					s.language = "en"
+					await frames(2)
+					shown = ui.band_texts()
+					check(shown.any(func(t): return "tower" in t), "he → en: the band back in English (%s)" % [shown])
+			if said.size() >= 2:
 				break
 			await create_timer(0.1, true, false, true).timeout
-		check(band.size() >= 2, "%s: the radio lines in the band (%s)" % [lang, band])
+		check(said.size() >= 2, "%s: the radio lines in the band (%s)" % [lang, said])
 		check(tv.cockpit.subtitles.is_empty(), "%s: nothing in the original's console" % lang)
 		# Only radio over the flight (the user, 25 Nov 2026): damage, a refusal, a cheat put no line anywhere.
 		tv.damage_console("Structural damage")
@@ -57,27 +77,15 @@ func run() -> void:
 		await frames(1)
 		var notes: Array = ui.band_texts().filter(func(t): return "damage" in t or "Cheat" in t)
 		check(notes.is_empty() and tv.cockpit.subtitles.is_empty(), "%s: no non-radio line (%s)" % [lang, notes])
-		if lang == "en":  # the lines said in English show in Hebrew after a switch (the Mac's take-off, 2026-11-13)
-			s.language = "he"
-			await frames(2)
-			band = ui.band_texts()
-			s.language = "en"
-			await frames(2)
-			check(ui.band_texts().any(func(t): return "tower" in t), "he → en: the band back in English")
-		if band.size() >= 2:
-			var radio: Node = tv.radio
-			var missing := Array(radio.phrases.missing_hebrew())
-			check(missing.is_empty(), "he: every phrase particle has its Hebrew text (%s)" % [missing])
-			var rx := RegEx.create_from_string("[A-Za-z]+")
-			for line in band:
-				var latin := rx.search_all(line).map(func(m): return m.get_string())
-				var stray := latin.filter(func(w): return not w in ["L", "R", "C"])
-				check(stray.is_empty(), '%s: no English word in "%s" (%s)' % [lang, line, stray])
-		var panel_ok: bool = Rect2(Vector2.ZERO, ui.size).encloses(ui.find_child("Band", true, false).get_rect())
-		check(panel_ok, "%s: the band inside the view" % lang)
-		var sizes: Array = ui._lines.map(func(x): return x[0].get_child(0).get_theme_font_size("font_size"))
+		var radio: Node = tv.radio
+		var missing := Array(radio.phrases.missing_hebrew())
+		check(missing.is_empty(), "he: every phrase particle has its Hebrew text (%s)" % [missing])
+		if lang == "he":
+			_no_english(lang, said)
+		check(inside, "%s: the band inside the view" % lang)
 		check(
-			sizes.all(func(z): return z == ui.SUBTITLE_PX), "%s: the band's lines at subtitle size (%s)" % [lang, sizes]
+			not sizes.is_empty() and sizes.all(func(z): return z == ui.SUBTITLE_PX),
+			"%s: the band's lines at subtitle size (%s)" % [lang, sizes]
 		)
 		await _nothing_through(tv)
 	s.language = "en"
@@ -102,6 +110,15 @@ func run() -> void:
 		info.begins_with("mission: ramon_startup") and info.ends_with("fps"),
 		"the F12 line: mission and FPS (%s)" % info
 	)
+
+
+## Hebrew radio lines: no English word but the runway designators' letters.
+func _no_english(what: String, lines: Array) -> void:
+	var rx := RegEx.create_from_string("[A-Za-z]+")
+	for line in lines:
+		var latin := rx.search_all(line).map(func(m): return m.get_string())
+		var stray := latin.filter(func(w): return not w in ["L", "R", "C"])
+		check(stray.is_empty(), '%s: no English word in "%s" (%s)' % [what, line, stray])
 
 
 ## Every overlay laid out for the game's language (the Mac's Hebrew radio menu at the left, 2026-11-13): the panel
