@@ -15,7 +15,7 @@ Do not move the throttles unless in afterburner; in afterburner, bring them back
 + When the jet recovers (the tone stops): controls neutral.
 + If it has not recovered by 10,000 ft above the ground: eject (@ejection)#to[section III, "Out-of-control recovery", page 3-10].
 
-#warning[If the departure tone fails (a failed yaw-rate gyro) and stops before the yaw rate is below 30° a second, neutral controls can speed the yaw and the spin can come back. Read the other signs of recovery with the tone#to[section III, "Out-of-control recovery", the warning, page 3-10].]
+#note[On the real jet, if the departure tone fails (a failed yaw-rate gyro) and stops before the yaw rate is below 30° a second, neutral controls can speed the yaw and the spin can come back. Read the other signs of recovery with the tone#to[section III, "Out-of-control recovery", the warning, page 3-10].]
 
 #in-sim[
   - The jet departs and spins as its flight model flies it: the limiter keeps the jet below its angle-of-attack limit, so a departure takes a load or a manoeuvre the limiter cannot hold (inferred: the control laws are the F-16’s).

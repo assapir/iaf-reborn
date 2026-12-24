@@ -25,7 +25,7 @@ This manual describes the systems from the public flight manual of the Block 50/
 
 The real jet numbers its stores stations 1 to 9, with 3A and 7A beside stations 3 and 7#fm[page 1-93, the stores stations' power table]. Stations 1 and 9 are the wing tips, 2 and 8 the outboard wing, 3 and 7 the middle of the wing, 4 and 6 the inboard wing, which can carry fuel tanks, and 5 the centreline (the places are inferred from the numbering). Two chin stations under the intake carry pods (#term("HDPT"))#fm[page 1-83, the left and right inlet stations].
 
-#in-sim[The stations are 1 to 9 as above. The right chin station is 5R; the left one is station 10 (5L)#if sufa [ and carries the navigation pod]. What each station carries is in @stores.]
+#in-sim[The stations are 1 to 9 as above. The right chin station is 5R; the left one is station 10 (5L) and carries the navigation pod. What each station carries is in @stores.]
 
 === In the sim <aircraft-sim>
 

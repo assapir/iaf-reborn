@@ -39,8 +39,8 @@ DBS needs the patch to be off the jet's track: within 10° of it the step is ski
 === The cursor's keys <radar-ag-cursor>
 
 + *Move the cursor* with #key("Slew EO sensor / radar cursor up"), #key("Slew EO sensor / radar cursor down"), #key("Slew EO sensor / radar cursor left") and #key("Slew EO sensor / radar cursor right").
-+ *Press* #key("Radar: bug / lock (TMS up)"). #sym.arrow.r *A return under the cursor is tracked: a solid diamond, and the cursor rides it. With no return there, the point itself is designated. The helmet shows a box on it.* This point is where the bombs in VIS aim (@ag-weapons).
-+ *To drop it, press* #key("Radar: drop bug / lock (TMS down)"). #sym.arrow.r *The cursor returns to the steerpoint.*
++ *Press* #key("Radar: bug / lock (TMS up)"). #then[A return under the cursor is tracked: a solid diamond, and the cursor rides it. With no return there, the point itself is designated. The helmet shows a box on it.] This point is where the bombs in VIS aim (@ag-weapons).
++ *To drop it, press* #key("Radar: drop bug / lock (TMS down)"). #then[The cursor returns to the steerpoint.]
 
 #table(
   columns: (1.5fr, 2.4fr),

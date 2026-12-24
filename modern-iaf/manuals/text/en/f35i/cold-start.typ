@@ -37,7 +37,14 @@ These steps check that the cockpit is safe to power.
 #steps(
   "before_start",
   captions: caps,
-  notes: (land_taxi_off: [At night, with the gear down and the generator on line, TAXI lights the taxi light and LAND the landing light: each lights the ground ahead. #key("Lights Master: navigation lights and strobe on / off (F-35I)") turns the navigation lights and the strobe on or off, on the generator.]),
+  seen: (
+    park_brake: [Switch holds the wheels],
+    master_arm_safe: [Switch at SAFE],
+    alt_gear_norm: [Handle in, guard down],
+    land_taxi_off: [Switch at OFF],
+    gear_down: [Handle down],
+  ),
+  notes: (land_taxi_off: [At night, with the gear down and the generator on line, TAXI lights the taxi light and LAND the landing light. See @lighting for the exterior lights and night use.]),
   figs: ("gear_panel", "front"),
 )
 
@@ -45,7 +52,7 @@ These steps check that the cockpit is safe to power.
 
 Get the start-up clearance first.
 
-The integrated power pack (IPP) is a small turbine. It powers the jet on the ground and turns the engine. Three switches start the jet: BATT, IPP, ENG.
+The integrated power pack (IPP) is a small turbine. It powers the jet on the ground and turns the engine. Three switches start the jet: #row("BATT"), #row("IPP") and #row("ENG").
 
 #idx("IPP")#caution[Wait 10 seconds after IPP – ON before you set the ENG switch to NORM. The IPP is what turns the engine: until it is up to speed it cannot crank it, and the start stops. Start again from the IPP.]
 
@@ -72,11 +79,13 @@ The integrated power pack (IPP) is a small turbine. It powers the jet on the gro
   "after_start",
   captions: caps,
   seen: (
+    hmd: [Helmet shows flight symbols],
+    displays: [Brightness steps by 2.5~%],
     icaw: [MASTER CAUTION light out],
   ),
   figs: ("front",),
   notes: (
-    hmd: [The F-35 has no head-up display. With the knob at OFF the helmet shows nothing.],
+    hmd: [The helmet serves as the head-up display. With the knob at OFF the helmet shows nothing.],
     icaw: [The step is ticked while the MASTER CAUTION light is out.],
   ),
 )
@@ -88,17 +97,20 @@ The integrated power pack (IPP) is a small turbine. It powers the jet on the gro
   captions: caps,
   seen: (
     canopy: [Canopy down in about 10 seconds],
+    seat_arm: [Lever at ARMED],
+    taxi_light: [Taxi light on at night],
+    park_brake_off: [Wheels free to roll],
   ),
   figs: ("gear_panel",),
   notes: (
-    canopy: [The CANOPY switch is on the left console behind the seat's edge, out of sight from the normal head position; its key is the easy way.],
-    taxi_light: [At night, with the gear down and the generator on line, TAXI lights the taxi light and LAND the landing light: each lights the ground ahead. #key("Lights Master: navigation lights and strobe on / off (F-35I)") turns the navigation lights and the strobe on or off, on the generator.],
+    canopy: [The CANOPY lever is on the left console behind the seat's edge, out of sight from the normal head position; its key is the easy way.],
+    taxi_light: [Exterior lights: @lighting.],
   ),
 )
 
 === Taxi <cold-start-taxi>
 
-Get the taxi clearance; it names the runway. Release the parking brake (#key("Parking brake (set / off)")), add a little throttle and follow the taxiway signs to that runway's holding point. Hold #key("Wheel brakes (hold)") to slow down.
+Get the taxi clearance; it names the runway. Release #ctl("PARK_BRAKE") (#key("Parking brake (set / off)")), add a little throttle and follow the taxiway signs to that runway's holding point. Hold #key("Wheel brakes (hold)") to slow down.
 
 #steps(
   "taxi",
@@ -114,9 +126,14 @@ Do these steps at the holding point or lined up, before the take-off clearance.
 #steps(
   "before_takeoff",
   captions: caps,
+  seen: (
+    fcs_reset: [Button moves],
+    cautions: [MASTER CAUTION light out],
+    landing_light: [Landing light on at night],
+  ),
   notes: (
-    fcs_reset: [The button moves only: the sim's flight control faults stay after a reset.],
-    landing_light: [At night, with the gear down and the generator on line, TAXI lights the taxi light and LAND the landing light: each lights the ground ahead. #key("Lights Master: navigation lights and strobe on / off (F-35I)") turns the navigation lights and the strobe on or off, on the generator.],
+    fcs_reset: [The button moves only: battle damage and set FCS DEGD failures stay after a reset.],
+    landing_light: [Exterior lights: @lighting.],
   ),
   figs: ("fcs_reset", "front", "gear_panel"),
 )
@@ -125,7 +142,8 @@ Do these steps at the holding point or lined up, before the take-off clearance.
 
 The take-off is flown from memory. It is not on the card.
 
-+ Line up on the runway's centreline and stop.
++ Line up on the runway's centreline.
++ Stop.
 + Get the take-off clearance.
 + Set full power: #key("Throttle military power"), or #key("Afterburner stage 2") with a heavy load.
 + Keep the jet on the centreline with the rudder.
@@ -137,7 +155,11 @@ The take-off is flown from memory. It is not on the card.
 #steps(
   "after_takeoff",
   captions: caps,
-  notes: (landing_light_off: [At night, with the gear down and the generator on line, TAXI lights the taxi light and LAND the landing light: each lights the ground ahead. #key("Lights Master: navigation lights and strobe on / off (F-35I)") turns the navigation lights and the strobe on or off, on the generator.]),
+  seen: (
+    gear_up: [Handle light on while moving, then out; gear up on the #term("PCD")],
+    landing_light_off: [Landing light off],
+  ),
+  notes: (landing_light_off: [Exterior lights: @lighting.]),
   figs: ("gear_panel",),
 )
 
@@ -149,8 +171,8 @@ The take-off is flown from memory. It is not on the card.
   inset: (x: 6pt, y: 5pt),
   fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
   table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
-  [The IPP switch does nothing.], [No electrical power.], [Set #ctl("BATT") to ON, then the IPP.],
-  [The ENG switch does not move.], [Its guard is down.], [Click once to lift the guard, then click to MOTOR and to NORM.],
-  [The start stops at ENG – NORM.], [The IPP was not running, or not yet up to speed.], [Start again from the IPP and wait 10 seconds.],
-  [The helmet shows no steering.], [The self test is still running, or the #ctl("HMD_MODE") is at OFF.], [Wait until 90 seconds after IPP – ON; set the HMD knob to AUTO or DAY.],
+  [The IPP switch does nothing.], [No electrical power.], [Set #ctl("BATT") to ON, then #ctl("IPP").],
+  [The ENG switch does not move.], [Its guard is down.], [Click #row("ENG_GUARD") once to lift the guard, then click #ctl("ENG") to MOTOR and to NORM.],
+  [The start stops at ENG – NORM.], [The IPP was not running, or not yet up to speed.], [Start again from #ctl("IPP") and wait 10 seconds.],
+  [The helmet shows no steering.], [The self test is still running, or #ctl("HMD_MODE") is at OFF.], [Wait until 90 seconds after #ctl("IPP") – ON, and set #ctl("HMD_MODE") to AUTO or DAY.],
 )

@@ -29,16 +29,16 @@ The jet has two hydraulic systems, A and B (@hydraulic). A failure lights *#row(
 #in-sim[
   - Damage to the hydraulics #sym.arrow.r *HYD/OIL PRESS and #row("lamp_flcs_0") light, system A's gauge falls to zero, and the stick has a quarter of its authority.* Fly gently and land.
   - A set failure of system A #sym.arrow.r *HYD/OIL PRESS and #row("lamp_caution_flt_cont_sys_0") light, ISA ALL FAIL on the fault list, gauge A at zero; the speedbrakes stay where they are.* The flight controls work as before.
-  - A set failure of system B #sym.arrow.r *the same lights, gauge B at zero; the gear handle leaves the gear where it is and the nose wheel turns freely.* #row("alt-gear") pulled #sym.arrow.r *the gear comes down.* The brakes work for 75 seconds of pressing in all.
+  - A set failure of system B #sym.arrow.r *the same lights, gauge B at zero; the gear handle leaves the gear where it is and the nosewheel turns freely.* #row("alt-gear") pulled #sym.arrow.r *the gear comes down.* The brakes work for 75 seconds of pressing in all.
   - #term("Not modelled"): a failure of both systems.
 ]
 
 === Flight control faults <emergency-flcs>
 #state("part")
 
-A fault of the #term("FLCS") (@flight-controls) shows as *#row("lamp_flcs_0")* or *#row("lamp_caution_flt_cont_sys_0")* with a line in the fault list. The pilot reads the fault, acknowledges it, does the fault's own procedure, which often ends in a reset with the FLCS RESET switch, and recalls the faults to see what stays#fm[section III, "FLCS failures", page 3-108]. *#row("lamp_dbu_on_0")* means the computers run their backup software; *#row("lamp_caution_le_flaps_0")* a fault of the leading-edge flaps. Each asks for gentle flying and a landing as soon as practical; the single procedures are on the manual's pages 3-108 to 3-116 and are not repeated here.
+A fault of the #term("FLCS") (@flight-controls) shows as *#row("lamp_flcs_0")* or *#row("lamp_caution_flt_cont_sys_0")* with a line in the fault list. The pilot reads the fault, acknowledges it, does the fault's own procedure, which often ends in a reset with #row("SW_FLCS-RESET"), and recalls the faults to see what stays#fm[section III, "FLCS failures", page 3-108]. *#row("lamp_dbu_on_0")* means the computers run their backup software; *#row("lamp_caution_le_flaps_0")* a fault of the leading-edge flaps. Each asks for gentle flying and a landing as soon as practical; the single procedures are on the manual's pages 3-108 to 3-116 and are not repeated here.
 
-#in-sim[Total damage to the flight controls #sym.arrow.r *the FLCS light comes on and the surfaces stop: the stick does nothing.* Eject. *#row("lamp_caution_flt_cont_sys_0") lights with every fault of the fault list's FLCS class and with total damage.* #row("f-ack") #sym.arrow.r *the fault list's page leaves the PFLD and its FAULT caution and MASTER CAUTION go out*; pressed with nothing left to acknowledge #sym.arrow.r *the faults still active come back to the list*#fm[pages 1-146 and 1-147]. The autopilot's FLCS A/P FAIL and FLCS A/P DEGR are modelled (@flight-controls); #key("FLCS RESET") clears them. Not modelled: the other single faults, the backup software (its switch lights DBU ON only).]
+#in-sim[Total damage to the flight controls #sym.arrow.r *the FLCS light comes on and the surfaces stop: the stick does nothing.* Eject. *#row("lamp_caution_flt_cont_sys_0") lights with every fault of the fault list's FLCS class and with total damage.* #row("f-ack") #sym.arrow.r *the fault list's page leaves the PFLD and its FAULT caution and MASTER CAUTION go out*; pressed with nothing left to acknowledge #sym.arrow.r *the faults still active come back to the list*#fm[pages 1-146 and 1-147]. The autopilot's FLCS A/P FAIL and FLCS A/P DEGR are modelled (@flight-controls); #key("FLCS RESET") clears them. Not modelled: the other single faults, the backup software (#row("SW_DBU") lights DBU ON only).]
 
 === Standby gains <emergency-stby-gains>
 #state("part")

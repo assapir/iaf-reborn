@@ -8,7 +8,7 @@
   (auto, 1fr),
   ([Part], [What brings it up to date]),
   [The game's program], [The game builds what changed each time it starts (@start-game). The first start after an update takes longer for that.],
-  [The game's data], [The #term("setup wizard"). Each step remembers what it was built from. A step whose inputs changed with the update reads #stp("state_will_run"); the others read #stp("state_up_to_date") and are passed over.],
+  [The game's data], [The #term("setup wizard"). Each step remembers what it was built from. A step whose inputs changed with the update reads #stp("state_will_run")\; the others read #stp("state_up_to_date") and are passed over.],
   [The downloads], [They stay. Setup keeps every downloaded file by its name and uses it again, so each file is downloaded once.],
   [Your pilots, flights and settings], [They stay as they are, in your user folder, outside the game's folder (@start-game-files).],
 )
@@ -44,7 +44,9 @@ The cause: the step #stp("step_sim-missions") has not been built, or its data wa
 
 + Close the game.
 + Open "Modern IAF — Setup" (@setup-start).
-+ Select #stp("install") on the #stp("page_install") page and wait for the #stp("page_done") page.
++ Select #stp("install") on the #stp("page_install") page.
+  #then[The missing step runs.]
++ Wait for the #stp("page_done") page.
 + Select #stp("start_game").
   #then[The Hangar's card shows no setup note, and #scr("fly") is alive.]
 

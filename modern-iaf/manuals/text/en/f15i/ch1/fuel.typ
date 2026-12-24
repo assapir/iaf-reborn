@@ -17,10 +17,10 @@ The external tanks are emptied by engine bleed air pressure, with the gear handl
   stroke: none,
   inset: (x: 6pt, y: 3.5pt),
   fill: (_, y) => if calc.even(y) { paper },
-  [*EXT TRANS*], [WING/CTR or CONF TANK: which external tanks empty first. The others wait until those are empty, or until they cannot keep the internal tanks full#to[section I, "External transfer switch"].],
+  [#row("EXT_TRANS")], [WING/CTR or CONF TANK: which external tanks empty first. The others wait until those are empty, or until they cannot keep the internal tanks full#to[section I, "External transfer switch"].],
   [#row("FUEL_EXT_WING"), #row("FUEL_EXT_CTR"), #row("FUEL_CFT")], [NORM: the tank transfers and fills. STOP TRANS: it holds its fuel, unless FUEL LOW is on. STOP REFUEL: it does not fill#to[section I, "Fuel control switches"].],
-  [*CONF TANK EMER TRANS*], [NORM, L, R: on the emergency generator alone, L or R runs that conformal tank's centre pump and turns off the pitot heaters#to[section I, "CFT emergency transfer switch"].],
-  [*DUMP*], [DUMP sends all fuel but the feed tanks' overboard from the right wing tip, about 910 lb a minute, and the left wing gets heavier as it does. Dumping stops at NORM, at the bingo caution, or when only the feed tanks' fuel is left#to[section I, "Fuel dump system"].],
+  [#row("CFT_EMERG_TRANS")], [NORM, L, R: on the emergency generator alone, L or R runs that conformal tank's centre pump and turns off the pitot heaters#to[section I, "CFT emergency transfer switch"].],
+  [#row("FUEL_DUMP")], [DUMP sends all fuel but the feed tanks' overboard from the right wing tip, about 910 lb a minute, and the left wing gets heavier as it does. Dumping stops at NORM, at the bingo caution, or when only the feed tanks' fuel is left#to[section I, "Fuel dump system"].],
 )
 
 === Feed
@@ -37,13 +37,13 @@ FUEL LOW has its own sensors in the feed tanks, at 960 lb in the right one and 5
 
 === Air refuelling
 
-The jet takes fuel from a tanker through a fixed receptacle behind a slipway door. The *SLIPWAY* switch at OPEN opens the door and turns on the receptacle lights and the READY light: the boom can connect#to[section I, "Air refueling system"].
+The jet takes fuel from a tanker through a fixed receptacle behind a slipway door. The #row("SLIPWAY") switch at OPEN opens the door and turns on the receptacle lights and the READY light: the boom can connect#to[section I, "Air refueling system"].
 The procedure is in @air-refuelling.
 
 #in-sim[
   - *Tanks.* 22,665 lb in the tanks of the #jet.short, the conformal tanks included: the feed tanks, tank 1, the internal wing tanks and the CFTs in the proportions of the F-15E's; the external tanks add fuel, weight and drag. Each engine feeds from its own feed tank, and the transfer runs in the order above: tank 1's first 200 lb, tank 1 and the wings together, the external tanks to keep the internal tanks full.
   - *Switches.* #row("FUEL_CFT"), #row("FUEL_EXT_WING") and #row("FUEL_EXT_CTR") at STOP TRANS (up) hold their tanks in transfer, FUEL LOW overriding; at STOP REFUEL (down) the tank stays unfilled in refuelling. The quantity indicator's selector, its TOTAL, LEFT and RIGHT counters and the bingo index with its knob work. EXT TRANS chooses which external tanks go first. The CFT emergency transfer switch runs one CFT's pump on the emergency generator (its key #key("CONF TANK EMERG TRANS: next position")). #key("FUEL DUMP (DUMP / NORM)") dumps 910 lb a minute until the BINGO caution.
-  - *Quantity.* #row("FUEL_QTY") shows the internal fuel. Its selector turns with #key("FUEL QTY SEL: next position"); the bingo index moves with #key("BINGO 100 lb up") and #key("BINGO 100 lb down"), the same bingo as the other jets'. The gauge's TOTAL, LEFT and RIGHT counters show what the selector picks, and its BIT position drives them to a test reading. FUEL LOW lights its light on the caution lights panel; FUEL LOW, BINGO FUEL and XFER PUMP light MASTER CAUTION (@warnings). The voice says "Bingo fuel", "Warning, fuel low" and "Warning, transfer pump" with their cautions (@warnings).
-  - *A leak.* A hit can hole a tank: #sym.arrow.r *the fuel runs out faster.*
+  - *Quantity.* #row("FUEL_QTY") shows the internal fuel. Its selector turns with #key("FUEL QTY SEL: next position")\; the bingo index moves with #key("BINGO 100 lb up") and #key("BINGO 100 lb down"), the same bingo as the other jets'. The gauge's TOTAL, LEFT and RIGHT counters show what the selector picks, and its BIT position drives them to a test reading. FUEL LOW lights its light on the caution lights panel; FUEL LOW, BINGO FUEL and XFER PUMP light MASTER CAUTION (@warnings). The voice says "Bingo fuel", "Warning, fuel low" and "Warning, transfer pump" with their cautions (@warnings).
+  - *A leak.* A hit can hole a tank: #then[the fuel runs out faster.]
   - *#term("Not modelled").* The boost pumps' own failures (EMER BST ON and BST SYS MAL come from the electrical system, @electrical); the transfer rates are the sim's own (the manual gives none).
 ]

@@ -2,7 +2,7 @@
 
 The pilot flies and fights with both hands on the controls: the switches for the sensors and the weapons are on the grips of #row("side_stick") and #row("throttle"). The list below is the sim's. The real grips' switch list is open.
 
-- On the stick: the weapon release button, the trigger, the trim switch, the target management switch (TMS), the display management switch (DMS), the countermeasures management switch (CMS), a switch that marks a point, a switch that zooms a sensor, the paddle that disconnects the autopilot, and the nose wheel steering button.
+- On the stick: the weapon release button, the trigger, the trim switch, the target management switch (TMS), the display management switch (DMS), and the countermeasures management switch (CMS). Also on the stick are a mark-point switch, a sensor-zoom switch, the autopilot-disconnect paddle, and the nosewheel steering button.
 - On the throttle: the cursor control, which moves the display's cursor and selects when pushed; the master mode switch; the switch that cages or uncages a seeker; and the FLC, "Format Layer Control"#footnote[United States Air Force Test Center, solicitation "F-35 HOTAS Throttle and Side Stick", 25 July 2019, its list of the grips' switches, #link("https://sam.gov/opp/6481842093ca4c35c0461b221c26cb0b/view").]. Only its name is public.
 
 What each switch does in each format of the display is not public: open.
@@ -38,5 +38,5 @@ What each switch does in each format of the display is not public: open.
 === What the sim does differently <hotas-differences>
 
 - *The DMS.* On the real jet it manages the display (inferred from its name). In the sim its keys move the display's cursor between the portals and give the sensor of interest to the helmet and back (@pcd); a format is chosen with the pointer or the display's keys.
-- *The pointer.* A click on the display works its legends and tabs. The pointer does not move the radar's cursor.
+- *The pointer.* A click on the display works its legends and tabs; the cursor keys move the radar's cursor.
 - *The mark point switch.* #term("Not modelled").

@@ -37,6 +37,5 @@ The ground cursor is the crossing of two lines. It stays on its ground point as 
 
 #in-sim[
   - The picture is made from the terrain's heights and the towns' built-up area; single buildings and trees give no return of their own. Its shading and the DBS limit near the ground track are inferred.
-  - No picture of GM without FZ, of EXP and of DBS1 is in this edition.
-  - #term("Not modelled"): the beacon and terrain-following modes.
+  - #term("Not modelled"): the beacon mode, and the FCR's own terrain-following mode (the navigation pod's TFR is in @nav-pod).
 ]

@@ -45,3 +45,17 @@ When all the conformal tanks' fuel has gone, their transfer switch goes to STOP 
   - *Fuel* transfers in the F-15E's order (@fuel); the conformal tanks' switch at STOP TRANS holds their fuel. #term("Not modelled"): the gauge's error in manoeuvres.
   - *Speed brake:* #key("Speedbrakes open (hold)"), #key("Speedbrakes close").
 ]
+
+=== If something goes wrong <climb-cruise-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [The external or conformal tanks do not empty.], [Their transfer switch is at STOP.], [Set #row("FUEL_CFT"), #row("FUEL_EXT_WING") and #row("FUEL_EXT_CTR") to NORM.],
+  [The jet climbs slowly or burns more fuel than expected.], [Afterburner selected, high drag index, or speed brake open.], [Close the speed brake (#key("Speedbrakes close")) and climb at MIL on the schedule above.],
+  [BINGO or FUEL LOW sounds early.], [High fuel flow or a fuel leak.], [Reduce power below afterburner, check the fuel switches and follow @emergency-fuel.],
+  [The cabin altitude climbs with the jet.], [The air source knob is at OFF.], [Set #row("AIR_SOURCE") to BOTH, L ENG or R ENG.],
+)

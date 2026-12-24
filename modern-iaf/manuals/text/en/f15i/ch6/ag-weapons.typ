@@ -26,9 +26,23 @@ The GBU-28 takes a delivery mode; the GPS bombs do not (the HUD's window 20 show
 
 === Guided bombs
 
-- *GPS bombs (GBU-31, BLU-109, SPICE 1000).* Select the bomb; the sim's keys #key("GPS bomb PRE / VIS") and #key("GPS bomb next PRE target") choose between them. Fly to the release range the HUD gives and release. A press releases one bomb.
-- *Laser bombs (GBU-28).* Select the bomb. The FLIR page comes up. #key("FLIR page") gives TGT IR command (on the right display when no display shows it); point the camera at the target with the cursor keys and fire the laser with #key("Laser designator"). In level flight set AUTO with the auto acquisition switch aft and hold the release: the bomb leaves by itself at the solution. The bomb flies to the laser spot; with the laser off it falls on the delivery mode's aim. On the real jet, the throttle's laser fire button fires the targeting FLIR's laser (@hotas).
-- *Small diameter bombs (GBU-39).* Four to a rack in the sim's record; they are released as a bomb.
+*GPS bombs (GBU-31, BLU-109, SPICE 1000).*
+
++ Set MASTER ARM to ARM (@stores).
++ Select the bomb with #key("Next air-to-ground weapon"). #then[The HUD shows the bomb's release cues and count.]
++ Choose PRE or VIS with #key("GPS bomb PRE / VIS"), and step pre-planned targets with #key("GPS bomb next PRE target").
++ Fly into the release range the HUD gives and press #key("Release selected weapon"). A press releases one bomb. #then[The bomb leaves and guides to the target coordinates.]
+
+*Laser bombs (GBU-28).*
+
++ Set MASTER ARM to ARM (@stores).
++ Select the bomb with #key("Next air-to-ground weapon"). #then[The FLIR page comes up (@pods).]
++ Press #key("FLIR page") for TGT IR command (on the right display when no display shows it).
++ Point the camera at the target with the cursor keys.
++ Fire the laser with #key("Laser designator"). On the real jet, the throttle's laser fire button fires the targeting FLIR's laser (@hotas).
++ Press #key("Release selected weapon") inside range. In level flight set AUTO with the auto acquisition switch aft and hold the release: the bomb leaves by itself at the solution. #then[The bomb flies to the laser spot; with the laser off it falls on the delivery mode's aim.]
+
+*Small diameter bombs (GBU-39).* Carried four to a rack in the sim's record; follow the GPS bomb steps above to release them.
 
 === The gun on the ground
 
@@ -37,5 +51,19 @@ Weapon mode select aft, as in the air; the A-G HUD shows the gun's mode in windo
 #in-sim[
   - The jet's loads are the sim's records (@stores). The weapon keys above are the sim's; that they act as the real switches is inferred. The CDIP reticle works as the sim's CCIP and AUTO as its CCRP; DIRECT and MANUAL behave alike. The order the switch steps the modes in, and that they act on the GBU-28 alone, are inferred.
   - The A/G RDR format draws the ground map in its RBM and HRM modes and the ground moving target (@radar); the ARMT format shows the stations and the selected bomb (@stores).
-  - #term("Not modelled"): the WPN 1 and WPN 2 formats (none of the sim's stores for the #jet.short is a video weapon), the radar's beacon update, and the LADD delivery (the jet carries no retarded bomb). #nig
+  - #term("Not modelled"): the WPN 1 and WPN 2 formats (none of the sim's stores for the #jet.short is a video weapon), the radar's beacon update, and the LADD delivery (the jet carries no retarded bomb).
 ]
+
+=== If a bomb misses or will not release <ag-weapons-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [The bomb does not release.], [#row("MASTER_ARM") is at SAFE, or the gear handle is down.], [Set #row("MASTER_ARM") to ARM and raise #row("gear_handle").],
+  [A GBU-28 falls unguided.], [The laser is not firing.], [Press #key("Laser designator") and keep the TGT IR spot on the target (@pods).],
+  [A GPS bomb does not show in-range cues.], [No PRE target is selected or the jet is outside release range.], [Select a target with #key("GPS bomb next PRE target") and close to the HUD's release range.],
+  [The break X flashes on the dive.], [A 4 g pull-out in 2 s would drop below 200 ft radar altitude.], [Pull up at once and re-attack from a higher altitude or shallower dive.],
+)

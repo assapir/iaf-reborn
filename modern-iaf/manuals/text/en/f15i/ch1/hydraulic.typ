@@ -15,8 +15,8 @@ What each system powers, and what its loss costs, is in @emergency-systems.
 
 #in-sim[
   - *Systems.* PC1 runs on the left engine's pump, PC2 on the right's, the utility system on both. #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems: with the right engine alone, PC1 reads 0 and the utility system 2,775~psi.
-  - *A hit.* It can damage the hydraulics: #sym.arrow.r *the stick moves the controls a quarter as far.*
+  - *A hit.* It can damage the hydraulics: #then[the stick moves the controls a quarter as far.]
   - *Cautions.* A utility pump's output low lights L PUMP or R PUMP; that or a PC pump low lights the HYD light on the caution lights panel and MASTER CAUTION (@warnings).
-  - *Failures.* The course's hydraulic emergency takes PC1, or shuts the utility system's circuit A by its reservoir level sensing: the gear comes down only by #row("ALT_GEAR") (@gear), and the brakes and steering work by #row("EMER_BRAKE").
+  - *Failures.* A hydraulic failure takes PC1, or shuts the utility system's circuit A by its reservoir level sensing: the gear comes down only by #row("ALT_GEAR") (@gear), and the brakes and steering work by #row("EMER_BRAKE").
   - *Leaks.* The course's hydraulic emergency is the one leak a flight meets: the utility system's circuit A shuts, and takes its users with it.
 ]

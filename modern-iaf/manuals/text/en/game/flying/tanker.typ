@@ -16,10 +16,14 @@ The tanker is a KC-46A, called Gideon, or a Boeing 707, called Re'em. Its name i
 + Press #keycap("1").
   #then[Your pilot calls "Gideon, Kidon 1, request refuelling". The tanker answers "Kidon 1, Gideon, cleared pre-contact", or "Kidon 1, stand by, observation left" while another jet is on its boom.]
 + Open the jet's refuelling door with #key("Air refuelling door (open / close)").
-+ Fly to the pre-contact position behind and below the tanker, then to the contact position. The boom's operator answers each step on the radio (below).
-+ Disconnect when you want with #key("A/R DISC: disconnect from the boom"). With your tanks full the boom lets go by itself.
++ Fly to the pre-contact position behind and below the tanker.
+  #then[The boom operator clears you to contact.]
++ Close slowly to the contact position.
+  #then[The boom latches and fuel flows.]
++ Disconnect when you want with #key("A/R DISC: disconnect from the boom").
+  #then[With your tanks full the boom lets go by itself.]
 
-The flying is the jet's procedure, with the positions, the lights and the limits: the #other("f16i", "air-refuelling"), the #other("f16d", "air-refuelling"), the #other("f35i", "air-refuelling") and the #other("f15i", "air-refuelling").
+On the F-15I, tune channel 7 for the tanker (@tower-radio). The flying is the jet's procedure, with the positions, the lights and the limits: the #other("f16i", "air-refuelling"), the #other("f16d", "air-refuelling"), the #other("f35i", "air-refuelling") and the #other("f15i", "air-refuelling").
 
 === The tanker's calls <tanker-calls>
 

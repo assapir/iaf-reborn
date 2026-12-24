@@ -8,7 +8,7 @@ The F-15E has two wing stations (2 and 8), each a pylon with two missile rails (
 
 === The armament panel
 
-The armament panel on the main instrument panel holds the MASTER ARM switch (#row("MASTER_ARM")), the SELECT JETT knob with its button (#row("JETT_KNOB")) and the emergency jettison button (#row("EMER_JETT")); the armament safety switch is on the left console (OVERRIDE or SAFE)#to[section I, "Stores jettison systems", "Armament control panel", pages 1-163 to 1-165, figure 1-55].
+The armament panel on the main instrument panel holds the MASTER ARM switch (#row("MASTER_ARM")), the SELECT JETT knob with its button (#row("JETT_KNOB")) and the emergency jettison button (#row("EMER_JETT")); the armament safety switch is on the left console (#row("ARMT_SAFETY_ORIDE"), OVERRIDE or SAFE)#to[section I, "Stores jettison systems", "Armament control panel", pages 1-163 to 1-165, figure 1-55].
 
 === Master arm
 
@@ -37,5 +37,5 @@ The programmable armament control set (PACS) is described in TO 1F-15E-34-1-1, w
   - #row("ARMT_SAFETY_ORIDE") at OVERRIDE lets the weapons fire and release with the gear handle down; it drops to SAFE when the gear handle goes up or the power goes off.
   - The jet's loads are the sim's records: Python 5 or AIM-9L two to a wing pylon, the GBU-31 and its BLU-109 version, GBU-28, GBU-39, SPICE 1000, the AIM-120, the AIM-7M on the conformal stations and the gun of 500 rounds; the stores screen before the flight refuses a load the jet cannot use (#other("game", "loadout")).
   - The ARMT format (@displays) shows each station's store and count by its button, the conformal tanks' stations in a column at each side, the selected weapon boxed with its count and status (RDY with the master arm on), the gun's rounds and the chaff and flares left; a store's button selects its station. Its layout is inferred: the real format is in the avionics manual.
-  - #term("Not modelled"): the ALTN REL, MAN RET and MAN FF positions (nuclear weapons), and hung stores. #nig
+  - #term("Not modelled"): the ALTN REL, MAN RET and MAN FF positions (nuclear weapons), and hung stores.
 ]

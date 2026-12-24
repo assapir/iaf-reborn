@@ -3,7 +3,7 @@
 === Abort <emergency-abort>
 #state("part")
 
-#idx("Abort")Whether to stop or to go on depends on the runway (what is left, its surface, the arresting gear, what stands beside and beyond it, the wind and the weather), on the jet (its weight and stores, the emergency, the speed, how much the flight matters) and on what stops it (the brakes, the speed brake, the hook, jettisoning the stores, shutting the engines down). The jet's take-off is short, so an abort is seldom a problem, but an early decision gives the best conditions. Once in the air with enough runway left, an abort can still be considered#to[section III, "Abort", page 3-7].
+#idx("Abort")Whether to stop or to go on depends on the runway (what is left, its surface, the arresting gear, what stands beside and beyond it, the wind and the weather). It also depends on the jet (weight, stores, the emergency, speed, the flight's priority) and what stops it (brakes, speed brake, hook, jettisoning stores, shutting the engines down). The jet's take-off is short, so an abort is seldom a problem, but an early decision gives the best conditions. Once in the air with enough runway left, an abort can still be considered#to[section III, "Abort", page 3-7].
 
 + Throttles: IDLE.
 + Brakes: apply. With a blown main tyre, or one that blows in the abort, set #row("ANTI_SKID") to PULSER and brake on the good tyre.
@@ -31,14 +31,14 @@ Two controls jettison the stores: the emergency jettison button on the front ins
 + Climb to a safe height and find the fault#to[section III, "Engine failure on takeoff", page 3-9].
 
 #in-sim[
-  - An engine lost to damage #sym.arrow.r *that engine's thrust and fuel flow are gone, and the jet yaws toward it.* The rudder holds it.
-  - Both engines lost #sym.arrow.r *no thrust:* an abort or an ejection.
+  - An engine lost to damage #then[that engine's thrust and fuel flow are gone, and the jet yaws toward it.] The rudder holds it.
+  - Both engines lost #then[no thrust:] an abort or an ejection.
   - On one engine in afterburner, flaps down, the jet still climbs well: at 200 KCAS about 8,500 ft a minute at 50,000 lb and 5,200 ft a minute at 68,000 lb with the gear down, 500 to 800 ft a minute more with it up (the flight model's figures, near sea level).
   - #term("Not modelled"): the take-off charts' speeds.
 ]
 
 === Asymmetric thrust departure prevention system <emergency-atdps-takeoff>
-#state("none")
+#state("part")
 
 The #term("ATDPS") guards against the yaw of a large thrust loss on one engine at high dynamic pressure: it puts both engines in their secondary mode until the jet leaves that region#to[section I, "Asymmetric thrust departure prevention system (ATDPS)"] (@engine). When its ATDP caution is on, the loss of an afterburner or a change to the secondary mode on one engine can take thrust off both engines: follow the engine control malfunction procedure (@emergency-engine-control)#to[section III, "Asymmetric thrust departure prevention system (ATDPS) failure", page 3-8].
 
@@ -50,8 +50,8 @@ The #term("ATDPS") guards against the yaw of a large thrust loss on one engine a
 When an afterburner does not light, or blows out, the engine's control relights it by itself up to three times in about 12 seconds while the throttle stays above MIL. If it still does not light, bring the throttle to MIL or below before the next try. With the ENG CONTR caution on, the afterburner may not light or may light only its first and second segment; in the secondary mode it does not light, and about 80 to 85~% of the military thrust is left. Cycling the engine control switch ON, OFF, ON at MIL or below may bring the engine back to normal; if the caution comes on again with the afterburner, follow the engine control malfunction procedure (@emergency-engine-control)#to[section III, "Afterburner failure", pages 3-8 and 3-9].
 
 #in-sim[
-  - Damage to one afterburner #sym.arrow.r *that engine stays at military power while the other's afterburner works:* the jet yaws a little toward it, and at high speed the ATDPS puts both in the secondary mode.
-  - Damage to both #sym.arrow.r *the throttles stop at military power.*
+  - Damage to one afterburner #then[that engine stays at military power while the other's afterburner works:] the jet yaws a little toward it, and at high speed the ATDPS puts both in the secondary mode.
+  - Damage to both #then[the throttles stop at military power.]
   - #term("Not modelled"): the afterburner's relight.
 ]
 
@@ -90,7 +90,7 @@ A blown tyre is hard to notice in the cockpit. If you suspect it or know it:
 If the light in the gear handle stays on after the handle goes up, or comes on in flight, the gear or its doors are out of sequence. Slow below 250 kt, check the gear circuit breaker in, and lower the gear. If it comes down normally, try to raise it once more; if the light is still on, lower the gear, reduce the weight and land#to[section III, "Landing gear fails to retract", page 3-9].
 
 #in-sim[
-  - Damage to the gear #sym.arrow.r *the gear stays where it is; the gear handle does not move it.*
-  - The gear down past its limit speed #sym.arrow.r *gear damage* (@limits-airspeed).
+  - Damage to the gear #then[the gear stays where it is; the gear handle does not move it.]
+  - The gear down past its limit speed #then[gear damage] (@limits-airspeed).
   - #term("Not modelled"): the gear handle's light for a gear out of sequence, the circuit breaker.
 ]

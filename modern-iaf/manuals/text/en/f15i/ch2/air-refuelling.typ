@@ -14,7 +14,7 @@ The F-15 takes fuel from a tanker's boom into a fixed receptacle behind a hydrau
 - *The release button* is the auto acquisition button: pressed, it unlatches the receptacle from the boom#to[section I, "Air refueling release button", page 1-18].
 - *The emergency air refuelling switch* opens the door with pyrotechnic charges. The door then stays open for the rest of the flight, and the READY light stays on#to[section I, "Emergency air refueling switch", page 1-18].
 
-#caution[With the slipway switch at OPEN or ORIDE and the door open, the external tanks have no pressure: descend at no more than 10,000 ft a minute#to[section I, "Slipway switch", the note, page 1-18].]
+#note[On the real jet, with the slipway switch at OPEN or ORIDE and the door open, the external tanks have no pressure: descend at no more than 10,000 ft a minute#to[section I, "Slipway switch", the note, page 1-18].]
 
 === Before contact <ar-before>
 
@@ -30,11 +30,25 @@ The F-15 takes fuel from a tanker's boom into a fixed receptacle behind a hydrau
 
 #idx("Tanker")#idx("Pre-contact")#idx("Pilot director lights")#in-sim[
   The tanker is a KC-46A Gideon or a 707 Re'em. It flies a left-hand racetrack at 30,000 ft and 310 KCAS (480 kt true), its legs 50 NM long and 20 NM apart, and shows on the radar as a friendly aircraft. Ask it for fuel on the radio (#other("game", "tanker")).
-  - *Door.* #row("SLIPWAY") to OPEN (#key("Air refuelling door (open / close)"), or a click on the switch) opens the slipway door in the left wing root. #sym.arrow.r *The door opens; seen from outside, the receptacle shows.* The green READY light on the canopy bow, left of the middle mirror, comes on, and goes out while the boom is latched. With the utility system's circuit A lost the light is out and the boom does not connect. ORIDE keeps the door open with READY out, and the release button does not unlatch the boom. The guarded emergency air refuelling switch on the left wall opens the door for the rest of the flight. The receptacle's lights and the slipway lights are #term("not modelled").
-  - *Pre-contact.* About 15 m (50 ft) behind the contact position and 3 m below it, steady, closing at under 1 m/s, for 2 s. #sym.arrow.r *"Cleared contact".*
-  - *Contact.* Close at 2 to 3 kt; within 1.5 m of the contact position the boom latches. #sym.arrow.r *"Contact".* Fuel flows at 3,000 lb a minute from the KC-46A and 2,000 lb a minute from the Re'em. The pilot director lights under the tanker's nose command the moves: the left row up (U) and down (D), the right row forward (F) and aft (A).
-  - *Disconnect.* Leaving the boom's envelope, #key("A/R DISC: disconnect from the boom") (the release button's job), or the door closed. #sym.arrow.r *"Disconnect".* Back to pre-contact to be cleared again.
+  - *Door.* #row("SLIPWAY") to OPEN (#key("Air refuelling door (open / close)"), or a click on the switch) opens the slipway door in the left wing root. #then[The door opens; seen from outside, the receptacle shows.] The green READY light on the canopy bow, left of the middle mirror, comes on, and goes out while the boom is latched. With the utility system's circuit A lost the light is out and the boom does not connect. ORIDE keeps the door open with READY out, and the release button does not unlatch the boom. The guarded emergency air refuelling switch on the left wall opens the door for the rest of the flight. The receptacle's lights and the slipway lights are #term("not modelled").
+  - *Pre-contact.* About 15 m (50 ft) behind the contact position and 3 m below it, steady, closing at under 1 m/s, for 2 s. #then["Cleared contact".]
+  - *Contact.* Close at 2 to 3 kt; within 1.5 m of the contact position the boom latches. #then["Contact".] Fuel flows at 3,000 lb a minute from the KC-46A and 2,000 lb a minute from the Re'em. The pilot director lights under the tanker's nose command the moves: the left row up (U) and down (D), the right row forward (F) and aft (A).
+  - *Disconnect.* Leaving the boom's envelope, #key("A/R DISC: disconnect from the boom") (the release button's job), or the door closed. #then["Disconnect".] Back to pre-contact to be cleared again.
   - *Fuel switches.* A tank stays unfilled with its fuel control switch at STOP REFUEL (@fuel).
-  - *Tanks full.* #sym.arrow.r *The boom lets go; "refuelling complete, cleared right wing".*
-  - *#term("Not modelled").* The fill order and tank 1’s float switch, the external tanks' depressurisation, the rendezvous, refuelling without radio.
+  - *Tanks full.* #then[The boom lets go; "refuelling complete, cleared right wing".]
+  - *#term("Not modelled").* The fill order and tank 1's float switch, the external tanks' depressurisation, the rendezvous, refuelling without radio.
 ]
+
+=== If refuelling does not start <ar-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [The tanker does not answer.], [The radio is not tuned to the tanker's channel (7) or not ciphered.], [Tune UHF 2 to channel 7 with the KY-58 operating, then ask for fuel (#other("game", "tanker")).],
+  [No "Cleared contact" behind the tanker.], [Out of the pre-contact box, or closing faster than 1 m/s.], [Hold 15 m behind and 3 m below the contact point, steady, for 2 seconds.],
+  [The boom disconnects during transfer.], [Drifted outside the 1.5 m envelope, or #row("SLIPWAY") closed.], [Keep #row("SLIPWAY") at OPEN, return to pre-contact and stabilise.],
+  [A conformal or external tank does not fill.], [Its fuel control switch is at STOP.], [Set #row("FUEL_CFT"), #row("FUEL_EXT_WING") and #row("FUEL_EXT_CTR") to NORM.],
+)

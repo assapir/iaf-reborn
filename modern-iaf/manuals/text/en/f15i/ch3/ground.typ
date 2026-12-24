@@ -36,7 +36,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 #in-sim[#row("EMER_GEN") at AUTO runs the emergency generator in the start until 30 seconds after the first main generator comes on line (@electrical).]
 
 === Abnormal engine start <emergency-abnormal-start>
-#state("part")
+#state("none")
 
 - *No light-off.* No sign of light-off 20 seconds after the throttle reaches IDLE (30 seconds for the -220 engine): throttle OFF. For another try, let the engine windmill for 10 seconds, then throttle to IDLE. Without another try: engine master switch OFF, JFS OFF, and the shutdown procedure#to[section III, "Abnormal engine start", page 3-3].
 - *The engine does not accelerate.* RPM and FTIT both stop rising: throttle OFF, engine master switch OFF, JFS switch OFF, and the shutdown procedure#to[section III, "Engine fails to accelerate normally", page 3-3].
@@ -57,7 +57,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 + If the limit was passed: let the engine windmill if practical, engine master switch OFF, JFS switch OFF, and the shutdown procedure#to[section III, "Hot start", pages 3-3 and 3-4].
 
 #in-sim[
-  - The throttle moved out of OFF before the cranking engine reaches 18~% RPM #sym.arrow.r *a hot start: the engine is shut down.* The start is made again from the beginning.
+  - The throttle moved out of OFF before the cranking engine reaches 18~% RPM #then[a hot start: the engine is shut down.] The start is made again from the beginning.
   - #term("Not modelled"): the FTIT's own limit and its rise; a start in which the temperature passes 680~°C with the throttle at the right moment.
 ]
 

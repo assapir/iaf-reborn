@@ -25,7 +25,7 @@ The #term("FCR") searches the air ahead and tracks targets for the weapons. Its 
   [#osb(17)], [B4, B1, B2], [The number of bars: the scan's height.], [#key("Radar scan bars (B4 / B1 / B2)")],
 )
 
-The cursor is two short vertical lines. Move it with the cursor control's keys (@hotas; the FCR must be the SOI) or the pointer. The two numbers beside it are the highest and lowest altitudes, in thousands of feet, that the scan covers at the cursor's range. Tilt the scan with #key("Radar antenna up (hold)") and #key("Radar antenna down (hold)"); the marks on the left edge show the antenna's elevation. Moving the cursor to the top or bottom of the scope steps the range scale.
+The cursor is two short vertical lines. Move it with the cursor control's keys (@hotas; the FCR must be the SOI) or the pointer. The two numbers beside it are the highest and lowest altitudes, in thousands of feet, that the scan covers at the cursor's range. Tilt the scan with #key("Radar antenna up (hold)") and #key("Radar antenna down (hold)")\; the marks on the left edge show the antenna's elevation. Moving the cursor to the top or bottom of the scope steps the range scale.
 
 === The search submodes
 
@@ -60,3 +60,16 @@ In ACM the radar shows no returns: it locks the first target inside its pattern.
   - Looking down, every air mode loses a target slower than MTR along the line of sight, the lock included. The ground's return itself is not drawn on the scope. The two speeds are inferred: the radar's own are not public.
   - #term("Not modelled"): the radar's channels, bands and pulse options, and the cues after a missile's launch.
 ]
+
+=== If something goes wrong <radar-aa-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [NO RAD shows low on the scope.], [On the ground, or #osb(4) OVRD is active.], [Wait until airborne, or cancel OVRD and select a search mode.],
+  [A look-down target disappears or breaks lock.], [Its speed along the line of sight fell below the MTR threshold.], [Lower MTR to LO (#osb(20) on CNTL), or descend to look up at the target.],
+  [A dashed vertical line with no range.], [The target is jamming from outside its #term("burn-through range").], [Fly closer along the bearing until the radar burns through.],
+)

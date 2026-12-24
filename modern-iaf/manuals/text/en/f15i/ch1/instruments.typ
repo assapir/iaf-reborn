@@ -26,7 +26,7 @@ The flight manual gives every angle of attack in units of this scale, and so doe
 
 === Radar altimeter and low altitude warning
 
-The radar altimeter measures the height over land and water. Its RDR ALT switch on the left console has OFF, ON and OVERRIDE#to[section I, "Radar altimeter" and "Radar altimeter switch"].
+The radar altimeter measures the height over land and water. Its RDR ALT switch on the left console (#row("RDR_ALT")) has OFF, ON and OVERRIDE#to[section I, "Radar altimeter" and "Radar altimeter switch"].
 The LOW ALT light, at the top of the instrument panel in both cockpits, comes on when the jet has climbed above a radar height set on the upfront control and then goes below it, and the voice says "Low altitude". It stays on until the jet climbs above that height again, the radar altimeter is turned off, the height is changed, or the warning is turned off on the upfront control#to[section I, "Low altitude warning light" and "Low altitude voice warning"].
 
 #in-sim[
@@ -35,6 +35,6 @@ The LOW ALT light, at the top of the instrument panel in both cockpits, comes on
   - *Compass.* The compass control panel works the AHRS heading: SLAVED follows the magnetic heading, DG drifts with the earth's turn less the latitude set, COMP reads the detector; #key("Compass PUSH TO SYNC (held)") synchronises it. The AHRS heading shows on the HSI with the displays.
   - *A hit.* Damage to the instruments shows on the damage page only: the gauges go on reading (the sim's own rule).
   - *Radar altimeter.* #row("RDR_ALT") at ON powers it, and the HUD shows the radar height; OFF and OVERRIDE turn it off.
-  - *Low altitude warning.* Its height is set and enabled on the UFC's MENU 1. #sym.arrow.r *The voice says "Low altitude" once as the radar height falls through that height after the jet was above it, and once when the radar altimeter is turned off.* The LOW ALT light comes on with the call and stays on until the jet is above the height again, the height is set lower or the warning is turned off. It also comes on below 75~% of the terrain-following set clearance with the gear up, and with the warning on while the radar altimeter is already off, both with no call.
+  - *Low altitude warning.* Its height is set and enabled on the UFC's MENU 1. #then[The voice says "Low altitude" once as the radar height falls through that height after the jet was above it, and once when the radar altimeter is turned off.] The LOW ALT light comes on with the call and stays on until the jet is above the height again, the height is set lower or the warning is turned off. It also comes on below 75~% of the terrain-following set clearance with the gear up, and with the warning on while the radar altimeter is already off, both with no call.
   - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks; the standby attitude's caging and tumbling.
 ]

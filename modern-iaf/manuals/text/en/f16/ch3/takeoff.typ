@@ -5,14 +5,16 @@
 
 #idx("Abort")An abort is a take-off given up on the runway. Whether to abort depends on the runway left and its surface, the jet's weight, the fault and the speed; an early decision is the best one, and above 100 kt an abort needs the procedure flown exactly#fm[section III, "Abort", pages 3-33 and 3-34].
 
-+ Throttle to idle. From full afterburner the thrust takes 2 to 4 seconds to fall.
-+ Before rotation: keep the nose down and brake as hard as the stop needs. After rotation: hold the nose up, brake fully, and let the nose fall by itself; then the stick fully back, the speedbrakes fully open and full braking.
-+ Hook down if there is any doubt about stopping, at least 1,500 ft before the cable.
-+ On fire: throttle to OFF and #row("SW_MASTER_FUEL") to OFF once stopped.
-
 #caution[Braking with the engine above idle heats the brakes far more and can start a wheel fire (@emergency-hot-brakes). A late rotation is no reason to abort: heavy stores and a nose strut serviced wrongly can delay it by up to 25 kt#fm[section III, "Delayed rotation", page 3-33].]
 
-#in-sim[#key("Throttle idle"), then hold #key("Wheel brakes (hold)") and #key("Speedbrakes open (hold)") #sym.arrow.r *the wheels brake and the speedbrakes open.* #term("Not modelled"): the #jet.short's hook, so the runway's cable does not stop it; hot brakes. The sim's jets carry no drag chute.]
++ Throttle to idle. From full afterburner the thrust takes 2 to 4 seconds to fall.
++ Before rotation: keep the nose down and brake as hard as the stop needs.
++ After rotation: hold the nose up and brake fully; let the nose fall by itself. Then pull the stick fully back, open the speedbrakes fully and apply full braking.
++ Lower the hook if there is any doubt about stopping, at least 1,500 ft before the cable.
++ On fire, once stopped: throttle to OFF.
++ On fire, once stopped: #row("SW_MASTER_FUEL") to OFF.
+
+#in-sim[#key("Throttle idle"), then hold #key("Wheel brakes (hold)") and #key("Speedbrakes open (hold)") #sym.arrow.r *the wheels brake and the speedbrakes open.* The brakes heat and fade above their energy limit and cool over about 15 minutes (@limits-weight). #term("Not modelled"): the #jet.short's hook, so the runway's cable does not stop it; brake fires. The sim's jets carry no drag chute.]
 
 === Engine failure on take-off <emergency-takeoff-engine>
 #state("none")
@@ -42,6 +44,8 @@ It shows as in the air: *#row("lamp_eng_fire_0")*, *#row("lamp_caution_overheat_
 + With three green lights: burn fuel down to a landing weight and land. Without them: @emergency-alt-gear.
 
 === Blown tyre on take-off <emergency-takeoff-tyre>
-#state("none")
+#state("part")
 
 A tyre that fails on the take-off roll is hard to notice from the cockpit#fm[section III, "Blown tire on takeoff", page 3-37]. At high speed an abort with a blown tyre can be more dangerous than taking off, most of all at a heavy weight, because braking and steering are both impaired#fm[section III, "Abort", page 3-33]. The landing that follows is in @emergency-tyre.
+
+#in-sim[A main tyre on the runway above 225 kt of ground speed bursts (@limits-airspeed): its wheel runs on the rim, gives no braking and pulls the jet toward its side. #term("Not modelled"): random tyre failures on the roll, and a blown nose tyre.]

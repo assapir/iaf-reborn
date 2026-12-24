@@ -28,7 +28,7 @@ The picture is a fan: the jet at its foot, the range up, the bearing off the nos
 - *A track* is drawn by its identity: a red diamond, a yellow square or a green circle (@radios), with a line along its heading.
 - *Two vertical lines* mark the scan's limits when it is narrower than the fan.
 - *The white circle* is the steerpoint.
-- *A yellow dashed line* from the jet up the fan is the bearing of an aircraft that jams your radar. Such an aircraft shows as a track only inside its #term("burn-through range"); farther out, within the range at which the radar would see it, it shows as this line, which gives no range. The real symbol is open; the line is inferred.
+- *A yellow dashed line* from the jet up the fan is the bearing of an aircraft that jams your radar. Such an aircraft shows as a track only inside its #term("burn-through range")\; farther out, within the range at which the radar would see it, it shows as this line, which gives no range. The real symbol is open; the line is inferred.
 
 === The modes <radar-aa-modes>
 
@@ -63,9 +63,11 @@ Looking down at a target, the radar also receives the ground behind it, and tell
 
 === To lock a target <radar-aa-lock>
 
+Before locking a target: ensure the jet is airborne (the radar stays off on the ground), the radar is out of standby (SRCH shows CRM), and #ctl("HMD_MODE") is on (@hmd).
+
 + *Move the cursor onto the track* with #key("Slew EO sensor / radar cursor up"), #key("Slew EO sensor / radar cursor down"), #key("Slew EO sensor / radar cursor left") and #key("Slew EO sensor / radar cursor right").
-+ *Press* #key("Radar: bug / lock (TMS up)"). #sym.arrow.r *The target is marked: the radar follows it and keeps searching.* The newest mark is the weapons' target.
-+ *Press* #key("Radar: bug / lock (TMS up)") *again on the same target.* #sym.arrow.r *The mode line reads STT. The top line shows the target's range in NM, its altitude in thousands of feet and the closing speed* (@fig-d-srch_stt). *The helmet shows the designator on the target* (@hmd).
++ *Press* #key("Radar: bug / lock (TMS up)"). #then[The target is marked: the radar follows it and keeps searching.] The newest mark is the weapons' target.
++ *Press* #key("Radar: bug / lock (TMS up)") *again on the same target.* #then[The mode line reads STT. The top line shows the target's range in NM, its altitude in thousands of feet and the closing speed (@fig-d-srch_stt). The helmet shows the designator on the target (@hmd).]
 + *To let go, press* #key("Radar: drop bug / lock (TMS down)") or #key("Drop target lock").
 
 #display("srch_stt", [SRCH in single target track: the lock's white ring on a hostile track, and its range, altitude and closing speed on the top line. The scale has stepped down to 10 NM by itself.])
@@ -89,3 +91,17 @@ In ACM the radar locks by itself. #key("Radar submode / ACM pattern") steps the 
 )
 
 #key("Radar: drop bug / lock (TMS down)") on a lock taken in ACM returns to the first pattern, so that the same target is not locked again at once.
+
+=== If the radar shows no tracks <radar-aa-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [STBY or NO RAD on SRCH.], [The radar is in standby, or the jet is on the ground.], [Take off; press #key("Cycle radar mode") or #key("Radar to standby") to radiate.],
+  [A target disappears in a look-down scan.], [Its speed along the line of sight fell below 60 kt (notched).], [Change altitude or angle, or wait for the target to turn back.],
+  [A yellow dashed line with no track.], [The aircraft is jamming beyond burn-through range.], [Close inside the #term("burn-through range") to get a track.],
+  [TMS keys do not move or lock.], [The cursor frame is on another portal, or on the helmet.], [Click SRCH or press #key("DMS left (left MFD's next format; F-35I: the cursor to the portal on the left; F-15I: the castle left)") or #key("DMS right (right MFD's next format; F-35I: the cursor to the portal on the right; F-15I: the castle right)").],
+)

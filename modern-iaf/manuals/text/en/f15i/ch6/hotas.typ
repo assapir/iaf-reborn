@@ -2,7 +2,7 @@
 
 #to-line
 
-The F-15E's stick and throttles carry the switches that work the sensors, the weapons and the displays, so that the crew's hands stay on them. The front stick has the weapon release button, the castle switch, the trim switch, the gun trigger, the nosewheel steering button, the paddle switch and the auto acquisition switch; the throttles have the communications switch, the BOAT switch, the speed brake switch, the weapon mode select switch, the COOLIE switch, the target designator controller (TDC), the laser fire button, the thumbwheel and the pinky switch#to[section I, "Front cockpit controls", figures 1-13 and 1-14, pages 1-45 to 1-51].
+The F-15E's stick and throttles carry the switches that work the sensors, the weapons and the displays, so that the crew's hands stay on them. The front stick holds the weapon release button, castle switch, trim switch, gun trigger, nosewheel steering button, paddle switch and auto acquisition switch. The throttles hold the communications switch, BOAT switch, speed brake switch, weapon mode select switch, COOLIE switch, target designator controller (TDC), laser fire button, thumbwheel and pinky switch#to[section I, "Front cockpit controls", figures 1-13 and 1-14, pages 1-45 to 1-51].
 
 === The stick
 
@@ -34,9 +34,22 @@ The rear cockpit's stick has a paddle switch, a weapon release button, a trim sw
 
 #in-sim[
   - The stick and the throttle are drawn and move: the stick tilts with the sim's stick keys or the joystick, and both throttles slide together with the throttle keys or the joystick's axis. Each switch on the grips is drawn and is pressed while a key of its function is held; the thumbwheel turns with the antenna elevation keys.
-  - Each switch works on the key of the same function; the Keys screen's label names the F-15 switch: the castle switch's moves are the DMS keys and its press #key("Castle switch pressed") (@displays), and with MASTER CAUTION held (#key("MASTER CAUTION (held; F-15I: with the castle switch, moves the MPD cautions)")) a move left, right or aft takes the cautions to that display (@warnings); the weapon mode select switch's SRM and MRM are #key("Dogfight (DGFT)") and #key("Missile override (MSL OVRD)"), its GUN #key("Weapon mode select GUN"); BOAT forward, missile reject, is #key("Next air-to-air weapon"), BOAT aft, undesignate, #key("Radar: drop bug / lock (TMS down)"); the TDC is the cursor keys, on the radar or the targeting FLIR in command (with neither: snap-look while the navigation FLIR's picture is on the HUD, else the targeting FLIR while its picture runs, else the radar), released #key("Radar: bug / lock (TMS up)"); the thumbwheel #key("Radar antenna up (hold)") and #key("Radar antenna down (hold)"); the COOLIE switch up #key("Next waypoint"), down #key("Radar boresight (hold)"), outboard #key("AIFF: scan interrogation (TMS left)"); the nosewheel steering button #key("Missile seeker: UNCAGE / CAGE"); the laser fire button #key("Laser designator").
-  - #key("Gun trigger"), #key("Release selected weapon"), #key("Speedbrakes open (hold)") and #key("Speedbrakes close"), #key("Drop chaff") and #key("Drop flares") do the trigger's, the weapon release button's, the speed brake switch's and the dispenser's functions. That COOLIE down's boresight stands for the missile boresight is inferred.
-  - The pinky switch moves with #key("CMDS program (1-4)") and #key("Drop chaff") and #key("Drop flares"); the auto acquisition switch with #key("Radar submode / ACM pattern"); the communications switch with the radio menu's key (#other("game", "tower")).
-  - The COOLIE switch inboard activates the NCTR and the EWWS on #key("NCTR / EWWS activate (COOLIE inboard)"), each when its wall switch is enabled. The auto acquisition switch forward is #key("Radar: HDR TWS / RAM (TMS forward)"): the high data rate in TWS, the raid assessment in the long-range search, SS and BST in the short air combat mode.
+  - Each switch works on the key of the same function; the Keys screen's label names the F-15 switch:
+    #table(columns: (30%, 1fr), stroke: none, inset: (x: 5pt, y: 3pt),
+      fill: (_, y) => if calc.even(y) { paper },
+      table.header[*Switch*][*Key*],
+      [Castle switch], [The DMS keys for moves, and #key("Castle switch pressed") (@displays). With #key("MASTER CAUTION (held; F-15I: with the castle switch, moves the MPD cautions)") held, left, right or aft moves the cautions to that display (@warnings).],
+      [Weapon mode select], [#key("Dogfight (DGFT)") for SRM, #key("Missile override (MSL OVRD)") for MRM, and #key("Weapon mode select GUN") for GUN.],
+      [BOAT switch], [Forward (missile reject): #key("Next air-to-air weapon"). Aft (undesignate): #key("Radar: drop bug / lock (TMS down)").],
+      [TDC], [The cursor keys; on the radar or the targeting FLIR in command (with neither: snap-look while the navigation FLIR's picture is on the HUD, else the targeting FLIR while its picture runs, else the radar), released: #key("Radar: bug / lock (TMS up)").],
+      [Thumbwheel], [#key("Radar antenna up (hold)") and #key("Radar antenna down (hold)").],
+      [COOLIE switch], [Up: #key("Next waypoint"). Down: #key("Radar boresight (hold)") (missile boresight, inferred). Outboard: #key("AIFF: scan interrogation (TMS left)"). Inboard: #key("NCTR / EWWS activate (COOLIE inboard)"), each when its wall switch is enabled.],
+      [Nosewheel steering button], [#key("Missile seeker: UNCAGE / CAGE").],
+      [Laser fire button], [#key("Laser designator").],
+      [Pinky switch], [#key("CMDS program (1-4)"), #key("Drop chaff") and #key("Drop flares").],
+      [Auto acquisition switch], [#key("Radar submode / ACM pattern"). Forward: #key("Radar: HDR TWS / RAM (TMS forward)") (high data rate in TWS, raid assessment in long-range search, SS and BST in short air combat mode).],
+      [Communications switch], [The radio menu's key (#other("game", "tower")).],
+    )
+  - #key("Gun trigger"), #key("Release selected weapon"), #key("Speedbrakes open (hold)") and #key("Speedbrakes close") work the trigger, weapon release button and speed brake switch.
   - The pinky switch down, or the trim switch pressed, runs countermeasure program 1; the pinky switch up runs program 2. The gun trigger's first detent records the HUD while held.
 ]

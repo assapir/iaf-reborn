@@ -41,10 +41,10 @@
 === חזרה למקשי ברירת המחדל <keys-joystick-default>
 
 #idx("מקשים, ברירות מחדל")
+#caution[#scr("reset_all") מבטל את כל המקשים ששונו, מיד ובלי לשאול. כדי להחזיר פקודה אחת יש להשתמש בלחצן #scr("default") שבשורה שלה.]
+
 - #scr("default") בשורה ששונתה מחזיר את הפקודה למקש ברירת המחדל שלה.
 - #scr("reset_all") בסרגל התחתון מחזיר את כל המקשים.
-
-#caution[#scr("reset_all") מבטל את כל המקשים ששונו, מיד ובלי לשאול. כדי להחזיר פקודה אחת יש להשתמש בלחצן #scr("default") שבשורה שלה.]
 
 === מפת המקשים למחשב נייד <keys-joystick-laptop>
 
@@ -65,8 +65,8 @@
   [הורדת הראש], [#key("Lower the head")], [DMS למעלה], [#key("DMS up (SOI to the HUD; F-15I: the castle switch forward)")],
   [DMS למטה], [#key("DMS down (SOI to an MFD; F-15I: the castle aft, the MPCD)")], [שדה קודם ב-DED], [#key("DED field up (DCS up); F-15I UFC: MARK")],
   [שדה הבא ב-DED], [#key("DED field down (DCS down)")], [חזרה לדף CNI], [#key("DED back to CNI (DCS RTN); F-15I UFC: DATA")],
-  [תת-הדף הבא ב-DED], [#key("DED next sub-page (DCS SEQ)")], [בד"ח: הדף הקודם], [#key("Checklist notebook: previous page")],
-  [בד"ח: הדף הבא], [#key("Checklist notebook: next page")], [], [],
+  [תת-הדף הבא ב-DED], [#key("DED next sub-page (DCS SEQ)")], [#term("פנקס"): הדף הקודם], [#key("Checklist notebook: previous page")],
+  [#term("פנקס"): הדף הבא], [#key("Checklist notebook: next page")], [], [],
 )
 
 לשני מקשי ההתקרבות וההתרחקות של מקלדת המספרים אין מקש במפת המקשים למחשב נייד. הזוג האחר פועל בכל מקלדת: #key("Zoom out (minus key)") ו#key("Zoom in (equals key)").

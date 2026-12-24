@@ -7,7 +7,7 @@ The #jet.short is flown through a computer: the stick, the pedals and the thrott
 The jet has horizontal tails, flaperons, two rudders and leading-edge flaps#av[page 13]. The computer uses them together:
 
 - *Flaps.* The flaperons and the leading-edge flaps take their positions by themselves (inferred: the cockpit has no flap lever).
-- *Speedbrake.* The jet has no speedbrake surface. To slow down, the computer deflects the other surfaces against each other#footnote[Code One magazine, an interview with the test pilot Jon Beesley, 2007: the jet "doesn't have a dedicated speed brake", #link("https://www.codeonemagazine.com/article.html?item_id=33"). #checked].
+- *Speedbrakes.* The jet has no separate speedbrake surface. To slow down, the computer deflects the other surfaces against each other#footnote[Code One magazine, an interview with the test pilot Jon Beesley, 2007: the jet "doesn't have a dedicated speed brake", #link("https://www.codeonemagazine.com/article.html?item_id=33"). #checked].
 
 === The limiters
 
@@ -23,9 +23,10 @@ The F-35A has a system that takes the controls and pulls the jet up when it is a
 
 #in-sim[
   - *Limiters.* +9 and −3 g, and 50° angle of attack.
-  - *Flaps.* They move by themselves: down with the gear handle down, up as the speed rises between 240 and 370 knots.
-  - *Speedbrake.* #key("Speedbrakes open (hold)") opens it while held, and it stays where the key is let go; #key("Speedbrakes close") closes it.
+  - *Flaps.* They move by themselves: down with the gear handle down, up as the speed rises between 240 and 370 kt.
+  - *Speedbrakes.* #key("Speedbrakes open (hold)") opens the speedbrakes while held, and they stay where the key is let go; #key("Speedbrakes close") closes them.
   - *Autopilot.* #key("Autopilot: level / nav / off") steps through level flight, steering along the route, and off.
   - *Trim.* The sim trims roll only.
-  - *#term("Not modelled").* Faults of the flight control system; FCS RESET, #row("STICK_ACTIVE") and #row("THR_ACTIVE"), which move and do nothing; the automatic pull-up (the helmet shows a pull-up cue, @hmd). AUTO REC at OFF only silences the "Pull up" call.
+  - *Faults.* A set degraded control system or battle damage shows FCS DEGD on the ICAWS; heavy damage shows FCS FAIL (@emergency-systems).
+  - *#term("Not modelled").* Random flight control faults; FCS RESET, #row("STICK_ACTIVE") and #row("THR_ACTIVE"), which move and do nothing; the automatic pull-up (the helmet shows a pull-up cue, @hmd). AUTO REC at OFF only silences the "Pull up" call.
 ]

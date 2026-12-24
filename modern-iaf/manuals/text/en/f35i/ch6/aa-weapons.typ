@@ -1,22 +1,22 @@
 #import "src.typ": *
 
-This section gives the cockpit steps for a missile from the bay, a missile from the wing and the gun. It gives no figures for what a missile can do. The real jet draws its gun's aiming symbols in the helmet#gun-cues. What the weapon symbols look like is open; the sim's are the F-16's, which stand in (inferred).
+This section gives the cockpit steps for a missile from the bay, a missile from the wing and the gun. Decoy probabilities are in @ew-cmds. The real jet draws its gun's aiming symbols in the helmet#gun-cues. What the weapon symbols look like is open; the sim's are the F-16's, which stand in (inferred).
 
 === Before any shot <aa-before>
 
 + *Set* #ctl("MASTER_ARM") *to ARM* (@stores).
-+ *Check that the landing gear handle is up.*
++ *Check that #ctl("gear_handle") is up.*
 + *Check the #term("HMD") is on* (@hmd).
 
 === A missile from the bay <aa-bay>
 
 You aim the AIM-120 with a radar lock. It hangs in the bays, or under the inner wing pylons.
 
-+ *Press* #key("Next air-to-air weapon") *until the helmet names the AIM-120.* #sym.arrow.r *The master mode is air-to-air. The SMS boxes the station.*
-+ *Lock the target* on SRCH (@radar-aa). #sym.arrow.r *The helmet shows the designator on the target, with the shape of its identity. Beside the centre it shows a range bracket with the target's range, and the closing speed.*
++ *Press* #key("Next air-to-air weapon") *until the helmet names the AIM-120.* #then[The master mode is air-to-air. The SMS boxes the station.]
++ *Lock the target* on SRCH (@radar-aa). #then[The helmet shows the designator on the target, with the shape of its identity. Beside the centre it shows a range bracket with the target's range, and the closing speed.]
 + *Check the identity.* A green circle is a friend.
 + *Wait for SHOOT* in the helmet.
-+ *Hold* #key("Release selected weapon"). #sym.arrow.r *The bay doors open, the missile leaves, the doors shut.* Hold the key until the missile leaves.
++ *Hold* #key("Release selected weapon"). #then[The bay doors open, the missile leaves, the doors shut.] Hold the key until the missile leaves.
 
 The sim also takes a marked target as the weapons' target: the newest mark (@radar-aa).
 
@@ -25,9 +25,9 @@ The sim also takes a marked target as the weapons' target: the newest mark (@rad
 The AIM-9X hangs on the outer wing pylons only. You can aim it with the helmet: you look at the target.
 
 + *Press* #key("Next air-to-air weapon") *until the helmet names the AIM-9X.*
-+ *Look at the target*, or lock it with the radar. #sym.arrow.r *The missile's tone rises: its seeker, the heat-sensing head in its nose, hears the target. The helmet shows the missile's aiming mark.* The seeker starts _caged_: it looks only along the radar's line to the target, or where you look, or straight ahead.
-+ *Press* #key("Missile seeker: UNCAGE / CAGE"). #sym.arrow.r *The seeker is _uncaged_: it follows the target, and its circle grows. The helmet shows a shoot cue.* These cues are those of the F-16s' helmet sight (inferred). They show when you look aside too. A second press cages the seeker again; it also cages by itself when the target leaves its reach.
-+ *Press* #key("Release selected weapon"). #sym.arrow.r *The missile leaves the pylon at once: no door is in its way.*
++ *Look at the target*, or lock it with the radar. #then[The missile's tone rises: its seeker, the heat-sensing head in its nose, hears the target. The helmet shows the missile's aiming mark.] The seeker starts _caged_: it looks only along the radar's line to the target, or where you look, or straight ahead.
++ *Press* #key("Missile seeker: UNCAGE / CAGE"). #then[The seeker is _uncaged_: it follows the target, and its circle grows. The helmet shows a shoot cue.] These cues are those of the F-16s' helmet sight (inferred). They show when you look aside too. A second press cages the seeker again; it also cages by itself when the target leaves its reach.
++ *Press* #key("Release selected weapon"). #then[The missile leaves the pylon at once: no door is in its way.]
 
 === After the launch <aa-after>
 
@@ -39,9 +39,23 @@ Keep the lock until _A_ runs out: until then the AIM-120 steers on your radar's 
 
 === The gun <aa-gun>
 
-+ *Select the gun* with #key("Next air-to-air weapon"). #sym.arrow.r *The helmet shows a funnel: two lines that narrow away from you.*
++ *Select the gun* with #key("Next air-to-air weapon"). #then[The helmet shows a funnel: two lines that narrow away from you.]
 + *Fly the target between the funnel's lines*, where they are as wide as its wings.
-+ *Hold* #key("Gun trigger"). #sym.arrow.r *The gun fires. The rounds count down on the function bar and on the SMS, from 180.*
++ *Hold* #key("Gun trigger"). #then[The gun fires. The rounds count down on the function bar and on the SMS, from 180.]
+
+=== If a weapon does not fire <aa-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [Release or trigger does nothing.], [#ctl("MASTER_ARM") is at SAFE, or #ctl("gear_handle") is down.], [Set #ctl("MASTER_ARM") to ARM and raise #ctl("gear_handle").],
+  [No SHOOT cue for AIM-120.], [No radar lock or marked target, or outside range.], [Lock the target on SRCH (@radar-aa) and close inside range.],
+  [No AIM-9X tone.], [Target is outside the caged seeker's line of sight.], [Look at the target or lock it on radar, then uncage.],
+  [Bay missile hesitates after pressing release.], [The bay doors take about half a second to open.], [Hold #key("Release selected weapon") until the missile leaves.],
+)
 
 === What the sim lacks <aa-missing>
 

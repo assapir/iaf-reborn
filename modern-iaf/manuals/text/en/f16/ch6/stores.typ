@@ -40,7 +40,7 @@ The stores management format (@mfd) lists what hangs on each station and sets th
   [Any], [#osb(11), S-J], [Selective jettison, below.],
 )
 
-Select a weapon with #key("Next air-to-air weapon") or #key("Next air-to-ground weapon"); each press takes the next kind of store.
+Select a weapon with #key("Next air-to-air weapon") or #key("Next air-to-ground weapon")\; each press takes the next kind of store.
 
 === A weapon that needs a pod
 
@@ -48,12 +48,12 @@ A laser-guided bomb needs the targeting pod on the jet to mark its target. The s
 
 === Jettison
 
-- *Emergency jettison:* #key("Emergency jettison"). One press drops every bomb, tank and rack; the air-to-air missiles stay#fm[section III, "Emergency jettison", page 3-108]. In the sim the pods stay too; that the real jet keeps them is inferred. The stores fall unarmed. It is refused on the ground.
+- *Emergency jettison:* #row("EMER_JETT") (#key("Emergency jettison")). One press drops every bomb, tank and rack; the air-to-air missiles stay#fm[section III, "Emergency jettison", page 3-108]. In the sim the pods stay too; that the real jet keeps them is inferred. The stores fall unarmed. On the ground nothing drops unless #row("SW_GND_JETT") is at ENABLE.
 - *Selective jettison:* press #osb(11), S-J, on the SMS format #then[the legend turns inverse.] Select the store. Hold #key("Release selected weapon") #then[every station that holds that store drops it with its rack, unarmed.] Press S-J again to leave the mode.
 
 #in-sim[
   - The SMS pages work as described. The entry of the spacing and the count by steps is the sim's: the real page takes typed values (inferred).
   - #row("alt-rel-button") #then[releases the selected weapon, and in selective jettison the selected store, as the stick's release button does]#d34[page 1-33].
-  - No picture of the SMS pages is in this edition.
-  - #term("Not modelled"): the release modes CCRP, DTOS, LADD and MAN, the fuze and arming settings, a station-by-station choice in selective jettison, and the ground jettison switch.
+  - #row("SW_GND_JETT") at ENABLE #then[allows emergency and selective jettison on the ground.]
+  - #term("Not modelled"): a station-by-station choice in selective jettison.
 ]

@@ -20,5 +20,5 @@ A fault shows on the red warning lights at eye level, on the amber caution light
   - Every piece of damage #sym.arrow.r *lights MASTER CAUTION and speaks "Caution" (with "Warning" for a fire or a dead engine).* A missile's hit also shakes the jet.
   - #key("Damage page") shows the TEST format of the #term("MFD") with each damaged system; the #term("DED") lists the faults.
   - Damage can take: the engine, the afterburner, the fuel (a leak), the hydraulics, the flight controls, the generators, the flaps, the speedbrakes and wheel brakes, the gear, the autopilot, the instruments, the #term("HUD"), the radar, the warning receiver, the jammer, the gun and the weapons.
-  - A crash destroys the jet: a touchdown that sinks faster than about 13 ft/s (4 m/s), with the gear up, banked more than 10°, with the tail lower than 15° or the nose lower than 5°; water; or rough ground at speed.
+  - A crash destroys the jet: a touchdown that sinks faster than about 13 ft/s (4 m/s), with the gear up, banked more than 10°, with the pitch above 15° or below −5°; water; or rough ground at speed.
 ]

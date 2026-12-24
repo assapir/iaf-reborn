@@ -41,10 +41,10 @@ Every command with its key is listed on the key card, @keys.
 === Back to the default keys <keys-joystick-default>
 
 #idx("Keys, defaults")
+#caution[#scr("reset_all") drops every key you changed, at once and without a question. Use #scr("default") on a row to put one command back.]
+
 - #scr("default") on a changed row puts that command back on its own key.
 - #scr("reset_all") in the bottom bar puts every key back.
-
-#caution[#scr("reset_all") drops every key you changed, at once and without a question. Use #scr("default") on a row to put one command back.]
 
 === The laptop key map <keys-joystick-laptop>
 

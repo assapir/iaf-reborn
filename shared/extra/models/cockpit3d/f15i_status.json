@@ -11,7 +11,7 @@
 },
 "EMER_GEN": {
 "status": "works",
-"note": "AUTO, MAN, ISOLATE (TO p. 1-18A): the emergency generator runs on the utility hydraulic pumps; in AUTO with a main generator off line (on the ground it shuts off 30 s after the first one comes on line), in MAN and ISOLATE whenever the pumps turn it; ISOLATE keeps it on the emergency/essential bus alone and cuts the rear cockpit's bus. With both generators failed in the air it holds the displays; when the course's failure keeps it off in AUTO, MAN brings it (TO p. 3-23). Which end of the switch is AUTO is inferred (the TO lists the positions in this order)."
+"note": "AUTO, MAN, ISOLATE (TO p. 1-18A): the emergency generator runs on the utility hydraulic pumps; in AUTO with a main generator off line (on the ground it shuts off 30 s after the first one comes on line), in MAN and ISOLATE whenever the pumps turn it; ISOLATE keeps it on the emergency/essential bus alone (the rear cockpit is not modelled). With both generators failed in the air it holds the front MPCD (ADI and cautions) and the EMD; when a failure keeps it off in AUTO, MAN brings it (TO p. 3-23). Which end of the switch is AUTO is inferred (the TO lists the positions in this order)."
 },
 "ENG_CONTR_L": {
 "status": "works",
@@ -35,11 +35,11 @@
 },
 "ENG_MASTER_L": {
 "status": "works",
-"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Ctrl + Alt + 1 / 2 move the left / right switch."
+"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Separate left and right engine master keys also move each switch."
 },
 "ENG_MASTER_R": {
 "status": "works",
-"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Ctrl + Alt + 1 / 2 move the left / right switch."
+"note": "ON opens the engine's fuel shut-off valve; the JFS turns the engine only with it ON. OFF cuts the fuel (the engine winds down) and uncouples the JFS (TO section I, \"Engine\"). Separate left and right engine master keys also move each switch."
 },
 "ENG_MASTER_L_GUARD": {
 "status": "works",

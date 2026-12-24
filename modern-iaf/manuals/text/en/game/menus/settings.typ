@@ -43,7 +43,7 @@ A setting that cannot be used on this computer is greyed, and a line under its n
   [#scr("shadow_reach")], [#scr("off"), #scr("on")], [#scr("on")],
   [#scr("terrain_detail")], [0 to 100 %], [100 %],
   [#scr("clouds")], [#scr("clouds_original"), #scr("clouds_volumetric")], [#scr("clouds_original")],
-  [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on"); #scr("off") without setup's step],
+  [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on")\; #scr("off") without setup's step],
   [#scr("fullscreen")], [#scr("off"), #scr("on")], [#scr("off")],
   [#scr("vsync")], [#scr("off"), #scr("on")], [#scr("on")],
 )
@@ -180,18 +180,20 @@ With no joystick connected, the first three rows show #scr("keyboard") and their
 === General <settings-general>
 
 #idx("Updates")
-#settings-table(("language", "update_mode"))
+#settings-table(("language", "update_mode", "telemetry_usage", "telemetry_crash"))
 
 #grid-table(
   (auto, 1fr, auto),
   ([Setting], [Values], [Default]),
   [#scr("language")], [#scr("language_en"), #scr("language_he")], [#scr("language_en"), or the language picked in setup],
   [#scr("update_mode")], [#scr("update_mode_ask"), #scr("update_mode_always"), #scr("update_mode_never")], [#scr("update_mode_ask")],
+  [#scr("telemetry_usage")], [#scr("telemetry_send"), #scr("telemetry_dont")], [Chosen on the first run],
+  [#scr("telemetry_crash")], [#scr("telemetry_send"), #scr("telemetry_dont")], [Chosen on the first run],
 )
 
 What the language changes is in @language. What the game looks for on start, and what #strong(upd("update")) does, is in @setup-updates.
 
-#idx("Usage data")#idx("Crash reports")#idx("Privacy")The game asks once, on the first run, whether to send #scr("telemetry_usage") and #scr("telemetry_crash") to the project's server; the same two settings are here. Usage data is your system and graphics card, the game's version, the settings of each flight, frame rates, and the screens and missions used; a crash report says where the game crashed or froze. Neither holds your name, your pilot's name, file paths or where you are. #scr("telemetry_screen") shows the data before it leaves the computer, and #scr("telemetry_delete") deletes everything the server keeps under this install's id. The full text is on the privacy page, privacy.moderniaf.fly.
+#idx("Usage data")#idx("Crash reports")#idx("Privacy")The game asks once, on the first run, whether to send usage data and crash reports to the project's server; the two rows above hold your choice. Neither holds your name, your pilot's name, file paths or where you are. #scr("telemetry_screen") shows the data before it leaves the computer, and #scr("telemetry_delete") deletes everything the server keeps under this install's id. #scr("telemetry_privacy") opens the full text on the privacy page, privacy.moderniaf.fly.
 
 #idx("Report a problem")#scr("report_problem") opens a new report on the game's public GitHub page in your web browser. What it holds and how to send it is in @crash-page-report.
 

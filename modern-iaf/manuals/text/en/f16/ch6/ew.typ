@@ -21,7 +21,7 @@ The round display left of the #term("HUD") shows the radars that look at the jet
   [A diamond round a symbol], [The highest-priority threat.],
   [A square round a symbol], [A radar locked on the jet.],
   [A flashing circle round a symbol], [A launch of a radar-guided missile. The symbol is the radar that guides it. #then[#row("lamp_rwr_launch_0") lights and the launch tone sounds.]],
-  ..if sufa { ([Chevrons either side of a symbol, \>6\<], [Your jammer is on against that radar#d34[section I, "RWR display", figure 1-133, page 1-200] (the jammer, below).]) },
+  ..if sufa { ([Chevrons either side of a symbol, \>6\<], [Your jammer is on against that radar#d34[section I, "RWR display", figure 1-133, page 1-200] (the jammer, below).]) } else { () },
 )
 
 The display hears radars only. A missile that homes on heat sends no radar signal, so its launch does not show here. A shoulder-fired missile team has no radar at all: nothing of it shows here.
@@ -48,13 +48,13 @@ The #jet.short has no missile approach warning: a heat-seeking missile fired at 
 
 === The countermeasures dispenser
 
-The #term("CMDS") releases chaff and flares. Its panel is on the left console.
+The #term("CMDS") releases chaff and flares.
 
-#picture("cmds", ("CH_50_switch": "1", "FL_50_switch": "1", "MODE_50_knob": "2", "RWR_50_switch": "3", "MWS_50_switch": "3", "PRGM_50_knob": "4"), width: 70%)
+#picture("cmds", if sufa { ("CH_50_switch": "1", "FL_50_switch": "1", "MODE_50_knob": "2", "RWR_50_switch": "3", "MWS_50_switch": "3", "PRGM_50_knob": "4") } else { ("CH_50_switch": "1", "FL_50_switch": "1", "MODE_50_knob": "2", "RWR_50_switch": "3", "PRGM_50_knob": "4") }, width: 70%)
 
 + #row("CH_50_switch") and #row("FL_50_switch") on: each powers its dispenser.
 + #row("MODE_50_knob") to the mode: #key("CMDS mode knob") steps it.
-+ #row("RWR_50_switch") and #row("MWS_50_switch") on: a launch that the threat warning or the missile warning reports reaches the dispenser.
++ #row("RWR_50_switch")#if sufa [ and #row("MWS_50_switch")] on: a launch that the threat warning#if sufa [ or the missile warning] reports reaches the dispenser.
 + #row("PRGM_50_knob") to the program, 1 to 4: #key("CMDS program (1-4)") steps it.
 + Dispense: #key("CMS forward: run the CMDS program"). Stop: #key("CMS aft: stop dispensing").
 
@@ -73,7 +73,7 @@ A flare burns hotter than the engine and draws the seeker of a heat-seeking miss
 === The jammer
 
 #if sufa [
-The #jet.short carries a self-protection jammer in its dorsal spine#footnote[Airforce Technology, "F-16I Sufa (Storm) Multirole Fighter" (the self-protection jammer of the jet's suite), #link("https://www.airforce-technology.com/projects/f-16i-soufa/"); Military Periscope, "Advanced Self-Protection System (ASPS)" (the jammer in the dorsal spine), #link("https://www.militaryperiscope.com/weapons/electronics/electronic-warfare/advanced-self-protection/overview/"). Not read again for this chapter.]. It sends noise on an enemy radar's frequency, so that the radar cannot pick the jet's echo out of the noise. Close to the radar the echo is stronger than the noise. The range inside which the radar sees the jet again is its #term("burn-through range")#footnote[Wikipedia, "Radar jamming and deception": "The burn-through range is the distance from the radar at which the jamming is ineffective", #link("https://en.wikipedia.org/wiki/Radar_jamming_and_deception"). Checked 22 November 2026.]. A smaller echo has a shorter burn-through range.
+The #jet.short carries a self-protection jammer in its dorsal spine#footnote[Airforce Technology, "F-16I Sufa (Storm) Multirole Fighter" (the self-protection jammer of the jet's suite), #link("https://www.airforce-technology.com/projects/f-16i-soufa/")\; Military Periscope, "Advanced Self-Protection System (ASPS)" (the jammer in the dorsal spine), #link("https://www.militaryperiscope.com/weapons/electronics/electronic-warfare/advanced-self-protection/overview/"). Not read again for this chapter.]. It sends noise on an enemy radar's frequency, so that the radar cannot pick the jet's echo out of the noise. Close to the radar the echo is stronger than the noise. The range inside which the radar sees the jet again is its #term("burn-through range")#footnote[Wikipedia, "Radar jamming and deception": "The burn-through range is the distance from the radar at which the jamming is ineffective", #link("https://en.wikipedia.org/wiki/Radar_jamming_and_deception"). Checked 22 November 2026.]. A smaller echo has a shorter burn-through range.
 
 With the jammer on, an enemy radar sees the jet only inside its burn-through range. A search radar farther away does not find the jet, and a radar's lock breaks when the jet is farther away than that range. A radar-guided missile's own seeker has a burn-through range too: outside it the jammer may break the missile's track, inside it the missile sees the jet.
 
@@ -82,7 +82,7 @@ With the jammer on, an enemy radar sees the jet only inside its burn-through ran
 + Press #key("ECM jammer"). #then[#row("lamp_ecm_enbl_0") lights. On the threat warning display each radar shows between chevrons.]
 + Press #key("ECM jammer") again. #then[The jammer is off; #row("lamp_ecm_enbl_0") goes out.]
 ] else [
-#key("ECM jammer") turns the jammer on and off. #then[#row("lamp_ecm_enbl_0") lights.]
+On the #jet.short the jammer is #term("not modelled"): pressing #key("ECM jammer") lights #row("lamp_ecm_enbl_0") only.
 ]
 
 #in-sim[
@@ -90,10 +90,9 @@ With the jammer on, an enemy radar sees the jet only inside its burn-through ran
   - The programs' starting values are the sim's own.
   - #row("01_50_switch"), #row("02_50_switch") and #row("JMR_50_switch") move only.
   - #row("IFF_button") #then[dims the threat warning display turned down and brightens it turned up.]
-  - No picture of the display with threats is in this edition.
   - *A decoy.* At each release every missile that flies at the jet may follow it: a flare a heat-seeking missile, chaff a radar-guided one. A missile that follows a decoy does not come back to the jet. The chance is each seeker's own (inferred). Within the missile's last 6 seconds a flare draws an R-73 about one time in three, an AIM-9M one in four, an AIM-9X or a Python 5 fewer than one in ten; of the shoulder-fired missiles a Strela-2M one time in two, an Igla one in five. Chaff draws a radar-guided missile about two times in five with the jet on the missile's beam. With the jet flying straight away from it, chaff draws an R-27R one time in five, and an AIM-120 or a surface-to-air missile one in twelve. A decoy has its full chance within the missile's last 6 seconds; one released earlier has less, and it burns out after 4 seconds. Above 4 g every decoy has one and a half times its chance; a flare beside a lit afterburner, a quarter.
   #if sufa [- *The jammer's burn-through range* is 0.3 of the radar's range against an echo of 5 m², times the square root of the jet's echo over 5 m² (inferred: the jammer's power is not public). Head on, an S-300 site's search radar finds the jet at 44 km in place of 210 km, its tracking radar holds it inside 29 km in place of 140 km, and an enemy fighter's radar holds it inside 11 km in place of 52 km.
-  - *The jammer against a missile.* A radar-guided missile's seeker burns through a few kilometres from the jet: 8 km against an echo of 5 m² head on (inferred). Once, while it is farther away than that and the jammer is on, the jammer may break its track: an R-27R about one time in three, an AIM-120 or a surface-to-air missile one in eight (inferred). A missile whose track breaks flies on without steering. A heat-seeking missile does not hear the jammer.] else [- #term("Not modelled"): the #jet.short's jammer. #key("ECM jammer") lights #row("lamp_ecm_enbl_0") only.]
+  - *The jammer against a missile.* A radar-guided missile's seeker burns through a few kilometres from the jet: 8 km against an echo of 5 m² head on (inferred). Once, while it is farther away than that and the jammer is on, the jammer may break its track: an R-27R about one time in three, an AIM-120 or a surface-to-air missile one in eight (inferred). A missile whose track breaks flies on without steering. A heat-seeking missile does not hear the jammer.
+  - #term("Not modelled"): the jammer's own controls and modes.] else [- #term("Not modelled"): the #jet.short's jammer. #key("ECM jammer") lights #row("lamp_ecm_enbl_0") only.]
   - *Enemy radars*, on the ground and in fighters, find the jet by its echo seen from where they are: smallest head on, largest from the side, larger with each loaded station. A clean #jet.short head on is found by an enemy fighter at 52 km. They see the jet only over the terrain. Most of them lose a jet that flies across their line of sight: the Tor and the S-300 always, an enemy fighter when it looks down at you (inferred: 30 m/s along the line of sight).
-  - #term("Not modelled"): the jammer's own controls and modes.
 ]

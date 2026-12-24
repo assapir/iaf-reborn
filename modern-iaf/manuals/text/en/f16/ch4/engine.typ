@@ -47,5 +47,6 @@ The limits are the flight manual's#fm[section V, figure 5-2, #if sufa [sheet 1, 
 #in-sim[
   - The start has one limit: the throttle leaves OFF at 20~% RPM or more. Below it the start is a hot start (@emergency-hot-start).
   - The gauges show the engine's state. No temperature, RPM or oil pressure limit can be passed, and none has a consequence.
-  - #term("Not modelled"): the JFS's time limits, the negative-g time limits, the reservoirs and the fuel-flow limit, the kinds of fuel, SEC.
+  - The #term("JFS")'s air envelope (below 20,000 ft and 400 kt) is modelled (@emergency-airstart), and the reservoirs feed the engine and drive the low-fuel lights (@fuel).
+  - #term("Not modelled"): the JFS's time limits, the negative-g time limits, the fuel-flow limit, the kinds of fuel, SEC.
 ]

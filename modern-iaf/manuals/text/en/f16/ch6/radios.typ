@@ -8,7 +8,7 @@ COM 1 is the UHF radio and COM 2 the VHF radio. Each has 20 presets; set a prese
 
 === The transponder
 
-The IFF page (#row("ICP_iff")) sets the transponder: modes 1, 2, 3/A and C, each on or off, and their codes. #key("IFF IDENT") replies with IDENT #then[the main page's IFF field shows I for 18 seconds.]
+The IFF page (#row("ICP_iff")) sets the transponder: modes 1, 2, 3/A and C, each on or off, and their codes. #row("EYEBROW_LEFT_iff") (#key("IFF IDENT")) replies with IDENT #then[the main page's IFF field shows I for 18 seconds.]
 
 === The interrogator
 

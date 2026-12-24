@@ -46,7 +46,7 @@ Past a tab's last page the next tab's first page opens.
 
 === The CHECKLIST tab <notebook-checklist>
 
-#idx("Checklist")The #scr("nb_startup") tab shows the jet's checklist card: the same card in every mission. The procedures themselves are in each jet's manual: the cold start in the #other("f16i", "cold-start"), the #other("f16d", "cold-start"), the #other("f35i", "cold-start") and the #other("f15i", "cold-start"); the whole card with the other normal procedures in the #other("f16i", "normal"), the #other("f16d", "normal"), the #other("f35i", "normal") and the #other("f15i", "normal").
+#idx("Checklist")The #scr("nb_startup") tab shows the jet's checklist card: the same card in every mission. The procedures themselves are in each jet's manual: the cold start in the #other("f16i", "cold-start"), the #other("f16d", "cold-start"), the #other("f35i", "cold-start") and the #other("f15i", "cold-start")\; the whole card with the other normal procedures in the #other("f16i", "normal"), the #other("f16d", "normal"), the #other("f35i", "normal") and the #other("f15i", "normal").
 
 Each item of the card shows its line, how to do it (the clicks, the waits), and its switch with the switch's place. The notebook follows the cockpit:
 

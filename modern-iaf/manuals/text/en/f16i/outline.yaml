@@ -18,7 +18,7 @@ chapters:
   - {id: hydraulic, title: Hydraulic system, sim: part, file: f16/ch1/hydraulic.typ}
   - {id: gear, title: "Landing gear, brakes and steering", sim: part, file: f16/ch1/gear.typ}
   - {id: flight-controls, title: Flight control system, sim: part, file: f16/ch1/flight-controls.typ}
-  - {id: instruments, title: Flight instruments, sim: full, file: f16/ch1/instruments.typ}
+  - {id: instruments, title: Flight instruments, sim: part, file: f16/ch1/instruments.typ}
   - {id: canopy-seat, title: "Canopy, ejection seat and life support", sim: part, file: f16/ch1/canopy-seat.typ}
   - {id: lighting, title: Lighting, sim: full, file: f16/ch1/lighting.typ}
   - {id: warnings, title: "Warning, caution and voice messages", sim: part, file: f16/ch1/warnings.typ}
@@ -28,9 +28,9 @@ chapters:
   sections:
   - {id: preflight, title: Preflight and cockpit entry, sim: none, file: f16/ch2/preflight.typ}
   - {id: cold-start, title: Cold start to take-off, sim: part, file: f16/cold-start.typ}
-  - {id: climb-cruise, title: "Climb, cruise and descent", sim: full, file: f16/ch2/climb-cruise.typ}
+  - {id: climb-cruise, title: "Climb, cruise and descent", sim: part, file: f16/ch2/climb-cruise.typ}
   - {id: landing, title: Approach and landing, sim: part, file: f16/ch2/landing.typ}
-  - {id: shutdown, title: After landing and engine shutdown, sim: full, file: f16/ch2/shutdown.typ}
+  - {id: shutdown, title: After landing and engine shutdown, sim: part, file: f16/ch2/shutdown.typ}
   - {id: air-refuelling, title: Air refuelling, sim: part, file: f16/ch2/air-refuelling.typ}
 - id: emergency
   title: Emergency procedures
@@ -43,7 +43,7 @@ chapters:
   - {id: emergency-systems, title: "Electrical, hydraulic and flight control failures", sim: part, file: f16/ch3/systems.typ}
   - {id: emergency-control, title: Out-of-control recovery, sim: part, file: f16/ch3/control.typ}
   - {id: emergency-landing, title: Landing emergencies, sim: part, file: f16/ch3/landing.typ}
-  - {id: ejection, title: Ejection, sim: full, file: f16/ch3/ejection.typ}
+  - {id: ejection, title: Ejection, sim: part, file: f16/ch3/ejection.typ}
 - id: limits
   title: Limits
   intro: The real jet's operating limits. A limit the sim does not enforce is marked.
@@ -63,7 +63,7 @@ chapters:
   - {id: handling-performance, title: "Performance", sim: part, file: f16/ch5/performance.typ}
 - id: avionics
   title: Weapons and avionics
-  intro: Every display and mode, then each weapon's employment procedure. This chapter describes cockpit procedure only.
+  intro: "Every display and mode, then each weapon's employment procedure and how weapons, countermeasures and the jammer behave in the sim."
   sections:
   - {id: hotas, title: The stick and throttle switches, sim: part, file: f16/ch6/hotas.typ}
   - {id: ufc, title: "The up-front controls and the DED", sim: part, file: f16/ch6/ufc.typ}

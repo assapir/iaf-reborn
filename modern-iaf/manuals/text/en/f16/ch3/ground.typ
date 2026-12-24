@@ -53,9 +53,11 @@ The brakes can fail in three ways: one of two circuits (both brakes work but nee
 #in-sim[Damage to the brakes #sym.arrow.r *#key("Wheel brakes (hold)") and the speedbrake keys do nothing, and #row("lamp_caution_anti_skid_0") lights.* #row("SW_PARKING_BRAKE") at PARKING BRAKE still holds the wheels. Not modelled: the brake channels, the anti-skid's own work, and the hook.]
 
 === Hot brakes <emergency-hot-brakes>
-#state("none")
+#state("part")
 
 Brakes that have absorbed a lot of energy, after an aborted take-off or a heavy landing, can set leaking hydraulic fluid on fire, and the wheels' fuse plugs may let the tyres down within 15 minutes of the stop. The pilot keeps the engine running until the fire crew is there and leaves the parking brake off#fm[section III, "Abort", page 3-34]. Normal braking technique is in @landing-roll.
+
+#in-sim[The brakes heat and fade above their energy limit (about a 150 kt stop at a heavy landing weight), reach zero braking at 1.25 times that limit, and cool over about 15 minutes (@limits-weight). #term("Not modelled"): brake fires, fuse plugs and deflated tyres.]
 
 === Nosewheel steering failure <emergency-nws>
 #state("none")

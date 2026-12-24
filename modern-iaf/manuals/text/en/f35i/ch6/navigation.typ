@@ -6,15 +6,15 @@ This section covers how the jet knows where it is, the route and its steerpoints
 
 After the engine start the real pilot starts a self test of the jet's systems with one button, and about 90 seconds later the jet reports itself ready#ayton. The pilot does not align the #term("INS") by hand (inferred).
 
-#in-sim[The 90 seconds start when the #term("IPP") switch goes to ON (@cold-start).]
+#in-sim[The 90 seconds start when #ctl("IPP") goes to ON (@cold-start).]
 
 === Steerpoints and the route <nav-route>
 
 A steerpoint is a point of the planned route. The jet steers to one steerpoint at a time: the selected one.
 
 - #key("Next waypoint") and #key("Previous waypoint") select the next or the previous steerpoint.
-- #sym.arrow.r *The function bar of the #term("PCD") shows its number beside NAV.*
-- #sym.arrow.r *The helmet shows its number, bearing and distance at the lower right.* A caret under the heading tape marks its bearing; at the tape's end the caret means "turn further". A small square lies on the steerpoint's place on the ground; outside the display's field it waits at the edge.
+- #then[The function bar of the #term("PCD") shows its number beside NAV.]
+- #then[The helmet shows its number, bearing and distance at the lower right.] A caret under the heading tape marks its bearing; at the tape's end the caret means "turn further". A small square lies on the steerpoint's place on the ground; outside the display's field it waits at the edge.
 - #key("Autopilot: level / nav / off") at NAV flies the jet along the route. The function bar shows NAV as the autopilot's mode.
 
 The caret and the square are inferred. No public source says how the symbols behave.
@@ -42,8 +42,12 @@ Controls, with the pointer:
 
 === The instrument landing system <nav-ils>
 
-With the master mode at NAV and the landing gear handle down, the helmet shows two lines, one for the runway's centre line and one for the glide path. #sym.arrow.r *Fly the flight path marker to where the lines cross* (@landing). #key("Navigation mode") returns the master mode to NAV.
+With the master mode at NAV and the landing gear handle down, the helmet shows two lines, one for the runway's centre line and one for the glide path. Fly the flight path marker to where the lines cross (@landing). #key("Navigation mode") returns the master mode to NAV.
+
+=== TACAN <nav-tacan>
+
+The CNI format (@pcd) sets the navigation source: NAV toggles between RTE (the route) and TCN (the bases' TACAN stations). With TCN selected, the EFI's caret points at the station and the function bar shows TCN with its channel. The CNI's layout is inferred.
 
 === What the sim lacks <nav-missing>
 
-The CNI format (@pcd) sets the navigation source: NAV toggles RTE, the route, and TCN, the TACAN of the bases. With TCN the EFI's caret points at the station; the function bar shows TCN with its channel. The CNI's layout is inferred. Whether the real helmet shows the station's channel and distance is open.
+Whether the real helmet shows the TACAN station's channel and distance is open; in the sim, the helmet shows steerpoint navigation only.

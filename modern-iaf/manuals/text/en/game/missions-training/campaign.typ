@@ -80,7 +80,7 @@ The panel beside the list describes the flight under the focus or the pointer: i
   [#scr("cmp_jets")], [How many of the flight's jets are ready.],
 )
 
-When a flight cannot fly, the panel says why in amber, for example #scr("cmp_refuse_jets"); when it is the picked flight, #scr("lo_briefing") and #scr("fly") are greyed. #scr("lo_briefing") opens the flight's briefing (@briefing); #scr("fly") loads the flight at once (@loading). Either one makes the flight's jet the Hangar's picked jet.
+When a flight cannot fly, the panel says why in amber, for example #scr("cmp_refuse_jets")\; when it is the picked flight, #scr("lo_briefing") and #scr("fly") are greyed. #scr("lo_briefing") opens the flight's briefing (@briefing); #scr("fly") loads the flight at once (@loading). Either one makes the flight's jet the Hangar's picked jet.
 
 === Flying the day's flight <campaign-flight>
 
@@ -96,7 +96,7 @@ The flight counts once you land and stop, or your jet is lost; then the campaign
 
 Every package of the day flies in TOT order. Your flight's results are what it did in the air; every other flight's results are drawn from the war's chances. A flight's losses grow with the area's standing SAM sites, and are lower for the Adir and after the area's sites were struck that day. A target that moves may have moved before the TOT.
 
-Each row of the list is a flight's target with its result: #scr("res_destroyed"), #scr("res_damaged") or #scr("res_missed"). For a target of many units, such as a group of launchers, the row gives how many of the units the flight met it destroyed, for example #strong(scr-text("cmp_of").replace("%d", "3", count: 1).replace("%d", "8", count: 1)); it is destroyed when that is half of them or more. A single target is destroyed when half its parts or more are destroyed, and damaged when hit and still standing. A CAP's row counts the drones it met and stopped.
+Each row of the list is a flight's target with its result: #scr("res_destroyed"), #scr("res_damaged") or #scr("res_missed"). For a target of many units, such as a group of launchers, the row gives how many of the units the flight met it destroyed, for example #strong(scr-text("cmp_of").replace("%d", "3", count: 1).replace("%d", "8", count: 1))\; it is destroyed when that is half of them or more. A single target is destroyed when half its parts or more are destroyed, and damaged when hit and still standing. A CAP's row counts the drones it met and stopped.
 
 The block under the list is #scr("cmp_enemy_day"):
 

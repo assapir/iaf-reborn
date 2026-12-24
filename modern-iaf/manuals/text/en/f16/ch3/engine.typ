@@ -20,7 +20,7 @@ The signs of a fire that goes on are the light staying on, flight control faults
   - A fire after a hit #sym.arrow.r *ENG FIRE and OVERHEAT light, the voice says "Warning", the FTIT reads 900~°C, and the engine gives no thrust.*
   - A set fire #sym.arrow.r *ENG FIRE and OVERHEAT light, FIRE on the fault list, the voice says "Warning"; the engine keeps running.* The throttle at minimum practical (a quarter of its travel or less) or OFF #sym.arrow.r *the fire goes out after 15 seconds.* Kept above it #sym.arrow.r *after a minute hydraulic system A fails, after two minutes the engine fails for good (ENG FAIL) and does not relight.* These times are the sim's own.
   - #key("Extinguish engine fire") puts out a fire after a hit, once a flight. #sym.arrow.r *The lights go out and the thrust comes back.* The afterburner stays lost. This extinguisher is the sim's own.
-  - #term("Not modelled"): a fire that spreads, and the nozzle fire.
+  - #term("Not modelled"): the nozzle fire, and a fire spreading after a hit.
 ]
 
 === OVERHEAT caution light <emergency-overheat>
@@ -28,7 +28,7 @@ The signs of a fire that goes on are the light staying on, flight control faults
 
 *#row("lamp_caution_overheat_0")* means hot air in the engine bay, the air-conditioning bay, the main wheel wells or the #term("EPU")'s bay. Throttle to the least practical power; press FIRE & OHEAT DETECT to check the detector; if the light stays on, come down below 25,000 ft, slow below 500 kt and set #row("AirSource_knob") to RAM. Land as soon as possible#fm[section III, "OVERHEAT caution light", page 3-62].
 
-#in-sim[The light comes on with an engine fire only. AIR SOURCE at OFF, or at RAM below 70 kt, lights #row("lamp_caution_equip_hot_0"); at OFF, DUMP or RAM the cabin also climbs with the jet (@emergency-cockpit).]
+#in-sim[The light comes on with an engine fire only. AIR SOURCE at OFF, or at RAM below 70 kt, lights #row("lamp_caution_equip_hot_0")\; at OFF, DUMP or RAM the cabin also climbs with the jet (@emergency-cockpit).]
 
 === Engine failure and flameout <emergency-flameout>
 #state("part")

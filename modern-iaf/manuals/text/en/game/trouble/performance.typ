@@ -18,7 +18,8 @@ A bar that ends before the line is fast enough. A bar past the line is a flight 
 #idx("Laptop preset")
 + In the row #scr("preset"), select #scr("preset_laptop").
   #then[Seven settings change at once: the picture is drawn smaller and scaled up, the far shadows, the buildings and the trees are off, and the far ground is drawn more coarsely (@settings-presets).]
-+ Fly again and read the measured frame time.
++ Fly again.
++ Read the measured frame time.
 
 #scr("preset_laptop") is made for a laptop's built-in graphics. When the flight is smooth with it, go up to #scr("preset_balanced"), which brings the buildings and trees back.
 

@@ -23,8 +23,8 @@ After a stagnation the engine's figures at MIL are lower until its control has t
 #idx("Single-engine flight")If the dead engine will not start, the best cruise is about a climb at 250 kt until the climb stops, then an acceleration to Mach 0.7 at MIL, and a cruise climb as the fuel burns off#to[section III, "Single engine operation", page 3-12]. The landing on one engine is in @emergency-single-engine-landing.
 
 #in-sim[
-  - One engine lost to damage #sym.arrow.r *that engine gives no thrust and burns no fuel; the other's thrust yaws the jet toward the dead engine.* The rudder holds it.
-  - On one engine the jet keeps half its thrust. At 50,000 lb it climbs at 100 ft a minute up to 45,900 ft in afterburner and 33,500 ft at MIL, and holds level Mach 0.98 at 1,000 ft in afterburner (Mach 0.74 at MIL) and Mach 1.01 at 20,000 ft (Mach 0.86 at MIL): the flight model's figures on the -229 with the CFTs, a standard day.
+  - One engine lost to damage #then[that engine gives no thrust and burns no fuel; the other's thrust yaws the jet toward the dead engine.] The rudder holds it.
+  - On one engine the jet keeps half its thrust. At 50,000 lb it climbs at 100 ft a minute up to 45,900 ft in afterburner and 33,500 ft at MIL. It holds level Mach 0.98 at 1,000 ft in afterburner (Mach 0.74 at MIL) and Mach 1.01 at 20,000 ft (Mach 0.86 at MIL): flight model figures on the -229 with CFTs, standard day.
 ]
 
 === Both engines: stall, stagnation or failure <emergency-double-engine>
@@ -42,7 +42,7 @@ The first task is to keep enough hydraulic power to fly while one engine is brou
 + If these fail: the JFS assisted restart (@emergency-jfs-restart), if conditions permit#to[section III, "Double engine stall/stagnation (-229 engines)", page 3-13].
 
 #in-sim[
-  - Both engines lost to damage, or both tanks dry #sym.arrow.r *no thrust:* the jet glides. At 45,000 lb, clean, the best glide is at 240 KCAS: a glide ratio of about 8.4 (1.4 NM for each 1,000 ft of height), sinking 3,400 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
+  - Both engines lost to damage, or both tanks dry #then[no thrust:] the jet glides. At 45,000 lb, clean, the best glide is at 240 KCAS: a glide ratio of about 8.4 (1.4 NM for each 1,000 ft of height), sinking 3,400 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
   - The flight controls keep working with both engines out.
   - The hydraulic pressures fall with the RPM; the windmilling engines keep the emergency generator running from 12~% RPM.
   - #term("Not modelled"): stagnations.
@@ -68,21 +68,21 @@ During the restart the engine does not answer the throttle above IDLE until it h
 ]
 
 === JFS assisted restart <emergency-jfs-restart>
-#state("none")
+#state("part")
 
 The JFS can be started in flight to help a restart, after the other options have failed or been rejected after a stall or stagnation. It works best inside the in-flight JFS starting envelope (the manual's figure 3-1), with the centreline pylon jettisoned if possible; with the pylon on, a lower height may be needed. Keep the ejection envelope in mind, and keep at least one engine turning at 18~% RPM or more for the flight controls and the emergency generator#to[section III, "JFS assisted restart", page 3-15]. The engine displays may freeze if the engine's control loses power; the engine monitor display stays right.
 
+#caution[Do not move the engine control switch before the engine reaches idle, and when an engine is shut down with the JFS running, let go of the finger lift before the throttle reaches cut-off: the gearbox's shear section can fail#to[section III, "JFS assisted restart", page 3-17].]
+
 + Throttle: OFF.
 + Centreline pylon: jettison, if required. With both engines below the generators' RPM (about 56~%) or both main generators failed, only the emergency jettison button drops it.
-+ JFS switch: check ON.
-+ With at least one engine below 40~% RPM: JFS handle pull and release. Use one accumulator: with both, the JFS may spin up too fast and fail to start.
-+ JFS READY light: check on within 10 seconds.
++ JFS switch (#row("JFS")): check ON.
++ With at least one engine below 40~% RPM: #row("JFS_HANDLE") pull and release. Use one accumulator: with both, the JFS may spin up too fast and fail to start.
++ #row("lamp_jfs_ready_0") light: check on within 10 seconds.
 + With the engine below 30~% RPM: finger lift raise and release. Above 30~% the engagement may shear the gearbox shaft. Once the JFS is engaged, the hydraulics hold a glide of about 210 kt.
 + Throttle: midrange, once the engine turns steadily at 26 to 29~% RPM.
 + The other engine: start, if applicable.
 + JFS: confirm OFF#to[section III, "JFS assisted restart", pages 3-15 to 3-17].
-
-#caution[Do not move the engine control switch before the engine reaches idle, and when an engine is shut down with the JFS running, let go of the finger lift before the throttle reaches cut-off: the gearbox's shear section can fail#to[section III, "JFS assisted restart", page 3-17].]
 
 #in-sim[The JFS turns an engine in flight as on the ground, with the F-16's limits (the JFS's own air-start chart is not read).]
 
@@ -101,7 +101,7 @@ An engine whose RPM does not fall as its throttle goes to idle, with the ROLL RA
 #in-sim[#term("Not modelled"): the intakes' ramps.]
 
 === Engine control malfunction <emergency-engine-control>
-#state("none")
+#state("part")
 
 The ENG CONTR caution comes on with a failed electrical signal of the afterburner's control, or when the engine's digital control has gone to its secondary mode after a fault. With the INLET caution of the same side also on, a failed Mach signal is the likely cause; with the INLET caution off and that nozzle above 5~%, a fault that blocks part or all of the afterburner; with both INLET cautions off and the nozzle below 5~%, the engine is probably in its secondary mode. In the secondary mode the nozzle is closed, the afterburner is out, 70 to 80~% of the military thrust is left, and the ground and approach idle are lost, so the jet taxis faster. Cycling the ENG CONTR switch may bring the engine back#to[section III, "Engine control malfunction (-229 engines)", pages 3-17 and 3-18].
 
@@ -129,10 +129,10 @@ Pushing an engine's fire light cuts that engine's bleed air and fuel and arms th
 + If the fire goes on: eject (@ejection)#to[section III, "Engine fire inflight", page 3-19].
 
 #in-sim[
-  - A fire after a hit #sym.arrow.r *that engine's fire light, the master caution, and the voice "Warning".* The burning engine gives no thrust: the jet flies on the other.
-  - #key("Extinguish engine fire") or #row("FIRE_EXT") at DISCH puts out the fires of both engines, once a flight. #sym.arrow.r *The fire lights go out and the engine's thrust comes back.* Its afterburner stays lost. The extinguisher's single charge is the sim's own.
-  - Pressing the fire light shuts off that engine's fuel and bleed air: the engine winds down. The course's engine fire goes out with it; a fire from a hit needs the extinguisher (@fire).
-  - The course's engine fire goes out about 15 seconds after its throttle comes back to a quarter of its travel or less, or its fuel is cut. Kept above that, after 60 seconds it takes #term("PC1"), and after 120 seconds the engine fails for good.
+  - A fire after a hit #then[that engine's fire light, the master caution, and the voice "Warning, engine fire left" or "right".] The burning engine gives no thrust: the jet flies on the other.
+  - #key("Extinguish engine fire") or #row("FIRE_EXT") at DISCH puts out the fires of both engines, once a flight. #then[The fire lights go out and the engine's thrust comes back.] Its afterburner stays lost. The extinguisher's single charge is the sim's own.
+  - Pressing the fire light shuts off that engine's fuel and bleed air: the engine winds down. An engine fire started as a failure goes out with it; a fire from a hit needs the extinguisher (@fire).
+  - An engine fire started as a failure goes out about 15 seconds after its throttle comes back to a quarter of its travel or less, or its fuel is cut. Kept above that, after 60 seconds it takes #term("PC1"), and after 120 seconds the engine fails for good.
   - #term("Not modelled"): a fire from a hit that spreads, the afterburner fire.
 ]
 
@@ -167,4 +167,4 @@ An engine's oil pressure can be too low, too high or swinging. Between 0 and 8 p
 + Oil pressure out of its normal range: throttle IDLE.
 + Below 8 psi, or stuck at 100 psi: throttle OFF, if conditions permit.
 
-#in-sim[#term("Not modelled"): the oil system.]
+#in-sim[#term("Not modelled"): oil system failures and engine seizing. Oil pressure shows on #row("EMD") and the ENG page, and 8 psi or less lights OIL PRESS (@engine).]

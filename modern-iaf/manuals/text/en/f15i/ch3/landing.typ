@@ -80,7 +80,7 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 + If the gear extends: landing gear control circuit breaker reset.
 + If a leg still does not extend or cannot be seen down: the gear emergency landing chart (below). If any leg retracts: emergency landing gear handle pull, and do not reset it#to[section III, "Landing gear emergency extension", pages 3-34 and 3-35].
 
-#in-sim[#row("ALT_GEAR") pulled lowers the gear, also with utility A's pressure lost (the course's hydraulic emergency); once pulled, the gear keeps coming down. #term("Not modelled"): the handle's RESET, the circuit breaker, a leg that does not extend.]
+#in-sim[#row("ALT_GEAR") pulled lowers the gear, also with utility A's pressure lost (such as a hydraulic failure); once pulled, the gear keeps coming down. #term("Not modelled"): the handle's RESET, the circuit breaker, a leg that does not extend.]
 
 === Landing with the gear not down <emergency-abnormal-gear>
 #state("part")
@@ -101,7 +101,7 @@ The chart's cases#to[section III, figure 3-4, page 3-36]:
 ]
 
 === Arrested landing <emergency-arrestment>
-#state("none")
+#state("part")
 
 *Approach end.* Weigh the emergency, a second arresting gear, the runway, the weather and the fuel for a missed engagement. With all gear down, touch down at least 800 ft before the cable, so the nose wheel is on the runway before it. Above 35,000 lb, an engagement with the nose wheel up may break the nose gear. The throttles are at idle before the engagement; after it, let power and light braking control the cable's pull-back, and wait for the arresting gear crew#to[section III, "Approach end arrestment", page 3-35].
 

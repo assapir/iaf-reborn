@@ -4,7 +4,7 @@
 
 This section shows every panel of the #jet.name's cockpit and names everything on it: each control, light, gauge and display.
 
-Figures 1-1 to 1-3 show the cockpit's three sides with each panel's figure number. Each panel then has its own figure, with a number on every item, and a table under it. A number belongs to its item for good: the manual refers to a control by its figure and its number, as in #ctl("MAIN_PWR"), and every such reference is a link to the control's row.
+Figure 1-1 shows the cockpit from above the seat with each panel's figure number. Each panel then has its own figure, with a number on every item, and a table under it. A number belongs to its item for good: the manual refers to a control by its figure and its number, as in #ctl("MAIN_PWR"), and every such reference is a link to the control's row.
 
 A row gives the item's label as the panel writes it, the words behind its initials, its positions, what it does in the real jet#src, and after *In the sim* what the sim does with it. The last column is its state in the sim:
 

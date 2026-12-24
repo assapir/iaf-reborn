@@ -38,7 +38,7 @@ Select a card, or press #keycap("Enter") on it, to open the phase's lessons.
   ([Part of a row], [What it shows]),
   [The number], [The phase and the lesson: 2.1 is the first lesson of phase 2.],
   [The title and the line under it], [The lesson's name and what it trains.],
-  [The grade], [Your best grade in the lesson: #scr("pass"), #scr("grade_marginal") or #scr("grade_unsat"); #scr("not_flown") before your first flight of it.],
+  [The grade], [Your best grade in the lesson: #scr("pass"), #scr("grade_marginal") or #scr("grade_unsat")\; #scr("not_flown") before your first flight of it.],
 )
 
 The panel beside the list tells more about the lesson under the focus or the pointer: its number (#strong(scr-text("lesson_n").replace("%d.%d", "2.1"))), its title, #scr("learn") and #scr("last_result") with its day.

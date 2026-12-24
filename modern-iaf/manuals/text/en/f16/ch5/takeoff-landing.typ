@@ -4,7 +4,7 @@
 
 === Take-off
 
-- *Steering.* The nose-wheel steering holds the jet straight until the rudder works, at about 70 kt#fm[section II, figure 2-2, page 2-21].
+- *Steering.* The nosewheel steering holds the jet straight until the rudder works, at about 70 kt#fm[section II, figure 2-2, page 2-21].
 - *Rotation.* Start the pull about 10 kt below the computed take-off speed without afterburner, 15 kt with it, and set 8° to 12° of pitch. An earlier pull can over-rotate the jet, make it skip or wallow, and lengthens the roll#fm[section II, "Takeoff", page 2-21].
 - *Speeds.* The take-off speed depends on the weight; the charts are in the performance supplement, which is not public: open.
 - *After lift-off.* The gear and the trailing-edge flaps come up together when the handle is raised, and the computer changes to its cruise gains (@handling-general). Until the wheels stop spinning the computer adds no rudder to a roll; a jet held with roll trim against a heavy wing yaws a little at that moment#fm[section VI, "Asymmetric loadings", page 6-7].
@@ -34,9 +34,10 @@ Fly a crab with the wings level through the touchdown. At touchdown the computer
 With the handle down the flaps stay down too, and the fuel flow is much higher. When the gear must stay down for a long flight and the handle can be raised, the flaps come up, and the best speed is 230 to 250 kt#fm[section VI, "Flight with LG down", pages 6-3 and 6-4].
 
 #in-sim[
-  - *Take-off.* The pedals steer the nose wheel. At the weight of an air-to-air load the jet lifts off near 180 kt, 6 to 12 kt after the pull starts.
+  - *Take-off.* The pedals steer the nosewheel. At the weight of an air-to-air load the jet lifts off near 180 kt, 6 to 12 kt after the pull starts.
   - *Ground effect.* Modelled: near the runway the lift grows by a few per cent and the jet floats.
   - *Approach.* The angle-of-attack approach works as above: at 13° the speed follows the weight (@landing-speed). The speedbrakes open to 43° with the gear down.
+  - *Tail strike.* Above 15° of pitch the tail meets the runway and the jet is lost (@limits-weight).
   - *Crosswind and gusts.* The wind moves the jet and a light turbulence comes with it. The pilot adds the rudder in a roll on the runway, as in the real jet.
-  - #term("Not modelled"): wake turbulence, the yaw when the wheels stop spinning after lift-off, a tail surface touching the runway.
+  - #term("Not modelled"): wake turbulence, the yaw when the wheels stop spinning after lift-off.
 ]

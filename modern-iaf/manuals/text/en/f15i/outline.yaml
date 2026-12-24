@@ -27,7 +27,7 @@ chapters:
   - {id: flight-controls, title: "Flight controls, flaps and speed brake", sim: part, file: f15i/ch1/flight-controls.typ}
   - {id: ows, title: Overload warning system, sim: part, file: f15i/ch1/ows.typ}
   - {id: warnings, title: "Warning, caution and advisory lights", sim: part, file: f15i/ch1/warnings.typ}
-  - {id: avionics-core, title: "Central computer and built-in test", sim: none, file: f15i/ch1/avionics-core.typ}
+  - {id: avionics-core, title: "Central computer and built-in test", sim: part, file: f15i/ch1/avionics-core.typ}
   - {id: instruments, title: Flight instruments, sim: part, file: f15i/ch1/instruments.typ}
   - {id: lighting, title: Lighting, sim: part, file: f15i/ch1/lighting.typ}
   - {id: ecs, title: "Environmental control system and anti-ice", sim: part, file: f15i/ch1/ecs.typ}

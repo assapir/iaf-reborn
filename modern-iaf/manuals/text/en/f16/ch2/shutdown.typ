@@ -10,6 +10,11 @@
 
 This section takes the #jet.name from the end of the landing roll to a cold, dark jet. It follows the last three sections of the checklist card, which keep the order of the real checklist#fm[section II, "After landing", "Prior to engine shutdown" and "Engine shutdown", pages 2-27 to 2-30].
 
+=== Before you begin <shutdown-before-begin>
+
+- Clear the runway and slow to taxi speed before starting AFTER LANDING.
+- Stop completely on the parking spot before starting PRIOR TO ENGINE SHUTDOWN.
+
 #phases(
   ("after_landing", "before_shutdown", "shutdown"),
   ([No.], [Phase of the card], [Steps], [Ticked by the sim]),
@@ -18,6 +23,8 @@ This section takes the #jet.name from the end of the landing roll to a cold, dar
 === After landing <shutdown-after-landing>
 
 Do these steps once the jet is off the runway and slow.
+
+#idx("Parking brake, after landing")#caution[After a landing the real jet is held with the pedals or with chocks, not with the parking brake. The brakes are hot from the stop; the parking brake clamps them, the heat stays in, the brakes are damaged and a brake fire becomes more likely#fm[section II, "After landing", the caution of page 2-27]. Before a flight, with cold brakes, the parking brake is the normal way to hold the jet. In the sim, the brakes heat and fade from braking and cool over about 15 minutes (@limits-weight); brake fires from holding the parking brake are #term("not modelled").]
 
 #steps(
   "after_landing",
@@ -29,8 +36,6 @@ Do these steps once the jet is off the runway and slow.
     seat_safe: [With the lever up the seat cannot fire. It is made safe before anyone comes near the cockpit.],
   ),
 )
-
-#idx("Parking brake, after landing")#caution[After a landing the real jet is held with the pedals or with chocks, not with the parking brake. The brakes are hot from the stop; the parking brake clamps them, the heat stays in, the brakes are damaged and a brake fire becomes more likely#fm[section II, "After landing", the caution of page 2-27]. Before a flight, with cold brakes, the parking brake is the normal way to hold the jet. In the sim the brakes do not heat.]
 
 Taxi back as you taxied out: a little throttle, hold #key("Wheel brakes (hold)") to slow down.
 
@@ -52,12 +57,14 @@ Stop on the parking spot. Turn off what the generator feeds while it still runs,
 
 === Engine shutdown <shutdown-engine>
 
+#idx("Throttle OFF")#caution[The throttle at OFF cuts the engine's fuel at once, wherever the jet is. On the ground after a flight that is the shutdown. In the air it stops the engine: the jet glides, and the generator lets go as the #term("RPM") falls. The only use of OFF in the air is as a step of an engine restart (@emergency-airstart). The key is apart from the other throttle keys for this reason.]
+
 #steps(
   "shutdown",
   captions: caps,
   seen: (
     throttle_off: [#term("RPM") falls: under 20~% after about 16 seconds, stopped after about a minute; the generator lets go at about 52~%],
-    main_power_off: [Every lamp and gauge dark],
+    main_power_off: [Every lamp dark],
     canopy_open: [The canopy rises in about 10 seconds while the switch is held],
   ),
   figs: ("elec",),
@@ -68,8 +75,19 @@ Stop on the parking spot. Turn off what the generator feeds while it still runs,
   ),
 )
 
-#idx("Throttle OFF")#caution[The throttle at OFF cuts the engine's fuel at once, wherever the jet is. On the ground after a flight that is the shutdown. In the air it stops the engine: the jet glides, and the generator lets go as the RPM falls. The only use of OFF in the air is as a step of an engine restart (@emergency-engine; the sim restarts the engine with the ground start only). The key is apart from the other throttle keys for this reason.]
-
 #idx("Tailpipe fire")#note[After the shutdown, fuel left in the hot engine can light: a mild bang, then smoke or a small fire at the tailpipe. It does no damage to the engine. The real pilot turns the engine with the #term("JFS") for about a minute to blow it out; without the JFS it goes out by itself in a few minutes. The ground crew keeps clear of the intake and the tailpipe for some minutes after every shutdown#fm[section II, "Engine shutdown", the warning before item 1, page 2-29]. #term("Not modelled").]
 
 #in-sim[A jet shut down can be started again with the card from its first section, once the RPM is under 20~%. #sym.arrow.r *The JFS switch does nothing above 20~% RPM.*]
+
+=== If something goes wrong <shutdown-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [The displays stay lit.], [An AVIONIC POWER or SNSR PWR switch is still on with the engine above 52~% RPM.], [Turn all eight switches off before cutting fuel (@shutdown-before).],
+  [The engine keeps running at idle.], [The throttle stopped at the idle detent.], [Use #key("Throttle OFF (engine shutdown)") to move past the detent.],
+  [The #row("JFS") switch does nothing when restarting.], [RPM is still above 20~%.], [Wait until RPM drops below 20~% (about 16 seconds from idle).],
+)

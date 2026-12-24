@@ -54,6 +54,8 @@ Get the start-up clearance first.
 
 The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fuel, is spun up by a hydraulic accumulator, and turns one engine at a time through the central gearbox (@secondary-power). Each engine's #term("RPM") and #term("FTIT") show on the engine display once the emergency generator comes on line at 15 to 17~%; the other engine instruments once a main generator comes on at 56 to 58~%#to[section II, "Starting engines", page 2-7].
 
+#caution[Do not move the ENG CONTR switches until one minute after the engine start: the central gearbox's shear section can fail, and the engine control can fall back to its secondary mode#to[section II, "Engine start", the caution, page 2-7].]
+
 #steps(
   "start",
   captions: caps,
@@ -69,12 +71,10 @@ The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fue
     engine: [In the real jet the finger lift on the throttle couples the JFS to its engine; the engine turns, and the throttle goes to IDLE at 18~% RPM. The right engine is started first, so that the utility hydraulic pressure is checked on the right pump alone#to[section II, "Starting engines" and "Engine start", page 2-7]. In the sim one press of #key("Throttle idle") does both: the right engine starts first, then the left by itself. The finger lifts are drawn on the throttles and do not move.],
     engine_gauges: [Abort the start if no oil pressure shows within one minute#to[section II, "Engine start", the caution, page 2-7].],
     jfs_off: [After the first engine the JFS uncouples by itself and is ready for the second; after the second it shuts down by itself#to[section II, "Starting engines", page 2-7].],
-    other_engine: [The sim starts both engines in one sequence: this step is read only.],
+    other_engine: [In the sim, once the right engine runs, the JFS turns the left engine and lights it by itself. With the right engine running, #row("JFS") or #row("JFS_HANDLE") starts the left engine alone.],
     fire_test: [In the real jet every fire light comes on and the voice warning sounds#to[section II, "Engine start", item 3, page 2-7]. In the sim the #term("AMAD") fire light and the burn-through lights come on at this test only.],
   ),
 )
-
-#caution[Do not move the ENG CONTR switches until one minute after the engine start: the central gearbox's shear section can fail, and the engine control can fall back to its secondary mode#to[section II, "Engine start", the caution, page 2-7].]
 
 === After engine start <cold-start-after-start>
 
@@ -110,6 +110,8 @@ This section of the card gathers the items of the flight manual's "Before taxiin
 
 === Taxiing <cold-start-taxi>
 
+#caution[Stop the jet completely before the holding brake goes ON: a skid can burst a tyre#to[section II, "Taxiing", the caution, page 2-12C].]
+
 Get the taxi clearance; it names the runway. Release the holding brake, add a little power and follow the taxiway signs to that runway's holding point. Hold #key("Wheel brakes (hold)") to slow down.
 
 #steps(
@@ -118,8 +120,6 @@ Get the taxi clearance; it names the runway. Release the holding brake, add a li
 )
 
 The idle thrust is high: the jet may speed up without power. When heavy, turn at the least practical speed and the widest practical radius#to[section II, "Taxiing", page 2-12C].
-
-#caution[Stop the jet completely before the holding brake goes ON: a skid can burst a tyre#to[section II, "Taxiing", the caution, page 2-12C].]
 
 === Before take-off <cold-start-before-takeoff>
 
@@ -149,7 +149,7 @@ The take-off is flown from memory. It is not on the card.
 + #idx("Rotation speed")At the rotation speed (@handling-performance), move the stick about halfway back and raise the nose to 10° to 12° of pitch. Pulled earlier, the nose wheel can bounce. With the conformal tanks the pitch answer is quicker: too much stick brings a high pitch rate#to[section II, "Takeoff", "With CFT", page 2-13].
 + When the jet climbs, go on with the next phase. The gear and the flaps come up once airborne.
 
-#in-sim[The sim's #jet.short has no rotation or lift-off speed of its own: the jet lifts off as the speed and the stick allow. It touches down at 148 to 185 kt by weight.]
+#in-sim[The sim's #jet.short has no rotation or lift-off speed of its own: the jet lifts off as the speed and the stick allow.]
 
 === After take-off <cold-start-after-takeoff>
 
@@ -167,11 +167,11 @@ The take-off is flown from memory. It is not on the card.
   inset: (x: 6pt, y: 5pt),
   fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
   table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
-  [Nothing lights.], [No electrical power.], [Set #ctl("GEN_L") or #ctl("GEN_R") to ON.],
-  [The throttle step does not start the engines.], [The JFS is not running yet.], [Pull #ctl("JFS_HANDLE") first; wait for JFS READY.],
-  [The displays stay dark.], [Their power rockers are off.], [Set #ctl("PWR_MPD_L"), #ctl("PWR_MPCD") and #ctl("PWR_MPD_R") to ON, or #key("Avionics power").],
-  [The HUD stays dark.], [Its BRT knob is at OFF.], [Turn #ctl("HUD_BRT") out of OFF.],
-  [The INS does not align.], [The knob is at OFF, or the jet moves.], [Set #ctl("INS") to GC or STOR, #ctl("BRAKE_HOLD") to HOLD.],
+  [Nothing lights.], [No electrical power.], [Set #row("GEN_L") or #row("GEN_R") to ON.],
+  [The throttle step does not start the engines.], [The JFS is not running yet.], [Pull #row("JFS_HANDLE") first; wait for JFS READY.],
+  [The displays stay dark.], [Their power rockers are off.], [Set #row("PWR_MPD_L"), #row("PWR_MPCD") and #row("PWR_MPD_R") to ON, or #key("Avionics power").],
+  [The HUD stays dark.], [Its BRT knob is at OFF.], [Turn #row("HUD_BRT") out of OFF.],
+  [The INS does not align.], [The knob is at OFF, or the jet moves.], [Set #row("INS") to GC or STOR, #row("BRAKE_HOLD") to HOLD.],
 )
 
 #in-sim[

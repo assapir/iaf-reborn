@@ -1,6 +1,6 @@
 #import "src.typ": *
 
-The #jet.short has no head-up display. The #term("HMD") took its place: the flight symbols are drawn in the helmet's visor, wherever the pilot looks#ms[page 13].
+The #jet.short projects its flight symbols into the visor of the #term("HMD"), wherever the pilot looks#ms[page 13]. The helmet serves as the jet's head-up display.
 
 Three places show the flight data:
 

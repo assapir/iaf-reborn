@@ -27,8 +27,8 @@ Only the loads that the flight manual's external stores chart lists may be carri
 - *Brakes.* The heat the brakes take up adds over every stop and taxi, and grows with the speed and the weight. Set no holding brake once a brake has taken up more than 16.6 million ft-lb#to[section V, "Brakes" and "Holding brake", page 5-6]. Past 23 million ft-lb a brake overheats; past 48 million ft-lb hydraulic fluid can burn (@emergency-ground)#to[section III, "Brake overheat", pages 3-4 and 3-5].
 
 #in-sim[
-  - *Weight.* The sim sets no take-off weight limit of its own for the #jet.short.
-  - *Touchdown.* Sinking faster than 3 m/s (10 ft/s) #sym.arrow.r *the gear is damaged.* Faster than 4 m/s, too much bank or the nose too low #sym.arrow.r *the jet is lost.* Above 15° of pitch #sym.arrow.r *a tail strike, and the jet is lost.*
+  - *Weight.* The #jet.short's maximum take-off weight limit in the sim is 81,000 lb (36,741 kg), the F-15E flight manual's figure.
+  - *Touchdown.* Sinking faster than 3 m/s (10 ft/s) #then[the gear is damaged.] Faster than 4 m/s, too much bank or the nose too low #then[the jet is lost.] Above 15° of pitch #then[a tail strike, and the jet is lost.]
   - *Brakes.* They take up the braking's energy and cool over about 15 minutes. Past 48 million ft-lb a brake they fade, and soon after they are gone. The figures are inferred.
   - *Centre of gravity.* The fuselage fuel moves the c.g. as it burns, in two groups, forward and aft, as on the F-16 (inferred for the #jet.short: its tanks' arms are not public); the conformal and external tanks and the stores sit at the reference c.g.
   - #term("Not modelled"): the centre-of-gravity limits, the stores chart's limits, the holding brake's limit, the tyres' damage on rough ground.

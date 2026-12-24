@@ -17,7 +17,7 @@ What each bay and wing station may carry is in @aircraft-stations. The stores' l
 #in-sim[
   - *Weight.* The maximum take-off weight is 70,000 lb (31,751 kg). A load that passes it is refused when the jet is loaded.
   - *Asymmetry.* No limit, and no warning.
-  - *Touchdown.* Sinking faster than 10 ft/s #sym.arrow.r *the gear is damaged.* Sinking faster than 13 ft/s, more than 10° of bank or the nose below −5° #sym.arrow.r *the jet is lost.* Above 15° of pitch #sym.arrow.r *a tail strike, and the jet is lost.* The figures are the F-16's (inferred).
+  - *Touchdown and take-off roll.* On touchdown, sinking faster than 10 ft/s #then[damages the gear.] Sinking faster than 13 ft/s, more than 10° of bank or the nose below −5° #then[destroys the jet.] Pitch above 15° on touchdown #then[causes a tail strike and destroys the jet] (the F-16's figure, inferred). On the take-off roll, pitching past 21° strikes the tail (read off the model, inferred).
   - *Crosswind.* No limit.
   - *Centre of gravity.* The fuselage fuel moves it; the wing tanks and the stores sit at it (inferred).
   - *Brakes.* A full stop from about 150 kt at a heavy landing weight takes them to their energy limit; past it they fade, and they are gone at 1.25 times it. They cool over about 15 minutes. The figures are inferred.

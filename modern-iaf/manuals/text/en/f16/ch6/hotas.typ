@@ -18,8 +18,9 @@ The real jet's stick and throttle carry the switches that work the sensors and t
   [MAN RNG / UNCAGE (the throttle's knob, pressed)], [Uncages a short-range missile's seeker so that it follows the target it hears; a second press cages it (@aa-weapons).], [#key("Missile seeker: UNCAGE / CAGE")],
   [Trigger], [Fires the gun.], [#key("Gun trigger")],
   [Weapon release button], [Releases the selected weapon while held.], [#key("Release selected weapon")],
+  [Paddle switch], [While held, interrupts the autopilot (@flight-controls)#if sufa [ and holds off terrain-following fly-ups (@nav-pod)].], [#key("Paddle switch: autopilot interrupted (hold)")],
 )
 
 The pointer also works the displays: on the radar's format it places the cursor, and a click on a target presses TMS up there.
 
-#in-sim[#term("Not modelled"): the paddle switch and the stick's trim hat as a switch (the trim has its keys). The speedbrake switch has its keys (@handling-general).]
+#in-sim[#term("Not modelled"): the stick's trim hat as a switch (the trim has its keys). The speedbrake switch has its keys (@handling-general).]

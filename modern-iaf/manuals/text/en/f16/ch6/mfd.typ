@@ -20,6 +20,8 @@ At power-up the left MFD holds #term("FCR"), TGP and TEST, and the right one HSD
   [#osb(20)], [FCR], [The fire control radar (@radar-aa, @radar-ag).],
   [#osb(19)], [TGP], [The targeting pod (@tgp); offered only with a pod loaded.],
   [#osb(18)], [WPN], [A guided bomb's status (@ag-weapons).],
+  ..if sufa { ([#osb(17)], [TFR], [Terrain following (@nav-pod); offered only with the LANTIRN navigation pod.]) } else { () },
+  [#osb(16)], [FLIR], [The navigation pod's infrared display (@nav-pod); offered only with a navigation pod loaded.],
   [#osb(6)], [SMS], [Stores management (@stores).],
   [#osb(7)], [HSD], [The horizontal situation display, below.],
   [#osb(8)], [DTE], [The data cartridge.],
@@ -69,6 +71,5 @@ With the HSD the SOI the cursor control's keys (@hotas) move a cross over it, an
   - The layouts of the HSD's control page, DTE and FLCS are inferred.
   - The BRT setting is one for both MFDs. The model has no SYM rocker: its keys are #key("Left MFD SYM (symbology): next step") (left) and #key("Right MFD SYM (symbology): next step") (right).
   - #row("MFD1_MFDButtonGain"), #row("MFD1_MFDButtonBrightness") and #row("MFD1_MFDButtonCon") and the right MFD's three are described in their figures' tables.
-  - #term("Not modelled"): the FLIR, TFR, HAD and RCCE formats; the menu does not offer them.
-  - No picture of the format menu and of the SMS pages is in this edition.
+  - #term("Not modelled"): the HAD and RCCE formats; the menu does not offer them.
 ]

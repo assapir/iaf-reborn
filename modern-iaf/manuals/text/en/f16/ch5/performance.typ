@@ -9,7 +9,7 @@ The #jet.short's performance charts (take-off and landing distances, climb, rang
     inset: (x: 6pt, y: 3.5pt),
     table.header([*Measure*], [*#jet.short*]),
     [Thrust at sea level, standing: military power / full afterburner], if sufa [17,800 / 29,160 lb] else [17,110 / 29,000 lb],
-    [Greatest level speed at sea level], if sufa [Mach 1.19] else [785 kt, Mach 1.19],
+    [Greatest level speed at sea level], if sufa [Mach 1.19] else [Mach 1.19 (785 kt)],
     [Greatest level speed at 40,000 ft], [Mach 1.99],
     [Least speed at 1 g, sea level], if sufa [136 kt] else [125 kt],
     [Turn at 420 kt, 10,000 ft, full back stick], if sufa [20.3° a second at 7.0 g] else [21.4° a second at 7.7 g],

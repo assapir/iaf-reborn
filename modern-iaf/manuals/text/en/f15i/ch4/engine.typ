@@ -46,6 +46,6 @@ The limits are the flight manual's#to[section V, "Systems limitations", figure 5
   - *The engines.* Each engine has its own start, spool, fuel flow and damage; above IDLE one throttle setting drives both. The engine monitor display shows each engine's RPM, temperature, fuel flow, nozzle position and oil pressure.
   - *The start.* It has one limit: the throttle leaves OFF at 18~% RPM or more. Below it the start is a hot start (@emergency-ground).
   - No temperature, RPM or oil-pressure limit has a consequence.
-  - #term("Not modelled"): the JFS's time limits, the negative-g limit, the kinds of fuel, the nozzle.
+  - #term("Not modelled"): the JFS's time limits, the negative-g limit, the kinds of fuel, nozzle failures.
   - *VMAX.* #row("VMAX") moves; the F100-PW-229 does not respond to it#to[section I, "VMAX Switch -229 Engines"], in the sim as in the jet.
 ]

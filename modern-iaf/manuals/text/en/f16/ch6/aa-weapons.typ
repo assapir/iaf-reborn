@@ -2,7 +2,7 @@
 
 #layout-head
 
-This section gives the cockpit procedure for each air-to-air weapon. It gives no weapon performance.
+This section gives the cockpit procedure for each air-to-air weapon, and summarises how decoys, fuzing and lofting behave in the sim.
 
 === Short-range missile
 
@@ -14,7 +14,7 @@ The missile's _seeker_ is the heat-sensing head in its nose. It starts _caged_: 
 + Press #key("Missile seeker: UNCAGE / CAGE"). #then[The seeker follows the target: the diamond sits on it and grows.] A second press cages it again. When the target leaves the seeker's reach, the seeker cages by itself.
 + Wait for SHOOT on the HUD, then hold #key("Release selected weapon"). #then[The missile leaves and the station's count goes down.]
 
-The SMS format's AAM page shows SPOT or SCAN by OSB 2: in SPOT the caged seeker hears a target only close to its line, in SCAN a little wider. A press on OSB 2, or #key("Missile seeker: SPOT / SCAN"), changes it.
+The SMS format's AAM page shows SPOT or SCAN by #osb(2): in SPOT the caged seeker hears a target only close to its line, in SCAN a little wider. A press on #osb(2), or #key("Missile seeker: SPOT / SCAN"), changes it.
 
 With a radar lock the HUD also shows the box on the target and the range scale. A missile that can be aimed off the nose follows the helmet's cross: aim it by looking at the target (@hud).
 

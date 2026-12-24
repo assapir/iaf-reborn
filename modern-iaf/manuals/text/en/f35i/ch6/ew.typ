@@ -53,12 +53,27 @@ The jet carries chaff and flares. The function bar and the SMS format show their
 - #key("CMS aft: stop dispensing") stops it.
 - In SEMI, a launch warning makes the voice say "Counter"; #key("CMS right: consent (SEMI) / enable AUTO") then runs the program. In AUTO, after the same key once, the program runs by itself at each launch warning.
 
-Nothing leaves the jet with the landing gear handle down.
+Nothing leaves the jet with #ctl("gear_handle") down.
 
 A flare burns hotter than the engine and draws the seeker of a heat-seeking missile. Chaff is a cloud of thin strips that gives a radar a larger echo than the jet's. A decoy acts on a missile in flight, at the moment it is released. Newer heat-seeking missiles tell a flare from a jet by the colours of its heat and by its path#footnote[Wikipedia, "Flare (countermeasure)": "More modern IR-guided missiles have sophisticated on-board electronics and secondary electro-optical sensors that help discriminate between flares and targets"; "spectral discrimination" and "trajectory discrimination", #link("https://en.wikipedia.org/wiki/Flare_(countermeasure)"). Checked 22 November 2026.]. A radar that measures speed along its line of sight tells the chaff, which slows at once, from a jet that flies toward it or away from it. A jet that turns to move across the radar's line is hard to tell from the chaff#footnote[Wikipedia, "Chaff (countermeasure)": modern radars "can thus distinguish chaff from an aircraft, which continues to move at high speed"; an aircraft moving "predominantly perpendicular to the radar source" is "more difficult to separate from the effectively stationary chaff", #link("https://en.wikipedia.org/wiki/Chaff_(countermeasure)"). Checked 22 November 2026.].
 
 #in-sim[
-  - *A decoy.* At each release every missile that flies at the jet may follow it: a flare a heat-seeking missile, chaff a radar-guided one. A missile that follows a decoy does not come back to the jet. The chance is each seeker's own (inferred). Within the missile's last 6 seconds a flare draws an R-73 about one time in three, an AIM-9M one in four, an AIM-9X or a Python 5 fewer than one in ten; of the shoulder-fired missiles a Strela-2M one time in two, an Igla one in five. Chaff draws a radar-guided missile about two times in five with the jet on the missile's beam. With the jet flying straight away from it, chaff draws an R-27R one time in five, and an AIM-120 or a surface-to-air missile one in twelve. A decoy has its full chance within the missile's last 6 seconds; one released earlier has less, and it burns out after 4 seconds. Above 4 g every decoy has one and a half times its chance; a flare beside a lit afterburner, a quarter.
+  - *A decoy.* At each release, every missile flying at the jet may follow it: a flare draws a heat-seeking missile, and chaff draws a radar-guided one. A missile that follows a decoy stays off the jet. Full effectiveness applies within the missile's last 6 seconds; earlier decoys are weaker, and decoys burn out after 4 seconds. Above 4 g every decoy has 1.5 times its chance; a flare beside a lit afterburner has a quarter of its chance. The chances below are the sim's own (inferred):
+  #table(
+    columns: (1.2fr, 0.6fr, 1.2fr),
+    stroke: none,
+    inset: (x: 6pt, y: 4pt),
+    fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+    table.header(..([Missile], [Decoy], [Chance (last 6 s)]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+    [Strela-2M], [Flare], [About 1 in 2],
+    [R-73], [Flare], [About 1 in 3],
+    [AIM-9M], [Flare], [About 1 in 4],
+    [Igla], [Flare], [About 1 in 5],
+    [AIM-9X, Python 5], [Flare], [Fewer than 1 in 10],
+    [Radar-guided (on the beam)], [Chaff], [About 2 in 5],
+    [R-27R (flying straight away)], [Chaff], [About 1 in 5],
+    [AIM-120, SAM (flying straight away)], [Chaff], [About 1 in 12],
+  )
   - *Enemy radars*, on the ground and in fighters, find the jet by its echo seen from where they are: smallest head on, larger from the side, much larger with the bays open or a loaded external station. Head on and clean, an enemy fighter finds the #jet.short at about 10 km, an S-300's search radar at 39 km; with the bays open, 50 km and 200 km. They see the jet only over the terrain. Most of them lose a jet that flies across their line of sight: the Tor and the S-300 always, an enemy fighter when it looks down at you (inferred: 30 m/s along the line of sight).
 ]
 

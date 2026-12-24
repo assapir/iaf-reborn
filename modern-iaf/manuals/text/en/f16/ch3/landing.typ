@@ -36,9 +36,11 @@ Weigh the airfield, the hook's limits, the crosswind and the runway; if they are
 ]
 
 === Blown tyre <emergency-tyre>
-#state("none")
+#state("part")
 
 Before landing with a tyre known to be blown: jettison the stores but keep empty tanks, reduce the weight, and take the pressure off the external tanks with #row("SW_AIR_REFUEL") at OPEN, since a pressurised tank that breaks on the runway can explode#fm[section III, "Landing with a blown tire", page 3-136]. With a blown nose tyre hold the stick fully back on the roll, keep off the centreline lights, stop straight ahead and do not taxi#fm[section III, "Blown tire on takeoff", page 3-38, and "Landing with a blown tire", page 3-135].
+
+#in-sim[Main tyres burst above 225 kt of ground speed (@limits-airspeed): the burst wheel runs on its rim, gives no braking and pulls the jet toward its side. #term("Not modelled"): a blown nose tyre, tyres bursting from landing with brakes held, and exploding external tanks.]
 
 === Cable arrestment <emergency-cable>
 #state("none")

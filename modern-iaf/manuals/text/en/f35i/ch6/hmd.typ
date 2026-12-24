@@ -1,13 +1,13 @@
 #import "src.typ": *
 
-The #jet.short has no head-up display. The #term("HMD") draws the flight and weapon symbols in the helmet's visor, in green. Looking forward you see a set of symbols that stays with the jet's nose, the virtual head-up display. Looking aside you see a smaller set that stays with your head#sld. The real symbols are public only through the maker's slides and flight-test videos. The places of the symbols below are inferred.
+The #term("HMD") draws the #jet.short's flight and weapon symbols directly in the helmet's visor, in green, serving as the jet's head-up display. Looking forward you see a set of symbols that stays with the jet's nose, the virtual head-up display. Looking aside you see a smaller set that stays with your head#sld. The real symbols are public only through the maker's slides and flight-test videos. The places of the symbols below are inferred.
 
 === The controls <hmd-controls>
 
 - #row("HMD_MODE") turns the helmet's display on and sets it for the night or the day.
 - #row("HMD_BRT") steps its brightness. Its key is #key("Step HUD brightness").
 
-#in-sim[OFF: the helmet shows nothing. NIGHT, AUTO and DAY show the same picture: their difference is #term("Not modelled"). The helmet also shows a picture of the world: #key("Helmet picture: night camera / DAS / off (F-35I)") steps the night camera (green), the DAS's infrared video (grey) and off. On the real jet the pilot picks one of the two#afi[paragraph 3.19.1.1]. The DAS video shows heat, the same by night as by day, with hot white; its look and the heat values are inferred. Each push of #row("VIDEO_BRT") or #row("VIDEO_CONT") #sym.arrow.r *steps the picture's brightness or contrast*, five steps each way.]
+#in-sim[OFF: the helmet shows nothing. NIGHT, AUTO and DAY show the same picture: their difference is #term("Not modelled"). The helmet also shows a picture of the world: #key("Helmet picture: night camera / DAS / off (F-35I)") steps the night camera (green), the DAS's infrared video (grey) and off. On the real jet the pilot picks one of the two#afi[paragraph 3.19.1.1]. The DAS video shows heat, the same by night as by day, with hot white; its look and the heat values are inferred. Each push of #row("VIDEO_BRT") or #row("VIDEO_CONT") #then[steps the picture's brightness or contrast], five steps each way.]
 
 === Looking forward: the virtual head-up display <hmd-forward>
 
@@ -21,7 +21,7 @@ The #jet.short has no head-up display. The #term("HMD") draws the flight and wea
 - *Lower left:* the master mode, the selected weapon with its count, and ARM while the master arm is on.
 - *Lower right:* the steerpoint's number, bearing and distance, and the time.
 
-Whether the real helmet also shows a navigation aid's channel and distance there is open. The sim has no such aid (@navigation).
+Whether the real helmet also shows a navigation aid's channel and distance there is open. In the sim, the CNI format tunes TACAN stations, the EFI format displays the bearing caret, and the function bar shows TCN with its channel (@navigation).
 
 === Looking aside <hmd-aside>
 
@@ -49,6 +49,6 @@ Look with the pointer or the view keys (#other("game", "views")).
 When the jet's path leads into the ground, the sim warns you (inferred: the F-35's own cues are not public, and the F-16's stand in):
 
 - the voice says "Pull up";
-- the helmet shows a pull-up cue, and then a large X over the centre of the display (@fig-d-helmet_break_x). #sym.arrow.r *Roll the wings level and pull at once.*
+- the helmet shows a pull-up cue, and then a large X over the centre of the display (@fig-d-helmet_break_x). Roll the wings level and pull at once.
 
-The sim does not take the controls from you: an automatic recovery is #term("Not modelled"). #row("AUTO_RECOVERY") at OFF #sym.arrow.r *the voice no longer says "Pull up"*; the helmet's cues stay.
+The sim does not take the controls from you: an automatic recovery is #term("Not modelled"). #row("AUTO_RECOVERY") at OFF #then[stops the "Pull up" voice call]\; the helmet's cues stay.

@@ -19,7 +19,12 @@ Leave the runway to its cold side#afi[paragraph 3.21.3]: the side that the jets 
 #steps(
   "after_landing",
   captions: caps,
-  notes: (taxi_light_in: [At night, with the gear down and the generator on line, TAXI lights the taxi light and LAND the landing light: each lights the ground ahead. #key("Lights Master: navigation lights and strobe on / off (F-35I)") turns the navigation lights and the strobe on or off, on the generator.]),
+  seen: (
+    taxi_light_in: [Taxi light on at night],
+    arm_safe: [SMS reads SAFE],
+    seat_safe: [Lever at SAFE; handle disabled],
+  ),
+  notes: (taxi_light_in: [Exterior lights: @lighting.]),
   figs: ("gear_panel", "front"),
 )
 
@@ -29,11 +34,15 @@ Taxi back as you taxied out, at no more than 30 kt, and 10 kt in a turn#afi[para
 
 Stop on the parking spot.
 
+#idx("Throttle OFF")#warning[The throttle at OFF cuts the engine's fuel at once, wherever the jet is. In the air, it stops the engine and leaves the jet gliding with no thrust. Use #key("Throttle OFF (engine shutdown)") only after stopping on the parking spot, or as a step of an in-flight engine restart (@emergency-flameout). The key is apart from the other throttle keys for this reason.]
+
 #steps(
   "shutdown",
   captions: caps,
   seen: (
+    park_brake_on: [Wheels held on the spot],
     throttle_off: [#term("RPM") falls: stopped after about a minute; the display goes dark at about 52~%],
+    batt_off: [Lamps and display go dark],
   ),
   figs: ("gear_panel", "start_panel"),
   notes: (
@@ -41,8 +50,20 @@ Stop on the parking spot.
   ),
 )
 
-#idx("Throttle OFF")#caution[The throttle at OFF cuts the engine's fuel at once, wherever the jet is. On the ground after a flight that is the shutdown. In the air it stops the engine: the jet glides. The only use of OFF in the air is as a step of an engine restart (@emergency-engine; the sim restarts the engine with the ground start only). The key is apart from the other throttle keys for this reason.]
-
 After the flight the real pilot walks around the jet once more and looks for bird strikes, lost panels and damage from too much g#afi[paragraph 3.28]. #term("Not modelled").
 
 #in-sim[A jet shut down can be started again with the card from its first section, once the RPM is under 20~%.]
+
+=== If the shutdown goes wrong <shutdown-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [The engine stays at idle.], [The throttle lever or keys stop at idle.], [Press #key("Throttle OFF (engine shutdown)").],
+  [The jet rolls after stopping.], [#ctl("PARK_BRAKE") is still at OFF.], [Set #ctl("PARK_BRAKE") to ON (#key("Parking brake (set / off)")).],
+  [The lamps stay lit after engine shutdown.], [#ctl("BATT") is still at ON.], [Set #ctl("BATT") to OFF.],
+  [A new start does nothing.], [#term("RPM") is still above 20~%.], [Wait until #term("RPM") drops below 20~%, then start from @cold-start.],
+)

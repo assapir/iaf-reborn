@@ -214,7 +214,7 @@
   if body.has("children") and body.children.any(c => c.func() == list.item) {
     block(sticky: true, strong(ui.in_sim))
     body
-  } else [#strong(ui.in_sim)#h(0.6em)#body]
+  } else [#block(below: 0.4em, sticky: true, strong(ui.in_sim))#body]
 })
 
 // ---- The game's own words (the game manual) ----
@@ -1048,6 +1048,13 @@
 }
 
 #let control-list() = {
+  // Group nodes that share one panel row so multi-node controls appear once, with all their keys.
+  let groups = (:)
+  for node in controls.keys() {
+    let d = described.at(node)
+    let k = d.panel + ":" + d.row
+    if k in groups { groups.insert(k, groups.at(k) + (node,)) } else { groups.insert(k, (node,)) }
+  }
   set text(size: 8.5pt)
   table(
     columns: (1.4fr, auto, auto, auto, auto),
@@ -1056,18 +1063,33 @@
     inset: (x: 5pt, y: 3.5pt),
     fill: (_, y) => if y > 0 and calc.even(y) { paper },
     table.header(..ui.controls_cols.map(t => text(fill: muted, weight: 600, t))),
-    ..controls
-      .pairs()
-      .map(((node, c)) => (node, c, systems.panels.find(p => p.id == described.at(node).panel).controls.find(r => r.node == described.at(node).row)))
+    ..groups
+      .values()
+      .map(nodes => {
+        let rep = nodes.find(n => n == described.at(n).row)
+        if rep == none { rep = nodes.first() }
+        let d = described.at(rep)
+        let row = systems.panels.find(p => p.id == d.panel).controls.find(r => r.node == d.row)
+        (rep, controls.at(rep), row, nodes)
+      })
       .sorted(key: p => lower(p.at(2).label))
-      .map(((node, c, row)) => {
+      .map(((node, c, row, nodes)) => {
         let mode = c.at("mode", default: "hit")
         let kind = if mode == "cycle" {
           ui.kinds.switch.replace("{}", str(int((c.max - c.min) / c.step) + 1))
         } else if row.at("positions", default: ()) == ("Handle",) {
           ui.kinds.hit  // a handle pulled by a click: systems.json names it, as its panel table does
         } else { ui.kinds.at(mode, default: ui.kinds.push) }
-        let ks = keys-of(node)
+        let seen-keys = ()
+        let ks = ()
+        for n in nodes {
+          for r in keys-of(n) {
+            if r.index not in seen-keys {
+              seen-keys.push(r.index)
+              ks.push(r)
+            }
+          }
+        }
         (
           [#strong(row.label)\ #text(fill: muted, size: 7.5pt, row.name)],
           ctl-ref(node),

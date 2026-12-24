@@ -46,7 +46,8 @@ For the last two, run setup again (@after-update-data).
 #idx("Reporting a fault")
 + On the crash page, select #scr("crash_report").
   #then[Your web browser opens a new issue on the game's GitHub page. Its title is the fault's line. Its text holds the loading step, the game's build, the system and its version, the graphics card and its driver, and the last 60 lines of the log.]
-+ Read the text. Add what you did before the fault.
++ Read the text.
++ Add what you did before the fault.
 + Send the issue.
 + Back in the game, select #scr("crash_quit").
 

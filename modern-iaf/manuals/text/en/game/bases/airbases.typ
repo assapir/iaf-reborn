@@ -10,7 +10,7 @@
   [#idx("Ramon")#scr("base_ramon")], [LLRM], [648 m (2,126 ft)], [The F-16I #scr("sufa"), 201 Squadron "The One".],
   [#idx("Ramat David")#scr("base_ramat_david")], [LLRD], [56 m (185 ft)], [The F-16D #scr("barak"), 109 Squadron "The Valley".],
   [#idx("Nevatim")#scr("base_nevatim")], [LLNV], [405 m (1,330 ft)], [The F-35I #scr("adir"), 116 Squadron "Lions of the South".],
-  [#idx("Hatzerim")#scr("base_hatzerim")], [LLHB], [221 m], [The F-15I #scr("raam"), 69 Squadron "The Hammers".],
+  [#idx("Hatzerim")#scr("base_hatzerim")], [LLHB], [221 m (725 ft)], [The F-15I #scr("raam"), 69 Squadron "The Hammers".],
   [#idx("Tel Nof")#scr("base_tel_nof")], [LLEK], [59 m], [The F-15 #scr("baz"), 133 Squadron "Knights of the Twin Tail". This jet comes in a later version.],
 )
 
@@ -43,7 +43,7 @@ Ramon lies in the Negev desert in the south. Nevatim and Hatzerim lie near Beers
 
 The lengths are those of the pavement the game draws. At Ramat David, Nevatim, Hatzerim and Tel Nof this includes the paved overruns at both ends, so the runway proper, between its painted thresholds, is shorter.
 
-The headings in the table are true headings. The jet's compass reads about 1° less on the same runway. The briefing and the notebook give the compass figure: 246° for Ramon's 25R, 265° for Ramat David's 27 and 256° for Nevatim's 26L.
+The headings in the table are true headings. The jet's compass reads about 1° less on the same runway. The briefing and the notebook give the compass figure: 246° for Ramon's 25R, 265° for Ramat David's 27, 256° for Nevatim's 26L and 284° for Hatzerim's 28L.
 
 === Arresting cables <airbases-cables>
 

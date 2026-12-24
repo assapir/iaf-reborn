@@ -16,11 +16,11 @@ After a short power interruption in flight the displays return by themselves; th
 The lower right button, always labelled M or M2, opens the menu and then alternates between the two menu formats. Any format may be shown on any display, except the air-to-ground radar, which a colour display does not offer#to[section I, "Menu display", page 1-83].
 
 #table(columns: (24%, 1fr), table.header[*Menu*][*Legends*],
-  [Menu 1], [PROG (master mode program), NAV (the navigation master mode), WPN 1, WPN 2 (the weapon formats, offered when a video weapon is loaded), VTRS (the video tape recording system), TGT IR (the LANTIRN targeting FLIR), TEWS, BIT, ADI, ARMT (the armament format), HSI, TF (terrain following), TSD (the tactical situation display), and M2.],
-  [Menu 2], [PROG, A/G (the air-to-ground master mode), M, #term("OWS") (the overload warning system), DTM (the data transfer module).],
+  [Menu 1], [ADI, ARMT (the armament format), HSI, TF (terrain following), TSD (the tactical situation display), PROG (display sequence and master mode program), the master mode legend (NAV, A/A, A/G or INST), WPN 1 and WPN 2 (video weapon formats, offered when a video weapon is loaded), VTRS (the video tape recording system), M2, TGT IR (the LANTIRN targeting FLIR), TEWS, A/G RDR (air-to-ground radar, monochrome MPD only), A/A RDR (air-to-air radar), #term("OWS") (button 16, as the recording figure shows it), #term("HUD") (repeater), ENG (engine display), EVENT (marks the flight recorder), and BIT.],
+  [Menu 2], [PROG, the master mode legend, M, and DTM (the data transfer module).],
 )
 
-The radar's air-to-air and air-to-ground formats are chosen from the same menu formats#to[section I, "Menu display", page 1-84; the radar formats themselves are in TO 1F-15E-34-1-1].
+The radar's air-to-air and air-to-ground formats sit on Menu 1's buttons 15 and 14#to[section I, "Menu display", page 1-84; the radar formats themselves are in TO 1F-15E-34-1-1].
 
 === Display rotation and master modes
 

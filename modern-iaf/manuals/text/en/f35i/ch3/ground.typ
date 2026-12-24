@@ -3,20 +3,20 @@
 === A start out of order <emergency-start-order>
 #state("part")
 
-The #jet.short's start is three selections in order: battery, #term("IPP"), engine (@cold-start). The IPP gives the air that turns the engine, so the engine switch has nothing to work with until the IPP is up to speed. What the real jet does with a start out of order is open; a fault of the start would show as an ICAWS message (inferred).
+The #jet.short's start is three selections in order: battery, #term("IPP"), engine (@cold-start). The IPP supplies electrical power to the engine's starter/generator to turn the engine (@electrical), so the engine switch stays inactive until the IPP is up to speed. What the real jet does with a start out of order is open; a fault of the start would show as an ICAWS message (inferred).
 
 #in-sim[
-  - #row("ENG") selected with the IPP not running, or less than 10 seconds after its start #sym.arrow.r *nothing happens.* Wait for the IPP and select it again.
-  - #row("IPP") with #row("BATT") off #sym.arrow.r *nothing happens.*
+  - #row("ENG") selected with the IPP not running, or less than 10 seconds after its start #then[nothing happens.] Wait for the IPP and select it again.
+  - #row("IPP") with #row("BATT") off #then[nothing happens.]
   - #term("Not modelled"): a hot or hung start, and motoring the engine (the ENG switch's MOTOR position moves only).
 ]
 
 === Fire on the ground and leaving the jet <emergency-ground-fire>
 #state("part")
 
-#open-proc The cockpit has the parts such a procedure would use: the #row("lamp_eng_fire_0") light, which is also a push-button, #row("IPP_EMER_OFF") and the canopy (their use is inferred from their names).
+#open-proc The cockpit has the parts such a procedure would use: the #row("lamp_eng_fire_0") light, which is also a push-button, #row("IPP_EMER_OFF") under its #row("IPP_EMER_OFF_GUARD"), and #ctl("CANOPY") (their use is inferred from their names).
 
-#in-sim[A push on #row("lamp_eng_fire_0") #sym.arrow.r *fires the extinguisher*, as #key("Extinguish engine fire") does (one charge). #row("IPP_EMER_OFF"), its guard lifted by the first click #sym.arrow.r *shuts the IPP down.*]
+#in-sim[A push on #row("lamp_eng_fire_0") #then[fires the extinguisher], as #key("Extinguish engine fire") does (one charge). #row("IPP_EMER_OFF"), its guard lifted by the first click #then[shuts the IPP down.]]
 
 === Ice at the intake <emergency-ice>
 #state("none")
@@ -28,4 +28,4 @@ A jet that stands for long with the engine running in icing weather has its inta
 
 With the brakes lost on the ground the pilot lowers the hook: it is the signal to the ground crew#afi[paragraph 3.2.6]. A jet stopped with hot brakes goes to the airfield's hot-brake area#afi[paragraph 7.3.2]. The steps in the cockpit are open.
 
-#in-sim[Damage to the brakes #sym.arrow.r *BRAKES FAIL; #key("Wheel brakes (hold)") and the speedbrake keys do nothing.* #row("PARK_BRAKE") still holds the wheels. #row("HOOK") moves only.]
+#in-sim[Damage to the brakes #then[shows BRAKES FAIL; #key("Wheel brakes (hold)") and the keys for the speedbrakes do nothing.] #row("PARK_BRAKE") still holds the wheels. #row("HOOK") moves only.]

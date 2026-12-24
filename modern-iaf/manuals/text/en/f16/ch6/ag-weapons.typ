@@ -30,7 +30,9 @@ A bomb has five release modes; #osb(2) on the SMS format's air-to-ground page op
 
 === CCRP
 
-+ Arm. Select the bomb. Pick CCRP.
++ Arm (@stores).
++ Select the bomb.
++ Pick CCRP on the SMS format (#osb(2)) or with #key("A-G release submode: next (CCIP, DTOS, CCRP)").
 + Give the jet the target, one of: designate it with the ground map (@radar-ag); track it with the targeting pod (@tgp); or make the target steerpoint the current steerpoint. #then[A box on the target, the TD box, and a vertical steering line through it; the timer row counts down to the release.]
 + Fly the flight path marker onto the steering line, wings level#mlu["Continuously Computed Release Point", pages 175-177].
 + Hold #key("Release selected weapon"). #then[About 10 seconds before the release a short line, the solution cue, comes down the steering line. The bomb leaves by itself when the cue reaches the marker.]
@@ -40,16 +42,21 @@ To throw the bomb from farther out, pull up when the pull-up cues meet the marke
 
 === DTOS
 
-+ Arm. Select the bomb. Pick DTOS. #then[The TD box sits on the flight path marker; the HUD is the sensor of interest.]
++ Arm (@stores).
++ Select the bomb.
++ Pick DTOS. #then[The TD box sits on the flight path marker; the HUD is the sensor of interest.]
 + Dive so that the box is on the target.
-+ Press and hold #key("Release selected weapon"), or press #key("Radar: bug / lock (TMS up)"). #then[The box stays on that ground point#mlu["Dive Toss", page 173]; the steering line and the time to release show.]
++ Press and hold #key("Release selected weapon"), or press #key("Radar: bug / lock (TMS up)"). #then[The box stays on that ground point#mlu["Dive Toss", page 173]\; the steering line and the time to release show.]
 + Keep the release key held. Keep diving, or pull out: the bomb leaves by itself when the cue reaches the marker, often during the pull-out.
 + To mark another point, press #key("Radar: drop bug / lock (TMS down)") #then[the box goes back to the marker.]
 
 === LADD
 
-+ Arm. Select the bomb. Pick LADD. Give the jet the target as in CCRP.
-+ Fly low and fast toward the target on the steering line. The guide plans the run-in at 200 ft above the target and 550 knots#mlu["Low Altitude Drogue Delivery", pages 178-180]. #then[The timer row counts down to the pull-up.]
++ Arm (@stores).
++ Select the bomb.
++ Pick LADD.
++ Give the jet the target as in CCRP.
++ Fly low and fast toward the target on the steering line. The guide plans the run-in at 200 ft above the target and 550 kt#mlu["Low Altitude Drogue Delivery", pages 178-180]. #then[The timer row counts down to the pull-up.]
 + Hold #key("Release selected weapon").
 + 10 seconds before the pull-up a short line shows above the marker and a bar below it; both move toward the marker.
 + When they meet the marker, pull up at about 4 g. #then[A bar shows where a 45° climb puts the marker; the solution cue comes down the steering line.]
@@ -59,7 +66,9 @@ To throw the bomb from farther out, pull up when the pull-up cues meet the marke
 
 The manual mode gives a fixed sight, the reticle: a dot in a dashed ring inside a larger ring, lowered below the gun cross by the RET DEPR wheel#mlu["Manual Weapon Delivery", page 191]. The HUD shows how far it is lowered, in milliradians.
 
-+ Arm. Select the bomb. Pick MAN.
++ Arm (@stores).
++ Select the bomb.
++ Pick MAN.
 + Set #row("depr_ret") with #key("RET DEPR wheel: reticle down") and #key("RET DEPR wheel: reticle up"), and #row("depr-ret-switch") to PRI with #key("HUD DEPR RET (STBY / PRI / OFF)"). #then[The reticle shows.]
 + Fly the planned dive, speed and height. Release with #key("Release selected weapon") when the reticle's dot is on the target. #then[The bomb leaves at once.]
 
@@ -76,9 +85,10 @@ A bomb's fuze arms some seconds after the release, the arming delay. A bomb that
 === Laser-guided bombs
 
 + Before the flight, load the targeting pod with the bombs (@stores).
-+ Arm. Select the bomb.
++ Arm (@stores).
++ Select the bomb.
 + Find the target with the pod and track it (@tgp).
-+ #row("laser-arm-switch") to ARM.
++ Set #row("laser-arm-switch") to ARM.
 + Release as in CCIP. #then[The TGP format counts the time to impact.]
 + Hold the pod on the target until the impact. The laser fires by itself for the last seconds, or fire it with #key("Laser designator").
 
@@ -86,7 +96,8 @@ A bomb's fuze arms some seconds after the release, the arming delay. A bomb that
 
 A GPS-guided bomb flies to coordinates. It takes them in one of two modes: PRE, a target planned before the flight, and VIS, a point designated in flight#dcs["JDAM SMS format", page 639]. #key("GPS bomb PRE / VIS") changes the mode, and #osb(2) on the SMS format opens the list of modes (@stores); #key("GPS bomb next PRE target") steps the planned targets.
 
-+ Arm. Select the bomb. #then[The HUD's mode window shows PRE or VIS.]
++ Arm (@stores).
++ Select the bomb. #then[The HUD's mode window shows PRE or VIS.]
 + In VIS, designate the point with the ground map (@radar-ag).
 + #then[The HUD shows a box on the target, a steering line through it, and on the right a range scale with a bracket and a caret.] Fly the flight path marker onto the steering line.
 + Under the scale a time counts down, then *IN RNG* shows. Hold #key("Release selected weapon"). #then[The bomb leaves; the HUD shows its time to impact.]
@@ -100,11 +111,12 @@ The WPN format (@mfd) shows the selected GPS-guided bomb's status, and #osb(1) t
 
 === The gun: strafing
 
-+ Arm. Select the gun in air-to-ground. #then[The HUD shows the strafing dot with the slant range; the SMS format reads STRF.]
++ Arm (@stores).
++ Select the gun in air-to-ground. #then[The HUD shows the strafing dot with the slant range; the SMS format reads STRF.]
 + Dive, put the dot on the target, hold #key("Gun trigger").
 
 #in-sim[
-  - A bomb in PRE takes the target picked for it or its station before the flight, else the route's target steerpoint; on the weapons range that is the steerpoint on the targets.
+  - A bomb in PRE takes the target picked for it or its station before the flight, else the route's target steerpoint.
   - The SMS's PRE lines (the station, PP, the target's name and place, the next bomb) are laid out by us; the real page's layout was not found.
   - The layout of the GPS-guided bomb's HUD symbols is inferred from simulators' manuals.
   - The release modes' cue scales, the arming delay's steps and the reticle's readout place are inferred; the pull-up time is worked out from the bomb's own fall.

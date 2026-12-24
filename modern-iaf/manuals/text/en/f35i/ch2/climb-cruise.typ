@@ -10,7 +10,7 @@ No climb schedule of the F-35 is public: open. Two public rules shape the first 
 
 === The checks in the climb and the cruise <cruise-checks>
 
-#idx("Operational checks")The pilot checks the jet in the climb or at the level-off, again before each practice engagement and after an air refuelling#afi[paragraph 3.14.1]; the air-to-air systems are checked above 10,000 ft when that is practical#afi[paragraph 3.8.5]. The check has at least six items#afi[paragraph 3.14.2]:
+#idx("Operational checks")The pilot checks the jet in the climb or at the level-off, again before each practice engagement and after an air refuelling#afi[paragraph 3.14.1]\; the air-to-air systems are checked above 10,000 ft when that is practical#afi[paragraph 3.8.5]. The check has at least six items#afi[paragraph 3.14.2]:
 
 #table(
   columns: (auto, 1.2fr, 1.2fr),
@@ -28,7 +28,7 @@ No climb schedule of the F-35 is public: open. Two public rules shape the first 
 
 === Fuel: joker, bingo and the calls <cruise-bingo>
 
-#idx("Bingo fuel")#idx("Joker fuel")Two fuel quantities are set before a flight#afi[paragraphs 3.20.1 and 3.20.2]. #term("Bingo fuel") is what the flight home and the landing need. #term("Joker fuel") is higher: at joker the pilot ends what the flight is doing, so that the jet is on its way home when it reaches bingo. Neither is a fault; each is a decision made on the ground, when there was time to think.
+#idx("Bingo fuel")#idx("Joker fuel")Two fuel quantities are set before a flight#afi[paragraphs 3.20.1 and 3.20.2]. #term("Bingo fuel") is what the flight home and the landing need. #term("Joker fuel") is higher: at joker the pilot ends what the flight is doing, so that the jet is on its way home when it reaches bingo. Each is a planning decision made on the ground, when there was time to think.
 
 Three more numbers are the United States Air Force's for the F-35A:
 
@@ -43,11 +43,11 @@ Three more numbers are the United States Air Force's for the F-35A:
   [1,200 lb or less], [Emergency fuel#afi[paragraph 3.20.4.2].], [Declare an emergency and land at once.],
 )
 
-#in-sim[The display shows the fuel left. Not modelled: setting joker and bingo, and their warnings (@fuel). Compare the fuel with your own numbers at each check.]
+#in-sim[The display shows the fuel left, marks the fixed joker (5,500 lb) and bingo (3,600 lb) quantities, and turns JKR yellow below 5,500 lb. The voice says "Bingo" once between 1,000 lb and 500 lb, and again below 500 lb (@fuel). Not modelled: setting joker and bingo. Compare the fuel with your own numbers at each check.]
 
 === The flight reference and the autopilot <cruise-autopilot>
 
-The F-35 has no head-up display on its glareshield. In cloud the pilot flies by one of two references that the United States Air Force accepts as primary: the virtual head-up display drawn in the helmet when the pilot looks ahead, or the full-colour flight instrument page of the display. The small standby display is a backup only#afi[paragraph 4.1.1]. The same virtual head-up display is the reference for recovering from an unusual attitude#afi[paragraph 4.1.2].
+The F-35 projects its primary flight reference into the helmet visor. In cloud the pilot flies by one of two references that the United States Air Force accepts as primary: the virtual head-up display drawn in the helmet when the pilot looks ahead, or the full-colour flight instrument page of the display. The small standby display is a backup only#afi[paragraph 4.1.1]. The same virtual head-up display is the reference for recovering from an unusual attitude#afi[paragraph 4.1.2].
 
 #in-sim[#key("Autopilot: level / nav / off") steps the sim's autopilot: it holds the jet level, then steers it along the steerpoints, then lets go. #key("Next waypoint") and #key("Previous waypoint") choose the steerpoint. With #ctl("HMD_MODE") at OFF the helmet shows nothing.]
 
@@ -55,4 +55,4 @@ The F-35 has no head-up display on its glareshield. In cloud the pilot flies by 
 
 No descent checklist of the F-35 is public: open. Inferred from the rules above: check the fuel against the 2,500 lb of the final approach, read the cautions, and set the lights for the landing. The night-vision pictures in the helmet go off 5 minutes before the landing#afi[paragraph 3.19.2]. The card's BEFORE LANDING section is in @landing.
 
-#in-sim[Come down with the throttle at idle; hold #key("Speedbrakes open (hold)") to open the speedbrake surfaces; #key("Speedbrakes close") closes them. #sym.arrow.r *The speed falls faster.*]
+#in-sim[Come down with the throttle at idle; hold #key("Speedbrakes open (hold)") to open the speedbrakes; #key("Speedbrakes close") closes them. #then[The speed falls faster.]]

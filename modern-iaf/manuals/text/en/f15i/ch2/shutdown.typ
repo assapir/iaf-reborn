@@ -33,6 +33,8 @@ The real jet may taxi on one engine: the avionics off but the right display, one
 
 Stop on the parking spot.
 
+#idx("Throttle OFF")#caution[The throttles at OFF cut the engines' fuel at once, wherever the jet is. In the air it stops the engines: the jet glides. The key is apart from the other throttle keys for this reason.]
+
 #steps(
   "shutdown",
   captions: caps,
@@ -47,6 +49,17 @@ Stop on the parking spot.
   ),
 )
 
-#idx("Throttle OFF")#caution[The throttles at OFF cut the engines' fuel at once, wherever the jet is. In the air it stops the engines: the jet glides. The key is apart from the other throttle keys for this reason.]
-
 #in-sim[A jet shut down can be started again with the card from its first section, once the RPM is under 18~%.]
+
+=== If the shutdown goes wrong <shutdown-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [One engine keeps running after the other stops.], [Only one throttle moved to OFF.], [Move the other throttle to OFF (#key("Left throttle OFF / IDLE"), #key("Right throttle OFF / IDLE")) or set its #row("ENG_MASTER_L") / #row("ENG_MASTER_R") switch OFF.],
+  [The cockpit stays lit with both engines stopped.], [The generator switches remain ON (main power in the sim).], [Set #row("GEN_L") and #row("GEN_R") to OFF.],
+  [The canopy stays closed.], [The handle was not moved aft.], [Move #row("CANOPY") aft or press #key("Canopy").],
+)

@@ -29,7 +29,7 @@ Every lesson stays open to fly, in any order. The lists start on the first lesso
 
 === The grades <course-grades>
 
-#idx("Grades")Each graded item has a standard, measured with your jet's own figures. The standard has three limits: those of #scr("grade_above"), #scr("grade_average") and #scr("grade_below"). Past the last one the item is #scr("grade_unsat"); an item you did not fly is #scr("grade_unsat") too.
+#idx("Grades")Each graded item has a standard, measured with your jet's own figures. The standard has three limits: those of #scr("grade_above"), #scr("grade_average") and #scr("grade_below"). Past the last one the item is #scr("grade_unsat")\; an item you did not fly is #scr("grade_unsat") too.
 
 The lesson gets one grade:
 

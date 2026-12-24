@@ -69,7 +69,7 @@ Get the start-up clearance first.
 
 The jet fuel starter (JFS) turns the engine. At 20~% #term("RPM") you move the throttle from OFF to idle, which lets fuel in. The engine lights about 5 seconds later and reaches idle about 15 seconds after that.
 
-#idx("Hot start")#caution[Keep the throttle at OFF until the RPM reaches 20~%. Below that the engine turns too slowly to move enough air through itself; fuel let in then burns too hot, and the turbine's temperature passes its limit. This is a #term("hot start"), and it can damage the turbine#hot. In the real jet you see it on the #term("FTIT") indicator, which climbs fast towards its limit; you put the throttle back to OFF and watch the FTIT, and if it stays above 500~°C the JFS turns the engine again to cool it. In the sim: #sym.arrow.r *the engine shuts down* by itself; the FTIT's limit and the damage are not modelled. No procedure on the ground uses an early throttle; an engine start in the air is a different procedure with its own conditions (@emergency-engine; the sim has the ground start only). The ground case is in @emergency-ground.]
+#idx("Hot start")#caution[Keep the throttle at OFF until the RPM reaches 20~%. Below that the engine turns too slowly to move enough air through itself; fuel let in then burns too hot, and the turbine's temperature passes its limit. This is a #term("hot start"), and it can damage the turbine#hot. In the real jet you see it on the #term("FTIT") indicator, which climbs fast towards its limit; you put the throttle back to OFF and watch the FTIT, and if it stays above 500~°C the JFS turns the engine again to cool it. In the sim: #sym.arrow.r *the engine shuts down* by itself; the FTIT's limit and the damage are not modelled. No procedure on the ground uses an early throttle; an engine start in the air is a different procedure with its own conditions (@emergency-airstart). The ground case is in @emergency-ground.]
 
 #steps(
   "start",
@@ -120,11 +120,13 @@ With the generator on line, test the warning systems, power the avionics and sta
   ),
 )
 
-#idx("INS alignment")#idx("Checklist card, differences from the real one")#note[The sim's card differs from the real checklist#footnote(<haf>) in three places. The real card aligns the INS at NORM, which takes about 8 minutes#ins, while the sim's card uses #term("STOR HDG"), the alignment of the real jet's quick-response start#fmp[section II, "Scramble", item 8, page 2-30], which takes 90 seconds. The real card has the left hardpoint off unless its pod is needed and the right one "as required"#fmp[section II, "After engine start", item 5, page 2-12]; the sim's card always turns both on, for the pods these jets carry. The real #term("EPU") check runs the unit with the engine a little above idle#fmp[section II, the EPU check, page 2-19]; the sim has no EPU, so its card only moves the switch to OFF and back to NORM.]
+#idx("INS alignment")#idx("Checklist card, differences from the real one")#note[The sim's card differs from the real checklist#footnote(<haf>) in three places. The real card aligns the INS at NORM, which takes about 8 minutes#ins, while the sim's card uses #term("STOR HDG"), the alignment of the real jet's quick-response start#fmp[section II, "Scramble", item 8, page 2-30], which takes 90 seconds. The real card has the left hardpoint off unless its pod is needed and the right one "as required"#fmp[section II, "After engine start", item 5, page 2-12]\; the sim's card always turns both on, for the pods these jets carry. The real #term("EPU") check runs the unit with the engine a little above idle#fmp[section II, the EPU check, page 2-19]\; the sim models the EPU (@hydraulic), though its card only checks moving the switch to OFF and back to NORM.]
 
 === Before taxi <cold-start-before-taxi>
 
 Close the canopy, set the lights and the countermeasures panel, and put the INS to NAV once it is aligned.
+
+#idx("INS alignment")#caution[The INS knob turned to NAV before ALIGN flashes leaves the INS without an alignment: the HUD gives no steering. Wait for the flashing ALIGN.]
 
 #steps(
   "before_taxi",
@@ -138,8 +140,6 @@ Close the canopy, set the lights and the countermeasures panel, and put the INS 
   figs: ("ext_lights", "cmds", "avionic_power", "gear"),
 )
 
-#idx("INS alignment")#caution[The INS knob turned to NAV before ALIGN flashes leaves the INS without an alignment: the HUD gives no steering. Wait for the flashing ALIGN.]
-
 === Taxi <cold-start-taxi>
 
 Get the taxi clearance; it names the runway. Release the parking brake (#key("Parking brake (set / off)")), add a little throttle and follow the taxiway signs to that runway's holding point. Hold #key("Wheel brakes (hold)") to slow down.
@@ -148,7 +148,7 @@ Get the taxi clearance; it names the runway. Release the parking brake (#key("Pa
   "taxi",
   captions: caps,
   seen: (brakes_nws: [The jet stops while the key is held; AR/NWS is on while the jet is on the ground]),
-  notes: (brakes_nws: [Hold #key("Wheel brakes (hold)"); the rudder pedals steer the nosewheel. The sim does not check it.]),
+  notes: (brakes_nws: [Hold #key("Wheel brakes (hold)")\; the rudder pedals steer the nosewheel. The sim does not check it.]),
 )
 
 At the holding point, stop and get the line-up clearance.
@@ -193,10 +193,10 @@ The take-off is flown from memory. It is not on the card.
   inset: (x: 6pt, y: 5pt),
   fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
   table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
-  [The JFS switch does nothing.], [No electrical power.], [Set #ctl("MAIN_PWR") to MAIN PWR, then JFS to START 2.],
-  [The RPM stays at 20~%.], [The JFS is waiting for the throttle.], [Move the throttle from OFF to idle.],
-  [The engine shuts down during the start.], [A hot start: the throttle left OFF below 20~% RPM.], [Throttle to OFF with #key("Throttle OFF (engine shutdown)"). Start again from the JFS and wait for 20~%.],
-  [The displays stay dark with the engine at idle.], [The AVIONIC POWER switches are off, or were set before the generator came on line.], [Set #term("MMC"), ST STA, #term("MFD") and UFC to ON with the engine at idle.],
-  [ALIGN stays steady on the HUD.], [The INS is still aligning.], [Wait 90 seconds from STOR HDG. The #term("DED")'s INS page (LIST, then 6) counts the time.],
+  [The JFS switch does nothing.], [No electrical power.], [Set #ctl("MAIN_PWR") to MAIN PWR, then #row("JFS") to START 2.],
+  [The RPM stays at 20~%.], [The JFS is waiting for the throttle.], [Move the #row("THROTTLE") from OFF to idle.],
+  [The engine shuts down during the start.], [A hot start: the throttle moved out of OFF below 20~% RPM.], [Throttle to OFF with #key("Throttle OFF (engine shutdown)"). Start again from #row("JFS") and wait for 20~%.],
+  [The displays stay dark with the engine at idle.], [The AVIONIC POWER switches are off, or were set before the generator came on line.], [Set #row("AVIONICS_MMC"), #row("AVIONICS_ST_STA"), #row("AVIONICS_MFD") and #row("AVIONICS_UFC") to ON with the engine at idle.],
+  [ALIGN stays steady on the HUD.], [The INS is still aligning.], [Wait 90 seconds from STOR HDG on #row("INS"). The #term("DED")'s INS page (LIST, then 6) counts the time.],
   [The HUD is dark with the avionics on.], [The #ctl("SYM") is at its lowest.], [Roll the wheel up.],
 )

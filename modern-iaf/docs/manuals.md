@@ -19,7 +19,7 @@ published form.
 ## 1. State
 
 **State.** The user approved the manuals on 18 November 2026 ("Ok with manauals, finish them"); they are on `main`.
-Written in the three jet manuals: chapter 1 "Description and systems" whole (1.1 The aircraft, 1.2 Cockpit
+Written in the four jet manuals: chapter 1 "Description and systems" whole (1.1 The aircraft, 1.2 Cockpit
 arrangement with every panel and item numbered, 1.3 to 1.12 the systems; §2) and chapter 2 "Normal procedures" whole
 (2.1 Preflight and cockpit entry, 2.2 Cold start to take-off, 2.3 Climb, cruise and descent, 2.4 Approach and landing,
 2.5 After landing and engine shutdown, 2.6 Air refuelling; §2 "Chapter 2") and chapter 3 "Emergency procedures" whole
@@ -29,7 +29,7 @@ appendices (checklist, key card, controls, abbreviations, attributions, index) a
 are whole. The Hangar's Manuals entry opens the five manuals, the game manual in the game's language
 ([front-end.md](front-end.md) §1).
 
-Chapter 6 "Weapons and avionics" is written whole in the three jet manuals (§2 "Chapter 6"), with its pictures (the
+Chapter 6 "Weapons and avionics" is written whole in the four jet manuals (§2 "Chapter 6"), with its pictures (the
 last two, the F-16s' gun funnel with a lock and the helmet, taken 19 November 2026).
 
 The game manual is written whole (§2 "The game manual"): six chapters, 42 sections, with the screens' pictures; no
@@ -80,7 +80,7 @@ December 2026: Ra'am pictures may be published with the FlightGear F-15's credit
 December 2026, and the "In the sim" figures are the Ra'am flight model's of [flight-model.md](flight-model.md) §9.24
 and its validation table. Appendix A's charts are the F100-PW-220's (appendix B, the -229's, was still empty in
 this change), so a performance figure is marked as the -220's. The manual is English only, as the other jets' (§2.1).
-Its checklist card is `modern-iaf/data/checklists/f15i.json` (card data only, from section II; no lesson reads it yet).
+Its checklist card is `modern-iaf/data/checklists/f15i.json` (from section II, read by the Ra'am's training lessons).
 Its sim figures are the Ra'am flight model's ([flight-model.md](flight-model.md) §9.24).
 
 The Sufa and the Barak share one cockpit and one checklist card in the game, so their written sections share text files
@@ -147,8 +147,8 @@ prattwhitney.com, keymilitary.com.
 **Chapter 2** (`text/en/f16/ch2/`, `text/en/f35i/ch2/`, and `cold-start.typ`). Every step table is drawn from the
 checklist card (`steps("<card section>")`); the text files hold only the reactions and notes by item id, so a change of
 the card's wording or items shows in the next build, and a note for an item the card no longer has stops it. The
-pictures are the cold start's, drawn again with each section's step numbers. Section 2.1 and 2.6 give the real jet's
-content only (`sim: none`).
+pictures are the cold start's, drawn again with each section's step numbers. Section 2.1 gives the real jet's
+content only (`sim: none`); section 2.6 "Air refuelling" is partly modelled (`sim: part`) in all four jet manuals.
 
 | jet | chapter 2's sources |
 |---|---|
@@ -224,7 +224,7 @@ calls: the names then come from the Hebrew string tables by themselves.
 ### 2.1 The Hebrew edition of the game manual
 
 The user's decision (18 November 2026: "wdyt with translating only the game manual to hebrew? but keep initials and
-techincal terms in english?", and "yes" to the plan): only the game manual has a Hebrew edition; the three jets'
+techincal terms in english?", and "yes" to the plan): only the game manual has a Hebrew edition; the four jets'
 manuals stay English. The Hebrew manual links to the English jets' manuals and says so once, in "על המדריך".
 
 | part | rule |
@@ -253,7 +253,7 @@ line after an entry that ends in Latin letters.
 - a section names a screen, option, picture, key or link (`scr`, `stp`, `screen`, `key`, `other`, a `settings-table`
   key) that its English section lacks, or lacks one the English has: the two editions hold the same keys, and a key
   without a Hebrew string stops Typst, so the editions cannot drift;
-- a Hebrew word holds a straight quote;
+- a Hebrew word holds a Hebrew gershayim or geresh instead of a straight quote;
 - a text holds a `not` word of the term table;
 - the first use of a glossary term in a section is no link (as in English; a one-letter prefix counts).
 
@@ -285,7 +285,7 @@ the sim models them (§2 "Chapter 6").
 ## 3. The build
 
 ```sh
-python3 -I tools/manuals.py            # all five PDFs
+python3 -I tools/manuals.py            # all six PDFs
 python3 -I tools/manuals.py game-he    # the game manual's Hebrew edition
 python3 -I tools/manuals.py f35i       # one
 ```
@@ -624,6 +624,11 @@ Parts:
     Antialiasing choice (FSR 2 / MetalFX) has no string key.
   - The Hangar's greyed Baz row carries no "Coming later" text; the Keys screen's "Reset all" asks no
     confirmation.
+- Resolved on `main` (22 December 2026): the F-15I Ra'am's display formats, pilot body/canopy, stencils, radios and
+  navigation, course phases 3–8, Epic Fury CAP, Hatzerim shelters (S7, S13, S14, S11)
+  and taxi signs, Hatzerim arresting cables, emergency generator MPCD, MPD caution page, voice warnings, sounds,
+  engine monitor display, radar auto acquisition, NCTR, EWWS, A/G radar PVU and dual-seat ejection (A207–A222) are
+  built; its checklist card `modern-iaf/data/checklists/f15i.json` is now read by the Ra'am's training lessons.
 
 ## 8. The footnotes checked at their sources
 

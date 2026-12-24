@@ -2,7 +2,7 @@
 
 #layout-head
 
-The navigation pod hangs under the left side of the intake. Its infrared camera (FLIR) draws a picture of the ground ahead on the #term("HUD"), under the HUD's symbols, by day and at night. On the F-16I the pod is the LANTIRN AN/AAQ-13, whose terrain-following radar (TFR) also flies the jet low over the ground; on the F-16D it is the Pathfinder, the FLIR only. The pod is a store: it must be loaded (@stores).
+The navigation pod hangs under the left side of the intake. Its infrared camera (FLIR) draws a picture of the ground ahead on the #term("HUD"), under the HUD's symbols, by day and at night. #if sufa [On the #jet.name the pod is the LANTIRN AN/AAQ-13, whose terrain-following radar (TFR) also flies the jet low over the ground.] else [On the #jet.name the pod is the Pathfinder, which carries the FLIR only.] The pod is a store: it must be loaded (@stores).
 
 === Power and the FLIR format
 
@@ -21,7 +21,8 @@ The navigation pod hangs under the left side of the intake. Its infrared camera 
 
 With the HUD the SOI (DMS up, @mfd), hold a cursor key: the picture shows the ground 20° to that side, or 10° up or down, and comes back when the key is let go. In a bank the picture leans into the turn by itself, up to 10°. #then[While the picture is shifted the flight path marker is dashed.]
 
-=== Terrain following (F-16I)
+#if sufa [
+=== Terrain following
 
 The TFR format is TFR by #osb(17) on the format menu, offered with the LANTIRN only.
 
@@ -34,15 +35,29 @@ The TFR format is TFR by #osb(17) on the format menu, offered with the LANTIRN o
 The format shows the TF state at the top (ATF ACTIVE, ATF STBY, MAN TF, SILENT), the terrain ahead with the clearance line under the jet, and a fly-up's name at the bottom.
 
 + Manual TF: fly the flight path marker into the HUD's TF box.
-+ Automatic TF: #row("adv-mode-button") (#key("ADV MODE (automatic TF)")). #then[The button's ACTIVE lights and the TFR flies the pitch; you fly the roll and the speed. Your own pitch adds to the TFR's.]
-+ Keep the speed within the TF band (300 to 600 knots): outside it the airspeed scale flashes.
++ Automatic TF: press #row("adv-mode-button") (#key("ADV MODE (automatic TF)")). #then[The button's ACTIVE lights and the TFR flies the pitch; you fly the roll and the speed. Your own pitch adds to the TFR's.]
++ Keep the speed within the TF band (300 to 600 kt): outside it the airspeed scale flashes.
 
 The HUD shows LIMIT beside the TF box when the climb needed is past the ride, and NO TER where the terrain ahead is unknown.
 
-*Fly-ups.* The TFR pulls up at 2 g below half the clearance (FLY UP), at a slope too steep ahead (OBSTACLE) and when the climb has been past the ride for a second (G-LIMIT). The name flashes on the HUD and the voice calls "Pull up". In manual TF a fly-up comes only with MANUAL TF FLYUP at ENABLE (#key("MANUAL TF FLYUP switch")). Hold #key("Paddle switch: autopilot interrupted (hold)"), the one paddle switch on the stick, to hold a fly-up off. If the TFR stops under automatic TF (the RF switch at SILENT, the power lost), TF FAIL flashes on the HUD, rolls the wings level and pulls up until ADV MODE is let go.
+*Fly-ups.* The TFR pulls up at 2 g below half the clearance (FLY UP), at a slope too steep ahead (OBSTACLE) and when the climb has been past the ride for a second (G-LIMIT). The name flashes on the HUD and the voice calls "Pull up". In manual TF a fly-up comes only with MANUAL TF FLYUP at ENABLE (#key("MANUAL TF FLYUP switch")\; the cockpit model has no switch for it). Hold #key("Paddle switch: autopilot interrupted (hold)"), the one paddle switch on the stick, to hold a fly-up off. If the TFR stops under automatic TF (the RF switch at SILENT, the power lost), TF FAIL flashes on the HUD, rolls the wings level and pulls up until ADV MODE is let go.
+]
 
 #in-sim[
   - The FLIR shows heat, the same by night as by day: the ground, the buildings, the trees and the water each have their own, and vehicles and aircraft show warm. With the Settings' volumetric clouds, a cloud hides what is behind it.
-  - The warm-up time, the speed band, the ride's limits, the fly-up's share and the formats' layouts are inferred.
-  - #term("Not modelled"): the TFR's weather and low-emission modes' own effects; LO TF.
+  - The warm-up time#if sufa [, the speed band, the ride's limits, the fly-up's share and the formats' layouts are] else [ and the format's layout is] inferred.
+  #if sufa [- #term("Not modelled"): the TFR's weather and low-emission modes' own effects; LO TF.]
 ]
+
+=== If something goes wrong <nav-pod-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [FLIR is missing from the format menu.], [No navigation pod is loaded.], [Load the navigation pod on station 5L before flight (@stores).],
+  [NOT TIMED OUT shows on the FLIR format.], [The camera is still warming up (7 minutes).], [Leave #row("AVIONICS_MMC") and #row("l-hdpt-switch") on until STBY shows, then press #osb(1).],
+  ..if sufa { ([TF FAIL lights and the jet pulls up.], [The TFR lost power or #row("quiet-switch") moved to SILENT during automatic TF.], [Release ADV MODE (#row("adv-mode-button")) and restore power or move #row("quiet-switch") to NORM or QUIET.]) } else { () },
+)

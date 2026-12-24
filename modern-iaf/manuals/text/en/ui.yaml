@@ -49,7 +49,7 @@ attributions_intro: "Every third-party source the game uses, with its licence. T
 attribution_lists: {sim: "Data, imagery, models, sounds, voices and fonts", made_with: Made with}
 attributions_cols: [Source and use, Licence, Credit]
 keys_cols: [Command, Key]
-key_groups: {sim: Game, flight: Flight, views: Views, sensors: Sensors and displays, weapons: Weapons}
+key_groups: {sim: General, flight: Flight, views: Views, sensors: Sensors and displays, weapons: Weapons}
 controls: Controls of the 3D cockpit
 controls_intro: "Every control the pointer can work in this jet's 3D cockpit, from the cockpit's control table, by its label. Figure, No. is the control's figure in chapter 1 and its number there, a link to its description."
 controls_cols: [Control, "Figure, No.", Kind, In the sim, Key]

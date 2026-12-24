@@ -481,7 +481,8 @@
       "NORM",
       "EXTEND"
      ],
-     "does": "NORM: the trailing-edge flaps come down with the landing gear handle. EXTEND lowers them whatever the handle's position."
+     "does": "NORM: the trailing-edge flaps come down with the landing gear handle. EXTEND lowers them whatever the handle's position.",
+     "sim": "EXTEND lowers the trailing-edge flaps with the gear handle up."
     },
     {
      "node": "SW_FLCS_BIT",
@@ -1170,7 +1171,8 @@
      "positions": [
       "Knob"
      ],
-     "does": "Turns the helmet display on and sets its brightness (inferred)."
+     "does": "Turns the helmet display on and sets its brightness (inferred).",
+     "sim": "Only the OFF position takes effect: it turns the helmet display off."
     },
     {
      "node": "alt-gear",
@@ -1296,7 +1298,8 @@
       "OFF",
       "ENABLE"
      ],
-     "does": "Lets stores be jettisoned with the jet on its wheels."
+     "does": "Lets stores be jettisoned with the jet on its wheels.",
+     "sim": "ENABLE allows emergency and selective jettison on the ground."
     },
     {
      "node": "EMER_JETT",
@@ -1360,8 +1363,8 @@
      "positions": [
       "Light"
      ],
-     "does": "The jamming pod is allowed to transmit (inferred).",
-     "sim": "On while the jamming pod is on."
+     "does": "The self-protection jammer is allowed to transmit (inferred).",
+     "sim": "On while the jammer key is active (the Sufa carries an internal jammer in its dorsal spine; on the Barak the key lights this lamp only)."
     },
     {
      "node": "pitch-hold-switch",
@@ -1490,7 +1493,8 @@
      "positions": [
       "Light"
      ],
-     "does": "A lit button: chooses which threat's tone the headset plays (inferred)."
+     "does": "A lit button: chooses which threat's tone the headset plays (inferred).",
+     "sim": "The 3D button and lamp are not modelled; the HANDOFF command works."
     },
     {
      "node": "lamp_rwr_launch_0",
@@ -1814,7 +1818,7 @@
       "Wheel"
      ],
      "does": "Sets the contrast of the infrared picture on the HUD (inferred).",
-     "sim": "Washes out the symbols' edges as it turns down: the HUD shows no infrared picture."
+     "sim": "Washes out the HUD symbols' edges as it turns down; the navigation pod's FLIR contrast is set on the FLIR MFD format."
     }
    ]
   },
@@ -2453,7 +2457,8 @@
       "NORM",
       "WING FIRST"
      ],
-     "does": "Chooses which external tanks empty first."
+     "does": "Chooses which external tanks empty first.",
+     "sim": "The centreline tank always empties before the wing tanks (as NORM); WING FIRST is not modelled."
     }
    ]
   },
@@ -2789,8 +2794,8 @@
      "positions": [
       "Light"
      ],
-     "does": "The jamming pod has failed (inferred).",
-     "sim": "On with a failed pod."
+     "does": "The self-protection jammer has failed (inferred).",
+     "sim": "On with a failed jammer."
     },
     {
      "node": "lamp_caution_blank_0",
@@ -2833,7 +2838,7 @@
       "Gauge"
      ],
      "does": "Two pointers, AL and FR, show the fuel of the aft and forward tank groups; the counter shows all the fuel in pounds.",
-     "sim": "Each pointer shows half the internal fuel; the counter the total."
+     "sim": "The pointers show the tanks chosen by FUEL QTY SEL (NORM: aft and forward fuselage; RSVR: reservoirs; INT WING: internal wings; EXT WING: external wing tanks; EXT CTR: centreline tank on FR, zero on AL; TEST: 2,000 lb each and 6,000 lb total); the counter shows total fuel."
     },
     {
      "node": "PFD_screen",
@@ -2880,7 +2885,7 @@
       "Gauge"
      ],
      "does": "The hydrazine left for the EPU, in percent.",
-     "sim": "Always full."
+     "sim": "Full until the EPU burns hydrazine (below 80 % RPM); drains over 10 minutes while running on hydrazine."
     },
     {
      "node": "anim104",
@@ -2959,7 +2964,8 @@
       "OFF",
       "LEFT HDPT"
      ],
-     "does": "Powers the left chin station under the intake, where the navigation pod hangs (inferred)."
+     "does": "Powers the left chin station under the intake, where the navigation pod hangs (inferred).",
+     "sim": "Off: the navigation pod has no power. It also needs the MMC."
     },
     {
      "node": "r-hdpt-switch",

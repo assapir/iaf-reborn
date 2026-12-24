@@ -15,7 +15,7 @@ The F135 goes from flight idle to maximum power in about six seconds#pw135. The 
 #in-sim[
   - The stick commands g, and a roll rate sideways; with it free the jet holds 1 g. These are the F-16's control laws, moved up to the #jet.short's limits (inferred). A full pull at 550 kt reaches 9 g in about 2 seconds. Full stick rolls at about 240° a second (the F-16's figure, inferred).
   - *Engine.* Idle to military power takes about 5 seconds, to full afterburner 6 seconds.
-  - *Speedbrake.* The jet slows as with the F-16's speedbrakes fully open, at any speed and with the gear down too.
+  - *Speedbrakes.* The jet slows as with the F-16's speedbrakes fully open, at any speed and with the gear down too.
   - *Trim.* Roll only.
   - #term("Not modelled"): the buffet, the active stick's forces, any change of the control laws with the gear down.
 ]

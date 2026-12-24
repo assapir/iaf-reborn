@@ -43,7 +43,7 @@
   [#scr("shadow_reach")], [#scr("off"), #scr("on")], [#scr("on")],
   [#scr("terrain_detail")], [0 עד 100%], [100%],
   [#scr("clouds")], [#scr("clouds_original"), #scr("clouds_volumetric")], [#scr("clouds_original")],
-  [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on"); #scr("off") בלי שלב ההתקנה],
+  [#scr("scenery")], [#scr("off"), #scr("on"), #scr("scenery_detailed")], [#scr("on")\; #scr("off") בלי שלב ההתקנה],
   [#scr("fullscreen")], [#scr("off"), #scr("on")], [#scr("off")],
   [#scr("vsync")], [#scr("off"), #scr("on")], [#scr("on")],
 )
@@ -180,18 +180,20 @@
 === כללי <settings-general>
 
 #idx("עדכונים")
-#settings-table(("language", "update_mode"))
+#settings-table(("language", "update_mode", "telemetry_usage", "telemetry_crash"))
 
 #grid-table(
   (auto, 1fr, auto),
   ([הגדרה], [ערכים], [ברירת מחדל]),
   [#scr("language")], [#scr("language_en"), #scr("language_he")], [#scr("language_en"), או השפה שנבחרה בהתקנה],
   [#scr("update_mode")], [#scr("update_mode_ask"), #scr("update_mode_always"), #scr("update_mode_never")], [#scr("update_mode_ask")],
+  [#scr("telemetry_usage")], [#scr("telemetry_send"), #scr("telemetry_dont")], [נבחרת בהפעלה הראשונה],
+  [#scr("telemetry_crash")], [#scr("telemetry_send"), #scr("telemetry_dont")], [נבחרת בהפעלה הראשונה],
 )
 
 מה השפה משנה מתואר ב@language. מה המשחק בודק בהפעלה, ומה עושה #strong(upd("update")), מתואר ב@setup-updates.
 
-#idx("נתוני שימוש")#idx("דוחות קריסה")#idx("פרטיות")בהפעלה הראשונה המשחק שואל פעם אחת אם לשלוח לשרת הפרויקט #scr("telemetry_usage") ו#scr("telemetry_crash"); שתי ההגדרות האלה נמצאות כאן. נתוני השימוש הם המערכת וכרטיס המסך, גרסת המשחק, ההגדרות של כל טיסה, קצב התמונות, והמסכים והמשימות שנפתחו; דוח קריסה מציין היכן המשחק קרס או נתקע. אף אחד מהם לא כולל שם, שם טייס, נתיבי קבצים או מיקום. #scr("telemetry_screen") מציגה את הנתונים לפני שהם יוצאים מהמחשב, ו#scr("telemetry_delete") מוחקת את כל מה שהשרת שומר תחת מזהה ההתקנה. הנוסח המלא נמצא בדף הפרטיות, privacy.moderniaf.fly/he.
+#idx("נתוני שימוש")#idx("דוחות קריסה")#idx("פרטיות")בהפעלה הראשונה המשחק שואל פעם אחת אם לשלוח לשרת הפרויקט נתוני שימוש ודוחות קריסה; שתי השורות שלמעלה שומרות את הבחירה. אף אחד מהם לא כולל שם, שם הפרופיל, נתיבי קבצים או מיקום. #scr("telemetry_screen") מציגה את הנתונים לפני שהם יוצאים מהמחשב, ו#scr("telemetry_delete") מוחקת את כל מה שהשרת שומר תחת מזהה ההתקנה. #scr("telemetry_privacy") פותח את הנוסח המלא בדף הפרטיות, privacy.moderniaf.fly/he.
 
 #idx("דיווח על תקלה")#scr("report_problem") פותח בדפדפן דיווח חדש בדף ה-GitHub הציבורי של המשחק. מה הדיווח מכיל ואיך שולחים אותו מתואר ב@crash-page-report.
 

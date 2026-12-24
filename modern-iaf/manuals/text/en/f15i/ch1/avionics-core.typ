@@ -4,7 +4,7 @@ The avionics are tied together by a few computers. This section names them so th
 
 === Central computer
 
-The central computer (CC) is a stored-program computer that works out the navigation and the weapon delivery from the data of the panels and the subsystems. It watches the peripheral systems and itself, and substitutes a backup where it can. It is tied to the radar, the programmable armament control set, the AFCS, the air data computer, the attitude heading reference set, the multipurpose displays, the #term("HUD"), the signal data recorder, the radar warning receiver, the inertial navigation unit, the engine diagnostic unit and the avionics status panel. A CC reset is made with the reset button on the sensor control panel, and only when a CC problem is suspected#to[section I, "Central computer (CC)", "Central computer interface"].
+The central computer (CC) is a stored-program computer that works out the navigation and the weapon delivery from the data of the panels and the subsystems. It watches the peripheral systems and itself, and substitutes a backup where it can. It is tied to the radar, the programmable armament control set, the AFCS, the air data computer, the attitude heading reference set, the multipurpose displays, the #term("HUD"), the signal data recorder, the radar warning receiver, the inertial navigation unit, the engine diagnostic unit and the avionics status panel. A CC reset is made with the reset button on the sensor control panel (#row("CC_RESET")), and only when a CC problem is suspected#to[section I, "Central computer (CC)", "Central computer interface"].
 
 If the CC loses power or fails, the displays change at once to the backup arrangement (@displays): in the front cockpit the left #term("MPD") shows the air-to-air radar, the #term("MPCD") the ADI, the right MPD the TEWS, and the HUD a backup format#to[section I, "Central computer (CC)"].
 
@@ -14,9 +14,9 @@ The multiplex bus carries the data between the computers and the avionics interf
 
 === Built-in test
 
-Each system has built-in test (#term("BIT")). The tests that the pilot starts, the initiated BIT, are chosen on the BIT format of menu 1, and the displays carry a BIT ball that turns white when the unit has failed (@displays). The AFCS has its own test, started on the ground and ended by the paddle switch (@hotas)#to[section I, "Built-in-test (BIT) system"; "Control stick", figure 1-13 sheet 4, page 1-47].
+Each system has built-in test (#term("BIT")). The tests that the pilot starts, the initiated BIT, are chosen on the BIT format of menu 1, and the displays carry a BIT ball that turns white when the unit has failed (@displays). The AFCS has its own test, started with #row("CAS_BIT") on the ground and ended by the paddle switch (@hotas)#to[section I, "Built-in-test (BIT) system"; "Control stick", figure 1-13 sheet 4, page 1-47].
 
 #in-sim[
   - The BIT format starts a system's test and lists the results (@displays). With the central computer off (the ground power panel's CC switch at OFF) the #term("HUD") draws its back-up mode (@hud).
-  - #term("Not modelled"): the central computer's own failures and its reset, the displays' backup formats, the bus and the units. A system fault shows as a caution (@warnings). #nig
+  - #term("Not modelled"): the central computer's own failures and its reset, the displays' backup formats, the bus and the units. A system fault shows as a caution (@warnings).
 ]

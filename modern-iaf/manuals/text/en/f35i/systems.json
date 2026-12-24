@@ -10,7 +10,7 @@
   "COM1": "Communication radio 1", "COM2": "Communication radio 2", "GPS": "Global positioning system", "HUD": "Head-up display",
   "IFF": "Identification friend or foe", "RTE": "Route", "SGL": "Single", "TACAN": "Tactical air navigation", "TCN": "TACAN",
   "UHF": "Ultra high frequency",
-  "FCS": "Flight control system", "FLCS": "Flight control system, as the sim's ICAWS format writes it", "AP": "Autopilot",
+  "FCS": "Flight control system", "FLCS": "Flight control system (the ICAWS format on this jet writes FCS DEGD and FCS FAIL)", "AP": "Autopilot",
   "HMD": "Helmet-mounted display",
   "IPP": "Integrated power pack",
   "IAF": "Israeli Air Force",
@@ -244,7 +244,7 @@
       "START"
      ],
      "does": "The start system's mode knob.",
-     "sim": "Works the start's crank of the engine by the IPP."
+     "sim": "Turned to START (spring-loaded back to AUTO), sends the engine start command, as ENG at NORM does. The IPP position moves only."
     },
     {
      "node": "ICC1",
@@ -349,7 +349,8 @@
       "ACTIVE",
       "BACKUP"
      ],
-     "does": "Chooses the throttle's normal or backup channel."
+     "does": "Chooses the throttle's normal or backup channel.",
+     "sim": "The throttle is the keys' and the joystick's: no backup channel or active feel is modelled."
     },
     {
      "node": "throttle",
@@ -369,7 +370,7 @@
      "label": "FCS RESET",
      "name": "Flight control system reset",
      "does": "Pressed, clears the flight control system's stored faults before take-off.",
-     "sim": "The button moves; no fault is stored to clear."
+     "sim": "The button moves; neither battle damage nor a set FCS DEGD failure is cleared by a reset."
     },
     {
      "node": "CANOPY",
@@ -428,7 +429,7 @@
      "label": "ALT GEAR",
      "name": "Alternate gear extension",
      "does": "A guarded handle that lowers the landing gear when the normal system cannot.",
-     "sim": "With its guard open it lowers the gear as the handle does. A second extension system is not modelled."
+     "sim": "With its guard open it lowers the gear when the gear handle is up, duplicating the normal gear handle; it does not bypass GEAR FAIL. A second extension system is not modelled."
     },
     {
      "node": "PARK_BRAKE",
@@ -694,7 +695,8 @@
       "ACTIVE",
       "BACKUP"
      ],
-     "does": "Chooses the stick's normal or backup channel."
+     "does": "Chooses the stick's normal or backup channel.",
+     "sim": "The stick is the keys' and the joystick's: no backup channel or active feel is modelled."
     },
     {
      "node": "MDC",
@@ -707,7 +709,7 @@
      "label": "Ejection handle",
      "name": "Ejection handle",
      "does": "Pulled, fires the seat.",
-     "sim": "A click ejects with SEAT at ARMED; at SAFE or MOH it moves only."
+     "sim": "Three clicks, each within a second of the one before, eject with SEAT at ARMED; at SAFE or MOH it moves only."
     },
     {
      "node": "SEAT_SAFE",

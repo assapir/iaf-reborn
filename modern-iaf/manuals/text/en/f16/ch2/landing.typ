@@ -23,6 +23,8 @@ You recognise the angle in three places:
 
 === Before landing <landing-card>
 
+#idx("Landing gear, handle")#note[In the real jet the gear handle can look down while it rests in a middle position. The gear may then come down and show three green, but the handle is not locked and the gear can retract later, in the air or on the ground. The pilot pushes the handle down by hand until it stops#fm[section II, "Normal landing", the first caution, page 2-23]. The sim's handle has two positions only.]
+
 #steps(
   "before_landing",
   captions: caps,
@@ -36,8 +38,6 @@ You recognise the angle in three places:
   ),
 )
 
-#idx("Landing gear, handle")#caution[In the real jet the gear handle can look down while it rests in a middle position. The gear may then come down and show three green, but the handle is not locked and the gear can retract later, in the air or on the ground. The pilot pushes the handle down by hand until it stops#fm[section II, "Normal landing", the first caution, page 2-23]. The sim's handle has two positions only.]
-
 === The pattern <landing-pattern>
 
 #idx("Overhead pattern")The normal pattern is the overhead pattern: the jet flies over the runway in the landing direction, turns back in a level turn (the break), flies past the runway the other way (downwind) and turns again onto final#fm[section II, "Normal landing", page 2-23, and figure 2-3, page 2-25].
@@ -48,13 +48,17 @@ You recognise the angle in three places:
 + *Base turn.* Check the gear down again. Slow to the final approach speed, so that the jet rolls out on final at 13° or 11°.
 + *Final.* Speedbrakes open. Hold the angle of attack with the stick and the glide path with the throttle (inferred: the manual gives the values, not the technique).
 
-#in-sim[#idx("Overhead pattern, in the sim")The pattern the sim flies (inferred where the manual gives no figure): to the runway's own circuit side (left-hand on the training course's runways); the initial 5 miles out on the runway heading, 1,500 ft above the field, 300 kt; the break over the touchdown zone, a level turn of 180° at 4 to 5 g; downwind 1 mile abeam, the gear down below 300 kt; the perch 800 ft above the field abeam the touchdown point; the final turn rolls out on final 1 mile out at 300 ft; the final at 13°, touching down within the first 1,000 ft. The training course teaches it: the #other("game", "course-pattern").]
+#in-sim[#idx("Overhead pattern, in the sim")The pattern the sim flies (inferred where the manual gives no figure): to the runway's own circuit side (left-hand where the airfield uses a left-hand circuit); the initial 5 miles out on the runway heading, 1,500 ft above the field, 300 kt; the break over the touchdown zone, a level turn of 180° at 4 to 5 g; downwind 1 mile abeam, the gear down below 300 kt; the perch 800 ft above the field abeam the touchdown point; the final turn rolls out on final 1 mile out at 300 ft; the final at 13°, touching down within the first 1,000 ft. See #other("game", "course-pattern").]
 
 A straight-in approach is the same from step 4 on. On instruments it is flown along the ILS, whose two lines the HUD shows in the navigation mode with the gear handle down (@navigation).
 
 #in-sim[The speedbrakes open while #key("Speedbrakes open (hold)") is held and stay where it is let go; #key("Speedbrakes close") closes them. #sym.arrow.r *The speedbrakes stop at 43° with the gear down*, so that they clear the runway. The radio calls of the pattern are in the #other("game", "tower").]
 
 === Touchdown and the landing roll <landing-roll>
+
+#idx("Brakes, at touchdown")#warning[Do not touch down with the brake pedals pressed. The real jet releases the brakes at touchdown by itself, but if that protection fails the wheels are locked when they meet the runway and the main tyres burst#fm[section II, "Normal landing", the first warning of the right column, page 2-24]. In the sim, touching down with brakes held does not burst a tyre; main tyres burst above 225 kt of ground speed (@limits-airspeed).]
+
+#idx("Hot brakes")#caution[Brake firmly, once. Light braking held for long heats the brakes more than a firm stop does: the brakes stay on longer#fm[section II, "Normal landing", page 2-26: "Using less than moderate braking increases the likelihood of a hot brake"]. Hot brakes can set the wheels on fire after the jet has stopped; the real pilot recognises them by a long or heavy stop, reports them and parks away from other aircraft, without the parking brake (@emergency-landing). In the sim, the brakes heat and fade above their energy limit (about a 150 kt stop at a heavy landing weight), reach zero braking at 1.25 times that limit, and cool over about 15 minutes (@limits-weight); brake fires and fuse plugs are #term("not modelled").]
 
 + *The flare.* Close to the ground the jet sinks a little less by itself. Ease the throttle back and the stick back to make the touchdown as soft as you can, without passing 13°#fm[section II, "Normal landing", page 2-23].
 + *Touchdown,* on the main wheels, with your feet off the brakes.
@@ -63,10 +67,6 @@ A straight-in approach is the same from step 4 on. On instruments it is flown al
 + *Brakes.* Speedbrakes fully open, the stick fully back, then the wheel brakes, firmly, down to taxi speed#fm[section II, "Normal landing", page 2-26].
 
 #idx("Aerodynamic braking")Aerodynamic braking uses the whole jet as a brake: with the nose held up the wing and the body meet the air at a high angle, and their drag slows the jet with no wear on the wheel brakes. It works best at 13° and little below 11°. Above 15° of pitch the nozzle, the speedbrakes and the fins under the tail can touch the runway#fm[section II, "Normal landing", the second caution of page 2-24].
-
-#idx("Brakes, at touchdown")#warning[Do not touch down with the brake pedals pressed. The real jet releases the brakes at touchdown by itself, but if that protection fails the wheels are locked when they meet the runway and the main tyres burst#fm[section II, "Normal landing", the first warning of the right column, page 2-24]. The sim's tyres do not burst.]
-
-#idx("Hot brakes")#caution[Brake firmly, once. Light braking held for long heats the brakes more than a firm stop does: the brakes stay on longer#fm[section II, "Normal landing", page 2-26: "Using less than moderate braking increases the likelihood of a hot brake"]. Hot brakes can set the wheels on fire after the jet has stopped; the real pilot recognises them by a long or heavy stop, reports them and parks away from other aircraft, without the parking brake (@emergency-landing). #term("Not modelled").]
 
 The real jet has a drag chute for short or wet runways, opened right after touchdown between 170 kt and 90 kt#fm[section II, "Normal landing", the cautions of page 2-24]. Not modelled: the sim's jets carry none.
 

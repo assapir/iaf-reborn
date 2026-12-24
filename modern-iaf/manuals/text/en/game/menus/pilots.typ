@@ -18,7 +18,7 @@ Select the pilot in the #term("Hangar")'s top bar to open the #scr("pilot") scre
   [The picture], [A frame in the shape of an identity photo. Without a picture it shows the name's initials.],
   [#scr("choose_picture")], [Opens the system's file dialog to pick a picture file. A click on the frame does the same. The picture is cut to fill the frame.],
   [#scr("logbook")], [For each jet flown, the one with the most flight time first: its flight time, its flights, how many passed and failed, and the same for each mission flown on it. Once you flew a #term("lesson") of a jet's course, a box #scr("course_box") under that jet: the phase you are in, the lessons passed of all with a bar, and the last lesson flown with its grade and day. A pilot without flights reads #scr("no_flights")],
-  [#scr("combat")], [Once you have flown combat: four totals of every flight. #scr("combat_air_kills"), with how many were shared; #scr("combat_ground"); #scr("combat_hits") of your missiles and bombs out of those released; #scr("combat_lost"), yours and the flight's other jets together (@pilots-combat).],
+  [#scr("combat")], [Once you have flown combat: four totals of every flight. #scr("combat_air_kills"), with how many were shared; #scr("combat_ground")\; #scr("combat_hits") of your missiles and bombs out of those released; #scr("combat_lost"), yours and the flight's other jets together (@pilots-combat).],
   [#scr("pilot_log")], [Opens the #term("pilot log") (@pilots-log).],
   [#scr("combat_more")], [Opens the combat statistics of every flight (@pilots-combat). Shown once you have flown combat.],
   [#scr("reset_log")], [Deletes the pilot's flights (@pilots-reset). Greyed while the pilot has no flights.],
@@ -49,7 +49,10 @@ On the first start the game opens the screen #scr("first_pilot") before the Hang
   #then[The #scr("pilots") screen lists every pilot with its picture or initials, its nickname and its name. The active one is marked #scr("current").]
 + To fly as another pilot, select that pilot.
   #then[That pilot is active and the Hangar opens.]
-+ To make a pilot, select #scr("new_pilot"), fill in the empty Pilot screen and select #scr("save").
++ To make a pilot, select #scr("new_pilot").
+  #then[An empty Pilot screen opens.]
++ Fill in the Pilot screen.
++ Select #scr("save").
   #then[The new pilot is stored, is active, and the Hangar opens.]
 
 #screen("pilots", [The #scr("pilots") screen.], width: 70%)

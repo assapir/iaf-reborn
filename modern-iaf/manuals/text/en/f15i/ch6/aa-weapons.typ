@@ -37,8 +37,22 @@ A helmet-cued missile (the Python) follows the DASH helmet's sight, which the F-
 
 #in-sim[
   - Window 5's missile letter is P for the Python 5 (inferred), L for the AIM-9L, M for the AIM-7M and A for the AIM-120.
-  - With a load of Python 5 or AIM-9L (two per wing pylon), AIM-120 (the wing pylons and the conformal stations), AIM-7M (the conformal stations only) and the gun with 500 rounds in Weapon data Real, the sim's weapons work through its keys: arm with #key("Master arm")\; choose with #key("Next air-to-air weapon"), #key("Dogfight (DGFT)") or #key("Missile override (MSL OVRD)"); uncage with #key("Missile seeker: UNCAGE / CAGE")\; fire with #key("Release selected weapon") and #key("Gun trigger"). That the Ra'am works the same way as the Sufa's weapons (@aa-weapons) is inferred; its symbols are the F-15E's HUD's (@hud).
+  - With a load of Python 5 or AIM-9L (two per wing pylon), AIM-120 (the wing pylons and the conformal stations), AIM-7M (the conformal stations only) and the gun with 500 rounds, the sim's weapons work through its keys: arm with #key("Master arm")\; choose with #key("Next air-to-air weapon"), #key("Dogfight (DGFT)"), #key("Missile override (MSL OVRD)") or #key("Weapon mode select GUN")\; uncage with #key("Missile seeker: UNCAGE / CAGE")\; fire with #key("Release selected weapon") and #key("Gun trigger"). That the Ra'am works the same way as the Sufa's weapons (#other("f16i", "aa-weapons")) is inferred; its symbols are the F-15E's HUD's (@hud).
   - The AIM-7M guides only while the radar illuminates its target: a lock (the radar goes to single-target track at launch), or with FLOOD on and no lock the nearest aircraft in the flood beam. Breaking the lock or leaving FLOOD ends its guidance. With a fuel tank aboard it is not fired: the stores screen refuses the load, as the flight manual allows no AIM-7 employment with a tank on the centreline or the wings#to[section V, figure 5-9 sheet 8, note 6]. The AIM-7 variant the IAF flies is not public; the sim carries the AIM-7M.
   - The weapon mode select switch, the BOAT switch, the nosewheel steering button and the TDC are keys labelled with the F-15 switch's name (@hotas): SRM selects an infrared missile first, MRM a radar missile first, GUN the gun, each with the air-to-air master mode; BOAT forward, missile reject, steps to the next air-to-air weapon; the nosewheel steering button cages and uncages the seeker. The target is found and locked on the A/A RDR format (@radar).
   - The weapon formats WPN 1 and WPN 2 are not offered: none of the sim's stores for the #jet.short is a video weapon (@displays). The AIM-9X is not carried: no source found has it on the F-15I.
 ]
+
+=== If a weapon does not fire <aa-weapons-faults>
+
+#table(
+  columns: (1fr, 1fr, 1.2fr),
+  stroke: none,
+  inset: (x: 6pt, y: 5pt),
+  fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
+  table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
+  [Nothing fires or launches.], [#row("MASTER_ARM") is at SAFE, or the gear handle is down.], [Set #row("MASTER_ARM") to ARM (#key("Master arm")) and raise #row("gear_handle") (or set #row("ARMT_SAFETY_ORIDE") on the ground).],
+  [The AIM-7M loses guidance after launch.], [The radar lock broke or FLOOD was turned off.], [Keep the target locked in single-target track or keep FLOOD active until impact.],
+  [An IR missile has no tone.], [The seeker is caged or pointed off target.], [Press #key("Missile seeker: UNCAGE / CAGE") and place the seeker on the target.],
+  [The radar does not lock a contact.], [The radar power is off or in SNIFF.], [Set #row("RADAR") to ON, leave SNIFF on A/A RDR, and designate with the TDC (@radar).],
+)

@@ -9,11 +9,11 @@ Before the first switch of the checklist card, the pilot of the real jet checks 
 
 === Cockpit entry <preflight-entry>
 
+#idx("Wind, canopy")#note[In a wind above 30 kt the real canopy is opened only as far as needed to climb in or out: a smaller opening angle lowers the chance that the wind blows the canopy past its full-open stop#fm[section II, "Cockpit access", item 1, page 2-2]. The sim's wind does not move the canopy.]
+
 + *The canopy* is opened from the outside, with a switch under the left strake#fm[section II, "Cockpit access", page 2-2 and its figure 2-1].
 + *The ladder* goes on the cockpit sill only after the canopy has stopped moving: a canopy whose actuator fails can fall on its way up#fm[section II, "Cockpit access", item 2, page 2-2].
 + *The ejection seat* is checked before the pilot sits in it: the ejection safety lever up (safe), the two safety pins removed, the seat's straps, hoses and emergency oxygen bottle in order#fm[section II, "Before entering cockpit", item 1, page 2-2].
 + *The cockpit interior check* follows, seated: a pass over the left console, the front panel and the right console that puts every switch in its position for the start#fm[section II, "Cockpit interior check", from page 2-3]. The card's first section, "Before starting engine", holds the items of that pass that matter in the sim.
 
-#idx("Wind, canopy")#caution[In a wind above 30 kt the real canopy is opened only as far as needed to climb in or out: a smaller opening angle lowers the chance that the wind blows the canopy past its full-open stop#fm[section II, "Cockpit access", item 1, page 2-2]. The sim's wind does not move the canopy.]
-
-#in-sim[The jet stands parked, checked and with the canopy open. #sym.arrow.r *Nothing to do*: go on with @cold-start. Not modelled: the forms, the walk-around, the ladder, the seat's check.]
+#in-sim[The jet stands parked, checked and with the canopy open. Nothing to do here: go on with @cold-start. Not modelled: the forms, the walk-around, the ladder, the seat's check.]

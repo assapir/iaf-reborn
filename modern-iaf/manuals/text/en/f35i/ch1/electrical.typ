@@ -16,5 +16,6 @@ The parts#av[page 13]:
 #in-sim[
   - #key("Main power / battery") is the BATT switch. With BATT alone the lights work; the #term("PCD"), the standby display and the helmet's symbols come on once the IPP runs.
   - The avionics then test themselves: they are ready about 90 seconds after the IPP goes on.
-  - *#term("Not modelled").* ICC1 and ICC2, which move and do nothing; the BATT switch's RESET position; electrical faults and the IPP's emergency power.
+  - *Faults and emergency power.* A set generator failure or battle damage shows ELEC FAIL on the ICAWS (@emergency-systems); in the air the IPP keeps the displays powered (@emergency-flameout).
+  - *#term("Not modelled").* ICC1 and ICC2 (which move and do nothing), the BATT switch's RESET position, and random electrical faults.
 ]

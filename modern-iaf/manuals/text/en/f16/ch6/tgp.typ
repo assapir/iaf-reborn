@@ -6,10 +6,10 @@ The targeting pod is a camera with a laser, hung under the right side of the int
 
 === Power
 
+#figure(kind: image, caption: [The #term("SNSR PWR") panel, right console.], picture("snsr_pwr", ("r-hdpt-switch": "1"), width: 60%))
+
 + #row("AVIONICS_MMC") and #row("r-hdpt-switch") on. #then[The TGP format shows NOT TIMED OUT while the pod cools, for 3 minutes.]
 + Show the TGP format (@mfd). Without a pod it reads NO POD.
-
-#picture("snsr_pwr", ("r-hdpt-switch": "1"), width: 60%)
 
 === The format's buttons
 

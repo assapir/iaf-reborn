@@ -9,10 +9,10 @@ The exterior lights are worked from the exterior lights control panel and the mi
   stroke: none,
   inset: (x: 6pt, y: 3.5pt),
   fill: (_, y) => if calc.even(y) { paper },
-  [*POSITION*], [Green on the right wing tip, red on the left, white below the top of the left fin. A knob: OFF, 1 to 5, BRT, FLASH. With the anti-collision lights on they burn steady and bright#to[section I, "Position lights"].],
-  [*ANTI-COLLISION*], [On the leading edge of each wing outboard of the intake and below the top of the right fin. A switch: OFF, ON#to[section I, "Anti-collision lights"].],
-  [*FORMATION*], [Six green strip lights: on the wing tips, the forward fuselage and the aft fuselage. A knob: OFF, 1 to 5, BRT#to[section I, "Formation lights"].],
-  [*Vertical tail flood*], [Light the fins for joining up at night: OFF, DIM, BRT#to[section I, "Vertical tail flood lights"].],
+  [#row("EXT_LIGHTS")], [Green on the right wing tip, red on the left, white below the top of the left fin. A knob: OFF, 1 to 5, BRT, FLASH. With the anti-collision lights on they burn steady and bright#to[section I, "Position lights"].],
+  [#row("LT_ANTI_COLL")], [On the leading edge of each wing outboard of the intake and below the top of the right fin. A switch: OFF, ON#to[section I, "Anti-collision lights"].],
+  [#row("LT_FORMATION")], [Six green strip lights: on the wing tips, the forward fuselage and the aft fuselage. A knob: OFF, 1 to 5, BRT#to[section I, "Formation lights"].],
+  [#row("LT_TAIL_FLOOD")], [Light the fins for joining up at night: OFF, DIM, BRT#to[section I, "Vertical tail flood lights"].],
   [#row("LAND_TAXI")], [The landing and taxi lights on the nose gear strut: OFF, LDG LIGHT, TAXI LIGHT. They are off with the gear handle up#to[section I, "Landing and taxi lights"].],
 )
 
@@ -20,11 +20,11 @@ The exterior lights are worked from the exterior lights control panel and the mi
 
 The interior lights' controls are on the interior lights control panel on the right console of each cockpit: #row("LT_CONSOLE"), #row("LT_INST"), #row("LT_FLOOD")#to[section I, "Interior lighting"].
 
-- *Instrument and panel lights* (INST PNL): every instrument and panel of the front instrument panel, the displays, the upfront control and the #term("HUD") have their own lighting#to[section I, "Instrument lighting"].
+- *Instrument and panel lights* (INST PNL): every instrument and panel of the front instrument panel, the displays, the upfront control (#row("LT_UFC")), the standby compass (#row("LT_STBY_COMP")) and the #term("HUD") have their own lighting#to[section I, "Instrument lighting"].
 - *The utility light* in the front cockpit is the only cockpit light that works on the starter's generator#to[section I, "Instrument lighting"].
-- *Chart light* (CHART LT): on the canopy bow, for the kneeboard#to[section I, "Chart lights"].
-- *DISPLAY*: DAY or NIGHT, the displays' greatest brightness#to[section I, "Display lighting switch"].
-- *WARNING CAUTION*: puts the warning, caution and advisory lights from their bright day level into a dim night range, set with the knob from RESET. They go back to day brightness when the power is lost, the INST PNL lights are off, or the storm flood lights are at full#to[section I, "Warning/caution lights control knob"].
+- *Chart light* (#row("LT_CHART")): on the canopy bow, for the kneeboard#to[section I, "Chart lights"].
+- *DISPLAY* (#row("LT_DISPLAY")): DAY or NIGHT, the displays' greatest brightness#to[section I, "Display lighting switch"].
+- *WARNING CAUTION* (#row("LT_WARN_CAUT")): puts the warning, caution and advisory lights from their bright day level into a dim night range, set with the knob from RESET. They go back to day brightness when the power is lost, the INST PNL lights are off, or the storm flood lights are at full#to[section I, "Warning/caution lights control knob"].
 
 #in-sim[
   - *Exterior.* #row("EXT_LIGHTS") sets the position lights: OFF, 1 to 5, BRT, FLASH (the Lights Master key goes to BRT). #row("LT_ANTI_COLL") flashes the anti-collision lights, #row("LT_FORMATION") sets the formation lights, #row("LT_TAIL_FLOOD") the tail floods, and #row("LAND_TAXI") the landing and taxi lights. All need the generators on line.

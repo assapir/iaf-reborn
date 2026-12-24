@@ -52,8 +52,8 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 - *A fuel leak.* Act at once, to save fuel and to avoid a fire; the afterburner can light leaking fuel. If the leak belongs to one engine bay, push that engine's fire light (it closes the fuel shut-off valve) and its throttle OFF. If the source is unknown, do so with either engine; if the leak goes on, reset that light, restart the engine, and try the other side. If it goes on still and the landing field is not sure: stop the external and conformal tanks' transfer and turn both main generators OFF, which slows the leak; turn them on as needed to refill the feed tanks and to land. Some failures empty the tanks in minutes: a higher speed, short of afterburner, turns fuel that would be lost into range#to[section III, "Inflight fuel leak", pages 3-22 and 3-23].
 
 #in-sim[
-  - A leak after a hit #sym.arrow.r *the console says "Fuel leak - reduce throttle", and the jet loses a quarter of its full-afterburner fuel flow on top of what the engines burn,* with the engines running or not.
-  - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo" when the fuel runs low. FUEL LOW lights its light; FUEL LOW and the bingo caution light MASTER CAUTION (@fuel).
+  - A leak after a hit #then[the console says "Fuel leak - reduce throttle", and the jet loses a quarter of its full-afterburner fuel flow on top of what the engines burn,] with the engines running or not.
+  - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo fuel", "Warning, fuel low" and "Warning, transfer pump" with their cautions (@warnings). FUEL LOW lights its light; FUEL LOW and #term("Bingo fuel", shown: "BINGO FUEL") light MASTER CAUTION (@fuel).
   - A course's check ride can fail a wing tank's transfer pump #sym.arrow.r *the XFER PUMP caution and the voice "Warning, transfer pump"; the left wing tank feeds by gravity alone.* Watch the fuel and land.
   - #term("Not modelled"): an external or conformal tank that will not transfer, the venting.
 ]
@@ -73,12 +73,12 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 + If both are still failed and the emergency generator does not work: the procedure for every boost pump out (@emergency-boost-pumps). The internal transfer pumps stop, the nozzles stay closed with the gear down (more idle thrust), and the feed tanks cannot be read. The standby attitude indicator shows its OFF flag but stays good for 9 minutes#to[section III, "Double generator failure", page 3-24].
 
 #in-sim[
-  - Damage to the main generator #sym.arrow.r *the console says "Main generator failure"; the radar and the warning receiver are lost.*
-  - Damage to both #sym.arrow.r *"Total generator failure": the radar, the weapons, the warning receiver, the instruments and the HUD are lost.* The engines and the flight controls keep working.
+  - Damage to the main generator #then[the console says "Main generator failure"; the radar and the warning receiver are lost.]
+  - Damage to both #then["Total generator failure": the radar, the weapons, the warning receiver, the instruments and the HUD are lost.] The engines and the flight controls keep working.
   - #row("GEN_L") and #row("GEN_R") each bring their own engine's generator on line; #row("EMER_GEN") runs the emergency generator as @electrical describes.
   - A generator off line lights its L GEN or R GEN light, the emergency generator running EMER BST ON, with MASTER CAUTION (@electrical).
   - With both main generators off line in the air, only the front MPCD (ADI and cautions) and the engine monitor display stay lit; the MPDs, the UFC and the #term("HUD") go dark until a generator is back.
-  - The course's electrical emergencies take the left generator, both, or both with the emergency generator's automatic start failed: #row("EMER_GEN") through ISOLATE to MAN brings it.
+  - Simulated electrical emergencies take the left generator, both, or both with the emergency generator's automatic start failed: #row("EMER_GEN") through ISOLATE to MAN brings it.
 ]
 
 === AMAD failure <emergency-amad>
@@ -98,10 +98,10 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
 - *The whole utility system*: the UTL B caution and a falling utility pressure come first, and the pitch ratio may swing as its control moves to PC2 A (pitch ratio switch to EMERG if it disturbs the flight). Lower the gear normally before utility A fails, if you can; land as soon as possible; consider an approach-end arrestment; after landing shut the engines down as soon as the arrestment allows#to[section III, "UTL A failure", "UTL A and PC2 A failure" and "Total utility system failure", pages 3-32 and 3-33].
 
 #in-sim[
-  - Damage to the hydraulics #sym.arrow.r *the console says "Hydraulic control"; the stick moves the jet a quarter as much in pitch and roll.* The rudder pedals keep their effect.
+  - Damage to the hydraulics #then[the console says "Hydraulic control"; the stick moves the jet a quarter as much in pitch and roll.] The rudder pedals keep their effect.
   - #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems' pressures, each on its engine's pump; the damage empties #term("PC1").
   - A utility pump low lights L PUMP or R PUMP, and a pump low the HYD light, with MASTER CAUTION (@hydraulic).
-  - The course's hydraulic emergency takes PC1, or shuts utility circuit A: the gear by #row("ALT_GEAR"), the brakes and steering by #row("EMER_BRAKE").
+  - A simulated hydraulic emergency takes PC1, or shuts utility circuit A: the gear by #row("ALT_GEAR"), the brakes and steering by #row("EMER_BRAKE").
   - A course's check ride can give a hydraulic leak in PC1 A or B, PC2 A or B, or UTL B #sym.arrow.r *the reservoir level sensing shuts the circuit and its caution lights; no action.* A leak in a B circuit shuts its A circuit first, for a few seconds.
 ]
 

@@ -60,7 +60,7 @@
   {"id": "trim", "en": "Trim – pitch and yaw centred", "he": "טרים – גובה וכיוון במרכז"},
   {"id": "canopy_light", "en": "Canopy – CANOPY light out", "he": "חופה – נורית CANOPY כבויה", "how": {"en": "out with the yellow canopy handle down", "he": "כבויה כשידית החופה הצהובה למטה"}, "check": {"lamp_off": "canopy"}, "control": ["CANOPY_SPIDER"]},
   {"id": "iff", "en": "IFF – set and check", "he": "IFF – כיוון ובדיקה"},
-  {"id": "stores_config", "en": "STORES CONFIG – as loaded", "he": "STORES CONFIG – לפי החימוש"},
+  {"id": "stores_config", "en": "STORES CONFIG – as loaded", "he": "STORES CONFIG – לפי החימוש", "control": ["SW_STORES_CONFIG"]},
   {"id": "probe_heat", "en": "PROBE HEAT – PROBE HEAT (on)", "he": "PROBE HEAT – ‏PROBE HEAT (פועל)", "how": {"en": "one click from OFF", "he": "לחיצה אחת מ־OFF"}, "where": {"en": "TEST panel, left console", "he": "לוח TEST, הקונסולה השמאלית"}, "check": {"set": {"SW_PROBE_HEAT": 1}}, "control": ["SW_PROBE_HEAT"]},
   {"id": "seat_arm", "en": "Ejection safety lever – ARM", "he": "ידית נצרת כיסא המפלט – ‏ARM"},
   {"id": "cautions", "en": "Warning and caution lights – none lit", "he": "נוריות אזהרה – אין דולקות", "check": {"lamp_off": "master_caution"}, "control": ["master_reset"]},

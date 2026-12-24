@@ -31,6 +31,6 @@ Stores and wing tanks lower the stability in pitch, the centreline tank alone in
 
 #in-sim[
   - *Rolling moment.* A load heavier on one side, the stores' and the tanks' fuel included, rolls the jet towards the heavy side by its moment, more as the g rises; the stick holds it up. Stores' drag on one side yaws it.
-  - *The loads.* The #jet.short has no asymmetric-load limit in the sim, so no warning: an uneven load only rolls the jet.
+  - *The loads.* Above 7,000 ft-lb (968 kg·m) of lateral weight asymmetry, the sim shows a warning (not a hard block): the jet may still be loaded and flown, and an uneven load rolls it toward the heavy side.
   - #term("Not modelled"): the lower departure resistance with an asymmetric load, the roll away from the heavy wing at high angle of attack, a fuel difference between the sides.
 ]

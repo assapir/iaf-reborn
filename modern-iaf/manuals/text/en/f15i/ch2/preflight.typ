@@ -13,6 +13,6 @@ Before the first item of the checklist card, the crew of the real jet checks the
 + *The rear cockpit*, when the jet flies with one crew, is secured: its safety lever locked, a tie-down strap over its seat, its emergency handles in and its oxygen off#to[section II, "Before entering front cockpit", item 2 of the rear cockpit, page 2-4].
 + *The front cockpit interior check*, seated: the harness, oxygen, anti-g suit and communication leads connected, then a pass over the left console, the instrument panel and the right console that sets every switch for the start. Avionics switches marked "as desired" or "as required" are normally off for the start#to[section II, "Front cockpit interior check", pages 2-4 to 2-7]. The card's first section, "Before starting engines", holds the items of that pass that matter in the sim.
 
-#caution[Nothing is put on the glare shield: it scratches the windshield#to[section II, "Front cockpit interior check", the caution, page 2-4].]
+#note[Nothing is put on the glare shield on the real jet: it scratches the windshield#to[section II, "Front cockpit interior check", the caution, page 2-4].]
 
-#in-sim[The jet stands parked, checked and with the canopy open. #sym.arrow.r *Nothing to do*: go on with @cold-start. #term("Not modelled"): the forms, the walk-around, the ladder, the seat's check, the rear cockpit.]
+#in-sim[The jet stands parked, checked and with the canopy open. #then[Nothing to do]: go on with @cold-start. #term("Not modelled"): the forms, the walk-around, the ladder, the seat's check, the rear cockpit.]

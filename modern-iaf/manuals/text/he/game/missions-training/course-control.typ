@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("הסבה, שלב 6")שלב 6 בהסבה מלמד לעבוד עם ה-#term("AWACS") (@awacs-requests) ועם #term("מטוס תדלוק") (@tanker). השלבים של כל #term("תרגול") נמצאים בתדריך שלו ובלשונית התרגול ב#term("פנקס"); נוהל התדלוק נמצא במדריך של כל מטוס: #other("f16i", "air-refuelling"), #other("f16d", "air-refuelling"), #other("f35i", "air-refuelling") וכן #other("f15i", "air-refuelling").
+#idx("הסבה, שלב 6")שלב 6 בהסבה מלמד לעבוד עם ה-#term("AWACS") (@awacs-requests) ועם #term("מטוס תדלוק") (@tanker). השלבים של כל #term("תרגול") נמצאים בתדריך שלו ובלשונית התרגול ב#term("פנקס")\; נוהל התדלוק נמצא במדריך של כל מטוס: #other("f16i", "air-refuelling"), #other("f16d", "air-refuelling"), #other("f35i", "air-refuelling") וכן #other("f15i", "air-refuelling").
 
 #grid-table(
   (auto, 1fr, 1fr),
