@@ -315,9 +315,10 @@ version on Barak it stays the original's `f16_bc`.
   the canopy there too; in Modern IAF the canopy is clear from the seat in every state, its tint seen from outside
   only), the gear legs and the open gear doors. The closed doors show. With the 3D cockpit (both
   games, cockpit.md "Looking down at the pilot") also the interior in the front seat's well: 0.36 m either side of
-  the centre line (`F16_SEAT_HALF_WIDTH`; the seat is 0.25), from 0.2 m under the eye (`F16_LAP_BELOW`) down, to
+  the centre line (`F16_SEAT_HALF_WIDTH`; the seat is 0.25), from 0.12 m under the eye (`F16_LAP_BELOW`) down, to
   `F16_CONSOLE_AFT` behind it. The rear cockpit's footwell runs on under the front seat (inferred from its place,
   0.98 m aft with the rear tub); kept, it would stand in the seat's well as a black slab.
+  With the 3D cockpit the whole front seat is left out too: `f16.glb` has it (modern-iaf/docs/cockpit.md §5.15).
 - **Kept**: the front seat with its headrest 0.56 m behind the eye (its headrest, pitot tubes, parachute container
   and back structure at FlightGear's full detail, `SEAT_SEEN`; the rest of both seats decimated to 30 %; both
   pilots' helmet and visor whole, `PILOT_WHOLE`, the rear pilot's helmet subdivided once and smooth, `REAR_SMOOTH`;

@@ -427,7 +427,7 @@ FlightGear property names resolved once to our state, the animated parts' transf
 written), the textures' scrolls, the lamps, the caution panel's acknowledgements and the pilot fault list. The script
 gathers the frame's state in one call (`_inputs`) and applies the results to the nodes and materials.
 
-**The model** (`shared/extra/models/cockpit3d/f16.glb`, 6.8 MB with KTX2 textures, and `f16_light.png`, its baked
+**The model** (`shared/extra/models/cockpit3d/f16.glb`, 12.8 MB with KTX2 textures, and `f16_light.png`, its baked
 occlusion, 2.0 MB; built by
 `tools/f16d/cockpit3d.py` from the FlightGear F-16 at commit ef4f192, GPL-2.0-or-later; credits and changes in
 `shared/extra/models/cockpit3d/SOURCES.md`):
@@ -568,8 +568,9 @@ occlusion, 2.0 MB; built by
   - Tried and dropped (2026-11-01): leaving out only the lid and the bar's faces lying wholly between the posts. The
     bar's faces reach 1 mm past that test's edge, so the bar stayed; with the second glass's cover behind it, the
     view ahead still showed a dark bar joining the posts into a closed loop.
-* Left out: the seat, canopy frame and rear cockpit (the detailed F-16's cut model draws them, aircraft-models.md
-  §1.4), the kneeboards, helmet and pilot.
+* Left out: the canopy frame and rear cockpit (the detailed F-16's cut model draws them, aircraft-models.md §1.4), the
+  kneeboards, helmet and pilot. The front seat, the rudder pedals, the throttle's buttons and the floor's sheet come
+  from `tools/f16d/seat.py`, run after the build (modern-iaf/docs/cockpit.md §5.15).
 * The altimeter is ours: FlightGear's comes from FGData, outside the package. The ASI's mount and dial plate copied
   to the altimeter's place, the dial FlightGear's own altimeter face (`Textures/faces1.png`), a white needle at one
   turn per 1,000 ft (`tools/f16d/cockpit3d.py` `altimeter`).
@@ -626,9 +627,10 @@ occlusion, 2.0 MB; built by
     with a screw head every 10 cm (sizes inferred from the photos), ending with the border 0.42 m behind the eye;
   * with the 3D cockpit the canopy frame is dark grey inside (`F16_FRAME_INSIDE`), as an F-16's frame is seen from
     the seat and with the canopy open[^f16-photos].
-  The look back (the seat, the canopy bow and the frame behind it) is the cut model's (aircraft-models.md §1.4), the
-  frame dark inside. Since 2026-11-08 the front seat's headrest, the pitot tubes beside it, the parachute container
-  and the back structure round them are FlightGear's at full detail, the rear pilot's helmet (seen over the front
+  The look back shows the 3D cockpit's own front seat (modern-iaf/docs/cockpit.md §5.15), and the cut model's canopy
+  bow and the frame behind it (aircraft-models.md §1.4), the frame dark inside. In the cut model without the 3D cockpit
+  the front seat's headrest, the pitot tubes beside it, the parachute container and the back structure round them are
+  FlightGear's at full detail (since 2026-11-08). In both the rear pilot's helmet (seen over the front
   headrest) is subdivided and smooth, and the canopy bow is a smooth arch (`tools/f16/base.py` `SEAT_SEEN`,
   `PILOT_WHOLE`, `REAR_SMOOTH`, `smooth_bow`). Before, the seat was decimated to 30 % as a whole, the helmet to 10 %
   and the bow had a section every 6–8°: from the eye a faceted grey wedge, a faceted dome over it and a polygonal
@@ -644,7 +646,7 @@ occlusion, 2.0 MB; built by
   gunship grey reflects about 8 %, a flat black about 4 %). Every sheet's linear colour is lifted to
   0.06 + 0.94 · c: the plates become #484848, the panel #525252, the white labels stay white (label contrast about
   14:1 on the plates). The tub's walls, the vents, the stick and the glass keep theirs. The tub's floor sheet
-  (`floor.png`) is lifted too: FlightGear paints the footwell under the panel black into it, a shadow its ALS lighting
+  (`floor.png`; `tools/f16d/seat.py` then draws it anew, plain grey) is lifted too: FlightGear paints the footwell under the panel black into it, a shadow its ALS lighting
   stands for; kept, the footwell was a black void between the consoles (sRGB 3, 4, 8 looking 45° down, until
   2026-11-02). Lifted, it is dark grey, shaded by the baked occlusion. The Barak's Block 40 sheet the same. The 6 % floor is inferred, set against the photos in the game's light (below).
   - Tried and dropped (2026-11-02): a 4 % floor. With the fill lowered for the sun's shadows, the shaded consoles
@@ -694,7 +696,7 @@ occlusion, 2.0 MB; built by
   pedals, the right hand on the stick, the left on the throttle; Modern IAF's head bends forward looking down,
   with or without the body (`LOOK_DOWN_LEAN`, `Settings.cockpit_neck_bend`).
   The original game shows no body: looking down it sees the seat's cushion and, ahead of it, the footwell down to
-  the rudder pedals. In both games the rear cockpit's footwell, which runs on under the front seat, is left out of the seat's well
+  the rudder pedals, as the 3D cockpit does. In both games the rear cockpit's footwell, which runs on under the front seat, is left out of the seat's well
   (`aircraft_model.gd` `F16_SEAT_HALF_WIDTH`), and the helmet display blanks over the footwell (real-hud.md "DASH
   helmet").
 * **A cockpit dir with no panel art** (Modern IAF; `tests/godot/test_cockpit_no_panel.gd`): a
@@ -845,8 +847,8 @@ occlusion, 2.0 MB; built by
   `LAMPS`; the caution panel's unlit legends too, shown while their lamp is dark), so MAL & IND LTS lights them all.
   These light only in that test: they show a system the game does not model. The blank caution and eyebrow lamps,
   the marker beacon, the FLCS FAIL lamps, the ECM panel's lamps, HANDOFF, the left eyebrow's IFF, and the cautions AFT
-  NOT ENGAGED, BUC, EEC, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, RADAR ALT, SEAT NOT ARMED (the model has no
-  seat safety lever) and SEC. Every other lamp lights by the jet's state (`crates/iaf-avionics/src/cockpit3d.rs`
+  NOT ENGAGED, BUC, EEC, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, RADAR ALT, SEAT NOT ARMED (the seat's
+  safety lever does not move) and SEC. Every other lamp lights by the jet's state (`crates/iaf-avionics/src/cockpit3d.rs`
   `raw`): among them ANTI SKID (damage 5), ADC, C ADC and STBY GAINS (damage 11), FLT CONT SYS (damage 24 or a flight
   control fault), TF FAIL, FLCS BIT FAIL, the AR status unit, the EPU's lamps, OXY LOW and STORES CONFIG
   ([modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.9, §5.12). LE FLAPS lights with the LE FLAPS switch

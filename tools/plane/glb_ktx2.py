@@ -3,6 +3,7 @@
 # the rest ETC1S unless `uastc_all`; occlusion / roughness / metallic maps are encoded as linear data. Godot 4.7's runtime GLTFDocument reads them (decoded to RGBA8 on load).
 #
 #   python3 tools/plane/glb_ktx2.py in.glb out.glb
+#   python3 tools/plane/glb_ktx2.py --bc7 <image name> model.glb   # that one PNG as ready BC7 blocks, in place
 import json
 import os
 import shutil
@@ -85,5 +86,49 @@ def convert(src, dst, uastc_all=False, keep_mats=()):
     shutil.rmtree(tmp)
 
 
+def bc7(path, name):
+    """The PNG image `name` of a glb as a KTX2 of BC7 blocks: the game uses them as they are. Any other image of a
+    cockpit becomes BC1 at the parse (gltf.gd), whose steps show as blotches on a dark smooth paint."""
+    doc, blob = read_glb(path)
+    chunks = [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in doc["bufferViews"]]
+    i, img = next((i, m) for i, m in enumerate(doc["images"]) if m.get("name") == name)
+    assert img["mimeType"] == "image/png", img["mimeType"]
+    with tempfile.TemporaryDirectory() as tmp:
+        open(os.path.join(tmp, "i.png"), "wb").write(chunks[img["bufferView"]])
+        for args in (["-ktx2", "-mipmap", "-uastc", "-uastc_level", "3", "i.png", "-output_file", "i.ktx2"],
+                     ["-unpack", "-format_only", "6", "i.ktx2"]):  # 6: BC7
+            subprocess.run(["basisu", *args], cwd=tmp, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+        name = next(f for f in os.listdir(tmp) if f.endswith(".dds") and "BC7" in f)
+        dds = open(os.path.join(tmp, name), "rb").read()
+    h, w = struct.unpack_from("<2I", dds, 12)
+    levels, at = [], 148 if dds[84:88] == b"DX10" else 128
+    for k in range(max(w, h).bit_length()):
+        size = 16 * max((w >> k) + 3 >> 2, 1) * max((h >> k) + 3 >> 2, 1)
+        levels.append(dds[at:at + size])
+        at += size
+    assert at == len(dds), (at, len(dds))
+    # KTX2: its header, the levels' index, the format's descriptor, the levels from the smallest up. The blocks are
+    # marked linear (VK_FORMAT_BC7_UNORM_BLOCK): the material reads them as sRGB.
+    dfd = struct.pack("<3I12BI4B3I", 44, 0, 40 << 16 | 2, 134, 1, 1, 0, 3, 3, 0, 0, 16, 0, 0, 0, 0,
+                      0, 0, 127, 0, 0, 0, 0xffffffff)
+    start = 80 + 24 * len(levels)
+    head = b"\xabKTX 20\xbb\r\n\x1a\n" + struct.pack("<13I2Q", 145, 1, w, h, 0, 0, 1, len(levels), 0, start, len(dfd),
+                                                         0, 0, 0, 0)
+    index, body, start = [], b"", start + len(dfd)
+    for raw in reversed(levels):
+        body += b"\0" * (-(start + len(body)) % 16)
+        index.insert(0, struct.pack("<3Q", start + len(body), len(raw), len(raw)))
+        body += raw
+    chunks[img["bufferView"]] = head + b"".join(index) + dfd + body
+    img["mimeType"] = "image/ktx2"
+    for t in doc["textures"]:
+        if t.get("source") == i:
+            t["extensions"] = {"KHR_texture_basisu": {"source": t.pop("source")}}
+    write_glb(path, doc, chunks)
+
+
 if __name__ == "__main__":
-    convert(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "--bc7":
+        bc7(sys.argv[3], sys.argv[2])
+    else:
+        convert(sys.argv[1], sys.argv[2])

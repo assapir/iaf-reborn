@@ -6,7 +6,7 @@ One canopy covers both seats. It is hinged at its aft end; #row("CANOPY_SWITCH")
 
 === Ejection seat
 
-Each seat is an ACES II ejection seat. Pulling the ejection handle jettisons the canopy and fires the seat. The ejection safety lever locks the handle; the #row("lamp_caution_seat_not_armed_0") caution light is on while it is locked#fm[page 1-161]. When the front pilot pulls the handle, both seats go: the rear first, the front 0.4 seconds later#fm[page 1-220] (the F-16D's manual; inferred the same for the F-16I). When to eject is in @ejection.
+Each seat is an ACES II ejection seat. Pulling #row("EJECT_HANDLE"), between the pilot's legs, jettisons the canopy and fires the seat. The ejection safety lever locks the handle; the #row("lamp_caution_seat_not_armed_0") caution light is on while it is locked#fm[page 1-161]. When the front pilot pulls the handle, both seats go: the rear first, the front 0.4 seconds later#fm[page 1-220] (the F-16D's manual; inferred the same for the F-16I). When to eject is in @ejection.
 
 === Oxygen
 
@@ -37,8 +37,8 @@ The #row("TEMP_knob") knob sets the temperature: AUTO holds 10 to 27~°C, MAN se
   - *Canopy jettison.* A click on #row("CANOPY_JETT") pulls it #sym.arrow.r *the canopy flies off, #row("lamp_canopy_0") lights and the cabin climbs to the jet's altitude.* It cannot be put back.
   - *The regulator.* #row("PBG") at PBG or ON gives oxygen and at OFF none. #row("O2") at 100~% and #row("EM-NO-TE") at EMER or TEST MASK use the oxygen faster. Five litres last the two pilots more than 10 hours at NORM and more than 4 at 100~%. The levers start at ON and NORM.
   - *No oxygen.* With the supply at OFF or the converter empty, the view narrows above a cabin altitude of 10,000 ft and the pilot then passes out: after 5 minutes at 22,000 ft, 1 minute at 30,000 ft. Oxygen, or a cabin below 10,000 ft, brings the pilot back.
-  - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects.
+  - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects. Three pulls of #row("EJECT_HANDLE") do the same.
   - *Cabin.* CABIN PRESS ALT follows the jet up to 8,000 ft, stays there up to about 23,000 ft and rises above that. With AIR SOURCE at OFF, DUMP or RAM it follows the jet all the way. #sym.arrow.r *CABIN PRESS lights above a cabin altitude of 27,000 ft.* *EQUIP HOT lights* with AIR SOURCE at OFF, or at RAM below 70 kt, once the avionics have power. A line of text tells when the cockpit is hot or cold.
   - *Fog.* With #row("DEFOG") near MIN, or AIR SOURCE at OFF or RAM, the canopy fogs in a descent, while it is still cold from height #sym.arrow.r *mid-range clears it in 30 seconds, the MAX end in 8* (when it fogs and the times are inferred).
-  - *#term("Not modelled").* The seat's safety lever, which the cockpit does not have, and SEAT NOT ARMED; the canopy's seal; a canopy lost to the air, and the wind and drag without one; the emergency oxygen bottle; pressure breathing under g; the outside tanks' transfer, which needs AIR SOURCE at NORM or DUMP in the real jet; the avionics do not fail from heat.
+  - *#term("Not modelled").* The seat's safety lever, which stays at ARMED, and SEAT NOT ARMED; the canopy's seal; a canopy lost to the air, and the wind and drag without one; the emergency oxygen bottle; pressure breathing under g; the outside tanks' transfer, which needs AIR SOURCE at NORM or DUMP in the real jet; the avionics do not fail from heat.
 ]

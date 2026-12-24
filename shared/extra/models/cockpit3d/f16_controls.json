@@ -7,6 +7,7 @@
 "TEMP_knob": {"system": "sys:temp_mode/-2/2", "modelled": 1},
 "DEFOG": {"system": "sys:defog/100"},
 "CANOPY_JETT": {"system": "sys:canopy_jett"},
+"EJECT_HANDLE": {"system": "eject"},
 "SYM": {"turn": [123, 25, 0], "drag_px": 10},
 "HUD_MODE": {"click": [217, 0, 0], "turn": [217, 1, 0]},
 "MAIN_PWR": {"system": "main_power", "click": [210, 0, 0], "prop": "fdm/jsbsim/elec/switches/main-pwr", "on": 2, "off": 0},

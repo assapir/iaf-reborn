@@ -4258,6 +4258,24 @@
     ],
     "type": "translate"
    }
+  ],
+  "EJECT_HANDLE": [
+   {
+    "type": "translate",
+    "prop": "f16/seat/eject",
+    "factor": 0.01,
+    "offset": 0.0,
+    "centre": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "axis": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
   ]
  },
  "buttons": {
@@ -7069,6 +7087,13 @@
    "max": 1.0,
    "step": 1.0,
    "wrap": false,
+   "modelled": 0.0
+  },
+  "EJECT_HANDLE": {
+   "prop": "f16/seat/eject",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
    "modelled": 0.0
   }
  }

@@ -44,13 +44,14 @@ under GPL-3.0-or-later.
 | `Models/Cockpit/Instruments/*` (ASI, AoA, ADI, VSI, EHSI, fuel flow, standby ADI, compass) | the instruments |
 | `Models/Cockpit/Main/engine.*`, `misc.*`, `eyebrow_*.*`, `panels_mlu_*.*` | the engine gauges, the eyebrow lamp panels, the four consoles (decimated) |
 | `Models/Cockpit/Main/stick.xml`, `F-16-FS.ac`, `throttle.*`, `rudder_pedals.*` | the stick, throttle and pedals |
+| `Models/Cockpit/chair/chair.ac` and its textures | the front seat (ACES II) and its ejection handle |
 | `Models/Cockpit/Textures/*`, `Textures/Block-panels/blck50-panels1.png`, `blck40-panels1.png` | the textures; the Block 50 panel sheet in the model (the Sufa's), the Block 40 one in `barak_panels.webp` (the Barak's) |
 
 ## Changes
 
 Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
 
-1. The parts of the Block 50/52 cockpit (`sim/variant-id` 5) placed by FlightGear's offsets; the seat, kneeboards,
+1. The parts of the Block 50/52 cockpit (`sim/variant-id` 5) placed by FlightGear's offsets; the seat (item 22), kneeboards,
    helmet, pilot and the other blocks' HUDs and stick left out.
 2. The tub cut at the pilot's eye (the detailed F-16's own tub and seat draw the rest); its side walls and sill
    border (`COCKPIT`, `cockpit_border`) 0.42 m behind it (2026-11-02).
@@ -117,6 +118,17 @@ Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
 21. The CMDS panel's knobs (2026-11-25, `tools/f16d/cmds_knobs.py`, after each build): the PRGM knob
     (`PRGM_50_knob`), FlightGear's MODE knob mesh placed over the PRGM knob its Block 50 panel sheet paints, turning
     to the sheet's marks; the MODE knob's turn 30° a step over all six positions (modern-iaf/docs/cockpit.md §5.13).
+22. The seat, pedals, throttle and floor (2026-12-24, `tools/f16d/seat.py`, after each build;
+    modern-iaf/docs/cockpit.md §5.15). `chair.ac` without its rocket catapult: its pan cushion's surface roughened
+    into black wool, its back cushion's sheet recoloured sage, the harness knob black, its side plates' tops 4 cm
+    lower, its dense parts thinned; ours: the lap belts, the shoulder harness and their fittings, the pedals' foot
+    bars and the throttle's grooved buttons in place of FlightGear's plain ones; the pedals and the throttle's arm in
+    plain greys. Colour and ambient occlusion baked in Blender's Cycles into one sheet (`seat_sheet`, BC7, material
+    `pilot_seat`). `floor.png` drawn anew. The looks were set after these photographs, none of which is in the repo:
+    "Last 3 F-16's Twenthe Airbase 4th june 07 (7079147223)" (CC BY 2.0), "F-16D cockpit at EFKA" (CC BY-SA 2.0), "F16
+    ohjaamo" (CC BY 3.0), "F16 Cockpit, Asian Aerospace 2006", "F-16 Fighting Falcon egress maintenance
+    140731-F-SI704-681" and "Staff Sergeant (SSGT) Wiley Cosson works with the radar equipment in the cockpit of an
+    F-16 …" (public domain), all on Wikimedia Commons.
 
 ## The pilot's bodies
 

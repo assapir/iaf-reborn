@@ -679,8 +679,7 @@ draws it, looking down shows the seat, the floor, the stick and the consoles. Th
 `sim_settings.gd` `pilot_body` (false) is the one setting; true brings back the body described here, with its models,
 its Hide keys and its cover of switches. The original game shows none either way.
 
-Open with the body off, to be modelled: the F-16s' footwell is a bare floor with no rudder pedals and no seat pan, and
-their throttle grip, dim and with no lever under it, reads poorly on its own (the start-up briefing's engine picture).
+The F-16s' seat, pedals, throttle and floor as they show with the body off: §5.15.
 
 - **The body** is a MakeHuman body made with MPFB 2 (the MakeHuman system assets, CC0 1.0) in a coverall by
   Elvaerwyn (MakeHuman's Suits03 pack, CC BY) as the flight suit, with our own G-suit, harness, gloves, boots and
@@ -1306,6 +1305,43 @@ Not started: AIR SOURCE's effect on the external tanks' transfer, the canopy's s
 without a canopy, the emergency oxygen bottle, DEFOG MAX's three minutes of full heat.
 
 Tests: `modern-iaf/tests/test_jets_cabin.gd`, `ecs.rs`. Pictures: `modern-iaf/tests/_jets_cabin_shot.gd`.
+
+### 5.15 The F-16s' seat, pedals, throttle and floor (2026-12-24)
+
+With the pilot's body off (§5.3) the front seat and the footwells are in view. `tools/f16d/seat.py` puts them into
+`f16.glb` after each `tools/f16d/cockpit3d.py` build (its header has the command); the Barak and the Sufa share them, as
+they share the cockpit. The 1998 game's 3D cockpit (Extras) uses the same file and shows them too.
+
+- **The seat** (`SEAT`) is FlightGear's ACES II, whole, with the lap belts and the shoulder harness laid on it, ours.
+  Colours after photographs of F-16 cockpits[^seat-tw][^seat-efka][^seat-ohj]: black wool on the pan, a sage-green
+  back cushion, grey metal, grey-blue webbing. The cut exterior model leaves its own front seat
+  out (`aircraft_model.gd` `detailed_cockpit`). FlightGear's side plates stand 4 cm lower here, clear of the gear handle
+  when it is down, as the Twenthe photograph shows it.
+- **The cost** on the Iris Xe is 0.2 ms ± 0.1 over the exterior's own seat: the mean of both jets looking ahead, down
+  and back at 1920 × 1080, a single view −0.1 to 0.4 ± 0.25. The seat has 7,000 triangles; with 16,000 a look down or
+  back cost 0.4 to 0.8 ms.
+- **The sheet** (`seat_sheet`, 2048²) is in the file as BC7 blocks (`tools/plane/glb_ktx2.py --bc7`, 5.6 MB). The other
+  sheets become BC1 at the parse, whose steps are 12 % apart at this sheet's dark greys: plain paint came out in blotches.
+- **The ejection handle** (`EJECT_HANDLE`), yellow and black between the legs, is clickable: three pulls within a second
+  eject, as the E key.
+- **The safety lever** on the seat's left stands down, at ARMED, as in flight[^fm-lever]. It does not move, and SEAT NOT
+  ARMED lights in the lamp test only.
+- **The rudder pedals** (`PEDALS`) are FlightGear's, with a grooved foot bar as the Twenthe photograph shows it. They do
+  not move: the real ones sense force[^fm-lever], and the PEDAL ADJ knob is a fixed part of the panel.
+- **The throttle**: grey grooved buttons on a satin black grip, on a grey arm.
+- **The floor** is plain grey painted metal with a row of rivets along each side.
+
+The photographs show European and US jets, one of them a trainer. Open, because no open photograph shows it: an Israeli
+F-16's seat cloth and belts, and the pedals from close by.
+
+[^seat-tw]: "Last 3 F-16's Twenthe Airbase 4th june 07 (7079147223)", Wikimedia Commons, CC BY 2.0,
+    https://commons.wikimedia.org/wiki/File:Last_3_F-16%27s_Twenthe_Airbase_4th_june_07_(7079147223).jpg
+[^seat-efka]: "F-16D cockpit at EFKA", Wikimedia Commons, CC BY-SA 2.0,
+    https://commons.wikimedia.org/wiki/File:F-16D_cockpit_at_EFKA.jpg
+[^seat-ohj]: "F16 ohjaamo", Wikimedia Commons, CC BY 3.0,
+    https://commons.wikimedia.org/wiki/File:F16_ohjaamo.jpg
+[^fm-lever]: T.O. GR1F-16CJ-1, pages 1-161 and 1-162 (the seat); section I, "Rudder Pedals": "The rudder
+    pedals are force-sensing units".
 
 ### 5.4 The AoA probe (2026-11-11, from the user's Mac)
 

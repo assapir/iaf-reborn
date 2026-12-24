@@ -181,3 +181,10 @@ func _f16() -> void:
 	tv._command([206, -1, 0])
 	await fly(tv, 3.0)
 	check(card.holds({"speedbrake": "cycled"}, {}), "opened and closed: cycled")
+	# The ejection handle between the legs: a stray pull does nothing, three within a second eject.
+	var handle := _rec(c3d, "EJECT_HANDLE")
+	for k in 3:
+		check(not tv.ejected, "the F-16's ejection handle, %d pulls: no ejection" % k)
+		c3d.clickable.press(handle)
+		c3d.clickable.release()
+	check(tv.ejected, "the F-16's ejection handle, three pulls: the ejection")

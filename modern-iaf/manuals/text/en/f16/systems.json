@@ -194,6 +194,8 @@
   "DEFOG","MENU", "SET", "FLY", "HARD", "HI", "LIMIT", "LO", "OBSTACLE", "SOFT", "NOSE", "A3", "A6", "AREA", "B1", "B2", "B4", "BAND", "BINGO", "BLANK", "BORE", "COMPLETE", "CONTROLS", "DBS1", "DBS2", "DEGR", "EXP1", "EXP2", "FAULTS", "HOME", "LOAD", "LVL", "M1", "MK", "NAV1", "NM", "NO", "OK", "PAIR", "PASS", "PM", "POD", "PROF1", "PROF2", "PROG", "RAD", "RINGS", "SEA", "SIM", "SLEW", "SWAP", "TR", "TRK", "WIDE", 
   "VI", "JP", "NATO", "A1",
   "ACTIVE",
+  "EJECT",
+  "PULL",
   "AERIAL",
   "AFT",
   "AFTER",
@@ -3529,6 +3531,24 @@
      ],
      "does": "Throws the canopy off without ejecting.",
      "sim": "One click pulls it. The canopy is gone for the rest of the flight."
+    }
+   ]
+  },
+  {
+   "id": "seat",
+   "area": "front",
+   "title": "Ejection seat",
+   "where": "front of the seat, between the pilot's legs",
+   "controls": [
+    {
+     "node": "EJECT_HANDLE",
+     "label": "PULL TO EJECT",
+     "name": "Ejection handle",
+     "positions": [
+      "Handle"
+     ],
+     "does": "Pulled, fires the ejection.",
+     "sim": "Three pulls within one second eject."
     }
    ]
   },

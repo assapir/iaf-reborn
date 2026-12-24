@@ -3,6 +3,10 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-16s' seat, pedals, throttle and floor (2026-12-24; [cockpit.md](cockpit.md) §5.15):** looking down or back in
+  the Barak and the Sufa shows the ACES II seat with its belts, the rudder pedals in their wells, a throttle with grey
+  buttons and a clean grey floor. The yellow ejection handle is clickable: three pulls eject, as the E key. Open: the
+  seat's safety lever and the pedals do not move, and no open photograph shows an Israeli jet's seat.
 - **Every Baz its own name (2026-12-24, the user: "in baz it also should change the plane name";
   [research/f15baz.md](research/f15baz.md) §2.6):** 28 real single-seaters, each with its own Hebrew name beside its
   number and its kill marks, on the left side of the nose alone as in the photos; the right side, 802's too, carries the

@@ -199,9 +199,9 @@ const F16_TUB_HALF_WIDTH := 0.63
 const F16_CONSOLE_AFT := 0.42
 const F16_CONSOLE_BELOW := 0.3
 ## With the 3D cockpit: the seat's well, this wide either side of the centre line and from this far under the eye, holds
-## the pilot (Modern IAF's body); the rear cockpit's interior there is left out.
+## the front seat; the rear cockpit's interior there is left out, up to the top of its pedestal (0.13 m under the eye).
 const F16_SEAT_HALF_WIDTH := 0.36
-const F16_LAP_BELOW := 0.2
+const F16_LAP_BELOW := 0.12
 ## With the 3D cockpit: the canopy frame's skirt, the band under this height (m, model frame) that sits down in the
 ## sill when shut. Off its seat (Modern IAF's cold start) the frame is drawn from `open_mesh`, the skirt folded up to
 ## here, a 5 cm rail: the whole 21 cm band crossed the view from the seat as a black slab.
@@ -217,7 +217,7 @@ const F16_FRAME_SKIRT_Y := 0.57
 ## `whole` (ours, the 3D cockpit: cockpit/cockpit3d.gd): the airframe ahead of the eye kept too (the sills and the
 ## forward fuselage beside the panel); of FlightGear's interior (`ac_*`) only what lies behind the eye or outside the
 ## front tub's width (F16_TUB_HALF_WIDTH), and not beside the seat under the consoles (F16_CONSOLE_AFT): the 3D cockpit
-## draws the front tub ahead of the eye and its consoles.
+## draws the front tub ahead of the eye, its consoles and the front seat (tools/f16d/seat.py).
 static func detailed_cockpit(path: String, whole := false) -> Array:
 	var node := Gltf.instance(Gltf.model(path))
 	var root := node.get_child(0) as Node3D
@@ -232,7 +232,9 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 	var matte := {}
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		var xf: Transform3D = root.transform * mi.transform if mi.get_parent() == root else root.transform
-		var keep := F16_SEAT_SURFACES if mi.name == "pilot" else mi.mesh.get_surface_count()
+		var keep := mi.mesh.get_surface_count()
+		if mi.name == "pilot":
+			keep = 0 if whole else F16_SEAT_SURFACES
 		var cut := ArrayMesh.new()
 		var open := ArrayMesh.new()
 		for s in keep:
@@ -257,7 +259,6 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 					whole
 					and interior
 					and not beside
-					and mi.name != "pilot"
 					and maxf(maxf(p0.y, p1.y), p2.y) < eye.y - F16_CONSOLE_BELOW
 					and minf(minf(p0.z, p1.z), p2.z) < eye.z + F16_CONSOLE_AFT
 				)
@@ -266,7 +267,6 @@ static func detailed_cockpit(path: String, whole := false) -> Array:
 				var well := (
 					whole
 					and interior
-					and mi.name != "pilot"
 					and maxf(maxf(absf(p0.x), absf(p1.x)), absf(p2.x)) < F16_SEAT_HALF_WIDTH
 					and maxf(maxf(p0.y, p1.y), p2.y) < eye.y - F16_LAP_BELOW
 					and minf(minf(p0.z, p1.z), p2.z) < eye.z + F16_CONSOLE_AFT

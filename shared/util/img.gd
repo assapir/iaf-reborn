@@ -25,10 +25,12 @@ static func soft_dot() -> Texture2D:
 ## on the main thread (terrain.gd _finish_jobs, gltf.gd open). A `normal` map becomes RGTC (BC5, its two channels)
 ## where the encoder is there, BC1 in a release bundle.
 static func compress_s3tc(img: Image, normal := false) -> void:
+	if img.is_compressed():  # a file's own blocks (the F-16's seat sheet, BC7)
+		return
 	if not OS.has_feature("template"):
 		img.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_NORMAL if normal else Image.COMPRESS_SOURCE_GENERIC)
 		return
-	if img.is_compressed() or img.detect_alpha() != Image.ALPHA_NONE:
+	if img.detect_alpha() != Image.ALPHA_NONE:
 		return
 	if OS.get_thread_caller_id() != OS.get_main_thread_id():
 		img.set_meta("s3tc", true)
