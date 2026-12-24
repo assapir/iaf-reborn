@@ -895,8 +895,8 @@ afterburners. The conformal tanks' pylons stay empty: the game hangs the F-15's 
 conversion turns them to face the way the plate does (`f15::face_one_way`).
 
 **Pictures.** The model and its textures are never committed, as §6 says. Pictures rendered from the Ra'am (screenshots,
-the public site's pictures) may be committed and published with the FlightGear F-15's credit beside them: the 3D model's
-authors and the licence from docs/credits.md's F-15 row.
+the public site's pictures) may be committed and published; the FlightGear F-15's credit (the 3D model's authors and the licence) is in
+docs/credits.md's F-15 row and on the sim's Attributions screen, which the public site's footer points to.
 
 **Arming art.** The Arming screen shows the front view of the Ra'am setup makes for Modern IAF (the same `models`
 step makes it: `assets/converted/own/planes/f15i/arm_front.png`, arm.json's `front`; docs/f15i.md §7.1), in the

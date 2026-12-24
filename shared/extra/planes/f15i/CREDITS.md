@@ -5,7 +5,7 @@ docs/f15i.md §7.1) from the FlightGear F-15C/D by Zaretto (https://github.com/Z
 commit 062cb58; 3D model by Enrique Laso, rig by Richard Harrison, cockpit textures by GeneB), GPL-2.0-only. It is
 downloaded and converted there and never kept in the repo or the game's distribution. The game's pictures of it (the
 Arming art, the front drawing, the Hangar's still) are made by setup beside the model. Other pictures rendered from it,
-such as the public site's, may be committed and published with the credit above beside them.
+such as the public site's, may be committed and published; the credit above is in docs/credits.md and on the sim's Attributions screen.
 
 Ours in this repository: the paint's rules (`crates/iaf-tools/src/raam_paint.rs`), the gear and pods and the points
 the game reads (`tools/f15i/raam.py`, written to `crates/iaf-tools/data/raam/`), the tail numbers (`f15i.tail.json`)
