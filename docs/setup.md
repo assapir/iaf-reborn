@@ -160,7 +160,7 @@ single checkout, `git pull` writes the changed files after the last build, so th
 | `fonts`, `cockpits`, `briefings`, `reference`, `menu`, `menu_he`, `keys`, `missions`, `aircraft`, `objects`, `icon` | `convert.rs` and what it reaches (`aircraft.rs`, `exe.rs`, `gltf.rs`, `mis.rs`, `plane.rs`, `sim_files.rs`, `smooth.rs`, `upscale.rs`; emf, ini, menu, model, refs, rtf, winfnt, xfile); `image` |
 | `arm` | as `cockpits`, and `bodies.rs` |
 | `theatre`, `airbases` | `terrain.rs`, `airbases.rs`, `georef.rs`, `imagery.rs`, `runway_fix.rs`, their two data files; ini, lzo, ptt; `image` |
-| `models` | `f15.rs`, `thirdparty.rs`, `data/f15-livery`; ac3d; `image`; the Ra'am's (`raam.rs`, `raam_paint.rs`, `raster.rs`, `aircraft.rs`, `data/raam`, `f15i.tail.json`; `rayon`) |
+| `models` | `f15.rs`, `thirdparty.rs`, `data/f15-livery`; ac3d; `image`; the Ra'am's (`raam.rs`, `raam_paint.rs`, `raster.rs`, `aircraft.rs`, `data/raam`, `f15i.tail.json`, iaf-flight's `model_pose.rs` and `params.rs`; `rayon`) |
 | `launcher` | `tools/install-launcher.sh`, `tools/windows/install-launcher.ps1` |
 
 `progress.rs` (the log, the threads) is in no step's sources. The steps whose work is in iaf-setup itself (extract,
@@ -172,7 +172,7 @@ call into iaf-tools puts that work in `bodies.rs`.
 To add a stamped step, give it a row in `STEP_SOURCES`: the module its run function calls and every module and data
 file that module reaches. `cargo test -p iaf-setup` checks that every stamped step has a row, that every listed source
 exists, and that a row holds everything its files name (`crate::…`, `iaf_formats::…`, `include_str!` /
-`include_bytes!`).
+`include_bytes!`). It does not follow calls into iaf-flight, iaf-avionics and iaf-ai: list those files by hand.
 
 The imagery steps keep their own marks per work unit instead: a run converts only the units that are missing or
 were made under older rules, and is up to date when there are none. `scenery-fetch` is up to date when every file has

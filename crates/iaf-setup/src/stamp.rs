@@ -87,6 +87,8 @@ const RAAM: &[&str] = &[
     "crates/iaf-tools/src/sim_files.rs",
     "crates/iaf-formats/src/model.rs",
     "crates/iaf-formats/src/xfile.rs",
+    "crates/iaf-flight/src/model_pose.rs",
+    "crates/iaf-flight/src/params.rs",
     "crates/iaf-tools/data/raam",
     "crates/iaf-tools/data/baz",
     "shared/extra/planes/f15i/f15i.tail.json",
@@ -181,6 +183,29 @@ const SIM: &[&str] = &[
     "crates/iaf-tools/src/roads.rs",
     "crates/iaf-tools/src/scenery.rs",
 ];
+/// What the sounds, keys and cockpits take besides: the map frame and the Epic Fury box of the cockpit's map, the
+/// aircraft's flight sections, `image` for the gun's flash.
+const OWN: &[&str] = &[
+    "crates/iaf-tools/src/sim_effects.rs",
+    "crates/iaf-tools/src/sim_terrain/iran.rs",
+    "crates/iaf-avionics/src/frame.rs",
+    "crates/iaf-flight/src/data_set.rs",
+    "crates/iaf-flight/src/params.rs",
+    "crates/iaf-flight/src/units.rs",
+    "Cargo.lock:image",
+];
+/// What the missions take besides: the map frame, the ground's heights, the runway starts, the raids and the aggressor.
+const MISSIONS: &[&str] = &[
+    "crates/iaf-avionics/src/frame.rs",
+    "crates/iaf-avionics/src/heights.rs",
+    "crates/iaf-avionics/src/scenery.rs",
+    "crates/iaf-ai/src/aggressor.rs",
+    "crates/iaf-ai/src/ballistic.rs",
+    "crates/iaf-ai/src/free_combat.rs",
+    "crates/iaf-ai/src/raid.rs",
+    "crates/iaf-flight/src/vec3.rs",
+    "Cargo.lock:image",
+];
 /// Modern IAF's terrain (`iaf_tools::sim_terrain`) and every module it reaches.
 const SIM_TERRAIN: &[&str] = &[
     "crates/iaf-tools/src/roads.rs",
@@ -243,9 +268,9 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
     // The Epic Fury map: the theatre's module (its submodule reads its parts) and its own.
     ("sim-terrain-iran", &[BASE, SIM_TERRAIN, &["crates/iaf-tools/src/sim_terrain/iran.rs"]]),
     ("sim-db", &[BASE, SIM]),
-    ("sim-own", &[BASE, SIM, &["crates/iaf-tools/src/sim_effects.rs"]]),
+    ("sim-own", &[BASE, SIM, OWN]),
     ("sim-airbases", &[BASE, SIM]),
-    ("sim-missions", &[BASE, SIM]),
+    ("sim-missions", &[BASE, SIM, MISSIONS]),
     ("sim-scenery", &[BASE, SIM, &["crates/iaf-tools/src/sim_scenery.rs"]]),
     ("sim-fm", &[&["crates/iaf-tools/src/sim_fm0.rs"]]),
     ("sim-models", &[BASE, F15, RAAM]),
@@ -611,6 +636,9 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
                 data.join("sounds"),
                 data.join("keys.json"),
                 data.join("planes"),
+                // The instructor's lines name the bases' runways (`calls::clips`).
+                data.join("airbases"),
+                data.join("circuits.json"),
                 ctx.repo.join(iaf_tools::sim::F16_GLB),
                 ctx.repo.join(iaf_tools::sim::MIG29_GLB),
                 ctx.repo.join(iaf_tools::sim::YAK130_GLB),
@@ -636,6 +664,7 @@ pub(crate) fn sim_io(id: &str, ctx: &SimCtx) -> Option<(PathBuf, Vec<PathBuf>)> 
                 data.join("db"),
                 data.join("airbases"),
                 data.join("parking.json"),
+                data.join("circuits.json"),
                 data.join("furniture"),
             ],
         ),
@@ -802,7 +831,8 @@ mod tests {
             for m in own(id) {
                 assert!(set.contains(m), "{id}: its module {m}");
             }
-            for f in set.iter().filter(|f| f.ends_with(".rs") && !f.starts_with("crates/iaf-setup/")) {
+            let read = |f: &str| ["crates/iaf-tools/", "crates/iaf-formats/"].iter().any(|c| f.starts_with(c));
+            for f in set.iter().filter(|f| f.ends_with(".rs") && read(f)) {
                 for dep in reaches(&root, f) {
                     // The pins say which package is on the server, and decide no step's output: in the rows, each new
                     // package would make every step that holds sim_scenery.rs run again. The cut beside them gives
@@ -846,6 +876,24 @@ mod tests {
         assert!(SOURCES.iter().any(|(f, _)| *f == voices) && STEP_SOURCES.iter().all(|(id, _)| !differs(id, voices)));
     }
 
+    /// The sources in the game's own crates, which `reaches` does not follow, and the bases' files.
+    #[test]
+    fn the_sources_in_other_crates_and_the_bases_count() {
+        let holds = |id: &str, files: &[&str]| files.iter().for_each(|f| assert!(row(id).contains(f), "{id}: {f}"));
+        let frame = "crates/iaf-avionics/src/frame.rs";
+        holds("sim-own", &[frame, "crates/iaf-flight/src/data_set.rs", "Cargo.lock:image"]);
+        holds("sim-missions", &[frame, "crates/iaf-avionics/src/heights.rs", "crates/iaf-ai/src/raid.rs"]);
+        for id in ["models", "sim-models"] {
+            holds(id, &["crates/iaf-flight/src/model_pose.rs", "crates/iaf-flight/src/params.rs"]);
+        }
+        assert!(DECIDES.iter().all(|d| d.2.contains(&frame)), "the ground's look-at lists");
+        let ctx = SimCtx { assets: "a".into(), repo: "r".into(), inputs: Default::default() };
+        for id in ["sim-own", "sim-missions"] {
+            let inputs = sim_io(id, &ctx).unwrap().1;
+            assert!(["airbases", "circuits.json"].iter().all(|f| inputs.contains(&ctx.data().join(f))), "{id}");
+        }
+    }
+
     /// A step with a number (RULES): the files that decide its output, and their fingerprint when the number was last
     /// looked at. The test fails on a change of one of them (comments, blank lines and tests apart). Then ask: does the
     /// step make the same files? If not, raise its number in RULES (a new ground type or a new building rule raises
@@ -854,7 +902,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0x9e5dc92558258cd0,
+            0x5e0a81cb941c57f5,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",
@@ -864,11 +912,13 @@ mod tests {
                 "crates/iaf-tools/src/sim_coast.rs",
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/scenery.rs",
+                "crates/iaf-tools/src/airbases.rs",
+                "crates/iaf-avionics/src/frame.rs",
             ],
         ),
         (
             "sim-terrain-iran",
-            0xe11c772205e027ce,
+            0x8b5d4632cb1e2d58,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -880,11 +930,16 @@ mod tests {
                 "crates/iaf-formats/src/terrain_types.rs",
                 "crates/iaf-avionics/src/scenery.rs",
                 "crates/iaf-avionics/src/roads.rs",
+                "crates/iaf-tools/src/imagery_run.rs",
+                "crates/iaf-tools/src/itm.rs",
+                "crates/iaf-tools/src/georef.rs",
+                "crates/iaf-tools/src/sim_coast.rs",
+                "crates/iaf-avionics/src/frame.rs",
             ],
         ),
         (
             "sim-airbases",
-            0x8a2190790b29bf68,
+            0x6b08417d921603e0,
             &[
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",
@@ -892,11 +947,14 @@ mod tests {
                 "crates/iaf-tools/src/mission_edit.rs",
                 "crates/iaf-tools/src/airbases.rs",
                 "crates/iaf-formats/src/terrain_types.rs",
+                "crates/iaf-avionics/src/frame.rs",
+                "crates/iaf-avionics/src/heights.rs",
+                "crates/iaf-avionics/src/scenery.rs",
             ],
         ),
         (
             "sim-scenery",
-            0x520a4460f1527443,
+            0x4167bf03f776e0cc,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",
@@ -908,6 +966,7 @@ mod tests {
                 "crates/iaf-formats/src/terrain_types.rs",
                 "crates/iaf-avionics/src/scenery.rs",
                 "crates/iaf-avionics/src/roads.rs",
+                "crates/iaf-avionics/src/frame.rs",
             ],
         ),
     ];

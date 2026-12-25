@@ -46,8 +46,10 @@ fn main() {
         // The Ra'am's and the Baz's tail numbers, copied beside the models setup makes (raam.rs).
         "shared/extra/planes/f15i/f15i.tail.json",
         "shared/extra/planes/f15c/f15c.tail.json",
-        // The station table the sim's units compile against (sim.rs: STATIONS, pylon_index).
-        "crates/iaf-avionics/src/stores.rs",
+        // What the compilers take from the game's own crates (stamp.rs: the station table, the map frame, ...).
+        "crates/iaf-ai/src",
+        "crates/iaf-avionics/src",
+        "crates/iaf-flight/src",
         // The training course built into iaf-tools (course.rs).
         "modern-iaf/data/training/course.json",
         "modern-iaf/data/training/lessons/ground.json",
