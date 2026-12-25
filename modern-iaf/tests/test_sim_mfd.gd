@@ -94,11 +94,33 @@ func _on_glass(tag: String) -> void:
 			off.is_empty(),
 			"%s: the combiner holds the HUD, its readouts at their widest (outside %s of %s)" % [tag, off, c.hud_clip]
 		)
+		_glass_check_catches(tag)
 		var packed := ded_packed(c.hud, c.hud._field())
 		check(packed.is_empty(), "%s: DED DATA at the text's own character spacing (packed: %s)" % [tag, packed])
 	root.size = was
 	c.zoom = c.ZOOM_MIN
 	await frames(2)
+
+
+## The glass check itself (base.gd off_glass): what is really drawn past the glass is found, in either layer; only a
+## line of the field's layer may run past it, because the HUD cuts that layer at its own edge (hud.gd clip_contents).
+func _glass_check_catches(tag: String) -> void:
+	check(c.hud.clip_contents, "%s: the HUD cuts its field's layer at its edge" % tag)
+	var held := off_glass(c).size()
+	var far := Vector2(c.hud._field().end.x * 3.0, 0.0)
+	var line := {"k": "line", "a": Vector2.ZERO, "b": far}
+	var text := {"k": "text", "at": far, "text": "0", "align": 1, "size": 1.0}
+	for t in [
+		["outer", line, true],
+		["outer", text, true],
+		["field", text, true],
+		["field", {"k": "circle", "c": far, "r": 5.0}, true],
+		["field", line, false],
+	]:
+		var real: Dictionary = c.hud.real_hud_prims().duplicate()
+		real[t[0]] = Array(real[t[0]]) + [t[1]]
+		var found := off_glass(c, false, real).size() > held
+		check(found == t[2], "%s: a %s past the glass in the %s layer: found %s" % [tag, t[1].k, t[0], found])
 
 
 func _jet(unit: String, base: String) -> void:

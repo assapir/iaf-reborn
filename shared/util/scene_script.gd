@@ -380,10 +380,10 @@ func project_window() -> Vector2i:
 ## What of the HUD leaves the 3D cockpit's combiner glass seen from the eye (cockpit `c`'s hud_clip, cockpit px): the
 ## symbology field's corners and the Real HUD's symbols (its outer layer's past the field too) outside it; `widest`
 ## also its readouts at their widest (widest_real_hud_points).
-func off_glass(c: Control, widest := false) -> Array:
+func off_glass(c: Control, widest := false, real := {}) -> Array:
 	var f := Rect2(c.hud.position, c.hud.size)
 	var pts := [f.position, Vector2(f.end.x, f.position.y), f.end, Vector2(f.position.x, f.end.y)]
-	var syms := real_hud_points(c.hud)
+	var syms := real_hud_points(c.hud, real)
 	if widest:
 		syms.append_array(widest_real_hud_points(c.hud, c.hud._field()))
 	pts.append_array(syms.map(func(p): return c.hud.position + p))
