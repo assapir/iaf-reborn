@@ -530,3 +530,33 @@ fn a_war_saved_with_four_launchers_a_group_keeps_its_share_standing() {
     s.fit(r);
     assert_eq!((s.targets[&t.id].left, s.targets[&t.id].count), (t.count * 3 / 4, t.count));
 }
+
+#[test]
+fn the_picked_flights_lost_jets_leave_its_squadron_whatever_its_task() {
+    // A day with strikes and CAP flights to pick: the war saved in war_before_baz.json, day 3.
+    let r = record("epic_fury").unwrap();
+    let mut s: State = serde_json::from_str(include_str!("war_before_baz.json")).unwrap();
+    s.fit(r);
+    let flights: Vec<(String, String)> =
+        s.ato.as_ref().unwrap().flights().iter().map(|(_, f)| (f.task.clone(), f.squadron.clone())).collect();
+    let mut tasks = vec![];
+    for (i, (task, sq)) in flights.iter().enumerate() {
+        if refusal(r, &s, i).is_some() {
+            continue;
+        }
+        s.pick(r, i).unwrap();
+        let fly = |lost: bool| {
+            let live: Live =
+                serde_json::from_value(serde_json::json!({"jets": [{"lost": false}, {"lost": lost}]})).unwrap();
+            let mut war = s.clone();
+            let v = war.resolve(r, Some(&live));
+            let (jets, crews) = war.ready(r, sq);
+            let day = (v["losses"]["jets"].as_u64().unwrap(), v["losses"]["aircrew"].as_u64().unwrap());
+            (jets, crews, war.jets_lost, war.aircrew_missing, day)
+        };
+        let (a, b) = (fly(false), fly(true));
+        assert_eq!(b, (a.0 - 1, a.1 - 1, a.2 + 1, a.3 + 1, (a.4.0 + 1, a.4.1 + 1)), "{task} flight of {sq}");
+        tasks.push(task.clone());
+    }
+    assert!(tasks.iter().any(|t| t == "cap") && tasks.iter().any(|t| t != "cap"), "{tasks:?}");
+}

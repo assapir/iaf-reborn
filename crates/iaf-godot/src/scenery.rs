@@ -28,6 +28,41 @@ enum Piece {
 }
 type Built = Option<VecDeque<Piece>>;
 
+/// The cells' builds by cell: each has the token `start` gave it, and its result once made. A build whose cell was
+/// dropped or started again meanwhile is refused, so a late one cannot replace a queue already being taken (its
+/// pieces would be drawn twice).
+#[derive(Default)]
+struct Builds {
+    last: u64,
+    cells: HashMap<(i64, i64), (u64, Option<Built>)>,
+}
+
+impl Builds {
+    fn start(&mut self, k: (i64, i64)) -> u64 {
+        self.last += 1;
+        self.cells.insert(k, (self.last, None));
+        self.last
+    }
+
+    fn finish(&mut self, k: (i64, i64), token: u64, built: Built) {
+        if let Some(c) = self.cells.get_mut(&k).filter(|c| c.0 == token) {
+            c.1 = Some(built);
+        }
+    }
+
+    /// `IafScenery.prepared`.
+    fn state(&mut self, k: (i64, i64)) -> i64 {
+        match self.cells.get(&k) {
+            Some((_, Some(Some(_)))) => 1,
+            Some((_, Some(None))) => {
+                self.cells.remove(&k);
+                -1
+            }
+            _ => 0,
+        }
+    }
+}
+
 /// The side (m) of the tiles a cell's trees and roof items are drawn in: Godot culls each tile by its own distance, not
 /// the whole cell's; the shaders then cut each tree or item by its own (scenery.gd).
 const TILE_M: f64 = 500.0;
@@ -37,7 +72,7 @@ const BUILDING_TILE_M: f64 = 250.0;
 
 /// Vertices per uploaded mesh: a dense cell reaches the GPU over several frames.
 const CHUNK_VERTICES: usize = 60_000;
-static BUILT: LazyLock<Mutex<HashMap<(i64, i64), Built>>> = LazyLock::new(Default::default);
+static BUILDS: LazyLock<Mutex<Builds>> = LazyLock::new(Default::default);
 
 /// The vertices' colours by `colours` (`IafScenery.prepare`): 0 the 1998 photo's, 1 the modern photo's, 2 Modern IAF's
 /// (the roofs the air photo's median, the walls its 2 m ring: `scenery::Colours::Ring`).
@@ -126,7 +161,7 @@ impl IafScenery {
     #[func]
     fn drop_cell(i: i64, j: i64) {
         SCENERY.write().unwrap().remove(i, j);
-        BUILT.lock().unwrap().remove(&(i, j));
+        BUILDS.lock().unwrap().cells.remove(&(i, j));
     }
 
     /// The cell's mesh origin, world frame (Z = 0); needs `IafHeights.set_meta` first.
@@ -142,13 +177,11 @@ impl IafScenery {
     #[func]
     fn prepare(i: i64, j: i64, colours: i64, detailed: bool, far_light: bool) {
         let busy = crate::workers::Busy::start();
+        let token = BUILDS.lock().unwrap().start((i, j));
         std::thread::spawn(move || {
             let _busy = busy;
             let b = build(i, j, self::colours(colours), detailed, far_light);
-            // A cell dropped meanwhile keeps nothing.
-            if SCENERY.read().unwrap().cell(i, j).is_some() {
-                BUILT.lock().unwrap().insert((i, j), b);
-            }
+            BUILDS.lock().unwrap().finish((i, j), token, b);
         });
     }
 
@@ -156,15 +189,7 @@ impl IafScenery {
     /// loaded yet: prepare again), 0 while it runs. A −1 is reported once.
     #[func]
     fn prepared(i: i64, j: i64) -> i64 {
-        let mut built = BUILT.lock().unwrap();
-        match built.get(&(i, j)) {
-            None => 0,
-            Some(Some(_)) => 1,
-            Some(None) => {
-                built.remove(&(i, j));
-                -1
-            }
-        }
+        BUILDS.lock().unwrap().state((i, j))
     }
 
     /// The prepared cell's next piece, {} when none is left: {near: true, arrays} or {near: false, arrays} (a chunk of
@@ -176,13 +201,13 @@ impl IafScenery {
     /// Near = parapets, gabled and dome roofs; far = bare prisms.
     #[func]
     fn take_next(i: i64, j: i64) -> VarDictionary {
-        let mut built = BUILT.lock().unwrap();
+        let mut builds = BUILDS.lock().unwrap();
         let mut d = VarDictionary::new();
-        let Some(Some(q)) = built.get_mut(&(i, j)) else { return d };
+        let Some((_, Some(Some(q)))) = builds.cells.get_mut(&(i, j)) else { return d };
         loop {
             match q.pop_front() {
                 None => {
-                    built.remove(&(i, j));
+                    builds.cells.remove(&(i, j));
                     return d;
                 }
                 Some(Piece::Near(m) | Piece::Far(m)) if m.index.is_empty() => continue,
@@ -260,5 +285,29 @@ impl IafScenery {
     #[func]
     fn damage_index(i: i64, j: i64) -> PackedByteArray {
         PackedByteArray::from(SCENERY.read().unwrap().damage_index(i, j).as_slice())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A cell dropped and prepared again while its first build still runs: the first one's late result is refused.
+    #[test]
+    fn a_late_build_of_a_dropped_cell_is_refused() {
+        let (mut b, k) = (Builds::default(), (1, 2));
+        let first = b.start(k);
+        b.cells.remove(&k);
+        b.finish(k, first, Some(VecDeque::new()));
+        assert_eq!(b.state(k), 0, "dropped: nothing kept");
+        let second = b.start(k);
+        b.finish(k, first, Some(VecDeque::new()));
+        assert_eq!(b.state(k), 0, "the first build is not the second's");
+        b.finish(k, second, Some(VecDeque::from([Piece::Roofs(vec![])])));
+        b.finish(k, first, Some(VecDeque::new()));
+        assert!(matches!(&b.cells[&k].1, Some(Some(q)) if q.len() == 1), "the queue being taken stays");
+        let third = b.start(k);
+        b.finish(k, third, None);
+        assert_eq!((b.state(k), b.state(k)), (-1, 0), "reported once");
     }
 }

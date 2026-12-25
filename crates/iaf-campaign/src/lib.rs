@@ -895,10 +895,22 @@ impl State {
     fn fly_package(&mut self, r: &Record, ato: &Ato, pi: usize, live: Option<&Live>, d: &mut Day) {
         let ru = &r.rules;
         let p = &ato.packages[pi];
+        let (nums, start) = (ato.numbers(), ato.starts()[pi]);
+        // The picked flight's jets lost in the air and their crews missing, whatever its task (§7.4: the next day's
+        // intel is not modelled).
+        if let Some(l) = live
+            && let Some(f) = ato.pick.checked_sub(start).and_then(|i| p.flights.get(i))
+        {
+            let lost = (l.jets.iter().filter(|j| j.lost).count() as u32).min(f.count);
+            let sq = self.squadrons.entry(f.squadron.clone()).or_default();
+            sq.jets_lost += lost;
+            sq.crews_missing += lost;
+            d.jets_lost += lost;
+            d.missing += lost;
+        }
         if !matches!(p.task.as_str(), "strike" | "sead" | "hunt") {
             return;
         }
-        let (nums, start) = (ato.numbers(), ato.starts()[pi]);
         let g = r.groups.iter().find(|g| g.id == p.group);
         let area = g.map(|g| g.area.clone()).unwrap_or_default();
         if let Some(a) = r.areas.get(&area)
@@ -919,14 +931,7 @@ impl State {
             let gi = start + fi;
             let row = |name: &Text, result: &str, detail: Value| json!({"n": [nums[gi]], "picked": gi == ato.pick, "name": name, "result": result, "detail": detail});
             if let Some(l) = live.filter(|_| gi == ato.pick) {
-                // The flight's own: its jets lost and their crews missing (§7.4: the next day's intel is not
-                // modelled), every unit it met by its campaign id, its targets first.
-                let lost = (l.jets.iter().filter(|j| j.lost).count() as u32).min(f.count);
-                let sq = self.squadrons.entry(f.squadron.clone()).or_default();
-                sq.jets_lost += lost;
-                sq.crews_missing += lost;
-                d.jets_lost += lost;
-                d.missing += lost;
+                // The flight's own: every unit it met by its campaign id, its targets first.
                 let mut ids: Vec<&str> = f.targets.iter().map(String::as_str).collect();
                 for u in &l.units {
                     if !ids.contains(&u.id.as_str()) && (u.down() || u.hit) {

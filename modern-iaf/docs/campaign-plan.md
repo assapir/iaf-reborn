@@ -430,6 +430,8 @@ the same way when loaded again.
   fates (landed, lost and why, ejected), the stores spent, the fuel. Today's combat record counts the player's kills by
   type; the campaign needs every unit by id, from every side, including the AI flights' work ([storage.md](storage.md)
   §5; gap in §9.4).
+- The player's flight's lost jets and their crews leave its squadron, whatever its task. By numbers (§7.2) a CAP
+  over Israel passes no site, so its other flights lose none.
 - A jet that ejected or was shot down: the pilot is missing; the next day's intel says rescued, captured or killed
   (inferred; rescue is not modelled).
 - A flight the player quits before its end, with the jet whole, does not count as flown (the user, 6 December 2026:

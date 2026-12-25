@@ -494,7 +494,7 @@ shown to the player only once the switch of §8.2 is on.
 | campaign: escort, sweep | none | none | **open:** the planner has no such package for any jet; one needs a new mechanic |
 | campaign: an ordinary day | strike or hunt | no flight to pick, as 109 Squadron: the day's CAP is 109's pairs, and a pair cannot be picked | **open:** the same new mechanic |
 | campaign: the 106 Squadron flight's tail numbers | one squadron | an AI jet takes its number from the pool in order, whichever squadron flies | **open:** needs the flight's squadron on the jet, for every type |
-| campaign: jets lost on the CAP flight the pilot leads | 69 Squadron keeps them: the debrief counts them, the squadron's strength does not | the same | **open, for every jet:** `State::fly_package` books losses only for strikes, launcher hunts and strikes on air defences; a fix changes the running campaign |
+| campaign: jets lost on the CAP flight the pilot leads | off 69 Squadron's strength, as on every flight ([../campaign-plan.md](../campaign-plan.md) §7.4) | off 133's or 106's | none: built |
 | Loadout screen | presets, station art, the refusal line | four presets (§2.3), station art, the refusal line | none: built; behind the switch |
 | default load | four Python 5, four AIM-120 | four Python 5, four AIM-120, the centreline tank; the conformal tanks off | none: built (§2.3) |
 | campaign load | CAP: AIM-7, AIM-120, Python 5 | CAP: the default load | `cap.f15c` added |

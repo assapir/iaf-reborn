@@ -310,6 +310,7 @@ Measured on this machine (Intel laptop, 8 threads, 2026-10-30), both kinds:
   1. Worker threads read the files into `IafScenery`.
   2. `IafScenery.prepare` makes a cell's meshes and trees on a Rust thread of its own, from a copy of the cell, so the
      main thread never waits on it.
+     A result is kept only while it is the cell's latest build; dropping the cell or preparing it again discards it.
   3. The main thread takes the made pieces (`take_next`), up to 60 000 building vertices a frame: mesh chunks of at
      most 60 000 vertices each, or a cell's trees (the frame's last piece). A dense Tel Aviv cell reaches the GPU over
      several frames.
