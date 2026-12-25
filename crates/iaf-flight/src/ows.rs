@@ -39,6 +39,11 @@ pub fn units(alpha_deg: f64) -> f64 {
     0.7728 * alpha_deg + 12.22
 }
 
+/// [`units`] the other way: degrees from AOA units.
+pub fn degrees(units: f64) -> f64 {
+    (units - 12.22) / 0.7728
+}
+
 /// Fig. A9-28's horizontal place (the chart's px at 110 dpi, 205 its left edge) at Mach `m`, read off the chart
 /// between sea level and 20,000 ft (its altitudes' spread left out: inferred).
 const MACH_X: [(f64, f64); 11] = [

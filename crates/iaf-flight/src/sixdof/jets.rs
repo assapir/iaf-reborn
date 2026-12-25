@@ -12,6 +12,7 @@ use super::engine::{
 };
 use super::fcs::F16_ALPHA_MAX;
 use super::gear::{Anchors, Gear, TYRES, Wheels};
+use super::high_alpha::HighAlpha;
 use super::limits::{self, Limits};
 use super::start::{BAZ_JFS, IPP, JFS, RAAM_JFS, StartSpec};
 use crate::Vec3;
@@ -160,6 +161,9 @@ pub struct Jet {
     pub tail_strike: Option<TailStrike>,
     /// The cabin's air and the oxygen (the airframe definition's `ecs`, [`super::ecs`]); None: none (the AI-only jets).
     pub ecs: Option<&'static EcsSpec>,
+    /// The handling at high angle of attack (the airframe definition's `high_alpha`, [`super::high_alpha`]); None: the
+    /// control system's limiter and departure prevention.
+    pub high_alpha: Option<&'static HighAlpha>,
     /// A twin's engines' thrust lines this far either side of the centreline, m: their thrust difference yaws the jet
     /// ([`Jet::forces_split`]). The Ra'am's 0.71 m: its drawn model's nozzles (FlightGear's F-15 fitted to the true
     /// 19.43 m length, EngineL / EngineR at −0.68 / +0.74 m; inferred, the TO's drawings carry no figure). 0: a
@@ -189,6 +193,11 @@ fn tail_strike(id: &str) -> Option<TailStrike> {
 /// The airframe definition `id`'s cabin air and oxygen.
 fn ecs(id: &str) -> Option<&'static EcsSpec> {
     crate::airframe::get(id)?.ecs.as_ref()
+}
+
+/// The airframe definition `id`'s handling at high angle of attack.
+fn high_alpha(id: &str) -> Option<&'static HighAlpha> {
+    crate::airframe::get(id)?.high_alpha.as_ref()
 }
 
 /// A jet's speed brake: its opening in flight and with the main gear down and locked, deg of the F-16's split
@@ -341,6 +350,7 @@ pub fn mig29a() -> Jet {
         high_aspect: false,
         tail_strike: None,
         ecs: None,
+        high_alpha: None,
         engine_y: 0.0,
     }
 }
@@ -410,6 +420,7 @@ pub fn yak130() -> Jet {
         high_aspect: true,
         tail_strike: None,
         ecs: None,
+        high_alpha: None,
         engine_y: 0.0,
     }
 }
@@ -485,6 +496,7 @@ pub fn g550() -> Jet {
         high_aspect: true,
         tail_strike: None,
         ecs: None,
+        high_alpha: None,
         engine_y: 0.0,
     }
 }
@@ -524,6 +536,7 @@ pub fn tp1538() -> Jet {
         high_aspect: false,
         tail_strike: tail_strike("f16"),
         ecs: ecs("f16"),
+        high_alpha: None,
         engine_y: 0.0,
     }
 }
@@ -726,6 +739,7 @@ pub fn all() -> [Jet; 4] {
             high_aspect: false,
             tail_strike: tail_strike("f16"),
             ecs: ecs("f16"),
+            high_alpha: None,
             engine_y: 0.0,
         },
         // F-16I Sufa: 20,500 lb + 8,850 lb (the F-16I REAL row).
@@ -764,6 +778,7 @@ pub fn all() -> [Jet; 4] {
             high_aspect: false,
             tail_strike: tail_strike("f16i"),
             ecs: ecs("f16i"),
+            high_alpha: None,
             engine_y: 0.0,
         },
         // F-35I Adir: 29,300 lb + 18,250 lb, wing 460 ft² (the F-35I REAL row), span 35 ft (Lockheed Martin);
@@ -805,6 +820,7 @@ pub fn all() -> [Jet; 4] {
             high_aspect: false,
             tail_strike: tail_strike("f35i"),
             ecs: ecs("f35i"),
+            high_alpha: None,
             engine_y: 0.0,
         },
         // F-15I Ra'am: 37,000 lb + 22,665 lb, wing 608 ft², span 42.8 ft (the F-15I REAL row, TO 1F-15E-1, USAF);
@@ -858,6 +874,7 @@ pub fn all() -> [Jet; 4] {
             high_aspect: false,
             tail_strike: tail_strike("f15i"),
             ecs: ecs("f15i"),
+            high_alpha: high_alpha("f15i"),
             engine_y: 0.71,
         },
     ]
@@ -905,6 +922,7 @@ pub fn baz() -> Jet {
         limits: limits::F15C,
         tail_strike: tail_strike("f15c"),
         ecs: ecs("f15c"),
+        high_alpha: high_alpha("f15c"),
         ..raam
     }
 }
@@ -986,6 +1004,8 @@ pub struct Controls {
     pub wind: Vec3,
     /// A category III load aboard: the CAT III limiter's α at 1 g, deg ([`limits::cat3_cn`]); None: category I.
     pub cat3_alpha: Option<f64>,
+    /// The flight's inputs to the jet's own handling at high angle of attack ([`Jet::high_alpha`]); None: the tables'.
+    pub high_alpha: Option<super::high_alpha::Inputs>,
 }
 
 impl Jet {
@@ -1137,10 +1157,16 @@ impl Jet {
         let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(c.wind), ..*b });
         let qbar = 0.5 * a.rho as f64 * flow.v * flow.v;
         let mach = flow.v / a.sound as f64;
-        let mut coeffs = coefficients(&flow, &c.surfaces, &self.airframe);
+        let high = self.high_alpha.zip(c.high_alpha.as_ref());
+        // The ailerons roll the jet by the share its own handling leaves them.
+        let da = c.surfaces.da * high.map_or(1.0, |(h, _)| h.lateral(flow.alpha));
+        let mut coeffs = coefficients(&flow, &Surfaces { da, ..c.surfaces }, &self.airframe);
         self.at_speed(&mut coeffs, mach, flow.alpha);
         if let Some(n) = self.nose_down {
             coeffs.cm += n.at(flow.alpha);
+        }
+        if let Some((h, _)) = high {
+            coeffs.cm += h.cm(flow.alpha);
         }
         if let Some(a) = c.cat3_alpha {
             coeffs.cn += limits::cat3_cn(flow.alpha, flow.beta.to_radians(), a);
@@ -1152,6 +1178,8 @@ impl Jet {
         // c.g.; reborn's uses the wheels' height plus the gear clearance, about the same).
         ground_effect(&mut coeffs, flow.alpha, ground_z - b.pos.z, self.airframe.b, self.aspect_ratio());
         let (fa, ma) = force_moment(&coeffs, qbar, &self.airframe);
+        let ma = high
+            .map_or(ma, |(h, i)| h.moment(ma, &flow, mach, alt / super::FT, -c.surfaces.da / super::fcs::DA_MAX, i));
         let (fg, mg, loads) = if c.gear_down {
             self.gear.forces(b, ground_z, &self.wheels(c), &TYRES, anchors)
         } else {

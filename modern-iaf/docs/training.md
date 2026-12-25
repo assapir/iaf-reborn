@@ -1113,20 +1113,21 @@ random pick), which stays as it is; the cockpit shows both.
   seed)` takes its answer through `failures::from_course`: `engine_fire_roll` and `engine_fire` the fire (on the roll
   `after_s` into it, in the air after lift-off), `flameout`, `hydraulic` system A or B and `epu` (the F-15I's
   `emer_gen`) both generators with or without the emergency power's automatic start (`seed` picks), `electrical` the main generator, `flight_controls` the standby
-  gains, `gear_fault` the gear fault, `trim_runaway` and `xfer_pump` their own failures, `hydraulic_leak` a leak in one of
+  gains, `cas` (the F-15s) a CAS axis or a ratio (`seed` picks), `gear_fault` the gear fault, `trim_runaway` and `xfer_pump` their own failures, `hydraulic_leak` a leak in one of
   PC1 A or B, PC2 A or B or UTL B (`seed` picks). `sim_flight.gd` `_check_ride_emergency` calls it at a check ride's start and
   plans the answer with the mission's own failures.
 - The dev hook: `sim_flight.gd` `start_failure(id)` starts it at once (`IafFlight.start_failure`).
 
 The one rule for all three is `Failure::allowed`, on the jet's `jets::Systems`: the F-35I has no EPU and no F-16
 hydraulic systems (its surfaces move on their own electric actuators), so `hyd_a`, `hyd_b`, `gen_both` and `gen_epu`
-are refused for it (`no_hydraulic_systems`, `no_epu`). The F-15I has them all, each in its own terms (TO 1F-15E-1
+are refused for it (`no_hydraulic_systems`, `no_epu`). The F-15s have a CAS in place of the FLCS: `standby_gains` is refused for
+them (`no_standby_gains`), the CAS's and the ratios' failures for every other jet (`no_cas`). They have the others, each in their own terms (TO 1F-15E-1
 section III[^raam-to]; the table's F-15I rows and flight-model.md §9.25): system A is PC1, system B the utility
 system's circuit A, the main generator its left generator, the EPU its emergency generator.
 
 **At its start** the jet lights MASTER CAUTION and the voice says "Warning" for a failure that lights a red warning
-light (the fire, the flameout, the F-16s' hydraulics, the standby gains) and "Caution" for the generators and the
-F-15I's hydraulics (`Failure::warning`);
+light (the fire, the flameout, the F-16s' hydraulics, the standby gains) and "Caution" for the generators, the
+F-15s' hydraulics and their flight controls (`Failure::warning`);
 the recording gets a `failure` event with its id.
 
 | failure (`id`) | the jets | what the pilot sees | what it does in the sim | the recovery the sim answers to | source |
@@ -1148,7 +1149,9 @@ the recording gets a `failure` event with its id.
 | trim runaway (`trim_runaway`) | all | none | the roll trim runs to its stop; the trim switch no longer moves it | hold the stick against it and land | the sim's own |
 | transfer pump (`xfer_pump`) | F-15I | TRANSFER PUMP | the left wing tank feeds by gravity alone | watch the fuel, land | TO 1F-15E-1 section III; which tank: inferred |
 | hydraulic leak (`leak_pc1_a` … `leak_utl_b`) | F-15I | the circuit's caution light (PC1 A / B, PC2 A / B, UTL B) | the reservoir level sensing shuts the circuit; a B circuit's leak shuts A first for 5 s | no action; land | TO 1F-15E-1 p. 1-20[^raam-to]; the 5 s inferred |
-| standby gains (`standby_gains`) | all | STBY GAINS and the FLCS light, STBY GAIN and FLCS ADC FAIL on the fault list, FLCS FAULT (the F-35I: FCS DEGD) | the flight controls take fixed gains, those of sea level at 600 kt with the gear handle up and 230 kt with it down, the leading-edge flaps at 0° and 15° | 1 g, AOA 12° or less, 240 to 650 kt with the gear up, FLCS RESET, land as soon as practical | p. 3-108[^haf3]; the F-35I's: inferred |
+| CAS axis (`cas_pitch`, `cas_roll`, `cas_yaw`) | the F-15s | CAS PITCH, CAS ROLL or CAS YAW and FLT CONTR, MASTER CAUTION; with the yaw axis LAT STK LMT (the Ra'am) | the axis drops off line, pitch or yaw with roll (flight-model.md §9.26) | slow below 250 kt; the axis' CAS switch OFF, then ON (the RESET), roll last: it holds once the fault is over (30 s, inferred), the Baz's once only; land straight in | pp. 1-28A, 1-29, 3-24, 3-25[^raam-to]; TO 1F-15A-1 p. 3-25 |
+| pitch or roll ratio (`pitch_ratio`, `roll_ratio`) | the F-15s | PITCH RATIO or ROLL RATIO and FLT CONTR; the pitch ratio indicator at 0.2 (inferred) | felt with that axis' CAS off: a heavy stick | slow below 250 kt; the ratio's switch to EMERG, the indicator at 0.3 to 0.5; with the pitch CAS off too a flat approach at 18 units | pp. 3-9, 3-24[^raam-to] |
+| standby gains (`standby_gains`) | the F-16s, the F-35I | STBY GAINS and the FLCS light, STBY GAIN and FLCS ADC FAIL on the fault list, FLCS FAULT (the F-35I: FCS DEGD) | the flight controls take fixed gains, those of sea level at 600 kt with the gear handle up and 230 kt with it down, the leading-edge flaps at 0° and 15° | 1 g, AOA 12° or less, 240 to 650 kt with the gear up, FLCS RESET, land as soon as practical | p. 3-108[^haf3]; the F-35I's: inferred |
 
 Not modelled: a reset that brings a generator back or leaves the standby gains (ELEC CAUTION RESET and FLCS RESET
 are taken and do not clear the failure; the manual allows that a reset may work, p. 3-108, p. 3-44), a dual hydraulic
@@ -1630,7 +1633,7 @@ the approach fixes are ours (inferred), placed away from the borders; a steerpoi
 | 3.1 Waypoint navigation | 08:00, clear | four steerpoints at 15,000 ft, 420 kt; the last on the runway's line, 15 NM out (12 at Ramat David) | the route on time, a straight-in | `steerpoint_miss`, `altitude_error`, `time_on_target` |
 | 3.2 Low-level navigation | 08:00, clear | four steerpoints at 500 ft above the ground, 420 kt | the low route, a climb, a straight-in | `steerpoint_miss`, `low_level_height_error`, `time_on_target` |
 | 3.3 Instrument approach | 08:00, `weather` heavy: the cloud deck from about 450 m above the ground to 5,500 m ([../../docs/rendering.md](../../docs/rendering.md) §10.1) | two fixes on the runway's line: 12 NM at 5,000 ft and 10 NM at 3,000 ft above the field (under the 3° glide path, which it meets at about 9.4 NM), 300 kt | the departure in cloud, the TACAN to the fixes, the ILS to the decision height (200 ft) and a landing | `localizer_deviation`, `glideslope_deviation`, `approach_speed_error`, `touchdown_distance` |
-| 3.4 Systems failures | 08:00, clear | lesson 3.1's first two steerpoints at 12,000 ft | the F-16s: `gen_main`, `standby_gains`, `gen_epu`, `hyd_b` at 180, 330, 480 and 600 s after the lift-off; the F-35I and the F-15I: `gear_fault` on the roll at 100 kt, `gen_main`, `standby_gains` (§15) | `emergency_checklist`, `altitude_error` |
+| 3.4 Systems failures | 08:00, clear | lesson 3.1's first two steerpoints at 12,000 ft | the F-16s: `gen_main`, `standby_gains`, `gen_epu`, `hyd_b` at 180, 330, 480 and 600 s after the lift-off; the F-35I: `gear_fault` on the roll at 100 kt, `gen_main`, `standby_gains`; the F-15s: `gear_fault`, `gen_main`, `cas_pitch` (§15) | `emergency_checklist`, `altitude_error` |
 | 3.5 At night | 20:00, clear | lesson 3.2's at 1,000 ft above the ground | the low route by night, the goggles or the night camera | `steerpoint_miss`, `low_level_height_error` |
 | 3.6 Check ride 3 | 20:00, clear | 3.1's first two steerpoints, 3.2's last two at 1,000 ft above the ground, 3.3's fixes | phases 1 to 3, the check ride's emergency (§13.4) | phases 1 to 3's (§13.1) |
 
@@ -1648,7 +1651,7 @@ the systems failures add their steps there.
 | `low_level_height_error` | on the legs between two low steerpoints, the largest difference of the height above the ground from the leg's `agl_ft`, ft; the 1 NM round each steerpoint left out |
 | `localizer_deviation`, `glideslope_deviation` | the largest deviation in dots from 4 NM out down to 200 ft above the field, heading for the runway; one dot is half the ADI's full scale (1.25° of localizer, 0.35° of glide slope, `instruments::pnp_bars`), on the sim's ILS: a 3° path[^aim-gs] down to the lineup point along the runway's heading (`sim_bases::GLIDE_PATH_DEG`, the bases' iaf.ibx `GlidePath`, read by `iaf_flight::airbase::ils`) |
 | `approach_speed_error` | from the last steerpoint (the second fix) to the gear down, the largest difference of the calibrated airspeed (`iaf_avionics::release::kcas`) from 300 kt |
-| `emergency_checklist` (§16.6's, with the systems failures' steps) | a landing on a runway after the failure (every failure); `gen_epu` the displays dark, then back (the `power` column below 2, then 2: the EPU on by hand); `standby_gains` 12° of angle of attack at most, 230 to 650 kt calibrated with the gear up; `gear_fault` at most the jet's gear limit (`gear_limit.kcas`) + 10 kt calibrated |
+| `emergency_checklist` (§16.6's, with the systems failures' steps) | a landing on a runway after the failure (every failure); `gen_epu` the displays dark, then back (the `power` column below 2, then 2: the EPU on by hand); `standby_gains` 12° of angle of attack at most, 230 to 650 kt calibrated with the gear up; the F-15s' CAS and ratio failures 260 kt calibrated at most from 120 s after the failure (inferred); `gear_fault` at most the jet's gear limit (`gear_limit.kcas`) + 10 kt calibrated |
 
 **The calls** name the next task only: the take-off and the turn to steerpoint 1, each steerpoint's pass
 (`steerpoint:<n>`, the next leg's figure), the climb into cloud (`alt:6000`) and the fixes, each failure as it comes

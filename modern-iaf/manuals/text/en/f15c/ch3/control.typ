@@ -22,7 +22,7 @@ Move the throttles only from the afterburner to MIL#to[page 3-10].
 - *At negative g* neutral controls recover the jet; rudder with the roll does it faster#to[page 3-10].
 
 #in-sim[
-  - *The limiter* holds the angle of attack below 25.2°, so a departure takes a load or a manoeuvre it cannot hold (@handling-high-aoa).
+  - *No limiter* keeps the jet from the stall when you fly by hand. It departs, spins and recovers as this procedure says (@handling-high-aoa).
   - *The tone* beeps from 30° a second of yaw with the gear up, at its fastest at 60°, and stops below 30°.
-  - *#term("Not modelled").* The F-15's own spins and auto-rolls.
+  - *#term("Not modelled").* Auto-rolls.
 ]

@@ -110,6 +110,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   contact (a raid inside one beam cell shows as one return with its count; RAM resolves it) and SS / BST in ACM; the
   HUD's window 5 shows `P` for the Python 5. The factor, the cell and the letter are inferred (the TO names no
   numbers).
+- **The F-15s at high angle of attack, their flight control failures and the Ra'am's displays (2026-12-25, the user, 25 Dec:
+  "everything is partially modeled - why not the same level of the f16s?"; [flight-model.md](flight-model.md) §9.28,
+  [training.md](training.md) §15, [docs/f15i.md](../../docs/f15i.md) §4.6):** both F-15s buffet, rock, depart, spin and
+  recover by section VI of their flight manuals, and full aft stick stalls them (no limiter by hand); a CAS axis or a
+  ratio fails with its caution, its steps in the notebook and in the systems lesson; the notebook has the out-of-control
+  steps. The Ra'am's TGT IR steps WHOT, BHOT and TV with the track word; its TEWS format shows and sets the
+  countermeasures programs. Open: how they feel by hand (flown by tests only).
 - **The F-15I Ra'am's fuel, flight control, brake, ECS and compass systems (2026-12-21, the user, 21 Dec: "FINISH THE
   F15I. there should be NO GAPS"; [docs/f15i.md](../../docs/f15i.md) §4.1, [flight-model.md](flight-model.md) §9.26):**
   the F-15E's tanks with their transfer order, the fuel control panel (CONF TANK / WING / CTR, EXT TRANS, CFT emergency

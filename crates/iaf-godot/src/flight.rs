@@ -1609,6 +1609,8 @@ impl IafFlight {
         d.set("internal_fuel_kg", ac.internal_fuel_kg());
         d.set("stalled", s.stalled);
         d.set("buffet", s.buffet);
+        // The F-15s' buffet at high angle of attack, 0…1 (the stores' over it), which shakes the cockpit's view.
+        d.set("buffet_level", ac.buffet_level());
         d.set("drag_x", s.drag_x);
         d.set("over_g", s.over_g);
         d.set("on_ground", s.on_ground);

@@ -15,7 +15,8 @@
     "gear_fault": {"at": "roll", "window_s": [3, 8], "jets": ["f35i", "f15i", "f15c"], "label": {"en": "Landing gear fault", "he": "תקלת כן נסע"}},
     "epu": {"at": "airborne", "window_s": [120, 900], "jets": ["f16d", "f16i"], "label": {"en": "Flight on the EPU", "he": "טיסה על ה-EPU"}},
     "emer_gen": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Flight on the emergency generator", "he": "טיסה על גנרטור החירום"}},
-    "flight_controls": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Flight control fault", "he": "תקלת בקרת טיסה"}},
+    "flight_controls": {"at": "airborne", "window_s": [120, 900], "jets": ["f16d", "f16i", "f35i"], "label": {"en": "Flight control fault", "he": "תקלת בקרת טיסה"}},
+    "cas": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Flight control fault", "he": "תקלת בקרת טיסה"}},
     "trim_runaway": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Trim runaway", "he": "בריחת קיזוז"}},
     "xfer_pump": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Fuel transfer pump failure", "he": "תקלה במשאבת העברת הדלק"}},
     "hydraulic_leak": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Hydraulic leak", "he": "דליפה הידראולית"}},
@@ -98,7 +99,7 @@
       {"id": "steerpoints", "title": {"en": "Waypoint navigation", "he": "ניווט בנקודות ציון"}, "line": {"en": "Waypoints at medium altitude with the ICP and the DED.", "he": "נקודות ציון בגובה בינוני עם ה-ICP וה-DED."}, "lines": {"f15c": {"en": "Waypoints at medium altitude with the up-front display.", "he": "נקודות ציון בגובה בינוני עם התצוגה הקדמית."}}, "items": ["steerpoint_miss", "altitude_error", "time_on_target"]},
       {"id": "low_level", "title": {"en": "Low-level navigation", "he": "ניווט בגובה נמוך"}, "line": {"en": "A route of waypoints at low level.", "he": "מסלול של נקודות ציון בגובה נמוך."}, "items": ["steerpoint_miss", "low_level_height_error", "time_on_target"]},
       {"id": "instruments", "title": {"en": "Instrument approach", "he": "גישת מכשירים"}, "line": {"en": "In cloud: the TACAN and ILS approaches.", "he": "בעננים: גישות TACAN ו-ILS."}, "items": ["localizer_deviation", "glideslope_deviation", "approach_speed_error", "touchdown_distance"]},
-      {"id": "systems", "title": {"en": "Systems failures", "he": "תקלות מערכות"}, "line": {"en": "Hydraulic and electrical failures, flown on the standby instruments.", "he": "תקלות הידראוליות וחשמליות, בטיסה על מכשירי הגיבוי."}, "items": ["emergency_checklist", "altitude_error"], "emergencies": ["hydraulic", "gear_fault", "electrical", "epu", "emer_gen", "flight_controls", "trim_runaway", "xfer_pump", "hydraulic_leak"]},
+      {"id": "systems", "title": {"en": "Systems failures", "he": "תקלות מערכות"}, "line": {"en": "Hydraulic and electrical failures, flown on the standby instruments.", "he": "תקלות הידראוליות וחשמליות, בטיסה על מכשירי הגיבוי."}, "items": ["emergency_checklist", "altitude_error"], "emergencies": ["hydraulic", "gear_fault", "electrical", "epu", "emer_gen", "flight_controls", "cas", "trim_runaway", "xfer_pump", "hydraulic_leak"]},
       {"id": "night", "kind": "night", "jets": ["f16d", "f16i", "f35i", "f15i"], "title": {"en": "At night: low-level navigation", "he": "בלילה: ניווט בגובה נמוך"}, "line": {"en": "Low-level navigation by night.", "he": "ניווט בגובה נמוך בלילה."}, "items": ["steerpoint_miss", "low_level_height_error"]},
       {"id": "check", "kind": "check", "night": true, "title": {"en": "Check ride 3", "he": "טיסת מבחן 3"}, "line": {"en": "Everything of phases 1 to 3, at night.", "he": "כל שלבים 1 עד 3, בלילה."}}
     ]},

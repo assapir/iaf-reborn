@@ -1618,7 +1618,7 @@ Ra'am until its own tables replace them (inferred: the lift factor's fit takes t
 | fuel consumption | the -229's 0.76 / 1.94 lb/(lbf·h) × (1 + 0.333 M) at military and × (1 + 0.169 M) at maximum, × √θ (`EngineSpec::tsfc_lapse`), × a factor by height, 1 at sea level, 0.88–0.95 at 10,000–40,000 ft (`jets::RAAM_TSFC_ALT`, `EngineSpec::tsfc_alt`) | the shape: Mattingly's TSFC for a low-bypass mixed-flow turbofan[^mattingly]; the factor by height fit to appendix A (below) |
 | drag index | one TO index is ΔCD 2.04 × 10⁻⁴ on the F-15's 608 ft² at Mach 0.8, × the store curve by Mach (§9.18); the CFTs are 20.1 (TO fig. A1-1), so a TO index is flown as its excess over 20.1 | fit; the cruise table's index columns and the combat ceilings' spread both ask for it |
 | final approach α | 10.83° (`jets::RAAM_FINAL_ALPHA`) | fit: the α that flies TO fig. B8-1's sample, 174.1 kt at 50,000 lb with the flaps 30° down, the TO's on-speed AOA being 20–22 units (open: units to degrees, below) |
-| α limit | the F-16's 25.2° | inferred: the F-15E has no limiter; "departures should not be encountered below 30 units AOA" (TO) |
+| α limit | by hand none, 38 units with full aft stick; an autopilot loop keeps the F-16's 25.2° | §9.28 |
 | flaps | 30° down with the flap switch below 250 KCAS; blown up past 250, they stay up until below 240 (`Jet::flap_switch`); the F-16's flap increments carried linearly from 20° to 30° (§9.16); 6 s of travel, the F-16's flap rate | sourced: the speeds (TO, "Flap System"); the 30°, the F-15's "trailing-edge flaps with a maximum downward deflection of 30°" (NASA, an F-15 test jet[^tm4604]; the TO gives no angle, so the F-15E's is taken as the same, inferred); inferred: the deflection's lift, drag and moment, the travel time |
 | chord | 191.33 in (15.94 ft) | second-hand: the F-15 A–D's %MAC formula as the FlightGear F-15's JSBSim model quotes it from its USAF sources[^fg-f15] |
 | inertia | TP-1538's × weight × (42.8 / 30)² (§9.9) | inferred; within 10 % of the FlightGear F-15's 28,700 / 165,100 / 187,900 slug-ft² at 28,000 lb scaled to the same weight (second-hand[^fg-f15]), so kept |
@@ -1977,13 +1977,14 @@ behind the consoles":
   tank and transfers tank 1, the wings, the external tanks and the CFTs in the TO's order, `refuel_f15` fills at NORM
   only. The F-16s' tanks and feed are unchanged. The Ra'am's c.g. stays at its reference (the CFTs' transfer "is
   sequenced to automatically maintain the aircraft center of gravity", TO p. 1-11).
-- `fcs.rs`: `Pilot::cas` (`Cas`) changes the control laws only on the Ra'am: an axis' CAS off, the ratios at EMERG,
-  the mechanical ARI and the rudder travel limiter above Mach 1.5. `CasPanel` holds the switches, T/O TRIM and the BIT.
+- `fcs.rs`: `Pilot::cas` (`Cas`) changes the control laws only on the F-15s: an axis' CAS off, the ratios at EMERG or
+  failed, the mechanical ARI and the rudder travel limiter above Mach 1.5. `CasPanel` holds the switches, T/O TRIM and the BIT.
 - `gear.rs`: `F15Brakes` scales the brakes for the anti-skid, PULSER, OFF and the emergency handle, and sets the
   steering's 15° or 45° range; the hook moves.
 - `ecs.rs`: the cabin's pressure, the LOX and hypoxia, the cockpit temperature, the anti-g suit; `instruments.rs`
   `Ahrs`: the AHRS heading.
-- `failures.rs`: `trim_runaway` runs the roll trim to its stop on any 6-DoF jet.
+- `failures.rs`: `trim_runaway` runs the roll trim to its stop on any 6-DoF jet; the F-15s' own flight control failures
+  (`cas_pitch`, `cas_roll`, `cas_yaw`, `pitch_ratio`, `roll_ratio`: [training.md](training.md) §15).
 
 They run on the twin's buses and hydraulics (`twin.rs`, §9.25): the transfer pumps on the main buses, the CFT
 emergency transfer on the emergency generator; the ratios on PC1 or PC2 and the hook on the utility system, each above
@@ -2093,6 +2094,47 @@ points ("chart …") 127 are within 1 × their tolerance and all within 2.1 ×.
   afterburner's thrust at Mach 0.4.
 - A penalty on a drag that falls with the lift, and a lift axis that ends at 0.75: the slow turns, at a lift coefficient of about 1.06,
   came out up to 11 % high.
+
+### 9.28 The F-15s at high angle of attack (2026-12-25)
+
+Both F-15s have a handling of their own near and past the stall, from section VI of TO 1F-15E-1[^to-f15e] (pp. 6-1 to 6-9) and of
+TO 1F-15A-1 (pp. 6-1 to 6-8). The rules are `sixdof/high_alpha.rs`, the figures the definition's `high_alpha`
+(`shared/extra/planes/f15/airframe.json`, the Baz's differences in `f15c/airframe.json`), each with its page under `notes`.
+The F-16s, the F-35I and the other jets have no such table and fly as in §9.11.
+
+**By hand only.** An autopilot loop (the autopilot, the automatic landing, the instructor's demonstration, an AI pilot)
+keeps the F-16's limiter at 25.2° and never gets near the stall (inferred: the real jet's autopilot has no such limit).
+
+| what the pilot meets | the Ra'am | the Baz where it differs |
+|---|---|---|
+| buffet, light at first, then constant from 23 units; with the gear or the flaps down from 23 | from 15 units | from 18 units |
+| external stores: buffet earlier (2 units, inferred) and stronger (1.4 times, inferred) | yes | the same |
+| wing rock and a fading lateral stick | above 30 units | the same |
+| full aft stick | 38 units | 45 units |
+| directional instability: a sideslip grows into a nose slice | 40 to 44 units, Mach 0.45 to 0.76 | Mach 0.50 to 0.76 |
+| a heavy wing: the jet yaws and rolls away from it with aft stick | little under 5,000 lb·ft, at once over 7,000; less below 20,000 ft | the same |
+| lateral stick against the yaw of a departed jet, not aft | a spin in seconds; sooner with a centreline tank | the same |
+| oscillatory spin, 60 to 90 deg/s | controls neutral end it in 1½ turns | the same |
+| flat spin, 75 to 135 deg/s at 70 to 90 units | only full lateral stick with the yaw ends it: 2½ turns, 11 s, 4,100 ft | 3,700 ft |
+| full ailerons at any fore and aft stick (the spin recovery mode) | 5 s after 41.5 deg/s, to 30 deg/s | above 60 deg/s, to 30 deg/s |
+| inverted spin: full forward stick with full lateral stick or pedal | 42 deg/s; controls neutral end it | the same |
+
+A jet held at full aft stick with no heavy wing does not spin, whatever the lateral stick and the pedals do (p. 6-6A). No
+departure begins below 30 units (p. 6-6).
+
+**What is inferred.** No public F-15 report gives the moments of a spin as numbers (NASA CR-3478 prints plots, §9.24). The TOs give
+angles, rates, turns, times and heights; the moments that produce them are set to match, and only those results are
+sourced. The gauge's units are the second-hand fit of §9.20's tones (0.7728 · α + 12.22). The inverted spin's "-55 to -60
+units" is read as degrees: in the gauge's units it would be −87°.
+
+**The view shakes** with the buffet: `IafFlight.state()` `buffet_level` (0 to 1, more with stores) moves the cockpit's
+camera by 0.12° at most at full strength (`terrain_view.gd` `BUFFET_DEG`, inferred).
+
+**Not modelled:** the autoroll (a rudder roll at 20 to 30 units that goes on with the controls neutral), the low-rate spin
+mode, the gauge's lag in a manoeuvre.
+
+Tests: `crates/iaf-flight/tests/high_alpha.rs` flies each row on both jets; `every_other_jet_flies_as_before` holds the
+other jets, and the F-15s on an autopilot loop, to positions, speeds and angles recorded before the table existed.
 
 [^to-f15a]: USAF, TO 1F-15A-1, *F-15A/B/C/D Aircraft, Block 7 and up*, 15 January 1984, change 5 of 1 March 1986, Internet
     Archive: https://archive.org/details/f-15-a-b-c-d-block7-flight-manual

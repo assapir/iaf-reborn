@@ -46,7 +46,7 @@ The speed brake is a large panel on the top of the fuselage, behind the canopy. 
 - *Gear up: departure.* A lower beeping tone from 30° a second of yaw rate, at its fastest at 60° a second#to[page 1-30].
 
 #in-sim[
-  - *Control laws.* The sim flies the #jet.short with a control system that commands g with the stick and limits the angle of attack, standing for the CAS and the mechanical system together. It holds the angle of attack below 25.2°, and the load factor within +9 and −3~g, or +8~g with the conformal tanks (@limits-g). How the jet flies is in @handling-general.
+  - *Control laws.* The sim flies the #jet.short with a control system that commands g with the stick, standing for the CAS and the mechanical system together. It holds the load factor within +9 and −3~g, or +8~g with the conformal tanks (@limits-g). The stick fully back takes the jet past the stall: nothing limits the angle of attack but the autopilot. How the jet flies is in @handling-general and @handling-high-aoa.
   - *CAS.* #key("PITCH CAS (OFF / ON)"), #key("ROLL CAS (OFF / ON)") and #key("YAW CAS (OFF / ON)"). Pitch off: #then[a slower, less damped pitch response, the stick moving the stabilators without a g command.] Roll off: #then[the ailerons by the stick alone.] Yaw off: #then[no yaw damping.] ON again is the reset.
   - *Ratios.* At EMERG the ratios lock mid-range and the interconnect is off; it shows with the CAS off. Above Mach 1.5 the limiter halves the pedals' travel.
   - *Trim.* #key("Roll trim left") and #key("Roll trim right") trim the roll, #row("RUD_TRIM") the rudder. The pitch is trimmed by itself. #row("TO_TRIM") held brings the roll and the rudder trim to the take-off position.
@@ -54,5 +54,6 @@ The speed brake is a large panel on the top of the fuselage, behind the canopy. 
   - *Flaps.* #key("Flaps up / down"). The flaps go 30° down in about 6 seconds.
   - *Speed brake.* #key("Speedbrakes open (hold)") opens it, to 60°, and #key("Speedbrakes close") closes it.
   - *A hit.* Flaps damaged: #then[the flap switch does nothing.] Speed brake damaged: #then[it closes and stays closed.] All flight controls lost: #then[the surfaces stay where they were.]
-  - *#term("Not modelled").* The full roll travel in a spin; the limiter's light. A failure of the flight controls is in @emergency-flight-controls.
+  - *Spin recovery.* In a spin the ailerons get their full travel at any fore and aft stick position (@handling-high-aoa).
+  - *#term("Not modelled").* The limiter's light. A failure of the flight controls is in @emergency-flight-controls.
 ]

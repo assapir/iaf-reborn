@@ -2093,7 +2093,7 @@
         {
           "id": "gains_f15",
           "when": [
-            "failure:standby_gains"
+            "failure:cas_pitch"
           ],
           "jets": [
             "f15i",

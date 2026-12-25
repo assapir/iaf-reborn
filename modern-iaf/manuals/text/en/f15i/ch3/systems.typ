@@ -120,7 +120,9 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
   - #row("CAS_PITCH"), #row("CAS_ROLL"), #row("CAS_YAW"), #row("PITCH_RATIO") and #row("TO_TRIM") work as in @flight-controls.
   - Damage to the flight controls #sym.arrow.r *the console says "Total flight control": the control surfaces stay where they are, and the stick does nothing.* Eject.
   - A course's check ride can give a trim runaway #sym.arrow.r *the roll trim runs to its stop and the trim switch has no effect.* Hold the stick against the roll and land.
-  - #term("Not modelled"): the CAS's three channels and its failures by itself, the rudder cables.
+  - *A simulated CAS failure* #sym.arrow.r *the axis drops off, a pitch or yaw axis with the roll, with its caution*; the yaw axis lights LAT STK LMT too. Slow below 250 kt. Set the axis's switch to OFF, then ON, roll last: it holds once the fault is over, after about 30 seconds (inferred). Fly a straight-in approach.
+  - *A simulated ratio failure* #sym.arrow.r *the pitch or roll ratio falls to 0.2 (inferred), with its caution.* Slow below 250 kt and set the ratio's switch to EMERG.
+  - #term("Not modelled"): the CAS's three channels, the rudder cables.
 ]
 
 === Speed brake and boarding steps <emergency-speed-brake>

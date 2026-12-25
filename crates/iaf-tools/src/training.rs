@@ -2104,6 +2104,10 @@ pub const APPROACH_KT: f64 = 300.0;
 /// The standby gains' limits (training.md §15): an angle of attack of 12° at most, 240 to 650 kt with the gear up.
 const STBY_AOA_DEG: f64 = 12.0;
 const STBY_KT: [f64; 2] = [240.0, 650.0];
+/// The F-15s' flight control failure: below this, kt (TO 1F-15E-1 p. 3-24), from this long after it, s (inferred: the
+/// lesson's cruise with the throttles brought back).
+const CAS_KT: f64 = 250.0;
+const CAS_SLOW_S: f64 = 120.0;
 
 /// A steerpoint of the mission's route: its place in the engine frame, its altitude (m), its planned speed (km/h),
 /// on a low-level leg the height above the ground it is flown at (`agl_ft`, ft), and whether it is the route's target
@@ -2501,6 +2505,13 @@ fn flown(
                             touchdowns().any(|(_, k, _)| k > i),
                         ]
                     }
+                    // The F-15s' CAS axes and ratios: slowed below 250 kt (TO 1F-15E-1 p. 3-24), and a landing.
+                    l if l.starts_with("cas_") || l.ends_with("_ratio") => vec![
+                        rest.iter()
+                            .filter(|x| own(x) && !x.on_ground && x.t >= s[i].t + CAS_SLOW_S)
+                            .all(|x| kcas(x) <= CAS_KT + 10.0),
+                        touchdowns().any(|(_, k, _)| k > i),
+                    ],
                     "gear_fault" => vec![
                         rest.iter()
                             .filter(|x| own(x) && !x.on_ground)

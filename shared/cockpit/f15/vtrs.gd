@@ -15,9 +15,11 @@ const MODES := {6: "OFF", 7: "STBY", 8: "RUN"}
 func draw(d) -> void:
 	var ink: Color = d.ink()
 	var v: Dictionary = d.vtrs()
-	_centred(d, 66.0, 16.0, "RECORD OPTIONS", ink)
-	d.text(Vector2(14.0, 23.0), "FRONT COCKPIT", SIZE, ink)
-	d.text(Vector2(118.0 - d.text_width("AFT COCKPIT", SIZE), 23.0), "AFT COCKPIT", SIZE, ink)
+	# The titles over PB1's and PB15's legends, clear of the MPCD's bezel.
+	var y: float = d.pb_centre(1).y - 8.0
+	_centred(d, 66.0, y - 7.0, "RECORD OPTIONS", ink)
+	d.text(Vector2(3.0, y), "FRONT COCKPIT", SIZE, ink)
+	d.text(Vector2(129.0 - d.text_width("AFT COCKPIT", SIZE), y), "AFT COCKPIT", SIZE, ink)
 	var picks: PackedInt64Array = v.picks
 	for i in v.options.size():
 		var pb := int(v.options[i][0])
@@ -32,6 +34,7 @@ func draw(d) -> void:
 	d.legend_pb(10, "AUTO", bool(v.auto))
 	if v.cue:
 		_centred(d, 66.0, 66.0, "NO RECORD OPTION", ink)
+	v.titles_y = y
 	d.shown.vtrs = v
 
 

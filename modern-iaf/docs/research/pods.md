@@ -240,8 +240,8 @@ F-15I's: "pods: ok".
   infrared, high-definition television and an infrared marker[^lm-aeots]. No public source shows a TV camera in the
   baseline EOTS, whether the Adir has the Advanced EOTS (open), or the TFLIR format's polarity control (open). The
   game shows the EOTS's FLIR white-hot, with no polarity or TV control.
-- **F-15I:** its TGT IR format shows the FLIR white-hot (docs/f15i.md §4.6); a polarity or TV control on it is not
-  started (the format's layout is in the non-public TO 1F-15E-34).
+- **F-15I:** its TGT IR format steps the same three pictures on PB17 (docs/f15i.md §4.6); the button and the track word's
+  place are inferred (the format's layout is in the non-public TO 1F-15E-34).
 - **How the game draws it:** a camera at the pod, through one monochrome pass
   (`shared/cockpit/pod_video.gdshader`, `terrain_view.gd` `_update_eo_video`) that the F-16 TGP, the F-15I's TGT IR and
   the F-35I's TFLIR draw: the FLIR the surfaces' heat

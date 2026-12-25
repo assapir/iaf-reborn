@@ -720,7 +720,7 @@ conformal tanks: STOP / NORM, and an emergency transfer switch L / NORM / R. A s
   military power or 0.95 in maximum. Cruise at 12 units, endurance at 14.5; holding 250 kt, penetration 300 kt.
 - **Landing:** on speed at 20–22 units; 13° of pitch for the aerodynamic brake, 15° at most (the tail).
 - **High angle of attack:** buffet at about 18 units; no departure was met below 30 units; the full stall is above 45
-  units at 100 kt or less.
+  units at 100 kt or less. Built: [flight-model.md](../flight-model.md) §9.28.
 - **Out of control:** controls neutral, throttles to military if in afterburner. A spin: full lateral stick with the
   yaw. Eject by 10,000 ft above the ground (p. 3-10). The seat's envelope is 0–600 kt.
 

@@ -1259,15 +1259,9 @@ def stick(mats):
 
 
 def tub(mats):
-    """The seat's cushion; its ejection handles: yellow arches with dark webs at the cushion's front corners, as the photos show them,
-    over the plainer ones of the shell's seat."""
+    """The seat's cushion and its ejection handles, the Ra'am's."""
     r.cushion(mats)
-    for s in (-1, 1):
-        arch = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.pi, 17)]
-        kit.sweep(f"ejectm_handle{s}", mats.yellow, kit.rounded_rect(0.026, 0.013, 0.004),
-                  [(s * 0.2375, 0.4765 + 0.080 * u, -0.752 + 0.102 * v) for u, v in arch], ref=(1, 0, 0))
-        kit.sweep(f"ejectm_web{s}", mats.knob, [(0.076 * u, 0.098 * v) for u, v in arch],
-                  [(s * 0.2375 - 0.0095, 0.4765, -0.752), (s * 0.2375 + 0.0095, 0.4765, -0.752)], ref=(0, 1, 0))
+    r.tub(mats)
 
 
 def hidden_labels():

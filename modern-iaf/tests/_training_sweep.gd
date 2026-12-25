@@ -433,7 +433,7 @@ func _taxi_back(tv: Node, lineup: Vector2, hdg: float) -> void:
 ## The gear stuck down or the flight controls on fixed gains: the jet flown by hand, slow (the emergency tab's limits:
 ## the autopilot's NAV flies 350 kt true at the least, and its laws know neither).
 func _slow(tv: Node) -> bool:
-	return ["gear_fault", "standby_gains"].any(func(f): return tv.addon._failures_seen.has(f))
+	return ["gear_fault", "standby_gains", "cas_pitch"].any(func(f): return tv.addon._failures_seen.has(f))
 
 
 ## The hand pilot's stick and throttle for this frame: heading `hdg`, a vertical speed `vs` (m/s), `kt`

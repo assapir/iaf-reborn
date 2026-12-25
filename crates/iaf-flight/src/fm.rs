@@ -99,6 +99,14 @@ impl Fm {
         }
     }
 
+    /// The F-15s' buffet at high angle of attack ([`SixDof::buffet_level`]); 0 on the original model.
+    pub fn buffet_level(&self) -> f64 {
+        match self {
+            Fm::SixDof(s) => s.buffet_level(),
+            _ => 0.0,
+        }
+    }
+
     /// The 6-DoF's limits so far ([`SixDof::limits`]); none on the original model.
     pub fn limits(&self) -> Option<crate::sixdof::flight::LimitsState> {
         match self {

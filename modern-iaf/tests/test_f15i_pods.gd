@@ -211,6 +211,11 @@ func _tgt_ir(tv: Node, w, c) -> void:
 	m.queue_redraw()
 	await frames(5)
 	check(int(m.f15.shown.get("tgt_ir", {}).get("zoom", 0)) == z + 1, "PB19 zooms in (%d -> %s)" % [z, m.f15.shown])
+	# PB17: WHOT, BHOT, the television and back; the shared video pass takes the mode.
+	for v in [1, 2, 0]:
+		m.press(4)
+		await frames(3)
+		check(int(pass_mat.get_shader_parameter("video")) == v, "PB17: the pod's picture %d" % v)
 	# CZ slaves the pod to the SPI; a slew takes it off; lasing, the HUD's target is the pod's point.
 	w.select_ag()
 	await fly(tv, 0.5)
@@ -236,6 +241,10 @@ func _tgt_ir(tv: Node, w, c) -> void:
 	check(
 		not w.tgp_slaved and w.eo.laser and at != null, "slewed and lasing: %s %s %s" % [w.hud_mode, w.eo_on_ground, at]
 	)
+	m.queue_redraw()
+	await frames(3)
+	var word := String(m.f15.shown.get("tgt_ir", {}).get("track", ""))
+	check(word in ["AREA", "POINT", "INR"] and word == String(c.eo.track_mode), "TGT IR: the track word (%s)" % word)
 	if at != null:
 		var target: Dictionary = c.hud._real_in.get("target", {})
 		var hud_at: Vector2 = target.get("at") if target.get("at") != null else Vector2.INF
@@ -273,6 +282,19 @@ func _ew(tv: Node, w, c) -> void:
 	await frames(3)
 	var shown: Dictionary = mp.f15.shown.get("twd", {})
 	check(shown.get("maw", []).size() == 1, "TEWS: the MAW's M and its class (%s)" % [shown])
+	check(int(shown.get("count", 0)) == shown.get("labels", []).size() + 1, "TEWS: the warning counts as a threat")
+	# PB16: the CMDS's programs page, PB1 BQ, PB18 a step up: what the CMS runs; PB16 again: the threats.
+	mp.press(5)
+	mp.press(11)
+	var bq := int(w.ews.cmds_state().programs[int(w.ews.cmds_state().program) - 1][0])
+	mp.press(3)
+	mp.queue_redraw()
+	await frames(3)
+	var page: Dictionary = mp.f15.shown.get("cmds_page", {})
+	check(not page.is_empty() and page.rows[0][0] == str(bq + 1), "TEWS PB16: the program set (%s)" % [page])
+	mp.press(4)
+	mp.press(5)
+	check(not w.ews.cmds_state().page.on, "PB16 again: the threats")
 	var open: bool = w.ews.twd_state().open
 	mp.press(1)  # PB20: mfd.gd's button 1, the top row's left one
 	check(w.ews.twd_state().open != open, "PB20: PRI / OPEN")

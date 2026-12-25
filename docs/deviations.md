@@ -743,6 +743,8 @@ Original and ours behave the same in each of these.
   "second1".."second5") and stands still while it fires. The exe keys and follows the entries the same way
   (`FUN_004c3a10` → `FUN_004a5250`, the end timer `FUN_004a58a0`; docs/mission-runtime.md §3.4).
 - **F-16 / Lavi spin:** they never spin in the original (the deep stall is a Physics option).
+- **The F-15s on the 6-DoF flight model** (Physics option) buffet, depart, spin and recover by their flight manuals
+  (modern-iaf/docs/flight-model.md §9.28).
 - **Flight model:** everything listed as "not changed by better physics" in flight-model.md §10.
 - **Weapons** (weapons.md):
   - Shift+[ / Shift+] cycle forward like [ / ];
