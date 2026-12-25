@@ -29,6 +29,12 @@
   "engine_spool": [3.0, 5.0, 0.0, 0.9],
   "gear_limit": { "kcas": 300, "mach": 0.65 },
   "tail_strike": { "deg": 15, "aft_m": 7.3 },
+  "high_alpha": {
+    "full_aft": 45,
+    "buffet": {"clean": [18, 23]},
+    "unstable": {"mach": [0.5, 0.76]},
+    "recovery": {"above": 60, "after_s": 0, "below": 30}
+  },
   "gun_rounds": 940,
   "weapons": {
     "modern": "always",
@@ -51,6 +57,7 @@
     "gear_limit": "300 KCAS with the gear extended, clean or with missiles and conformal tanks (TO fig. 5-4; 250 KCAS with other stores, not modelled); the Mach 0.65 the F-16's (inferred)",
     "tail_strike": "the 6-DoF: at most 15 deg of pitch on the runway (TO section II, landing); the tail's end 7.3 m behind the main wheels as the F-15I's (inferred)",
     "weapons": "research/f15baz.md §2.3; AIM-7 is carried with tanks on stations 2, 5 and 8 (TO p. 5-8A), so the Ra'am's \"!tank\" (an F-15E limit) is waived. single_release: one bomb a press, as the F-15I: no PAIRS / SGL control is known (inferred)",
+    "high_alpha": "the Baz's differences by TO 1F-15A-1: full aft stick 45 units and over, buffet from about 18 units (p. 6-3), directionally unstable from Mach 0.50 (p. 6-5), the spin recovery mode above 60 deg/s at once (p. 6-7)",
     "gun_rounds": "M61A1: 940 rounds (TO fig. A1-1)",
     "receptacle": "the F-15I's: the slipway in the left wing root (TO pp. 1-17 to 1-18 name it; the point read off our F-15I model, inferred)",
     "receptacle_door": "the hydraulic slipway door (TO pp. 1-17 to 1-18)",

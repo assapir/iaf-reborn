@@ -260,7 +260,19 @@
         {"title": {"en": "FLIGHT CONTROLS (CAS)", "he": "בקרת טיסה (CAS)"}, "steps": [
           {"en": "Odd handling: do not turn the CAS off", "he": "טיסה חריגה: אין לכבות את ה־CAS"},
           {"en": "Slow below 250 kt; smooth inputs", "he": "האטה אל מתחת ל־250 קשר; תנועות עדינות"},
+          {"en": "A CAS axis dropped off: its CAS switch OFF, then ON, roll last; off again: leave it", "he": "ציר CAS נפל: המתג שלו OFF ואז ON, ‏ROLL אחרון; נפל שוב: להשאיר"},
+          {"en": "LAT STK LMT: no more than half the stick's sideways travel", "he": "LAT STK LMT: עד חצי ממהלך הסטיק לצדדים"},
+          {"en": "PITCH RATIO light: its gauge below 0.4, or hard to control: PITCH RATIO — EMERG; the gauge reads 0.3 to 0.5", "he": "נורית PITCH RATIO: המחוון מתחת ל־0.4 או קושי בשליטה: PITCH RATIO — ‏EMERG; המחוון מראה 0.3 עד 0.5"},
+          {"en": "ROLL RATIO light, hard to control: ROLL RATIO — EMERG", "he": "נורית ROLL RATIO וקושי בשליטה: ROLL RATIO — ‏EMERG"},
+          {"en": "PITCH RATIO at EMERG and the pitch CAS off: a flat approach at 18 units", "he": "PITCH RATIO ב־EMERG וה־CAS כבוי בציר PITCH: גישה שטוחה ב־18 יחידות"},
           {"en": "LAND STRAIGHT-IN", "he": "נחיתה בגישה ישירה"}
+        ]},
+        {"title": {"en": "OUT OF CONTROL, SPIN", "he": "אובדן שליטה, סחרור"}, "steps": [
+          {"en": "THROTTLES — back to MIL", "he": "מצערות — אחורה ל־MIL"},
+          {"en": "Stick and pedals — smoothly to NEUTRAL, hands off", "he": "סטיק ודוושות — בעדינות למרכז, בלי ידיים"},
+          {"en": "A steady tone, the nose turning: a spin. Stick FULL to the side of the turn, not forward or aft", "he": "צליל רציף והאף מסתובב: סחרור. סטיק עד הסוף לצד הסיבוב, לא קדימה ולא אחורה"},
+          {"en": "The tone stops: stick to NEUTRAL, let the jet pick up speed", "he": "הצליל נפסק: סטיק למרכז, המטוס צובר מהירות"},
+          {"en": "Still out of control at 10,000 ft above the ground: EJECT", "he": "עדיין אין שליטה ב־10,000 רגל מעל הקרקע: נטישה"}
         ]},
         {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
@@ -368,9 +380,19 @@
         ]},
         {"title": {"en": "FLIGHT CONTROLS (CAS)", "he": "בקרת טיסה (CAS)"}, "steps": [
           {"en": "Odd handling, the jet under control: do not turn the CAS off", "he": "טיסה חריגה והמטוס בשליטה: אין לכבות את ה־CAS"},
-          {"en": "CAS dropped off: one reset, no repeated ones; smooth inputs", "he": "ה־CAS נפל: איפוס אחד בלבד; תנועות עדינות"},
+          {"en": "Slow below 250 kt; smooth inputs", "he": "האטה אל מתחת ל־250 קשר; תנועות עדינות"},
+          {"en": "A CAS axis dropped off: one reset (its CAS switch OFF, then ON, roll last), no repeated ones", "he": "ציר CAS נפל: איפוס אחד בלבד (המתג שלו OFF ואז ON, ‏ROLL אחרון)"},
+          {"en": "PITCH RATIO light: its gauge below 0.4, or hard to control: PITCH RATIO — EMERG; the gauge reads 0.3 to 0.5", "he": "נורית PITCH RATIO: המחוון מתחת ל־0.4 או קושי בשליטה: PITCH RATIO — ‏EMERG; המחוון מראה 0.3 עד 0.5"},
+          {"en": "ROLL RATIO light, hard to control: ROLL RATIO — EMERG", "he": "נורית ROLL RATIO וקושי בשליטה: ROLL RATIO — ‏EMERG"},
           {"en": "Try the approach speed high up; PITCH RATIO at EMERG and the CAS off: a flat approach at 18 units", "he": "ניסוי מהירות הגישה בגובה; ‏PITCH RATIO ב־EMERG וה־CAS כבוי: גישה שטוחה ב־18 יחידות"},
           {"en": "LAND STRAIGHT-IN", "he": "נחיתה בגישה ישירה"}
+        ]},
+        {"title": {"en": "OUT OF CONTROL, SPIN", "he": "אובדן שליטה, סחרור"}, "steps": [
+          {"en": "THROTTLES — back to MIL", "he": "מצערות — אחורה ל־MIL"},
+          {"en": "Stick and pedals — smoothly to NEUTRAL, hands off", "he": "סטיק ודוושות — בעדינות למרכז, בלי ידיים"},
+          {"en": "A steady tone, the nose turning: a spin. Stick FULL to the side of the turn, not forward or aft", "he": "צליל רציף והאף מסתובב: סחרור. סטיק עד הסוף לצד הסיבוב, לא קדימה ולא אחורה"},
+          {"en": "The tone stops: stick to NEUTRAL, let the jet pick up speed", "he": "הצליל נפסק: סטיק למרכז, המטוס צובר מהירות"},
+          {"en": "Still out of control at 10,000 ft above the ground: EJECT", "he": "עדיין אין שליטה ב־10,000 רגל מעל הקרקע: נטישה"}
         ]},
         {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},

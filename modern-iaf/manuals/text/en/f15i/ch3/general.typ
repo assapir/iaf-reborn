@@ -25,5 +25,5 @@ A fault shows on the red warning lights, on the amber caution lights with the ma
   - Damage #then[lights #row("lamp_master_caution_0") and sounds the jet's voice warning] (for example, "Warning, engine fire left" or "right" for a fire; the full list of calls is in @warnings). A missile's hit also shakes the jet.
   - Damage can take: either engine (it stops, or it burns), either afterburner, the fuel (a leak), the hydraulics, the flight controls, the generators, the flaps, the speed brake, the gear, the instruments, the #term("HUD") and the weapons. The left and right engines are hit apart.
   - The jet's cautions light the caution lights panel, show on the right #term("MPD"), and light MASTER CAUTION (@warnings).
-  - #term("Not modelled"): the other failures this chapter names that come without damage (a stall, an engine control fault, a boost pump, the #term("CAS")).
+  - #term("Not modelled"): the other failures this chapter names that come without damage (a stall, an engine control fault, a boost pump).
 ]

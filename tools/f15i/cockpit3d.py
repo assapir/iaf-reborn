@@ -131,7 +131,6 @@ def outline_px(pts, py0):
 CZ = -0.60  # the consoles' top (0.60 m under the eye; inferred, as the F-35I's 0.57)
 SILL_X = 0.52  # the rails' middle: the canopy's 0.58 m outside half-width less the frame (inferred)
 FLOOR_Z = -1.06
-SEAT_PAN = (-0.20, 0.24, -0.80)  # the cushion's aft and front edge (y) and its top (z)
 # The centre stick: its boot in the floor (x, y, z) and the grip's top 0.55 m above it (inferred: the stick between
 # the knees, its grip at the thighs' height, as the photos show the F-15E's).
 STICK_FOOT = (0.0, 0.36, FLOOR_Z + 0.06)
@@ -1645,13 +1644,15 @@ def stick(mats):
 
 
 def tub(mats):
-    """The ejection handles on the seat's sides (ACES II: yellow and black loops). The floor's outline, the walls
-    and the seat's frame are FlightGear's (setup's cockpit_fg.glb); the cushion and the footwell over them: well()."""
-    ya, yf, zt = SEAT_PAN
+    """The ejection handles: yellow arches with dark webs at the cushion's front corners, as the Baz's photos of 2005 show the
+    same seat (docs/f15i.md §4.1 "The seat and the footwell"), over the plainer ones of the shell's seat. The floor's outline, the
+    walls and the seat's frame are FlightGear's (setup's cockpit_fg.glb); the cushion and the footwell over them: well()."""
     for s in (-1, 1):
-        loop = [(s * 0.262 + s * 0.012 * math.sin(a), yf - 0.05 + 0.05 * (1 - math.cos(a)),
-                 zt + 0.07 + 0.03 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
-        kit.sweep(f"ejectm_handle{s}", mats.yellow, kit.rounded_rect(0.012, 0.012, 0.004), loop)
+        arch = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.pi, 17)]
+        kit.sweep(f"ejectm_handle{s}", mats.yellow, kit.rounded_rect(0.026, 0.013, 0.004),
+                  [(s * 0.2375, 0.4765 + 0.080 * u, -0.752 + 0.102 * v) for u, v in arch], ref=(1, 0, 0))
+        kit.sweep(f"ejectm_web{s}", mats.knob, [(0.076 * u, 0.098 * v) for u, v in arch],
+                  [(s * 0.2375 - 0.0095, 0.4765, -0.752), (s * 0.2375 + 0.0095, 0.4765, -0.752)], ref=(0, 1, 0))
 
 
 def console_legends():

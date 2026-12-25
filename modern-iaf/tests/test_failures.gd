@@ -13,7 +13,8 @@
 #     the gear stays down), and the F-16-only failures
 #     refused with their reason;
 #   - the F-15I in its own terms (TO 1F-15E-1 pp. 3-23, 3-32): both generators on the emergency generator, its AUTO
-#     failed until EMER GEN at MAN, PC1 at zero, UTL A with the emergency gear handle.
+#     failed until EMER GEN at MAN, PC1 at zero, UTL A with the emergency gear handle; a CAS axis dropped with its
+#     cautions and reset, a failed pitch ratio locked by EMERG, no standby gains; the buffet at high angle of attack.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_failures.gd --log-file <temp>
 extends "res://tests/test_mvp.gd"
@@ -293,6 +294,7 @@ func raam(tv: Node) -> void:
 		bool(tv.flight.twin_power().emer_gen) and power.call() == 2,
 		"F-15I gen_epu: EMER GEN at MAN brings it and the displays (%d)" % power.call()
 	)
+	await _cas(tv)
 	await _air(tv)
 	await _fail(tv, "hyd_a")
 	var h: Dictionary = tv.flight.hydraulics()
@@ -330,3 +332,38 @@ func raam(tv: Node) -> void:
 	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
 	await fly(tv, 10.0)
 	check(tv.cockpit.gear_legs.all(func(v): return int(v) == 0), "F-15I: RESET, the gear back up by its handle")
+
+
+## The F-15s' flight control failures (TO 1F-15E-1 pp. 3-24, 3-25) through the cockpit's switches.
+func _cas(tv: Node) -> void:
+	await _air(tv)
+	check(tv.flight.start_failure("standby_gains") == "no_standby_gains", "F-15I: no standby gains, a CAS")
+	await _fail(tv, "cas_pitch")
+	await fly(tv, 0.5)
+	var on: PackedStringArray = tv.flight.f15_cautions()
+	check(
+		"CAS PITCH" in on and "CAS ROLL" in on and "FLT CONTR" in on and not "CAS YAW" in on,
+		"F-15I cas_pitch: the pitch axis off, roll with it (%s)" % [on]
+	)
+	await fly(tv, 31.0)
+	for axis in ["cas_pitch", "cas_roll"]:
+		for v in [0.0, 1.0]:
+			tv.cockpit_3d.clickable._system_put(axis, v)
+			await fly(tv, 0.1)
+	on = tv.flight.f15_cautions()
+	check(not "CAS PITCH" in on and not "CAS ROLL" in on, "F-15I cas_pitch: the fault over, both reset (%s)" % [on])
+	await _air(tv)
+	await _fail(tv, "pitch_ratio")
+	await fly(tv, 0.5)
+	check("PITCH RATIO" in tv.flight.f15_cautions(), "F-15I pitch_ratio: PITCH RATIO")
+	# Full aft stick: the buffet shakes the cockpit's view.
+	await _air(tv, 0.3)
+	check(float(tv.flight.state().buffet_level) == 0.0, "F-15I: no buffet in level flight")
+	tv.stick = Vector2(0.0, 1.0)
+	var most := 0.0
+	for i in 40:
+		tv.stick = Vector2(0.0, 1.0)
+		await fly(tv, 0.1)
+		most = maxf(most, float(tv.flight.state().buffet_level))
+	check(most > 0.5, "F-15I: a full pull buffets (%.2f)" % most)
+	tv.stick = Vector2.ZERO

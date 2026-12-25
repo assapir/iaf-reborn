@@ -65,7 +65,7 @@ To go on: climb to a safe height and follow @emergency-fire#to[page 3-9].
 
 With the #term("CAS") on, the take-off may go on. With the CAS off, the stick forces are high and the nose wheel lifts late: an abort is preferred. The aileron-rudder interconnect (#term("ARI")) does not work with the CAS off#to[page 3-9].
 
-#in-sim[The pitch ratio and the CAS work as in @flight-controls. #term("Not modelled"): a failure of the pitch ratio itself.]
+#in-sim[The pitch ratio and the CAS work as in @flight-controls. A simulated failure of the ratio is in @emergency-flight-controls.]
 
 === Tyre failure on take-off <emergency-tyre-takeoff>
 #state("full")

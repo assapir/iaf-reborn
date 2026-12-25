@@ -18,6 +18,7 @@ pub mod fcs;
 pub mod flight;
 pub mod fuel;
 pub mod gear;
+pub mod high_alpha;
 pub mod jets;
 pub mod limits;
 pub mod start;

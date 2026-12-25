@@ -96,6 +96,7 @@ func _f15_body(tv: Node, jet: String) -> void:
 	_stick_glove(tv.cockpit_3d, jet)
 	_glove_follows(tv.cockpit_3d, jet)
 	_stick_clears_cushion(tv.cockpit_3d, jet)
+	_eject_loops_in_reach(tv.cockpit_3d, jet)
 	if jet.begins_with("f15c"):
 		_elbow_out(tv.cockpit_3d, jet)
 
@@ -498,6 +499,42 @@ func _stick_glove(c3d: Node3D, jet: String) -> void:
 				moved > 100,
 				"%s: the stick key %s moves the right arm (%d vertices)" % [jet, m.get_blend_shape_name(key), moved]
 			)
+
+
+## The F-15s' ejection loops stand out of the seat where a click finds them: of the points of EJECT_HANDLE, a third or
+## more are seen from the eye past the seat, the cushion and the walls (the pilot's body takes no clicks).
+func _eject_loops_in_reach(c3d: Node3D, jet: String) -> void:
+	var handle: MeshInstance3D = c3d.find_child("EJECT_HANDLE", true, false)
+	check(handle != null, "%s: the ejection loops" % jet)
+	if handle == null:
+		return
+	var inv := c3d.global_transform.affine_inverse()
+	var k := 100.0 / float(c3d.meta.scale)
+	var to := func(mi: MeshInstance3D) -> Transform3D:
+		return Transform3D(Basis.from_scale(Vector3.ONE * k)) * inv * mi.global_transform
+	var eye: Vector3 = inv * c3d.get_viewport().get_camera_3d().global_position * k
+	var points: PackedVector3Array = to.call(handle) * handle.mesh.get_faces()
+	var box := AABB(points[0], Vector3.ZERO)
+	for p in points:
+		box = box.expand(p)
+	box = box.grow(10.0).expand(eye)
+	var solid := PackedVector3Array()
+	for mi: MeshInstance3D in c3d.find_children("*", "MeshInstance3D", true, false):
+		if mi == handle or handle.is_ancestor_of(mi) or not mi.is_visible_in_tree() or mi.mesh == null:
+			continue
+		if c3d.pilot_body != null and (mi == c3d.pilot_body or c3d.pilot_body.is_ancestor_of(mi)):
+			continue
+		var xf: Transform3D = to.call(mi)
+		if (xf * mi.get_aabb()).intersects(box):
+			solid.append_array(xf * mi.mesh.get_faces())
+	var mesh := TriangleMesh.new()
+	mesh.create_from_faces(solid)
+	var seen := 0
+	var of := 0
+	for i in range(0, points.size(), maxi(1, points.size() / 300)):
+		of += 1
+		seen += 1 if mesh.intersect_segment(eye, points[i].lerp(eye, 0.005)).is_empty() else 0
+	check(seen * 3 >= of, "%s: the ejection loops seen from the eye (%d of %d points)" % [jet, seen, of])
 
 
 ## An F-15's stick, over its whole travel, passes the seat cushion's cut-out (tools/f15i/cockpit3d.py cushion: the

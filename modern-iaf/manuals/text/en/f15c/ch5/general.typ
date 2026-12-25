@@ -25,7 +25,7 @@ The jet shows no bad handling at its greatest weight. The control system hides t
 The flight manual gives these angles of attack for flight without its charts: 12 units for the best cruise and 14.5 units for the greatest endurance#to[page 2-9].
 
 #in-sim[
-  - *The control system.* The stick commands g, and a limiter holds the angle of attack below 25.2° and the load factor within +9 and −3~g, or +8~g with the conformal tanks. The control laws are the F-16's on the F-15's lift, drag and inertia (inferred).
+  - *The control system.* The stick commands g, within +9 and −3~g, or +8~g with the conformal tanks. The control laws are the F-16's on the F-15's lift, drag and inertia (inferred). Near and past the stall the jet has a handling of its own (@handling-high-aoa).
   - *Trim.* The control system holds the commanded g, so the jet needs little pitch trim.
   - *CAS off.* The jet flies on the mechanical controls: pitch slower and less damped, roll by the stick alone, no yaw damping. EMERG on a ratio locks it mid-range (@flight-controls).
   - *Weight.* A heavier jet turns and climbs less, and approaches faster (@handling-performance).

@@ -17,7 +17,7 @@ use super::start::{Canopy, Phase, Start as Sequence};
 use super::twin::{self, LEFT, RIGHT, TwinSystems};
 use crate::aircraft::{ApView, Controls, Crash, Euler, Start, State};
 use crate::atmosphere::air;
-use crate::units::{G, LB};
+use crate::units::{FT, G, LB};
 use crate::{Envelope, Params, Vec3};
 
 /// The game's military throttle (the original's `MILITARY`).
@@ -411,7 +411,9 @@ impl SixDof {
             brakes: Brakes::default(),
         };
         s.autopilot.f15c = jet.tank_set != TankSet::F16 && !jet.f15e_systems;
-        s.fcs = Fcs::new(jet.g_limits, jet.roll.map(|r| (r, jet.airframe.b))).with_alpha_max(jet.alpha_max);
+        s.fcs = Fcs::new(jet.g_limits, jet.roll.map(|r| (r, jet.airframe.b)))
+            .with_alpha_max(jet.alpha_max)
+            .with_high_alpha(jet.high_alpha);
         if st.airborne {
             s.controls = Controls { throttle: MILITARY, gear_down: false, ..Controls::default() };
             s.gear = GEAR_UP;
@@ -1031,6 +1033,8 @@ impl SixDof {
         let v = b.att.rotate(b.vel);
         self.arrest.step([hook.x, hook.y], r.brakes.hook >= 1.0 && self.on_ground, v.x.hypot(v.y));
         let rate = crate::aircraft::ROLL_TRIM_RATE as f64;
+        r.cas.drop_axes(self.failures.cas_faults());
+        r.cas.ratio_failed = self.failures.ratios_failed();
         r.cas.step(dt, self.on_ground, self.parking_brake, &mut self.roll_trim, rate);
         if self.ap_panel.paddle {
             r.cas.interrupt_bit();
@@ -1069,10 +1073,10 @@ impl SixDof {
         let b = &self.body;
         let (rho, _, sound) = atmosphere(-b.pos.z);
         let v = b.vel.length();
-        let qbar_psf = 0.5 * rho * v * v * 0.020885;
-        let ratio = if cas.pitch_emerg { super::fcs::RATIO_EMERG } else { super::fcs::pitch_ratio(qbar_psf) };
+        let ratio = cas.pitch_ratio(0.5 * rho * v * v);
         let limited = v / sound >= super::fcs::RUDDER_LIMIT_MACH;
-        Some((ratio, cas.pitch_emerg, cas.roll_emerg, limited, r.cas.to_trim_light(self.roll_trim)))
+        let [pitch, roll] = cas.ratio_failed;
+        Some((ratio, cas.pitch_emerg || pitch, cas.roll_emerg || roll, limited, r.cas.to_trim_light(self.roll_trim)))
     }
 
     /// The flaps' travel, 0 up … 1 down (the flap position lights: the surfaces, not the switch).
@@ -1085,7 +1089,7 @@ impl SixDof {
     /// light. Empty on another jet. The sim's systems give these: the generators and the boost system (p. 1-18A), the
     /// engine controls in SEC (L / R ENG CONTR, ATDP), the oil at or under 8 psi (L / R OIL PRESS, p. 1-8), the
     /// utility pumps (L / R PUMP) and a PC pump low (HYD alone, "an indication", p. 1-21), FUEL LOW, BINGO FUEL, XFER
-    /// PUMP, the CAS axes off, the ratios at EMERG, ANTI-SKID, HOOK, OXY LOW (p. 3-48).
+    /// PUMP, the CAS axes off, LAT STK LMT, the ratios failed or at EMERG, ANTI-SKID, HOOK, OXY LOW (p. 3-48).
     pub fn cautions15(&self) -> Vec<&'static str> {
         let (Some(r), Some(rat)) = (self.f15.as_ref(), self.ratios15()) else { return Vec::new() };
         if self.twin_split() && !self.twin_sys.power.essential {
@@ -1136,6 +1140,8 @@ impl SixDof {
             add(!r.cas.engaged[k], legend);
             flt |= !r.cas.engaged[k];
         }
+        // A rudder servo's fault is one of its causes (TO 1F-15E-1 p. 3-25); the Baz has no such light.
+        add(self.failures.cas_faults()[2], "LAT STK LMT");
         add(rat.1, "PITCH RATIO");
         add(rat.2, "ROLL RATIO");
         flt |= rat.1 || rat.2;
@@ -1829,15 +1835,7 @@ impl SixDof {
             wheels: self.failed_wheels(&c, hyd[1], dt),
             gear_down,
             stores_cd: self.stores_cd + if self.structure >= Stress::Damage { DAMAGED_DI } else { 0.0 },
-            stores_roll: (self.stores_moment
-                + self.tank_moment
-                    * crate::aircraft::tank_share(
-                        self.fuel_kg() as f32,
-                        (self.tanks.internal() * LB) as f32,
-                        (self.tanks.capacity() * LB) as f32,
-                    ) as f64)
-                * G
-                * -self.accel_g.z,
+            stores_roll: self.asymmetry() * G * -self.accel_g.z,
             stores_cd_asym: self.stores_cd_asym,
             engine_on: if self.twin_split() {
                 self.split.on[0] || self.split.on[1]
@@ -1846,6 +1844,7 @@ impl SixDof {
             },
             // One engine of a twin dead: half the thrust (a twin's split: each engine's own, `Split`).
             thrust_k: if bits & 0xc != 0 && !self.twin_split() { 0.5 } else { 1.0 },
+            high_alpha: self.high_alpha_inputs(af, &pilot),
             wind: air,
             // From the CAT III line at the jet's load factor (it rises with g, figure 1-44).
             cat3_alpha: (self.cat3_load && self.jet.limits.categories)
@@ -1931,6 +1930,43 @@ impl SixDof {
         self.check_ground(was_on_ground, gear_down, ground_z);
         let cas_kt = crate::atmosphere::cas(flow.v as f32, alt as f32) as f64 * 1.943844;
         self.check_limits(was_on_ground, cas_kt, flow.v / sound, ground_z, dt);
+    }
+
+    /// The stores' lateral moment with their tanks' fuel left, kg·m, positive with the right wing heavy.
+    fn asymmetry(&self) -> f64 {
+        self.stores_moment
+            + self.tank_moment
+                * crate::aircraft::tank_share(
+                    self.fuel_kg() as f32,
+                    (self.tanks.internal() * LB) as f32,
+                    (self.tanks.capacity() * LB) as f32,
+                ) as f64
+    }
+
+    /// What the jet's own handling at high angle of attack needs ([`super::high_alpha`]): None on a jet without it, on
+    /// the wheels, and while an autopilot loop flies (its limiter keeps the jet out of it).
+    fn high_alpha_inputs(&self, af: &super::body::Airframe, pilot: &Pilot) -> Option<super::high_alpha::Inputs> {
+        (self.jet.high_alpha.is_some() && !self.ap_flying && !self.on_ground).then(|| super::high_alpha::Inputs {
+            t: self.t,
+            stick: (pilot.stick_x, pilot.stick_y),
+            pedal: pilot.pedal,
+            asym_ftlb: self.asymmetry() / (LB * FT),
+            tank: self.tanks.ctr_cap > 0.0,
+            low: self.low_speed_setting(),
+            airframe: Some(*af),
+        })
+    }
+
+    /// The buffet of a jet with its own handling at high angle of attack, 0…1 (its stores' above 1); 0 on every other
+    /// jet and on the ground.
+    pub fn buffet_level(&self) -> f64 {
+        let Some(h) = self.jet.high_alpha.filter(|_| !self.on_ground) else { return 0.0 };
+        h.buffet(self.body.alpha().to_degrees(), self.low_speed_setting(), self.stores_cd > 0.0)
+    }
+
+    /// The gear or the flaps down.
+    fn low_speed_setting(&self) -> bool {
+        self.gear < GEAR_UP || self.tef > 1.0
     }
 
     /// The c.g., fraction of the chord ([`limits::xcg`]).
@@ -2659,6 +2695,50 @@ mod tests {
         run(&mut f, 10.0);
         assert_eq!(f.lever_stop, [0, 0]);
         assert!((f.engine.power - f.engine2.power).abs() < 1.0);
+    }
+
+    #[test]
+    fn the_f15s_cas_and_ratio_failures() {
+        use super::Failure;
+        use crate::sixdof::fcs::{RATIO_EMERG, RATIO_FAILED};
+        let run = |f: &mut SixDof, s: f64| (0..(s * 60.0) as usize).for_each(|_| f.step(1.0 / 60.0));
+        for jet in [raam(), crate::sixdof::jets::baz()] {
+            // The pitch axis drops and takes roll (TO 1F-15E-1 p. 1-29); a RESET holds once the fault is over.
+            let mut f = airborne(jet);
+            f.failures.start(Failure::Cas(0));
+            run(&mut f, 0.5);
+            assert_eq!(f.f15().unwrap().cas.engaged, [false, false, true]);
+            let c = f.cautions15();
+            assert!(["CAS PITCH", "CAS ROLL", "FLT CONTR"].iter().all(|l| c.contains(l)) && !c.contains(&"CAS YAW"));
+            for (after, held) in [(1.0, false), (31.0, true)] {
+                run(&mut f, after);
+                for name in ["cas_pitch", "cas_roll"] {
+                    f.set_switch(name, 0);
+                    f.set_switch(name, 1);
+                }
+                run(&mut f, 0.1);
+                assert_eq!(f.f15().unwrap().cas.engaged, [held, held, true], "{} after {after} s", jet.name);
+            }
+            // The yaw axis: roll goes too, LAT STK LMT with it (p. 3-25).
+            let mut f = airborne(jet);
+            f.failures.start(Failure::Cas(2));
+            run(&mut f, 0.5);
+            let c = f.cautions15();
+            assert!(["CAS YAW", "CAS ROLL", "LAT STK LMT"].iter().all(|l| c.contains(l)), "{c:?}");
+            // A failed pitch ratio reads low; EMERG brings it to 0.3 to 0.5, its caution on.
+            let mut f = airborne(jet);
+            f.failures.start(Failure::Ratio(0));
+            run(&mut f, 0.5);
+            assert_eq!(f.ratios15().unwrap().0, RATIO_FAILED);
+            assert!(f.cautions15().contains(&"PITCH RATIO"));
+            f.set_switch("pitch_ratio", 0);
+            assert_eq!(f.ratios15().unwrap().0, RATIO_EMERG);
+            assert!(f.cautions15().contains(&"PITCH RATIO"));
+            let mut f = airborne(jet);
+            f.failures.start(Failure::Ratio(1));
+            run(&mut f, 0.5);
+            assert!(f.cautions15().contains(&"ROLL RATIO"));
+        }
     }
 
     #[test]

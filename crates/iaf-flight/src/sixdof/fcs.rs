@@ -8,6 +8,7 @@
 //! (δr < 0).
 
 use super::aero::{Surfaces, lef_schedule};
+use super::high_alpha::HighAlpha;
 use crate::aircraft::{F16_CL_DA, F16_CLP};
 use crate::channels::Angle;
 use crate::data_set::{F16_CAT3_ROLL, Roll};
@@ -194,6 +195,11 @@ pub const F16_ALPHA_MAX: f64 = 25.2;
 /// a full pull at 150–400 kt within 2.2° of the F-35I's 50°).
 const ALPHA_RATE_LEAD: f64 = 0.6;
 
+/// The integrator's nose-down end on the F-15s flown by hand, deg.
+const HIGH_ALPHA_FLOOR: f64 = -6.0;
+/// The ailerons' travel, deg (TP-1538's).
+pub const DA_MAX: f64 = 21.5;
+
 /// The full stick's and pedals' forces, N: the ends of the gradients above (inferred: the game's stick and pedals
 /// cover each gradient's whole range; a push reaches −80 N, a pull 180 N).
 const PULL_N: f64 = 180.0;
@@ -211,6 +217,8 @@ pub struct Cas {
     /// The pitch and roll ratios locked mid-range (the ratio switch at EMERG or the hydraulic pressure lost).
     pub pitch_emerg: bool,
     pub roll_emerg: bool,
+    /// The pitch and roll ratios failed ([`RATIO_FAILED`]).
+    pub ratio_failed: [bool; 2],
     /// The mechanical aileron-rudder interconnect disengaged (a ratio at EMERG, the anti-skid OFF or PULSER with
     /// the gear handle down, on the ground).
     pub ari_off: bool,
@@ -218,9 +226,34 @@ pub struct Cas {
     pub rudder_limiter: bool,
 }
 
+impl Cas {
+    /// The pitch ratio at `qbar` Pa: EMERG locks it, also a failed one.
+    pub fn pitch_ratio(&self, qbar: f64) -> f64 {
+        match (self.pitch_emerg, self.ratio_failed[0]) {
+            (true, _) => RATIO_EMERG,
+            (_, true) => RATIO_FAILED,
+            _ => pitch_ratio(qbar * PSF),
+        }
+    }
+
+    /// The roll ratio with the gear up.
+    fn roll_ratio(&self, mach: f64, stick_y: f64) -> f64 {
+        match (self.roll_emerg, self.ratio_failed[1]) {
+            (true, _) => RATIO_EMERG,
+            (_, true) => RATIO_FAILED,
+            _ => roll_ratio(mach, stick_y, false),
+        }
+    }
+}
+
+/// Pa to lb/ft².
+const PSF: f64 = 0.020885;
 /// The pitch and roll ratios locked mid-range: "The indicator will show 0.3 to 0.5 if the pitch ratio switch is
 /// placed in EMERG or hydraulic pressure is lost" (p. 1-27); the roll ratio's "mid-range" taken alike.
 pub const RATIO_EMERG: f64 = 0.4;
+/// A failed ratio (inferred: the TO's step for a pitch ratio "below 0.4" and its "stick forces considerably higher than
+/// normal" put it low; it gives no figure).
+pub const RATIO_FAILED: f64 = 0.2;
 /// The pitch-axis loop gain, pitch-rate damping and roll-rate loop left with an axis' CAS off: the hydromechanical
 /// system alone, "reduced response" (inferred size: half).
 const CAS_OFF_K: f64 = 0.5;
@@ -254,6 +287,8 @@ pub struct CasPanel {
     /// PITCH RATIO and ROLL RATIO at EMERG.
     pub pitch_emerg: bool,
     pub roll_emerg: bool,
+    /// The pitch and roll ratios failed ([`super::failures::Failure::Ratio`]).
+    pub ratio_failed: [bool; 2],
     /// The T/O TRIM and BIT buttons held.
     pub to_trim: bool,
     pub bit_held: bool,
@@ -276,6 +311,7 @@ impl Default for CasPanel {
             engaged: [true; 3],
             pitch_emerg: false,
             roll_emerg: false,
+            ratio_failed: [false; 2],
             to_trim: false,
             bit_held: false,
             bit: 0,
@@ -297,9 +333,7 @@ impl CasPanel {
                 let i = ["cas_pitch", "cas_roll", "cas_yaw"].iter().position(|n| *n == name).unwrap_or(0);
                 self.sw[i] = b(self.sw[i]);
                 self.engaged[i] = self.sw[i] && (i != 1 || self.engaged[2]);
-                if !self.engaged[0] || !self.engaged[2] {
-                    self.engaged[1] = false;
-                }
+                self.drop_axes([false; 3]);
             }
             "pitch_ratio" => self.pitch_emerg = !b(!self.pitch_emerg),
             "roll_ratio" => self.roll_emerg = b(self.roll_emerg),
@@ -315,6 +349,14 @@ impl CasPanel {
             _ => return false,
         }
         true
+    }
+
+    /// The axes with a fault (pitch, roll, yaw) drop off line, pitch or yaw with roll.
+    pub fn drop_axes(&mut self, fault: [bool; 3]) {
+        for (e, f) in self.engaged.iter_mut().zip(fault) {
+            *e &= !f;
+        }
+        self.engaged[1] &= self.engaged[0] && self.engaged[2];
     }
 
     /// A switch's position ([`CasPanel::set`]'s values); None for another name.
@@ -381,6 +423,7 @@ impl CasPanel {
             off: self.engaged.map(|e| !e),
             pitch_emerg,
             roll_emerg,
+            ratio_failed: self.ratio_failed,
             ari_off: ari_off || pitch_emerg || roll_emerg,
             rudder_limiter: true,
         }
@@ -428,6 +471,10 @@ pub struct Fcs {
     lef: Actuator,
     // Speed brake.
     sb: Actuator,
+    /// The jet's own handling at high angle of attack ([`super::high_alpha`]), flown by hand: no limiter.
+    high: Option<&'static HighAlpha>,
+    /// Its spin recovery mode, and the time the yaw rate has been past its first figure, s.
+    recovery: (bool, f64),
 }
 
 impl Fcs {
@@ -445,12 +492,35 @@ impl Fcs {
         Fcs { alpha_shift: deg - F16_ALPHA_MAX, ..self }
     }
 
+    /// The control system of a jet with its own handling at high angle of attack (None: no change).
+    pub fn with_high_alpha(self, high: Option<&'static HighAlpha>) -> Fcs {
+        Fcs { high, ..self }
+    }
+
+    /// The flight controls' spin recovery mode is on ([`super::high_alpha::Recovery`]).
+    pub fn spin_recovery(&self) -> bool {
+        self.recovery.0
+    }
+
+    /// The F-15s' ailerons at high angle of attack (`h`): `da_c` (the roll rate's) gives way to the stick alone, whose
+    /// travel the mechanical system cuts with the stick fore or aft ([`roll_ratio`]) but not in the spin recovery mode.
+    fn high_alpha_aileron(&mut self, h: &HighAlpha, da_c: f64, pilot: &Pilot, s: &Sensors, mach: f64, dt: f64) -> f64 {
+        let (on, t) = self.recovery;
+        let t = if s.r.abs() > h.recovery.above { t + dt } else { 0.0 };
+        self.recovery = ((on && s.r.abs() > h.recovery.below) || (t > 0.0 && t >= h.recovery.after_s), t);
+        let ratio = if self.recovery.0 { 1.0 } else { pilot.cas.roll_ratio(mach, pilot.stick_y) };
+        let k = h.direct(s.alpha);
+        da_c * (1.0 - k) + pilot.stick_x.clamp(-1.0, 1.0) * DA_MAX * ratio * k
+    }
+
     /// One step of `dt` s (the rigid body's integrator step, at most 1/120 s): the surfaces' positions.
     pub fn step(&mut self, pilot: &Pilot, s: &Sensors, dt: f64) -> Surfaces {
         let s = &s.gains_view();
         let qbar_k = s.qbar / 1000.0;
         // α filter (figure 62: limited −5…30°, 10/(s + 10)), shared by the three axes.
-        let sh = self.alpha_shift;
+        // By hand the F-15s' limiter yields to the stick.
+        let high = self.high.filter(|_| pilot.g_command.is_none());
+        let sh = self.alpha_shift + high.map_or(0.0, |h| h.limit_shift(pilot.stick_y));
         let alpha_f = self.alpha_f.step(10.0, s.alpha.clamp(-5.0, 30.0 + sh), dt);
 
         // --- Pitch (figure 62(a)) ---
@@ -460,7 +530,7 @@ impl Fcs {
         // Pitch CAS off: the hydromechanical system alone, its pitch ratio scheduled for a constant g per stick
         // travel; at EMERG the ratio stays mid-range, so the stick's g is the schedule's times RATIO_EMERG over it
         // (inferred).
-        let ratio_k = if cas.off[0] && cas.pitch_emerg { RATIO_EMERG / pitch_ratio(s.qbar * 0.020885) } else { 1.0 };
+        let ratio_k = if cas.off[0] { cas.pitch_ratio(s.qbar) / pitch_ratio(s.qbar * PSF) } else { 1.0 };
         let n = pilot.g_command.map_or_else(|| table(&PITCH_GRADIENT, f) * ratio_k, |g| g - 1.0) + pilot.ap_g;
         // The MPO overrides the negative g limiter (T.O. 1F-16A-1, "MANUAL PITCH Override"): the jet's own limit
         // stays (inferred).
@@ -525,7 +595,10 @@ impl Fcs {
             self.integ = (0.5 * alpha_f.min(30.0) - dh).clamp(-25.0, 25.0);
             dh
         } else {
-            self.integ = if s.on_ground { 0.0 } else { (self.integ + (ui - G_RELIEF * over) * dt).clamp(-25.0, 25.0) };
+            // The F-15s' limiter falls by many degrees as the stick comes forward out of a stall: the integrator stops
+            // short of the nose-down stop, or it holds the jet at negative g for seconds after (inferred).
+            let floor = if high.is_some() { HIGH_ALPHA_FLOOR } else { -25.0 };
+            self.integ = if s.on_ground { 0.0 } else { (self.integ + (ui - G_RELIEF * over) * dt).clamp(floor, 25.0) };
             -(self.integ + (5.0 * u).clamp(-25.0, 25.0)) + 0.5 * alpha_f.min(30.0)
         };
         let dh = self.dh.step(20.2, 60.0, (-25.0, 25.0), dh_cmd, dt);
@@ -547,7 +620,7 @@ impl Fcs {
         // CAT III: the stick's roll command × `F16_CAT3_ROLL` (T.O. 1F-16A-1 figure 1-43).
         let stick = table(&ROLL_GRADIENT, f) * if pilot.cat3 { F16_CAT3_ROLL } else { 1.0 };
         let (da_rate, da_max) =
-            self.roll.map_or((80.0, 21.5), |(r, _)| (r.flaperon_rate, (r.flaperon.0 + r.flaperon.1) / 2.0));
+            self.roll.map_or((80.0, DA_MAX), |(r, _)| (r.flaperon_rate, (r.flaperon.0 + r.flaperon.1) / 2.0));
         let (p_cmd, ff_span) = match (self.roll, pilot.roll_rate_command) {
             (Some((r, span)), None) => {
                 self.p_ramp.set(self.t, 0.0, (stick * r.rate / full) as f32);
@@ -569,7 +642,7 @@ impl Fcs {
         // Above α 29° (the F-16's; moved with the jet's limit) the departure / spin prevention drives the ailerons
         // against the yaw rate instead.
         let trim = pilot.roll_trim * full;
-        let (roll_cmd, ff) = if alpha_f >= 29.0 + sh {
+        let (roll_cmd, ff) = if high.is_none() && alpha_f >= 29.0 + sh {
             (-8.34 * r_f, 0.0)
         } else {
             (p_cmd + trim - p_f, F16_CLP * p_cmd.to_radians() * ff_span / (2.0 * s.tas.max(30.0)) / F16_CL_DA)
@@ -577,11 +650,15 @@ impl Fcs {
         // Roll CAS off: the ailerons by the stick alone through the roll ratio (mid-range at EMERG), no rate
         // feedback (the CAS moves the stabilators only, p. 1-29: inferred as the rate loop's share).
         let mach = (2.0 * s.qbar / (1.4 * s.ps.max(1.0))).sqrt();
-        let da_c = if pilot.cas.off[1] && alpha_f < 29.0 + sh {
-            let ratio = if pilot.cas.roll_emerg { RATIO_EMERG } else { roll_ratio(mach, pilot.stick_y, false) };
+        let da_c = if pilot.cas.off[1] && (high.is_some() || alpha_f < 29.0 + sh) {
+            let ratio = pilot.cas.roll_ratio(mach, pilot.stick_y);
             (pilot.stick_x + pilot.roll_trim).clamp(-1.0, 1.0) * da_max * ratio
         } else {
             (ff + 0.12 * roll_cmd).clamp(-da_max, da_max)
+        };
+        let da_c = match high {
+            Some(h) => self.high_alpha_aileron(h, da_c, pilot, s, mach, dt),
+            None => da_c,
         };
         let da = -self.da.step(20.2, da_rate, (-da_max, da_max), da_c, dt);
 
@@ -591,6 +668,8 @@ impl Fcs {
         // rudder authority available at 15° AOA", faded from 5°, inferred); MPO above α 29°: full (figure 1-43 note 2).
         let fade = if pilot.mpo && s.alpha > 29.0 + sh {
             1.0
+        } else if let Some(h) = high {
+            h.pedal(s.alpha)
         } else if pilot.cat3 {
             ((15.0 - alpha_f) / 10.0).clamp(0.0, 1.0)
         } else {
@@ -611,7 +690,11 @@ impl Fcs {
         let ari = if ari_off { 0.0 } else { (0.075 * alpha_f - tri * ramp) * da_c };
         // Yaw CAS off: no yaw damper or sideslip feedback.
         let aug = if pilot.cas.off[2] { 0.0 } else { 0.5 * (damper + 19.32 * s.ay) };
-        let yaw_right = if alpha_f >= 29.0 + sh && !pilot.cas.off[2] { pedal - 0.75 * r_f } else { pedal + ari - aug };
+        let yaw_right = if high.is_none() && alpha_f >= 29.0 + sh && !pilot.cas.off[2] {
+            pedal - 0.75 * r_f
+        } else {
+            pedal + ari - aug
+        };
         let dr = -self.dr.step(20.2, 120.0, (-30.0, 30.0), yaw_right, dt);
 
         // --- Leading-edge flap (appendix A): 1.38 (2s + 7.25)/(s + 7.25) α − 9.05 q̄/ps + 1.45, its actuator a

@@ -141,8 +141,9 @@ What each circuit drives is on the flow diagram#to[figure 3-2, page 3-31]:
 #in-sim[
   - *A hit* on the flight controls #then[the surfaces stay where they are and the stick does nothing.] Eject.
   - *A simulated trim runaway* #then[the roll trim runs to its stop and the trim switch has no effect.] Hold the stick against the roll and land.
-  - *A simulated flight control fault* #then[the jet's control gains stay fixed, and it answers less exactly.] Use small inputs and fly a straight-in approach.
-  - *#term("Not modelled").* The failures of the CAS channels, the rudders' cables and actuators.
+  - *A simulated CAS failure* #then[the axis drops off, a pitch or yaw axis with the roll, with its caution.] Slow below 250 kt. Set the axis's switch to OFF, then ON, roll last: it holds once the fault is over, after about 30 seconds (inferred). Fly a straight-in approach.
+  - *A simulated ratio failure* #then[the pitch or roll ratio falls to 0.2 (inferred), with its caution.] Slow below 250 kt and set the ratio's switch to EMERG.
+  - *#term("Not modelled").* The CAS's three channels, the rudders' cables and actuators.
 ]
 
 === Speed brake and boarding steps <emergency-speed-brake>

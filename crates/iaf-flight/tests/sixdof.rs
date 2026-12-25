@@ -285,6 +285,7 @@ const BRAKES: Controls = Controls {
     stores_cd_asym: 0.0,
     wind: Vec3::ZERO,
     cat3_alpha: None,
+    high_alpha: None,
 };
 
 #[test]

@@ -39,7 +39,8 @@ pub enum Failure {
     /// The F-15I: both generators, and the emergency generator does not come on in AUTO: EMER GEN through ISOLATE to
     /// MAN brings it (TO 1F-15E-1 p. 3-23, step 1).
     GenEpu,
-    /// A dual air data failure: the FLCS on its standby gains (STBY GAINS, the FLCS warning light).
+    /// A dual air data failure: the FLCS on its standby gains (STBY GAINS, the FLCS warning light). The F-15s have
+    /// [`Failure::Cas`] and [`Failure::Ratio`] instead.
     StandbyGains,
     /// The landing gear stays where it is (GEAR FAIL): in the F-35A crash at Eielson on 28 January 2025 the gear did
     /// not retract after take-off (modern-iaf/docs/research/training.md §3.4).
@@ -53,10 +54,17 @@ pub enum Failure {
     /// The F-15E's hydraulic leak in a circuit of its reservoir level sensing ([`super::twin::Hydraulics::rls_off`]:
     /// PC1 A, PC1 B, PC2 A, PC2 B, UTL B; UTL A's is [`Failure::HydB`]).
     Leak(u8),
+    /// The F-15s: a CAS axis (pitch, roll, yaw) fails a second time and drops off line: CAS PITCH / ROLL / YAW; pitch
+    /// or yaw takes roll with it (TO 1F-15E-1 pp. 1-28A, 3-24; TO 1F-15A-1 p. 3-25, two channels). Its RESET holds
+    /// once the fault is over ([`CAS_FAULT_S`]).
+    Cas(u8),
+    /// The F-15s: the pitch (0) or the roll ratio (1) fails: PITCH RATIO or ROLL RATIO; its switch at EMERG locks it
+    /// mid-range (TO 1F-15E-1 pp. 3-9, 3-24).
+    Ratio(u8),
 }
 
 impl Failure {
-    pub const ALL: [Failure; 16] = [
+    pub const ALL: [Failure; 21] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -73,6 +81,11 @@ impl Failure {
         Failure::Leak(2),
         Failure::Leak(3),
         Failure::Leak(5),
+        Failure::Cas(0),
+        Failure::Cas(1),
+        Failure::Cas(2),
+        Failure::Ratio(0),
+        Failure::Ratio(1),
     ];
 
     /// The failure's name in a mission and in the recording.
@@ -94,6 +107,11 @@ impl Failure {
             Failure::Leak(2) => "leak_pc2_a",
             Failure::Leak(3) => "leak_pc2_b",
             Failure::Leak(_) => "leak_utl_b",
+            Failure::Cas(0) => "cas_pitch",
+            Failure::Cas(1) => "cas_roll",
+            Failure::Cas(_) => "cas_yaw",
+            Failure::Ratio(0) => "pitch_ratio",
+            Failure::Ratio(_) => "roll_ratio",
         }
     }
 
@@ -110,7 +128,7 @@ impl Failure {
     pub fn warning(self, systems: Systems) -> bool {
         match self {
             Failure::HydA | Failure::HydB => systems != Systems::F15,
-            Failure::Leak(_) => false,
+            Failure::Leak(_) | Failure::Cas(_) | Failure::Ratio(_) => false,
             _ => !matches!(
                 self,
                 Failure::GenMain
@@ -125,7 +143,7 @@ impl Failure {
 
     /// The one rule every screen, mission and the flight take: whether the jet has this failure. The F-16s (the EPU,
     /// hydraulic systems A and B) and the F-15I (the emergency generator, PC1, PC2 and the utility system) have them
-    /// all; the F-35I (IPP, its surfaces on their own electric actuators) has the fire, the flameout, its generator
+    /// but the CAS and its ratios (the F-15s alone) and the standby gains (the others); the F-35I (IPP, its surfaces on their own electric actuators) has the fire, the flameout, its generator
     /// and its control system's degraded mode. Err: why not.
     pub fn allowed(self, systems: Systems) -> Result<(), &'static str> {
         match self {
@@ -133,6 +151,8 @@ impl Failure {
             Failure::GenBoth | Failure::GenEpu if systems == Systems::None => Err("no_epu"),
             Failure::XferPump if systems != Systems::F15 => Err("no_transfer_pump_caution"),
             Failure::Leak(_) if systems != Systems::F15 => Err("no_hydraulic_systems"),
+            Failure::Cas(_) | Failure::Ratio(_) if systems != Systems::F15 => Err("no_cas"),
+            Failure::StandbyGains if systems == Systems::F15 => Err("no_standby_gains"),
             _ => Ok(()),
         }
     }
@@ -171,7 +191,7 @@ pub const ROLL_START_KT: f64 = 40.0;
 /// A course's emergency (`modern-iaf/data/training/course.json` `emergencies`, the check ride's pick
 /// `course::Course::check_ride_emergency`: its id, its moment `at` "roll" or "airborne", the time after it s) as the
 /// failure the flight starts. `seed` picks between the failures one emergency stands for (hydraulic system A or B; the
-/// EPU or the F-15's emergency generator starting by itself or not; the F-15's leaking circuit). None: an unknown
+/// EPU or the F-15's emergency generator starting by itself or not; the F-15's leaking circuit, its CAS axis or ratio). None: an unknown
 /// emergency.
 pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failure, When)> {
     let either = |a, b| if seed.is_multiple_of(2) { a } else { b };
@@ -182,6 +202,8 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
         "epu" | "emer_gen" => either(Failure::GenBoth, Failure::GenEpu),
         "electrical" => Failure::GenMain,
         "flight_controls" => Failure::StandbyGains,
+        "cas" => [Failure::Cas(0), Failure::Cas(1), Failure::Cas(2), Failure::Ratio(0), Failure::Ratio(1)]
+            [(seed % 5) as usize],
         "gear_fault" => Failure::GearFault,
         "trim_runaway" => Failure::TrimRunaway,
         "xfer_pump" => Failure::XferPump,
@@ -217,6 +239,10 @@ pub const RLS_B_S: f64 = 5.0;
 /// not (TO 1F-15A-1 p. 3-23, "Generator failure": "CYCLE", then OFF if it is still failed; p. 1-19: the fault gone, the
 /// switch resets the generator; TO 1F-15E-1 p. 3-23 the same).
 pub const GEN_FAULT_S: f64 = 30.0;
+
+/// A failed CAS axis' fault lasts this long, s (inferred, as [`GEN_FAULT_S`]): a RESET sooner drops off again ("it may
+/// not be possible to reengage", TO 1F-15E-1 p. 3-24).
+pub const CAS_FAULT_S: f64 = 30.0;
 
 /// What the failures read from the flight each frame.
 #[derive(Clone, Copy, Debug, Default)]
@@ -254,6 +280,8 @@ pub struct Failures {
     leak_at: [Option<f64>; 6],
     /// When the main and the standby generator (the F-15's left and right) failed; None: up.
     gen_fault: [Option<f64>; 2],
+    /// When the CAS's pitch, roll and yaw axes failed.
+    cas_at: [Option<f64>; 3],
 }
 
 impl Failures {
@@ -276,6 +304,7 @@ impl Failures {
             Failure::GenMain => self.gen_fault[0] = self.gen_fault[0].or(Some(self.t)),
             Failure::GenBoth | Failure::GenEpu => self.gen_fault = self.gen_fault.map(|g| g.or(Some(self.t))),
             Failure::Leak(c) => self.leak_at[usize::from(c)] = Some(self.t),
+            Failure::Cas(k) => self.cas_at[usize::from(k)] = Some(self.t),
             _ => {}
         }
     }
@@ -389,6 +418,16 @@ impl Failures {
         self.on(Failure::GearFault) || (self.on(Failure::HydB) && !alt_gear)
     }
 
+    /// The F-15s' CAS axes (pitch, roll, yaw) with their fault now.
+    pub fn cas_faults(&self) -> [bool; 3] {
+        self.cas_at.map(|at| at.is_some_and(|at| self.t - at < CAS_FAULT_S))
+    }
+
+    /// The F-15s' pitch and roll ratios failed.
+    pub fn ratios_failed(&self) -> [bool; 2] {
+        [self.on(Failure::Ratio(0)), self.on(Failure::Ratio(1))]
+    }
+
     /// The FLCS on its standby gains.
     pub fn standby_gains(&self) -> bool {
         self.on(Failure::StandbyGains)
@@ -426,10 +465,12 @@ mod tests {
             let f16 = match f {
                 Failure::Leak(_) => Err("no_hydraulic_systems"),
                 Failure::XferPump => Err("no_transfer_pump_caution"),
+                Failure::Cas(_) | Failure::Ratio(_) => Err("no_cas"),
                 _ => Ok(()),
             };
+            let f15 = if f == Failure::StandbyGains { Err("no_standby_gains") } else { Ok(()) };
             assert_eq!(f.allowed(Systems::F16), f16, "the Ra'am's own, {f:?}");
-            assert_eq!(f.allowed(Systems::F15), Ok(()), "the Ra'am's in its own terms");
+            assert_eq!(f.allowed(Systems::F15), f15, "the Ra'am's in its own terms, {f:?}");
         }
         assert_eq!(Failure::HydB.allowed(Systems::None), Err("no_hydraulic_systems"));
         assert_eq!(Failure::GenEpu.allowed(Systems::None), Err("no_epu"));
@@ -452,6 +493,19 @@ mod tests {
         assert!(Failure::XferPump.allowed(Systems::F16).is_err());
         f.start(Failure::GearFault);
         assert!(f.gear_held(true) && !Failure::GearFault.warning(Systems::F16));
+    }
+
+    #[test]
+    fn a_cas_axis_resets_once_its_fault_is_over() {
+        for (seed, f) in [(0, Failure::Cas(0)), (2, Failure::Cas(2)), (3, Failure::Ratio(0)), (9, Failure::Ratio(1))] {
+            assert_eq!(from_course("cas", "airborne", 1.0, seed), Some((f, When::Airborne(1.0))));
+            assert!(!f.warning(Systems::F15), "a caution");
+        }
+        let mut f = Failures::default();
+        f.start(Failure::Cas(2));
+        assert_eq!(f.cas_faults(), [false, false, true]);
+        f.step(&air(0.5), CAS_FAULT_S + 0.1);
+        assert_eq!(f.cas_faults(), [false; 3]);
     }
 
     #[test]

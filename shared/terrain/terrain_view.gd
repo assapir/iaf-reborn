@@ -438,6 +438,8 @@ var jet_gone := false
 var fm_stopped := false
 ## Camera shake of a hit (FM motion 0xd): amplitude, decays (ours: the FM shake is not traced).
 var _shake := 0.0
+## The full buffet's shake of the view, deg (inferred).
+const BUFFET_DEG := 0.12
 ## The player's autopilot and waypoint sequencing (shared/controls/autopilot.gd, docs/autopilot.md).
 var autopilot: RefCounted
 ## Pause (Ctrl+P, DAT_0083afdc), the On-The-Fly menu (Ctrl+O, menu object 0x833808 +0) and the FlyTSD /
@@ -3170,6 +3172,10 @@ func _apply_view() -> void:
 	if _shake > 0.0:
 		_shake = maxf(_shake - dt * 2.0, 0.0)
 		camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * deg_to_rad(2.0) * _shake
+	# The F-15s' buffet at high angle of attack (iaf-flight high_alpha.rs), in the cockpit's view.
+	var buffet := float(flight_state().get("buffet_level", 0.0))
+	if buffet > 0.0:
+		camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * deg_to_rad(BUFFET_DEG) * buffet
 	# External views look at their target with roll 0.
 	if not pose.is_empty():
 		chase.position = pose[0]  # the pose is in the scene frame (views.gd), look_at takes a global point
