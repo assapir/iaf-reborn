@@ -126,8 +126,8 @@ function Funnel({ arr }: { arr: FunnelStep[] }) {
     <>
       <div className="funnel">
         {arr.map((x, i) => (
-          <Fragment key={x.l}>
-            <span>{x.l}</span>
+          <Fragment key={x.m ?? x.l}>
+            <span title={x.m === undefined ? undefined : `Mission ${x.m}`}>{x.l}</span>
             <span className={"fb" + (i === w ? " worst" : "")}>
               <span style={{ width: `${(x.n / m) * 100}%`, animationDelay: `${i * 50}ms` }} />
             </span>

@@ -23,6 +23,7 @@ npm test                        # the schema's samples, then the Worker under a 
 npm run dev                     # http://127.0.0.1:8787/dashboard/, local D1, /api open (DEV=1)
 npm run seed                    # in a second shell: the A175 mock's sample installs, sent as real batches
 npm run types                   # after a schema change: regenerates src/events.d.ts and src/delete.d.ts
+npm run names                   # after a mission or jet change in modern-iaf/data: regenerates src/names.json
 ```
 
 The open issues at the top of the local dashboard are the real ones. The tests use a made-up GitHub.

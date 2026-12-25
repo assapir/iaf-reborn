@@ -12,6 +12,8 @@ const hex = (n) => [...Array(n)].map(() => Math.floor(rnd() * 16).toString(16)).
 const uuid = () => `${hex(8)}-${hex(4)}-4${hex(3)}-${"89ab"[Math.floor(rnd() * 4)]}${hex(3)}-${hex(12)}`;
 
 const N_DAYS = 14;
+// F-16I Sufa lessons of the course, in order (src/names.json).
+const LESSONS = [3112, 3122, 3132, 3142, 3152, 3212, 3222, 3232, 3242, 3252];
 const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00Z").getTime();
 const tsOf = (d, min) => new Date(today - (N_DAYS - 1 - d) * 86_400_000 + min * 60_000).toISOString().slice(0, 16) + "Z";
 const ymd = (d) => tsOf(d, 0).slice(0, 10).replaceAll("-", "");
@@ -91,10 +93,10 @@ export function sample() {
         const fps50 = gpu.base * PF[preset] * (0.85 + rnd() * 0.3), spiky = gpu.igpu ? 1.25 : 1;
         const p50 = 1000 / fps50, p95 = p50 * (1.3 + rnd() * 0.35) * spiky, p99 = p95 * (1.25 + rnd() * 0.5) * spiky;
         const busy = p95 * (1.25 + rnd() * 0.4), st = p95 * (1.1 + rnd() * 0.3), cruise = p95 * (0.85 + rnd() * 0.12);
-        let kind = "free", mission = 3001, result = "pass";
-        if (!quit && lesson < 10 && rnd() < 0.7) {
+        let kind = "free", mission = 2019, result = "pass";
+        if (!quit && lesson < LESSONS.length && rnd() < 0.7) {
           kind = "training";
-          mission = 2001 + lesson;
+          mission = LESSONS[lesson];
           result = rnd() < LPASS[lesson] ? "pass" : pick([["fail", 3], ["quit", 2]]);
           if (result === "pass") lesson++;
           else if (rnd() < 0.3) quit = true;

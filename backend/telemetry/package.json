@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "types": "json2ts -i schema/events.schema.json -o src/events.d.ts --unreachableDefinitions && json2ts -i schema/delete.schema.json -o src/delete.d.ts",
+    "names": "node names.js",
     "check": "tsc --noEmit -p . && tsc --noEmit -p dashboard",
     "build": "vite build dashboard",
     "test": "node --test test/*.test.js",

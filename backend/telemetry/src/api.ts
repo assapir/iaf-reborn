@@ -4,6 +4,7 @@
 import type { Channel, FunnelStep, GpuStats, Insight, Pairs, Phase, Summary } from "./aggregates";
 import { FT_BUCKETS, PRESET_ORDER, SPEED_BUCKETS } from "./aggregates";
 import { DASHBOARD, INSIGHTS, LIMITS } from "./config";
+import names from "./names.json";
 
 const CHANNELS: Channel[] = ["release", "nightly", "local"];
 const j = (path: string) => `json_extract(data, '$.${path}')`;
@@ -197,7 +198,7 @@ export async function summary(db: D1Database, q: URLSearchParams, now: Date): Pr
     crashDays,
     worstBuilds,
     sites: R.sites,
-    course: funnel(R.course, (l) => String(l)),
+    course: funnel(R.course, (l) => (names as Record<string, string>)[String(l)] ?? `Mission ${l}`).map((x, i) => ({ ...x, m: R.course[i].l })),
     campaign: { id: R.campaign[0]?.id ?? "", steps: funnel(R.campaign, (l) => `Day ${l}`) },
     setup: {
       steps: R.steps.map((r) => ({ step: r.step, n: r.n, failed: r.failed, error: errors.get(r.step) ?? null })),

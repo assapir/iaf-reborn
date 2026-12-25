@@ -26,6 +26,7 @@ export interface GpuStats {
 
 export interface FunnelStep {
   l: string;
+  m?: number; // the course: the mission's number
   n: number; // installs that started this step
   p: number; // installs that passed it
 }

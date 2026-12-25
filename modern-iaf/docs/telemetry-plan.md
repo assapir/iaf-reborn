@@ -542,6 +542,11 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
   good list with its age. Issue authors are never joined with installs.
 - **Charts.** Recharts[^recharts]: a maintained React chart library with the bar, line and area charts the fixed
   charts need, and no wrapper to write. uPlot is the fallback if a chart with very many points is slow.
+- **Mission names.** The user, 25 December 2026: "In the telemetry dashboard, write mission name and plane instead of
+  number, please". The course's funnel and its insight show each mission as its English title and jet (`Take-off · F-16I
+  Sufa`), with the number in the label's tooltip; a number the data does not know shows as `Mission 1234`. The Worker
+  resolves the stored numbers when it answers, from `src/names.json`, which `npm run names` writes from
+  `modern-iaf/data`; `npm test` fails when the file is behind.
 - **Types.** The API's types come from the schema of §5.8 where they overlap, and from a small shared TypeScript file
   for the aggregates.
 - **The look.** The user, 7 December 2026: "make it very cool dashboard with cool visuals". The look is a designed one,

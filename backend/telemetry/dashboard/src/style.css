@@ -1,4 +1,4 @@
-/* The approved A175 look (the mock, ~/.claude pages a175), verbatim. */
+/* The approved A175 look (the mock, ~/.claude pages a175); the funnels' label column wraps past 60%. */
 :root{color-scheme:dark;--bg:#070e1a;--panel:#0d1828;--panel2:#111f33;--line:#1d2b40;--grid:#1a283c;--ink:#e8eef7;--mute:#9aabc2;--blue:#338ced;--aqua:#00a888;--orange:#e76624;--violet:#9887ef;--hud:#5ef08f;--amber:#fbb315;--red:#eb6263}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
@@ -71,7 +71,7 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfe0f5;overflo
 .stat{display:flex;flex-direction:column}
 .stat .num{font-size:34px;font-weight:600}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.funnel{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 12px;align-items:center;font-size:14px}
+.funnel{display:grid;grid-template-columns:fit-content(60%) minmax(0,1fr) max-content;gap:6px 12px;align-items:center;font-size:14px}
 .fb{height:22px;display:flex;justify-content:center}
 .fb span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#1b64be,var(--blue));animation:grow .9s both;transform-origin:center}
 .fb.worst span{background:linear-gradient(90deg,#b07a05,var(--amber))}

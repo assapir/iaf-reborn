@@ -218,4 +218,11 @@ test("the mock's sample data: every chart has data and the rules fire", async ()
   const rules = new Set(s.insights.map((i) => i.rule));
   for (const r of ["slowGpu", "crashSite", "worseBuild", "funnelDrop"]) assert.ok(rules.has(r), `${r}: ${JSON.stringify(s.insights)}`);
   assert.ok(s.worseBuild);
+  assert.equal(s.course.find((x) => x.m === 3112)?.l, "Cockpit and power · F-16I Sufa");
+  // A number the data does not know keeps showing.
+  const b = sample("valid", "session.json");
+  b.events = b.events.filter((e) => e.t === "start" || e.t === "flight").map((e) => (e.t === "flight" ? { ...e, mission: 1234, kind: "training" } : e));
+  assert.equal((await post(A, "/v1/batch", withId(b, uuid()))).status, 204);
+  const after = await (await fetch(`${A}/api/summary?days=14`)).json();
+  assert.equal(after.course.find((x) => x.m === 1234)?.l, "Mission 1234");
 });
