@@ -340,7 +340,7 @@ foldouts give their places and words[^to-a1], a public domain photo of an F-15A'
 | right wall | a unit with three windows and a guarded yellow switch under the hood's end (its use inferred: countermeasures); from it to the bow's foot, three small checklist cards in a row along the sill; the canopy handle: a black lever; behind it the ribbed green oxygen hose and its black cable, their coupling on the rail | 2005 |
 | both walls | riveted sheet with frames, stringers and a clamped bundle of cables; a moulding along the rail's inner edge, worn to the metal | 2005 (the cables' run inferred) |
 | knobs | light blue-grey on the consoles and at the steer mode; the displays' dark | 2005, 2024 |
-| seat | a green padded cushion with a cut-out for the stick, piping, lap belts, a yellow ejection handle each side | 2005 |
+| seat | a green padded cushion with a cut-out that clears the stick by 1 cm over its whole travel, piping, lap belts, a yellow ejection handle each side | 2005 |
 | left console | the F-15C's MISC, FUEL, RADAR, IFF, AAI, ILS / TACAN, CAS and throttle panels; new: a blank strip, a four-switch panel with a red guard, a six-switch DATA LINK / RECORDER / POWER panel, an audio panel, a panel with a big knob and a FREQ window | 2005, TO |
 | right console | the F-15C's oxygen, engine, ECS, temperature and interior light panels; new: a dark window and a keypad of grey keys with a square button (the navigation panel), a block of eight brown caps, a panel with three windows and knobs, a mostly blank panel | 2005, TO |
 | stick | an Israeli grip: a wide flat head with two hats, a red button at its left, trigger and paddle | 2023, 2005 |

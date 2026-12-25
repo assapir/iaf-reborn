@@ -97,6 +97,7 @@ func _f15_body(tv: Node, jet: String) -> void:
 	_glove_follows(tv.cockpit_3d, jet)
 	if jet.begins_with("f15c"):
 		_elbow_out(tv.cockpit_3d, jet)
+		_stick_clears_cushion(tv.cockpit_3d, jet)
 
 
 ## The body file's name for `jet`'s 3D cockpit (cockpit3d.gd names the body's node after it).
@@ -499,6 +500,51 @@ func _stick_glove(c3d: Node3D, jet: String) -> void:
 			)
 
 
+## The Baz's stick, over its whole travel, passes the seat cushion's cut-out (tools/f15c/cockpit3d.py cushion) with 9 mm
+## of the real jet or more: from outside each of the cushion's points, level toward the stick's axis, the first face of
+## the stick met lies at least that far on the axis's side of the point.
+func _stick_clears_cushion(c3d: Node3D, jet: String) -> void:
+	var to_model := c3d.global_transform.affine_inverse()
+	var points := PackedVector3Array()
+	for mi: MeshInstance3D in c3d.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s)
+			if mat != null and mat.resource_name == "seat_cushion":
+				points.append_array(to_model * mi.global_transform * mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX])
+	check(points.size() > 500, "%s: the cushion's points (%d)" % [jet, points.size()])
+	var anim: Array = c3d._anims.filter(func(a: Array) -> bool: return a[0].name == "side_stick")[0]
+	var stick: MeshInstance3D = anim[0]
+	var baked: MeshInstance3D = stick.get_node("side_stick_baked")
+	var k := float(c3d.meta.scale)
+	var parent: Transform3D = to_model * stick.get_parent().global_transform
+	var least := INF
+	var at := Vector2.ZERO
+	for pose: Vector2 in [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]].map(
+		func(p: Array) -> Vector2: return Vector2(p[0], p[1])
+	):
+		var turn := Basis.IDENTITY  # the records, outermost first: pitch, roll
+		for i in 2:
+			var r: Dictionary = anim[2][i]
+			turn *= Basis(c3d._v3(r.axis), deg_to_rad(float(r.factor) * pose[i]))
+		var xf: Transform3D = parent * anim[1] * Transform3D(turn, Vector3.ZERO)
+		var faces := xf * stick.mesh.get_faces()
+		faces.append_array(xf * baked.transform * baked.mesh.get_faces())
+		var solid := TriangleMesh.new()
+		solid.create_from_faces(Transform3D(Basis.from_scale(Vector3.ONE * 100.0 / k)) * faces)  # cm: thin faces kept
+		for p in points:
+			var axis := xf.origin + xf.basis.y * ((p.y - xf.origin.y) / xf.basis.y.y)
+			var out := (p - axis).normalized()
+			var hit := solid.intersect_segment((p + out * 0.1 * k) * 100.0 / k, axis * 100.0 / k)
+			if not hit.is_empty():
+				var gap: float = (p * 100.0 / k - hit.position).dot(out)
+				if gap < least:
+					least = gap
+					at = pose
+	check(
+		least >= 0.9 and least < INF, "%s: the stick clears the cushion (%.1f cm, pitch / roll %s)" % [jet, least, at]
+	)
+
+
 ## The F-35I's gloves on its grips (tools/f16d/pilot.py reach; the user, 2026-12-03: "in the adir there is no pilot,
 ## why?"): seen from above, the centre of the body's vertices within 4 cm of each grip's centre (its node at rest)
 ## within 1.5 cm of it (3 cm in the real jet: the model is at half size about the eye).
@@ -526,14 +572,19 @@ func _gloves_on_grips(c3d: Node3D, jet: String) -> void:
 		)
 
 
-## The box of the part `name` at rest, in the model's frame.
+## The box of the part `name` at rest, in the model's frame, with its baked faces' own node (the F-15C's
+## `<name>_baked`, a child at the part's origin).
 func _rest_box(c3d: Node3D, name: String, to_model: Transform3D) -> AABB:
 	var mi: MeshInstance3D = c3d.find_child(name, true, false)
 	var rest: Transform3D = mi.transform
 	for a in c3d._anims:
 		if a[0] == mi:
 			rest = a[1]
-	return (to_model * mi.get_parent().global_transform * rest) * mi.get_aabb()
+	var box := mi.get_aabb()
+	var baked: MeshInstance3D = mi.get_node_or_null(name + "_baked")
+	if baked != null:
+		box = box.merge(baked.transform * baked.get_aabb())
+	return (to_model * mi.get_parent().global_transform * rest) * box
 
 
 ## The pilot's body is whole looking back (tools/f16d/pilot.py): straight down from round the eye, forward of the seat's

@@ -614,7 +614,7 @@ place could offer:
 |---|---|---|---|
 | F-16D, F-16I | 13° (239 px) | 8 px | 65° left, 49° down |
 | F-15I | 20° (369 px) | 12 px | 58° left, 62° down |
-| F-15C | 20° (369 px) | 12 px | 95° right, 51° down |
+| F-15C | 19° (351 px) | 11 px | 95° right, 53° down |
 | F-35I | 28° (522 px) | 17 px | 35° left, 57° down |
 
 The F-16s have no place for a readable board, and the jets stay alike, so no jet has one.

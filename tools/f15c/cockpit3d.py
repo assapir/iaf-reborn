@@ -1307,7 +1307,8 @@ def tub(mats):
 def cushion(mats):
     """The seat's green padded cushion with its cut-out for the stick, on the shell's seat pan, its piping and seam, and
     the lap belts lying on it (the photos of 2005)."""
-    w, y0, y1, cw, cy, z = 0.206, 0.045, 0.492, 0.078, 0.372, -0.752
+    # The cut-out (half width cw, back edge cy) clears the stick by 1 cm over its whole travel, 9 degrees each way.
+    w, y0, y1, cw, cy, z = 0.206, 0.045, 0.492, 0.090, 0.320, -0.752
     corner = lambda x, y, q, a0, a1: [(x + q * math.cos(a), y + q * math.sin(a)) for a in np.linspace(math.radians(a0), math.radians(a1), 7)]
     line = (corner(w - 0.03, y0 + 0.03, 0.03, -90, 0) + corner(w - 0.03, y1 - 0.03, 0.03, 0, 90) + corner(cw + 0.028, y1 - 0.028, 0.028, 90, 180)
             + corner(cw - 0.045, cy + 0.045, 0.045, 0, -90) + corner(-cw + 0.045, cy + 0.045, 0.045, -90, -180) + corner(-cw - 0.028, y1 - 0.028, 0.028, 0, 90)
