@@ -58,8 +58,8 @@ def panel_import():
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         glb, pl = os.path.join(tmp, "panel.glb"), os.path.join(tmp, "places.json")
-        subprocess.run([bpy.app.binary_path, "-b", "--python", "build.py", "--", "panel_data.json", "tex.png", "fold",
-                        glb], cwd=PANEL_DIR, env=dict(os.environ, PLACES=pl), check=True, capture_output=True)
+        subprocess.run([bpy.app.binary_path, "-b", "--python", "build.py", "--", "panel_data.json",
+                        os.path.join(PANEL_DIR, "tex.png"), "fold", glb], cwd=PANEL_DIR, env=dict(os.environ, PLACES=pl), check=True, capture_output=True)
         PLACES.update(json.load(open(pl)))
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=glb)
@@ -242,6 +242,19 @@ class Mats(f35.Mats):
             self.lens[key] = m("lens_" + key, unlit, roughness=0.15,
                                coat=0.5,
                                emission=(rgb, 0.0))
+        jet_materials(self, flat)
+
+
+def jet_materials(m, flat):
+    """The seat's and the footwell's (the Baz has its own): all in the well's own bake."""
+    k = 1.0 if PREVIEW else PRESENT_SCALE  # the export bakes the model at half size
+    for name, colour, rough, wear, blotch in (
+            ("strip_grey", (0.0276, 0.0313, 0.0368), 0.50, 0.8, 0.5), ("heel", (0.050, 0.056, 0.064), 0.62, 1.0, 0.25),
+            # the F-15's pan cushion: dark grey-green coated cloth; the webbing grey, the buckles
+            # bare metal (docs/f15i.md §4.1)
+            ("cushion", (0.021, 0.026, 0.023), 0.62, 0.12, 0.35), ("webbing", (0.046, 0.048, 0.044), 0.90, 0.10, 0.3),
+            ("buckle", (0.110, 0.112, 0.115), 0.35, 0.4, 0.2)):
+        setattr(m, name, painted_metal("well_" + name, colour, rough, wear, k, blotch))
 
 
 # --- builders -----------------------------------------------------------------------------------------------------
@@ -272,7 +285,7 @@ def gauge(name, m, r, mats, ticks=12, needle=True, case=True):
 
 
 KEEP_PNG = ("f15e_panel_face", "f15e_console_face", "f15e_console_legend", "f15e_glareshield_rim_lit", "f15e_mpd_top_lit",
-            "f15e_arch", "lever_grey")
+            "f15e_arch", "lever_grey", "well_baked")
 BAKE_ALSO = ()  # further materials (Mats' names) whose look goes into the atlas: a jet's own (the Baz's)
 ANIMS = {}  # node -> [its parts, pivot (Blender, full size), the animation records (their axes glTF)]
 
@@ -1605,8 +1618,8 @@ def stick(mats):
     """The centre stick (inferred shape after the photos: a long column from a boot in the floor, the grip with its
     trigger, weapon release and hats); its parts stickm_* (joined into `side_stick`, tilted about its foot)."""
     sx, sy, sz = STICK_FOOT
-    for i, (r, dz) in enumerate(((0.05, 0.0), (0.042, 0.02), (0.035, 0.04), (0.028, 0.06))):
-        kit.cyl(f"stick_boot{i}", (sx, sy, sz + dz), r, 0.022, mats.boot, rot=(0, 0, 0), verts=24)
+    for i, (r, dz) in enumerate(((0.034, 0.062), (0.031, 0.072), (0.027, 0.082), (0.022, 0.092))):  # on its housing (stick_box)
+        kit.cyl(f"stick_boot{i}", (sx, sy, sz + dz), r, 0.012, mats.boot, rot=(0, 0, 0), verts=24)
     kit.cyl("stickm_column", (sx, sy, sz + STICK_LEN / 2), 0.011, STICK_LEN - 0.12, mats.knob, rot=(0, 0, 0),
             verts=16)
     sec = [(0.000, 0, 0.016, 0.018, 0.020, 0), (0.030, 4, 0.018, 0.022, 0.024, 0), (0.070, 10, 0.019, 0.024, 0.026, 0),
@@ -1632,8 +1645,8 @@ def stick(mats):
 
 
 def tub(mats):
-    """The ejection handles on the seat's sides (ACES II: yellow and black loops). The floor, the footwell, the pedals
-    and the seat are FlightGear's (setup's cockpit_fg.glb)."""
+    """The ejection handles on the seat's sides (ACES II: yellow and black loops). The floor's outline, the walls
+    and the seat's frame are FlightGear's (setup's cockpit_fg.glb); the cushion and the footwell over them: well()."""
     ya, yf, zt = SEAT_PAN
     for s in (-1, 1):
         loop = [(s * 0.262 + s * 0.012 * math.sin(a), yf - 0.05 + 0.05 * (1 - math.cos(a)),
@@ -1672,6 +1685,283 @@ LEGEND_D = 0.0004  # the legend layer over its face (m)
 CONSOLE_LEGEND = os.path.join(PANEL_DIR, "console_legend.png")
 
 
+# --- the seat and the footwell: both F-15s' (tools/f15c/cockpit3d.py calls them with its own places and paint) ----------
+
+HEEL = [(0.28, -0.956), (0.48, -0.956), (0.690, -0.932), (0.730, -0.928), (0.965, -0.928), (0.975, -0.905), (1.055, -0.848)]  # (y, z) along the floor
+CUSHION_CUT = (0.085, 0.285)  # the cushion's cut-out (half width, back edge y): 1 cm clear of the stick over its whole travel
+DAMPER = False  # the damper in the right footwell (the Baz's; the Ra'am's right knee panel is in its place)
+WINGS = ()  # the panel's side plates down to the consoles' forward ends, the right one's outline (the Baz's: tools/f15c)
+# The shell's faces the game leaves out, by their centres (x, y, z m about the eye, from .. to): its seat pan under
+# the cushion, whose own cut-out ends 1 cm ahead of the stick's column; the pan's front edge stays. well() lines the opening.
+SHELL_CUT = ((-0.190, 0.130, -0.862), (0.190, 0.478, -0.740))
+MODEL_K = Matrix.Translation(Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))) @ Matrix.Scale(1.0 / PRESENT_SCALE, 4)
+
+
+def side_view(x):
+    """The upright plane at `x` seen from the right: its x ahead, its y up."""
+    return Matrix.Translation((x, 0, 0)) @ Matrix(((0, 0, 1), (1, 0, 0), (0, 1, 0))).to_4x4()
+
+
+def footwells(mats):
+    """What closes the panel to the tub and stands in the footwells (the Baz's photo down between the consoles, 2005): dark
+    side plates (WINGS), grey heel plates along the floor, the rudder pedals on their hangers and the right side's
+    damper (DAMPER)."""
+    for s in (-1, 1):
+        if WINGS:
+            f35.sheet(f"panel_wing{s}", [(s * x, y, z) for x, y, z in WINGS][::-s], mats.housing, 0.003)
+        x = s * 0.215  # over the shell's floor and its slope ahead, and their painted brown patches
+        for k, (a, b) in enumerate(zip(HEEL, HEEL[1:])):
+            f35.sheet(f"heel_plate{s}{k}", [(x - 0.140, *a), (x + 0.140, *a), (x + 0.140, *b), (x - 0.140, *b)], mats.heel, 0.003)
+        f35.prism(f"rib_cover{s}", [(0.845, -0.960), (1.040, -0.960), (1.040, -0.834), (0.845, -0.764)], side_view(0.0), s * 0.304 - 0.022,
+                  s * 0.304 + 0.022, mats.strip_grey, bevel=0.002)  # over the shell's rib
+        for k, (dx, y) in enumerate(((-0.12, 0.74), (0.12, 0.74), (-0.12, 0.95), (0.12, 0.95))):
+            f35.pscrew(Matrix.Translation((x + dx, y, -0.9265)), f"heel_s{s}{k}", 0, 0, 0, mats, r=0.004)
+        pedal = Matrix.Translation((x, 0.905, -0.800)) @ Matrix.Rotation(math.radians(66), 4, "X")
+        f35.placed(pedal, lambda: (kit.box(f"pedal{s}", (0, 0, 0), (0.096, 0.150, 0.010), mats.housing, bevel=0.003),
+                                   [kit.box(f"pedal_rib{s}{k}", (0, -0.055 + 0.0275 * k, 0.0062), (0.080, 0.006, 0.004), mats.alu, bevel=0.001) for k in range(5)],
+                                   kit.box(f"pedal_heel{s}", (0, -0.079, 0.010), (0.096, 0.008, 0.022), mats.housing, bevel=0.002)))
+        for e in (-1, 1):
+            kit.sweep(f"pedal_arm{s}{e}", mats.strip_grey, kit.rounded_rect(0.012, 0.018, 0.003), [(x + e * 0.055, 0.915, -0.800), (x + e * 0.055, 0.95, -0.60)], ref=(0, 1, 0))
+        kit.cyl(f"pedal_shaft{s}", (x, 0.95, -0.60), 0.012, 0.15, mats.strip_grey, rot=(0, 90, 0), verts=16)
+    if not DAMPER:
+        return
+    kit.sweep("damper_body", mats.strip_grey, [(0.021 * math.cos(a), 0.021 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)],
+              [(0.232, 0.80, -0.640), (0.236, 0.77, -0.760)], ref=(0, 1, 0))
+    kit.sweep("damper_rod", mats.alu, [(0.0065 * math.cos(a), 0.0065 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)],
+              [(0.236, 0.77, -0.755), (0.240, 0.735, -0.900)], ref=(0, 1, 0))
+    kit.sweep("damper_nut", mats.alu, [(0.011 * math.cos(a), 0.011 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)],
+              [(0.2385, 0.747, -0.850), (0.2392, 0.743, -0.868)], ref=(0, 1, 0))
+
+
+def stick_box(mats):
+    """The housing on the floor the stick comes out of."""
+    sx, sy, sz = STICK_FOOT
+    ring = lambda w, d, z: [(sx + i * w, sy + j * d, sz + z) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    f35.hull("stick_box", ring(0.062, 0.070, -0.030) + ring(0.060, 0.068, 0.000) + ring(0.036, 0.038, 0.060), mats.heel, bevel=0.004)
+    kit.box("stick_box_flange", (sx, sy, sz - 0.028), (0.144, 0.160, 0.006), mats.heel, bevel=0.002)
+    for k, (i, j) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+        f35.pscrew(Matrix.Translation((sx + i * 0.066, sy + j * 0.074, sz - 0.025)), f"stick_box_s{k}", 0, 0, 0, mats, r=0.0032)
+
+
+def cushion(mats):
+    """The ACES II's padded cushion with its cut-out for the stick, on the shell's seat pan, its piping and seam, and the
+    lap belts lying on it (the Baz's photos of 2005; docs/f15i.md §4.1 "The seat and the footwell")."""
+    w, y0, y1, (cw, cy), z = 0.206, 0.045, 0.492, CUSHION_CUT, -0.752
+    corner = lambda x, y, q, a0, a1: [(x + q * math.cos(a), y + q * math.sin(a)) for a in np.linspace(math.radians(a0), math.radians(a1), 7)]
+    line = (corner(w - 0.03, y0 + 0.03, 0.03, -90, 0) + corner(w - 0.03, y1 - 0.03, 0.03, 0, 90) + corner(cw + 0.028, y1 - 0.028, 0.028, 90, 180)
+            + corner(cw - 0.045, cy + 0.045, 0.045, 0, -90) + corner(-cw + 0.045, cy + 0.045, 0.045, -90, -180) + corner(-cw - 0.028, y1 - 0.028, 0.028, 0, 90)
+            + corner(-w + 0.03, y1 - 0.03, 0.03, 90, 180) + corner(-w + 0.03, y0 + 0.03, 0.03, 180, 270))
+    bm = bmesh.new()
+    low = bm.faces.new([bm.verts.new((x, y, z)) for x, y in line])
+    top = bmesh.ops.extrude_face_region(bm, geom=[low])["geom"]
+    bmesh.ops.translate(bm, vec=(0, 0, 0.050), verts=[v for v in top if isinstance(v, bmesh.types.BMVert)])
+    rim_ = [e for e in bm.edges if all(v.co.z > z + 0.04 for v in e.verts)]
+    bmesh.ops.bevel(bm, geom=rim_, offset=0.019, segments=3, profile=0.5, affect='EDGES')
+    for axis in (0, 1):
+        for c in np.arange(-0.20, 0.50, 0.025):
+            at, no = Vector((0, 0, 0)), Vector((0, 0, 0))
+            at[axis], no[axis] = c, 1.0
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=at, plane_no=no)
+    for v in bm.verts:
+        x, y, h = v.co
+        k = min(max((h - z - 0.028) / 0.022, 0.0), 1.0)  # the top only
+        crown = 0.012 * (1 - (x / w) ** 2) * math.sin(math.pi * (y - y0) / (y1 - y0))
+        pull = sum(0.0035 * math.exp(-((x - s * cw) * math.cos(a) * s + (y - cy) * math.sin(a)) ** 2 / 0.00012) * math.exp(-math.hypot(x - s * cw, y - cy) / 0.07)
+                   for s in (-1, 1) for a in (0.5, 1.0, 1.5))  # the folds out of the cut-out's corners
+        v.co.z += k * (crown - pull + 0.0012 * math.sin(61 * x + 23 * y) * math.sin(47 * y - 19 * x))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    f35._mesh("seat_cushion", bm, mats.cushion)
+    bead = [(0.0026 * math.cos(t), 0.0026 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
+    kit.sweep("seat_piping", mats.cushion, bead, [(x, y, z + 0.030) for x, y in line + line[:1]], ref=(0, 0, 1))
+    for s in (-1, 1):  # the belts: up beside the pan, over the cushion's edge, their fittings to the front
+        belt = f35.spline([(s * 0.212, 0.010, -0.700), (s * 0.196, 0.060, -0.690), (s * 0.168, 0.150, -0.6865), (s * 0.158, 0.250, -0.6855), (s * 0.166, 0.330, -0.6875)], 14)
+        kit.sweep(f"seat_belt{s}", mats.webbing, kit.rounded_rect(0.032, 0.0022, 0.0009), belt, ref=(0, 0, 1))
+        kit.box(f"seat_buckle{s}", (s * 0.167, 0.338, -0.685), (0.040, 0.030, 0.006), getattr(mats, "buckle", mats.strip_grey), bevel=0.0022)
+        kit.box(f"seat_buckle_slot{s}", (s * 0.167, 0.342, -0.6817), (0.026, 0.008, 0.001), mats.dial, bevel=0)
+
+
+def well(mats):
+    """The seat's cushion and what closes the cockpit under the panel: the footwells, the floor between them, the stick's
+    housing and the lining of the seat's opening for it. A bake of their own (WELL, export)."""
+    cushion(mats)
+    footwells(mats)
+    stick_box(mats)
+    cw, cy = CUSHION_CUT
+    z0, z1, y1 = -0.990, -0.752, 0.488
+    f35.sheet("well_back", [(-cw, cy, z0), (cw, cy, z0), (cw, cy, z1), (-cw, cy, z1)], mats.strip_grey, 0.003)
+    f35.sheet("well_floor", [(-cw, cy, z0), (-cw, 1.02, z0), (cw, 1.02, z0), (cw, cy, z0)], mats.strip_grey, 0.003)
+    f35.sheet("well_front", [(-cw, 1.02, -0.848), (cw, 1.02, -0.848), (cw, 1.02, z0), (-cw, 1.02, z0)], mats.strip_grey, 0.003)
+    for s in (-1, 1):
+        x = s * (cw + 0.002)
+        f35.sheet(f"well_side{s}", [(x, cy, z0), (x, y1, z0), (x, y1, z1), (x, cy, z1)][::s], mats.strip_grey, 0.003)
+        x = s * 0.075  # the heel plates' inner edges down to the floor
+        f35.sheet(f"well_step{s}", [(x, y1, z0), (x, 1.02, z0), (x, 1.02, -0.876), (x, 0.965, -0.928), (x, 0.690, -0.932), (x, y1, -0.955)][::s], mats.heel, 0.002)
+
+
+def painted_metal(name, colour, rough, wear, k, blotch=0.6):
+    """The F-15s' worn paint for a baked atlas: black-grey paint in patches of more and less wear, fine scratches, the edges
+    rubbed to the metal, dust on what faces up; `blotch` how
+    far the patches differ. `k` the model's scale to its real size under the baking."""
+    m = kit.material(name, colour, roughness=rough)
+    nt = m.node_tree
+    new, link, bsdf = nt.nodes.new, nt.links.new, nt.nodes["Principled BSDF"]
+
+    def noise(scale, detail=6.0, stretch=None):
+        t = new("ShaderNodeTexNoise")
+        t.inputs["Scale"].default_value, t.inputs["Detail"].default_value = scale, detail
+        src = geo.outputs["Position"]
+        if stretch:
+            v = new("ShaderNodeVectorMath")
+            v.operation = 'MULTIPLY'
+            v.inputs[1].default_value = stretch
+            link(src, v.inputs[0])
+            src = v.outputs["Vector"]
+        link(src, t.inputs["Vector"])
+        return t.outputs["Fac"]
+
+    def ramp(x, a, b, lo=0.0, hi=1.0):
+        t = new("ShaderNodeMapRange")
+        for i, val in zip(("From Min", "From Max", "To Min", "To Max"), (a, b, lo, hi)):
+            t.inputs[i].default_value = val
+        link(x, t.inputs["Value"])
+        return t.outputs["Result"]
+
+    def op(kind, x, y):
+        t = new("ShaderNodeMath")
+        t.operation = kind
+        for i, val in enumerate((x, y)):
+            if isinstance(val, (int, float)):
+                t.inputs[i].default_value = val
+            else:
+                link(val, t.inputs[i])
+        return t.outputs["Value"]
+
+    def mix(f, a, b):
+        t = new("ShaderNodeMix")
+        t.data_type = 'RGBA'
+        link(f, t.inputs["Factor"])
+        for i, val in (("A", a), ("B", b)):
+            if isinstance(val, tuple):
+                t.inputs[i].default_value = (*val, 1.0)
+            else:
+                link(val, t.inputs[i])
+        return t.outputs["Result"]
+
+    geo, bev = new("ShaderNodeNewGeometry"), new("ShaderNodeBevel")
+    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0016 / k
+    dot = new("ShaderNodeVectorMath")
+    dot.operation = 'DOT_PRODUCT'
+    link(bev.outputs["Normal"], dot.inputs[0])
+    link(geo.outputs["Normal"], dot.inputs[1])
+    edge = op('MULTIPLY', ramp(dot.outputs["Value"], 0.985, 0.86), ramp(noise(70 * k), 0.46, 0.64))
+    patch = noise(11 * k, 8.0)
+    scratch = op('MULTIPLY', op('MULTIPLY', ramp(noise(1.0, 2.0, (900 * k, 60 * k, 130 * k)), 0.70, 0.78), ramp(patch, 0.50, 0.66)), 0.45)
+    chips = ramp(noise(160 * k, 3.0), 0.735, 0.76)
+    bare = op('MULTIPLY', op('MAXIMUM', op('MAXIMUM', edge, scratch), op('MULTIPLY', chips, 0.5)), wear)
+    paint = mix(ramp(patch, 0.32, 0.68), tuple(c * (1 - 0.35 * blotch) for c in colour), tuple(c * (1 + 0.45 * blotch) for c in colour))
+    sep = new("ShaderNodeSeparateXYZ")
+    link(geo.outputs["Normal"], sep.inputs["Vector"])
+    dust = op('MULTIPLY', op('MULTIPLY', ramp(sep.outputs["Z"], 0.2, 1.0, 0.25, 1.0), ramp(noise(26 * k), 0.45, 0.72)), 0.28 * wear * blotch)
+    link(mix(bare, mix(dust, paint, (0.085, 0.080, 0.070)), (0.170, 0.172, 0.178)), bsdf.inputs["Base Color"])
+    link(op('SUBTRACT', ramp(patch, 0.3, 0.7, rough + 0.08, rough - 0.08), op('MULTIPLY', bare, 0.22)), bsdf.inputs["Roughness"])
+    return m
+
+
+# The light a face open to the whole canopy takes, of the bake's sky: the fill's 1.0 in the game (bake_fill).
+FILL_OPEN = 0.55
+FILL_SAMPLES = 128
+FILL_SOFT = 0.8  # the shade as the eye sees it: at 1.0 half the panel falls under a seventh of the open sky's light
+
+
+def bake_fill(objs):
+    """The daylight through the canopy, baked (Cycles): the sky's light, brighter overhead than at the horizon and dim
+    from the ground, on every face of `objs` inside the jet's own shell and seat, the edges' normals rounded so they
+    catch it. Its product with the paint is the material's emission, the game's day fill (<out>.json `baked_fill`,
+    cockpit3d.gd _setup_light): the hood's shade on the panel, the consoles' under the sills, the corners'."""
+    sc, m = kit.scene(), objs[0].data.materials[0]
+    nt = m.node_tree
+    before = set(sc.objects)
+    shell = next(d for d in (os.path.join(os.path.dirname(OUT_DIR.rstrip("/\\")), NAME),
+                             os.path.join(HERE, "..", "..", "assets", "converted", "own", "planes", NAME))
+                 if os.path.exists(os.path.join(d, SHELL)))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(shell, SHELL))
+    ex, ey, ez = json.load(open(os.path.join(shell, "aircraft.json")))["eye"]
+    k = Matrix.Translation(Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))) @ Matrix.Scale(1.0 / PRESENT_SCALE, 4) @ Matrix.Translation(-Vector((ex, -ez, ey)))
+    walls_ = [o for o in sc.objects if o not in before]
+    for o in walls_:
+        if o.parent is None:
+            o.matrix_world = k @ o.matrix_world
+    if SHELL_CUT:  # as the game leaves them out (cockpit3d.gd _cut_shell)
+        bpy.context.view_layer.update()
+        lo, hi = SHELL_CUT
+        for o in (o for o in walls_ if o.type == "MESH"):
+            to = MODEL_K.inverted() @ o.matrix_world
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            inside = [f for f in bm.faces if all(a <= v <= b for a, v, b in zip(lo, to @ f.calc_center_median(), hi))]
+            bmesh.ops.delete(bm, geom=inside, context='FACES')
+            bm.to_mesh(o.data)
+            bm.free()
+    glasses = [o for o in sc.objects if o.type == "MESH" and ("glass" in o.name.lower() or o.name in ("HUD_glass",))]
+    for o in glasses:
+        o.hide_render = True
+    world = bpy.data.worlds.new("canopy")
+    world.use_nodes = True
+    wn = world.node_tree
+    at, sep, ramp = (wn.nodes.new("ShaderNode" + t) for t in ("TexCoord", "SeparateXYZ", "ValToRGB"))
+    wn.links.new(at.outputs["Generated"], sep.inputs["Vector"])
+    half = wn.nodes.new("ShaderNodeMapRange")  # the direction's height -1 to 1 along the ramp
+    half.inputs["From Min"].default_value = -1.0
+    wn.links.new(sep.outputs["Z"], half.inputs["Value"])
+    wn.links.new(half.outputs["Result"], ramp.inputs["Fac"])
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0.46, (0.22, 0.22, 0.22, 1)
+    e[1].position, e[1].color = 1.0, (1.25, 1.25, 1.25, 1)
+    mid = e.new(0.54)
+    mid.color = (0.75, 0.75, 0.75, 1)
+    wn.links.new(ramp.outputs["Color"], wn.nodes["Background"].inputs["Color"])
+    world_, sc.world = sc.world, world
+    b = nt.nodes["Principled BSDF"]
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0018 / PRESENT_SCALE
+    nt.links.new(bev.outputs["Normal"], b.inputs["Normal"])
+    px = f35.ATLAS_PX
+    light = bpy.data.images.new("cockpit_light", px, px, is_data=True, float_buffer=True)
+    n = nt.nodes.new("ShaderNodeTexImage")
+    n.image = light
+    nt.nodes.active = n
+    kit.deselect()
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    sc.cycles.samples, sc.cycles.diffuse_bounces = FILL_SAMPLES, 2
+    kit._cycles_gpu(sc)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'})
+    irr = np.array(light.pixels[:], dtype=np.float32).reshape(px, px, 4)[:, :, :1] / FILL_OPEN
+    lit = irr[irr > 0]
+    print("FILL of open sky, p5 25 50 75 95:", np.percentile(lit, (5, 25, 50, 75, 95)).round(2), flush=True)
+    irr = np.maximum(irr, 0.0) ** FILL_SOFT
+    colour = next(x.image for x in nt.nodes if x.type == 'TEX_IMAGE' and x.image.name.startswith("cockpit_colour"))
+    c = np.array(colour.pixels[:], dtype=np.float32).reshape(px, px, 4)
+    lin = np.where(c[..., :3] <= 0.04045, c[..., :3] / 12.92, ((c[..., :3] + 0.055) / 1.055) ** 2.4) * irr
+    c[..., :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.minimum(lin, 1.0) ** (1 / 2.4) - 0.055)
+    fill = bpy.data.images.new("cockpit_fill", px, px)
+    fill.pixels.foreach_set(c.ravel())
+    fill.pack()
+    nt.links.remove(b.inputs["Normal"].links[0])
+    nt.nodes.remove(bev)
+    n.image = fill
+    nt.links.new(n.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
+    sc.world = world_
+    for o in glasses:
+        o.hide_render = False
+    for o in walls_:
+        bpy.data.objects.remove(o)
+
+
 # --- export -----------------------------------------------------------------------------------------------------
 
 def build_all(mats):
@@ -1683,6 +1973,7 @@ def build_all(mats):
     console_legends()
     stick(mats)
     tub(mats)
+    well(mats)
     # The legends' text meshes: their coplanar fill triangles dissolved into ngons (the export triangulates them
     # again with fewer): the letters keep their shape at about half the triangles.
     import bmesh
@@ -1721,6 +2012,22 @@ def preview(path, mats):
     bpy.ops.render.render(write_still=True)
 
 
+# The parts (by their names) baked into an atlas of their own, with their shade in the fill (bake_fill); (): none (the Baz
+# bakes all its parts so).
+WELL = ("heel_", "rib_cover", "pedal", "stick_box", "seat_", "well_")
+WELL_PX, WELL_FILL = 1024, 0.7
+
+
+def bake_well(objs):
+    """The seat's and the footwell's bake: the paint's atlas (f35.bake_atlas) and its fill (bake_fill)."""
+    kept = f35.ATLAS_PX, f35.AO_FLOOR
+    f35.ATLAS_PX, f35.AO_FLOOR = WELL_PX, 0.6  # (the fill has its own shade)
+    f35.bake_atlas(objs, list({m for o in objs for m in o.data.materials}))
+    objs[0].data.materials[0].name = "well_baked"
+    bake_fill(objs)
+    f35.ATLAS_PX, f35.AO_FLOOR = kept
+
+
 def export(out):
     flat = Mats(flat=True)
     mats = Mats()
@@ -1733,13 +2040,20 @@ def export(out):
     bpy.ops.object.convert(target='MESH')
     eye = Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))  # Blender: Z up, +Y nose
     k = Matrix.Translation(eye) @ Matrix.Scale(1.0 / PRESENT_SCALE, 4)
+    well_ = [o for o in objs if WELL and o.name.startswith(WELL)]
     for o in objs:
         o.matrix_world = k @ o.matrix_world
     kit.bake_transforms(objs)
     baked = [mats.panel, mats.housing, mats.rubber, mats.hood, mats.bezel, mats.frame, mats.grip, mats.seal,
              mats.floor] + [getattr(mats, n) for n in BAKE_ALSO]
     if not os.environ.get("NO_BAKE"):
-        f35.bake_atlas([o for o in objs if o.data.materials and o.data.materials[0] in baked], baked)
+        for o in well_:  # (it neither shades the approved panel's bake nor shares its atlas)
+            o.hide_render = True
+        f35.bake_atlas([o for o in objs if o not in well_ and o.data.materials and o.data.materials[0] in baked], baked)
+        if well_:
+            for o in well_:
+                o.hide_render = False
+            bake_well(well_)
     swap = {getattr(mats, a): getattr(flat, a) for a in vars(mats) if a != "lens"}
     swap.update({mats.lens[key]: flat.lens[key] for key in mats.lens})
     for o in [o for o in kit.scene().objects if o.type == 'MESH']:
@@ -1770,6 +2084,8 @@ def export(out):
     bow = kit.join([o for o in kit.scene().objects if o.type == 'MESH' and o.name.startswith("bow_")], "bow_items")
     card = bpy.data.objects["compass_card"]
     pivots.update({stick_o: k @ Vector(STICK_FOOT)})
+    if well_:  # a node of its own: the stick's clearance is measured on it (test_cockpit_view.gd)
+        moving.append(bpy.data.objects["seat_cushion"])
     moving += [stick_o, throttle, throttle_l, eject, bow] + [o for o in pivots if o not in moving and o is not stick_o]
     moving = list(dict.fromkeys(moving))
     for o in list(named.values()) + moving:
@@ -1806,7 +2122,7 @@ def export(out):
                               export_apply=True, export_lights=False, export_cameras=False, export_image_format='AUTO')
     doc, blob = glb_ktx2.read_glb(tmp)
     for m in doc["materials"]:
-        if m["name"] == "cockpit_baked":
+        if m["name"] in ("cockpit_baked", "well_baked"):
             m["pbrMetallicRoughness"]["baseColorFactor"] = [1 / f35.ATLAS_GAIN] * 3 + [1.0]
         if m["name"] in ("f15e_panel_face", "f15e_console_face", "f15e_console_legend"):
             m["pbrMetallicRoughness"]["baseColorFactor"] = [FACE_FACTOR] * 3 + [1.0]
@@ -1855,6 +2171,14 @@ def export(out):
                                      [0.75, THROTTLE_AB * 0.4 / PRESENT_SCALE],
                                      [1.0, THROTTLE_AB / PRESENT_SCALE]]}]
                    for node, side in (("throttle", "r"), ("throttle_l", "l"))}}}
+    if WELL:
+        meta["baked_fill"] = "well_baked"
+        meta["vertex_lit"] = ["well_baked"]  # it fills the picture looking down (cockpit.md §5.5)
+        meta["day_fills"] = DAY_FILLS | {"well_baked": WELL_FILL}
+        meta["night_fills"]["well_baked"] = 1.0
+        ex, ey, ez = EYE_G  # the box in the shell's frame (glTF)
+        (x0, y0, z0), (x1, y1, z1) = SHELL_CUT
+        meta["shell_cut"] = [[round(v, 4) for v in (ex + x0, ey + z0, ez - y1)], [round(v, 4) for v in (ex + x1, ey + z1, ez - y0)]]
     for node, (parts, pivot, recs) in ANIMS.items():
         meta["animations"][node] = recs
     # The grips' switches and the key commands that press them (keys.json `press`: [command] or [command, p1]); the

@@ -29,7 +29,8 @@
   "cockpit_baked": 0.5,
   "jett_yellow": 0.4,
   "jett_yellow_dim": 0.4,
-  "jett_yellow_top": 0.4
+  "jett_yellow_top": 0.4,
+  "well_baked": 0.7
  },
  "night_flood": [
   0.368,
@@ -39,7 +40,8 @@
  "night_atlas": 2.6,
  "night_fills": {
   "f15e_arch": 1.2,
-  "lever_grey": 1.2
+  "lever_grey": 1.2,
+  "well_baked": 1.0
  },
  "night_glow": {
   "label": [
@@ -3869,6 +3871,22 @@
    }
   ]
  },
+ "baked_fill": "well_baked",
+ "vertex_lit": [
+  "well_baked"
+ ],
+ "shell_cut": [
+  [
+   -0.19,
+   0.2903,
+   -5.8343
+  ],
+  [
+   0.19,
+   0.4123,
+   -5.4863
+  ]
+ ],
  "hotas": {
   "hotas_mic": {
    "prop": "f15i/hotas/mic",

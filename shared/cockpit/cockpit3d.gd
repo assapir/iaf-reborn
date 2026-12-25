@@ -199,6 +199,8 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 			# the F-15E's tub is black, P2)
 			var tint: Array = meta.get("shell_tint", [1.0, 1.0, 1.0])
 			for mi: MeshInstance3D in shell.find_children("*", "MeshInstance3D", true, false):
+				if meta.has("shell_cut"):
+					_cut_shell(mi, _under(mi, shell), meta.shell_cut)
 				for si in mi.mesh.get_surface_count():
 					var sm_mat := mi.get_active_material(si)
 					if sm_mat != null:
@@ -675,11 +677,16 @@ func _setup_light(model: Node3D) -> void:
 	_setup_canopy_light(model, baked)
 	for mi: MeshInstance3D in model.find_children("*_flat", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # printed words, screw heads: too thin for one
-	if meta.has("pixel_lit"):  # every other material's lights per vertex: small parts, many corners to each
+	# <model>.json `pixel_lit`: every other material's lights per vertex (small parts, many corners to each);
+	# `vertex_lit`: these materials' only.
+	if meta.has("pixel_lit") or meta.has("vertex_lit"):
 		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			for k in mi.mesh.get_surface_count():
 				var part := mi.get_active_material(k) as BaseMaterial3D
-				if part == null or part.resource_name in meta.pixel_lit:
+				if part == null:
+					continue
+				var name := part.resource_name
+				if not name in meta.vertex_lit if meta.has("vertex_lit") else name in meta.pixel_lit:
 					continue
 				if part.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL:
 					part.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
@@ -1046,6 +1053,29 @@ static func _under(node: Node3D, top: Node3D) -> Transform3D:
 		t = (p as Node3D).transform * t
 		p = p.get_parent()
 	return t
+
+
+## The shell's mesh `mi` (at `xf` in the jet's frame) without the triangles whose centres lie in `box` (<model>.json
+## `shell_cut`: [from, to], m, the jet's frame): where our own parts open FlightGear's, the F-15I's seat pan round the
+## stick.
+static func _cut_shell(mi: MeshInstance3D, xf: Transform3D, box: Array) -> void:
+	var cut := PackedVector3Array([Vector3.ZERO, _v3(box[0]), _v3(box[1])])
+	if not (xf * mi.get_aabb()).intersects(AABB(cut[1], cut[2] - cut[1])):
+		return
+	var mesh := ArrayMesh.new()
+	for s in mi.mesh.get_surface_count():
+		var a := Gltf.surface_arrays(mi.mesh, s)
+		var idx := PackedInt32Array() if a[Mesh.ARRAY_INDEX] == null else a[Mesh.ARRAY_INDEX] as PackedInt32Array
+		var none := PackedVector3Array()
+		var r: Array = ClassDB.class_call_static(
+			"IafModelPose", "cut_surface", xf, a[Mesh.ARRAY_VERTEX], idx, none, PackedFloat32Array(), cut
+		)
+		if (r[1] as PackedInt32Array).is_empty():
+			continue
+		a[Mesh.ARRAY_INDEX] = r[1]  # the vertices stay as they are
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mi.get_active_material(s))
+	mi.mesh = mesh
 
 
 ## The fuel quantity indicator at FUEL QTY SEL's position: (FWD pointer, AFT pointer, totalizer), lb

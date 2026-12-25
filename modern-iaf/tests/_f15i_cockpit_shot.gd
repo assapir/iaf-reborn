@@ -10,6 +10,7 @@
 #   - "emd": the engine monitor display close (docs/f15i.md §4.1);
 #   - ahead, up, down, the consoles, the throttles and the stick, the right wall;
 #   - arch, arch_l, arch_r: the windscreen's arch and the canopy's front frame with its parts, close and to each side;
+#   - "rear": the rear cockpit past the seat;
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
 # SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
 # SHOT_ONLY=<name>[,<name>…]: only those. Night: pass `-- --hour 22` (files *_night.png).
@@ -58,6 +59,7 @@ const VIEWS := [
 	["intake_l", -100.0, -30.0, 0.0],
 	["wing_l", -142.0, -4.0, 60.0],
 	["wing_r", 142.0, -4.0, 60.0],
+	["rear", 165.0, -25.0, 80.0, Vector3(0.22, 0.12, -0.10) * 0.5],
 ]
 const MISSION := "hatzerim_free"
 const RAAM := 5  # the unit record f15i's number (modern-iaf/data/db/units/f15i.json)

@@ -95,9 +95,9 @@ func _f15_body(tv: Node, jet: String) -> void:
 	_off_seat(tv.cockpit_3d, jet)
 	_stick_glove(tv.cockpit_3d, jet)
 	_glove_follows(tv.cockpit_3d, jet)
+	_stick_clears_cushion(tv.cockpit_3d, jet)
 	if jet.begins_with("f15c"):
 		_elbow_out(tv.cockpit_3d, jet)
-		_stick_clears_cushion(tv.cockpit_3d, jet)
 
 
 ## The body file's name for `jet`'s 3D cockpit (cockpit3d.gd names the body's node after it).
@@ -500,21 +500,22 @@ func _stick_glove(c3d: Node3D, jet: String) -> void:
 			)
 
 
-## The Baz's stick, over its whole travel, passes the seat cushion's cut-out (tools/f15c/cockpit3d.py cushion) with 9 mm
-## of the real jet or more: from outside each of the cushion's points, level toward the stick's axis, the first face of
-## the stick met lies at least that far on the axis's side of the point.
+## An F-15's stick, over its whole travel, passes the seat cushion's cut-out (tools/f15i/cockpit3d.py cushion: the
+## F-15I's a node of its own, the Baz's a material of the body) with 9 mm of the real jet or more: from outside each of
+## the cushion's points, level toward the stick's axis, the first face of the stick met lies at least that far on the
+## axis's side of the point.
 func _stick_clears_cushion(c3d: Node3D, jet: String) -> void:
 	var to_model := c3d.global_transform.affine_inverse()
 	var points := PackedVector3Array()
 	for mi: MeshInstance3D in c3d.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(s)
-			if mat != null and mat.resource_name == "seat_cushion":
+			if mi.name == "seat_cushion" or (mat != null and mat.resource_name == "seat_cushion"):
 				points.append_array(to_model * mi.global_transform * mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX])
 	check(points.size() > 500, "%s: the cushion's points (%d)" % [jet, points.size()])
 	var anim: Array = c3d._anims.filter(func(a: Array) -> bool: return a[0].name == "side_stick")[0]
 	var stick: MeshInstance3D = anim[0]
-	var baked: MeshInstance3D = stick.get_node("side_stick_baked")
+	var baked: MeshInstance3D = stick.get_node_or_null("side_stick_baked")  # the Baz's
 	var k := float(c3d.meta.scale)
 	var parent: Transform3D = to_model * stick.get_parent().global_transform
 	var least := INF
@@ -528,7 +529,8 @@ func _stick_clears_cushion(c3d: Node3D, jet: String) -> void:
 			turn *= Basis(c3d._v3(r.axis), deg_to_rad(float(r.factor) * pose[i]))
 		var xf: Transform3D = parent * anim[1] * Transform3D(turn, Vector3.ZERO)
 		var faces := xf * stick.mesh.get_faces()
-		faces.append_array(xf * baked.transform * baked.mesh.get_faces())
+		if baked != null:
+			faces.append_array(xf * baked.transform * baked.mesh.get_faces())
 		var solid := TriangleMesh.new()
 		solid.create_from_faces(Transform3D(Basis.from_scale(Vector3.ONE * 100.0 / k)) * faces)  # cm: thin faces kept
 		for p in points:

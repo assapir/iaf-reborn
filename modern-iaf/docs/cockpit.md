@@ -918,12 +918,15 @@ sun's patches barely show.
 |---|---|
 | `canopy_light`: [share, fill] | that share of the fill comes as a light from above and behind the pilot, on the cockpit's parts only, without a shadow map. The parts' fill is less by the same share, so a face turned to the pilot keeps its brightness and one turned away darkens. Out at the cockpit's night |
 | `baked_fill`: a material's name | that material's fill is a picture of its own, its paint times the sky's light as Blender computes it inside the jet's shell. The hood shades the panel, the sills shade the consoles |
+| `shell_cut`: [from, to] | the shell's triangles whose centres lie in that box (m, the jet's frame) are left out, where the jet's own parts open the shell: the F-15I's seat pan round its stick |
 | a material named `gauge_glass` | a round instrument's glass: it adds what it reflects and draws nothing else |
 | `glass_edge`: [width, darkness] | the bezel's shadow round a display's glass, over its picture; the width is a share of the glass |
 | a node named `…_flat` | printed words, screw heads and glasses: too thin to shade anything, so they cast no shadow and the sun's shadow map draws fewer triangles |
 | `pixel_lit`: [material names] | the large faces, lit per pixel; every other material, the shell's too, is lit per vertex (the knobs, switches, words and dials have more corners than they need). Without it the Baz's cockpit takes about 1.6 ms more looking ahead and 0.9 ms more to the left on the Iris Xe |
+| `vertex_lit`: [material names] | in place of `pixel_lit`: only these materials are lit per vertex. The F-15I's seat and footwell, which fill the picture looking down, cost about 0.8 ms less so on the Iris Xe |
 
-The Baz sets all of them ([research/f15baz.md](research/f15baz.md) §3.3).
+The Baz sets all of them but `shell_cut` and `vertex_lit` ([research/f15baz.md](research/f15baz.md) §3.3); the F-15I sets
+`shell_cut`, and `baked_fill` and `vertex_lit` for its seat and footwell ([../../docs/f15i.md](../../docs/f15i.md) §4.1).
 
 **Tested on the other jets, 24 December 2026:** `canopy_light` at 0.45 to 0.5 on the F-15I, the F-16I and the F-35I.
 The pictures before and after differ little: their consoles and panels are flat plates of one atlas, which the light

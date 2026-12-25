@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-15I's seat, footwell and pedals (2026-12-25, the user: "Raam should also have them, no?";
+  [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The seat and the footwell"):** looking down shows a padded cushion with
+  lap belts and buckles, grey heel plates, a closed floor and the stick's housing, from the same code as the Baz's.
+  Open: the pedals do not move and the knee panels hide them from the seat; the cushion's colour is
+  inferred from other F-15 seats.
 - **The F-16s' seat, pedals, throttle and floor (2026-12-24; [cockpit.md](cockpit.md) §5.15):** looking down or back in
   the Barak and the Sufa shows the ACES II seat with its belts, the rudder pedals in their wells, a throttle with grey
   buttons and a clean grey floor. The yellow ejection handle is clickable: three pulls eject, as the E key. Open: the
