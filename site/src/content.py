@@ -4,10 +4,12 @@
 # Each language's page: its <title> and its search / share description (he.html is the Hebrew page).
 META = {
     "en": ("Modern IAF: a flight sim of today's Israeli Air Force",
-           "Fly the F-16I Sufa, the F-16D Barak and the F-35I Adir in 3D cockpits over a full-scale Israel built from "
-           "open data. Free and open source (GPL-3.0-or-later), for Linux, macOS and Windows."),
+           "Fly the Israeli Air Force's fighter jets, the F-16D Barak, F-16I Sufa, F-15I Ra'am and F-35I Adir, in 3D "
+           "cockpits over a full-scale Israel built from open data. Free and open source (GPL-3.0-or-later), for "
+           "Linux, macOS and Windows."),
     "he": ("הזרוע הארוכה: סימולטור טיסה של חיל האוויר של היום",
-           "טסים בסופה (F-16I), בברק (F-16D) ובאדיר (F-35I) בתאי טייס תלת־ממדיים מעל ישראל בקנה מידה מלא. "
+           "טסים במטוסי הקרב של חיל האוויר, ברק (F-16D), סופה (F-16I), רעם (F-15I) ואדיר (F-35I), בתאי טייס "
+           "תלת־ממדיים מעל ישראל בקנה מידה מלא. "
            "חינמי ובקוד פתוח (\u2066GPL-3.0-or-later\u2069), ל־Linux, ל־macOS ול־Windows."),
 }
 
@@ -16,11 +18,12 @@ HERO = {
     "sub_he": "סימולטור טיסה של חיל האוויר של היום",
     "text": [
         (
-            "Fly the F-16I Sufa, the F-16D Barak and the F-35I Adir from their home bases, in 3D cockpits, over "
-            "Israel built at full scale from open data: train, then scramble against a live enemy. In English and in "
-            "Hebrew.",
-            "טסים בסופה (F-16I), בברק (F-16D) ובאדיר (F-35I) מבסיסי הבית שלהם, בתאי טייס תלת־ממדיים, מעל ישראל "
-            "הבנויה בקנה מידה מלא מנתונים פתוחים: מתאמנים, ואז יוצאים להזנקה מול אויב חי. בעברית ובאנגלית.",
+            "Fly all of the Israeli Air Force's fighter jets: the F-16D Barak, the F-16I Sufa, the F-15I Ra'am, the "
+            "F-35I Adir and, soon, the F-15C Baz. Take off from their home bases, in 3D cockpits, over Israel built at "
+            "full scale from open data: train, then scramble against a live enemy. In English and in Hebrew.",
+            "טסים בכל מטוסי הקרב של חיל האוויר: ברק (F-\u206016D), סופה (F-\u206016I), רעם (F-\u206015I), אדיר (F-\u206035I), ובקרוב גם בז "
+            "(F-\u206015C). ממריאים מבסיסי הבית שלהם, בתאי טייס תלת־ממדיים, מעל ישראל הבנויה בקנה מידה מלא מנתונים "
+            "פתוחים: מתאמנים, ואז יוצאים להזנקה מול אויב חי. בעברית ובאנגלית.",
         ),
     ],
     "asof_en": "Real renders from the sim, November and December 2026.",
