@@ -162,8 +162,10 @@ A route is the unit's `Path` scripts' paths and its formation's waypoints, from 
 (`scenery::GENERATOR`) and the kinds when not both (`scenery::release`; both keeps the release of before the kinds). A
 building's id is `<i>_<j>:<index>`, its place in the sorted cell; it is valid for one release. `made_from` adds the
 coverage and the converted files the scenery reads (`scenery::converted_inputs`): the missions, `airbases.json`,
-`objects.json` and the theatre's `meta.json` by content, the theatre's other files by size. When it matches, the step
-is up to date. It holds the inputs' content, not the setup steps' stamps: those carry the converters' code
+`objects.json` and the theatre's `meta.json` by content, the theatre's other files by size, but not the two kinds that other steps add
+beside them and nothing here reads (the compressed tiles, `.dds`, and `places.json`). When it matches, the step
+is up to date. Scenery and roads that setup made before 25 December 2026 carry a fingerprint with those files: setup
+knows it (`scenery::ADDED`) and keeps them. It holds the inputs' content, not the setup steps' stamps: those carry the converters' code
 fingerprint, so a pull that touched a converter would make the scenery and its lights again (about 10 min) from the
 same files.
 

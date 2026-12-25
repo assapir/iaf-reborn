@@ -23,7 +23,7 @@ mod steps;
 pub mod update;
 
 pub use checks::{CdKind, PackInfo, Tools, check_cd, check_pack, check_patch, scan, tools};
-pub use guides::{Game, Options as GuideOptions, make as make_guides};
+pub use guides::{Game, Options as GuideOptions, Part as GuidePart, make as make_guides};
 pub use saved::{from_json, inputs_file, load_inputs, save_inputs, to_json};
 pub use sim::{
     DEFAULT_OFF, Ground, IRAN, Optional, SimCtx, SimInputs, THEATRE, save_sim_excluded, sim_adopt, sim_excluded,
@@ -190,7 +190,9 @@ pub fn plan(inputs: &Inputs) -> Vec<Step> {
         let mut after =
             vec!["briefings", "reference", "menu", "arm", "keys", "aircraft", "objects", "airbases", "icon"];
         after.extend(last);
-        add("guides", "pilot guides: pictures and PDFs", false, &after);
+        add("guide-shots", "pilot guides: pictures by day", false, &after);
+        // The city lights in the night pictures are the scenery's last output.
+        add("guides", "pilot guides: pictures by night, PDFs", false, &["guide-shots", "scenery"]);
     }
     v
 }
@@ -290,8 +292,8 @@ impl Progress for StepProgress<'_> {
     }
 }
 
-/// Makes the pilot guides (`make_guides` with the game to render with: the wizard's own, the CLI's checkout Godot).
-pub type GuidesFn<'a> = dyn Fn(&dyn Progress, &AtomicBool) -> Result<()> + Sync + 'a;
+/// Makes a part of the pilot guides (`make_guides` with the game to render with: the wizard's own, the CLI's checkout Godot).
+pub type GuidesFn<'a> = dyn Fn(GuidePart, &dyn Progress, &AtomicBool) -> Result<()> + Sync + 'a;
 
 /// Everything a run needs besides the plan.
 pub struct Ctx<'a> {
@@ -341,7 +343,7 @@ pub fn time_left(steps: &[Pace]) -> Left {
 
 /// Runs `steps` (from `plan`) as a dependency graph: a step starts once every step it waits for is done or up to date;
 /// independent steps run at once; a required step waits for an optional one to end, not to succeed (an optional
-/// step's failure stops only itself and the optional steps after it). A step whose stamp matches is up to date unless `redo(id)` (redo all: `&|_| true`). A required step's failure
+/// step's failure stops only itself and the optional steps after it), and so do the guides for the scenery. A step whose stamp matches is up to date unless `redo(id)` (redo all: `&|_| true`). A required step's failure
 /// sets `cancel` (the other running steps stop at their next item); setting `cancel` stops the run the same way.
 /// Returns every step's final state, in `steps`' order.
 pub fn run(
@@ -450,13 +452,12 @@ pub(crate) fn run_graph(
                 if snapshot[k] != State::Waiting {
                     continue;
                 }
-                let deps: Vec<(bool, &State)> = step
-                    .after
-                    .iter()
-                    .filter_map(|a| index.get(a).map(|&i| (steps[i].required, &snapshot[i])))
-                    .collect();
-                // A required step goes on past an optional step's failure (the arm step past models).
-                let ok = |&(req, d): &(bool, &State)| d.ok() || (step.required && !req && d.finished());
+                // Past a failure of the step: a required one past an optional one (arm past models), the guides past
+                // the scenery (night pictures without city lights).
+                let past = |a: &Step| step.required && !a.required || (step.id, a.id) == ("guides", "scenery");
+                let deps: Vec<(bool, &State)> =
+                    step.after.iter().filter_map(|a| index.get(a).map(|&i| (past(&steps[i]), &snapshot[i]))).collect();
+                let ok = |&(past, d): &(bool, &State)| d.ok() || past && d.finished();
                 if cancel.load(Ordering::Relaxed) {
                     set(k, State::Cancelled);
                 } else if deps.iter().any(|d| d.1.finished() && !ok(d)) {
@@ -634,7 +635,9 @@ mod tests {
         assert_eq!(get("aircraft").after, ["missions"]);
         assert_eq!(get("models").after, ["aircraft"]);
         assert_eq!(get("airbases").after, ["theatre"]);
-        assert!(get("guides").after.contains(&"sentinel2") && get("guides").after.contains(&"mapi2015"));
+        let shots = &get("guide-shots").after;
+        assert!(shots.contains(&"sentinel2") && shots.contains(&"mapi2015") && !shots.contains(&"scenery"));
+        assert_eq!(get("guides").after, ["guide-shots", "scenery"]);
         assert_eq!(get("scenery").after, ["mapi2015", "sentinel2", "scenery-fetch", "missions", "objects", "airbases"]);
         assert!(get("scenery-fetch").after.is_empty());
         assert!(get("scenery").title.starts_with("scenery: buildings and trees"), "both by default");
@@ -721,13 +724,15 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// An optional step's failure stops the optional steps after it, never a required one (arm after models).
+    /// An optional step's failure stops the optional steps after it, never a required one (arm after models) nor the
+    /// guides after the scenery.
     #[test]
     fn an_optional_failure_blocks_only_optional_steps() {
         let step = |id, required, after: &[&'static str]| Step { id, title: id, required, after: after.to_vec() };
         let steps = [step("models", false, &[]), step("arm", true, &["models"]), step("extra", false, &["models"])];
+        let guides = [step("scenery", false, &[]), step("guides", false, &["scenery"])];
         let ex = |s: &Step, _: &dyn Progress| -> Result<Outcome> {
-            if s.id == "models" {
+            if s.id == "models" || s.id == "scenery" {
                 anyhow::bail!("offline");
             }
             Ok(Outcome::Done)
@@ -736,6 +741,8 @@ mod tests {
         assert!(matches!(states[0].1, State::Failed(_)), "{states:?}");
         assert_eq!(states[1].1, State::Done);
         assert_eq!(states[2].1, State::Blocked);
+        let states = run_graph(&guides, &|_| false, &Quiet, &AtomicBool::new(false), &|_| Ok(None), &ex);
+        assert!(matches!(states[0].1, State::Failed(_)) && states[1].1 == State::Done, "{states:?}");
     }
 
     /// A step its own check finds up to date is stamped (the scenery's made_from: the preview then says up to date);

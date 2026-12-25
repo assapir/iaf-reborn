@@ -1573,8 +1573,8 @@ pub fn release(kinds: Kinds) -> String {
 }
 
 /// What the cells are made from besides the release: the nodes, the converted missions and airbases, the area.
-/// `all`: as if every building height were there.
-fn made_from(r: &Run, keys: &[(u32, u32)], all: bool) -> String {
+/// `all`: as if every building height were there; `added`: one of [`ADDED`].
+fn made_from(r: &Run, keys: &[(u32, u32)], all: bool, added: Added) -> String {
     let a = &r.assets;
     let mut h = Sha256::new();
     h.update(release(r.kinds).as_bytes());
@@ -1590,17 +1590,24 @@ fn made_from(r: &Run, keys: &[(u32, u32)], all: bool) -> String {
             h.update(format!("{k:?} {}\n", std::fs::metadata(&p).map_or(0, |m| m.len())).as_bytes());
         }
     }
-    converted_inputs(&mut h, a, true);
+    converted_inputs(&mut h, a, true, added);
     h.update(format!("{:?}", r.near).as_bytes());
     format!("{:x}", h.finalize())
 }
+
+/// Whether a fingerprint counts two kinds of files that other steps add to the theatre's folder and that neither the
+/// scenery nor the roads read: [the pre-compressed tiles (`bc1`), the towns' names (`build` writes them)].
+pub(crate) type Added = [bool; 2];
+/// The first is the fingerprint's form. The others are the forms before 25 December 2026, when it held what lay there
+/// at that moment: what was made under one of them is current and stays.
+pub(crate) const ADDED: [Added; 4] = [[false, false], [true, true], [true, false], [false, true]];
 
 /// The converted files the scenery and the roads read (the missions' units and object lists, the objects' models
 /// list, the airbases, the theatre's nodes), into `h`: the small ones by content, the theatre by its files' sizes
 /// (2.3 GB). Not the setup steps' stamps: those hold the converters' code fingerprint, so any pull that touched a
 /// converter made the scenery again (about 10 min) from the same files. `objects`: the objects' list too (the roads
-/// leave it out).
-pub(crate) fn converted_inputs(h: &mut Sha256, a: &Path, objects: bool) {
+/// leave it out). `added`: one of [`ADDED`].
+pub(crate) fn converted_inputs(h: &mut Sha256, a: &Path, objects: bool, added: Added) {
     let c = a.join("converted");
     // Modern IAF's object database (iaf-sim) lies beside the original's and changes no scenery.
     let sim = Path::new(crate::sim_files::BDB_FILE).file_name();
@@ -1622,6 +1629,9 @@ pub(crate) fn converted_inputs(h: &mut Sha256, a: &Path, objects: bool) {
     }
     let mut theatre = crate::walk_files(&c.join("terrain/theatre")).unwrap_or_default();
     theatre.sort();
+    theatre.retain(|f| {
+        (added[0] || f.extension().is_none_or(|e| e != "dds")) && (added[1] || !f.ends_with("theatre/places.json"))
+    });
     for f in &theatre {
         let len = std::fs::metadata(f).map_or(0, |m| m.len());
         h.update(format!("{} {len}\n", f.strip_prefix(&c).unwrap_or(f).display()).as_bytes());
@@ -1630,7 +1640,7 @@ pub(crate) fn converted_inputs(h: &mut Sha256, a: &Path, objects: bool) {
 
 /// `objects.json`'s bytes without Modern IAF's key (iaf-sim's `"sim.bdb"`): re-serialised as `iaf-convert objects`
 /// writes it (pretty, keys sorted), which gives back the original's bytes; any other file as it is.
-fn without_sim(bytes: Vec<u8>) -> Vec<u8> {
+pub fn without_sim(bytes: Vec<u8>) -> Vec<u8> {
     let Ok(mut m) = serde_json::from_slice::<serde_json::Map<String, serde_json::Value>>(&bytes) else { return bytes };
     if m.remove(crate::sim_files::BDB).is_none() {
         return bytes;
@@ -1697,11 +1707,11 @@ pub fn build(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary>
     if keys.is_empty() {
         bail!("no node of the Survey 2 m layer within the given distance");
     }
-    let made = made_from(r, &keys, false);
+    let made = made_from(r, &keys, false, ADDED[0]);
     let manifest_p = out.join("manifest.json");
     if let Ok(m) = std::fs::read(&manifest_p).map(|b| serde_json::from_slice::<Value>(&b).unwrap_or(Value::Null))
         // Made with every height is current also when their files are gone since.
-        && (m["made_from"] == made.as_str() || m["made_from"] == made_from(r, &keys, true).as_str())
+        && ADDED.iter().any(|&w| [false, true].iter().any(|&all| m["made_from"] == made_from(r, &keys, all, w)))
     {
         return Ok(Summary { up_to_date: true, ..Summary::default() });
     }
@@ -2534,11 +2544,11 @@ mod tests {
         let r = Run { assets: a.clone(), near: None, kinds: Kinds::BOTH };
         SCENERY.iter().filter(|d| !thirdparty::is_heights(d.file)).for_each(keep);
         assert_eq!(Kinds::BOTH.inputs(&src).unwrap().len(), SCENERY.len() - 2);
-        let without = made_from(&r, &[], false);
+        let without = made_from(&r, &[], false, ADDED[0]);
         SCENERY.iter().for_each(keep);
         assert_eq!(Kinds::BOTH.inputs(&src).unwrap().len(), SCENERY.len());
-        assert_ne!(made_from(&r, &[], false), without);
-        assert_eq!(made_from(&r, &[], false), made_from(&r, &[], true));
+        assert_ne!(made_from(&r, &[], false, ADDED[0]), without);
+        assert_eq!(made_from(&r, &[], false, ADDED[0]), made_from(&r, &[], true, ADDED[0]));
         std::fs::remove_file(src.join("eth-N30E033.tif")).unwrap();
         assert!(Kinds::BOTH.inputs(&src).is_err());
         std::fs::remove_dir_all(&a).unwrap();
@@ -2598,7 +2608,7 @@ mod tests {
         std::fs::write(c.join("terrain/theatre/L1/c_0_0.jpg"), "abc").unwrap();
         let fp = || {
             let mut h = Sha256::new();
-            converted_inputs(&mut h, &a, true);
+            converted_inputs(&mut h, &a, true, ADDED[0]);
             h.finalize()
         };
         // Modern IAF's output (iaf-sim) leaves the fingerprint as it is: its bdb, and its key in objects.json.
@@ -2613,6 +2623,19 @@ mod tests {
         assert_eq!(fp(), first, "Modern IAF's output");
         std::fs::write(c.join("missions.stamp"), "iaf-setup 1234").unwrap();
         assert_eq!(fp(), first, "a stamp alone");
+        // What other steps add to the theatre: only the older forms count it, and each of them is known.
+        let before = ADDED.map(|w| {
+            let mut h = Sha256::new();
+            converted_inputs(&mut h, &a, true, w);
+            h.finalize()
+        });
+        assert!(before.iter().all(|h| *h == first), "nothing added yet");
+        std::fs::write(c.join("terrain/theatre/L1/c_0_0.dds"), "dds").unwrap();
+        std::fs::write(c.join("terrain/theatre/places.json"), "[]").unwrap();
+        assert_eq!(fp(), first, "the compressed tiles and the towns' names");
+        let mut h = Sha256::new();
+        converted_inputs(&mut h, &a, true, [true, true]);
+        assert_ne!(h.finalize(), first, "the older form counts them");
         std::fs::write(c.join("missions/m.json"), "{\"a\":1}").unwrap();
         let second = fp();
         assert_ne!(second, first, "a mission's content");

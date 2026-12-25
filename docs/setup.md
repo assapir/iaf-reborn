@@ -61,11 +61,12 @@ and each step uses every core inside.
 | `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1). From our copies first, then the sources' own servers ([imagery-package.md](imagery-package.md)) |
 | `scenery` | mapi2015, sentinel2 (when chosen), scenery-fetch, missions, objects, airbases | `assets/converted/roads`: the theatre's road layer (docs/scenery.md §6); `assets/converted/scenery`: the chosen kinds, buildings and trees, buildings only or trees only (docs/scenery.md §1.6) |
 | `bc1` | theatre, the imagery steps | a BC1 `.dds` beside each colour tile (docs/rendering.md §1.5) |
-| `guides` | the conversions and imagery | the pilot guides |
+| `guide-shots` | the conversions and imagery | the pilot guides' pictures by day |
+| `guides` | guide-shots, scenery | their pictures by night, which show the city lights, and the PDFs |
 
 "The install" is `patch` when a patch is given, else `extract`. A failed required step stops the setup; the steps
 that wait for it do not run. `launcher`, `textures`, `models`, the imagery, `bc1`, the scenery and the guides are optional: their failure stops only
-the optional steps that wait for them. A required step waits for an optional one to end, not to succeed: `arm` runs
+the optional steps that wait for them. A required step waits for an optional one to end, not to succeed, and the guides wait for the scenery the same way: `arm` runs
 after a failed or offline `models` and leaves only the F-15I's art out.
 
 `textures` (`iaf_tools::thirdparty`, CLI `iaf-textures`) fetches each material of `thirdparty::LISTS` with curl

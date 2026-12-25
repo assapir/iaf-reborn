@@ -17,7 +17,9 @@ use sha2::{Digest, Sha256};
 use crate::georef::Georef;
 use crate::imagery::{Rules, Theatre};
 use crate::progress::{Progress, check};
-use crate::scenery::{Warp, base_moves, geojsonl, ogr_cut, other_tags, run, tag_number};
+use crate::scenery::{
+    ADDED, Added, Warp, base_moves, converted_inputs, geojsonl, ogr_cut, other_tags, run, tag_number,
+};
 use crate::{airbases, log, thirdparty};
 
 /// The converter's version: part of `made_from`, so a change to the rules below makes the file again.
@@ -311,13 +313,14 @@ pub fn fetch(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<us
     Ok(n)
 }
 
-fn made_from(a: &Path, inputs: &[(&thirdparty::Download, PathBuf)]) -> String {
+/// `added`: one of `scenery::ADDED`.
+fn made_from(a: &Path, inputs: &[(&thirdparty::Download, PathBuf)], added: Added) -> String {
     let mut h = Sha256::new();
     for (d, _) in inputs {
         h.update(format!("{}\n", d.sha256).as_bytes());
     }
     h.update(format!("roads {ROADS_VERSION}\n").as_bytes());
-    crate::scenery::converted_inputs(&mut h, a, false);
+    converted_inputs(&mut h, a, false, added);
     format!("{:x}", h.finalize())
 }
 
@@ -355,8 +358,8 @@ pub fn clip(w: &mut RawWay, geo: [f64; 4]) {
 pub fn build(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary> {
     let inputs = inputs(assets)?;
     let out = assets.join("converted/roads");
-    let made = made_from(assets, &inputs);
-    if up_to_date(&out, &made) {
+    let made = made_from(assets, &inputs, ADDED[0]);
+    if ADDED.iter().any(|&w| up_to_date(&out, &made_from(assets, &inputs, w))) {
         return Ok(Summary { up_to_date: true, ..Summary::default() });
     }
     let georef = Georef::load()?;
