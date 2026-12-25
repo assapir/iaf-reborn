@@ -390,6 +390,7 @@ const F15_PROPS := [
 	"f15c/hsi/deviation",
 	"f15c/hsi/heading",
 	"f15c/hsi/bearing",
+	"f15c/hsi/flag",
 ]
 
 
@@ -638,8 +639,50 @@ const F15_LABELS := ["f15i/lights/console", "f15i/lights/inst"]
 const F15C_LABELS := ["f15i/console/baz_lt_console_r", "f15i/console/baz_lt_aux", "f15i/console/baz_lt_eng"]
 var _night_gains := Vector2(-1, -1)  # the F-15I's dimmers shown: flood, labels
 
+## Ours, Modern IAF: the light through the canopy. The fill above has no direction: with it at 0.9 of the full sun over
+## every face, and the sky's flat ambient, four fifths of a cockpit's light shaped nothing (modern-iaf/docs/cockpit.md
+## §5.5 "Light through the canopy"). A share of the fill (<model>.json `canopy_light`: [the share, the fill it is a
+## share of]) comes instead from above and behind the pilot as a light of its own: without a shadow map (the baked
+## fill shades the panel), on the cockpit's parts only (CANOPY_LAYER), in the cockpit's own world only
+## (cockpit_origin.gd). A face turned to the pilot keeps its brightness.
+const CANOPY_FROM := Vector3(0.0, 0.72, 0.69)
+const CANOPY_LAYER := 1 << 11
+## The mean cosine of the panel's and the consoles' faces to CANOPY_FROM.
+const CANOPY_FACING := 0.72
+var _canopy: DirectionalLight3D
+var _canopy_share := 0.0
+
+
+## `baked`: the material whose fill is baked with its shade (<model>.json `baked_fill`): it takes no light from here.
+func _setup_canopy_light(model: Node3D, baked: String) -> void:
+	if not meta.has("canopy_light") or not Settings.cockpit_at_origin():
+		return
+	_canopy_share = float(meta.canopy_light[0])
+	_canopy = DirectionalLight3D.new()
+	_canopy.name = "CanopyLight"
+	_canopy.light_cull_mask = CANOPY_LAYER
+	_canopy.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	_canopy.basis = Basis.looking_at(-CANOPY_FROM)
+	model.add_child(_canopy)
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var m := mi.get_active_material(0) if mi.mesh.get_surface_count() == 1 else null
+		if m == null or m.resource_name != baked:
+			mi.layers |= CANOPY_LAYER
+
 
 func _setup_light(model: Node3D) -> void:
+	var baked := String(meta.get("baked_fill", ""))
+	_setup_canopy_light(model, baked)
+	for mi: MeshInstance3D in model.find_children("*_flat", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # printed words, screw heads: too thin for one
+	if meta.has("pixel_lit"):  # every other material's lights per vertex: small parts, many corners to each
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for k in mi.mesh.get_surface_count():
+				var part := mi.get_active_material(k) as BaseMaterial3D
+				if part == null or part.resource_name in meta.pixel_lit:
+					continue
+				if part.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL:
+					part.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	var lamp_mats := []  # lit by their own lamp (_update_instruments)
 	for key in _lamps:
 		for l in _lamps[key]:
@@ -649,15 +692,22 @@ func _setup_light(model: Node3D) -> void:
 			var mat := mi.get_active_material(s) as BaseMaterial3D  # the AoA tape's own copy too
 			if mat == null or mat in _lit_mats or mat in lamp_mats:
 				continue
+			if mat.resource_name == "gauge_glass":  # the round instruments' glasses: what they reflect, nothing else
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.blend_mode = BaseMaterial3D.BLEND_MODE_PREMULT_ALPHA  # (an adding one wears the cockpit's own alpha)
+				mat.albedo_color = Color(0, 0, 0, 0)
+				continue
 			# The pilot's body (pilot_) takes the dim fill below (TUB_FILL) in every jet: the same suit in each.
 			if meta.has("night_flood") and not mat.resource_name.begins_with("pilot_"):
-				if not mat.emission_enabled:  # not the screens
+				var own_fill := baked != "" and mat.resource_name == baked and mat.emission_texture != null
+				if own_fill or not mat.emission_enabled:  # not the screens
 					var f: Array = meta.night_flood
 					var g: Array = meta.get("night_glow", {}).get(mat.resource_name, [0, 0, 0])
 					mat.emission_enabled = true
 					if mat.albedo_texture != null:  # the baked atlas: its texels × the flood
 						mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-						mat.emission_texture = mat.albedo_texture
+						if not own_fill:
+							mat.emission_texture = mat.albedo_texture
 					var base := mat.albedo_color  # the atlas's factor (its texels stored lighter)
 					var k := (
 						float(meta.get("night_atlas", 1.0))
@@ -671,6 +721,7 @@ func _setup_light(model: Node3D) -> void:
 					var dk := (
 						float(meta.get("day_fills", {}).get(mat.resource_name, fill)) / fill if fill > 0.0 else 1.0
 					)
+					dk *= 1.0 if own_fill else 1.0 - _canopy_share
 					_night_mats[mat] = [base * Color(f[0], f[1], f[2]) * k, base * dk, Color(g[0], g[1], g[2], 0)]
 				continue
 			if mat.albedo_texture == null:
@@ -871,8 +922,13 @@ func _lighting() -> void:
 	_lit = c
 	_gains = g
 	_night_gains = n
+	if _canopy != null:
+		_canopy.visible = not cockpit.night
+		if not cockpit.night and _sun != null:
+			_canopy.light_color = _sun.light_color
+			_canopy.light_energy = _sun.light_energy * float(meta.canopy_light[1]) * _canopy_share / CANOPY_FACING
 	for mat: BaseMaterial3D in _lit_mats:
-		mat.emission = c * ((g.y if _console_mats.has(mat) else g.x) if cockpit.night else 1.0)
+		mat.emission = c * ((g.y if _console_mats.has(mat) else g.x) if cockpit.night else 1.0 - _canopy_share)
 	for mat: BaseMaterial3D in _glows:
 		var b := (NVIS_BACKLIGHT if green else BACKLIGHT) * BACKLIGHT_ENERGY * (g.w if _console_mats.has(mat) else g.z)
 		_glows[mat].set_shader_parameter("glow", Vector3(b.r, b.g, b.b))
@@ -1178,10 +1234,11 @@ func _attach(mfd: Control, screen: MeshInstance3D, model: Node3D) -> void:
 	# A display of the F-15I's: its blank glow (<model>.json `blank`) under the formats, a format not built lit blank
 	var glow: Array = meta.get("blank", {}).get(screen.name, [0, 0, 0])
 	bg.color = Color(glow[0], glow[1], glow[2])
-	bg.size = Vector2(SCREEN_PX, SCREEN_PX)
+	bg.size = Vector2(px)
 	vp.add_child(bg)
 	mfd.reparent(vp, false)
 	mfd.screen_px = SCREEN_PX / Mfd.SIZE
+	_glass_edge(vp)
 	var entry := [mfd, vp, screen] + _uv_frame(screen) + [{}]
 	# The 20 push buttons, numbered as osb_at numbers the 2D bezel's: top 1-5 and bottom 6-10 left to right, left
 	# 11-15 and right 16-20 top to bottom.
@@ -1324,6 +1381,7 @@ func _attach_ufc(model: Node3D) -> void:
 	u.cockpit = cockpit
 	u.size = Vector2(px)
 	vp.add_child(u)
+	_glass_edge(vp)
 	# The glow and the rows from the picture (the blank's gradient replaced; its emission energy stays _lighting's).
 	mat.emission = Color.WHITE
 	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY  # the picture times white: the picture
@@ -1394,7 +1452,8 @@ func _f15_levers(tv: Object) -> void:
 
 
 ## The F-15C's horizontal situation indicator's hands (tools/f15c/cockpit3d.py hsi_hands) from the cockpit's course,
-## command heading and steering source: deg from the lubber line; the deviation bar -1..1, two dots either way.
+## command heading and steering source: deg from the lubber line; the deviation bar -1..1, two dots either way;
+## the flags (1: no power).
 func _f15c_hsi() -> void:
 	var v: Dictionary = cockpit.hsi_hands()
 	for k in v:
@@ -1426,6 +1485,25 @@ func _attach_emd(model: Node3D) -> void:
 	mat.emission_texture = vp.get_texture()
 	_emd_mat = mat
 	_emd = [screen] + _uv_frame(screen)
+
+
+## The bezel's shadow round a display's glass, over its picture: <model>.json "glass_edge" [its width as a share of the
+## glass, its darkness], none without it (the F-15C Baz's has it).
+func _glass_edge(vp: SubViewport) -> void:
+	if not meta.has("glass_edge"):
+		return
+	var g := GradientTexture2D.new()
+	g.fill = GradientTexture2D.FILL_SQUARE
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 0.5)
+	g.gradient = Gradient.new()
+	g.gradient.set_color(0, Color(0, 0, 0, 0))  # (Color.TRANSPARENT is white)
+	g.gradient.set_color(1, Color(0, 0, 0, float(meta.glass_edge[1])))
+	g.gradient.set_offset(0, 1.0 - 2.0 * float(meta.glass_edge[0]))
+	var t := TextureRect.new()
+	t.texture = g
+	t.size = Vector2(vp.size)
+	vp.add_child(t)
 
 
 ## A SubViewport of `px` drawn on `screen` (emissive, under the glass's sheen), a child of this node.

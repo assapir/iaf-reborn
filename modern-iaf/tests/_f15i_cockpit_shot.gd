@@ -17,6 +17,7 @@
 # SHOT_SEED=<n>: the Scramble's draw (its enemy).
 # SHOT_FACE=<km>: with it, that far from the nearest enemy aircraft and pointed at it (a target on the radar, its
 # radar on the warning display).
+# SHOT_HEADING=<deg>: with it, the jet turned to that heading (the sun from another side).
 # SHOT_FIRE_TEST=1: the powered views with FIRE EXT held at TEST (both engine fire lights lit).
 # SHOT_ADF=1: UHF 1's ADF on (the HSI's ADF symbol on Ramon's tower, docs/f15i.md §4.4).
 # SHOT_UFC=menu: the UFC's MENU 1 (docs/f15i.md §4.5; else its DATA 1); the "ufc" view is its close-up.
@@ -32,6 +33,7 @@
 # the left MPD (MASTER CAUTION held, the castle left).
 # SHOT_HIDE=name,... hides those nodes (a knock-out: "cockpit_cut" the jet's own exterior, "shell" the
 # FlightGear shell).
+# SHOT_SIZE=<w>x<h>: the pictures' size whatever the window's (_notebook_shot.gd's NB_SIZE).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- --log-file <t> \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_f15i_cockpit_shot.gd [-- --hour 22]
 extends "res://tests/test_mvp.gd"
@@ -69,6 +71,11 @@ func run() -> void:
 	if DisplayServer.get_name() == "headless":
 		check(false, "needs a window")
 		return
+	var size := OS.get_environment("SHOT_SIZE").split("x")
+	if size.size() == 2:
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		root.content_scale_size = Vector2i(int(size[0]), int(size[1]))
 	await require_data()
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-f15i-%d" % OS.get_process_id())
@@ -116,6 +123,11 @@ func run() -> void:
 		await fly(tv, scramble)
 		if OS.get_environment("SHOT_FACE") != "":
 			await _face(tv, float(OS.get_environment("SHOT_FACE")) * 1000.0)
+		if OS.get_environment("SHOT_HEADING") != "":
+			_fly_from(
+				tv, tv.world_to_scene(tv.weapons.own().pos), deg_to_rad(float(OS.get_environment("SHOT_HEADING")))
+			)
+			await fly(tv, 3.0)
 	else:
 		tv._press([200, 0, 0])  # Start engine: the whole start, the displays powered
 		Engine.time_scale = 8.0
@@ -186,10 +198,14 @@ func _face(tv: Node, dist: float) -> void:
 	var way := -Vector3(foes[0].vel.x, foes[0].vel.y, 0.0).normalized()  # nose to nose
 	print("facing ", foes[0].key, " at ", foe, " of ", foes.size())
 	var h := atan2(way.x, way.y)
-	var at: Vector3 = tv.world_to_scene(foe - way * dist)
+	_fly_from(tv, tv.world_to_scene(foe - way * dist), h)
+	await fly(tv, 8.0)  # the radar's sweeps over it
+
+
+## The jet in level flight from `at` (the scene's) on the heading `h` (rad).
+func _fly_from(tv: Node, at: Vector3, h: float) -> void:
 	var vel := Vector3(sin(h), 0, -cos(h)) * 247.0
 	tv.flight.start(settings().own_dir(), tv.player.fm_section, at, Vector3(0, 0, rad_to_deg(h)), vel, airborne_flags())
-	await fly(tv, 8.0)  # the radar's sweeps over it
 
 
 ## SHOT_PROBE=1: the main panel's light, printed, and the photo view again with each term knocked out (its emitted day

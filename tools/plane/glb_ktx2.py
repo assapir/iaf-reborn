@@ -44,8 +44,9 @@ def write_glb(path, doc, chunks):
 
 
 def convert(src, dst, uastc_all=False, keep_mats=()):
-    """keep_mats: material names whose base colour image stays PNG (Godot loads a KTX2 as BC1 of dark linear texels: a
-    mid-grey face read speckled green; a PNG is compressed from its sRGB texels at the parse, gltf.gd)."""
+    """keep_mats: material names whose base colour and emissive images stay PNG (Godot loads a KTX2 as BC1 of dark
+    linear texels, a mid-grey face read speckled green, or uncompressed; a PNG is compressed from its sRGB texels at
+    the parse, gltf.gd)."""
     if shutil.which("basisu") is None:
         raise SystemExit("basisu not found (brew install basis_universal)")
     doc, blob = read_glb(src)
@@ -55,6 +56,8 @@ def convert(src, dst, uastc_all=False, keep_mats=()):
         pbr = m.get("pbrMetallicRoughness", {})
         if m.get("name") in keep_mats and "baseColorTexture" in pbr:
             keep.add(doc["textures"][pbr["baseColorTexture"]["index"]]["source"])
+            if "emissiveTexture" in m:
+                keep.add(doc["textures"][m["emissiveTexture"]["index"]]["source"])
         for key, t in (("normal", m.get("normalTexture")), ("linear", m.get("occlusionTexture")),
                        ("linear", pbr.get("metallicRoughnessTexture"))):
             if t is not None:

@@ -89,7 +89,9 @@ fn main() -> Result<()> {
         }
         [_, "arm-extra", menu_img, arm_dir, out] => convert::arm_extra(p(menu_img), p(arm_dir), p(out), pr, cancel),
         [_, "f15-detailed", assets] => iaf_tools::f15::setup(p(assets), pr, cancel).map(|_| ()),
-        [_, "raam", assets] => iaf_tools::raam::setup(p(assets), true, pr, cancel),
+        [_, "raam", assets] => {
+            iaf_tools::raam::setup(p(assets), true, pr, cancel).and_then(|()| iaf_tools::baz_rail::lower(p(assets)))
+        }
         [_, "mig29-detailed", src, orig, out] => iaf_tools::mig29::setup(p(src), p(orig), p(out), pr, cancel),
         [_, "yak130-detailed", src, crew, out] => iaf_tools::yak130::setup(p(src), p(crew), p(out), pr, cancel),
         [_, "plane-describe", model, out] => plane_describe(Path::new(model), Path::new(out), &plane),

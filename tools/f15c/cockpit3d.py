@@ -13,7 +13,7 @@ import os
 import bpy
 import bmesh
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("raam_cockpit3d", os.path.join(HERE, "..", "f15i", "cockpit3d.py"))
@@ -24,11 +24,26 @@ kit, f35 = r.kit, r.f35
 F = json.load(open(os.path.join(HERE, "front.json")))
 S = F["scale"]
 CON = json.load(open(os.path.join(HERE, "consoles.json")))
+r.KEEP_PNG += ("cockpit_baked",)  # (BC1 shows its blocks in the dark paint)
+r.SHELL_TINT = [0.26, 0.235, 0.22]
+r.BAKE_ALSO = ("plate", "strip_grey", "heel")
 r.NAME, r.SHELL = "f15c", "cockpit_fg.glb"
 r.CONSOLES, r.CZ, r.CONSOLE_FWD, r.CONSOLE_IN = CON, -0.655, 0.607, 0.245
 r.PLACES["S"] = S
 r.STICK_FOOT = (0.0, 0.42, r.FLOOR_Z + 0.06)  # its head 0.45 m ahead, 0.50 under the eye (the photos of 2005)
 STICK_UP = 0.070
+# The canopy frame's parts as the photo of January 2024 shows them (arch.py): the mirrors long and hanging clear of the
+# frame, the hand grips low, the lock / shoot lights on the windscreen's arch (windscreen()); its paint black, worn to
+# the metal at the edges, its outer edge a rust-brown sealant line and the jet's grey.
+r.arch.LOCK_SHOOT = ()
+r.arch.MIRRORS = (("c", 0.0, 0.190, (0.0, -1.0, 0.05)), ("l", -54.0, 0.205, (-0.22, -1.0, 0.0)), ("r", 54.0, 0.205, (0.22, -1.0, 0.0)))
+r.arch.MIRROR_AT = (-0.040, 0.066)
+r.arch.GRIP = (88.0, 102.0)
+r.arch.A_END = 122.0  # down to the sills (the rail of iaf-tools baz_rail.rs)
+_B, _E = (0.017, 0.017, 0.018), (0.030, 0.030, 0.032)
+r.arch.BOW_PAINT = [(0, _B), (3, _B), (4, _B), (5, _E), (6, _E), (7.6, _B), (9, _E), (10.6, _B), (12, _E), (13.2, _B), (13.5, (0.16, 0.065, 0.028)),
+                    (14, (0.16, 0.065, 0.028)), (14.1, (0.10, 0.11, 0.12)), (15, (0.10, 0.11, 0.12))]
+r.arch.BOW_WEAR = 0.11
 KNEE_ROW, KNEE_DEG = 1010, 26.7  # the knee panels lean aft from this page row down to the consoles' forward ends
 FIRE_D, TEWS_D, VSD_D = 0.07, 0.055, F["vsd"]["d"]  # how far these faces stand toward the pilot off the main panel (m)
 ATLAS = 4096.0
@@ -103,8 +118,49 @@ def photo(name, m, rad, at, half, ring=0.0):
     return o
 
 
+GLASSES = []  # the round instruments' glasses: (name, frame, radius, height over the face), built last (glasses)
+
+
+def screw_head(name, centre, r, rot, m):
+    """The F-35I builder's domed screw head without its hidden lower half: a quarter of its triangles, 300 times."""
+    bm, n = bmesh.new(), 8
+    rows = [[bm.verts.new((q * r * math.cos(2 * math.pi * k / n), q * r * math.sin(2 * math.pi * k / n), 0.45 * r * math.sqrt(1 - q * q)))
+             for k in range(n)] for q in (1.0, 0.72)]
+    top = bm.verts.new((0, 0, 0.45 * r))
+    for k in range(n):
+        j = (k + 1) % n
+        bm.faces.new((rows[0][k], rows[0][j], rows[1][j], rows[1][k]))
+        bm.faces.new((rows[1][k], rows[1][j], top))
+    for f in bm.faces:
+        f.smooth = True
+    o = f35._mesh(name, bm, m)
+    o.data.transform(Matrix.Translation(centre) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4())
+    return o
+
+
+f35.screw_head = screw_head
+
+
+def glasses(mats):
+    """A slightly domed glass on each round instrument: the game draws only what it reflects (cockpit3d.gd _setup_light)."""
+    n, rings = 24, (1.0, 0.72, 0.38)
+    for name, m, rad, d in GLASSES:
+        bm = bmesh.new()
+        top = bm.verts.new((0, 0, d + 0.10 * rad))
+        rows = [[bm.verts.new((q * rad * math.cos(2 * math.pi * k / n), q * rad * math.sin(2 * math.pi * k / n), d + 0.10 * rad * (1 - q * q)))
+                 for k in range(n)] for q in rings]
+        for a, b in zip(rows, rows[1:]):
+            for k in range(n):
+                bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])).smooth = True
+        for k in range(n):
+            bm.faces.new((rows[-1][k], rows[-1][(k + 1) % n], top)).smooth = True
+        f35._mesh("gglass_" + name, bm, mats.gauge_glass).matrix_world = m
+
+
 def rim(name, m, rad, mats, d=0.0025):
     """A round instrument's black bezel ring."""
+    if name != "tews_rim":  # (a display's, not a dial's)
+        GLASSES.append((name, m, rad, d))
     f35.placed(m, lambda: kit.sweep(name, mats.bezel, kit.rounded_rect(0.003, d * 2, 0.001),
                                     [((rad + 0.001) * math.cos(a), (rad + 0.001) * math.sin(a), 0)
                                      for a in np.linspace(0, 2 * math.pi, 37)], ref=(0, 0, 1)))
@@ -194,6 +250,44 @@ def hsi_hands(m, rad, mats):
     hand("HSI_BRG", 0.0016, [(0, 0.80, 0.10, 0.10, 45), (0, -0.80, 0.05, 0.14, 0)], "bearing")
 
 
+def attitude(name, m, r_, mats):
+    """An attitude indicator's markings, over the Ra'am's ball of radius 1.4 `r_`: the pitch lines each 10 deg on the ball,
+    the bank scale round the window's lower half, the fixed pointer, the slip tube under it and the red OFF flag, which
+    comes in without the jet's power."""
+    main = name == "ADI"
+    ball, (R, c) = r.ANIMS["ADI_ball"][0] if main else r.ANIMS["SBY_ADI_ball"][0], (r_ * 1.4, m @ Vector((0, 0, -r_ * 1.19)))
+    base = Matrix.Translation(c) @ m.to_3x3().to_4x4()
+    for p in range(-60, 61, 10 if main else 20):
+        if p:
+            t = math.radians(p)
+            w = r_ * (0.42 if p % 30 == 0 else 0.26)
+            at = base @ Matrix.Rotation(-t, 4, "X")
+            f35.placed(at, lambda: ball.append(kit.box(f"{name}m_line{p}", (0, 0, math.sqrt(R * R - (w / 2) ** 2)), (w, r_ * 0.022, 0.0009),
+                                                       mats.dial if p > 0 else mats.needle, bevel=0)))
+    win = r_ * 0.73
+    for a in (0, 10, 20, 30, 60, 90):
+        for q in {a, -a}:
+            t, long = math.radians(180 - q), r_ * (0.10 if a % 30 == 0 else 0.065)
+            f35.placed(m, lambda: kit.box(f"{name}_bank{q}", (math.sin(t) * (win + long / 2 - r_ * 0.03), math.cos(t) * (win + long / 2 - r_ * 0.03), 0.0014),
+                                          (r_ * 0.024, long, 0.0004), mats.needle, rot=(0, 0, q), bevel=0))
+    tri = [(0, 0.70), (0.055, 0.80), (-0.055, 0.80)]
+    f35.prism(f"{name}_pointer", [(x * r_, -y * r_) for x, y in tri], m, 0.0016, 0.0020, mats.needle)
+    if main:  # the slip indicator: a black ball in its white tube
+        f35.placed(m, lambda: (kit.box("adi_slip", (0, -r_ * 0.93, 0.0012), (r_ * 0.62, r_ * 0.095, 0.0016), mats.needle, bevel=0.0005),
+                               kit.cyl("adi_slip_ball", (0, -r_ * 0.93, 0.0022), r_ * 0.046, 0.0012, mats.dial, rot=(0, 0, 0), verts=16),
+                               [kit.box(f"adi_slip_mark{e}", (e * r_ * 0.065, -r_ * 0.93, 0.0022), (r_ * 0.018, r_ * 0.095, 0.0006), mats.dial, bevel=0)
+                                for e in (-1, 1)]))
+    flag(name, m, (-r_ * 0.60, r_ * 0.52), (r_ * 0.40, r_ * 0.15), 38, mats)
+
+
+def flag(name, m, at, size, turn, mats):
+    """A red flag on the face at `at` (m), behind it while the jet has power."""
+    p = []
+    f35.placed(m, lambda: p.append(kit.box(name + "_flag", (*at, 0.0024), (*size, 0.0004), mats.flag, rot=(0, 0, turn), bevel=0)))
+    r.anim(name + "_FLAG", p, m @ Vector((*at, 0.0024)), [{"prop": "f15c/hsi/flag", "type": "translate", "axis": r.face_axis(m, (0, 0, 1)),
+                                                            "table": [[0, -0.006 / r.PRESENT_SCALE], [1, 0]]}])
+
+
 def instruments(mats):
     for name, *box in F["cases"]:
         case(name, box, CASE_D, mats)
@@ -238,6 +332,7 @@ def instruments(mats):
         else:
             main_ball = r.ANIMS["ADI_ball"]
         mask("mask_" + name, m @ Matrix.Translation((0, 0, 0.0006)), rad * k * 0.70, rad * 1.02, mats.dial)
+        attitude(name, m, rad * k, mats)
         photo("ring_" + name, m @ Matrix.Translation((0, 0, 0.0009)), rad * k * 0.76, (128, 3150), 38, ring=rad * k * 0.70)
         rim("rim_" + name, m, rad * k * 0.77, mats, d=0.0035)
     r.ANIMS["ADI_ball"] = main_ball
@@ -248,11 +343,19 @@ def instruments(mats):
     r.anim("HSI_CARD", [card], m.translation, [{"prop": "instrumentation/magnetic-compass/indicated-heading-deg",
                                                "centre": [0, 0, 0], "axis": r.face_axis(m, (0, 0, 1)), "factor": 1.0,
                                                "offset": 0.0}])
+    f35.placed(m, lambda: kit.cyl("hsi_centre", (0, 0, 0.0007), rad * 0.60, 0.0004, mats.dial, rot=(0, 0, 0), verts=40))
     hsi_hands(m, rad, mats)
     rim("rim_HSI", m, rad, mats)
     f35.placed(m, lambda: (kit.box("hsi_lubber", (0, rad * 0.94, 0.0012), (0.0014, rad * 0.14, 0.0004), mats.needle, bevel=0),
                            kit.box("hsi_jet", (0, 0, 0.0012), (0.0014, 0.012, 0.0004), mats.needle, bevel=0),
                            kit.box("hsi_jet_wing", (0, 0.001, 0.0012), (0.011, 0.0014, 0.0004), mats.needle, bevel=0)))
+    flag("HSI", m, (-rad * 0.30, rad * 0.32), (rad * 0.34, rad * 0.13), 0, mats)
+    # Its range window (shuttered red and white: no TACAN range on this HSI, inferred) and course window's frames.
+    for k, wx in enumerate((-0.98, 0.98)):
+        f35.placed(pg(x, y, CASE_D), lambda: (
+            kit.box(f"hsi_win{k}", (wx * rad, rad * 0.98, 0.0004), (rad * 0.42, rad * 0.16, 0.0012), mats.dial, bevel=0.0003),
+            [kit.box(f"hsi_shut{j}", (wx * rad + (j - 1) * rad * 0.13, rad * 0.98, 0.0011), (rad * 0.10, rad * 0.09, 0.0004), mats.flag if j % 2 == 0 else mats.needle,
+                     rot=(0, 0, -20), bevel=0) for j in range(3)] if k == 0 else None))
     for node, kx, ky in (("BAZ_HSI_HDG", 934, 1122), ("BAZ_HSI_CRS", 1041, 1122), ("BAZ_ADI_L", 936, 995), ("BAZ_ADI_R", 1037, 995)):
         f35.put_rotary(node, pg(kx, ky, CASE_D), mats, "f15i/console/" + node.lower(), (), slide=True, r=0.0065, h=0.010,
                        mat=mats.hud_mount_l, ribs=10)
@@ -341,18 +444,37 @@ def displays(mats):
     gx0, gy0, gx1, gy1 = d["glass"]
     for k, b in enumerate(((x0, y0, x1, gy0), (x0, gy1, x1, y1), (x0, gy0, gx0, gy1), (gx1, gy0, x1, gy1))):
         plate(f"mfd_bezel{k}", rect(*b), -0.002, 0.012, mats.bezel, bevel=0.0)
-    r.SCREENS["MPCD"] = r.screen("MPCD", pg((gx0 + gx1) / 2, (gy0 + gy1) / 2, 0.006), (gx1 - gx0) * S, (gy1 - gy0) * S,
+    r.SCREENS["MPCD"] = r.screen("MPCD", pg((gx0 + gx1) / 2, (gy0 + gy1) / 2, 0.0098), (gx1 - gx0) * S, (gy1 - gy0) * S,
                                  mats.screen)
+    # Small dark keys in recesses, a guard rib between each two, a white tick from each to the glass; at the corners the
+    # picture's rockers with their two white marks (the 2005 photos; what each corner's does: open).
+    f35.placed(pg((gx0 + gx1) / 2, (gy0 + gy1) / 2, 0.0121), lambda: [
+        kit.box(f"mfd_lip{k}", at, size, mats.knob, bevel=0) for k, (at, size) in enumerate((
+            ((0, (gy1 - gy0) * S / 2, 0), ((gx1 - gx0) * S, 0.0012, 0.0008)), ((0, -(gy1 - gy0) * S / 2, 0), ((gx1 - gx0) * S, 0.0012, 0.0008)),
+            (((gx1 - gx0) * S / 2, 0, 0), (0.0012, (gy1 - gy0) * S, 0.0008)), ((-(gx1 - gx0) * S / 2, 0, 0), (0.0012, (gy1 - gy0) * S, 0.0008))))])
+
+    def soft(name, x, y, along, tick):
+        m = pg(x, y, 0.012)
+        w, h = (0.0100, 0.0078) if along else (0.0078, 0.0100)
+        f35.placed(m, lambda: (kit.box(f"{name}_well", (0, 0, 0.0002), (w + 0.0022, h + 0.0022, 0.0005), mats.dial, bevel=0),
+                               kit.box(f"{name}_tick", tick, (0.0007, 0.0030, 0.0004) if along else (0.0030, 0.0007, 0.0004), mats.label, bevel=0)))
+        key(name, m, w, h, mats, mat=mats.key_dark)
+        MFD_AT["MPCD_" + name[4:]] = m.translation
     for k, x in enumerate(d["top"]):
-        for s, y in (("T", 902), ("B", d["bottom_y"])):
-            key(f"mfd_{s}{k + 1}", pg(x, y, 0.012), 0.013, 0.0085, mats)
-            MFD_AT[f"MPCD_{s}{k + 1}"] = pg(x, y, 0.012).translation
+        for s, y, t in (("T", 902, -0.0062), ("B", d["bottom_y"], 0.0068)):
+            soft(f"mfd_{s}{k + 1}", x, y, True, (0, t, 0.0003))
+            if k:
+                f35.placed(pg(x - 15, y, 0.012), lambda: kit.box(f"mfd_rib{s}{k}", (0, 0, 0.0013), (0.0024, 0.0085, 0.0028), mats.bezel, bevel=0.0005))
     for k, y in enumerate(d["side"]):
-        for s, x in (("L", 568), ("R", 746)):
-            key(f"mfd_{s}{k + 1}", pg(x, y, 0.012), 0.0095, 0.013, mats)
-            MFD_AT[f"MPCD_{s}{k + 1}"] = pg(x, y, 0.012).translation
+        for s, x, t in (("L", 568, 0.0076), ("R", 746, -0.0072)):
+            soft(f"mfd_{s}{k + 1}", x, y, False, (t, 0, 0.0003))
+            if k:
+                f35.placed(pg(x, y - 13, 0.012), lambda: kit.box(f"mfd_rib{s}{k}", (0, 0, 0.0013), (0.0085, 0.0024, 0.0028), mats.bezel, bevel=0.0005))
+    for k, (x, y) in enumerate(((568, 906), (746, 906), (568, 1058), (746, 1058))):
+        f35.placed(pg(x, y, 0.012), lambda: (kit.box(f"mfd_corner{k}", (0, 0, 0.0012), (0.0088, 0.0135, 0.0024), mats.key_dark, bevel=0.0008),
+                                             [kit.box(f"mfd_corner{k}_{j}", (0, 0.0032 * j, 0.0025), (0.0040, 0.0011, 0.0003), mats.label, bevel=0) for j in (-1, 1)]))
     for k, (x, y) in enumerate(d["rockers"]):
-        key(f"BAZ_MFD_ROCKER_{k + 1}", pg(x, y, 0.012), 0.017, 0.011, mats, prop=f"f15i/console/baz_mfd_rocker_{k + 1}")
+        key(f"BAZ_MFD_ROCKER_{k + 1}", pg(x, y, 0.012), 0.0165, 0.0130, mats, prop=f"f15i/console/baz_mfd_rocker_{k + 1}", mat=mats.key_dark)
     jk = pg(597, 1118, 0.012)
     f35.put_rotary("JETT_KNOB", jk, mats, "f15i/armt/jett-knob", ("",) * 4, deg=40.0, r=0.0125, h=0.014, mat=mats.knob)
     f35.placed(jk, lambda: kit.cyl("jett_knob_red", (0, 0, 0.0145), 0.0085, 0.002, mats.red_cap, rot=(0, 0, 0), verts=24))
@@ -362,12 +484,16 @@ def displays(mats):
         r.printed(lambda u, v: pg(u, v, 0.012), x, y, t, 3.8 * S, mats.label, "lbl_jett")
     # The radar scope: its sunshade's walls, the glass deep in it, the strip of its knobs.
     v = F["vsd"]
-    shade(mats, v["housing"], 0.0, VSD_D)
+    pts = rounded(v["housing"], 13)
+    shade(mats, pts, 0.0, VSD_D)
+    m, loop = pg(F["centre"], F["row0"], VSD_D), pts + pts[:2]
+    f35.placed(m, lambda: kit.sweep("vsd_wire", mats.hud_mount_l, [(0.0010 * math.cos(a), 0.0010 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)],
+                                    [((x - F["centre"]) * S, -(y - F["row0"]) * S, 0) for x, y in loop], ref=(0, 0, 1)))
     gx0, gy0, gx1, gy1 = v["glass"]
     r.SCREENS["MPD_L"] = r.screen("MPD_L", pg((gx0 + gx1) / 2, (gy0 + gy1) / 2, 0.047), (gx1 - gx0) * S, (gy1 - gy0) * S,
                                   mats.screen)
     plate("vsd_back", v["housing"], 0.0, 0.045, mats.dial, bevel=0.0)
-    plate("vsd_strip", v["strip"], 0.0, FIRE_D, mats.plate)
+    plate("vsd_strip", v["strip"], 0.0, FIRE_D, mats.strip_grey)
     f35.put_toggle("BAZ_VSD_CONT", pg(688, 752, FIRE_D), mats, "f15i/console/baz_vsd_cont", length=0.010)
     for node, y in (("BAZ_VSD_SYM", 788), ("BAZ_VSD_BRT", 836)):
         f35.put_rotary(node, pg(684, y, FIRE_D), mats, "f15i/console/" + node.lower(), (), slide=True, r=0.0085, h=0.012,
@@ -382,6 +508,17 @@ def displays(mats):
     f35.put_rotary("BAZ_TEWS_INT", pg(1311, 832, TEWS_D), mats, "f15i/console/baz_tews_int", (), slide=True, r=0.0055,
                    h=0.009)
     up_front(mats)
+
+
+def rounded(pts, rad, n=5):
+    """The closed page outline `pts` with its corners rounded `rad` px (less where a side is short)."""
+    out = []
+    for a, b, c in zip(pts[-1:] + pts[:-1], pts, pts[1:] + pts[:1]):
+        a, b, c = (np.array(q, float) for q in (a, b, c))
+        k = [min(rad, np.linalg.norm(q - b) * 0.45) for q in (a, c)]
+        p, q = b + (a - b) / np.linalg.norm(a - b) * k[0], b + (c - b) / np.linalg.norm(c - b) * k[1]
+        out += [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * b + t * t * q) for t in np.linspace(0, 1, n)]
+    return out
 
 
 def shade(mats, pts, d0, d1, t=0.0025):
@@ -517,6 +654,38 @@ def stripes(name, x, y, w, h, d, mats, g="M"):
               mats.dial, g, bevel=0)
 
 
+HEEL = [(0.28, -0.956), (0.48, -0.956), (0.690, -0.932), (0.730, -0.928), (0.965, -0.928), (0.975, -0.905), (1.055, -0.848)]  # (y, z) along the floor
+
+
+def footwells(mats):
+    """What closes the panel to the tub and stands in the footwells (the photo down between the consoles, 2005): dark
+    side plates, grey heel plates along the floor, the rudder pedals on their hangers and the right side's damper."""
+    for s in (-1, 1):
+        f35.sheet(f"panel_wing{s}", [(s * 0.385, 0.712, -0.300), (s * 0.385, 0.712, -0.720), (s * 0.600, 0.712, -0.720),
+                                      (s * 0.588, 0.712, -0.668), (s * 0.546, 0.712, -0.565), (s * 0.490, 0.712, -0.464)][::-s],
+                  mats.housing, 0.003)
+        x = s * 0.215  # over the shell's floor and its slope ahead, and their painted brown patches
+        for k, (a, b) in enumerate(zip(HEEL, HEEL[1:])):
+            f35.sheet(f"heel_plate{s}{k}", [(x - 0.140, *a), (x + 0.140, *a), (x + 0.140, *b), (x - 0.140, *b)], mats.heel, 0.003)
+        f35.prism(f"rib_cover{s}", [(0.845, -0.960), (1.040, -0.960), (1.040, -0.834), (0.845, -0.764)], side_view(0.0), s * 0.304 - 0.022,
+                  s * 0.304 + 0.022, mats.strip_grey, bevel=0.002)  # over the shell's rib
+        for k, (dx, y) in enumerate(((-0.12, 0.74), (0.12, 0.74), (-0.12, 0.95), (0.12, 0.95))):
+            f35.pscrew(Matrix.Translation((x + dx, y, -0.9265)), f"heel_s{s}{k}", 0, 0, 0, mats, r=0.004)
+        pedal = Matrix.Translation((x, 0.905, -0.800)) @ Matrix.Rotation(math.radians(66), 4, "X")
+        f35.placed(pedal, lambda: (kit.box(f"pedal{s}", (0, 0, 0), (0.096, 0.150, 0.010), mats.housing, bevel=0.003),
+                                   [kit.box(f"pedal_rib{s}{k}", (0, -0.055 + 0.0275 * k, 0.0062), (0.080, 0.006, 0.004), mats.alu, bevel=0.001) for k in range(5)],
+                                   kit.box(f"pedal_heel{s}", (0, -0.079, 0.010), (0.096, 0.008, 0.022), mats.housing, bevel=0.002)))
+        for e in (-1, 1):
+            kit.sweep(f"pedal_arm{s}{e}", mats.strip_grey, kit.rounded_rect(0.012, 0.018, 0.003), [(x + e * 0.055, 0.915, -0.800), (x + e * 0.055, 0.95, -0.60)], ref=(0, 1, 0))
+        kit.cyl(f"pedal_shaft{s}", (x, 0.95, -0.60), 0.012, 0.15, mats.strip_grey, rot=(0, 90, 0), verts=16)
+    kit.sweep("damper_body", mats.strip_grey, [(0.021 * math.cos(a), 0.021 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)],
+              [(0.232, 0.80, -0.640), (0.236, 0.77, -0.760)], ref=(0, 1, 0))
+    kit.sweep("damper_rod", mats.alu, [(0.0065 * math.cos(a), 0.0065 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)],
+              [(0.236, 0.77, -0.755), (0.240, 0.735, -0.900)], ref=(0, 1, 0))
+    kit.sweep("damper_nut", mats.alu, [(0.011 * math.cos(a), 0.011 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)],
+              [(0.2385, 0.747, -0.850), (0.2392, 0.743, -0.868)], ref=(0, 1, 0))
+
+
 def panel(mats):
     """The main panel's plate, the knee panels, the pedestal and everything on them that is not a dial or a display."""
     plate("main_panel", F["face"], -0.004, 0.0, mats.panel, bevel=0)
@@ -526,6 +695,9 @@ def panel(mats):
     for k, (x, y) in enumerate(((765, 873), (862, 873), (1112, 873), (1330, 873), (1430, 873), (765, 1145), (1112, 1145),
                                 (1322, 1145), (1218, 1145), (1430, 1145), (875, 1160), (1108, 1160), (875, 1440), (1108, 1440))):
         f35.pscrew(pg(x, y), f"mp_screw{k}", 0, 0, 0.0, mats, r=0.0026)
+    # The grey strip left of the ADI, under the words printed on it.
+    plate("steer_strip", rect(872, 902, 918, 1128), -0.002, 0.0010, mats.strip_grey, bevel=0.0005)
+    bpy.context.view_layer.update()
     for part in F["legends"]:
         g = part["part"] if part["part"] in ("WL", "WR") else "M"
         for t, x, y, cap in part["legends"]:
@@ -536,8 +708,14 @@ def panel(mats):
                                        ("lamp_eng_fire_1", 629, 843, 30, "eng_fire_r", "ENG|FIRE|PUSH"),
                                        ("lamp_amad_fire", 598, 812, 25, "amad_fire", "AMAD|FIRE|PUSH")):
         m = pg(x, y, FIRE_D)
-        r.lamp(node, m, w * S, w * S, mats, key_, "fire_dark")
-        r.lens_print(node, words, 4.2 * S, mats, m)
+        if node == "lamp_amad_fire":
+            f35.pbox(m, node + "_rim", 0, 0, w * S + 0.004, w * S + 0.004, 0.0, 0.004, mats.bezel, bevel=0.001)
+            r.lamp(node, m, w * S, w * S, mats, key_, "fire_dark")
+        else:  # round, in a pale ring with its lug
+            f35.placed(m, lambda: (kit.cyl(node + "_ring", (0, 0, 0.0022), w * S / 2 + 0.0030, 0.0044, mats.hud_mount_l, rot=(0, 0, 0), verts=32),
+                                   kit.cyl(node + "_lens", (0, 0, 0.003), w * S / 2, 0.006, mats.lens["fire_dark"], rot=(0, 0, 0), verts=32)))
+            r.LAMPS[node] = (bpy.data.objects[node + "_lens"], key_, "fire_dark")
+        r.lens_print(node, words, 4.0 * S, mats, m)
     stripes("fire_stripes", 633, 797, 32, 44, FIRE_D + 0.0015, mats)
     f35.put_toggle("FIRE_EXT", pg(633, 799, FIRE_D + 0.002), mats, "f15i/fire/ext", lo=-1.0, hi=1.0, modelled=0.0, rest=0.0,
                    length=0.012)
@@ -553,10 +731,10 @@ def panel(mats):
     f35.put_push("EMER_JETT", m @ Matrix.Translation((0, 0, 0.004)), mats, "f15i/armt/emer-jett", w=0.023, mat=mats.hatg,
                  round_=True, bezel=False)
     r.on_button("EMER_JETT", lambda u, v: pg(u, v, 0.012), 895, 926, "PUSH|TO JETT", 0.0032, mats.bow_print)
-    f35.put_rotary("BAZ_STEER_MODE", pg(895, 1012), mats, "f15i/console/baz_steer_mode", ("",) * 4, deg=40.0, r=0.0085, h=0.012)
+    f35.put_rotary("BAZ_STEER_MODE", pg(895, 1012), mats, "f15i/console/baz_steer_mode", ("",) * 4, deg=40.0, r=0.0085, h=0.012, mat=mats.knob_grey)
     for t, x, y in (("NAV", 875, 996), ("TCN", 895, 987), ("ILS", 915, 996)):
         r.printed(lambda u, v: pg(u, v), x, y, t, 3.6 * S, mats.label, "lbl_steer")
-    stripes("brake_stripes", 893, 1060, 34, 18, 0.0008, mats)
+    stripes("brake_stripes", 893, 1060, 34, 18, 0.0018, mats)
     brake = []
     f35.placed(pg(893, 1102), lambda: brake.extend((
         kit.box("emer_brake_stem", (0, 0, 0.008), (0.006, 0.010, 0.016), mats.alu, bevel=0.001).name,
@@ -564,7 +742,7 @@ def panel(mats):
     f35.put_push("EMER_BRAKE", pg(893, 1102), mats, "f15i/emer-brake", pull=True, travel=f35.PULL_M, parts=brake)
     r.on_button("EMER_BRAKE", lambda u, v: pg(u, v, 0.02), 893, 1102, "PULL", 0.0042, mats.bow_black, 0.0095)
     # Right of the ADI: the A/G, ADI and VI buttons, the beacon light, the pedal adjust knob.
-    plate("mode_strip", rect(1062, 884, 1101, 1026), -0.001, 0.003, mats.plate)
+    plate("mode_strip", rect(1062, 884, 1101, 1026), -0.001, 0.003, mats.strip_grey)
     for node, y, t in (("HUD_AG", 903, "A/G"), ("BAZ_MODE_ADI", 940, "ADI"), ("BAZ_MODE_VI", 977, "VI")):
         prop = "f15i/hud/mode-ag" if node == "HUD_AG" else "f15i/console/" + node.lower()
         f35.put_push(node, pg(1081, y, 0.003), mats, prop, w=0.0145, h=0.004, travel=0.002)
@@ -660,7 +838,7 @@ def low_right(mats):
             else:
                 bpy.context.view_layer.update()
                 r.printed(lambda u, v: m @ Matrix.Translation((u, -v, 0.006)), 0, 0, words, cap, mats.bow_print, "lbl_caution")
-    stripes("vent_stripes", 1586, 1158, 30, 60, 0.0008, mats, "WR")
+    stripes("vent_stripes", 1586, 1149, 30, 54, 0.0008, mats, "WR")
     vm, vent = pg(1588, 1225, 0.0, "WR"), []
     f35.placed(vm, lambda: vent.extend((kit.box("emer_vent_stem", (0, 0, 0.008), (0.008, 0.008, 0.016), mats.alu, bevel=0.001).name,
                                         kit.box("emer_vent_grip", (0, 0, 0.020), (0.014, 0.046, 0.012), mats.yellow, bevel=0.0045).name)))
@@ -683,82 +861,147 @@ def pedestal(mats):
 
 # --- the hood and the HUD ----------------------------------------------------------------------------------------------
 
-def rim_y(py):
-    """The hood rim's distance ahead of the eye at page row `py`: nearest at the top, over the up-front display."""
-    return F["y0"] - 0.19 + 0.07 * min(max((py - 620) / 330.0, 0.0), 1.0)
+# The hood's aft edge (x, y, z m), three sheets of black rubber (the 2005 photos show their steps, the photo of 692 in
+# January 2024 the edge's line, cast through its camera: modern-iaf/docs/research/f15baz.md §3.3): the middle one over
+# the up-front display, the left one down to the fire warning panel, the right one over the warning scope.
+LIPS = {
+    "c": [(-0.205, 0.500, -0.159), (-0.135, 0.488, -0.138), (-0.086, 0.485, -0.122), (-0.023, 0.485, -0.105), (0.064, 0.485, -0.101),
+          (0.112, 0.485, -0.105), (0.126, 0.500, -0.108)],
+    "l": [(-0.392, 0.565, -0.320), (-0.389, 0.540, -0.285), (-0.366, 0.525, -0.262), (-0.325, 0.515, -0.226), (-0.270, 0.510, -0.196),
+          (-0.180, 0.510, -0.162)],
+    "r": [(0.112, 0.560, -0.122), (0.181, 0.562, -0.155), (0.258, 0.566, -0.198), (0.334, 0.572, -0.246), (0.392, 0.580, -0.298)]}
+
+
+def side_view(x):
+    """The upright plane at `x` seen from the right: its x ahead, its y up."""
+    return Matrix.Translation((x, 0, 0)) @ Matrix(((0, 0, 1), (1, 0, 0), (0, 1, 0))).to_4x4()
 
 
 def hood(mats):
-    """The glareshield: a rim round the panel's top (the TO's outline), its underside back to the panel, its top forward."""
-    pts = f35.spline([(x, y, 0.0) for x, y in F["hood"]], 73)
-    cx, z = F["centre"], lambda y: F["z0"] - (y - F["row0"]) * S
-    t = 0.012
-    rows = [[], [], [], [], [], []]
-    for x, y, _ in pts:
-        X, Z, Y = (x - cx) * S, z(y), rim_y(y)
-        k = 1 - t / math.hypot(X, Z + 0.55)
-        inner = lambda q: (X * q, -0.55 + (Z + 0.55) * q)
-        (xi, zi), low = inner(k), max(0.0, (Z + 0.30) / 0.17)
-        rows[0].append((xi, F["y0"] + 0.002, zi))
-        rows[1].append((xi, Y + 0.003, zi))
-        rows[2].append((X * (1 + k) / 2, Y, (Z + zi) / 2))
-        rows[3].append((X, Y + 0.003, Z))
-        rows[4].append((X * 1.02, Y + 0.16, Z - 0.012 * low))
-        rows[5].append((X * 0.93, Y + 0.46, Z - 0.075 * low))
-    verts = [v for row in rows for v in row]
-    n = len(pts)
-    faces = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(5) for i in range(n - 1)]
-    bm = bmesh.new()
-    vs = [bm.verts.new(v) for v in verts]
-    for f in faces:
-        bm.faces.new([vs[i] for i in f])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    o = f35._mesh("hood", bm, mats.hood)
-    o.data.shade_smooth()
-    s = o.modifiers.new("solid", "SOLIDIFY")
-    s.thickness, s.offset = 0.002, 0.0
+    """The glareshield: thin sheets with a sharp edge reaching aft over the panel, their undersides back to the panel's
+    top (the TO's outline), their tops forward to the windscreen."""
+    outline = [((x - F["centre"]) * S, F["z0"] - (y - F["row0"]) * S) for x, y in F["hood"]]
+    xs = [p[0] for p in outline[1:-1]]
+    face_z = lambda x: float(np.interp(x, xs, [p[1] for p in outline[1:-1]]))
+    for name, lip in LIPS.items():
+        pts = f35.spline(lip, 8 * len(lip) - 7) if name != "c" else [tuple(np.array(a) + (np.array(b) - a) * k / 4)
+                                                                for a, b in zip(lip, lip[1:]) for k in range(4)] + [lip[-1]]
+        rows = [[] for _ in range(6)]
+        for i, (x, y, z) in enumerate(pts):
+            thick = 0.0022 * min(1.0, i / 4, (len(pts) - 1 - i) / 4)  # the pale edge thins out at the sheet's ends
+            low = max(0.0, (z + 0.30) / 0.17)
+            rows[0].append((x, F["y0"] + 0.002, min(face_z(x), z - 0.006)))
+            rows[1].append((x, y + 0.012, z - 0.0052))
+            rows[2].append((x, y, z - thick))
+            rows[3].append((x, y + 0.0004, z))
+            rows[4].append((x * 1.02, y + 0.19, z - 0.004 - 0.010 * low))
+            rows[5].append((x * 0.93, y + 0.50, z - 0.012 - 0.070 * low))
+        n = len(pts)
+        for part, r0, r1 in (("under", 0, 2), ("edge", 2, 3), ("top", 3, 5)):
+            bm = bmesh.new()
+            vs = [bm.verts.new(v) for row in rows[r0:r1 + 1] for v in row]
+            for j in range(r1 - r0):
+                for i in range(n - 1):
+                    bm.faces.new((vs[j * n + i], vs[(j + 1) * n + i], vs[(j + 1) * n + i + 1], vs[j * n + i + 1]))
+            if part == "under":  # the sheet's two ends closed
+                for i in (0, n - 1):
+                    bm.faces.new([bm.verts.new(v) for v in (rows[0][i], rows[1][i], rows[2][i], rows[3][i], rows[4][i])])
+            f35._mesh(f"hood_{name}_{part}", bm, mats.hood_edge if part == "edge" else mats.hood)
+        # What stands behind the gap between the panel's edge and the hood, up to the eye's line of the lip.
+        y0 = F["y0"] + 0.006
+        up = [(x * y0 / y, y0, (z - 0.004) * y0 / y) for x, y, z in pts]
+        bm = bmesh.new()
+        vs = [bm.verts.new(v) for v in up + [(x, y, z - 0.12) for x, y, z in up]]
+        for i in range(n - 1):
+            bm.faces.new((vs[i], vs[n + i], vs[n + i + 1], vs[i + 1]))
+        f35._mesh(f"hood_{name}_back", bm, mats.hood)
     # The stack's cheeks: a dark plate each side of the up-front display back to the panel.
     for s_ in (-1, 1):
         x = s_ * (F["ufcd"]["w"] / 2000 + 0.0015)
         f35.sheet(f"stack_cheek{s_}", [(x, 0.698, -0.13), (x, 0.698, -0.345), (x, 0.585, -0.322), (x, 0.540, -0.13)][::s_], mats.plate,
                   0.002)
     f35.sheet("stack_floor", [(-0.103, 0.585, -0.323), (0.103, 0.585, -0.323), (0.103, 0.699, -0.345), (-0.103, 0.699, -0.345)], mats.plate, 0.002)
-    # The sight's box on the hood, left of the HUD (the photos: a black box on a foot; its use open).
-    kit.box("sight_foot", (-0.170, 0.60, -0.145), (0.052, 0.050, 0.030), mats.housing, bevel=0.003)
-    kit.box("sight_box", (-0.170, 0.60, -0.122), (0.066, 0.060, 0.034), mats.hood, rot=(-8, 0, 0), bevel=0.003)
-
-
-HUD_AT = 0.575  # the HUD's posts ahead of the eye (m)
 
 
 def hud(mats):
-    """The F-15A's head-up display: its base across the hood, two braced posts, the tall main glass and the lower glass
-    leaning aft in front of it, the camera between them, its cable down to the left."""
-    y = HUD_AT
-    kit.box("hud_base", (0.0, y - 0.010, -0.102), (0.196, 0.060, 0.022), mats.bezel, bevel=0.003)
-    kit.box("hud_base_lip", (0.0, y - 0.043, -0.099), (0.180, 0.006, 0.012), mats.plate, bevel=0.002)
-    bar = kit.rounded_rect(0.007, 0.012, 0.002)
+    """The head-up display as the 2005 photo and the one of January 2024 show it: a flat tray on the hood, two flat braced
+    side plates leaning aft, the main glass with its cut corners along their forward legs, the lower glass flat across
+    their knees, the camera's box at the right plate's foot, a ribbed hose out of the tray's left end."""
+    tray = kit.rounded_rect(0.064, 0.026, 0.002)
+    kit.sweep("hud_tray", mats.housing, tray, [(-0.104, 0.566, -0.099), (0.092, 0.566, -0.099)], ref=(0, 0, 1))
+    kit.box("hud_tray_well", (-0.004, 0.570, -0.0858), (0.150, 0.040, 0.001), mats.dial, bevel=0)
+    kit.box("hud_tray_end", (-0.098, 0.560, -0.083), (0.030, 0.044, 0.010), mats.hatg, bevel=0.002)
+    for k, x in enumerate((-0.075, 0.0, 0.066)):
+        f35.pscrew(Matrix.Translation((x, 0.534, -0.099)) @ Matrix.Rotation(math.pi / 2, 4, "X"), f"hud_tray_s{k}", 0, 0, 0.0002, mats, r=0.0028)
+    legs = {"fwd": [(0.621, 0.037), (0.588, 0.031), (0.600, 0.006), (0.704, -0.084), (0.710, -0.099), (0.736, -0.096), (0.680, -0.030), (0.664, -0.018)],
+            "aft": [(0.588, 0.031), (0.610, 0.020), (0.628, -0.002), (0.648, -0.058), (0.614, -0.090), (0.597, -0.090), (0.621, -0.052)],
+            "brace": [(0.648, -0.066), (0.632, -0.062), (0.640, -0.050), (0.656, -0.056), (0.712, -0.092), (0.694, -0.099)],
+            "base": [(0.590, -0.086), (0.590, -0.100), (0.742, -0.106), (0.738, -0.094)]}
     for s in (-1, 1):
-        foot, top = (s * 0.092, y, -0.092), (s * 0.086, y + 0.045, 0.058)
-        kit.sweep(f"hud_post{s}", mats.bezel, bar, [foot, top], ref=(0, 1, 0))
-        kit.sweep(f"hud_brace{s}", mats.bezel, bar, [(s * 0.092, y + 0.085, -0.092), (s * 0.087, y + 0.040, 0.030)], ref=(1, 0, 0))
-        kit.box(f"hud_clip{s}", (s * 0.086, y + 0.045, 0.060), (0.010, 0.010, 0.012), mats.hud_mount, bevel=0.002)
-        kit.sweep(f"hud_low_arm{s}", mats.bezel, kit.rounded_rect(0.005, 0.007, 0.0015),
-                  [(s * 0.090, y + 0.004, -0.075), (s * 0.088, y - 0.030, -0.004)], ref=(0, 1, 0))
-
-    lean = lambda z: y + 0.045 * (z + 0.092) / 0.150
-    main_ = [(x, lean(z), z) for x, z in ((-0.084, -0.090), (0.084, -0.090), (0.082, 0.056), (0.045, 0.078), (-0.045, 0.078), (-0.082, 0.056))]
-    low = [(x, y - 0.030 * (z + 0.075) / 0.071, z) for x, z in ((-0.085, -0.075), (0.085, -0.075), (0.085, -0.004), (-0.085, -0.004))]
+        m = side_view(s * 0.078)
+        for k, (leg, pts) in enumerate(legs.items()):
+            f35.prism(f"hud_plate{s}_{leg}", pts, m, -0.0026 + 0.0003 * k, 0.0026 - 0.0003 * k, mats.housing, bevel=0.0008)
+        f35.placed(m @ Matrix.Translation((0.716, -0.090, 0)), lambda: kit.cyl(f"hud_foot{s}", (0, 0, 0), 0.017, 0.012, mats.housing, rot=(0, 0, 0), verts=24))
+        for k, (y, z) in enumerate(((0.600, 0.028), (0.625, -0.050), (0.604, -0.083), (0.668, -0.078), (0.716, -0.090))):
+            f35.placed(m @ Matrix.Translation((y, z, 0)), lambda: kit.cyl(f"hud_bolt{s}_{k}", (0, 0, 0), 0.0032, 0.0145 if k == 4 else 0.0085, mats.alu,
+                                                                          rot=(0, 0, 0), verts=8))
+        kit.box(f"hud_low_clip{s}", (s * 0.0765, 0.616, -0.0445), (0.006, 0.012, 0.008), mats.hatg, bevel=0.001)
+    back = lambda z: 0.602 - (z - 0.032) * 0.98  # the main glass leans 45 deg aft, along the plates' forward legs
+    main_ = [(x, back(z), z) for x, z in ((-0.074, -0.082), (0.074, -0.082), (0.0755, 0.032), (0.024, 0.056), (-0.024, 0.056), (-0.0755, 0.032))]
+    low = [(-0.079, 0.619, -0.046), (0.079, 0.619, -0.046), (0.072, 0.575, -0.018), (-0.072, 0.575, -0.018)]
     me = bpy.data.meshes.new("HUD_glass")  # both panes: the game draws this node's glass clear (cockpit3d.gd _glass)
     me.from_pydata(main_ + low, [], [tuple(range(6)), tuple(range(6, 10))])
     me.materials.append(mats.hud_glass)
     kit.scene().collection.objects.link(bpy.data.objects.new("HUD_glass", me))
-    f35.placed(Matrix.Translation((0.030, y + 0.010, -0.074)), lambda: (
-        kit.box("hud_camera", (0, 0, 0), (0.030, 0.040, 0.030), mats.bezel, bevel=0.003),
-        kit.cyl("hud_camera_lens", (0, 0.024, 0.002), 0.010, 0.012, mats.dial, verts=20)))
-    cable = f35.spline([(-0.085, y + 0.02, -0.095), (-0.112, y + 0.03, -0.098), (-0.135, y + 0.07, -0.122), (-0.150, y + 0.14, -0.160)], 26)
-    kit.sweep("hud_cable", mats.hatg, [((0.0085 if k % 2 else 0.0075) * math.cos(a), (0.0085 if k % 2 else 0.0075) * math.sin(a))
-                                       for k, a in enumerate(np.linspace(0, 2 * math.pi, 12, endpoint=False))], cable)
+    for name, loop in (("main", main_[2:]), ("low", low + low[:1])):  # the panes' ground edges catch the light
+        for k, (a, b) in enumerate(zip(loop, loop[1:])):
+            kit.sweep(f"hud_edge_{name}{k}", mats.glass_edge, [(0.0008, 0.0008), (-0.0008, 0.0008), (-0.0008, -0.0008), (0.0008, -0.0008)], [a, b], smooth=False,
+                      ref=(0, 1, 0.3))
+    f35.placed(Matrix.Translation((0.052, 0.596, -0.071)), lambda: (
+        kit.box("hud_camera", (0, 0, 0), (0.034, 0.088, 0.028), mats.housing, bevel=0.002),
+        kit.box("hud_camera_plug", (0, -0.045, -0.001), (0.026, 0.004, 0.022), mats.dial, bevel=0.001),
+        [kit.cyl(f"hud_camera_pin{k}", (-0.009 + 0.0045 * k, -0.0475, -0.008), 0.0012, 0.002, mats.hud_mount, verts=8) for k in range(5)],
+        kit.cyl("hud_camera_lens", (-0.004, 0.050, 0.003), 0.011, 0.030, mats.dial, verts=20)))
+    path = f35.spline([(-0.106, 0.556, -0.101), (-0.135, 0.556, -0.118), (-0.165, 0.566, -0.136), (-0.190, 0.600, -0.150), (-0.200, 0.660, -0.168)], 45)
+    for k, (a, b) in enumerate(zip(path, path[1:])):  # ribs; its first part taped pale
+        rad = 0.0125 if k % 2 else 0.0108
+        kit.sweep(f"hud_hose{k}", mats.tape if 3 < k < 15 else mats.rubber, [(rad * math.cos(t), rad * math.sin(t))
+                  for t in np.linspace(0, 2 * math.pi, 10, endpoint=False)], [a, b], ref=(0, 0, 1))
+
+
+FLANGE = (0.060, 0.044)  # the windscreen frame's inner flange, inside the arch's lip at its top and at its sides (m)
+
+
+def windscreen(mats):
+    """The windscreen frame's black flange inside the arch with its bolts, and the two LOCK / SHOOT lights on the arch
+    where the 2005 photo shows them (the TO's bow items 1; the flange cast through both photos' cameras)."""
+    at = r.arch.at
+    lip = lambda a: -(FLANGE[1] + (FLANGE[0] - FLANGE[1]) * max(0.0, 1 - abs(a) / 60.0))
+    angles, rows = np.linspace(-104, 104, 71), []
+    for a in angles:
+        w = lip(a)
+        rows.append([at(a, 0.004, -0.030), at(a, -0.002, -0.036), at(a, w + 0.002, -0.046), at(a, w, -0.049), at(a, w, -0.056)])
+    bm = bmesh.new()
+    vs = [[bm.verts.new(p) for p in row] for row in rows]
+    for p, q in zip(vs, vs[1:]):
+        for k in range(4):
+            f = bm.faces.new((p[k], q[k], q[k + 1], p[k + 1]))
+            f.smooth = True
+    f35._mesh("arch_flange", bm, mats.frame)
+    for k, a in enumerate(np.linspace(-98, 98, 45)):
+        w = lip(a) * 0.62
+        o = at(a, w, -0.0415)
+        x = (at(a + 1, w, -0.0415) - o).normalized()
+        n = x.cross(at(a, w + 0.01, -0.040) - at(a, w, -0.0423)).normalized()
+        n = n if n.y < 0 else -n
+        m = Matrix.Translation(o) @ Matrix((x, n.cross(x), n)).transposed().to_4x4()
+        f35.placed(m, lambda: kit.cyl(f"arch_bolt{k}", (0, 0, 0.0016), 0.0042, 0.0042, mats.alu, rot=(0, 0, 0), verts=8))
+    for s, a in (("l", -74), ("r", 74)):
+        m = r.arch.frame(a, -0.006, 0.004)
+        f35.placed(m, lambda: (kit.box(f"arch_light_{s}", (0, 0, 0.004), (0.034, 0.024, 0.024), mats.bow_black, bevel=0.002),
+                               kit.box(f"arch_light_{s}_foot", (0, 0.018, 0), (0.020, 0.018, 0.006), mats.bow_black, bevel=0.001),
+                               kit.box(f"lamp_lock_shoot_{s}_lens", (0, 0, 0.0165), (0.026, 0.017, 0.002), mats.lens["caution_dark"], bevel=0.0006)))
+        r.LAMPS["lamp_lock_shoot_" + s] = (bpy.data.objects[f"lamp_lock_shoot_{s}_lens"], "lock_shoot", "caution_dark")
 
 
 # --- the consoles -------------------------------------------------------------------------------------------------------
@@ -800,6 +1043,7 @@ def small_part(kind, name, m, mats, args):
 
 def console_controls(mats):
     n = 0
+    dark, mats.knob = mats.knob, mats.knob_grey
     for side in ("left", "right"):
         c = CON[side]
         r._slab(f"console_{side}", side, c["outline"], r.FLOOR_Z, r.CZ, mats.panel, mats.panel, uv=False)
@@ -830,6 +1074,7 @@ def console_controls(mats):
                 r._control(node, kind, m, mats)
             else:
                 r._part(kind, f"sp{n}", m, mats)
+    mats.knob = dark
     for node in ("LT_FORMATION", "LT_TAIL_FLOOD"):
         f35.REG[node]["control"]["modelled"] = 0.0
     # The tank transfer switch: the system's 0 NORM, 1 L, 2 R, NORM at the centre (which of L and R is up: inferred).
@@ -852,9 +1097,112 @@ def throttle_quadrant(mats):
     c.update(keep)
 
 
+# The sill's ledge in the shell, its rail lowered (iaf-tools baz_rail.rs): (y, its inner edge's x, z).
+SILL = [(-0.60, 0.424, -0.390), (-0.40, 0.436, -0.414), (-0.20, 0.444, -0.432), (0.02, 0.454, -0.449), (0.20, 0.461, -0.463), (0.30, 0.465, -0.467),
+        (0.40, 0.468, -0.470), (0.52, 0.470, -0.472)]
+
+
+def wall_lining(mats):
+    """The walls between the sills and the consoles, bare in the shell: a riveted lining with its stringers and frames
+    and a clamped bundle of cables (the photos of 2005 show riveted sheet, cables and their clamps there; their run is
+    inferred)."""
+    ledge = lambda y, k: float(np.interp(y, [q[0] for q in SILL], [q[k] for q in SILL]))
+    foot = (0.572, -0.662)  # (x, z) at the console, 1 cm inside the shell; the top under the ledge
+
+    def to(y, t, off=0.0):
+        x, z = ledge(y, 1) + 0.034, ledge(y, 2) - 0.012
+        return x + (foot[0] - x) * t - off * 0.93, z + (foot[1] - z) * t - off * 0.36
+    circle = lambda q, n: [(q * math.cos(a), q * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+    y0, y1 = -0.34, 0.52
+    for s in (-1, 1):
+        at = lambda y, t, off=0.0: (s * to(y, t, off)[0], y, to(y, t, off)[1])
+        f35.sheet(f"lining{s}", [at(y0, 0), at(y1, 0), at(y1, 1), at(y0, 1)][::s], mats.housing, 0.002)
+        x, z = foot  # and the ledge from its foot in under the console's edge
+        f35.sheet(f"lining_ledge{s}", [(s * x, y0, z), (s * x, y1, z), (s * 0.47, y1, z), (s * 0.47, y0, z)][::s], mats.housing, 0.002)
+        # The rail's inner edge: a moulding along it, its paint worn to the metal (2005).
+        rail = [q[0] for q in SILL if q[0] < 0.42]
+        kit.sweep(f"sill_edge{s}", mats.housing, kit.rounded_rect(0.012, 0.022, 0.003), [(s * (ledge(y, 1) - 0.003), y, ledge(y, 2) - 0.009) for y in rail], ref=(0, 0, 1))
+        for k, (a, b) in enumerate(zip(rail, rail[1:])):  # and the ledge's top, over the canopy frame's flange
+            f35.sheet(f"sill_cap{s}{k}", [(s * (ledge(y, 1) + d), y, ledge(y, 2) + h) for y, d, h in
+                                          ((a, 0.0, 0.0035), (b, 0.0, 0.0035), (b, 0.048, 0.0150), (a, 0.048, 0.0150))][::-s], mats.housing, 0.001)
+        for k, t in enumerate((0.05, 0.62)):
+            kit.sweep(f"lining_stringer{s}{k}", mats.housing, kit.rounded_rect(0.006, 0.012, 0.0015), [at(y0, t, 0.003), at(y1, t, 0.003)], ref=(0, 0, 1))
+        for k, y in enumerate((-0.277, -0.082, 0.100, 0.262, 0.449)):  # over the shell's own frames, their inner edges
+            x, z = ledge(y, 1) + 0.008, ledge(y, 2)
+            path = [(s * x, y, z - 0.004), (s * x, y, z - 0.028)]
+            path += [(s * q, y, h) for q, h in (((0.5305, -0.569), (0.566, -0.662)) if s > 0 else  # the left ones stand further in
+                                                ((0.486, -0.530), (0.5085, -0.569), (0.544, -0.662)))]
+            kit.sweep(f"lining_frame{s}{k}", mats.plate, kit.rounded_rect(0.006, 0.050, 0.0015), path, ref=(0, 1, 0))
+            for j, (q, w) in enumerate(((0.4, -3), (0.2, -2), (0.7, -2))):
+                x, z = (path[w][i] + (path[w + 1][i] - path[w][i]) * q for i in (0, 2))
+                for e in (-1, 1):
+                    kit.cyl(f"lining_rivet{s}{k}{j}{e}", (x - s * 0.0034, y + e * 0.017, z + 0.0022), 0.0020, 0.0016, mats.strip_grey, rot=(0, s * -58, 0), verts=8)
+        for k, (t, q, mat) in enumerate(((0.26, 0.0048, mats.rubber), (0.335, 0.0036, mats.strip_grey), (0.395, 0.0042, mats.rubber))):
+            path = f35.spline([at(y, t + 0.012 * math.sin(9 * i + k), 0.012 + q) for i, y in enumerate(np.linspace(y0, y1, 9))], 33)
+            kit.sweep(f"lining_cable{s}{k}", mat, circle(q, 8), path, ref=(0, 0, 1))
+        for k, y in enumerate((-0.26, -0.06, 0.14, 0.34)):
+            kit.sweep(f"lining_clamp{s}{k}", mats.alu, kit.rounded_rect(0.0016, 0.012, 0.0005), [at(y, 0.20, 0.004), at(y, 0.22, 0.023), at(y, 0.43, 0.022), at(y, 0.46, 0.004)],
+                      ref=(0, 1, 0))
+
+
+def sill_plates(mats):
+    """The plates on the inner faces between the hood's ends and the bow's feet, under the windscreen's sill (the photos
+    of 2005): at the right the three white checklist cards in a row along the sill, at the left printed lines between
+    large fasteners. Each leans out to its top and meets the sill's moulding below."""
+    for s in (-1, 1):
+        x = Vector((s * 0.10, -0.98, -0.05)).normalized()  # aft along the sill
+        up = Vector((s * 0.36, 0.0, 0.93))
+        up = (up - x * up.dot(x)).normalized()
+        nrm = x.cross(up)
+        if nrm.x * s > 0:  # faces inboard
+            nrm = -nrm
+        u = up.cross(nrm)  # the row's direction as the pilot reads it
+        m = Matrix((u, up, nrm)).transposed().to_4x4()
+        m.translation = Vector((s * 0.464, 0.490, -0.440))
+        name = "cards" if s > 0 else "sill_note"
+        f35.pbox(m, name + "_frame", -s * 0.013, 0, 0.180, 0.074, -0.006, 0.0, mats.plate, bevel=0.0015)
+        f35.pbox(m, name + "_lip", -s * 0.013, 0.038, 0.180, 0.005, -0.007, 0.003, mats.housing, bevel=0.001)
+        f35.pbox(m, name + "_foot", -s * 0.013, -0.042, 0.186, 0.014, -0.020, 0.004, mats.housing, bevel=0.002)
+        for k, a in enumerate((-0.074, -0.025, 0.025, 0.074)):
+            for j, b in enumerate((0.031, -0.031)):
+                f35.pscrew(m, f"{name}_s{k}{j}", a, b, 0.0, mats, r=0.0026)
+        if s > 0:
+            for k, a in enumerate((-0.043, 0.0, 0.043)):
+                f35.pbox(m, f"card{k}", a, 0, 0.037, 0.056, 0.0, 0.0008, mats.card, bevel=0)
+                for j in range(9):
+                    f35.pbox(m, f"card{k}_l{j}", a + 0.0015 * (j % 3), 0.022 - 0.0055 * j, 0.029 - 0.003 * (j % 3), 0.0008, 0.0008, 0.0011, mats.hatg, bevel=0)
+        else:
+            for j in range(7):
+                f35.pbox(m, f"sill_note_l{j}", -0.012 + 0.002 * (j % 3), 0.022 - 0.0070 * j, 0.050 - 0.006 * (j % 3), 0.0004, 0.0, 0.0003, mats.card, bevel=0)
+
+
+def oxygen_hose(mats):
+    """The ribbed green oxygen hose and its black cable, stowed as in the photos of 2005: up from the OXY COMM fittings,
+    over to the right rail, their couplings on it."""
+    a, b = (r.cpage("right", px, 1020).translation for px in (368, 318))
+    path = f35.spline([a + Vector((0, 0, 0.004)), a + Vector((0.005, -0.010, 0.09)), (0.398, a.y - 0.050, -0.475), (0.424, a.y - 0.110, -0.415),
+                       (0.424, a.y - 0.170, -0.412)], 150)
+    pts = [Vector(p) for p in path]
+    kit.sweep("hose_core", mats.hose_green, [(0.0125 * math.cos(t), 0.0125 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 10, endpoint=False)], pts, ref=(0, 1, 0.2))
+    for k in range(4, 132, 2):
+        kit.sweep(f"hose_rib{k}", mats.hose_green, [(0.0148 * math.cos(t), 0.0148 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 10, endpoint=False)],
+                  [pts[k], pts[k + 1]], ref=(0, 1, 0.2))
+    ring = lambda q: [(q * math.cos(t), q * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 10, endpoint=False)]
+    kit.sweep("hose_cuff", mats.hose_green, ring(0.0162), pts[132:], ref=(0, 1, 0.2))
+    kit.sweep("hose_base", mats.bezel, ring(0.0175), [a, a + Vector((0, 0, 0.022))], ref=(0, 1, 0))
+    end = pts[-1]
+    cable = f35.spline([end, end + Vector((0.0, -0.045, -0.004)), (0.425, a.y - 0.235, -0.470), (0.375, a.y - 0.170, -0.560), b + Vector((0.004, -0.030, 0.05)), b], 60)
+    kit.sweep("hose_cable_foot", mats.bezel, ring(0.0115), [b, cable[-5]], ref=(0, 1, 0))
+    kit.sweep("hose_cable", mats.rubber, ring(0.0062), cable, ref=(0, 1, 0.2))
+    kit.sweep("hose_coupling", mats.key_grey, ring(0.0115), [cable[2], cable[8]], ref=(0, 1, 0.2))
+
+
 def walls(mats):
-    """The items on the side walls under the sills: the canopy jettison handle, the countermeasures unit, the three
-    checklist cards, the canopy handle."""
+    """The items on the side walls under the sills: the canopy jettison handle, the countermeasures unit, the
+    checklist cards, the oxygen hose, the canopy handle."""
+    wall_lining(mats)
+    sill_plates(mats)
+    oxygen_hose(mats)
     wall = Matrix.Translation((-0.375, 0.590, -0.462)) @ Matrix.Rotation(math.radians(72), 4, "X")
     parts = []
 
@@ -880,23 +1228,13 @@ def walls(mats):
     r._latching("CANOPY_JETT")
     # The countermeasures unit at the panel's right edge under the hood's end: three windows, a yellow guarded switch.
     cm = Matrix.Translation((0.392, 0.585, -0.342)) @ Matrix.Rotation(math.radians(-14), 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
-    f35.pbox(cm, "cm_unit", 0, 0, 0.066, 0.110, -0.030, 0.0, mats.plate, bevel=0.002)
+    f35.pbox(cm, "cm_unit", 0, 0, 0.066, 0.110, -0.110, 0.0, mats.plate, bevel=0.002)  # back to the panel's edge
+    f35.pbox(cm, "cm_flange", 0, 0, 0.074, 0.118, -0.012, -0.006, mats.housing, bevel=0.001)
     for k, y in enumerate((0.036, 0.016, -0.004)):
         f35.pbox(cm, f"cm_window{k}", 0.006, y, 0.030, 0.012, 0.0, 0.002, mats.screen, bevel=0.0006)
         f35.put_toggle(f"BAZ_CM_SW_{k + 1}", cm @ Matrix.Translation((-0.022, y, 0)), mats, f"f15i/console/baz_cm_sw_{k + 1}", length=0.009)
     f35.put_toggle("BAZ_CM_GUARD", cm @ Matrix.Translation((0.004, -0.034, 0)), mats, "f15i/console/baz_cm_guard", guard=mats.yellow, length=0.009)
     f35.put_push("BAZ_CM_PUSH", cm @ Matrix.Translation((-0.022, -0.036, 0)), mats, "f15i/console/baz_cm_push", w=0.008, round_=True)
-    # Three white checklist cards along the right sill.
-    x = Vector((0.08, -0.96, -0.26)).normalized()
-    nrm = Vector((-0.80, -0.35, 0.48))
-    nrm = (nrm - x * nrm.dot(x)).normalized()
-    cards = Matrix((x, nrm.cross(x), nrm)).transposed().to_4x4()
-    cards.translation = Vector((0.468, 0.535, -0.436))
-    f35.pbox(cards, "cards_frame", 0, 0, 0.150, 0.074, -0.010, 0.0, mats.plate, bevel=0.002)
-    for k, u in enumerate((-0.047, 0.0, 0.047)):
-        f35.pbox(cards, f"card{k}", u, 0, 0.039, 0.062, 0.0, 0.0008, mats.card, bevel=0)
-        for j in range(9):
-            f35.pbox(cards, f"card{k}_l{j}", u - 0.003 * (j % 3), 0.024 - 0.006 * j, 0.029 - 0.006 * (j % 3), 0.0013, 0.0008, 0.0011, mats.hatg, bevel=0)
     # The canopy handle, a black lever with a ball, on the right wall.
     m, bits = Matrix.Translation((r.SILL_X - 0.070, 0.13, r.CZ + 0.10)), []
     f35.placed(m, lambda: bits.extend((kit.box("canopym_arm", (0, 0, 0.035), (0.010, 0.014, 0.085), mats.knob, bevel=0.003).name,
@@ -913,19 +1251,32 @@ def stick(mats):
     """The stick with the Israeli grip the photos show: a square column out of its floor box, a smooth black neck, a wide
     flat head turned to the pilot with two hats, the red release button at its left, the trigger ahead, the paddle low."""
     sx, sy, sz = r.STICK_FOOT
-    kit.box("stick_box", (sx, sy, sz + 0.02), (0.085, 0.10, 0.10), mats.gear_knob, bevel=0.004)
-    kit.box("stickm_column", (sx, sy, sz + 0.150 + STICK_UP / 2), (0.050, 0.048, 0.180 + STICK_UP), mats.gear_knob, bevel=0.004)
+    ring = lambda w, d, z: [(sx + i * w, sy + j * d, sz + z) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    f35.hull("stick_box", ring(0.062, 0.070, -0.030) + ring(0.060, 0.068, 0.000) + ring(0.036, 0.038, 0.060), mats.heel, bevel=0.004)
+    kit.box("stick_box_flange", (sx, sy, sz - 0.028), (0.144, 0.160, 0.006), mats.heel, bevel=0.002)
+    for k, (i, j) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+        f35.pscrew(Matrix.Translation((sx + i * 0.066, sy + j * 0.074, sz - 0.025)), f"stick_box_s{k}", 0, 0, 0, mats, r=0.0032)
+    kit.box("stickm_column", (sx, sy, sz + 0.150 + STICK_UP / 2), (0.046, 0.044, 0.180 + STICK_UP), mats.heel, bevel=0.005)
     sz += STICK_UP
-    kit.cyl("stickm_collar", (sx, sy, sz + 0.250), 0.026, 0.030, mats.alu, rot=(0, 0, 0), verts=32)
-    sec = [(0.000, 4, 0.022, 0.024, 0.024, 0), (0.035, 4, 0.021, 0.024, 0.025, 0), (0.080, 8, 0.019, 0.023, 0.025, 0),
-           (0.120, 14, 0.019, 0.024, 0.024, 0), (0.150, 24, 0.021, 0.025, 0.022, 0)]
-    f35.grip("stickm_grip", (sx, sy, sz + 0.262), sec, mats.grip, n=24)
-    # The head: a kidney plate 98 mm wide, 58 mm deep, leaning back to the pilot.
+    kit.box("stickm_joint", (sx, sy, sz + 0.232), (0.052, 0.050, 0.014), mats.strip_grey, bevel=0.003)
+    kit.cyl("stickm_collar", (sx, sy, sz + 0.248), 0.0275, 0.018, mats.alu, rot=(0, 0, 0), verts=32)
+    kit.cyl("stickm_collar2", (sx, sy, sz + 0.260), 0.0245, 0.010, mats.dial, rot=(0, 0, 0), verts=32)
+    # the smooth waisted neck, a raised pad at its left for the thumb's switch
+    sec = [(0.000, 4, 0.024, 0.026, 0.026, 0), (0.025, 4, 0.0215, 0.024, 0.025, 0), (0.065, 8, 0.0185, 0.023, 0.025, 0), (0.105, 12, 0.0190, 0.024, 0.024, 0),
+           (0.135, 18, 0.0225, 0.026, 0.022, 0), (0.155, 26, 0.030, 0.026, 0.020, 0)]
+    f35.grip("stickm_grip", (sx, sy, sz + 0.262), sec, mats.grip, n=28)
+    # The head: a tilted kidney plate 100 mm wide, its left lobe hanging with the red button, leaning back to the pilot;
+    # its top face a separate inlay inside a raised rim.
     c = Vector((sx + 0.002, sy + 0.010, sz + 0.425))
-    head = Matrix.Translation(c) @ Matrix.Rotation(math.radians(34), 4, "X")
-    rnd = [(0.050 * math.copysign(abs(math.cos(a)) ** 0.75, math.cos(a)), 0.029 * math.copysign(abs(math.sin(a)) ** 0.85, math.sin(a))
-            - 0.006 * math.cos(a) ** 2) for a in np.linspace(0, 2 * math.pi, 36, endpoint=False)]
-    f35.placed(head, lambda: kit.sweep("stickm_head", mats.grip, [(-x, y) for x, y in rnd], [(0, 0, -0.034), (0, 0, 0.0)], bevel=0.007, ref=(0, 1, 0)))
+    head = Matrix.Translation(c) @ Matrix.Rotation(math.radians(34), 4, "X") @ Matrix.Rotation(math.radians(8), 4, "Z")
+    rnd = [(0.050 * math.copysign(abs(math.cos(a)) ** 0.80, math.cos(a)), 0.030 * math.copysign(abs(math.sin(a)) ** 0.85, math.sin(a))
+            - 0.008 * math.cos(a) ** 2 - (0.005 if math.cos(a) < -0.5 else 0.0) * (-math.cos(a) - 0.5) * 2) for a in np.linspace(0, 2 * math.pi, 44, endpoint=False)]
+    f35.placed(head, lambda: (kit.sweep("stickm_head", mats.grip, [(-x, y) for x, y in rnd], [(0, 0, -0.036), (0, 0, -0.001)], bevel=0.007, ref=(0, 1, 0)),
+                              kit.sweep("stickm_head_rim", mats.grip, [(0.0012 * math.cos(t), 0.0012 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 6, endpoint=False)],
+                                        [(x * 0.90, y * 0.88, -0.0006) for x, y in rnd + rnd[:2]], ref=(0, 0, 1)),
+                              kit.cyl("stickm_castle_pod", (0.029, -0.004, -0.001), 0.0165, 0.005, mats.grip, rot=(0, 0, 0), verts=28),
+                              kit.cyl("stickm_trim_pod", (0.004, 0.006, -0.001), 0.0115, 0.004, mats.grip, rot=(0, 0, 0), verts=24),
+                              kit.box("stickm_head_seam", (-0.016, -0.003, -0.0006), (0.0010, 0.044, 0.0008), mats.dial, rot=(0, 0, -22), bevel=0)))
     nrm = (head.to_3x3() @ Vector((0, 0, 1))).normalized()
     for name, x, y, rad, four in (("trim", 0.004, 0.006, 0.0075, True), ("castle", 0.029, -0.004, 0.0070, True),
                                   ("auto_acq", -0.016, 0.014, 0.0045, False)):
@@ -942,14 +1293,54 @@ def stick(mats):
 
 
 def tub(mats):
-    """The seat's ejection handles: yellow arches with dark webs at the cushion's front corners, as the photos show them,
+    """The seat's cushion; its ejection handles: yellow arches with dark webs at the cushion's front corners, as the photos show them,
     over the plainer ones of the shell's seat."""
+    cushion(mats)
     for s in (-1, 1):
         arch = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.pi, 17)]
         kit.sweep(f"ejectm_handle{s}", mats.yellow, kit.rounded_rect(0.026, 0.013, 0.004),
                   [(s * 0.2375, 0.4765 + 0.080 * u, -0.752 + 0.102 * v) for u, v in arch], ref=(1, 0, 0))
         kit.sweep(f"ejectm_web{s}", mats.knob, [(0.076 * u, 0.098 * v) for u, v in arch],
                   [(s * 0.2375 - 0.0095, 0.4765, -0.752), (s * 0.2375 + 0.0095, 0.4765, -0.752)], ref=(0, 1, 0))
+
+
+def cushion(mats):
+    """The seat's green padded cushion with its cut-out for the stick, on the shell's seat pan, its piping and seam, and
+    the lap belts lying on it (the photos of 2005)."""
+    w, y0, y1, cw, cy, z = 0.206, 0.045, 0.492, 0.078, 0.372, -0.752
+    corner = lambda x, y, q, a0, a1: [(x + q * math.cos(a), y + q * math.sin(a)) for a in np.linspace(math.radians(a0), math.radians(a1), 7)]
+    line = (corner(w - 0.03, y0 + 0.03, 0.03, -90, 0) + corner(w - 0.03, y1 - 0.03, 0.03, 0, 90) + corner(cw + 0.028, y1 - 0.028, 0.028, 90, 180)
+            + corner(cw - 0.045, cy + 0.045, 0.045, 0, -90) + corner(-cw + 0.045, cy + 0.045, 0.045, -90, -180) + corner(-cw - 0.028, y1 - 0.028, 0.028, 0, 90)
+            + corner(-w + 0.03, y1 - 0.03, 0.03, 90, 180) + corner(-w + 0.03, y0 + 0.03, 0.03, 180, 270))
+    bm = bmesh.new()
+    low = bm.faces.new([bm.verts.new((x, y, z)) for x, y in line])
+    top = bmesh.ops.extrude_face_region(bm, geom=[low])["geom"]
+    bmesh.ops.translate(bm, vec=(0, 0, 0.050), verts=[v for v in top if isinstance(v, bmesh.types.BMVert)])
+    rim_ = [e for e in bm.edges if all(v.co.z > z + 0.04 for v in e.verts)]
+    bmesh.ops.bevel(bm, geom=rim_, offset=0.019, segments=3, profile=0.5, affect='EDGES')
+    for axis in (0, 1):
+        for c in np.arange(-0.20, 0.50, 0.025):
+            at, no = Vector((0, 0, 0)), Vector((0, 0, 0))
+            at[axis], no[axis] = c, 1.0
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=at, plane_no=no)
+    for v in bm.verts:
+        x, y, h = v.co
+        k = min(max((h - z - 0.028) / 0.022, 0.0), 1.0)  # the top only
+        crown = 0.012 * (1 - (x / w) ** 2) * math.sin(math.pi * (y - y0) / (y1 - y0))
+        pull = sum(0.0035 * math.exp(-((x - s * cw) * math.cos(a) * s + (y - cy) * math.sin(a)) ** 2 / 0.00012) * math.exp(-math.hypot(x - s * cw, y - cy) / 0.07)
+                   for s in (-1, 1) for a in (0.5, 1.0, 1.5))  # the folds out of the cut-out's corners
+        v.co.z += k * (crown - pull + 0.0012 * math.sin(61 * x + 23 * y) * math.sin(47 * y - 19 * x))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    f35._mesh("seat_cushion", bm, mats.cushion)
+    bead = [(0.0026 * math.cos(t), 0.0026 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
+    kit.sweep("seat_piping", mats.cushion, bead, [(x, y, z + 0.030) for x, y in line + line[:1]], ref=(0, 0, 1))
+    for s in (-1, 1):  # the belts: up beside the pan, over the cushion's edge, their fittings to the front
+        belt = f35.spline([(s * 0.212, 0.010, -0.700), (s * 0.196, 0.060, -0.690), (s * 0.168, 0.150, -0.6865), (s * 0.158, 0.250, -0.6855), (s * 0.166, 0.330, -0.6875)], 14)
+        kit.sweep(f"seat_belt{s}", mats.webbing, kit.rounded_rect(0.032, 0.0022, 0.0009), belt, ref=(0, 0, 1))
+        kit.box(f"seat_buckle{s}", (s * 0.167, 0.338, -0.685), (0.040, 0.030, 0.006), mats.strip_grey, bevel=0.0022)
+        kit.box(f"seat_buckle_slot{s}", (s * 0.167, 0.342, -0.6817), (0.026, 0.008, 0.001), mats.dial, bevel=0)
 
 
 def hidden_labels():
@@ -962,7 +1353,7 @@ def hidden_labels():
     for words, pts in printed_ + PHOTO_WORDS:
         by = {}
         for p in pts:
-            ok, at, _, _, hit, _ = kit.scene().ray_cast(dg, Vector((0, 0, 0)), p.normalized(), distance=p.length - 0.0015)
+            ok, at, _, _, hit, _ = kit.scene().ray_cast(dg, Vector((0, 0, 0)), p.normalized(), distance=p.length - 0.0003)
             if ok and not hit.get("words") and (p - at).length < 0.08 and not hit.name.startswith(("stick", "throttle")) and not hit.name.endswith("_needle"):
                 by[hit.name] = by.get(hit.name, 0) + 1
         n = sum(by.values())
@@ -984,14 +1375,119 @@ def printed(at, x, y, t, *a, **k):
 r.printed = printed
 
 
+def painted_metal(name, colour, rough, wear, k, blotch=0.6):
+    """The Baz's paint for the baked atlas: black-grey paint in patches of more and less wear, fine scratches, the edges
+    rubbed to the metal, dust on what faces up; `blotch` how
+    far the patches differ. `k` the model's scale to its real size under the baking."""
+    m = kit.material(name, colour, roughness=rough)
+    nt = m.node_tree
+    new, link, bsdf = nt.nodes.new, nt.links.new, nt.nodes["Principled BSDF"]
+
+    def noise(scale, detail=6.0, stretch=None):
+        t = new("ShaderNodeTexNoise")
+        t.inputs["Scale"].default_value, t.inputs["Detail"].default_value = scale, detail
+        src = geo.outputs["Position"]
+        if stretch:
+            v = new("ShaderNodeVectorMath")
+            v.operation = 'MULTIPLY'
+            v.inputs[1].default_value = stretch
+            link(src, v.inputs[0])
+            src = v.outputs["Vector"]
+        link(src, t.inputs["Vector"])
+        return t.outputs["Fac"]
+
+    def ramp(x, a, b, lo=0.0, hi=1.0):
+        t = new("ShaderNodeMapRange")
+        for i, val in zip(("From Min", "From Max", "To Min", "To Max"), (a, b, lo, hi)):
+            t.inputs[i].default_value = val
+        link(x, t.inputs["Value"])
+        return t.outputs["Result"]
+
+    def op(kind, x, y):
+        t = new("ShaderNodeMath")
+        t.operation = kind
+        for i, val in enumerate((x, y)):
+            if isinstance(val, (int, float)):
+                t.inputs[i].default_value = val
+            else:
+                link(val, t.inputs[i])
+        return t.outputs["Value"]
+
+    def mix(f, a, b):
+        t = new("ShaderNodeMix")
+        t.data_type = 'RGBA'
+        link(f, t.inputs["Factor"])
+        for i, val in (("A", a), ("B", b)):
+            if isinstance(val, tuple):
+                t.inputs[i].default_value = (*val, 1.0)
+            else:
+                link(val, t.inputs[i])
+        return t.outputs["Result"]
+
+    geo, bev = new("ShaderNodeNewGeometry"), new("ShaderNodeBevel")
+    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0016 / k
+    dot = new("ShaderNodeVectorMath")
+    dot.operation = 'DOT_PRODUCT'
+    link(bev.outputs["Normal"], dot.inputs[0])
+    link(geo.outputs["Normal"], dot.inputs[1])
+    edge = op('MULTIPLY', ramp(dot.outputs["Value"], 0.985, 0.86), ramp(noise(70 * k), 0.46, 0.64))
+    patch = noise(11 * k, 8.0)
+    scratch = op('MULTIPLY', op('MULTIPLY', ramp(noise(1.0, 2.0, (900 * k, 60 * k, 130 * k)), 0.70, 0.78), ramp(patch, 0.50, 0.66)), 0.45)
+    chips = ramp(noise(160 * k, 3.0), 0.735, 0.76)
+    bare = op('MULTIPLY', op('MAXIMUM', op('MAXIMUM', edge, scratch), op('MULTIPLY', chips, 0.5)), wear)
+    paint = mix(ramp(patch, 0.32, 0.68), tuple(c * (1 - 0.35 * blotch) for c in colour), tuple(c * (1 + 0.45 * blotch) for c in colour))
+    sep = new("ShaderNodeSeparateXYZ")
+    link(geo.outputs["Normal"], sep.inputs["Vector"])
+    dust = op('MULTIPLY', op('MULTIPLY', ramp(sep.outputs["Z"], 0.2, 1.0, 0.25, 1.0), ramp(noise(26 * k), 0.45, 0.72)), 0.28 * wear * blotch)
+    link(mix(bare, mix(dust, paint, (0.085, 0.080, 0.070)), (0.170, 0.172, 0.178)), bsdf.inputs["Base Color"])
+    link(op('SUBTRACT', ramp(patch, 0.3, 0.7, rough + 0.08, rough - 0.08), op('MULTIPLY', bare, 0.22)), bsdf.inputs["Roughness"])
+    return m
+
+
+# The lamps' lenses while dark: the photos of 2005 show them near black and the fire lights a dull dark red. (A tenth of
+# the lit colour, the Ra'am's, reads as lit in the day's light.)
+DARK_LENS = {"fire": (0.016, 0.0045, 0.004), "fire_dark": (0.026, 0.0085, 0.0085), "caution": (0.014, 0.010, 0.004),
+             "green": (0.005, 0.013, 0.006), "ready": (0.005, 0.013, 0.006), "gear": (0.034, 0.008, 0.007)}
+
+
 def extra_materials(m, flat):
     mk = kit.material
+    for key, rgb in DARK_LENS.items():
+        next(n for n in m.lens[key].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*rgb, 1.0)
     m.wheel_red = mk("gear_wheel_red", (0.11, 0.025, 0.018), roughness=0.6)
     m.key_grey = mk("key_grey", (0.22, 0.235, 0.26), roughness=0.6)
     m.key_blue = mk("key_blue", (0.095, 0.135, 0.165), roughness=0.5)  # the up-front display's keypad (its picture)
-    m.lamp_cap = mk("lamp_cap", (0.030, 0.016, 0.010), roughness=0.5)
+    m.lamp_cap = mk("lamp_cap", (0.018, 0.014, 0.012), roughness=0.5)
     m.card = mk("card_white", (0.42, 0.43, 0.42), roughness=0.8)
     m.pickle = mk("pickle_red", (0.42, 0.012, 0.010), roughness=0.45)
+    # The consoles' and the steer mode's knobs light blue-grey plastic, the others a dark satin one a shade over the
+    # panel; the fasteners and the switches' levers dull bare metal (the photos of 2005; as a mirror of metal they took
+    # the sky's blue).
+    m.knob_grey = mk("knob_grey", (0.072, 0.086, 0.102), roughness=0.45)
+    m.knob = mk("knob", (0.030, 0.031, 0.034), roughness=0.38)
+    m.alu = mk("fastener", (0.072, 0.074, 0.078), roughness=0.34)
+    if not flat:
+        k = 1.0 if r.PREVIEW else r.PRESENT_SCALE  # the export bakes the model at half size
+        # crinkle paint on the panel, smoother on the cases and the bezels, dull rubber on the hood, worn grey on the floor
+        for name, colour, rough, wear, blotch in (
+                ("panel", (0.0177, 0.0184, 0.0192), 0.58, 0.8, 0.6), ("housing", (0.0197, 0.0205, 0.0214), 0.46, 1.0, 0.6),
+                ("plate", (0.0151, 0.0157, 0.0165), 0.50, 0.9, 0.6), ("bezel", (0.0131, 0.0136, 0.0143), 0.38, 1.0, 0.5),
+                ("frame", (0.0125, 0.0129, 0.0135), 0.48, 1.0, 0.8), ("hood", (0.0131, 0.0138, 0.0147), 0.93, 0.25, 0.8),
+                ("floor", (0.0223, 0.0230, 0.0241), 0.80, 0.9, 0.25), ("grip", (0.0138, 0.0143, 0.0150), 0.36, 0.45, 0.4),
+                ("strip_grey", (0.0276, 0.0313, 0.0368), 0.50, 0.8, 0.5), ("heel", (0.062, 0.071, 0.085), 0.62, 1.0, 0.25)):
+            setattr(m, name, painted_metal("baz_" + name, colour, rough, wear, k, blotch))
+    else:
+        m.strip_grey, m.heel = mk("strip_grey", (0.0276, 0.0313, 0.0368), roughness=0.6), mk("heel_grey", (0.062, 0.071, 0.085), roughness=0.7)
+    m.key_dark = mk("key_dark", (0.026, 0.028, 0.031), roughness=0.5)  # the lower left display's keys (the 2005 photos)
+    m.flag = mk("flag_red", (0.60, 0.075, 0.035), roughness=0.6)
+    m.sky = mk("baz_adi_sky", (0.15, 0.17, 0.18), roughness=0.5)  # the attitude ball's pale sky (the 2005 photos)
+    m.hood_edge = mk("hood_edge", (0.036, 0.036, 0.037), roughness=0.8)  # the rubber's rubbed edge
+    m.glass_edge = mk("glass_edge", (0.045, 0.055, 0.050), roughness=0.3)
+    m.cushion = mk("seat_cushion", (0.012, 0.050, 0.036), roughness=0.42)  # coated cloth, a soft shine
+    m.webbing = mk("seat_webbing", (0.17, 0.16, 0.13), roughness=0.9)
+    m.hose_green = mk("hose_green", (0.019, 0.025, 0.017), roughness=0.85)  # the oxygen hose
+    m.tape = mk("hose_tape", (0.075, 0.072, 0.066), roughness=0.9)
+    m.gauge_glass = mk("gauge_glass", (0.0, 0.0, 0.0), roughness=0.06, alpha=0.02)
     m.hud_glass = mk("hud_combiner", (0.02, 0.05, 0.03), roughness=0.05)
 
 
@@ -1006,25 +1502,42 @@ def _mats(self, flat=False):
 r.Mats.__init__ = _mats
 
 
-def build_all(mats):
-    atlas = os.environ.get("FG_ATLAS")  # (a preview's: the photo atlas itself; the game takes the shell's)
-    for name, k in (("fg_photo", 0.5), ("fg_photo_dim", 0.40)):
-        FG.append(kit.material(name, (k, k, k), roughness=0.5, **({"image": bpy.data.images.load(atlas)} if atlas and r.PREVIEW else {})))
-    panel(mats)
-    instruments(mats)
-    displays(mats)
-    hood(mats)
-    hud(mats)
+def bow(mats):
     r.arch.build(mats, f35.placed, r.anim, f35.gltf,
                  lambda node, o, k, colour: (r.LAMPS.__setitem__(node, (o, k, colour)), r.RIDES.__setitem__(node, "bow_items")))
-    console_controls(mats)
-    throttle_quadrant(mats)
-    walls(mats)
-    stick(mats)
-    tub(mats)
+
+
+def build_all(mats):
+    atlas = os.environ.get("FG_ATLAS")  # (a preview's: the photo atlas itself; the game takes the shell's)
+    for name, k in (("fg_photo", 0.30), ("fg_photo_dim", 0.26)):
+        FG.append(kit.material(name, (k, k, k), roughness=0.5, **({"image": bpy.data.images.load(atlas)} if atlas and r.PREVIEW else {})))
+    # Each part done waits out of the view layer: an operator's time grows with the objects in it.
+    done = bpy.data.collections.new("done")
+    root = kit.scene().collection
+    root.children.link(done)
+
+    def park():
+        layer = bpy.context.view_layer
+        layer.update()
+        for o in list(root.objects):
+            root.objects.unlink(o)
+            done.objects.link(o)
+        layer.layer_collection.children["done"].exclude = True
+
+    for part in (panel, footwells, instruments, displays, hood, hud, windscreen, bow, console_controls,
+                 throttle_quadrant, walls, stick, tub):
+        part(mats)
+        park()
+        print(part.__name__, flush=True)
+    bpy.context.view_layer.layer_collection.children["done"].exclude = False
+    for o in list(done.objects):
+        done.objects.unlink(o)
+        root.objects.link(o)
+    root.children.unlink(done)
     bpy.context.view_layer.update()
     if hidden := hidden_labels():
         raise SystemExit("hidden legend " + "; hidden legend ".join(hidden))
+    glasses(mats)
     for o in kit.scene().objects:  # the legends' letters with fewer triangles, as the Ra'am's
         if o.type == "MESH" and o.name.startswith("lbl_"):
             bm = bmesh.new()
@@ -1037,6 +1550,168 @@ def build_all(mats):
 r.build_all = build_all
 
 
+_bake_atlas = f35.bake_atlas
+
+
+def bake_atlas(objs, baked):
+    """The atlas baked on few objects (Cycles loads the scene anew for each): the parts that end in the body joined."""
+    own = {p for rec in r.REG.values() for p in rec["parts"]} | {p.name for a in r.ANIMS.values() for p in a[0]}
+    own |= {o.name for o in [*r.SCREENS.values(), *r.PRINTS.values(), *(lamp[0] for lamp in r.LAMPS.values())]}
+    still = [o for o in objs if o.name not in own and o.name not in r.HOTAS and o.name not in r.RIDES
+             and not o.name.startswith(("stick", "throttle", "eject", "bow_", "compass_card", "HUD_glass"))]
+    for o in still:  # what faces the nose is never seen (the HUD and the hood are, through the windscreen)
+        if not o.name.startswith(("hud_", "hood_", "arch")):
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > 0.6], context='FACES')
+            bm.to_mesh(o.data)
+            bm.free()
+    rest = [o for o in objs if o not in still]
+    f35.AO_FLOOR = 0.6  # the fill has its own shade (bake_fill): the paint keeps most of its colour for the sun
+    objs = rest + [kit.join(still, "body_baked")]
+    _bake_atlas(objs, baked, spread)
+    bake_fill(objs)
+
+
+# The light a face open to the whole canopy takes, of the bake's sky: the fill's 1.0 in the game (bake_fill).
+FILL_OPEN = 0.55
+
+
+def bake_fill(objs):
+    """The daylight through the canopy, baked (Cycles): the sky's light, brighter overhead than at the horizon and dim
+    from the ground, on every face of `objs` inside the jet's own shell and seat, the edges' normals rounded so they
+    catch it. Its product with the paint is the material's emission, the game's day fill (<out>.json `baked_fill`,
+    cockpit3d.gd _setup_light): the hood's shade on the panel, the consoles' under the sills, the corners'."""
+    sc, m = kit.scene(), bpy.data.materials["cockpit_baked"]
+    nt = m.node_tree
+    before = set(sc.objects)
+    shell = os.path.join(os.path.dirname(r.OUT_DIR.rstrip("/\\")), "f15c")
+    bpy.ops.import_scene.gltf(filepath=os.path.join(shell, "cockpit_fg.glb"))
+    ex, ey, ez = json.load(open(os.path.join(shell, "aircraft.json")))["eye"]
+    k = Matrix.Translation(Vector((r.EYE_G[0], -r.EYE_G[2], r.EYE_G[1]))) @ Matrix.Scale(1.0 / r.PRESENT_SCALE, 4) @ Matrix.Translation(-Vector((ex, -ez, ey)))
+    walls_ = [o for o in sc.objects if o not in before]
+    for o in walls_:
+        if o.parent is None:
+            o.matrix_world = k @ o.matrix_world
+    glasses = [o for o in sc.objects if o.type == "MESH" and ("glass" in o.name.lower() or o.name in ("HUD_glass",))]
+    for o in glasses:
+        o.hide_render = True
+    world = bpy.data.worlds.new("canopy")
+    world.use_nodes = True
+    wn = world.node_tree
+    at, sep, ramp = (wn.nodes.new("ShaderNode" + t) for t in ("TexCoord", "SeparateXYZ", "ValToRGB"))
+    wn.links.new(at.outputs["Generated"], sep.inputs["Vector"])
+    half = wn.nodes.new("ShaderNodeMapRange")  # the direction's height -1 to 1 along the ramp
+    half.inputs["From Min"].default_value = -1.0
+    wn.links.new(sep.outputs["Z"], half.inputs["Value"])
+    wn.links.new(half.outputs["Result"], ramp.inputs["Fac"])
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0.46, (0.22, 0.22, 0.22, 1)
+    e[1].position, e[1].color = 1.0, (1.25, 1.25, 1.25, 1)
+    mid = e.new(0.54)
+    mid.color = (0.75, 0.75, 0.75, 1)
+    wn.links.new(ramp.outputs["Color"], wn.nodes["Background"].inputs["Color"])
+    world_, sc.world = sc.world, world
+    b = nt.nodes["Principled BSDF"]
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0018 / r.PRESENT_SCALE
+    nt.links.new(bev.outputs["Normal"], b.inputs["Normal"])
+    px = f35.ATLAS_PX
+    light = bpy.data.images.new("cockpit_light", px, px, is_data=True, float_buffer=True)
+    n = nt.nodes.new("ShaderNodeTexImage")
+    n.image = light
+    nt.nodes.active = n
+    kit.deselect()
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    sc.cycles.samples, sc.cycles.diffuse_bounces = FILL_SAMPLES, 2
+    kit._cycles_gpu(sc)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'})
+    irr = np.array(light.pixels[:], dtype=np.float32).reshape(px, px, 4)[:, :, :1] / FILL_OPEN
+    lit = irr[irr > 0]
+    print("FILL of open sky, p5 25 50 75 95:", np.percentile(lit, (5, 25, 50, 75, 95)).round(2), flush=True)
+    irr = np.maximum(irr, 0.0) ** FILL_SOFT
+    colour = next(x.image for x in nt.nodes if x.type == 'TEX_IMAGE' and x.image.name.startswith("cockpit_colour"))
+    c = np.array(colour.pixels[:], dtype=np.float32).reshape(px, px, 4)
+    lin = np.where(c[..., :3] <= 0.04045, c[..., :3] / 12.92, ((c[..., :3] + 0.055) / 1.055) ** 2.4) * irr
+    c[..., :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.minimum(lin, 1.0) ** (1 / 2.4) - 0.055)
+    fill = bpy.data.images.new("cockpit_fill", px, px)
+    fill.pixels.foreach_set(c.ravel())
+    fill.pack()
+    nt.links.remove(b.inputs["Normal"].links[0])
+    nt.nodes.remove(bev)
+    n.image = fill
+    nt.links.new(n.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
+    sc.world = world_
+    for o in glasses:
+        o.hide_render = False
+    for o in walls_:
+        bpy.data.objects.remove(o)
+
+
+FILL_SAMPLES = 128
+FILL_SOFT = 0.8  # the shade as the eye sees it: at 1.0 half the panel falls under a seventh of the open sky's light
+
+
+def spread(objs):
+    """More of the atlas for what the pilot faces: each island whose faces look aft or up keeps its scale, the others
+    get 0.4 of it."""
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        uv = bm.loops.layers.uv.active
+        left = set(bm.faces)
+        while left:
+            island, todo = [], [left.pop()]
+            while todo:
+                f = todo.pop()
+                island.append(f)
+                for a in f.loops:
+                    for b in a.edge.link_loops:
+                        if b.face in left and (a[uv].uv - b.link_loop_next[uv].uv).length_squared < 1e-12:
+                            left.remove(b.face)
+                            todo.append(b.face)
+            seen = sum(f.calc_area() * (f.normal.y < -0.4 or f.normal.z > 0.6) for f in island)
+            if seen < 0.5 * sum(f.calc_area() for f in island):
+                for f in island:
+                    for a in f.loops:
+                        a[uv].uv *= 0.4
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+f35.bake_atlas = bake_atlas
+
+
+FLAT = ("fastener", "label", "bow_print", "needle", "mpd_glass", "fg_photo", "fg_photo_dim", "gauge_glass")
+
+
+# Sheets and prints seen from behind too; every other material draws its front faces only (1 ms on the Iris Xe).
+TWO_SIDED = ("cockpit_baked", "hood_edge", "dial", "label", "f15e_yellow")
+
+
+def one_sided(doc):
+    for m in doc["materials"]:
+        if m["name"].split(".")[0] not in TWO_SIDED:
+            m.pop("doubleSided", None)
+
+
+def own_node(doc, names, end, of=""):
+    """In each mesh whose node's name ends with `of`: the faces of the materials `names` in a node of their own (its
+    name + `end`) under it."""
+    mine = [i for i, m in enumerate(doc["materials"]) if m["name"].split(".")[0] in names]
+    for node in list(doc["nodes"]):
+        prims = doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node and node["name"].endswith(of) else []
+        own = [p for p in prims if p["material"] in mine]
+        if own and len(own) < len(prims):
+            doc["meshes"][node["mesh"]]["primitives"] = [p for p in prims if p["material"] not in mine]
+            doc["meshes"].append({"name": node["name"] + end, "primitives": own})
+            doc["nodes"].append({"name": node["name"] + end, "mesh": len(doc["meshes"]) - 1})
+            node.setdefault("children", []).append(len(doc["nodes"]) - 1)
+
+
 def finish(out):
     """The Baz's own entries of <out>.json."""
     path = os.path.splitext(out)[0] + ".json"
@@ -1046,12 +1721,24 @@ def finish(out):
     meta["blank_power"] = {"UFC_LCD": "f15i/power/ufcd"}
     meta["emer_gen_lit"] = ["UFC_LCD"]
     # (at NIGHT_ATLAS the baked frames glowed grey round the plain black panel)
-    meta["night_fills"] |= {"cockpit_baked": 1.2, "insert_grey": 1.5}
+    meta["night_fills"] |= {"cockpit_baked": 1.0, "card_white": 0.35, "seat_webbing": 0.35}
+    # The day's light (cockpit3d.gd _setup_canopy_light, _setup_light): most of the plain parts' fill comes through the
+    # canopy, the painted ones' is baked with its shade (bake_fill).
+    meta["day_fill"], meta["canopy_light"], meta["baked_fill"] = 0.6, [0.65, 0.75], "cockpit_baked"
+    meta["day_fills"] |= {"cockpit_baked": 0.65}
+    meta["pixel_lit"] = ["cockpit_baked"]  # the large faces; the rest is lit per vertex
     meta["ufc_keys"] = UFC_AT
+    meta["glass_edge"] = [0.07, 0.75]  # the bezels' shadow on the displays
     ex, ey, ez = meta["eye"]
     meta["buttons"] = {n: [round(v, 5) for v in (ex + p.x * meta["scale"], ey + p.z * meta["scale"], ez - p.y * meta["scale"])]
                        for n, p in MFD_AT.items()}
     json.dump(meta, open(path, "w"), indent=1)
+    if not os.environ.get("NO_BAKE"):
+        doc, blob = r.glb_ktx2.read_glb(out)
+        own_node(doc, ("cockpit_baked",), "_baked")  # the light through the canopy leaves them out by the node
+        one_sided(doc)
+        own_node(doc, FLAT, "_flat", "_body")  # too thin to shade anything: no shadow (cockpit3d.gd)
+        r.glb_ktx2.write_glb(out, doc, [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in doc["bufferViews"]])
 
 
 def main():

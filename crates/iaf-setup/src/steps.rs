@@ -421,6 +421,7 @@ pub(crate) fn raam(a: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<O
         ));
     }
     iaf_tools::raam::setup(a, true, pr, cancel)?;
+    iaf_tools::baz_rail::lower(a)?;
     Ok(Outcome::Done)
 }
 

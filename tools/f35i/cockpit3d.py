@@ -1533,12 +1533,13 @@ def tub(mats):
     seat_bucket(mats)
 
 
-def bake_atlas(objs, baked):
+def bake_atlas(objs, baked, spread=None):
     """The panel render's look on `objs` (their materials `baked`: the wear's mottled colour and roughness, the rubbed
     edges) baked in Cycles into one base colour atlas and one roughness map over a shared Smart UV Project, and one
     material `cockpit_baked` in their place. The colour carries the ambient occlusion (AO_DIST, AO_FLOOR) of the whole
     cockpit: the corners, round the bezels and switches, under the glareshield, in the render's soft light. The grain
-    (a sub-mm bump, under a texel) and the clear coat are left out."""
+    (a sub-mm bump, under a texel) and the clear coat are left out. `spread(objs)`, if given, scales the UV islands by
+    what they are worth before they are packed."""
     sc = kit.scene()
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -1555,6 +1556,13 @@ def bake_atlas(objs, baked):
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.002)
     bpy.ops.object.mode_set(mode='OBJECT')
+    if spread:
+        spread(objs)
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(rotate=False, margin=0.002)
+        bpy.ops.object.mode_set(mode='OBJECT')
     col = bpy.data.images.new("cockpit_colour", ATLAS_PX, ATLAS_PX)
     rough = bpy.data.images.new("cockpit_rough", ROUGH_PX, ROUGH_PX, is_data=True)
     ao = bpy.data.images.new("cockpit_ao", ATLAS_PX, ATLAS_PX, is_data=True)

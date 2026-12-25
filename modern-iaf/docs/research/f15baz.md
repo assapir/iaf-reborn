@@ -298,19 +298,30 @@ No free photo of an upgraded Baz cockpit was found (Commons categories "F-15A Ba
 
 ### 3.3 The upgraded front cockpit, panel by panel
 
-Searched on 21 to 23 December 2026, in Hebrew and English. Two sources show an upgraded Baz's front cockpit:
+Searched on 21 to 24 December 2026, in Hebrew and English. Four sources show an upgraded Baz's front cockpit:
 
 - **2005**: a photo walk-around in a book, pp. 118 to 123: an improved Baz with its paint worn, about 2005 (no date or
   tail number printed)[^isradecal]. It shows the whole front panel, both consoles, the stick and the HUD. Not free.
 - **2024**: F-15A 692, January 2024, from the left rear (§2.2)[^twz-cockpit]. It shows the up-front display, the radar
   scope's sunshade, the HUD, the canopy's bow and one mirror. Not free.
+- **April 2023**: a news film of single-seat jet 832, from beside the pilot[^kan-832]. It shows the up-front display
+  (switched off) with its keypad and knobs, the HUD, the right half of the panel with its round gauges and the HSI,
+  the stick, and the three cards on the right sill. Not free.
+- **January 2026**: a film of the F-15 simulator, dark and out of focus[^idf-sim]. The up-front display is lit: words at
+  its top left, in its upper middle and down its right edge, and a dense block at its foot. No word can be read.
+  The jet is a Baz by that display's layout (inferred). Not free.
 
-Where the two differ, the model follows 2024. The parts the upgrade left alone are the F-15C's: TO 1F-15A-1's cockpit
+**Is it the latest configuration?** Yes, as far as the sources go: 2023 and 2024 show the up-front display over the
+panel of 2005, with the round gauges still in place, and no source shows a newer display. Outside photos of Baz jets from 2021 to 2024 show the same HUD plates and the
+same hose[^commons-2021][^commons-2024]. Open: the radar scope's
+and the lower left display's faces, the consoles and the throttles have no source newer than 2005.
+
+Where the sources differ, the model follows the newest. The parts the upgrade left alone are the F-15C's: TO 1F-15A-1's cockpit
 foldouts give their places and words[^to-a1], a public domain photo of an F-15A's cockpit their look[^c-nmusaf].
 
 | part | what is there | source |
 |---|---|---|
-| paint | black panel and consoles, black sheepskin on the seat's back, green cushion | 2005 |
+| paint | black panel and consoles, black sheepskin on the seat's back | 2005 |
 | up-front display | the UFCD: portrait display, five keys above, below and at each side, a keypad, ENT, CLR, LNG, MENU, MSN, COM, DAT, MRK, four double knobs, INS knob, MASTER CAUTION, AI and SAM lights, PWR, DSPLY, HUD and DAY / NIGHT / OFF switches | 2024 (it is there); its maker's picture (the face)[^ufcd] |
 | the same place before | a radio panel with dark digital windows and five knobs over a HUD and video panel | 2005 (not built) |
 | radar scope | the F-15C's, with its sunshade and SYM, BRT, CONT knobs | 2024, 2005 |
@@ -321,21 +332,64 @@ foldouts give their places and words[^to-a1], a public domain photo of an F-15A'
 | fire panel | L and R engine and AMAD fire lights, the extinguisher switch on a striped plate | 2005, TO |
 | flight instruments | airspeed, angle of attack, accelerometer, attitude (ADI), horizontal situation (HSI), altimeter, vertical velocity, clock | 2005, TO |
 | centre column | EMERG JETT in a yellow ring, steer mode knob, emergency brake handle; A/G, ADI, VI buttons, beacon light, pedal adjust | 2005, TO |
-| engine instruments | two each of rpm, temperature, fuel flow, nozzle, oil; PC1, PC2 and utility pressure; fuel quantity with its selector | 2005, TO |
+| engine instruments | two each of rpm, temperature, fuel flow, nozzle, oil; PC1, PC2 and utility pressure; fuel quantity with its selector | 2023, 2005, TO |
 | pedestal | standby airspeed, attitude and altimeter; an air outlet between circuit breakers | 2005, TO |
 | lower left | gear lights and handle, tone silence, pitch ratio gauge and switch, hook, emergency gear handle, flap lights, radio call plate | 2005, TO |
 | lower right | starter handle, cabin altimeter, caution lights, emergency vent handle | 2005, TO |
-| left wall | the canopy jettison grip, yellow with black bands | 2005 |
-| right wall | a unit with three windows and a guarded yellow switch under the hood's end (its use inferred: countermeasures), three checklist cards, the canopy handle: a black lever | 2005 |
+| left wall | a plate with printed lines between large fasteners, under the windscreen's sill ahead of the bow's foot (its words cannot be read); the canopy jettison grip, yellow with black bands | 2005 |
+| right wall | a unit with three windows and a guarded yellow switch under the hood's end (its use inferred: countermeasures); from it to the bow's foot, three small checklist cards in a row along the sill; the canopy handle: a black lever; behind it the ribbed green oxygen hose and its black cable, their coupling on the rail | 2005 |
+| both walls | riveted sheet with frames, stringers and a clamped bundle of cables; a moulding along the rail's inner edge, worn to the metal | 2005 (the cables' run inferred) |
+| knobs | light blue-grey on the consoles and at the steer mode; the displays' dark | 2005, 2024 |
+| seat | a green padded cushion with a cut-out for the stick, piping, lap belts, a yellow ejection handle each side | 2005 |
 | left console | the F-15C's MISC, FUEL, RADAR, IFF, AAI, ILS / TACAN, CAS and throttle panels; new: a blank strip, a four-switch panel with a red guard, a six-switch DATA LINK / RECORDER / POWER panel, an audio panel, a panel with a big knob and a FREQ window | 2005, TO |
 | right console | the F-15C's oxygen, engine, ECS, temperature and interior light panels; new: a dark window and a keypad of grey keys with a square button (the navigation panel), a block of eight brown caps, a panel with three windows and knobs, a mostly blank panel | 2005, TO |
-| stick | an Israeli grip: a wide flat head with two hats, a red button at its left, trigger and paddle | 2005 |
+| stick | an Israeli grip: a wide flat head with two hats, a red button at its left, trigger and paddle | 2023, 2005 |
 | throttles | the F-15C's two grips | TO |
-| HUD | the F-15A's: two braced posts, a tall glass and a lower one leaning aft, a camera between them | 2024, 2005 |
-| on the hood | a black box left of the HUD (its use open) | 2005 |
-| canopy bow | bolted black frame, a long mirror, a grab handle | 2024 |
+| HUD | the F-15A's: two flat braced plates that hold a tall glass with cut corners and a lower flat one, on a tray; a camera at the tray's right, a ribbed hose from its left | 2024, 2023, 2005 |
+| hood | a thin sheet with a sharp edge, in three pieces; the black box of 2005 left of the HUD is gone | 2024 (the edge, the box), 2005 (the three pieces) |
+| canopy bow | black frame with a row of bolts and worn edges, a worn orange-brown seal, painted grey outside; long mirrors at both sides, grab handles low | 2024, 2023 |
+| on the bow | a middle mirror and the standby compass at its right; the LOCK / SHOOT lights on the windscreen's arch | TO, 2005 |
+| footwells | grey heel plates, the rudder pedals on their hangers, a damper at the right | 2005; the pedals' shape inferred |
+| small parts | the HSI's range window; rockers with two marks at the lower left display's corners | the window's place inferred; the rockers 2005, their use open |
 
-**No source shows, so nothing is built or a part only moves:** the lower panel in 2024; the pages of every display;
+**The HUD's and the hood's places** come from the 2024 photo: its camera is solved from 17 of the up-front display's keys
+and knobs (0.8 px on average), and the plates, glasses, tray, camera and the hood's edge are read along its rays.
+`_f15c_cockpit_shot.gd`'s view `jan2024` renders the game from that camera.
+
+**The canopy's side rail.** FlightGear's stands 8.5 cm too high: its top is 0.35 m under the eye at the bow's foot. Three
+photos give the real one's place there: 0.43 to 0.45 m under the eye on the photo of January 2024[^twz-cockpit], 0.42 on
+one of jet 802 (2017)[^c-802-nose], 0.44 by the HUD's top and 0.40 at the eye on a side view of jet 818 (2019)[^c-818]. That side view shows the rail rising
+aft as FlightGear's does. So setup lowers the rail, with the skin and the glass's lower edge round it, by 8.5 cm and
+keeps its slope (`crates/iaf-tools/src/baz_rail.rs`, in the shell and in the outside model).
+
+**The paint.** The builder bakes the worn paint, the edges and the shading of every fixed part into one 2048-pixel
+picture (`cockpit_baked`). Its colour and
+its fill stay PNGs in the .glb, compressed when the game loads them: a KTX2 of its dark tones shows a woven pattern. Each
+paint has its own roughness: crinkle paint on the panel, smoother cases and bezels, dull rubber on the hood, bare metal
+at the worn edges.
+
+**The light.** One more picture comes from the bake: the paint under the sky's light inside the jet's shell (the day
+fill, so the hood shades the panel and the sills the consoles). The other parts take most of their fill from the light through the canopy ([../cockpit.md](../cockpit.md) §5.5).
+Words, screw heads and glasses cast no shadow.
+Every round instrument has a domed glass that shows only what it reflects.
+A lamp that is off has a near black lens with white words, the fire lights a dull dark red one (2005); a lit one glows
+with black words.
+
+**Frame time** on an Iris Xe at 1920 × 1080, the flight frozen in one pose, 24 December 2026: the GPU's time for the
+cockpit's picture times the GPU's clock read with each frame, given at 1000 MHz (the clock falls to 650 MHz when the
+laptop is warm, so plain milliseconds of two runs do not compare). Three models by turns, six runs each, medians; the
+runs of one model lie within 0.1 ms, but for a new model's first run (3 ms more).
+
+| model | ahead | to the left |
+|---|---|---|
+| the first one of 23 December | 8.60 | 8.25 |
+| with worn paint, the HUD, hood and bow of 2024 | 8.84 | 8.41 |
+| this one | 8.99 | 8.77 |
+
+By part, taken out by turns, ahead and to the left: the dials' glasses 0.41 and 0.19, the light through the canopy 0.21
+and 0.23, the seat's cushion and belts 0 and 0.10, the baked shade 0.03 and 0.06, the hose under 0.02.
+
+**No source shows, so nothing is built or a part only moves:** the pages of every display;
 the words on the lower left display's keys; the names and use of the new console panels' switches; the four small
 blocks on the right console's blank panel.
 
@@ -362,7 +416,7 @@ blender -b --python tools/f15c/cockpit3d.py -- $PWD/assets/converted/own/planes/
 
 **Looked at without a cockpit photo:** the air force's site and its magazine's archive (refuses automated access),
 key.aero and Britmodeller (the same), Mako, Israel Defense (the 2024 photo again), Sky-High's page on jet 689,
-Wikimedia Commons, and videos named after the Baz (one shows a US cockpit).
+Wikimedia Commons (outside views only), and videos named after the Baz (one shows a US cockpit).
 
 ## 4. Flight model
 
@@ -821,6 +875,13 @@ only (`_f15c_jet.gd`), because the Jet list keeps it SOON (§8.2).
     https://www.jewishvirtuallibrary.org/mcdonnell-douglas-f-15-eagle
 [^twz-f15d]: T. Rogoway, The War Zone, "Israel Is Treating America's Throwaway F-15D Eagles As New Found Treasure",
     19 December 2017: https://www.twz.com/17102/israel-is-treating-americas-throw-away-f-15d-eagles-as-new-found-treasure
+[^kan-832]: Kan 11, news report with jet 832's pilot, 7 April 2023, 0:36 to 0:41: <https://www.youtube.com/watch?v=SzkGNsnanFo>.
+[^commons-2021]: Wikimedia Commons, "Isaac Herzog in Tel Nof IAF base, October 2021 (GPOABG 6950).jpg", CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:Isaac_Herzog_in_Tel_Nof_IAF_base,_October_2021_(GPOABG_6950).jpg>.
+[^commons-2024]: Wikimedia Commons, "Israeli attacks on Yemen, September 2024. XXIII.jpg", CC BY-SA 3.0:
+  <https://commons.wikimedia.org/wiki/File:Israeli_attacks_on_Yemen,_September_2024._XXIII.jpg>.
+[^idf-sim]: IDF, film of the F-15 simulator, published 20 January 2026 (the filming date is not given), 0:07, 0:24 and
+    0:33: <https://www.youtube.com/watch?v=OOmnbm2aFkU>.
 [^twz-cockpit]: T. Newdick, The War Zone, "F-15A 'Baz' upgraded cockpit seen in rare Israeli Air Force photo", 11
     January 2024: https://www.twz.com/f-15a-baz-upgraded-cockpit-seen-in-rare-israeli-air-force-photo
 [^twz-photos]: The War Zone, "These Are The Best Photos Of Israeli F-15 Baz Eagles We've Ever Seen", 4 November 2022

@@ -7,9 +7,9 @@
  ],
  "shell": "cockpit_fg.glb",
  "shell_tint": [
-  0.2,
-  0.18,
-  0.17
+  0.26,
+  0.235,
+  0.22
  ],
  "lean_forward": [
   -0.1,
@@ -21,12 +21,12 @@
   -0.1
  ],
  "scale": 0.5,
- "day_fill": 0.9,
+ "day_fill": 0.6,
  "day_fills": {
   "f15e_panel_face": 1.85,
   "f15e_console_face": 1.85,
   "f15e_console_legend": 1.85,
-  "cockpit_baked": 0.5,
+  "cockpit_baked": 0.65,
   "jett_yellow": 0.4,
   "jett_yellow_dim": 0.4,
   "jett_yellow_top": 0.4
@@ -40,8 +40,9 @@
  "night_fills": {
   "f15e_arch": 1.2,
   "lever_grey": 1.2,
-  "cockpit_baked": 1.2,
-  "insert_grey": 1.5
+  "cockpit_baked": 1.0,
+  "card_white": 0.35,
+  "seat_webbing": 0.35
  },
  "night_glow": {
   "label": [
@@ -1568,6 +1569,27 @@
     ]
    }
   ],
+  "ADI_FLAG": [
+   {
+    "prop": "f15c/hsi/flag",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ],
   "SBY_ADI_ball": [
    {
     "prop": "orientation/roll-deg",
@@ -1598,6 +1620,27 @@
     ],
     "factor": 1.0,
     "offset": 0.0
+   }
+  ],
+  "SBY_ADI_FLAG": [
+   {
+    "prop": "f15c/hsi/flag",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
    }
   ],
   "ADI_ball": [
@@ -1725,6 +1768,27 @@
      0.0,
      -0.0,
      -1.0
+    ]
+   }
+  ],
+  "HSI_FLAG": [
+   {
+    "prop": "f15c/hsi/flag",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
     ]
    }
   ],
@@ -7500,6 +7564,14 @@
    "modelled": 0.0
   }
  },
+ "canopy_light": [
+  0.65,
+  0.75
+ ],
+ "baked_fill": "cockpit_baked",
+ "pixel_lit": [
+  "cockpit_baked"
+ ],
  "ufc_keys": {
   "1": [
    -0.5575,
@@ -7602,6 +7674,10 @@
    0.5603
   ]
  },
+ "glass_edge": [
+  0.07,
+  0.75
+ ],
  "buttons": {
   "MPCD_T1": [
    -0.16533,

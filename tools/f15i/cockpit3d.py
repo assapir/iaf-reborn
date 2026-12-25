@@ -271,6 +271,9 @@ def gauge(name, m, r, mats, ticks=12, needle=True, case=True):
     return parts
 
 
+KEEP_PNG = ("f15e_panel_face", "f15e_console_face", "f15e_console_legend", "f15e_glareshield_rim_lit", "f15e_mpd_top_lit",
+            "f15e_arch", "lever_grey")
+BAKE_ALSO = ()  # further materials (Mats' names) whose look goes into the atlas: a jet's own (the Baz's)
 ANIMS = {}  # node -> [its parts, pivot (Blender, full size), the animation records (their axes glTF)]
 
 
@@ -1734,12 +1737,12 @@ def export(out):
         o.matrix_world = k @ o.matrix_world
     kit.bake_transforms(objs)
     baked = [mats.panel, mats.housing, mats.rubber, mats.hood, mats.bezel, mats.frame, mats.grip, mats.seal,
-             mats.floor]
+             mats.floor] + [getattr(mats, n) for n in BAKE_ALSO]
     if not os.environ.get("NO_BAKE"):
         f35.bake_atlas([o for o in objs if o.data.materials and o.data.materials[0] in baked], baked)
     swap = {getattr(mats, a): getattr(flat, a) for a in vars(mats) if a != "lens"}
     swap.update({mats.lens[key]: flat.lens[key] for key in mats.lens})
-    for o in objs:
+    for o in [o for o in kit.scene().objects if o.type == 'MESH']:
         for i, m in enumerate(o.data.materials):
             o.data.materials[i] = swap.get(m, m)
     named = dict(SCREENS)
@@ -1821,8 +1824,7 @@ def export(out):
     else:
         # (the face's and the hood's dark tone images stay PNG: see FACE_FACTOR's note)
         glb_ktx2.convert(tmp, out, uastc_all=True,
-                         keep_mats=("f15e_panel_face", "f15e_console_face", "f15e_console_legend", "f15e_glareshield_rim_lit",
-                                    "f15e_mpd_top_lit", "f15e_arch", "lever_grey"))
+                         keep_mats=KEEP_PNG)
         os.remove(tmp)
 
     def lens(key):

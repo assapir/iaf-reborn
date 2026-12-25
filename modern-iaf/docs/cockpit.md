@@ -903,6 +903,36 @@ Test: `modern-iaf/tests/test_cockpit_lights.gd` (both jets: the field, NVIS gree
 `modern-iaf/tests/_lights_shot.gd`; the goggles `modern-iaf/tests/_nvg_shot.gd` (up, down ahead, down at the panel at
 NVIS and NORMAL, a lit runway's halos; with the GPU time).
 
+#### Light through the canopy
+
+By day a cockpit gets three lights: the sun with its shadows, the sky's ambient light, and the day fill, an emission
+of 0.9 (or the jet's `day_fill`) of the full sun on every face, which keeps the panel readable in shade.
+
+**Measured on 24 December 2026** at 08:00, looking ahead, each light rendered alone: the fill and the ambient light,
+which have no direction, give 78 to 85 % of a cockpit's light in all four jets (the fill alone 48 to 57 %), and a
+face in the sun is only about 1.9 times as bright as one in shade. So a knob's side is as light as its top and the
+sun's patches barely show.
+
+**What a jet can set** in its `<model>.json` (`shared/cockpit/cockpit3d.gd`; only with the cockpit in its own world,
+§6.2, so the 1998 game's cockpits have none of it):
+
+| key | what it does |
+|---|---|
+| `canopy_light`: [share, fill] | that share of the fill comes as a light from above and behind the pilot, on the cockpit's parts only, without a shadow map. The parts' fill is less by the same share, so a face turned to the pilot keeps its brightness and one turned away darkens. Out at the cockpit's night |
+| `baked_fill`: a material's name | that material's fill is a picture of its own, its paint times the sky's light as Blender computes it inside the jet's shell. The hood shades the panel, the sills shade the consoles |
+| a material named `gauge_glass` | a round instrument's glass: it adds what it reflects and draws nothing else |
+| `glass_edge`: [width, darkness] | the bezel's shadow round a display's glass, over its picture; the width is a share of the glass |
+| a node named `…_flat` | printed words, screw heads and glasses: too thin to shade anything, so they cast no shadow and the sun's shadow map draws fewer triangles |
+| `pixel_lit`: [material names] | the large faces, lit per pixel; every other material, the shell's too, is lit per vertex (the knobs, switches, words and dials have more corners than they need). Without it the Baz's cockpit takes about 1.6 ms more looking ahead and 0.9 ms more to the left on the Iris Xe |
+
+The Baz sets all of them ([research/f15baz.md](research/f15baz.md) §3.3).
+
+**Tested on the other jets, 24 December 2026:** `canopy_light` at 0.45 to 0.5 on the F-15I, the F-16I and the F-35I.
+The pictures before and after differ little: their consoles and panels are flat plates of one atlas, which the light
+does not shape without a baked fill. They keep the fill as it is.
+
+Test: `modern-iaf/tests/test_canopy_light.gd`.
+
 ### 5.6 The F-16s' canopy switch and lock lever (2026-11-18)
 
 The user, 18 Nov 2026: "what about the fix of the canopy handle (bring it back with the right switch and yellow

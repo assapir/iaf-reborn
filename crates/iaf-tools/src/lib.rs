@@ -4,6 +4,7 @@
 pub mod airbases;
 pub mod aircraft;
 pub mod baz_paint;
+pub mod baz_rail;
 pub mod bc1;
 pub mod briefing;
 pub mod calls;

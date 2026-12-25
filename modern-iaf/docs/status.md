@@ -1757,7 +1757,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `sim_bases::tests::the_departure_is_paved`.
 - **The F-15C Baz's 3D cockpit, the model (2026-12-23, [research/f15baz.md](research/f15baz.md) §3.3):** today's
   upgraded front cockpit, ours (`tools/f15c/cockpit3d.py`, `shared/extra/models/cockpit3d/f15c.glb`): real moving
-  instruments, both consoles, the HUD, the Israeli stick grip, the pilot's body. `f15c_status.json` says what each control does.
+  instruments, both consoles, the HUD on its braced plates, the Israeli stick grip, worn paint, pedals, the
+  seat's green cushion, the light through the canopy ([cockpit.md](cockpit.md) §5.5). `f15c_status.json` says what each control does;
+  `test_f15c_inside.gd` holds every part inside the jet.
 - **The F-15C Baz's displays and avionics (2026-12-24, [research/f15baz.md](research/f15baz.md) §11):** the radar scope,
   the round warning scope, the colour display's menu, the up-front control display with its keys, the HUD, the radar
   panel, IFF and interrogator, data link, the EL/L-8222's jammer, INS / GPS, TACAN, ILS and the F-15C's voice set, on

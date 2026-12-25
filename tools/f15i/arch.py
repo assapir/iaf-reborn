@@ -66,6 +66,14 @@ BOW = [(RIM + 0.0005, 0.004), (0.050, 0.004), (0.010, 0.004), (0.008, 0.006), (0
 SEAL = [(0.054, 0.004), (0.055, 0.001), (0.052, -0.0005), (0.046, -0.0005), (0.043, 0.001), (0.044, 0.004)]
 
 
+# The canopy frame's paint: (its section's point, linear colour); the metal showing at its worn edges (0: none).
+_BLACK, _WALL = (0.016, 0.016, 0.017), (0.011, 0.011, 0.012)
+BOW_PAINT = [(0, _BLACK), (3, _WALL), (4, _BLACK), (5, (0.032, 0.032, 0.033)), (6, (0.036, 0.036, 0.037)),
+             (7.6, _WALL), (9, _BLACK), (10.6, _WALL), (11.6, (0.022, 0.016, 0.013)), (12, (0.030, 0.018, 0.013)),
+             (13, (0.022, 0.014, 0.011)), (15, _WALL)]
+BOW_WEAR = 0.0
+
+
 def _along(section):
     """Each section point's share of its length, 0..1."""
     s = np.cumsum([0.0] + [math.dist(p, q) for p, q in zip(section, section[1:])])
@@ -140,11 +148,13 @@ def paint():
     corner = np.exp(-((v - s[2]) * h / 1.1) ** 2)[:, None] * np.clip(_noise(rng, TEX_W, h, 90, 1) - 0.1, 0, 1)
     a += (corner * 0.05)[..., None]
     _screws(a, s[5] * h + 8, TEX_W / 34, 2.6, 1.25)
-    black, wall = (0.016, 0.016, 0.017), (0.011, 0.011, 0.012)
-    b = bands(BOW, [(0, black), (3, wall), (4, black), (5, (0.032, 0.032, 0.033)), (6, (0.036, 0.036, 0.037)),
-                    (7.6, wall), (9, black), (10.6, wall), (11.6, (0.022, 0.016, 0.013)), (12, (0.030, 0.018, 0.013)),
-                    (13, (0.022, 0.014, 0.011)), (15, wall)])[:, None, :].repeat(TEX_W, 1)
+    b = bands(BOW, BOW_PAINT)[:, None, :].repeat(TEX_W, 1)
     b *= (1 + 0.14 * streaks + 0.12 * blotch)[..., None]
+    if BOW_WEAR:  # rubbed to the metal here and there along the frame's two edges
+        s = _along(BOW)
+        for k in (5, 12):
+            edge = np.exp(-((v - s[k]) * h / 1.6) ** 2)[:, None]
+            b += (BOW_WEAR * edge * np.clip(_noise(rng, TEX_W, h, 160, 2) + 0.1, 0, 1))[..., None]
     _screws(b, _along(BOW)[9] * h, TEX_W / 40, 2.8, 2.2)
     lin = np.clip(np.concatenate([b, a]) / TEX_FACTOR, 0, 1)  # row 0 is v = 0: the frame's half
     return np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
@@ -203,6 +213,11 @@ def mirror_part(name, length, height, mats):
 
 # --- the parts on the canopy's frame -------------------------------------------------------------------------------
 
+LOCK_SHOOT = (("l", -0.291), ("r", 0.291))  # the lateral places (m)
+MIRRORS = (("c", 0.0, 0.200, (0.0, -1.0, 0.05)), ("l", -58.5, 0.185, (-0.22, -1.0, 0.0)),
+           ("r", 58.5, 0.185, (0.22, -1.0, 0.0)))  # name, angle, length, what it shows
+MIRROR_AT = (-0.010, 0.034)  # (p, d) of a mirror's middle
+GRIP = (74.0, 87.0)  # a hand grip's ends (deg)
 FO3_M = 0.00085  # FO-3's page pixel (m), its bow items' centre line at x 565 (docs/f15i.md §4.1)
 
 
@@ -234,7 +249,7 @@ def parts(mats, placed, anim, gltf, lamp):
         placed(m, build)
         return m
 
-    for s, x in (("l", -0.291), ("r", 0.291)):
+    for s, x in LOCK_SHOOT:
         light("bow_lock_shoot_" + s, x, 0.054, 0.044, (0.026, 0.026), "lamp_lock_shoot_" + s)
     m = light("bow_ar_ready", -0.191, 0.049, 0.030, (0.034, 0.018))
     lamp("lamp_ar_ready", kit.text_decal("lamp_ar_ready_text", "READY", mats.lens["ar_ready"], m @ Vector((0, 0, 0.05)),
@@ -281,9 +296,8 @@ def parts(mats, placed, anim, gltf, lamp):
 
     # Three convex mirrors, each on two posts (P4, P7), turned so the pilot's eye sees what `to` points at: straight
     # aft over the seat in the middle one, aft and a little outboard in the side ones (inferred).
-    for name, a, length, to in (("c", 0.0, 0.200, (0.0, -1.0, 0.05)), ("l", -58.5, 0.185, (-0.22, -1.0, 0.0)),
-                                ("r", 58.5, 0.185, (0.22, -1.0, 0.0))):
-        m = frame(a, -0.010, 0.034)
+    for name, a, length, to in MIRRORS:
+        m = frame(a, *MIRROR_AT)
         o = m.translation
         n = ((-o).normalized() + Vector(to).normalized()).normalized()
         x = m.to_3x3().col[0]
@@ -308,7 +322,7 @@ def parts(mats, placed, anim, gltf, lamp):
 
     # A hand grip each side, low on the frame.
     for s in (-1, 1):
-        ends = [frame(s * a, 0.020, 0.028) for a in (74.0, 87.0)]
+        ends = [frame(s * a, 0.020, 0.028) for a in GRIP]
         p, q = (e.translation for e in ends)
         inward = -(ends[0].to_3x3().col[1] + ends[1].to_3x3().col[1]).normalized() * 0.040
         path = [p + inward * math.sin(t) ** 0.4 + (q - p) * (0.5 - 0.5 * math.copysign(abs(math.cos(t)) ** 0.4, math.cos(t)))

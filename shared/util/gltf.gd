@@ -110,9 +110,9 @@ static func _set_materials(state: GLTFState, path: String) -> void:
 	state.set_meta("level", level)
 
 
-## Gives each material its base colour texture from its image (a file beside the model, or embedded in the .glb),
-## mipmapped (marked "mipmapped" for _set_materials); a .gltf's normal and metallic / roughness maps (images beside
-## it, discarded by the parse) the same way (the F-35I's skin, docs/f35i.md §5.1).
+## Gives each material its base colour and emission textures from their images (files beside the model, or embedded in
+## the .glb), mipmapped (marked "mipmapped" for _set_materials); a .gltf's normal and metallic / roughness maps (images
+## beside it, discarded by the parse) the same way (the F-35I's skin, docs/f35i.md §5.1).
 static func _own_textures(state: GLTFState, dir: String) -> void:
 	var json_mats: Array = state.json.get("materials", [])
 	var made := {}
@@ -125,6 +125,9 @@ static func _own_textures(state: GLTFState, dir: String) -> void:
 		var t = _own_texture(state, pbr.get("baseColorTexture", {}).get("index"), dir, made, bm.albedo_texture)
 		if t != null:
 			bm.albedo_texture = t
+		if bm.emission_texture != null:  # the Baz's baked fill (modern-iaf/docs/cockpit.md §5.5)
+			var glow = json_mats[i].get("emissiveTexture", {}).get("index")
+			bm.emission_texture = _own_texture(state, glow, dir, made, bm.emission_texture)
 		if bm.normal_texture == null:
 			t = _own_texture(state, json_mats[i].get("normalTexture", {}).get("index"), dir, made, null, true)
 			if t != null:

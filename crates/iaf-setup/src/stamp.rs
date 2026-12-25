@@ -81,6 +81,7 @@ const RAAM: &[&str] = &[
     "crates/iaf-tools/src/raam.rs",
     "crates/iaf-tools/src/raam_paint.rs",
     "crates/iaf-tools/src/baz_paint.rs",
+    "crates/iaf-tools/src/baz_rail.rs",
     "crates/iaf-tools/src/raster.rs",
     "crates/iaf-tools/src/aircraft.rs",
     "crates/iaf-tools/src/sim_files.rs",

@@ -27,7 +27,32 @@ func run() -> void:
 		["wing_l", -135.0, -14.0, 80.0],
 		["wing_r", 135.0, -14.0, 80.0],
 		["museum", 0.0, 6.5, 98.0, Vector3(0.0, -0.31, 0.03) * 0.5],  # the camera of USAF photo 150817-F-IO108-010
+		["jan2024", 0.0, 0.0, 0.0],
 	]
 	Baz.register(settings())
 	unit = Baz.UNIT
 	await super()
+
+
+## Outside, left and aft and a little below, 12 m off: the camera of the January 2024 photo of jet 692, solved on 17 of
+## its up-front display's keys and knobs (f15baz.md §3.3; 0.8 px rms of 1600): the place about the eye (m; x right,
+## y up, z aft), yaw right, pitch up, roll (deg) and the view across the square picture (deg).
+const JAN_2024 := [Vector3(-8.36, -2.39, 7.78), 45.1, 10.4, 0.0, 5.0]
+
+
+func _shot(tv: Node, v: Array, dir: String, night: String) -> void:
+	if v[0] != "jan2024":
+		await super(tv, v, dir, night)
+		return
+	await fly(tv, 0.6)
+	tv.set_process(false)  # (_apply_view and lean_clear hold the eye inside)
+	tv.cockpit_3d.show_body(true)
+	tv.own_bc.position = tv._bc_rest - JAN_2024[0] * 0.5 * tv.aircraft.scale
+	var cam: Camera3D = tv.camera
+	cam.set_perspective(JAN_2024[4], cam.near, cam.far)
+	cam.basis = Basis.from_euler(Vector3(deg_to_rad(JAN_2024[2]), -deg_to_rad(JAN_2024[1]), deg_to_rad(JAN_2024[3])))
+	for _i in 4:
+		await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(dir.path_join("%s_jan2024%s.png" % [tag, night]))
+	print("SHOT jan2024")
+	tv.set_process(true)

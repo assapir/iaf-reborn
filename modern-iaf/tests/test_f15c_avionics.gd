@@ -147,6 +147,11 @@ func _steering(tv: Node) -> void:
 	var hdg: float = c.true_deg(float(c.state.heading))
 	var off := 999.0 if stp.is_empty() else absf(wrapf(hands.bearing + hdg - float(stp.bearing), -180.0, 180.0))
 	check(off < 0.5, "the HSI's bearing pointer on the steerpoint (%s, %s)" % [hands, stp])
+	var power: int = c.power
+	check(hands.flag == 0.0, "the HSI's flag away with the power on")
+	c.power = 0
+	check(c.hsi_hands().flag == 1.0, "the HSI's red flag without power")
+	c.power = power
 	await _turn(tv, "BAZ_HSI_CRS", 0.25)
 	hands = c.hsi_hands()
 	hdg = c.true_deg(float(c.state.heading))

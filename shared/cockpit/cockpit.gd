@@ -687,7 +687,8 @@ func hsi_hands() -> Dictionary:
 		"course": fposmod(hsi_crs - hdg, 360.0),
 		"heading": fposmod(hsi_hdg - hdg, 360.0),
 		"bearing": 180.0 if to.is_empty() else fposmod(float(to.bearing) - hdg, 360.0),
-		"deviation": clampf(off, -1.0, 1.0)
+		"deviation": clampf(off, -1.0, 1.0),
+		"flag": float(power < 2)
 	}
 
 
