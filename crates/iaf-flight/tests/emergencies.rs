@@ -400,3 +400,49 @@ fn the_other_jets_fly_as_they_did() {
         assert!(jets::by_type(jet).unwrap().emergencies.is_none());
     }
 }
+
+/// A landing with one leg jammed up: the wing (or the nose) held up to the last, the jet stops on two legs and what it
+/// rests on, the wing down on the missing leg's side.
+#[test]
+fn a_landing_on_two_legs_ends_stopped_and_whole() {
+    for (jet, speed) in [("F-15I", 88.0), ("F-15C", 74.0)] {
+        for leg in 0..3 {
+            let mut f = Held::new(jet, 165.0, 200.0).f;
+            f.failures.start(Failure::GearLeg(leg));
+            f.step(1.0 / 60.0);
+            let (mut t, mut down, mut was) = (0.0, false, 0.0);
+            while t < 150.0 && f.state().crashed.is_none() && !(down && f.state().speed < 0.5) {
+                let s = f.state();
+                down |= s.on_ground;
+                let sink = if s.position.z > 12.0 { -3.0 } else { -1.0 };
+                let pitch = (0.17 + (sink - s.velocity[2]) * 0.05).clamp(0.05, 0.22);
+                let rate = if t > 0.0 { (s.pitch - was) * 60.0 } else { 0.0 };
+                was = s.pitch;
+                f.set_controls(Controls {
+                    throttle: if down { 0.0 } else { (0.4 + (speed - s.speed) * 0.06).clamp(0.0, MILITARY) },
+                    stick_x: (-s.roll * 3.0).clamp(-1.0, 1.0),
+                    stick_y: if down { 0.0 } else { ((pitch - s.pitch) * 2.0 - rate * 2.0).clamp(-0.6, 0.6) },
+                    rudder: (-s.heading.sin() * 4.0).clamp(-1.0, 1.0),
+                    gear_down: true,
+                    brakes: down,
+                    flaps: 1.0,
+                    ..Controls::default()
+                });
+                f.step(1.0 / 60.0);
+                t += 1.0 / 60.0;
+            }
+            let s = f.state();
+            assert!(
+                f.state().crashed.is_none() && down && s.speed < 0.5,
+                "{jet} leg {leg}: {:?} {t:.0} s {s:?}",
+                f.state().crashed
+            );
+            let bank = s.roll.to_degrees();
+            match leg {
+                0 => assert!(s.pitch.to_degrees() < -3.0, "{jet}: on its nose, {}", s.pitch.to_degrees()),
+                1 => assert!(bank < -4.0, "{jet}: on the left wing, {bank}"),
+                _ => assert!(bank > 4.0, "{jet}: on the right wing, {bank}"),
+            }
+        }
+    }
+}
