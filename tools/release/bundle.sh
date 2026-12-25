@@ -30,7 +30,9 @@ iaf-reborn)
 	name="IAF Reborn"
 	title="Jane's IAF reborn" title_he="Jane's IAF reborn" userdir=iaf-reborn setuplog=setup
 	install_he=Install change_he="Change..." # its wizard is in English
-	files=(iaf-reborn/setup/icon.png iaf-reborn/branding shared/extra docs/guides)
+	# The cockpit folder is what setup's `extras` step reads; guide_shots.gd is hashed for the guides' pictures.
+	files=(iaf-reborn/setup/icon.png iaf-reborn/setup/guide_shots.gd iaf-reborn/branding shared/extra docs/guides
+		modern-iaf/data/planes/_shared/cockpit)
 	;;
 *) echo "unknown project: $project" >&2; exit 2 ;;
 esac

@@ -24,6 +24,19 @@ case $bundle in
 	;;
 *) echo "unknown bundle: $bundle" >&2; exit 2 ;;
 esac
+# The files that setup and the 1998 game read by path from the bundle (docs/release.md "Checks"): a start without the
+# player's CD reaches none of them.
+if [[ ${bundle##*/} == iaf-reborn-* ]]; then
+	root=$(dirname "$exe")
+	[[ $exe == */MacOS/* ]] && root=$root/../Resources
+	missing=0
+	for f in modern-iaf/data/planes/_shared/cockpit/{tsd_map.json,rwrsymb.png,adi.png} \
+		iaf-reborn/setup/{icon.png,guide_shots.gd} iaf-reborn/branding/icon.ico \
+		shared/extra/planes/f15i/arm/arm.json docs/guides/{f16.md,f16.shots.json}; do
+		[[ -f $root/$f ]] || { echo "smoke: the bundle lacks $f" >&2; missing=1; }
+	done
+	[[ $missing == 0 ]] || exit 1
+fi
 log=${SMOKE_LOG:-$work/game.log}
 mkdir -p "$work/data"
 export IAF_DEFAULT_SETTINGS=1 IAF_ASSETS_DIR=${IAF_ASSETS_DIR:-$work/data}

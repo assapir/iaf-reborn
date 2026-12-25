@@ -13,7 +13,9 @@ nightly builds only, both games, the Mac build unsigned.
 | Jane's IAF reborn | `iaf-reborn-nightly-linux-x86_64.tar.gz` | `iaf-reborn-nightly-macos-arm64.dmg` | `iaf-reborn-nightly-windows-x86_64-setup.exe` | `iaf-reborn-nightly-windows-x86_64.zip` |
 
 A bundle holds its game only: the exported Godot game (program and `.pck`), the shared library (`libiaf_godot`), the
-project files that setup and the Rust side read by path, `LICENSE` and `credits.md`. The setup steps run inside the
+project files that setup and the Rust side read by path (the `files=` line of `tools/release/bundle.sh`), `LICENSE` and
+`credits.md`. Jane's IAF reborn's holds one folder of Modern IAF's data, `modern-iaf/data/planes/_shared/cockpit`
+(0.6 MB): setup's `extras` step makes the TSD map, the RWR symbols and the ADI ball from it. The setup steps run inside the
 game (`IafSetup`), so no separate setup program ships.
 
 - **Linux**: a folder with `Modern IAF.x86_64` (or `IAF Reborn.x86_64`) and `setup`, which starts the game's wizard
@@ -290,6 +292,8 @@ ISCC=<Inno Setup>/ISCC.exe tools/release/installer.sh /some/out/modern-iaf-night
 
 `smoke.sh` unpacks the bundle and runs it headless for 900 frames on an empty data folder: the game opens its setup
 wizard. It fails on a `SCRIPT ERROR`, the game's crash page (a `crash:` line), a missing version line or a non-zero exit.
+For Jane's IAF reborn it first checks that the bundle holds the files that setup and the game read by path (a list in
+`smoke.sh`): a start without a CD reads none of them. A new file of that kind goes into `files=` and into that list.
 With `tools/`, it then runs the bundled programs in the environment that `Settings._use_bundled_tools` sets (the script
 sets the same variables): `ogr2ogr` has the OSM driver, PROJ knows
 EPSG:2039, curl fetches `https://github.com/` and `gdalinfo` reads a GLO-30 tile's header through `/vsicurl/`.

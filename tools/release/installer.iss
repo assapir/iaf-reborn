@@ -108,6 +108,7 @@ Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cre
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\{#Project}"
 Type: filesandordirs; Name: "{app}\shared"
+Type: filesandordirs; Name: "{app}\modern-iaf\data"
 Type: filesandordirs; Name: "{app}\docs"
 Type: filesandordirs; Name: "{app}\tools"
 Type: filesandordirs; Name: "{app}\licenses"
@@ -115,9 +116,11 @@ Type: filesandordirs; Name: "{app}\licenses"
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\{#Project}"
 Type: filesandordirs; Name: "{app}\shared"
+Type: filesandordirs; Name: "{app}\modern-iaf\data"
 Type: filesandordirs; Name: "{app}\docs"
 Type: filesandordirs; Name: "{app}\tools"
 Type: filesandordirs; Name: "{app}\licenses"
+Type: dirifempty; Name: "{app}\modern-iaf"
 Type: dirifempty; Name: "{app}"
 
 [Icons]
