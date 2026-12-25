@@ -891,7 +891,8 @@ player's setup or in the game: the clips ship in the repository and `iaf-sim own
   grain, not its pace); each voice speaks at speed 1.0 (`he.voices`; the instructor's too, the user, 3 December
   2026: "1.0 should be used"), the WSO's `michael` and `noa` at 1.1 and two semitones higher (§3.2). `IAF_BLUE_SPEED` says a run at another speed (an approval sample's other pace).
 - **The instructor's ending.** An instructor's clip on the intercom ends in 1 s of silence (`KEY.quiet_after`), as a
-  radio call does after its key-off (the user, 3 December 2026: "in the end, it missing a second of silence").
+  radio call does after its key-off (the user, 3 December 2026: "in the end, it missing a second of silence"). The
+  English intercom clips end on their last word; `instructor_calls.gd` queues `wso_gap.ogg` (0.5 s) after each.
 
 **Earlier: Piper and SASPEECH (2–3 November 2026, not used).** Piper's only Hebrew voice is `he_IL-saspeech-medium`. It is trained on SASPEECH[^saspeech], whose licence is custom
 and non-commercial: the recordings belong to the Israeli Public Broadcasting Corporation (Kan), the speaker is the

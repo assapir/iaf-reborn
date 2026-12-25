@@ -9,6 +9,8 @@
 #     -s ../modern-iaf/tests/test_instructor_calls.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
+## The quiet queued after an English intercom line (instructor_calls.gd).
+const GAP := "wso_gap.ogg"
 ## Each line's call, in order (ground.json's Sufa calls: intro and dark_displays have two lines; the power off too
 ## early, then the rest).
 const ORDER := [
@@ -60,7 +62,7 @@ func run() -> void:
 	said.append_array(ins.tick(n))
 	check(said == ORDER, "the calls in order: %s" % [said])
 	check(Array(ins.calls.left()).is_empty(), "every call said")
-	var played: Array = tv.sounds.played.slice(played_before)
+	var played: Array = tv.sounds.played.slice(played_before).filter(func(f): return f != GAP)
 	check(played.size() == ORDER.size(), "one clip a line: %s" % [played])
 	check(played.has("ins_ground_cockpit_batt_0.ogg"), "the intercom's clip of the battery call")
 	var line: Array = ins.lines[ORDER.find("main_power")]
@@ -102,6 +104,7 @@ func subtitles_follow_clips(tv: Node, sim: Node, lang: int) -> void:
 	sim.instructor.tick({"on_ground": true})
 	var clips: Array = tv.sounds._channels[101].queue.duplicate()
 	clips.push_front(tv.sounds._channels[101].cur)
+	clips = clips.filter(func(p): return p == null or p.get_meta("played", "") != GAP)
 	var texts: Array = sim.instructor.lines.map(
 		func(l): return String(l[lang])[0].to_upper() + String(l[lang]).substr(1)
 	)
@@ -139,6 +142,9 @@ func subtitles_follow_clips(tv: Node, sim: Node, lang: int) -> void:
 		# The clip's length, and up to the Dummy driver's lag (its player ends 0.4-0.6 s after its stream's length).
 		var held: float = gone_at[i] - shown_at[i] - lens[i]
 		check(held > -0.1 and held < 0.8, "shown for the clip's length: " + info)
+	# English: the next line starts 0.5 s or more after the last one's voice. Hebrew: at once (its clip ends in quiet).
+	var gap: float = started_at[1] - ended_at[0]
+	check(gap >= 0.5 if lang == 0 else gap < 0.4, "%s: %.2f s between the lines" % [["en", "he"][lang], gap])
 
 
 ## Takes the subtitles the radio shows (no speech queued: at once).

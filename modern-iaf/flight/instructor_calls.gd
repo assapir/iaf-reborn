@@ -9,6 +9,8 @@ signal said(call: String)
 
 ## The state is read this often, s.
 const EVERY_S := 0.2
+## The quiet after an English intercom line, as the WSO's calls take it (sound.md §5.4).
+const GAP := preload("wso.gd").GAP
 
 var sim: Node  # sim_flight.gd
 var host: Node  # terrain_view.gd
@@ -132,7 +134,17 @@ func tick(now: Dictionary) -> Array:
 		var he := String(s.he_f if Settings.radio_voice() == 1 else s.he)
 		host.radio.bilingual(en, he)
 		lines.append([en, he])
+		# The English intercom clips end on their last word (Hebrew and radio ones end in quiet): the gap, in the same
+		# line, so an urgent call does not cut in before it.
+		var gap := Settings.language != "he" and String(s.file).begins_with("ins_")
+		var snd = host.get("sounds")
+		if snd != null:
+			snd.phrase_group(true)
 		var clip: Node = host.radio.play_intercom(String(s.file))
+		if gap:
+			host.radio.play_wav(GAP)
+		if snd != null:
+			snd.phrase_group(false)
 		host.radio.cue_subtitle(he if Settings.language == "he" else en, [clip])
 		if done.is_empty() or done[-1] != String(s.call):
 			done.append(String(s.call))
