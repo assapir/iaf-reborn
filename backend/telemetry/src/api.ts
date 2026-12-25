@@ -50,6 +50,8 @@ export async function summary(db: D1Database, q: URLSearchParams, now: Date): Pr
   const W = `day >= ${bindv(from)} AND ${F}`;
   const two = bindv(twoWeeks);
   const week = bindv(lastWeek);
+  // A training flight's jet is its mission's (names.json: [title, jet]).
+  const jetOf = `coalesce(json_extract(${bindv(JSON.stringify(names))}, '$."' || ${j("mission")} || '"[1]'), 'Other')`;
 
   const ft = (k: string) => `${j(`ft_ms.${k}`)}`;
   const flights = `events WHERE ${W} AND t = 'flight'`;
@@ -84,6 +86,7 @@ export async function summary(db: D1Database, q: URLSearchParams, now: Date): Pr
       FROM events WHERE ${W} AND t = 'crash' GROUP BY 1, 2 ORDER BY n DESC LIMIT 6`,
     course: `SELECT ${j("mission")} AS l, count(DISTINCT id) AS n, count(DISTINCT CASE WHEN ${j("result")} = 'pass' THEN id END) AS p
       FROM ${flights} AND ${j("kind")} = 'training' GROUP BY l ORDER BY l`,
+    courseJets: `SELECT ${jetOf} AS jet FROM ${flights} AND ${j("kind")} = 'training' GROUP BY jet ORDER BY jet = 'Other', count(DISTINCT id) DESC, jet`,
     campaign: `WITH c AS (SELECT ${j("id")} AS c FROM events WHERE ${W} AND t = 'campaign' GROUP BY c ORDER BY count(DISTINCT id) DESC LIMIT 1)
       SELECT (SELECT c FROM c) AS id, ${j("day")} AS l, count(DISTINCT id) AS n, count(DISTINCT CASE WHEN ${j("result")} = 'day_done' THEN id END) AS p
       FROM events WHERE ${W} AND t = 'campaign' AND ${j("id")} = (SELECT c FROM c) GROUP BY l ORDER BY l`,
@@ -165,6 +168,11 @@ export async function summary(db: D1Database, q: URLSearchParams, now: Date): Pr
 
   const funnel = (rows: { l: unknown; n: number; p: number }[], label: (l: unknown) => string): FunnelStep[] =>
     rows.map((r) => ({ l: label(r.l), n: r.n, p: r.p }));
+  const mission = (l: number) => (names as unknown as Record<string, [string, string]>)[l] ?? [`Mission ${l}`, "Other"];
+  const course = R.courseJets.map(({ jet }) => {
+    const rows = R.course.filter((r) => mission(r.l)[1] === jet);
+    return { jet: jet as string, steps: rows.map((r): FunnelStep => ({ l: mission(r.l)[0], m: r.l, n: r.n, p: r.p })) };
+  });
   const errors = new Map<string, string>();
   for (const r of R.stepErrors) if (!errors.has(r.step)) errors.set(r.step, r.error);
   const pairs = (k: string, numeric = false): Pairs => {
@@ -198,7 +206,7 @@ export async function summary(db: D1Database, q: URLSearchParams, now: Date): Pr
     crashDays,
     worstBuilds,
     sites: R.sites,
-    course: funnel(R.course, (l) => (names as Record<string, string>)[String(l)] ?? `Mission ${l}`).map((x, i) => ({ ...x, m: R.course[i].l })),
+    course,
     campaign: { id: R.campaign[0]?.id ?? "", steps: funnel(R.campaign, (l) => `Day ${l}`) },
     setup: {
       steps: R.steps.map((r) => ({ step: r.step, n: r.n, failed: r.failed, error: errors.get(r.step) ?? null })),
@@ -287,25 +295,20 @@ export function insights(
       });
   }
 
-  // The biggest drop in the course and in the campaign.
-  const drop = (steps: FunnelStep[], what: string) => {
-    let w = -1;
+  // The biggest drop in the course and in the campaign, each within one funnel (the course's: one jet's).
+  const drop = (funnels: { steps: FunnelStep[]; what: string }[]) => {
     let keep = 1;
-    for (let i = 1; i < steps.length; i++)
-      if (steps[i - 1].n >= I.funnelDrop.minPlayers && steps[i].n / steps[i - 1].n < keep) {
-        keep = steps[i].n / steps[i - 1].n;
-        w = i;
-      }
-    if (w > 0)
-      out.push({
-        rule: "funnelDrop",
-        chart: "funnels",
-        text: `${what} loses the most players at ${steps[w].l}: ${pct(keep)} carry over`,
-        score: I.funnelDrop.weight * (1 - keep),
-      });
+    let text = "";
+    for (const { steps, what } of funnels)
+      for (let i = 1; i < steps.length; i++)
+        if (steps[i - 1].n >= I.funnelDrop.minPlayers && steps[i].n / steps[i - 1].n < keep) {
+          keep = steps[i].n / steps[i - 1].n;
+          text = `${what} loses the most players at ${steps[i].l}: ${pct(keep)} carry over`;
+        }
+    if (text) out.push({ rule: "funnelDrop", chart: "funnels", text, score: I.funnelDrop.weight * (1 - keep) });
   };
-  drop(s.course, "the course");
-  drop(s.campaign.steps, "the campaign");
+  drop(s.course.filter((c) => c.jet !== "Other").map((c) => ({ steps: c.steps, what: `the ${c.jet} course` })));
+  drop([{ steps: s.campaign.steps, what: "the campaign" }]);
 
   // A setup step whose failure rate jumped this week (the last 7 days against the 7 before).
   for (const step of new Set(stepWeeks.map((r) => r.step))) {

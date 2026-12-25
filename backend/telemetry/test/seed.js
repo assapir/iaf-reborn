@@ -1,5 +1,7 @@
 // Sample data for a local dashboard: the A175 mock's made-up installs (about 430 over 14 days), sent as real batches
 // to a `wrangler dev` Worker. Usage: node test/seed.js [http://127.0.0.1:8787]. The test suite uses it too.
+import { fileURLToPath } from "node:url";
+
 let s = 20261207;
 const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
 const pick = (arr) => {
@@ -12,7 +14,7 @@ const hex = (n) => [...Array(n)].map(() => Math.floor(rnd() * 16).toString(16)).
 const uuid = () => `${hex(8)}-${hex(4)}-4${hex(3)}-${"89ab"[Math.floor(rnd() * 4)]}${hex(3)}-${hex(12)}`;
 
 const N_DAYS = 14;
-// F-16I Sufa lessons of the course, in order (src/names.json).
+// F-16I Sufa lessons of the course, in order (src/names.json); the same numbers ending 1 are the F-16D's, 3 the F-35I's.
 const LESSONS = [3112, 3122, 3132, 3142, 3152, 3212, 3222, 3232, 3242, 3252];
 const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00Z").getTime();
 const tsOf = (d, min) => new Date(today - (N_DAYS - 1 - d) * 86_400_000 + min * 60_000).toISOString().slice(0, 16) + "Z";
@@ -96,7 +98,7 @@ export function sample() {
         let kind = "free", mission = 2019, result = "pass";
         if (!quit && lesson < LESSONS.length && rnd() < 0.7) {
           kind = "training";
-          mission = LESSONS[lesson];
+          mission = LESSONS[lesson] + (n % 10 < 6 ? 0 : n % 10 < 8 ? -1 : 1);
           result = rnd() < LPASS[lesson] ? "pass" : pick([["fail", 3], ["quit", 2]]);
           if (result === "pass") lesson++;
           else if (rnd() < 0.3) quit = true;
@@ -108,7 +110,7 @@ export function sample() {
         }
         const ph = (ms) => ({ fps: r1(1000 / ms), p50: r1(p50), p95: r1(ms) });
         ev.push({
-          t: "flight", ts: tsOf(d, (min += 25)), channel, mission, kind, jet: "f16i", result, min: 24, load_ms: 4200, fps: r1(fps50 * 0.97),
+          t: "flight", ts: tsOf(d, (min += 25)), channel, mission, kind, jet: kind === "training" ? { 1: "f16d", 2: "f16i", 3: "f35i" }[mission % 10] : "f16i", result, min: 24, load_ms: 4200, fps: r1(fps50 * 0.97),
           ft_ms: { p50: r1(p50), p95: r1(p95), p99: r1(p99), max: r1(p99 * 2) }, phase: { start: ph(st), cruise: ph(cruise), busy: ph(busy) },
           stalls: Math.round(rnd() * rnd() * (gpu.igpu ? 4 : 1.5)), hangs: 0, settings: { preset, clouds: preset !== "laptop" },
         });
@@ -139,4 +141,4 @@ export async function seed(base) {
   return batches.length;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) console.log(`${await seed(process.argv[2] || "http://127.0.0.1:8787")} batches sent`);
+if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(`${await seed(process.argv[2] || "http://127.0.0.1:8787")} batches sent`);

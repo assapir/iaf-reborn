@@ -1,6 +1,7 @@
 // The Worker end to end under `wrangler dev` (local D1, nothing leaves the machine): the checks, the stamps, a
 // resent batch, the delete path, the daily fold, the API, Access and the rate limit. Two instances: one with DEV=1
 // (/api open, the rate limit keyed per test by x-dev-key), one as deployed (no DEV).
+import names from "../src/names.json" with { type: "json" };
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
@@ -212,17 +213,22 @@ test("the mock's sample data: every chart has data and the rules fire", async ()
   const s = await (await fetch(`${A}/api/summary?days=14`)).json();
   assert.ok(s.kpi.installs > 300 && s.kpi.flights > 1000 && s.kpi.p95 > 0);
   assert.deepEqual(s.presets, ["laptop", "balanced", "high", "everything"]);
-  assert.ok(s.gpus.length > 20, s.gpus.length); assert.ok(s.course.length >= 10, JSON.stringify(s.course)); assert.ok(s.campaign.steps.length >= 5 && s.setup.steps.length === 8, JSON.stringify([s.campaign, s.setup.steps]));
+  assert.ok(s.gpus.length > 20, s.gpus.length); assert.ok(s.course[0].steps.length >= 10, JSON.stringify(s.course)); assert.ok(s.campaign.steps.length >= 5 && s.setup.steps.length === 8, JSON.stringify([s.campaign, s.setup.steps]));
   assert.ok(s.releases.some((r) => r.version === "0.2.1") && s.worstBuilds.length > 0 && s.sites.length === 6);
   assert.ok(s.machines.os.length === 7 && s.machines.hz.length > 3 && s.setup.runMedianSec > 0);
   const rules = new Set(s.insights.map((i) => i.rule));
   for (const r of ["slowGpu", "crashSite", "worseBuild", "funnelDrop"]) assert.ok(rules.has(r), `${r}: ${JSON.stringify(s.insights)}`);
   assert.ok(s.worseBuild);
-  assert.equal(s.course.find((x) => x.m === 3112)?.l, "Cockpit and power · F-16I Sufa");
+  // One funnel per jet, the most players first; rows carry the lesson's title only.
+  assert.deepEqual(s.course.map((c) => c.jet), ["F-16I Sufa", "F-35I Adir", "F-16D Barak"]);
+  assert.equal(s.course[0].steps.find((x) => x.m === 3112)?.l, "Cockpit and power");
+  for (const c of s.course) assert.ok(c.steps.every((x) => names[x.m][1] === c.jet), c.jet);
+  assert.match(s.insights.find((i) => i.text.includes("course"))?.text ?? "", /^the F-\S+ \S+ course loses the most players at /);
   // A number the data does not know keeps showing.
   const b = sample("valid", "session.json");
   b.events = b.events.filter((e) => e.t === "start" || e.t === "flight").map((e) => (e.t === "flight" ? { ...e, mission: 1234, kind: "training" } : e));
   assert.equal((await post(A, "/v1/batch", withId(b, uuid()))).status, 204);
   const after = await (await fetch(`${A}/api/summary?days=14`)).json();
-  assert.equal(after.course.find((x) => x.m === 1234)?.l, "Mission 1234");
+  assert.equal(after.course.at(-1).jet, "Other");
+  assert.equal(after.course.at(-1).steps.find((x) => x.m === 1234)?.l, "Mission 1234");
 });

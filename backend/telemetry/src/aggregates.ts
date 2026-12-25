@@ -57,7 +57,7 @@ export interface Summary {
   crashDays: { day: string; crashes: number; hangs: number }[];
   worstBuilds: { build: string; version: string; sessions: number; per100: number }[];
   sites: { where: string; kind: string; n: number; builds: number; last: string }[];
-  course: FunnelStep[];
+  course: { jet: string; steps: FunnelStep[] }[]; // the most players first; "Other" (unknown missions) last
   campaign: { id: string; steps: FunnelStep[] };
   setup: {
     steps: { step: string; n: number; failed: number; error: string | null }[];

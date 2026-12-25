@@ -111,17 +111,18 @@ function Gauge({ value, max = 120, label }: { value: number; max?: number; label
   );
 }
 
-function Funnel({ arr }: { arr: FunnelStep[] }) {
+// `counts`: the steps do not follow each other (the course's Other), so nothing is compared.
+function Funnel({ arr, counts }: { arr: FunnelStep[]; counts?: boolean }) {
   if (!arr.length) return <p className="sub">No players in the filter.</p>;
-  let w = 1;
+  let w = -1; // no drop
   let keep = 1;
   arr.forEach((x, i) => {
-    if (i && arr[i - 1].n >= 5 && x.n / arr[i - 1].n < keep) {
+    if (!counts && i && arr[i - 1].n >= 5 && x.n / arr[i - 1].n < keep) {
       keep = x.n / arr[i - 1].n;
       w = i;
     }
   });
-  const m = Math.max(1, arr[0].n);
+  const m = Math.max(1, ...arr.map((x) => x.n));
   return (
     <>
       <div className="funnel">
@@ -133,14 +134,20 @@ function Funnel({ arr }: { arr: FunnelStep[] }) {
             </span>
             <span className="rows v" style={{ color: i === w ? "var(--amber)" : "var(--mute)" }}>
               {x.n}
-              {i ? ` · ${Math.round((100 * x.n) / Math.max(1, arr[i - 1].n))}%` : ""}
+              {i && !counts ? ` · ${Math.round((100 * x.n) / Math.max(1, arr[i - 1].n))}%` : ""}
             </span>
           </Fragment>
         ))}
       </div>
-      {arr.length > 1 && (
+      {arr.length > 1 && !counts && (
         <p className="sub" style={{ marginTop: 10 }}>
-          Players who started each step; the percentage carried over from the step before. <span style={{ color: "var(--amber)" }}>Amber</span>: the biggest drop, at {arr[w]?.l}.
+          Players who started each step; the percentage carried over from the step before.
+          {w > 0 && (
+            <>
+              {" "}
+              <span style={{ color: "var(--amber)" }}>Amber</span>: the biggest drop, at {arr[w].l}.
+            </>
+          )}
         </p>
       )}
     </>
@@ -154,6 +161,7 @@ export function App() {
   const [os, setOs] = useState("");
   const [preset, setPreset] = useState("");
   const [phase, setPhase] = useState<Phase>("busy");
+  const [jet, setJet] = useState("");
   const [s, setS] = useState<Summary | null>(null);
   const [err, setErr] = useState("");
 
@@ -211,6 +219,7 @@ export function App() {
   );
   const pairs = (xs: Pairs, unit = "") => xs.map(([a, b]) => [a + unit, b] as [string, number]);
   const setup = s.setup;
+  const course = s.course.find((c) => c.jet === jet) ?? s.course[0];
 
   return (
     <>
@@ -566,7 +575,15 @@ export function App() {
       <section id="funnels">
         <div className="sh"><h2>Where players stop</h2></div>
         <div className="grid">
-          <div className="card"><h3>Training course</h3><Funnel arr={s.course} /></div>
+          <div className="card">
+            <div className="sh" style={{ marginBottom: 8 }}>
+              <h3>Training course</h3>
+              <div className="tabs" role="group" aria-label="Jet">
+                {s.course.map((c) => tab(c.jet, course?.jet ?? "", setJet, c.jet))}
+              </div>
+            </div>
+            <Funnel arr={course?.steps ?? []} counts={course?.jet === "Other"} />
+          </div>
           <div className="card"><h3>{s.campaign.id ? s.campaign.id.split("_").map(cap).join(" ") : "Campaign"} campaign</h3><Funnel arr={s.campaign.steps} /></div>
         </div>
       </section>
