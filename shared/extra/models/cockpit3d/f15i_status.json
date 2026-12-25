@@ -201,18 +201,18 @@
 },
 "FIRE_EXT": {
 "status": "partly",
-"note": "A click holds TEST (the switch springs back): the engine fire, AMAD FIRE and BURN THRU lights and the voice warning; a drag up DISCH fires the extinguisher."
+"note": "A click holds TEST (the switch springs back): the engine fire, AMAD FIRE and BURN THRU lights and the voice warning; a drag up DISCH fires the extinguisher (one bottle) into the bay whose light is pressed."
 },
 "lamp_amad_fire": {
-"status": "partly",
-"note": "Lights with FIRE EXT at TEST and on the lamp test: the sim has no AMAD fire. It cannot be pressed."
+"status": "works",
+"note": "Lights with a gearbox fire, with FIRE EXT at TEST and on the lamp test. Pressed, it arms the extinguisher for the gearbox."
 },
 "lamp_burn_thru_l": {
-"status": "partly",
-"note": "Lights with FIRE EXT at TEST and on the lamp test: the sim has no afterburner burn-through."
+"status": "works",
+"note": "Lights with an afterburner burn-through, with FIRE EXT at TEST and on the lamp test."
 },
 "lamp_burn_thru_r": {
-"status": "partly",
+"status": "works",
 "note": "As the left one."
 },
 "wca_1": {

@@ -978,7 +978,8 @@ fn mission_failures(f: &File, unit: &File) -> Result<()> {
             f.name
         );
         let systems = jet.map_or(iaf_flight::sixdof::jets::Systems::F16, |j| j.systems);
-        if let Err(e) = fail.allowed(systems) {
+        let burn = jet.is_some_and(|j| j.burn_through());
+        if let Err(e) = fail.allowed(systems, burn) {
             anyhow::bail!("{}: failures[{k}]: {id} on the {label}: {e}", f.name);
         }
     }

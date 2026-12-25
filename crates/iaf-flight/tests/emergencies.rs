@@ -1,0 +1,402 @@
+//! The F-15s' own emergencies (`iaf_flight::sixdof::emergencies`, modern-iaf/docs/flight-model.md §9.29) flown on the
+//! 6-DoF: each one's sign, what it does left alone, and the TO's steps that end it. The other jets fly as they did.
+
+use iaf_flight::aircraft::MILITARY;
+use iaf_flight::sixdof::Body;
+use iaf_flight::sixdof::failures::Failure;
+use iaf_flight::sixdof::flight::SixDof;
+use iaf_flight::sixdof::jets;
+use iaf_flight::sixdof::twin::{LEFT, RIGHT};
+use iaf_flight::{Controls, Envelope, Params, Start, Vec3};
+
+/// A jet flown with its place, speed and attitude held: only its systems move.
+struct Held {
+    f: SixDof,
+    b: Body,
+}
+
+impl Held {
+    fn new(jet: &str, kt: f64, ft: f64) -> Held {
+        let ini = iaf_formats::ini::Ini::parse(b"[X]\nMaxRollRate=308\n");
+        let params = Params::from_section(ini.section("X").unwrap());
+        let st = Start {
+            position: Vec3::new(0.0, 0.0, ft * 0.3048),
+            pitch: 0.0,
+            roll: 0.0,
+            heading: 0.0,
+            velocity: Vec3::new(0.0, kt * 0.514444, 0.0),
+            airborne: true,
+            engine_on: true,
+        };
+        let mut f = SixDof::start(params, Envelope::parse(b""), jets::by_type(jet).unwrap(), st);
+        f.unlimited_fuel = true;
+        f.set_controls(Controls { throttle: MILITARY, ..Controls::default() });
+        let b = *f.body();
+        let mut h = Held { f, b };
+        h.run(10.0);
+        h
+    }
+
+    fn run(&mut self, s: f64) {
+        for _ in 0..(s * 60.0) as usize {
+            self.f.step(1.0 / 60.0);
+            self.f.set_body(self.b);
+        }
+    }
+
+    fn set(&mut self, name: &str, pos: i8) {
+        assert!(self.f.set_switch(name, pos), "{name}");
+    }
+
+    fn throttle(&mut self, t: f32) {
+        let c = self.f.controls();
+        self.f.set_controls(Controls { throttle: t, ..c });
+    }
+
+    fn caution(&self, c: &str) -> bool {
+        self.f.cautions15().contains(&c)
+    }
+
+    /// Engine `i`'s (RPM, running).
+    fn engine(&self, i: usize) -> (f64, bool) {
+        let e = &self.f.engines()[1 - i];
+        (e.rpm, e.running)
+    }
+
+    fn now(&self, f: Failure) -> bool {
+        self.f.failures.now(f)
+    }
+}
+
+const F15S: [&str; 2] = ["F-15I", "F-15C"];
+
+#[test]
+fn an_amad_fire_ends_with_the_extinguisher_or_with_its_generator() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::AmadFire(0));
+        h.set("discharge", 1);
+        h.run(5.0);
+        assert!(h.f.failures.em.amad_fire(), "no push-light in: the bottle stays full");
+        h.set("discharge", 0);
+        h.set("amad_push", 1);
+        h.set("discharge", 1);
+        h.run(4.0);
+        assert!(!h.now(Failure::AmadFire(0)));
+        h.run(60.0);
+        assert!(!h.now(Failure::AmadFire(0)), "out for good");
+        // Fed by the left generator: back after the bottle, out with its switch at OFF.
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::AmadFire(1));
+        h.set("amad_push", 1);
+        h.set("discharge", 1);
+        h.run(4.0);
+        assert!(!h.f.failures.em.amad_fire());
+        h.run(12.0);
+        assert!(h.f.failures.em.amad_fire(), "the generator feeds it");
+        h.set("gen_l", 0);
+        h.run(30.0);
+        assert!(!h.f.failures.em.amad_fire());
+        // Left alone it takes the gearbox, then the engine.
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::AmadFire(0));
+        h.run(95.0);
+        assert!(h.caution("L GEN") && h.caution("HYD") && h.engine(LEFT).1);
+        h.run(150.0);
+        assert!(!h.engine(LEFT).1 && h.engine(RIGHT).1);
+    }
+}
+
+#[test]
+fn the_engine_fire_goes_out_by_its_push_light_and_the_extinguisher() {
+    let mut h = Held::new("F-15I", 350.0, 10_000.0);
+    h.f.failures.start(Failure::EngineFire);
+    h.set("fire_push_l", 1);
+    h.set("discharge", 1);
+    h.run(1.0);
+    assert!(h.f.failures.fire(), "the left bay");
+    h.set("fire_push_r", 1);
+    h.run(1.0);
+    assert!(!h.f.failures.fire());
+}
+
+#[test]
+fn a_burn_through_goes_out_at_idle_and_destroys_the_engine_in_afterburner() {
+    for (i, side) in [(0, RIGHT), (1, LEFT)] {
+        let f = Failure::BurnThrough(i);
+        let mut h = Held::new("F-15I", 350.0, 10_000.0);
+        h.f.failures.start(f);
+        h.throttle(0.0);
+        h.run(29.0);
+        assert!(h.f.failures.em.burn_through()[side] && !h.f.failures.em.burn_through()[1 - side]);
+        h.run(2.0);
+        assert!(!h.now(f), "within 30 s at IDLE");
+        h.throttle(1.0);
+        h.run(1.0);
+        assert!(h.now(f), "the afterburner lights it again");
+        h.run(60.0);
+        assert!(!h.engine(side).1 && h.engine(1 - side).1);
+    }
+}
+
+#[test]
+fn the_oil_runs_out_and_the_engine_with_it() {
+    for jet in F15S {
+        for (i, side, caution) in [(0, RIGHT, "R OIL PRESS"), (1, LEFT, "L OIL PRESS")] {
+            let mut h = Held::new(jet, 350.0, 10_000.0);
+            h.f.failures.start(Failure::Oil(i));
+            h.run(5.0);
+            assert!(!h.caution(caution), "still falling");
+            h.run(30.0);
+            assert!(h.caution(caution) && h.f.oil_psi(side, 45.0) < 8.0 && h.f.oil_psi(1 - side, 45.0) == 45.0);
+            h.run(150.0);
+            assert!(!h.engine(side).1 && h.engine(1 - side).1, "{jet}: seized");
+            assert!(h.f.failures.em.dead(side));
+        }
+    }
+}
+
+#[test]
+fn an_overheated_engine_cools_below_its_rpm() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::Overtemp(1));
+        h.run(1.0);
+        let c = h.f.forced_ftit_c(LEFT).unwrap();
+        assert!(c > 1107.0 && h.f.forced_ftit_c(RIGHT).is_none(), "{c}");
+        h.throttle(0.0);
+        h.run(15.0);
+        assert!(h.f.forced_ftit_c(LEFT).is_none() && !h.now(Failure::Overtemp(1)));
+        h.throttle(MILITARY);
+        h.run(100.0);
+        assert!(!h.engine(LEFT).1 && h.engine(RIGHT).1);
+    }
+}
+
+#[test]
+fn a_stall_clears_with_the_throttle_chopped_and_stagnates_without() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::Stall(0));
+        h.run(1.0);
+        assert!(h.f.failures.em.no_thrust(RIGHT) && !h.f.failures.em.no_thrust(LEFT));
+        h.throttle(0.0);
+        h.run(3.0);
+        assert!(!h.now(Failure::Stall(0)));
+        h.throttle(MILITARY);
+        h.run(10.0);
+        assert!(h.engine(RIGHT).0 > 95.0, "back to full power");
+        // Left alone: stagnated, the RPM under 60 % with its generator, the throttle without effect.
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::Stall(0));
+        h.run(25.0);
+        assert!(h.engine(RIGHT).0 < 57.0 && h.engine(RIGHT).1 && h.caution("R GEN"), "{:?}", h.engine(RIGHT));
+        assert_eq!(h.f.failures.em.bangs(), 2);
+        h.throttle(0.0);
+        h.run(5.0);
+        assert!(h.now(Failure::Stall(0)), "the throttle no longer helps");
+        // OFF, then the restart.
+        h.set("throttle_r", 0);
+        h.run(2.0);
+        assert!(!h.now(Failure::Stall(0)));
+        h.set("throttle_mid_r", -1);
+        h.run(40.0);
+        assert!(h.engine(RIGHT).1 && h.engine(RIGHT).0 >= 60.0, "{jet}: relit {:?}", h.engine(RIGHT));
+        // Never shut down: destroyed.
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::Stagnation(1));
+        h.run(100.0);
+        assert!(!h.engine(LEFT).1 && h.engine(RIGHT).1);
+    }
+}
+
+#[test]
+fn a_bleed_air_leak_ends_with_the_opposite_source() {
+    for (i, caution, opposite) in [(0, "R BLEED AIR", 1), (1, "L BLEED AIR", 2)] {
+        let mut h = Held::new("F-15I", 350.0, 10_000.0);
+        h.f.failures.start(Failure::BleedLeak(i));
+        h.run(1.0);
+        assert!(h.caution(caution) && h.caution("ENGINE"));
+        h.set("air_source", opposite);
+        h.run(1.0);
+        assert!(!h.caution(caution) && h.f.ecs().unwrap().air_on, "the other engine's air");
+        // Left alone it spreads: both, until the source is OFF.
+        h.set("air_source", 0);
+        h.run(185.0);
+        assert!(h.caution("R BLEED AIR") && h.caution("L BLEED AIR"));
+        h.set("air_source", 3);
+        h.run(1.0);
+        assert!(!h.caution("R BLEED AIR") && !h.caution("L BLEED AIR"));
+        assert!(!h.caution("ECS"), "ram air at 350 kt");
+    }
+}
+
+#[test]
+fn lost_cooling_needs_ram_air_at_the_right_speed() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::Cooling);
+        h.run(1.0);
+        assert!(h.caution("ECS"));
+        h.set("temp_mode", 2);
+        h.run(1.0);
+        assert!(!h.caution("ECS") && !h.now(Failure::Cooling));
+        h.set("temp_mode", 0);
+        h.run(310.0);
+        assert!(h.f.failures.em.radar_hot());
+        let mut h = Held::new(jet, 550.0, 10_000.0);
+        h.f.failures.start(Failure::Cooling);
+        h.set("temp_mode", 2);
+        h.run(1.0);
+        assert!(h.caution("ECS"), "too fast for the ram air");
+    }
+}
+
+#[test]
+fn failed_boost_pumps_take_the_afterburner_and_then_the_engines() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::BoostPump(1));
+        h.throttle(1.0);
+        h.run(10.0);
+        assert!(h.caution("L BST PUMP") && !h.caution("R BST PUMP") && h.caution("EMER BST ON"));
+        assert!(!h.caution("BST SYS MAL"));
+        assert!(h.f.engines().iter().all(|e| e.running && e.power <= 51.0), "no afterburner");
+        // All three: low power flames them out, the right first; high power for three minutes keeps both.
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::BoostPump(2));
+        h.run(185.0);
+        assert!(h.caution("BST SYS MAL") && !h.caution("EMER BST ON") && h.engine(RIGHT).1 && h.engine(LEFT).1);
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::BoostPump(2));
+        h.throttle(0.2);
+        h.run(12.0);
+        assert!(!h.engine(RIGHT).1 && h.engine(LEFT).1);
+        h.run(8.0);
+        assert!(!h.engine(LEFT).1);
+        let mut h = Held::new(jet, 350.0, 20_000.0);
+        h.f.failures.start(Failure::BoostPump(2));
+        h.run(12.0);
+        assert!(!h.engine(RIGHT).1, "above 15,000 ft in the first 30 s");
+    }
+}
+
+#[test]
+fn tank_1_feeds_by_gravity() {
+    let left = |fail: bool| {
+        let mut h = Held::new("F-15I", 350.0, 10_000.0);
+        h.f.unlimited_fuel = false;
+        if fail {
+            h.f.failures.start(Failure::Tank1Pump);
+        }
+        h.throttle(1.0);
+        h.run(240.0);
+        (h.caution("XFER PUMP"), h.f.fuel_low())
+    };
+    assert!(!left(false).0 && left(true).0);
+}
+
+#[test]
+fn a_leg_jams_up_and_the_emergency_handle_brings_it_down() {
+    for (n, leg) in [(0, 0), (1, 1), (2, 2)] {
+        let f = Failure::GearLeg(n);
+        let mut h = Held::new("F-15I", 190.0, 3_000.0);
+        h.f.failures.start(f);
+        h.run(1.0);
+        assert_eq!(h.f.failures.em.leg_up(), Some(leg));
+        let c = h.f.controls();
+        h.f.set_controls(Controls { gear_down: true, ..c });
+        h.run(10.0);
+        assert!(h.now(f), "the handle alone leaves it");
+        h.set("alt_gear", 1);
+        h.run(6.0);
+        assert!(!h.now(f) && h.f.failures.em.leg_up().is_none());
+    }
+    let mut h = Held::new("F-15C", 300.0, 3_000.0);
+    h.f.failures.start(Failure::GearLeg(1));
+    h.set("alt_gear", 1);
+    h.run(20.0);
+    assert!(h.now(Failure::GearLeg(1)), "too fast");
+}
+
+#[test]
+fn the_anti_skid_falls_back_to_the_pulser_and_the_accumulators_run_out() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 200.0, 3_000.0);
+        h.f.failures.start(Failure::AntiSkid);
+        h.run(0.1);
+        let b = h.f.f15().unwrap().brakes;
+        assert!(h.caution("ANTI-SKID") && b.braking(0.5) < 0.5 && b.braking(0.5) > 0.3);
+        h.f.failures.start(Failure::Utility);
+        h.run(6.0);
+        assert!(h.caution("UTL A") && h.caution("UTL B") && !h.caution("JFS LOW"));
+    }
+    let p = jets::by_type("F-15I").unwrap().emergencies.unwrap().brakes;
+    let mut b = iaf_flight::sixdof::gear::F15Brakes::default();
+    b.set("emer_brake", 1, true);
+    let mut presses = 0;
+    while !b.spent {
+        b.accumulator(&p, 1.0, false, 0.1);
+        b.accumulator(&p, 0.0, false, 0.1);
+        presses += 1;
+    }
+    assert_eq!((presses, b.braking(0.5)), (p.applications as i32 + 1, 0.0));
+    let mut b = iaf_flight::sixdof::gear::F15Brakes::default();
+    b.set("emer_brake", 1, true);
+    (0..600).for_each(|_| b.accumulator(&p, 1.0, false, 0.1));
+    assert!(!b.spent, "a minute's steady application");
+}
+
+#[test]
+fn split_flaps_roll_the_jet_toward_the_side_left_up() {
+    for jet in F15S {
+        let roll = |split: bool| {
+            let mut h = Held::new(jet, 180.0, 3_000.0);
+            if split {
+                h.f.failures.start(Failure::SplitFlap);
+                h.run(6.0);
+            }
+            let c = h.f.controls();
+            h.f.set_controls(Controls { flaps: 1.0, gear_down: true, ..c });
+            h.run(6.0);
+            let travel = h.f.flap_travel();
+            (0..30).for_each(|_| h.f.step(1.0 / 60.0));
+            (travel, h.f.body().omega.x)
+        };
+        let ((whole, p0), (half, p)) = (roll(false), roll(true));
+        assert!((whole - 1.0).abs() < 1e-6 && (half - 0.5).abs() < 1e-6, "{whole} {half}");
+        assert!(p < p0 - 0.005 && p > p0 - 0.35, "{jet}: slightly to the left, {p} of {p0} rad/s");
+    }
+}
+
+/// The F-16s and the F-35I have none of it: started all the same, every emergency leaves them flying bit for bit as
+/// they do without.
+#[test]
+fn the_other_jets_fly_as_they_did() {
+    for jet in ["F-16", "F-16I", "F-35I"] {
+        let fly = |start: bool| {
+            let mut h = Held::new(jet, 350.0, 10_000.0);
+            if start {
+                for f in Failure::ALL
+                    .into_iter()
+                    .filter(|f| f.emergency() && !matches!(f, Failure::Utility | Failure::SplitFlap))
+                {
+                    h.f.failures.start(f);
+                }
+            }
+            let c = Controls {
+                throttle: 1.0,
+                stick_x: 0.3,
+                stick_y: 0.4,
+                gear_down: true,
+                flaps: 1.0,
+                ..Default::default()
+            };
+            h.f.set_controls(c);
+            (0..600).for_each(|_| h.f.step(1.0 / 60.0));
+            (*h.f.body(), h.f.fuel_flow, h.f.state().rpm)
+        };
+        assert_eq!(fly(true), fly(false), "{jet}");
+        assert!(jets::by_type(jet).unwrap().emergencies.is_none());
+    }
+}

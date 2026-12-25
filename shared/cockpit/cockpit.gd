@@ -880,12 +880,13 @@ func pfl_flags() -> Array:
 
 ## The fault list's flags of a lesson's failures (IafFlight.failures, crates/iaf-flight/src/sixdof/failures.rs), after
 ## the autopilot's: 34 the fire burning, 35 the engine failed for good, 36 a hydraulic system lost, 37 the
-## main generator, 38 the standby generator off line, 39 the FLCS on its standby gains, 40 the gear fault. All false
-## without failures.
+## main generator, 38 the standby generator off line, 39 the FLCS on its standby gains, 40 the gear fault,
+## 41 the F-15s' AMAD fire, 42 and 43 the left and right engines' burn-through. All false without failures.
 func failure_flags() -> Array:
 	var f: Dictionary = state.get("failures", {})
 	if f.is_empty():
-		return [false, false, false, false, false, false, false]
+		return [false, false, false, false, false, false, false, false, false, false]
+	var burn: Array = f.get("burn_through", [false, false])
 	var hyd: Array = f.get("hyd", [true, true])
 	var gens: Array = f.get("gens", [true, true])
 	return [
@@ -896,6 +897,9 @@ func failure_flags() -> Array:
 		not bool(gens[1]),
 		bool(f.get("standby_gains", false)),
 		bool(f.get("gear_fault", false)),
+		bool(f.get("amad_fire", false)),
+		bool(burn[0]),
+		bool(burn[1]),
 	]
 
 

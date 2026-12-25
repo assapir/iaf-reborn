@@ -67,6 +67,6 @@ The engine ANTI-ICE switch (ON, OFF, TEST), #row("ANTI_ICE_ENG"), sends hot air 
   - *One engine lost.* A hit or a cut-off stops one engine: #then[the jet keeps half its thrust and yaws toward the stopped engine.] In the air a stopped engine windmills: 12~% RPM at 350 kt, and the throttle relights it from there.
   - *Instruments.* #row("EMD") shows each engine's RPM, temperature, fuel flow, nozzle position and oil pressure. On a start without a generator or external power it shows the RPM and temperature only. The ENG format on the MPDs and the #term("MPCD") (Menu 1, button 18, @displays) shows the same values, boxes any value out of range, and offers ATDP TEST on the ground at taxi speed.
   - *Cautions.* An engine in the secondary mode lights its ENG CONTR caution, its oil pressure at 8~psi or less its OIL PRESS caution, and the ATDPS the ATDP caution; each lights the ENGINE light on the caution lights panel and MASTER CAUTION (@warnings).
-  - *#term("Not modelled").* The intakes' ramps and their switches; the ground idle; the anti-ice and the inlet ice; the oil system's own faults.
+  - *#term("Not modelled").* The intakes' ramps and their switches; the ground idle; the anti-ice and the inlet ice. The oil system's failure is in @emergency-oil.
   - *VMAX.* #row("VMAX") moves; the -229 engine does not respond to it, as in the real jet.
 ]

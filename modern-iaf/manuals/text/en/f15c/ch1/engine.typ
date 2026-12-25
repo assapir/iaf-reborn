@@ -48,5 +48,5 @@ One light, OIL PRESS, serves both engines: it comes on with a low oil pressure i
   - *Switches.* #row("ENG_MASTER_L") and #row("ENG_MASTER_R") open and cut each engine's fuel (#key("L ENG MASTER ON / OFF"), #key("R ENG MASTER ON / OFF")). #row("ENG_CONTR_L") or #row("ENG_CONTR_R") at OFF: #then[no afterburner, about 80~% of military thrust, the nozzle closed and that engine's ENG CONTR light.]
   - *One engine lost.* A hit or a cut-off stops one engine: #then[the jet keeps half its thrust and yaws toward the stopped engine.] In the air a stopped engine windmills: 12~% RPM at 350 kt. Its throttle relights it from there. Below 12~% RPM the engine stays in the secondary mode until the jet has landed and the engine is started again.
   - *Lights.* An engine in the secondary mode lights its ENG CONTR light. An oil pressure at 8~psi or less lights OIL PRESS. Each lights MASTER CAUTION (@warnings).
-  - *#term("Not modelled").* The intakes' ramps, their switches and lights; the anti-ice and the inlet ice; the oil system's own faults.
+  - *#term("Not modelled").* The intakes' ramps, their switches and lights; the anti-ice and the inlet ice. The oil system's failure is in @emergency-oil.
 ]

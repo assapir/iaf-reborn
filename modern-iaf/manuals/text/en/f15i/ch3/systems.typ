@@ -25,22 +25,22 @@ The CANOPY UNLOCKED caution means the lock has moved to unlocked, or the canopy'
 #in-sim[The CAN UNLKD light is on while the canopy is not closed and locked; #row("CANOPY_JETT") throws the canopy off, only while it is closed and locked (@canopy-seat). #term("Not modelled"): a canopy lost by itself.]
 
 === Air conditioning and bleed air <emergency-ecs>
-#state("none")
+#state("full")
 
 - *Cockpit temperature.* If the temperature cannot be held in AUTO, set MANUAL; if it still runs away, pull the emergency vent handle#to[section III, "Extreme cockpit temperature", page 3-20].
 - *Bleed air.* A leak of the engines' hot air can show in many ways and needs action at once. One BLEED AIR caution: air source knob to the other engine; if it stays on, that throttle IDLE. Both: air source knob OFF, below 25,000 ft#to[section III, "Bleed air caution", page 3-20].
 - *#term("ECS") caution.* Low flow or high temperature of the avionics' cooling air: the avionics can be damaged by heat. Hold 250 to 450 kt (75 to 85~% #term("RPM")); if it stays on, non-essential avionics OFF and the emergency vent handle turned and pulled below 25,000 ft; if it still stays on, cabin temperature switch OFF. The radar suffers first. With this caution on at the landing, the avionics may shut themselves down on the roll: the #term("HUD") and the displays go blank#to[section III, "ECS caution", pages 3-20 and 3-20A].
 
-#in-sim[#term("Not modelled"): the bleed air's and the avionics' cooling faults. The air conditioning's controls work (@ecs).]
+#in-sim[*A simulated bleed air leak* of either engine #then[its BLEED AIR caution.] The opposite engine's air ends it; left for 3 minutes it spreads to both sides, and only AIR SOURCE at OFF ends it. *A simulated cooling failure* #then[the ECS caution.] Ram air at 250 to 450~kt ends it; left for 5 minutes the radar fails. The times are inferred. The air conditioning's controls work (@ecs).]
 
 === Fuel boost pumps <emergency-boost-pumps>
-#state("none")
+#state("full")
 
 The EMER BST ON and BST SYS MAL cautions together tell how the emergency boost pump and the emergency generator are doing. EMER BST ON alone: a generator or a boost pump has failed (follow that procedure). BST SYS MAL alone: a boost pump has failed. Both: do not turn the main generators OFF or the emergency generator to ISOLATE, which may stop the emergency boost pump#to[section III, "EMER BST ON and/or BST SYS MAL caution", page 3-20B].
 
 With every boost pump out, the engines get fuel by gravity only, the fuel can boil, and one or both engines are likely to flame out, most of all in the first 30 seconds, above 15,000 ft and at low power. Cooler fuel and a lower height help; more fuel flow cools it fastest. With one boost pump left, fly as low as practical below 30,000 ft at a high power short of afterburner, and land as soon as practical. With none: if possible, hold high power for 3 minutes, descend with both throttles at military, then keep one at military and bring the other back toward IDLE as the descent needs; reduce the electrical load; keep the throttles split until the landing pattern#to[section III, "Fuel boost pumps inoperative", pages 3-20B and 3-20C].
 
-#in-sim[#term("Not modelled"): the boost pumps' faults. EMER BST ON and BST SYS MAL come on with the emergency generator (@electrical).]
+#in-sim[*A simulated boost pump failure* #then[L or R BST PUMP and EMER BST ON, and no afterburner.] With all three pumps failed #then[BST SYS MAL:] the engines flame out above 15,000~ft in the first 30 seconds, at low power in the first 3 minutes, and at any time above 30,000~ft (how soon is inferred). EMER BST ON and BST SYS MAL come on with the emergency generator (@electrical).]
 
 === Fuel transfer and fuel leaks <emergency-fuel>
 #state("part")
@@ -54,7 +54,7 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 #in-sim[
   - A leak after a hit #then[the console says "Fuel leak - reduce throttle", and the jet loses a quarter of its full-afterburner fuel flow on top of what the engines burn,] with the engines running or not.
   - The tanks transfer in the F-15E's order, and the fuel switches work (@fuel). #row("FUEL_QTY") shows the internal fuel; the voice says "Bingo fuel", "Warning, fuel low" and "Warning, transfer pump" with their cautions (@warnings). FUEL LOW lights its light; FUEL LOW and #term("Bingo fuel", shown: "BINGO FUEL") light MASTER CAUTION (@fuel).
-  - A course's check ride can fail a wing tank's transfer pump #sym.arrow.r *the XFER PUMP caution and the voice "Warning, transfer pump"; the left wing tank feeds by gravity alone.* Watch the fuel and land.
+  - A course's check ride can fail a wing tank's transfer pump #sym.arrow.r *the XFER PUMP caution and the voice "Warning, transfer pump"; the left wing tank feeds by gravity alone.* Watch the fuel and land. It can fail tank 1's pump in the same way.
   - #term("Not modelled"): an external or conformal tank that will not transfer, the venting.
 ]
 

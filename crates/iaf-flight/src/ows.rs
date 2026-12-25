@@ -28,6 +28,8 @@ pub const OWS_SECOND: f64 = 0.92;
 pub const VOICE_MAX_S: f64 = 30.0;
 /// FTIT over this is the OVERTEMP call (°C; the F100-PW-229, TO p. 1-9).
 pub const OVERTEMP_C: f64 = 1107.0;
+/// The Baz's (the F100-PW-100 / -220, TO 1F-15A-1 section I, "Voice warning system").
+pub const OVERTEMP_F15C_C: f64 = 1000.0;
 /// VW SILENCE's hush (s).
 pub const SILENCE_S: f64 = 60.0;
 /// The structural ceiling, g.
@@ -409,6 +411,7 @@ impl Warnings {
         // The voice: the first call by the order whose condition holds and that has power, a once-only call not yet
         // said; VW SILENCE hushes the voice and the tones for a minute, then the calls still on are heard again.
         let l = &i.lights;
+        let overtemp_c = if i.f15c { OVERTEMP_F15C_C } else { OVERTEMP_C };
         let holds = |c: Call| match c {
             Call::ObstacleAhead => l.obstacle,
             Call::TfFailed => l.tf_fail,
@@ -416,8 +419,8 @@ impl Warnings {
             Call::EngineFireL => l.fire[0],
             Call::EngineFireR => l.fire[1],
             Call::AmadFire => l.amad_fire,
-            Call::OvertempL => l.ftit_c[0] > OVERTEMP_C,
-            Call::OvertempR => l.ftit_c[1] > OVERTEMP_C,
+            Call::OvertempL => l.ftit_c[0] > overtemp_c,
+            Call::OvertempR => l.ftit_c[1] > overtemp_c,
             Call::BurnThruL => l.burn_thru[0],
             Call::BurnThruR => l.burn_thru[1],
             Call::OverG => over_g,

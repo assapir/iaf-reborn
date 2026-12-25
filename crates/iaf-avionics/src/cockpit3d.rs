@@ -164,7 +164,7 @@ const AVTR: &str = "controls/test/avtr-test";
 const HOOK: &str = "f16/cockpit/tailhook-handle";
 
 /// The pilot fault list's lines by the damage flags (docs/damage.md §5.2), warnings first: the flags that raise it (the
-/// damage flags 0..24, the autopilot's 32 A/P FAIL, 33 A/P DEGR, a lesson's failures 34..40: cockpit.gd pfl_flags),
+/// damage flags 0..24, the autopilot's 32 A/P FAIL, 33 A/P DEGR, a lesson's failures from 34: cockpit.gd pfl_flags),
 /// its class (0 FLCS warning, 1 FLCS, 2 ENG, 3 AV), its text. The texts are FlightGear's fault list's (failures.nas,
 /// from GR1F-F16CJ-34-1 p. 1-475); the AB, gun and ECM lines are ours (inferred). ISA ALL FAIL for a hydraulic system
 /// lost (T.O. GR1F-16CJ-1 p. 3-123), FLCS ADC FAIL and STBY GAIN for the dual air data failure (p. 3-108).
@@ -405,7 +405,8 @@ enum Lamp {
     FlapTransit,
     FlapDown,
     EmisLmt,
-    FireTest,
+    BurnThruL,
+    BurnThruR,
     AmadFire,
     RwrAi,
     RwrSam,
@@ -427,7 +428,7 @@ enum Lamp {
 /// The F-15s' caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
 /// pp. 1-37 to 1-38: ENGINE, FLT CONTR and HYD the major category lights; from XFER PUMP on, the F-15C panel's own
 /// lights, TO 1F-15A-1 FO-1): (lamp key, legend in iaf-flight `SixDof::cautions15`); a key of two rows lights on either.
-pub const JET_LAMPS: [(&str, &str); 24] = [
+pub const JET_LAMPS: [(&str, &str); 30] = [
     ("jet_engine", "ENGINE"),
     ("jet_flt_contr", "FLT CONTR"),
     ("jet_hyd", "HYD"),
@@ -452,6 +453,12 @@ pub const JET_LAMPS: [(&str, &str); 24] = [
     ("jet_oil_press", "R OIL PRESS"),
     ("jet_mode4", "IFF MODE 4"),
     ("jet_auto_plt", "AUTO PLT"),
+    ("jet_l_bst_pump", "L BST PUMP"),
+    ("jet_r_bst_pump", "R BST PUMP"),
+    ("jet_l_bleed_air", "L BLEED AIR"),
+    ("jet_r_bleed_air", "R BLEED AIR"),
+    ("jet_ecs", "ECS"),
+    ("jet_jfs_low", "JFS LOW"),
 ];
 
 fn lamp_of(key: &str) -> Option<Lamp> {
@@ -529,7 +536,8 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "flap_down" => FlapDown,
         "emis_lmt" => EmisLmt,
         "amad_fire" => AmadFire,
-        "burn_thru_l" | "burn_thru_r" => FireTest,
+        "burn_thru_l" => BurnThruL,
+        "burn_thru_r" => BurnThruR,
         "rwr_ai" => RwrAi,
         "rwr_sam" => RwrSam,
         "cm_program" => CmProgram,
@@ -1118,9 +1126,10 @@ impl Cockpit3d {
             FlapDown => i("flaps") >= 1.0 - FLAP_END,
             // EMIS LMT (TO 1F-15E-1, the UFC's EMIS LMT key): on while it is selected.
             EmisLmt => b("emis_lmt"),
-            // AMAD FIRE PUSH and the L / R BURN THRU lights (p. 1-8B): FIRE EXT at TEST; the sim's failures have no
-            // AMAD fire and no afterburner burn-through.
-            FireTest | AmadFire => self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            // AMAD FIRE PUSH and the L / R BURN THRU lights (p. 1-8B): the lesson's fires, all with FIRE EXT at TEST.
+            AmadFire => fail(7) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            BurnThruL => fail(8) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            BurnThruR => fail(9) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
             // AI and SAM (p. 3-44): the RWR's air intercept and SAM threat lights.
             RwrAi => b("ind_ai"),
             RwrSam => b("ind_sam"),
@@ -1355,6 +1364,19 @@ mod tests {
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![true, true, false]);
         v[slot("jfs_run")] = 0.0;
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![false; 3]);
+    }
+
+    #[test]
+    fn a_burn_through_and_an_amad_fire_light_their_own_lamps() {
+        let mut c = cockpit(&["amad_fire", "burn_thru_l", "burn_thru_r", "eng_fire_r"]);
+        let v = frame_inputs();
+        let s = sw(&c, &[]);
+        for k in 0..3 {
+            let mut flags = vec![false; 44];
+            flags[34 + 7 + k] = true;
+            let lit = c.lamps(&Frame { inputs: &v, switches: &s, flags: &flags }, true);
+            assert_eq!(lit, (0..4).map(|n| n == k).collect::<Vec<_>>());
+        }
     }
 
     #[test]

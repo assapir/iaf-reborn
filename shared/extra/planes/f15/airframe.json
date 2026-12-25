@@ -27,6 +27,18 @@
     },
     "recovery": {"above": 41.5, "after_s": 5, "below": 30}
   },
+  "emergencies": {
+    "fire": {"out_s": 3, "back_s": 10, "gearbox_s": 90, "engine_s": 240},
+    "oil": {"psi_s": 1.5, "psi": 4, "rpm": 65, "engine_s": 150},
+    "overtemp": {"ftit_c": 1150, "rpm": 80, "engine_s": 90},
+    "stall": {"clear_s": 1.5, "stagnates_s": 8, "rpm": 48, "falls_s": 12, "ftit_c": [900, 1150], "engine_s": 90},
+    "bleed_spread_s": 180,
+    "cooling": {"ram_kt": [250, 450], "hot_s": 300},
+    "pumps": {"start_ft": 15000, "start_s": 30, "lever": 0.5, "hold_s": 180, "two_ft": 30000, "flameout_s": [8, 16]},
+    "leg": {"kt": 200, "hold_s": 5, "cycles": 3, "g": 2},
+    "brakes": {"applications": 10, "held_s": 15, "low": 4},
+    "split_flap_cl": 0.008
+  },
   "notes": {
     "": "The F-15 family's base and the Baz itself (the 1998 type 110): everything else of the Baz is the original's type-code tables.",
     "high_alpha": "the F-15s' own handling at high angle of attack (crates/iaf-flight/src/sixdof/high_alpha.rs; modern-iaf/docs/flight-model.md §9.28). Pages of TO 1F-15E-1 unless named. Angles in the AOA gauge's units, yaw rates deg/s, yaw accelerations deg/s². The TO gives angles, rates, turns and heights; an acceleration, a coefficient or a gain here is inferred, set until the jet flies them",
@@ -43,6 +55,17 @@
     "high_alpha.tank": "a centreline tank: a spin in 1 to 2 s where the clean jet takes 3 (p. 6-7); the factor inferred",
     "high_alpha.spin": "oscillatory at 60 to 90 deg/s and 70 to 80 units: controls neutral recover it in 1 to 1 1/2 turns; flat at 75 to 135 deg/s and 70 to 90 units: full lateral stick with the yaw, 2 to 4 turns, 3,000 to 6,000 ft, 10 to 20 s; the lateral stick against the yaw drives it; inverted at 40 to 45 deg/s and -55 to -60 units, read as degrees (the gauge units would be -87 deg; inferred) (pp. 6-7, 6-8). `yaw` [rate, acceleration with the controls neutral], `units` [rate, angle], `with`, `against`, `rudder` [the acceleration of a full stick or pedal] and `swing` [units, s] are set to give those figures",
     "high_alpha.recovery": "the flight controls' spin recovery mode: full ailerons 5 s after the yaw rate passes 41.5 deg/s, normal below 30 (p. 6-7)",
+    "emergencies": "the F-15s' own emergencies (crates/iaf-flight/src/sixdof/emergencies.rs; modern-iaf/docs/flight-model.md §9.29). Pages of TO 1F-15E-1 unless named; the TOs give the signs, the steps and the figures quoted here, every other time and size is inferred",
+    "emergencies.fire": "the AMAD fire: the push-light and the extinguisher, else the affected generator off (p. 3-19); all four times inferred",
+    "emergencies.oil": "the normal range is 8 to 100 psi: IDLE outside it, OFF below 8 (p. 3-20B); how fast it falls, where it ends and how long the engine lasts inferred",
+    "emergencies.overtemp": "the warning at 1,107 deg C, then 80 percent RPM or less (pp. 1-9, 3-11); the temperature reached and the engine's time inferred",
+    "emergencies.stall": "chop the throttle to IDLE (MIL from afterburner); a stagnated engine falls under 60 percent RPM with its temperature rising past the warning, and only the throttle at OFF ends it (p. 3-11); the times, 48 percent and 900 deg C inferred",
+    "emergencies.bleed_spread_s": "the leak ends with the opposite air source, both with the source OFF (p. 3-20A); its spread inferred",
+    "emergencies.cooling": "ram air with the cockpit temperature switch at OFF, best at 400 kt; 250 to 450 kt from TO 1F-15A-1 p. 3-19; the radar is the most heat sensitive; its time inferred",
+    "emergencies.pumps": "without pumps a flameout is likely in the first 30 s above 15,000 ft and at low power: high power for 3 minutes; two pumps failed: below 30,000 ft (p. 3-20B); the throttle's half and the seconds to the flameout inferred",
+    "emergencies.leg": "the emergency handle, slowing below 200 kt, or cycling the handle several times while pulling g (p. 3-34); 5 s, three times and 2 g inferred",
+    "emergencies.brakes": "the accumulators hold enough to stop, repeated applications use them up faster than a steady one (p. 3-32); the numbers inferred",
+    "emergencies.split_flap_cl": "a slight roll, more with the CAS off (p. 3-31); its size inferred",
     "original_model": "the 1998 model file a variant's model replaces",
     "canopy_deg": "Modern IAF's cold start: the canopy's full opening about its aft hinge, measured on two photos with the canopy up, the model laid over each from its fitted camera: an F-15E from the right (F-15 at MAKS-2011 airshow.jpg by Nockson) and an F-15C from the left (F-15C Eagle at the Cape Cod Air Show and Open House in 2007.jpg by Ktr101), both on Wikimedia Commons, CC BY-SA; about 2 deg"
   }

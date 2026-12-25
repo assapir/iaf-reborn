@@ -68,7 +68,15 @@ pub struct Gear {
     pub ground_at: [f64; 2],
     /// A burst tyre per strut (`limits::Limits::tyre_kt`): its wheel runs on the rim, [`BURST`]'s friction, no brake.
     pub burst: [bool; 3],
+    /// A leg jammed up (0 nose, 1 left, 2 right): what the jet comes down on in its place ([`Gear::rest`]).
+    pub up: Option<usize>,
 }
+
+/// The jet on two legs lies down this far (inferred: an external tank or the wing on the side of a main leg up, inside
+/// the 10° of bank a landing allows; the nose down to its radome), resting this far out from its centreline, m.
+const REST_BANK_DEG: f64 = 8.0;
+const REST_NOSE_DEG: f64 = 5.0;
+const REST_OUT_M: f64 = 4.0;
 
 /// A burst tyre's wheel on its rim: rolling 0.3, side grip 0.3 (within a peak of 0.42), no braking (inferred: a rim
 /// drags and slides on concrete; the jet pulls toward that side).
@@ -117,7 +125,25 @@ impl Gear {
             ground_slope: [0.0; 2],
             ground_at: [0.0; 2],
             burst: [false; 3],
+            up: None,
         }
+    }
+
+    /// Strut `n`, or what stands for it with its leg up: the airframe's lowest point there, on the runway once the jet
+    /// has leaned or nosed down onto it.
+    fn rest(&self, n: usize) -> Strut {
+        let s = self.struts[n];
+        if self.up != Some(n) {
+            return s;
+        }
+        let pos = if n == 0 {
+            let z = self.struts[1].pos.z - (s.pos.x - self.struts[1].pos.x) * REST_NOSE_DEG.to_radians().tan();
+            Vec3::new(s.pos.x, 0.0, z)
+        } else {
+            let z = s.pos.z - (REST_OUT_M + s.pos.y.abs()) * REST_BANK_DEG.to_radians().tan();
+            Vec3::new(s.pos.x, REST_OUT_M * s.pos.y.signum(), z)
+        };
+        Strut { pos, steer: false, brake: false, ..s }
     }
 
     /// The wheels' height set from the drawn model: at weight `weight` (N), standing on level ground, every tyre's
@@ -173,22 +199,23 @@ impl Gear {
 
     /// Weight on wheels: a strut is compressed (a wheel on the runway at `ground_z`).
     pub fn on_ground(&self, b: &Body, ground_z: f64) -> bool {
-        self.struts.iter().any(|s| self.contact(s, b, ground_z).is_some())
+        (0..3).any(|n| self.contact(&self.rest(n), b, ground_z).is_some())
     }
 
     /// Each strut's normal load (N) on a runway at `ground_z`.
     pub fn loads(&self, b: &Body, ground_z: f64) -> [f64; 3] {
-        self.struts.map(|s| self.contact(&s, b, ground_z).map_or(0.0, |c| c.3))
+        [0, 1, 2].map(|n| self.contact(&self.rest(n), b, ground_z).map_or(0.0, |c| c.3))
     }
 
     /// Body-axis force and moment from the runway at world height `ground_z` (NED, down positive), and each
     /// strut's normal load (N).
     pub fn forces(&self, b: &Body, ground_z: f64, w: &Wheels, t: &Tyres, anchors: &Anchors) -> (Vec3, Vec3, [f64; 3]) {
         let (mut f, mut m, mut loads) = (Vec3::ZERO, Vec3::ZERO, [0.0; 3]);
-        for (n, s) in self.struts.iter().enumerate() {
+        for n in 0..3 {
+            let s = &self.rest(n);
             let Some((r, p, v, normal)) = self.contact(s, b, ground_z) else { continue };
             loads[n] = normal;
-            let t = if self.burst[n] { &BURST } else { t };
+            let t = if self.burst[n] || self.up == Some(n) { &BURST } else { t };
             // The wheel's rolling direction on the runway; none when the wheel points straight up or down (a nose-
             // or tail-first impact): then the runway pushes only.
             let steer = if s.steer { w.steer.to_radians() } else { 0.0 };
@@ -233,7 +260,8 @@ impl Gear {
     /// After a frame: a braked tyre on the runway that has (nearly) stopped sticks where it is; one whose anchor
     /// pulls harder than its braking friction, or that leaves the runway or loses its brake, slides again.
     pub fn update(&self, b: &Body, ground_z: f64, w: &Wheels, t: &Tyres, anchors: &mut Anchors) {
-        for (n, s) in self.struts.iter().enumerate() {
+        for n in 0..3 {
+            let s = &self.rest(n);
             let held = match self.contact(s, b, ground_z) {
                 Some((_, p, v, normal)) if s.brake && !self.burst[n] && w.brake > 0.0 && normal > 0.0 => {
                     let cap = (t.rolling + t.braking * w.brake.clamp(0.0, 1.0)) * normal;
@@ -278,11 +306,27 @@ pub struct F15Brakes {
     /// The arresting hook switch DOWN, and the hook's travel 0 (up and locked) … 1 (down).
     pub hook_down: bool,
     pub hook: f64,
+    /// The anti-skid failed: the pulser brakes at NORM (TO 1F-15E-1 p. 3-31; TO 1F-15A-1 p. 3-30).
+    pub failed: bool,
+    /// The JFS accumulators' brake applications used, the emergency brakes pressed at the last step, and nothing left.
+    pub used: f64,
+    pressed: bool,
+    pub spent: bool,
 }
 
 impl Default for F15Brakes {
     fn default() -> F15Brakes {
-        F15Brakes { anti_skid: 2, emer: false, nws_high: false, hook_down: false, hook: 0.0 }
+        F15Brakes {
+            anti_skid: 2,
+            emer: false,
+            nws_high: false,
+            hook_down: false,
+            hook: 0.0,
+            failed: false,
+            used: 0.0,
+            pressed: false,
+            spent: false,
+        }
     }
 }
 
@@ -324,12 +368,29 @@ impl F15Brakes {
         }
     }
 
+    /// The emergency brakes over `dt` s at pedal travel `pedal`: with the utility system charging the JFS accumulators
+    /// (`charged`) they last; without it each press uses one of the applications they hold, and a held one more
+    /// ("repeated brake applications deplete the system faster than a smooth steady application", TO 1F-15E-1 p. 3-32).
+    pub fn accumulator(&mut self, a: &super::emergencies::Accumulator, pedal: f64, charged: bool, dt: f64) {
+        if charged {
+            (self.used, self.spent) = (0.0, false);
+        }
+        let on = self.emer && pedal > 0.1;
+        if on && !charged {
+            self.used += if self.pressed { dt / a.held_s } else { 1.0 };
+            self.spent = self.used > a.applications;
+        }
+        self.pressed = on;
+    }
+
     /// The braking at pedal travel `pedal` (0…1) against the anti-skid's (the `Wheels::brake` to use): NORM the
     /// pedal's; PULSER [`PULSER_K`] of it; OFF and the emergency brakes the pedal's until the wheels lock, then the
     /// sliding tyre's (TO 1F-15E-1 p. 1-22: "emergency brakes may feel more sensitive than normal brakes because
     /// anti-skid protection is not available").
     pub fn braking(&self, pedal: f64) -> f64 {
         match (self.emer, self.anti_skid) {
+            (true, _) if self.spent => 0.0,
+            (false, 2) if self.failed => pedal * PULSER_K,
             (false, 2) => pedal,
             (false, 1) => pedal * PULSER_K,
             _ if pedal > SKID_PEDAL => pedal * SKID_K,
@@ -342,9 +403,9 @@ impl F15Brakes {
         if self.nws_high { high_deg } else { F15_NWS_NORMAL_DEG.min(high_deg) }
     }
 
-    /// The ANTI-SKID caution: the gear down with the anti-skid out of NORM (PULSER, TO p. 1-22; OFF inferred alike).
+    /// The ANTI-SKID caution: the anti-skid failed, or the gear down with the anti-skid out of NORM (PULSER, TO p. 1-22; OFF inferred alike).
     pub fn caution(&self, gear_down: bool) -> bool {
-        gear_down && self.anti_skid != 2
+        self.failed || gear_down && self.anti_skid != 2
     }
 
     /// The HOOK caution: the hook not up and locked.

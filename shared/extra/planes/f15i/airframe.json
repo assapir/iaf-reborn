@@ -40,6 +40,7 @@
   "hud": "f15e",
   "delivery": "f15e",
   "radar": { "km": 104.0, "ai_nm": 30.8 },
+  "emergencies": { "burn_through": { "idle_s": 30, "mil_s": 60, "engine_s": 60 } },
   "gun_rounds": 500,
   "flir": true,
   "radios": "f15e",
@@ -64,6 +65,7 @@
   "chart_light": {"at": [0.36, 1.29, -5.78], "aim": [0.14, 0.65, -5.71]},
   "below_light": 0.25,
   "notes": {
+    "emergencies": "the afterburner burn-through and its lights: MIL or below, and IDLE puts it out within 30 s (TO 1F-15E-1 p. 3-19); the times at MIL and to the engine's loss inferred",
     "ecs": "jett_locked: the internal canopy jettison handle works only with the canopy closed and locked (TO 1F-15E-1 section I). TO 1F-15E-1 pp. 1-141 to 1-147: OXY LOW below 4 l (p. 1-141). The converter's 10 l inferred (its gauge reads litres to 10); the hours 5 l last one of the crew by cabin altitude at NORMAL, 100 % and EMERGENCY are the F-100D manual's oxygen duration table (docs/f15i.md [^f100-lox]; the F-15E on it inferred, its own TO gives no figure); the cockpit's 15 to 30 deg C inferred",
     "cursor_designates": "The cursor keys move the designated ground point with the TSD commanded, or the HUD in an air-to-ground mode (the F-15E's TDC; TO 1F-15E-1 fig. 1-14, the handling inferred).",
     "exterior_lights": "Points on the exterior model (+X right, +Y up, +Z aft, m), read off TO 1F-15E-1 p. 1-137's places; the exact spots inferred. tail_flood: [lamp, aim]. formation: strips [x (its side), y, z, length, height, the aft end's rise] laid on the skin.",

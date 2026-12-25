@@ -35,6 +35,7 @@
     "unstable": {"mach": [0.5, 0.76]},
     "recovery": {"above": 60, "after_s": 0, "below": 30}
   },
+  "emergencies": { "overtemp": { "rpm": 65 }, "stall": { "rpm": 40 } },
   "gun_rounds": 940,
   "weapons": {
     "modern": "always",
@@ -58,6 +59,7 @@
     "tail_strike": "the 6-DoF: at most 15 deg of pitch on the runway (TO section II, landing); the tail's end 7.3 m behind the main wheels as the F-15I's (inferred)",
     "weapons": "research/f15baz.md §2.3; AIM-7 is carried with tanks on stations 2, 5 and 8 (TO p. 5-8A), so the Ra'am's \"!tank\" (an F-15E limit) is waived. single_release: one bomb a press, as the F-15I: no PAIRS / SGL control is known (inferred)",
     "high_alpha": "the Baz's differences by TO 1F-15A-1: full aft stick 45 units and over, buffet from about 18 units (p. 6-3), directionally unstable from Mach 0.50 (p. 6-5), the spin recovery mode above 60 deg/s at once (p. 6-7)",
+    "emergencies": "the Baz's difference by TO 1F-15A-1 p. 3-11: past 1,000 deg C the engine is left at IDLE, where the F-15E's allows 80 percent RPM (65 percent inferred as IDLE's end); a stagnated engine falls to 40 percent RPM (inferred: p. 3-11 names its generator's light among the first signs, and the generator drops off at 44); it has no burn-through lights",
     "gun_rounds": "M61A1: 940 rounds (TO fig. A1-1)",
     "receptacle": "the F-15I's: the slipway in the left wing root (TO pp. 1-17 to 1-18 name it; the point read off our F-15I model, inferred)",
     "receptacle_door": "the hydraulic slipway door (TO pp. 1-17 to 1-18)",

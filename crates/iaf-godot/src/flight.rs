@@ -237,7 +237,7 @@ impl IafFlight {
         w: Option<iaf_flight::sixdof::failures::When>,
     ) -> GString {
         let Some(Fm::SixDof(s)) = self.aircraft.as_mut() else { return "original_model".into() };
-        if let Err(e) = f.allowed(s.jet.systems) {
+        if let Err(e) = f.allowed(s.jet.systems, s.jet.burn_through()) {
             return e.into();
         }
         match w {
@@ -306,8 +306,23 @@ impl IafFlight {
         d.set("active", &ids(false));
         // Of them, the ones that light a warning light (the voice's "Warning"; the rest "Caution").
         d.set("warnings", &ids(true));
+        // Of them, the ones without a sign of their own when they come.
+        let quiet = iaf_flight::sixdof::failures::Failure::ALL.iter().filter(|x| f.on(**x) && x.quiet());
+        d.set("quiet", &quiet.map(|x| GString::from(x.id())).collect::<PackedStringArray>());
+        // Of them, the ones whose sign shows now: their steps are still to do.
+        let now = iaf_flight::sixdof::failures::Failure::ALL.iter().filter(|x| f.now(**x));
+        d.set("now", &now.map(|x| GString::from(x.id())).collect::<PackedStringArray>());
         d.set("fire", f.fire());
         d.set("seized", f.seized());
+        // The F-15s' own emergencies (sixdof/emergencies.rs): the AMAD FIRE and the L, R BURN THRU lights, the leg jammed
+        // up (0 nose, 1 left, 2 right, -1 none), the radar failed by its heat, the compressor's bangs so far.
+        let em = &f.em;
+        let [burn_r, burn_l] = em.burn_through();
+        d.set("amad_fire", em.amad_fire());
+        d.set("burn_through", &varray![burn_l, burn_r]);
+        d.set("leg_up", em.leg_up().map_or(-1, |n| n as i64));
+        d.set("radar_hot", em.radar_hot());
+        d.set("bangs", em.bangs());
         let ([ha, hb], [gm, gs]) = (f.hyd_ok(), f.gens_ok());
         d.set("hyd", &varray![ha, hb]);
         d.set("gens", &varray![gm, gs]);
@@ -1424,13 +1439,22 @@ impl IafFlight {
             [l, r] => ([l.rpm as f32 * 0.01, r.rpm as f32 * 0.01], [ab_of(l.power), ab_of(r.power)]),
             _ => ([rpm; 2], [s.afterburner; 2]),
         };
+        // The F-15s' emergencies drive an engine's temperature and oil pressure (`engines()`'s order: left, right).
+        let six = match self.aircraft.as_ref() {
+            Some(Fm::SixDof(f)) if f.twin_split() => Some(f),
+            _ => None,
+        };
+        self.temps.forced = [1, 0].map(|k| six.and_then(|f| f.forced_ftit_c(k)));
         let temps = self.temps.update_each(s.time, rpms, abs, dmg);
         let better: Vec<f32> =
             (0..2).flat_map(|e| instruments::better_engine_needles(rpms[e], abs[e], temps[e], dmg[e])).collect();
         d.set("engines_better", &PackedFloat32Array::from(better.as_slice()));
         d.set("engine_temp_c", &PackedFloat32Array::from(temps.as_slice()));
         let no: Vec<f32> = (0..2)
-            .flat_map(|e| instruments::nozzle_and_oil(better[3 * e + 1], abs[e], s.gear <= 0.0, dmg[e]))
+            .flat_map(|e| {
+                let [noz, oil] = instruments::nozzle_and_oil(better[3 * e + 1], abs[e], s.gear <= 0.0, dmg[e]);
+                [noz, six.map_or(oil, |f| f.oil_psi(1 - e, oil))]
+            })
             .collect();
         // In SEC the nozzle closes to its minimum (sixdof twin.rs `SEC_NOZZLE`).
         let sec = |e: usize| twin.get(e).is_some_and(|v| v.sec);
