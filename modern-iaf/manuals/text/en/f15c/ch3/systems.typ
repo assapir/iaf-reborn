@@ -30,16 +30,16 @@ With the canopy gone, fly at the lowest practical speed and height, stay inside 
 #in-sim[#row("lamp_canopy") is on while the canopy is not closed and locked. It closes in flight as on the ground. #term("Not modelled"): a canopy lost by itself.]
 
 === Air conditioning and bleed air <emergency-ecs>
-#state("none")
+#state("full")
 
 - *Cockpit temperature.* If AUTO does not hold it, set MANUAL. If that fails, pull the emergency vent handle#to[page 3-18A].
 - *Bleed air.* One BLEED AIR light: set the air source to the other engine; if the light stays on, that engine's throttle to IDLE. Both lights: air source OFF#to[page 3-19].
 - *#term("ECS") light.* Hold 250 to 450~kt (75 to 85~% #term("RPM")). If it stays on: avionics you can spare OFF, the radar first; the emergency vent handle turned and pulled below 25,000~ft; the temperature switch OFF. The outside air cools best at 400~kt and 15,000~ft#to[page 3-19].
 
-#in-sim[#term("Not modelled"): faults of the bleed air and of the avionics' cooling. The air conditioning's controls work (@ecs).]
+#in-sim[*A simulated bleed air leak* of either engine #then[its BLEED AIR caution.] The opposite engine's air ends it; left for 3 minutes it spreads to both sides, and only AIR SOURCE at OFF ends it. *A simulated cooling failure* #then[the ECS caution.] Ram air at 250 to 450~kt ends it; left for 5 minutes the radar fails. The times are inferred. The air conditioning's controls work (@ecs).]
 
 === Fuel boost pumps <emergency-boost-pumps>
-#state("part")
+#state("full")
 
 Two lights together tell how the emergency boost pump runs#to[pages 3-19 and 3-20]:
 
@@ -52,7 +52,7 @@ Two lights together tell how the emergency boost pump runs#to[pages 3-19 and 3-2
 - *One pump left.* Fly lower and at a higher power#to[page 3-20].
 - *No pump left.* The fuel comes by gravity. A flame-out is likely in the first 30 seconds, above 15,000~ft and at low power. Descend with the most practical power on at least one engine, without the afterburner. Hold a high power for 3 minutes or more, then split the throttles and keep them split until the landing pattern. Reduce the electrical load#to[page 3-20].
 
-#in-sim[A failed generator #then[EMER BST ON, or both lights,] as the table says (@electrical). #term("Not modelled"): a boost pump's own failure.]
+#in-sim[A failed generator #then[EMER BST ON, or both lights,] as the table says (@electrical). *A simulated boost pump failure* #then[L or R BST PMP and EMER BST ON, and no afterburner.] With all three pumps failed #then[BST SYS MAL:] the engines flame out above 15,000~ft in the first 30 seconds, at low power in the first 3 minutes, and at any time above 30,000~ft (how soon is inferred).]
 
 === Fuel transfer and leaks <emergency-fuel>
 #state("part")
@@ -67,7 +67,7 @@ Two lights together tell how the emergency boost pump runs#to[pages 3-19 and 3-2
 
 #in-sim[
   - *A leak after a hit* #then[the fuel runs out faster.] Land soon.
-  - *A simulated failure* can stop the left wing tank's transfer pump #then[XFER PUMP and MASTER CAUTION; the tank feeds by gravity alone.] Watch the fuel and land.
+  - *A simulated failure* can stop the left wing tank's transfer pump #then[XFER PUMP and MASTER CAUTION; the tank feeds by gravity alone.] Watch the fuel and land. Tank 1's pump can fail in the same way.
   - *#term("Not modelled").* An external or conformal tank that does not transfer, the venting.
 ]
 

@@ -110,6 +110,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   contact (a raid inside one beam cell shows as one return with its count; RAM resolves it) and SS / BST in ACM; the
   HUD's window 5 shows `P` for the Python 5. The factor, the cell and the letter are inferred (the TO names no
   numbers).
+- **The F-15s' emergencies (2026-12-25, the user, 21 Dec: "FINISH THE F15I. there should be NO GAPS";
+  [flight-model.md](flight-model.md) §9.29, [training.md](training.md) §15):** a gearbox fire, an afterburner burn-through (the
+  Ra'am), oil, overtemperature, a compressor stall, a bleed air leak, lost cooling, fuel boost pumps, one leg up, the
+  anti-skid, the brakes on their accumulator and a split flap come in the systems lesson and the check rides, each with its
+  sign, its steps in the notebook and what happens without them. The AMAD FIRE light can be pressed, X or FIRE EXT fires the
+  bottle, and the Baz's caution panel lights BST PMP, BLEED AIR, ECS and JFS LOW. Open: how they feel by hand (flown by tests only).
 - **The F-15s at high angle of attack, their flight control failures and the Ra'am's displays (2026-12-25, the user, 25 Dec:
   "everything is partially modeled - why not the same level of the f16s?"; [flight-model.md](flight-model.md) §9.28,
   [training.md](training.md) §15, [docs/f15i.md](../../docs/f15i.md) §4.6):** both F-15s buffet, rock, depart, spin and

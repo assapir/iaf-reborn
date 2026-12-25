@@ -3,7 +3,7 @@
 The procedures of this section are the F100-PW-229’s, the #jet.short's engine; where the manual gives a step for the -229 alone, this section follows it. One engine flies the jet, so the first aim is to keep one engine giving normal power and both generators' and hydraulic systems' work covered (inferred from @emergency-double-engine).
 
 === Engine stall and stagnation <emergency-stall>
-#state("none")
+#state("full")
 
 #idx("Engine stall")A stall is a break in the airflow over the fan or compressor blades. Most come from the afterburner: a nozzle out of position sends pressure pulses forward through the fan's bypass duct to the fan. Flight high and slow, and hard manoeuvring, make a stall more likely; so does a change of the engine control mode (PRI to SEC or back) while the throttle moves or at idle high up. The -229’s engine control finds and clears most stalls by itself. A stall sounds as a pop, a bang or a thud, or makes no sound; a hard one at MIL or above shows as falling #term("RPM"), rising #term("FTIT") and an opening nozzle#to[section III, "Engine stall/stagnation", page 3-11].
 
@@ -15,7 +15,11 @@ A stall that does not clear can become a *stagnation*: unstable burning that hol
 
 After a stagnation the engine's figures at MIL are lower until its control has trimmed it again.
 
-#in-sim[#term("Not modelled"): stalls and stagnations.]
+#in-sim[
+  - *A simulated compressor stall* of either engine #then[bangs, and no thrust from that engine.] Chop its throttle to IDLE: after 1.5 seconds it is clear. Left for 8 seconds it stagnates: the RPM falls to 48~%, its generator drops off and the FTIT climbs to 1,150~°C.
+  - *A simulated stagnation or overtemperature.* Throttle to OFF, then the restart; for an overtemperature alone 80~% RPM or less brings the FTIT back. Left for 90 seconds, the engine is lost.
+  - The times, the RPM and the FTIT of a stagnated engine are inferred. A stall comes as a simulated failure only: no manoeuvre or throttle movement causes one.
+]
 
 === Flight on one engine <emergency-single-engine>
 #state("full")
@@ -45,7 +49,6 @@ The first task is to keep enough hydraulic power to fly while one engine is brou
   - Both engines lost to damage, or both tanks dry #then[no thrust:] the jet glides. At 45,000 lb, clean, the best glide is at 240 KCAS: a glide ratio of about 8.4 (1.4 NM for each 1,000 ft of height), sinking 3,400 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
   - The flight controls keep working with both engines out.
   - The hydraulic pressures fall with the RPM; the windmilling engines keep the emergency generator running from 12~% RPM.
-  - #term("Not modelled"): stagnations.
 ]
 
 === Restart <emergency-restart>
@@ -64,7 +67,7 @@ During the restart the engine does not answer the throttle above IDLE until it h
   - An engine stopped by the fuel, its throttle or its #row("ENG_MASTER_L") / #row("ENG_MASTER_R") relights: windmilling at 12~% RPM or more (350 kt keeps 12~%), its throttle out of OFF lights it again; slower, the JFS turns it as on the ground.
   - Below 12~% RPM in the air the engine's control stays in the secondary mode (SEC) until a restart on the ground.
   - An engine lost to damage stays dead.
-  - #term("Not modelled"): a hot or hung start in the air, the seized engine.
+  - #term("Not modelled"): a hot or hung start in the air.
 ]
 
 === JFS assisted restart <emergency-jfs-restart>
@@ -137,16 +140,16 @@ Pushing an engine's fire light cuts that engine's bleed air and fuel and arms th
 ]
 
 === Afterburner burn-through <emergency-burn-thru>
-#state("none")
+#state("full")
 
 A fire in the afterburner section lights that side's BURN THRU light with its voice warning.
 
 + Throttles: back to MIL or below#to[section III, "Afterburner burn thru", page 3-19].
 
-#in-sim[#term("Not modelled"): the burn-through.]
+#in-sim[*A simulated burn-through* of either engine #then[its BURN THRU light and the voice.] IDLE puts it out in 30 seconds, military power or below in 60 (inferred); the afterburner lights it again. In afterburner the engine is lost after 60 seconds (inferred).]
 
 === AMAD fire in flight <emergency-amad-flight>
-#state("none")
+#state("full")
 
 In flight the likeliest cause of the #term("AMAD") FIRE light is a generator, so read the electrical signs too; turning a generator off may end it#to[section III, "AMAD fire inflight", page 3-19].
 
@@ -157,14 +160,17 @@ In flight the likeliest cause of the #term("AMAD") FIRE light is a generator, so
 + The generator of the fire's side: OFF. If you cannot tell which, both generator switches OFF, one at a time, to find it.
 + If the fire goes on: eject#to[section III, "AMAD fire inflight", page 3-19].
 
-#in-sim[#term("Not modelled"): the AMAD bay.]
+#in-sim[
+  - *A simulated AMAD fire* #then[AMAD FIRE and the voice.] Press the light, then #row("FIRE_EXT") at DISCH or #key("Extinguish engine fire"): the one bottle puts it out in 3 seconds. A fire that the left generator feeds comes back after 10 seconds, until its switch is OFF.
+  - Left alone, it takes the left generator and the gearbox's hydraulic pumps after 90 seconds and the left engine after 240. The times, and that the fire is on the left side, are inferred.
+]
 
 === Oil system malfunction <emergency-oil>
-#state("none")
+#state("full")
 
 An engine's oil pressure can be too low, too high or swinging. Between 0 and 8 psi, with a long time at height ahead, consider shutting the engine down. At 0 psi, or above 100 psi, shut the engine down without delay, with the other engine running normally. If an engine left running vibrates or shows other signs of seizing, shut it down and land on one engine#to[section III, "Oil system malfunction", page 3-20B].
 
 + Oil pressure out of its normal range: throttle IDLE.
 + Below 8 psi, or stuck at 100 psi: throttle OFF, if conditions permit.
 
-#in-sim[#term("Not modelled"): oil system failures and engine seizing. Oil pressure shows on #row("EMD") and the ENG page, and 8 psi or less lights OIL PRESS (@engine).]
+#in-sim[*A simulated oil failure* of either engine #then[its pressure falls by 1.5~psi a second to 4~psi.] Above 65~% RPM without oil pressure the engine seizes after 150 seconds (inferred); at IDLE it lasts four times as long. Oil pressure shows on #row("EMD") and the ENG page, and 8 psi or less lights OIL PRESS (@engine).]

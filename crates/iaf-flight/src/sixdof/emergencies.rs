@@ -1,0 +1,500 @@
+//! The F-15s' emergencies of the engines, their gearboxes, the bleed air, the fuel pumps, the gear and the flaps, as
+//! section III of TO 1F-15E-1 and TO 1F-15A-1 describe them (modern-iaf/docs/flight-model.md §9.29): what each one
+//! does to the jet, what its lights show, and the pilot's steps that end it. The figures are the jet's definition's
+//! (`shared/extra/planes/f15/airframe.json` `emergencies`, each with its page in `notes`). A lesson starts them
+//! ([`super::failures::Failure`]); [`super::flight::SixDof`] gives the inputs and applies the effects.
+//!
+//! Engines count as in [`super::twin`]: [`RIGHT`] 0, [`LEFT`] 1.
+
+use super::failures::Failure;
+use super::twin::LEFT;
+use serde::{Deserialize, Serialize};
+
+/// `emergencies`: the figures. Times s, temperatures °C, RPM %, pressures psi, speeds kt (calibrated), heights ft.
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spec {
+    pub fire: Fire,
+    /// The afterburner burn-through; None: a jet without its warning lights.
+    pub burn_through: Option<BurnThrough>,
+    pub oil: Oil,
+    pub overtemp: Overtemp,
+    pub stall: Stall,
+    /// A bleed air leak left alone spreads to the other side after this long.
+    pub bleed_spread_s: f64,
+    pub cooling: Cooling,
+    pub pumps: Pumps,
+    pub leg: Leg,
+    pub brakes: Accumulator,
+    /// A split flap's rolling moment coefficient, one flap down and the other up.
+    pub split_flap_cl: f64,
+}
+
+/// The AMAD fire: the extinguisher's time to put it out; a fire the generator feeds comes back this long after; left
+/// alone it takes the left gearbox, then the left engine.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fire {
+    pub out_s: f64,
+    pub back_s: f64,
+    pub gearbox_s: f64,
+    pub engine_s: f64,
+}
+
+/// Out of afterburner the light goes out in `idle_s` at IDLE, `mil_s` above it; afterburner for `engine_s` destroys the
+/// engine.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct BurnThrough {
+    pub idle_s: f64,
+    pub mil_s: f64,
+    pub engine_s: f64,
+}
+
+/// The pressure falls at `psi_s` to `psi`; the dry engine lasts `engine_s` above `rpm`, four times that below it.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Oil {
+    pub psi_s: f64,
+    pub psi: f64,
+    pub rpm: f64,
+    pub engine_s: f64,
+}
+
+/// Above `rpm` the turbine runs at `ftit_c`, and `engine_s` of it destroys the engine (the voice's threshold:
+/// [`crate::ows::OVERTEMP_C`]).
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Overtemp {
+    pub ftit_c: f64,
+    pub rpm: f64,
+    pub engine_s: f64,
+}
+
+/// A stall clears `clear_s` after the throttle is chopped, or stagnates after `stagnates_s`; a stagnated engine falls
+/// to `rpm` in `falls_s`, its turbine at `ftit_c` ([stalled, stagnated]), and is destroyed after `engine_s`.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stall {
+    pub clear_s: f64,
+    pub stagnates_s: f64,
+    pub rpm: f64,
+    pub falls_s: f64,
+    pub ftit_c: [f64; 2],
+    pub engine_s: f64,
+}
+
+/// Ram air cools the avionics between these speeds; uncooled for `hot_s`, the radar fails.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cooling {
+    pub ram_kt: [f64; 2],
+    pub hot_s: f64,
+}
+
+/// Without any boost pump an engine flames out above `start_ft` in the first `start_s`, or with its throttle under
+/// `lever` in the first `hold_s`; with two pumps failed, above `two_ft`: after `flameout_s` of it (right, left).
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pumps {
+    pub start_ft: f64,
+    pub start_s: f64,
+    pub lever: f64,
+    pub hold_s: f64,
+    pub two_ft: f64,
+    pub flameout_s: [f64; 2],
+}
+
+/// A jammed leg comes down with the emergency handle pulled for `hold_s` under `kt`, or on the `cycles`th move of the
+/// handle to DOWN at `g`.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Leg {
+    pub kt: f64,
+    pub hold_s: f64,
+    pub cycles: u32,
+    pub g: f64,
+}
+
+/// The JFS accumulators' brake applications without the utility system to charge them: each press takes one, and a held
+/// one another every `held_s`; JFS LOW shows with `low` left.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Accumulator {
+    pub applications: f64,
+    pub held_s: f64,
+    pub low: f64,
+}
+
+/// What the emergencies read each frame.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Inputs {
+    pub on_ground: bool,
+    pub cas_kt: f64,
+    pub alt_ft: f64,
+    pub g: f64,
+    /// Each engine's own throttle (0 idle … 1), its throttle off OFF, running, its RPM (the model's own, %).
+    pub lever: [f64; 2],
+    pub fuel_on: [bool; 2],
+    pub running: [bool; 2],
+    pub rpm: [f64; 2],
+    /// The GEN L switch ON (the AMAD fire's generator).
+    pub gen_l: bool,
+    /// AMAD FIRE PUSH pressed in; the FIRE EXT switch at DISCHARGE; a fire push-light of an engine pressed in.
+    pub amad_push: bool,
+    pub discharge: bool,
+    pub eng_push: [bool; 2],
+    /// The air source draws from the engine; ram air selected (the air source or the cockpit temperature switch at
+    /// OFF, the emergency vent handle pulled).
+    pub bleed_from: [bool; 2],
+    pub ram_air: bool,
+    /// The landing gear handle DOWN, the gear up, the emergency handle pulled.
+    pub gear_down: bool,
+    pub gear_up: bool,
+    pub alt_gear: bool,
+}
+
+/// The lever over which the afterburner is asked for.
+const MIL: f64 = crate::aircraft::MILITARY as f64;
+/// A throttle at or under this is at IDLE.
+const IDLE: f64 = 0.05;
+
+/// A compressor's disturbed flow.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum Surge {
+    #[default]
+    None,
+    /// Stalled this long; the throttle that clears it, and how long it has been there.
+    Stalled { s: f64, lever: f64, chopped_s: f64 },
+    /// Stagnated this long.
+    Stagnated(f64),
+}
+
+/// One engine's state.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Engine {
+    dead: bool,
+    running: bool,
+    /// The burn-through: lit, the time out of afterburner (as a share), the time in it.
+    burn: bool,
+    burn_out: f64,
+    burn_s: f64,
+    /// The oil leaking for this long; the bearings' wear, s.
+    oil_s: Option<f64>,
+    wear: f64,
+    /// The turbine hot, the time so.
+    hot: bool,
+    hot_s: f64,
+    surge: Surge,
+    /// The bleed air leak, and the time its duct has been fed.
+    leak: bool,
+    leak_s: f64,
+    leaking: bool,
+    /// Short of fuel for this long; flamed out by it.
+    dry_s: f64,
+    flamed: bool,
+}
+
+/// The emergencies now.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Emergencies {
+    e: [Engine; 2],
+    /// Which failures have come, by kind: the AMAD fire (fed by the generator), the burn-through and the overtemperature
+    /// per engine, the avionics' cooling, the boost pumps (right, left, emergency), tank 1's pump, the anti-skid.
+    amad: Option<bool>,
+    burn: [bool; 2],
+    overtemp: [bool; 2],
+    cooling: bool,
+    pumps: [bool; 3],
+    pumps_s: f64,
+    pub tank1: bool,
+    pub anti_skid: bool,
+    amad_fire: bool,
+    amad_s: f64,
+    /// The extinguisher works on a fire for this much longer; the fire comes back in this.
+    agent_s: Option<f64>,
+    back_s: Option<f64>,
+    bottle_used: bool,
+    /// The avionics' heat, 0 … 1 (the radar failed for good), and their cooling lost now.
+    heat: f64,
+    radar_hot: bool,
+    uncooled: bool,
+    /// The leg that jams (0 nose, 1 left, 2 right), jammed up now, the handle's moves DOWN and the emergency handle's
+    /// time.
+    leg: Option<u8>,
+    jammed: bool,
+    downs: u32,
+    was_down: bool,
+    pull_s: f64,
+    /// The compressor's bangs so far.
+    bangs: u32,
+}
+
+impl Emergencies {
+    /// `f` starts now.
+    pub fn start(&mut self, f: Failure) {
+        let side = |i: u8| usize::from(i.min(1));
+        match f {
+            Failure::AmadFire(fed) => {
+                (self.amad, self.amad_fire, self.amad_s) = (Some(fed == 1), true, 0.0);
+            }
+            Failure::BurnThrough(i) => {
+                self.burn[side(i)] = true;
+                self.e[side(i)].burn = true;
+            }
+            Failure::Oil(i) => self.e[side(i)].oil_s = Some(0.0),
+            Failure::Overtemp(i) => self.overtemp[side(i)] = true,
+            Failure::Stall(i) => {
+                self.e[side(i)].surge = Surge::Stalled { s: 0.0, lever: f64::NAN, chopped_s: 0.0 };
+                self.bangs += 1;
+            }
+            Failure::Stagnation(i) => {
+                self.e[side(i)].surge = Surge::Stagnated(0.0);
+                self.bangs += 1;
+            }
+            Failure::BleedLeak(i) => self.e[side(i)].leak = true,
+            Failure::Cooling => self.cooling = true,
+            Failure::BoostPump(2) => self.pumps = [true; 3],
+            Failure::BoostPump(i) => self.pumps[side(i)] = true,
+            Failure::Tank1Pump => self.tank1 = true,
+            Failure::GearLeg(n) => self.leg = Some(n.min(2)),
+            Failure::AntiSkid => self.anti_skid = true,
+            _ => {}
+        }
+    }
+
+    /// A frame of `dt` s.
+    pub fn step(&mut self, p: &Spec, i: &Inputs, dt: f64) {
+        self.amad_step(p, i, dt);
+        for k in 0..2 {
+            self.engine_step(p, i, k, dt);
+        }
+        self.pump_step(p, i, dt);
+        // A bleed air leak left alone spreads to the other side's duct.
+        for k in 0..2 {
+            if self.e[k].leak_s >= p.bleed_spread_s {
+                self.e[1 - k].leak = true;
+            }
+        }
+        // The avionics' cooling: their own air, or ram air at the right speed.
+        let ram = (p.cooling.ram_kt[0]..=p.cooling.ram_kt[1]).contains(&i.cas_kt);
+        self.uncooled = i.running.contains(&true) && if i.ram_air { !ram } else { self.cooling };
+        let k = if self.uncooled { 1.0 } else { -1.0 };
+        self.heat = (self.heat + k * dt / p.cooling.hot_s).clamp(0.0, 1.0);
+        self.radar_hot |= self.heat >= 1.0;
+        // A leg jams as it comes up.
+        self.jammed |= self.leg.is_some() && i.gear_up && !i.gear_down;
+        if i.gear_down && !self.was_down {
+            self.downs += u32::from(self.jammed);
+        }
+        self.was_down = i.gear_down;
+        self.pull_s = if i.alt_gear && i.cas_kt < p.leg.kt { self.pull_s + dt } else { 0.0 };
+        let shaken = i.gear_down && self.downs >= p.leg.cycles && i.g >= p.leg.g;
+        if self.jammed && (self.pull_s >= p.leg.hold_s || shaken) {
+            (self.jammed, self.leg) = (false, None);
+        }
+    }
+
+    /// The gearbox's fire. The extinguisher has one bottle: discharged with no push-light in, it stays full.
+    fn amad_step(&mut self, p: &Spec, i: &Inputs, dt: f64) {
+        if i.discharge && !self.bottle_used && (i.amad_push || i.eng_push.contains(&true)) {
+            self.bottle_used = true;
+            self.agent_s = i.amad_push.then_some(p.fire.out_s);
+        }
+        let Some(fed) = self.amad else { return };
+        let fed = fed && i.gen_l;
+        if self.amad_fire {
+            self.amad_s += dt;
+            if let Some(s) = self.agent_s.as_mut() {
+                *s -= dt;
+            }
+            let agent = self.agent_s.is_some_and(|s| s <= 0.0);
+            // The generator's fire ends with the generator; the other's with the extinguisher alone.
+            if agent || (self.amad == Some(true) && !i.gen_l) {
+                (self.amad_fire, self.agent_s) = (false, None);
+                self.back_s = Some(p.fire.back_s);
+            }
+        } else if fed && let Some(s) = self.back_s.as_mut() {
+            *s -= dt;
+            self.amad_fire = *s <= 0.0;
+        }
+        self.e[LEFT].dead |= self.amad_s >= p.fire.engine_s;
+    }
+
+    fn engine_step(&mut self, p: &Spec, i: &Inputs, k: usize, dt: f64) {
+        let (lever, running) = (i.lever[k], i.running[k]);
+        let e = &mut self.e[k];
+        let ab = running && lever > MIL;
+        e.running = running;
+        if let Some(b) = p.burn_through.filter(|_| self.burn[k]) {
+            if ab {
+                (e.burn, e.burn_out) = (true, 0.0);
+                e.burn_s += dt;
+            } else {
+                e.burn_out += dt / if lever <= IDLE || !running { b.idle_s } else { b.mil_s };
+                e.burn &= e.burn_out < 1.0;
+            }
+            e.dead |= e.burn_s >= b.engine_s;
+        }
+        if let Some(s) = e.oil_s.as_mut() {
+            *s += dt;
+            if running && *s * p.oil.psi_s > 45.0 - 8.0 {
+                e.wear += if i.rpm[k] > p.oil.rpm { dt } else { dt / 4.0 };
+            }
+            e.dead |= e.wear >= p.oil.engine_s;
+        }
+        e.hot = self.overtemp[k] && running && i.rpm[k] > p.overtemp.rpm;
+        e.hot_s += if e.hot { dt } else { 0.0 };
+        e.dead |= e.hot_s >= p.overtemp.engine_s;
+        e.surge = match e.surge {
+            // The throttle to OFF, the fuel cut or the engine out ends either.
+            _ if !running || !i.fuel_on[k] => Surge::None,
+            Surge::None => Surge::None,
+            Surge::Stalled { s, lever: at, chopped_s } => {
+                // "CHOP TO IDLE (MIL if in AB)": from where the throttle stood.
+                let at = if at.is_nan() { if lever > MIL { MIL } else { IDLE } } else { at };
+                let chopped_s = if lever <= at { chopped_s + dt } else { 0.0 };
+                if chopped_s >= p.stall.clear_s {
+                    Surge::None
+                } else if s + dt >= p.stall.stagnates_s {
+                    self.bangs += 1;
+                    Surge::Stagnated(0.0)
+                } else {
+                    Surge::Stalled { s: s + dt, lever: at, chopped_s }
+                }
+            }
+            Surge::Stagnated(s) => {
+                e.dead |= s >= p.stall.engine_s;
+                Surge::Stagnated(s + dt)
+            }
+        };
+        e.leaking = e.leak && i.bleed_from[k] && running && !i.eng_push[k];
+        e.leak_s += if e.leaking { dt } else { 0.0 };
+    }
+
+    /// The fuel an engine gets without its pumps.
+    fn pump_step(&mut self, p: &Spec, i: &Inputs, dt: f64) {
+        let failed = self.pumps.iter().filter(|x| **x).count();
+        if failed == 0 {
+            return;
+        }
+        self.pumps_s += dt;
+        for k in 0..2 {
+            let dry = !i.on_ground
+                && i.running[k]
+                && match failed {
+                    3 => {
+                        i.alt_ft > p.pumps.start_ft && self.pumps_s < p.pumps.start_s
+                            || i.lever[k] < p.pumps.lever && self.pumps_s < p.pumps.hold_s
+                            || i.alt_ft > p.pumps.two_ft
+                    }
+                    2 => i.alt_ft > p.pumps.two_ft,
+                    _ => false,
+                };
+            let e = &mut self.e[k];
+            e.dry_s = if dry { e.dry_s + dt } else { 0.0 };
+            if e.dry_s >= p.pumps.flameout_s[k] {
+                (e.flamed, e.dry_s) = (true, 0.0);
+            }
+        }
+    }
+
+    /// `f`'s sign shows, or the engine it destroyed: its steps are still to do. A failure with nothing here: None.
+    pub fn now(&self, f: Failure) -> Option<bool> {
+        let e = |i: u8| &self.e[usize::from(i.min(1))];
+        Some(match f {
+            Failure::AmadFire(_) => self.amad_fire || self.e[LEFT].dead,
+            Failure::BurnThrough(i) => e(i).burn || e(i).dead,
+            Failure::Oil(i) => e(i).dead || e(i).oil_s.is_some() && e(i).running,
+            Failure::Overtemp(i) => e(i).hot || e(i).dead,
+            Failure::Stall(i) | Failure::Stagnation(i) => e(i).surge != Surge::None || e(i).dead,
+            Failure::BleedLeak(_) => self.e.iter().any(|e| e.leaking),
+            Failure::Cooling => self.uncooled || self.radar_hot,
+            Failure::GearLeg(_) => self.leg.is_some(),
+            _ => return None,
+        })
+    }
+
+    /// The AMAD FIRE light; the L / R BURN THRU lights (index right, left).
+    pub fn amad_fire(&self) -> bool {
+        self.amad_fire
+    }
+    pub fn burn_through(&self) -> [bool; 2] {
+        self.e.map(|e| e.burn)
+    }
+
+    /// The left gearbox burnt: its generator and its hydraulic pumps lost.
+    pub fn gearbox_burnt(&self, p: &Spec) -> bool {
+        self.amad_s >= p.fire.gearbox_s
+    }
+
+    /// Engine `k` failed for good.
+    pub fn dead(&self, k: usize) -> bool {
+        self.e[k].dead
+    }
+
+    /// Engine `k` flamed out for want of fuel since the last call.
+    pub fn take_flamed(&mut self, k: usize) -> bool {
+        std::mem::take(&mut self.e[k].flamed)
+    }
+
+    /// Engine `k` gives no thrust: its compressor stalled or stagnated.
+    pub fn no_thrust(&self, k: usize) -> bool {
+        self.e[k].surge != Surge::None
+    }
+
+    /// A stagnated engine's RPM, from the `rpm` it would turn at.
+    pub fn rpm(&self, p: &Spec, k: usize, rpm: f64) -> f64 {
+        match self.e[k].surge {
+            Surge::Stagnated(s) => rpm.min(rpm + (p.stall.rpm - rpm) * (s / p.stall.falls_s).min(1.0)),
+            _ => rpm,
+        }
+    }
+
+    /// The turbine's temperature the emergency drives engine `k` to, °C; None: its own.
+    pub fn ftit_c(&self, p: &Spec, k: usize) -> Option<f64> {
+        match self.e[k].surge {
+            Surge::Stalled { .. } => Some(p.stall.ftit_c[0]),
+            Surge::Stagnated(_) => Some(p.stall.ftit_c[1]),
+            Surge::None => self.e[k].hot.then_some(p.overtemp.ftit_c),
+        }
+    }
+
+    /// Engine `k`'s oil pressure from the `psi` its RPM gives.
+    pub fn oil_psi(&self, p: &Spec, k: usize, psi: f64) -> f64 {
+        self.e[k].oil_s.map_or(psi, |s| psi.min((psi - p.oil.psi_s * s).max(p.oil.psi)))
+    }
+
+    /// No afterburner: a boost pump failed.
+    pub fn no_afterburner(&self) -> bool {
+        self.pumps.contains(&true)
+    }
+
+    /// The boost pumps failed: right, left, emergency.
+    pub fn pumps(&self) -> [bool; 3] {
+        self.pumps
+    }
+
+    /// The L / R BLEED AIR cautions (index right, left).
+    pub fn bleed_air(&self) -> [bool; 2] {
+        self.e.map(|e| e.leaking)
+    }
+
+    /// The ECS caution; the radar failed by its heat.
+    pub fn uncooled(&self) -> bool {
+        self.uncooled
+    }
+    pub fn radar_hot(&self) -> bool {
+        self.radar_hot
+    }
+
+    /// The leg jammed up: 0 nose, 1 left, 2 right.
+    pub fn leg_up(&self) -> Option<usize> {
+        self.leg.filter(|_| self.jammed).map(usize::from)
+    }
+
+    /// The compressor's bangs so far (the cockpit sounds each new one).
+    pub fn bangs(&self) -> u32 {
+        self.bangs
+    }
+}

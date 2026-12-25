@@ -90,6 +90,9 @@ pub struct Airframe {
     /// The 6-DoF's handling at high angle of attack where it is not the shared control system's
     /// (`sixdof::high_alpha`, the F-15s'); a jet without it keeps the limiter.
     pub high_alpha: Option<crate::sixdof::high_alpha::HighAlpha>,
+    /// The 6-DoF's emergencies of the engines, the bleed air, the pumps, the gear and the flaps
+    /// (`sixdof::emergencies`, the F-15s'); a jet without it has none.
+    pub emergencies: Option<crate::sixdof::emergencies::Spec>,
     /// The 6-DoF's c.g., m behind the model's origin: the flight draws the model this far ahead of the flight model's
     /// position, so the drawn main wheels stand where the 6-DoF's touch (terrain_view.gd `_fit_model_to_flight`,
     /// docs/aircraft-models.md §1.1); none: the model at the flight model's position.
@@ -539,7 +542,7 @@ mod tests {
     /// and `gear_limit`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy radars
     /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
     /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike` and `cg_aft_m`, which only the
-    /// 6-DoF reads, `ecs` and `high_alpha`, which only the 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
+    /// 6-DoF reads, `ecs`, `high_alpha` and `emergencies`, which only the 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
     /// which only Modern IAF's Loadout screen reads, and `front_seat_delay`, which only Modern IAF's ejection reads
     /// (terrain_view.gd `_front_seat_delay`: the 1998 game's seats leave together).
     #[test]
@@ -568,6 +571,7 @@ mod tests {
                         "cg_aft_m",
                         "ecs",
                         "high_alpha",
+                        "emergencies",
                         "course",
                         "below_light",
                         "front_seat_delay",

@@ -777,12 +777,12 @@ def low_left(mats):
 # The caution panel's words, three columns (TO 1F-15A-1 PDF p. 397): the sim's lamp of a light, None where it has none.
 CAUTIONS = (
     ((1058, "SPD BK OUT", None), (1070.1, "RUD LMTR", None), (1082.2, "BST SYS MAL", "jet_bst_sys_mal"), (1094.3, "TOT TEMP HI", None),
-     (1106.4, "L BST PMP", None), (1118.5, "L INLET", None), (1130.6, "IFF MODE 4", "jet_mode4"), (1142.7, "L GEN OUT", "jet_l_gen"),
+     (1106.4, "L BST PMP", "jet_l_bst_pump"), (1118.5, "L INLET", None), (1130.6, "IFF MODE 4", "jet_mode4"), (1142.7, "L GEN OUT", "jet_l_gen"),
      (1154.8, "HYDRAULIC", "jet_hyd"), (1166.9, "PITCH RATIO", "jet_pitch_ratio"), (1179, "L ENG CONTR", "jet_l_eng_contr"),
-     (1191.1, "CAS YAW", "jet_cas_yaw"), (1203.2, "L BLEED AIR", None), (1215.3, "FUEL LOW", "jet_fuel_low"), (1227.4, "ECS", None)),
-    ((1082.2, "ATTITUDE", None), (1094.3, "JFS LOW", None), (1106.4, "R BST PMP", None), (1118.5, "R INLET", None),
+     (1191.1, "CAS YAW", "jet_cas_yaw"), (1203.2, "L BLEED AIR", "jet_l_bleed_air"), (1215.3, "FUEL LOW", "jet_fuel_low"), (1227.4, "ECS", "jet_ecs")),
+    ((1082.2, "ATTITUDE", None), (1094.3, "JFS LOW", "jet_jfs_low"), (1106.4, "R BST PMP", "jet_r_bst_pump"), (1118.5, "R INLET", None),
      (1130.6, "AV BIT", "av_bit"), (1142.7, "R GEN OUT", "jet_r_gen"), (1154.8, "OIL PRESS", "jet_oil_press"), (1166.9, "ROLL RATIO", "jet_roll_ratio"),
-     (1179, "R ENG CONTR", "jet_r_eng_contr"), (1191.1, "CAS ROLL", "jet_cas_roll"), (1203.2, "R BLEED AIR", None),
+     (1179, "R ENG CONTR", "jet_r_eng_contr"), (1191.1, "CAS ROLL", "jet_cas_roll"), (1203.2, "R BLEED AIR", "jet_r_bleed_air"),
      (1215.3, "BINGO FUEL", "jet_bingo"), (1227.4, "HOOK", "jet_hook")),
     ((1130.6, "EMER BST ON", "jet_emer_bst_on"), (1142.7, "INLET ICE", None), (1154.8, "ANTI-SKID", "jet_anti_skid"),
      (1166.9, "XFER PUMP", "jet_xfer_pump"), (1179, "AUTO PLT", "jet_auto_plt"), (1191.1, "CAS PITCH", "jet_cas_pitch"), (1203.2, "WNDSHLD HOT", None),

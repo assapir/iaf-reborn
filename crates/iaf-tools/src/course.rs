@@ -1061,7 +1061,8 @@ mod tests {
                 for seed in 0..5 {
                     let (f, _) =
                         from_course(id, &e.at, e.window_s[0], seed).unwrap_or_else(|| panic!("{id}: no failure"));
-                    assert_eq!(f.allowed(jets(jet).unwrap().systems), Ok(()), "{id} on {jet}");
+                    let j = jets(jet).unwrap();
+                    assert_eq!(f.allowed(j.systems, j.burn_through()), Ok(()), "{id} on {jet}");
                 }
             }
         }
@@ -1086,7 +1087,7 @@ mod tests {
                     (0..10).map(move |seed| (from_course(id, &at, 0.0, seed).unwrap().0, id.as_str(), at == "roll"))
                 })
                 .collect();
-            let want = Failure::ALL.into_iter().filter(|f| f.allowed(systems).is_ok());
+            let want = Failure::ALL.into_iter().filter(|f| f.allowed(systems, jet == "f15i").is_ok());
             let lacking: Vec<&str> = want
                 .filter(|f| systems == Systems::F15 || *f == Failure::TrimRunaway)
                 .filter(|f| !starts.iter().any(|s| s.0 == *f))

@@ -283,6 +283,55 @@
           {"en": "THROTTLES — back, below 3,500 lb an hour an engine; about 250 kt", "he": "מצערות — אחורה, פחות מ־3,500 ליברות לשעה לכל מנוע; כ־250 קשר"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
+        {"title": {"en": "AMAD FIRE LIGHT", "he": "נורית AMAD FIRE"}, "steps": [
+          {"en": "BOTH THROTTLES — reduce", "he": "שתי המצערות — להפחית"},
+          {"en": "The light stays on: AMAD FIRE light — PUSH", "he": "הנורית נשארת דולקת: נורית AMAD FIRE — ללחוץ"},
+          {"en": "FIRE EXT — DISCHARGE (X); there is one bottle", "he": "FIRE EXT — ‏DISCHARGE (X); יש בקבוק אחד"},
+          {"en": "EMER GEN — MAN", "he": "EMER GEN — ‏MAN"},
+          {"en": "L GEN — OFF; the fire comes back: R GEN — OFF too", "he": "L GEN — ‏OFF; האש חוזרת: גם R GEN — ‏OFF"},
+          {"en": "The fire will not go out: EJECT", "he": "האש אינה נכבית: נטישה"},
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "L OR R BURN THRU LIGHT", "he": "נורית L BURN THRU או R BURN THRU"}, "steps": [
+          {"en": "THROTTLE (that side) — MIL or below", "he": "מצערת (אותו צד) — MIL או פחות"},
+          {"en": "The light stays on: IDLE; it goes out within 30 s", "he": "הנורית נשארת דולקת: IDLE; היא נכבית בתוך 30 שניות"},
+          {"en": "No afterburner on that engine again; LAND AS SOON AS PRACTICAL", "he": "בלי מבער במנוע הזה; נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "COMPRESSOR STALL, STAGNATION, OVERTEMPERATURE", "he": "הזדקרות מדחס, סטגנציה, התחממות יתר"}, "steps": [
+          {"en": "Bangs, the thrust gone: THROTTLE (that side) — MIL if in afterburner, then IDLE", "he": "נפצים ואין דחף: מצערת (אותו צד) — ‏MIL אם במבער, ואז IDLE"},
+          {"en": "RPM stuck low, the FTIT rising: THROTTLE — OFF, then the air start", "he": "הסל\"ד תקוע נמוך וה־FTIT עולה: מצערת — ‏OFF, ואז התנעה באוויר"},
+          {"en": "FTIT over 1,107 °C: RPM 80 % or less until landing", "he": "FTIT מעל 1,107 °C: סל\"ד 80 % או פחות עד הנחיתה"}
+        ]},
+        {"title": {"en": "OIL PRESSURE", "he": "לחץ שמן"}, "steps": [
+          {"en": "Out of limits: THROTTLE (that side) — IDLE", "he": "מחוץ לתחום: מצערת (אותו צד) — ‏IDLE"},
+          {"en": "Below 8 psi, or stuck at 100 psi: THROTTLE — OFF, before the engine seizes", "he": "מתחת ל־8 psi או תקוע על 100 psi: מצערת — ‏OFF, לפני שהמנוע נתפס"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "BLEED AIR OR ECS LIGHT", "he": "נורית BLEED AIR או ECS"}, "steps": [
+          {"en": "L BLEED AIR: AIR SOURCE — R ENG; R BLEED AIR: L ENG", "he": "L BLEED AIR: ‏AIR SOURCE — ‏R ENG; ‏R BLEED AIR: ‏L ENG"},
+          {"en": "The light stays on: that THROTTLE — IDLE; both lights: AIR SOURCE — OFF", "he": "הנורית נשארת דולקת: המצערת של אותו צד — ‏IDLE; שתי הנוריות: AIR SOURCE — ‏OFF"},
+          {"en": "ECS light: radar OFF, cockpit temperature switch OFF (ram air)", "he": "נורית ECS: מכ\"ם OFF, מתג הטמפרטורה בתא OFF (אוויר מהזרימה)"},
+          {"en": "Fly 250 to 450 kt, best 400 kt at 15,000 ft", "he": "לטוס ב־250 עד 450 קשר, הכי טוב 400 קשר ב־15,000 רגל"}
+        ]},
+        {"title": {"en": "FUEL BOOST PUMPS", "he": "משאבות הגברת הדלק"}, "steps": [
+          {"en": "L or R BST PUMP light, EMER BST ON: below 30,000 ft, no afterburner", "he": "נורית L or R BST PUMP, ‏EMER BST ON: מתחת ל־30,000 רגל, בלי מבער"},
+          {"en": "BST SYS MAL, no pump left: high power for 3 minutes, below 15,000 ft; low power may flame the engines out", "he": "BST SYS MAL ואין משאבה: כוח גבוה למשך 3 דקות, מתחת ל־15,000 רגל; בכוח נמוך המנועים עלולים לכבות"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "ONE LEG STAYS UP", "he": "רגל אחת של כן הנסע נשארת למעלה"}, "steps": [
+          {"en": "Below 250 kt: gear handle — DOWN; emergency gear handle — PULL", "he": "מתחת ל־250 קשר: ידית כן הנסע — למטה; ידית הורדת החירום — למשוך"},
+          {"en": "Not down: slow below 200 kt, yaw the jet; handle UP and DOWN several times, 10 s apart, pulling g", "he": "לא ירדה: להאט אל מתחת ל־200 קשר ולהסיט את האף; ידית למעלה ולמטה כמה פעמים, בהפרש 10 שניות, תוך משיכת g"},
+          {"en": "Still one main leg up: a flat approach at 18 units; hold that wing up with the stick; anti-skid — PULSER", "he": "רגל ראשית אחת עדיין למעלה: גישה שטוחה ב־18 יחידות; להחזיק את הכנף הזאת למעלה בסטיק; ANTI-SKID — ‏PULSER"}
+        ]},
+        {"title": {"en": "BRAKES: ANTI-SKID, NO UTILITY PRESSURE", "he": "בלמים: מניעת החלקה, אין לחץ הידראולי כללי"}, "steps": [
+          {"en": "ANTI-SKID light: ANTI-SKID — PULSER; OFF at taxi speed", "he": "נורית ANTI-SKID: ‏ANTI-SKID — ‏PULSER; ‏OFF במהירות הסעה"},
+          {"en": "UTL A and UTL B out: emergency brake/steering handle — PULL after the touchdown", "he": "UTL A ו־UTL B נפלו: ידית בלם והיגוי חירום — למשוך אחרי הנגיעה"},
+          {"en": "One steady push on the brakes: each new push empties the accumulator; JFS LOW: it is nearly empty", "he": "לחיצה אחת רציפה על הבלמים: כל לחיצה נוספת מרוקנת את המצבר; JFS LOW: הוא כמעט ריק"}
+        ]},
+        {"title": {"en": "SPLIT FLAPS", "he": "מדפים לא סימטריים"}, "steps": [
+          {"en": "The jet rolls as the flaps move: flap switch — UP", "he": "המטוס מתגלגל כשהמדפים זזים: מתג המדפים — UP"},
+          {"en": "Rolls on with the flaps up: hold it with the stick; a wider pattern", "he": "ממשיך להתגלגל והמדפים למעלה: להחזיק בסטיק; הקפה רחבה יותר"}
+        ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
         ]}
@@ -403,6 +452,50 @@
           {"en": "Fuel gauge and selector — CHECK; a wing tank feeds by gravity alone", "he": "מד הדלק והבורר — בדיקה; מכל כנף מזין בכוח הכובד בלבד"},
           {"en": "THROTTLES — back, below 3,500 lb an hour an engine; about 250 kt", "he": "מצערות — אחורה, פחות מ־3,500 ליברות לשעה לכל מנוע; כ־250 קשר"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "AMAD FIRE LIGHT", "he": "נורית AMAD FIRE"}, "steps": [
+          {"en": "BOTH THROTTLES — reduce", "he": "שתי המצערות — להפחית"},
+          {"en": "The light stays on: AMAD FIRE light — PUSH", "he": "הנורית נשארת דולקת: נורית AMAD FIRE — ללחוץ"},
+          {"en": "FIRE EXT — DISCHARGE (X); there is one bottle", "he": "FIRE EXT — ‏DISCHARGE (X); יש בקבוק אחד"},
+          {"en": "EMER GEN — MAN", "he": "EMER GEN — ‏MAN"},
+          {"en": "L GEN — OFF; the fire comes back: R GEN — OFF too", "he": "L GEN — ‏OFF; האש חוזרת: גם R GEN — ‏OFF"},
+          {"en": "The fire will not go out: EJECT", "he": "האש אינה נכבית: נטישה"},
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "COMPRESSOR STALL, STAGNATION, OVERTEMPERATURE", "he": "הזדקרות מדחס, סטגנציה, התחממות יתר"}, "steps": [
+          {"en": "Bangs, the thrust gone: THROTTLE (that side) — MIL if in afterburner, then IDLE", "he": "נפצים ואין דחף: מצערת (אותו צד) — ‏MIL אם במבער, ואז IDLE"},
+          {"en": "RPM stuck low, the FTIT rising: THROTTLE — OFF, then the air start", "he": "הסל\"ד תקוע נמוך וה־FTIT עולה: מצערת — ‏OFF, ואז התנעה באוויר"},
+          {"en": "FTIT over 1,000 °C: THROTTLE — IDLE, and leave it there", "he": "FTIT מעל 1,000 °C: מצערת — ‏IDLE, ולהשאיר"}
+        ]},
+        {"title": {"en": "OIL PRESSURE", "he": "לחץ שמן"}, "steps": [
+          {"en": "Out of limits: THROTTLE (that side) — IDLE", "he": "מחוץ לתחום: מצערת (אותו צד) — ‏IDLE"},
+          {"en": "Below 8 psi, or stuck at 100 psi: THROTTLE — OFF, before the engine seizes", "he": "מתחת ל־8 psi או תקוע על 100 psi: מצערת — ‏OFF, לפני שהמנוע נתפס"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "BLEED AIR OR ECS LIGHT", "he": "נורית BLEED AIR או ECS"}, "steps": [
+          {"en": "L BLEED AIR: AIR SOURCE — R ENG; R BLEED AIR: L ENG", "he": "L BLEED AIR: ‏AIR SOURCE — ‏R ENG; ‏R BLEED AIR: ‏L ENG"},
+          {"en": "The light stays on: that THROTTLE — IDLE; both lights: AIR SOURCE — OFF", "he": "הנורית נשארת דולקת: המצערת של אותו צד — ‏IDLE; שתי הנוריות: AIR SOURCE — ‏OFF"},
+          {"en": "ECS light: radar OFF, cockpit temperature switch OFF (ram air)", "he": "נורית ECS: מכ\"ם OFF, מתג הטמפרטורה בתא OFF (אוויר מהזרימה)"},
+          {"en": "Fly 250 to 450 kt, best 400 kt at 15,000 ft", "he": "לטוס ב־250 עד 450 קשר, הכי טוב 400 קשר ב־15,000 רגל"}
+        ]},
+        {"title": {"en": "FUEL BOOST PUMPS", "he": "משאבות הגברת הדלק"}, "steps": [
+          {"en": "L or R BST PMP light, EMER BST ON: below 30,000 ft, no afterburner", "he": "נורית L or R BST PMP, ‏EMER BST ON: מתחת ל־30,000 רגל, בלי מבער"},
+          {"en": "BST SYS MAL, no pump left: high power for 3 minutes, below 15,000 ft; low power may flame the engines out", "he": "BST SYS MAL ואין משאבה: כוח גבוה למשך 3 דקות, מתחת ל־15,000 רגל; בכוח נמוך המנועים עלולים לכבות"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "ONE LEG STAYS UP", "he": "רגל אחת של כן הנסע נשארת למעלה"}, "steps": [
+          {"en": "Below 250 kt: gear handle — DOWN; emergency gear handle — PULL", "he": "מתחת ל־250 קשר: ידית כן הנסע — למטה; ידית הורדת החירום — למשוך"},
+          {"en": "Not down: slow below 200 kt, yaw the jet; handle UP and DOWN several times, 10 s apart, pulling g", "he": "לא ירדה: להאט אל מתחת ל־200 קשר ולהסיט את האף; ידית למעלה ולמטה כמה פעמים, בהפרש 10 שניות, תוך משיכת g"},
+          {"en": "Still one main leg up: a flat approach at 18 units; hold that wing up with the stick; anti-skid — PULSER", "he": "רגל ראשית אחת עדיין למעלה: גישה שטוחה ב־18 יחידות; להחזיק את הכנף הזאת למעלה בסטיק; ANTI-SKID — ‏PULSER"}
+        ]},
+        {"title": {"en": "BRAKES: ANTI-SKID, NO UTILITY PRESSURE", "he": "בלמים: מניעת החלקה, אין לחץ הידראולי כללי"}, "steps": [
+          {"en": "ANTI-SKID light: ANTI-SKID — PULSER; OFF at taxi speed", "he": "נורית ANTI-SKID: ‏ANTI-SKID — ‏PULSER; ‏OFF במהירות הסעה"},
+          {"en": "UTL A and UTL B out: emergency brake/steering handle — PULL after the touchdown", "he": "UTL A ו־UTL B נפלו: ידית בלם והיגוי חירום — למשוך אחרי הנגיעה"},
+          {"en": "One steady push on the brakes: each new push empties the accumulator; JFS LOW: it is nearly empty", "he": "לחיצה אחת רציפה על הבלמים: כל לחיצה נוספת מרוקנת את המצבר; JFS LOW: הוא כמעט ריק"}
+        ]},
+        {"title": {"en": "SPLIT FLAPS", "he": "מדפים לא סימטריים"}, "steps": [
+          {"en": "The jet rolls as the flaps move: flap switch — UP", "he": "המטוס מתגלגל כשהמדפים זזים: מתג המדפים — UP"},
+          {"en": "Rolls on with the flaps up: hold it with the stick; a wider pattern", "he": "ממשיך להתגלגל והמדפים למעלה: להחזיק בסטיק; הקפה רחבה יותר"}
         ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}

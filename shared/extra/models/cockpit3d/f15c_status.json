@@ -1032,8 +1032,8 @@
 "note": "Moves with its key."
 },
 "lamp_amad_fire": {
-"status": "partly",
-"note": "Lights with FIRE EXT at TEST and on the lamp test: the sim has no AMAD fire. It cannot be pressed."
+"status": "works",
+"note": "Lights with a gearbox fire, with FIRE EXT at TEST and on the lamp test. Pressed, it arms the extinguisher for the gearbox."
 },
 "lamp_canopy": {
 "status": "works",
@@ -1077,8 +1077,8 @@
 "note": "Caution light: TOT TEMP HI. Printed only, no lamp behind it."
 },
 "caution_0_4": {
-"status": "none",
-"note": "Caution light: L BST PMP. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: L BST PMP."
 },
 "caution_0_5": {
 "status": "none",
@@ -1109,28 +1109,28 @@
 "note": "Caution light: CAS YAW."
 },
 "caution_0_12": {
-"status": "none",
-"note": "Caution light: L BLEED AIR. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: L BLEED AIR."
 },
 "caution_0_13": {
 "status": "works",
 "note": "Caution light: FUEL LOW."
 },
 "caution_0_14": {
-"status": "none",
-"note": "Caution light: ECS. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: ECS."
 },
 "caution_1_0": {
 "status": "none",
 "note": "Caution light: ATTITUDE. Printed only, no lamp behind it."
 },
 "caution_1_1": {
-"status": "none",
-"note": "Caution light: JFS LOW. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: JFS LOW."
 },
 "caution_1_2": {
-"status": "none",
-"note": "Caution light: R BST PMP. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: R BST PMP."
 },
 "caution_1_3": {
 "status": "none",
@@ -1161,8 +1161,8 @@
 "note": "Caution light: CAS ROLL."
 },
 "caution_1_10": {
-"status": "none",
-"note": "Caution light: R BLEED AIR. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: R BLEED AIR."
 },
 "caution_1_11": {
 "status": "works",

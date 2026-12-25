@@ -87,6 +87,7 @@ const JET_SWITCHES := [
 	["alt_hold", "ALT HOLD ", ["OFF", "ON"]],
 	["tone_sil", "", []],  # its gear warning tone silence
 	["alt_gear", "Emergency landing gear handle ", ["reset", "pulled"]],  # the F-15s'
+	["amad_push", "AMAD FIRE push-light ", ["out", "pressed: the extinguisher armed"]],
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -3244,6 +3245,11 @@ func _gear_way() -> bool:
 	return gear_down or (flight != null and flight.has_method("gear_kept_down") and flight.gear_kept_down())
 
 
+## The leg jammed up (IafFlight.failures `leg_up`: 0 nose, 1 left, 2 right; the F-15s' one leg up), -1 none.
+func _leg_up() -> int:
+	return int(flight.failures().get("leg_up", -1)) if flight != null and flight.has_method("failures") else -1
+
+
 ## Gear legs / flaps lamps and the panel indicators the cockpit shows.
 func _update_indicators(delta: float) -> void:
 	var held := _gear_held()
@@ -3251,7 +3257,13 @@ func _update_indicators(delta: float) -> void:
 	var released := not held and (_gear_was_held or down != _gear_was_down)
 	_gear_was_held = held
 	_gear_was_down = down
+	var jammed := _leg_up()
 	for i in 3:
+		if i == jammed:
+			if down and gear_legs[i] == 0:
+				gear_legs[i] = 1  # in transit: its light out, the handle's lit
+				leg_timers[i] = GEAR_LEG_TIME
+			continue
 		# A gear held at the handle's move (hydraulic system B lost) starts once released (ALT GEAR pulled), one the
 		# F-15's emergency handle turns at its pull or RESET.
 		if released and gear_legs[i] == (0 if down else 2):
@@ -3850,6 +3862,9 @@ func _command(cmd: Array) -> bool:
 				brakes = p1 > 0 or not brakes
 		73:
 			player_damage.extinguish()  # GEV 0x49, fire extinguisher (X)
+			if flight != null and flight.has_method("set_switch") and flight.set_switch("discharge", 1):
+				# The F-15s' FIRE EXT at DISCHARGE, springing back: their bottle (sixdof/emergencies.rs)
+				get_tree().create_timer(0.5).timeout.connect(func(): flight.set_switch("discharge", 0))
 		31:
 			_full_screen_key()
 		70:

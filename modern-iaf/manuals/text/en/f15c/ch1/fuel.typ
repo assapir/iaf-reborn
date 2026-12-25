@@ -62,5 +62,5 @@ The auto acquisition button on the stick, #row("hotas_auto_acq"), lets go of the
   - *Quantity.* The selector turns with #key("FUEL QTY SEL: next position"), and the bingo index moves with #key("BINGO 100 lb up") and #key("BINGO 100 lb down"). The indicator's needle, counters and BIT position work.
   - *Lights and voice.* FUEL LOW, BINGO FUEL and XFER PUMP (a transfer pump has failed) light MASTER CAUTION (@warnings). The voice says "Warning, fuel low" and "Bingo fuel".
   - *A leak.* A hit can hole a tank: #then[the fuel runs out faster.]
-  - *#term("Not modelled").* A boost pump's own failure: its lights stay dark, and EMER BST ON and BST SYS MAL come from the electrical system (@electrical).
+  - *A boost pump* fails as a simulated failure (@emergency-boost-pumps); a generator failure lights EMER BST ON and BST SYS MAL too (@electrical).
 ]

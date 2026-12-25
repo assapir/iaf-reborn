@@ -868,8 +868,8 @@ These controls only move, each for its own reason (**open**):
 - **Interrogator, chaff and flares:** the shared ones; the counts are inferred (§5).
 - **Sparrows:** ready with a tank or the conformal tanks on (§2.3).
 - **Navigation:** INS aided by GPS[^twz-f15d][^hamichlol], so the position does not drift.
-- **Voice:** engine fire left and right, AMAD fire, FTIT overtemperature, bingo fuel, fuel low (§10.7). The sim has no
-  AMAD fire, so that call has no cause yet.
+- **Voice:** engine fire left and right, AMAD fire, FTIT overtemperature, bingo fuel, fuel low (§10.7). The AMAD
+  fire and the overtemperature come from their emergencies ([flight-model.md](../flight-model.md) §9.29).
 - **One seat:** no page, call or voice comes from a second crew member.
 
 Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`. They register the Baz as a jet for the test

@@ -26,13 +26,13 @@ One engine gives enough power to land. The larger concern is the loss of electri
 ]
 
 === Flap malfunctions <emergency-flaps>
-#state("part")
+#state("full")
 
 If the flaps split, with one side down and the other up, and they cannot be brought back together, the jet rolls toward the raised flap; with the speed brake out the tendency is larger, but not severe. A failure of utility A and #term("PC1") B, or of utility B and PC2 B, splits the flaps if they are down#to[section III, "Flap malfunctions", page 3-31].
 
 #in-sim[
   - Damage to the flaps #sym.arrow.r *the console says "Flaps damage", and the flaps do not move:* they stay where they are.
-  - #term("Not modelled"): a split flap.
+  - *Simulated split flaps* #then[one flap stays up: the jet rolls slightly toward it as the flaps come down.] Raise the flaps, or hold the roll with the stick (the roll's size is inferred).
 ]
 
 === Blown tyres <emergency-blown-tyres>
@@ -48,14 +48,14 @@ With a main tyre known blown before landing, consider an approach-end arrestment
 #in-sim[A main tyre on the runway above 225~kt over the ground #then[bursts: its wheel runs on the rim, does not brake, and pulls the jet toward its side.] The speed is inferred from the F-16's. #term("Not modelled"): a nose tyre, rubber in the engines, and a tyre burst by a locked wheel.]
 
 === Anti-skid malfunction <emergency-anti-skid>
-#state("part")
+#state("full")
 
 An ANTI-SKID caution, in flight or on the ground, may mean the loss of the anti-skid: run with the anti-skid switch at OFF or PULSER. The pulser comes on by itself with the caution; if it does not, select PULSER. With it the ARI is off while the gear handle is down. Turn the anti-skid OFF at a comfortable taxi speed: on the pulser the jet creeps and cannot be fully stopped. If the runway is too short for aerobraking followed by braking without anti-skid, plan an approach-end arrestment#to[section III, "Anti-skid malfunction", pages 3-31 and 3-32].
 
 + Anti-skid switch: PULSER.
 + At taxi speed: anti-skid switch OFF.
 
-#in-sim[#row("ANTI_SKID") works (@gear); out of NORM with the gear down it lights the ANTI-SKID caution and MASTER CAUTION. The anti-skid's own failure and the pulser's coming on by itself are #term("not modelled").]
+#in-sim[#row("ANTI_SKID") works (@gear); out of NORM with the gear down it lights the ANTI-SKID caution and MASTER CAUTION. *A simulated anti-skid failure* #then[ANTI-SKID with the gear handle down, and the pulser at NORM.]]
 
 === Landing gear unsafe <emergency-gear-unsafe>
 #state("part")
@@ -68,7 +68,7 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 ]
 
 === Landing gear emergency extension <emergency-gear-extension>
-#state("part")
+#state("full")
 
 #idx("Emergency gear extension")A gear that does not come down has lost utility A's pressure, or has an electrical or mechanical fault, or is jammed. The emergency landing gear handle, pulled until it locks, bypasses the normal electrical and hydraulic controls and sends the #term("JFS") accumulators' pressure to open the doors and unlock the gear; the gear falls down and locks by its weight and the air loads. Resetting the handle with the normal handle down, without such a failure, closes the doors and lets the accumulators recharge. A jam may give way to repeated normal cycles, 10 seconds apart, pulling g during each#to[section III, "Landing gear emergency extension", page 3-34].
 
@@ -80,7 +80,7 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 + If the gear extends: landing gear control circuit breaker reset.
 + If a leg still does not extend or cannot be seen down: the gear emergency landing chart (below). If any leg retracts: emergency landing gear handle pull, and do not reset it#to[section III, "Landing gear emergency extension", pages 3-34 and 3-35].
 
-#in-sim[#row("ALT_GEAR") pulled lowers the gear, also with utility A's pressure lost (such as a hydraulic failure). A second click is its RESET: the gear handle moves the gear again. On the ground, or with utility A's pressure lost, the gear stays down. #term("Not modelled"): the circuit breaker, a leg that does not extend.]
+#in-sim[#row("ALT_GEAR") pulled lowers the gear, also with utility A's pressure lost (such as a hydraulic failure). A second click is its RESET: the gear handle moves the gear again. On the ground, or with utility A's pressure lost, the gear stays down. *A simulated leg failure* #then[one leg stays up: its light stays dark and the handle's light stays on.] #row("ALT_GEAR") pulled below 200~kt brings it down in 5 seconds, or the gear handle moved down three times with 2~g (inferred). #term("Not modelled"): the circuit breaker.]
 
 === Landing with the gear not down <emergency-abnormal-gear>
 #state("part")
@@ -97,7 +97,7 @@ Before landing with a gear fault: jettison the stores (consider keeping the rack
 
 #in-sim[
   - A touchdown with the gear up #sym.arrow.r *the jet is destroyed.*
-  - #term("Not modelled"): a landing on part of the gear.
+  - *A landing on two legs* #then[the jet comes to rest on the wing or the nose, without a crash if the wing is held up to the last.]
 ]
 
 === Arrested landing <emergency-arrestment>

@@ -25,6 +25,7 @@ use crate::combat_log;
 use crate::course::{self, Grade, LessonGrade, Limit, Standard};
 use crate::sim;
 use crate::sim_bases::{self, Base};
+use iaf_flight::sixdof::failures::Failure;
 
 /// The flight model's ground start: the RPM winds up from 0 at 15 %/s to the 60 % idle (docs/flight-model.md
 /// §10.2), so idle comes 4 s after the engine starts. Used while the recorder has no RPM column.
@@ -2521,6 +2522,20 @@ fn flown(
                     "hyd_a" | "hyd_b" | "gen_main" | "gen_both" | "trim_runaway" | "xfer_pump" => {
                         vec![touchdowns().any(|(_, k, _)| k > i)]
                     }
+                    // The F-15s' emergencies (TO 1F-15E-1 section III): the steps that end one ended it (the
+                    // recording's `failure_over`), and a landing.
+                    l if Failure::from_id(l).is_some_and(Failure::emergency) => {
+                        let landed = touchdowns().any(|(_, k, _)| k > i);
+                        let over = f
+                            .events
+                            .iter()
+                            .any(|e| e["event"] == "failure_over" && e["failure"] == l && sample_of(s, e) >= i);
+                        if Failure::from_id(l).is_some_and(Failure::has_end) {
+                            vec![over, landed]
+                        } else {
+                            vec![landed]
+                        }
+                    }
                     l if l.starts_with("leak_") => vec![touchdowns().any(|(_, k, _)| k > i)],
                     _ => vec![],
                 };
@@ -3539,6 +3554,15 @@ mod tests {
             f4.events.push(json!({"t": f4.samples[5].t, "event": "failure", "failure": id}));
             assert_eq!(flown(&f4, "emergency_checklist", &field, None).0, Some(100.0), "{id}");
         }
+        // An F-15's emergency with steps that end it: half without them.
+        let mut f5 = Flight { samples: f2.samples.clone(), ..Default::default() };
+        f5.events.push(f2.events[0].clone());
+        f5.events.push(json!({"t": f5.samples[5].t, "event": "failure", "failure": "amad_fire"}));
+        assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(50.0));
+        f5.events.push(json!({"t": f5.samples[9].t, "event": "failure_over", "failure": "amad_fire"}));
+        assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(100.0));
+        f5.events[1]["failure"] = json!("split_flap");
+        assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(100.0));
         // A twin's flameout: the other engine keeps the throttles up; the failed one's own throttle (not recorded)
         // cut and relit counts its OFF step. No relight: neither step, no air start.
         let mut f3 = Flight { samples: f.samples.clone(), ..Default::default() };

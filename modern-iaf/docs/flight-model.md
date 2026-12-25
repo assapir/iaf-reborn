@@ -2136,5 +2136,42 @@ mode, the gauge's lag in a manoeuvre.
 Tests: `crates/iaf-flight/tests/high_alpha.rs` flies each row on both jets; `every_other_jet_flies_as_before` holds the
 other jets, and the F-15s on an autopilot loop, to positions, speeds and angles recorded before the table existed.
 
+### 9.29 The F-15s' emergencies (2026-12-25)
+
+Both F-15s have the emergencies of section III of TO 1F-15E-1[^to-f15e] and of TO 1F-15A-1[^to-f15a] that a lesson, a check
+ride or a mission starts ([training.md](training.md) §15 has the ids). Each shows its real sign, has a consequence when
+left alone, and ends by the TO's steps. The rules are `sixdof/emergencies.rs`, the figures the definition's `emergencies`
+(`shared/extra/planes/f15/airframe.json`; `f15i` and `f15c` hold the differences), each with its page under `notes`. A
+jet without the table (every other jet) cannot be given one: `Failure::allowed` refuses it.
+
+| emergency | the sign | left alone | the steps that end it | pages (E; A) |
+|---|---|---|---|---|
+| gearbox (AMAD) fire | AMAD FIRE, its voice call | after 90 s the left generator and the gearbox's hydraulic pumps, after 240 s the left engine | the AMAD FIRE light pressed, FIRE EXT to DISCHARGE; half the fires come back until the L GEN switch is OFF | 3-19; 3-17 |
+| afterburner burn-through (the Ra'am) | L or R BURN THRU | in afterburner the engine fails after 60 s | the throttle at IDLE for 30 s, or at MIL or below for 60 s; the afterburner lights it again | 3-19; none |
+| oil pressure | the pressure falls 1.5 psi/s, then L or R OIL PRESS | the engine seizes after 150 s above 65 % RPM | at 65 % RPM or less it lasts four times as long, at OFF it is saved; the pressure does not come back | 3-20B; 3-19 |
+| overtemperature | FTIT 1,150 °C, the voice call | the engine fails after 90 s | the RPM at or below 80 % (the Baz: 65 %) | 3-11; 3-11 |
+| compressor stall | bangs, no thrust | stagnates after 8 s | the throttle at IDLE for 1.5 s | 3-11; 3-11 |
+| stagnation | RPM falling to 48 % (the Baz: 40 %), the generator lost, the FTIT rising to 1,150 °C | the engine fails after 90 s | the throttle OFF, then the air start | 3-11; 3-11 |
+| bleed air leak | L or R BLEED AIR | spreads to the other side after 180 s | AIR SOURCE at the other engine, or the leaking engine OFF; both lights: AIR SOURCE OFF | 3-20A; 3-19 |
+| cooling | ECS | the radar fails after 300 s | the cockpit temperature switch or AIR SOURCE at OFF, or the emergency vent, at 250 to 450 kt | 3-20A; 3-19 |
+| boost pumps, one or all | L or R BST PUMP with EMER BST ON; all three: BST SYS MAL | no afterburner; all three: a flameout within 8 to 16 s above 15,000 ft in the first 30 s, at low power in the first 180 s, and at any time above 30,000 ft | all three: high power for 180 s, then any power; land | 3-20B; 3-20 |
+| tank 1's pump | XFER PUMP | the tank feeds by gravity | none; land | 3-20B; 3-20 |
+| one leg up | that leg's light dark, the handle's light on | the jet lands on two legs and what the wing or the nose rests on | the emergency handle below 200 kt for 5 s; or the handle moved DOWN three times and 2 g | 3-32 to 3-36; 3-32 |
+| anti-skid | ANTI-SKID | the brakes work as at PULSER | none; PULSER, OFF at taxi speed | 3-31; 3-29 |
+| utility hydraulics | UTL A, UTL B | the brakes run on the accumulator: ten applications, or one long one (JFS LOW at four left) | the emergency brake/steering handle, one steady application | 3-31; 3-30 |
+| split flap | a roll as the flaps move | one flap down, one up | the flaps up, or the stick against the roll | 3-31; 3-28 |
+
+**What is inferred.** The TOs give the signs, the steps, the burn-through's 30 s, the pumps' 3 minutes, 30 s and 15,000 ft, the
+ram air's speeds and the overtemperature's limits. The times to a failed engine, the RPM and FTIT of a stagnated one, the
+gearbox's losses, half the fires being fed by the generator, the number of brake applications, what frees a jammed leg and the roll of a split
+flap are inferred. A failed generator leaves the boost pumps running (inferred). The Baz has no BURN THRU light and its TO
+has no burn-through procedure, so it is refused there.
+
+**A leg up on the ground.** The jet rests on the two legs that are down and on a skid point: a main leg's 4 m out at 8° of bank, the nose's at
+5° nose down (inferred), with the friction of a burst tyre. With the wing held up to the last the jet stops without a crash.
+
+Tests: `crates/iaf-flight/tests/emergencies.rs` flies each row on both jets, each side in turn, left alone and by its steps;
+`the_other_jets_fly_as_they_did` holds the F-16s and the F-35I to the same flight with and without them.
+
 [^to-f15a]: USAF, TO 1F-15A-1, *F-15A/B/C/D Aircraft, Block 7 and up*, 15 January 1984, change 5 of 1 March 1986, Internet
     Archive: https://archive.org/details/f-15-a-b-c-d-block7-flight-manual

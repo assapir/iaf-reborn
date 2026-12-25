@@ -14,7 +14,9 @@
 #     refused with their reason;
 #   - the F-15I in its own terms (TO 1F-15E-1 pp. 3-23, 3-32): both generators on the emergency generator, its AUTO
 #     failed until EMER GEN at MAN, PC1 at zero, UTL A with the emergency gear handle; a CAS axis dropped with its
-#     cautions and reset, a failed pitch ratio locked by EMERG, no standby gains; the buffet at high angle of attack.
+#     cautions and reset, a failed pitch ratio locked by EMERG, no standby gains; the buffet at high angle of attack;
+#     the AMAD fire put out by its push-light and the extinguisher's key, the burn-through at IDLE, one leg jammed up
+#     until the emergency handle, and the radar failed without cooling (pp. 3-19, 3-20A, 3-32).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_failures.gd --log-file <temp>
 extends "res://tests/test_mvp.gd"
@@ -295,6 +297,7 @@ func raam(tv: Node) -> void:
 		"F-15I gen_epu: EMER GEN at MAN brings it and the displays (%d)" % power.call()
 	)
 	await _cas(tv)
+	await _emergencies(tv)
 	await _air(tv)
 	await _fail(tv, "hyd_a")
 	var h: Dictionary = tv.flight.hydraulics()
@@ -332,6 +335,44 @@ func raam(tv: Node) -> void:
 	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
 	await fly(tv, 10.0)
 	check(tv.cockpit.gear_legs.all(func(v): return int(v) == 0), "F-15I: RESET, the gear back up by its handle")
+
+
+## The F-15s' own emergencies (flight-model.md §9.29) through the cockpit's controls, their lamps and the recording.
+func _emergencies(tv: Node) -> void:
+	await _air(tv)
+	await _fail(tv, "amad_fire")
+	check(_lamp(tv, "amad_fire") and not _lamp(tv, "burn_thru_l"), "F-15I amad_fire: AMAD FIRE lit")
+	tv.cockpit_3d.clickable._system_put("sys:amad_push!", 1.0)
+	tv._press([73, 0, 0])  # the extinguisher's key
+	await fly(tv, 5.0)
+	check(not _lamp(tv, "amad_fire"), "F-15I amad_fire: out by its push-light and the extinguisher")
+	check(not tv.addon._failures_now.has("amad_fire"), "F-15I amad_fire: over for the recording")
+	await _air(tv)
+	await _fail(tv, "burn_through_l")
+	check(_lamp(tv, "burn_thru_l") and not _lamp(tv, "burn_thru_r"), "F-15I burn_through_l: L BURN THRU lit")
+	tv.throttle = 0.0
+	await fly(tv, 33.0)
+	check(not _lamp(tv, "burn_thru_l"), "F-15I burn_through_l: out at IDLE")
+	await _air(tv, 0.4)
+	check(tv.addon.start_failure("leg_left") == "", "F-15I leg_left: started")
+	await frames(3)
+	check(not tv.cockpit.indicators[0], "F-15I leg_left: no caution before the gear moves")
+	tv.throttle = 0.0
+	tv.brakes = true
+	await _until(tv, func(): return float(tv.flight.state().cas_kt) < 190.0, 120.0)
+	tv.brakes = false
+	tv.throttle = 0.5
+	tv._press([14, 0, 0])
+	await fly(tv, 8.0)
+	var legs: Array = tv.cockpit.gear_legs.duplicate()
+	check(int(legs[0]) == 2 and int(legs[1]) != 2 and int(legs[2]) == 2, "F-15I leg_left: two legs down (%s)" % [legs])
+	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
+	await fly(tv, 14.0)
+	check(tv.cockpit.gear_legs.all(func(v): return int(v) == 2), "F-15I leg_left: down by the emergency handle")
+	await _air(tv)
+	await _fail(tv, "cooling")
+	await fly(tv, 1.0)
+	check("ECS" in tv.flight.f15_cautions() and not tv.weapons.radar.damaged, "F-15I cooling: ECS, the radar still up")
 
 
 ## The F-15s' flight control failures (TO 1F-15E-1 pp. 3-24, 3-25) through the cockpit's switches.

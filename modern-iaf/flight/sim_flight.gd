@@ -263,6 +263,8 @@ var kneeboard: Node
 ## failures already announced (master caution and the voice once each).
 var _failures_plan: Array = []
 var _failures_seen: Array = []
+var _failures_now := PackedStringArray()  # those whose sign showed at the last check (`failure_over` once it ends)
+var _bangs := 0  # the compressor stall's bangs heard
 var _fire_cut := false  # an engine fire came and its shutdown on the ground is not made yet (throttle_off)
 var _fire_was := false  # the engine fire burnt at the last check
 const STEP_IDS := ["main_power", "starter", "engine", "avionics", "ins", "canopy"]
@@ -1163,9 +1165,22 @@ func _failures() -> void:
 		if _failures_seen.has(id):
 			continue
 		_failures_seen.append(id)
-		host.damage_light(0, true)
-		host.damage_sound("VOC_BBETTY", "BTY_FIRE" if warnings.has(id) else "BTY_CAUTION")
-		host._log_event(host.get("_log_st") if host.get("_log_st") != null else {}, {"event": "failure", "failure": id})
+		if not d.get("quiet", PackedStringArray()).has(id):
+			host.damage_light(0, true)
+			host.damage_sound("VOC_BBETTY", "BTY_FIRE" if warnings.has(id) else "BTY_CAUTION")
+		_log_failure("failure", id)
+	var now: PackedStringArray = d.get("now", PackedStringArray())
+	for id in _failures_now:
+		if not now.has(id):
+			_log_failure("failure_over", id)  # the pilot's steps ended it (training.rs emergency_checklist)
+	_failures_now = now
+	if int(d.get("bangs", 0)) > _bangs:
+		host.damage_sound("SFX_AIRCRAFT_DAMAGED", "DAMAGED_INSIDE")
+	_bangs = int(d.get("bangs", 0))
+
+
+func _log_failure(event: String, id: String) -> void:
+	host._log_event(host.get("_log_st") if host.get("_log_st") != null else {}, {"event": event, "failure": id})
 
 
 ## A check ride's unannounced emergency (training.md §13.4): one the phase and the earlier ones teach, at a random

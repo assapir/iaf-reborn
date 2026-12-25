@@ -164,6 +164,8 @@ pub struct Jet {
     /// The handling at high angle of attack (the airframe definition's `high_alpha`, [`super::high_alpha`]); None: the
     /// control system's limiter and departure prevention.
     pub high_alpha: Option<&'static HighAlpha>,
+    /// The F-15s' own emergencies (the airframe definition's `emergencies`, [`super::emergencies`]); None: none.
+    pub emergencies: Option<&'static super::emergencies::Spec>,
     /// A twin's engines' thrust lines this far either side of the centreline, m: their thrust difference yaws the jet
     /// ([`Jet::forces_split`]). The Ra'am's 0.71 m: its drawn model's nozzles (FlightGear's F-15 fitted to the true
     /// 19.43 m length, EngineL / EngineR at −0.68 / +0.74 m; inferred, the TO's drawings carry no figure). 0: a
@@ -193,6 +195,11 @@ fn tail_strike(id: &str) -> Option<TailStrike> {
 /// The airframe definition `id`'s cabin air and oxygen.
 fn ecs(id: &str) -> Option<&'static EcsSpec> {
     crate::airframe::get(id)?.ecs.as_ref()
+}
+
+/// The airframe definition `id`'s emergencies.
+fn emergencies(id: &str) -> Option<&'static super::emergencies::Spec> {
+    crate::airframe::get(id)?.emergencies.as_ref()
 }
 
 /// The airframe definition `id`'s handling at high angle of attack.
@@ -351,6 +358,7 @@ pub fn mig29a() -> Jet {
         tail_strike: None,
         ecs: None,
         high_alpha: None,
+        emergencies: None,
         engine_y: 0.0,
     }
 }
@@ -421,6 +429,7 @@ pub fn yak130() -> Jet {
         tail_strike: None,
         ecs: None,
         high_alpha: None,
+        emergencies: None,
         engine_y: 0.0,
     }
 }
@@ -497,6 +506,7 @@ pub fn g550() -> Jet {
         tail_strike: None,
         ecs: None,
         high_alpha: None,
+        emergencies: None,
         engine_y: 0.0,
     }
 }
@@ -537,6 +547,7 @@ pub fn tp1538() -> Jet {
         tail_strike: tail_strike("f16"),
         ecs: ecs("f16"),
         high_alpha: None,
+        emergencies: None,
         engine_y: 0.0,
     }
 }
@@ -740,6 +751,7 @@ pub fn all() -> [Jet; 4] {
             tail_strike: tail_strike("f16"),
             ecs: ecs("f16"),
             high_alpha: None,
+            emergencies: None,
             engine_y: 0.0,
         },
         // F-16I Sufa: 20,500 lb + 8,850 lb (the F-16I REAL row).
@@ -779,6 +791,7 @@ pub fn all() -> [Jet; 4] {
             tail_strike: tail_strike("f16i"),
             ecs: ecs("f16i"),
             high_alpha: None,
+            emergencies: None,
             engine_y: 0.0,
         },
         // F-35I Adir: 29,300 lb + 18,250 lb, wing 460 ft² (the F-35I REAL row), span 35 ft (Lockheed Martin);
@@ -821,6 +834,7 @@ pub fn all() -> [Jet; 4] {
             tail_strike: tail_strike("f35i"),
             ecs: ecs("f35i"),
             high_alpha: None,
+            emergencies: None,
             engine_y: 0.0,
         },
         // F-15I Ra'am: 37,000 lb + 22,665 lb, wing 608 ft², span 42.8 ft (the F-15I REAL row, TO 1F-15E-1, USAF);
@@ -875,6 +889,7 @@ pub fn all() -> [Jet; 4] {
             tail_strike: tail_strike("f15i"),
             ecs: ecs("f15i"),
             high_alpha: high_alpha("f15i"),
+            emergencies: emergencies("f15i"),
             engine_y: 0.71,
         },
     ]
@@ -923,6 +938,7 @@ pub fn baz() -> Jet {
         tail_strike: tail_strike("f15c"),
         ecs: ecs("f15c"),
         high_alpha: high_alpha("f15c"),
+        emergencies: emergencies("f15c"),
         ..raam
     }
 }
@@ -1096,6 +1112,11 @@ impl Jet {
     pub fn airframe_split(&self, engines: &[Engine; 2]) -> Airframe {
         let h = engines[0].angular_momentum(&self.engine) + engines[1].angular_momentum(&self.engine);
         Airframe { h_engine: h, ..self.airframe }
+    }
+
+    /// The jet has the afterburner burn-through's warning lights ([`super::failures::Failure::allowed`]).
+    pub fn burn_through(&self) -> bool {
+        self.emergencies.is_some_and(|e| e.burn_through.is_some())
     }
 
     /// The gear's strut loads (N) at `b` on a runway at `ground_z`.

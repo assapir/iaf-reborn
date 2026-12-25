@@ -285,6 +285,8 @@ pub struct F15Fuel {
     /// A transfer pump failed (the TRANSFER PUMP failure): the left internal wing tank's (inferred: the TO's caution
     /// does not tell which).
     pub pump_failed: bool,
+    /// Tank 1's transfer pump failed.
+    pub tank1_failed: bool,
     /// The external group not selected is in its cyclic transfer.
     cycle: bool,
 }
@@ -301,6 +303,7 @@ impl Default for F15Fuel {
             ar_oride: false,
             emer_ar: false,
             pump_failed: false,
+            tank1_failed: false,
             cycle: false,
         }
     }
@@ -451,14 +454,14 @@ impl Tanks {
             self.lb[WING][L] = (self.lb[WING][L] - F15_DUMP_PPM[1] * m).max(0.0);
             self.f15_take(FUSELAGE, [true; 2], F15_DUMP_PPM[2] * m);
         }
-        // Tank 1 and the wings into the feed tanks; the tank 1 pump stops with the slipway open, the left wing's with
-        // its failure: gravity then.
+        // Tank 1 and the wings into the feed tanks; the tank 1 pump stops with the slipway open or with its
+        // failure, the left wing's with its own: gravity then.
         let t1_full = self.cap[FUSELAGE][L] + self.cap[FUSELAGE][R];
         let kick = self.lb[FUSELAGE][L] + self.lb[FUSELAGE][R] > t1_full - F15_CG_KICK_LB;
         for s in [L, R] {
             let room = self.cap[RSVR][s] - self.lb[RSVR][s];
             let rate = |pump: bool| if pump { F15_PUMP_PPH } else { F15_GRAVITY_PPH } * dt_h / 4.0;
-            let r1 = rate(i.main_power && !i.slipway_open);
+            let r1 = rate(i.main_power && !i.slipway_open && !sw.tank1_failed);
             let rw = rate(i.main_power && !(sw.pump_failed && s == L));
             let (t1, w) = (self.lb[FUSELAGE][s], self.lb[WING][s]);
             let share = if kick || t1 + w <= 0.0 { 1.0 } else { t1 / (t1 + w) };
