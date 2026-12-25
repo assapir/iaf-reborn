@@ -246,6 +246,24 @@
     0.0
    ]
   },
+  "caution_0_4": {
+   "key": "jet_l_bst_pump",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_4": {
+   "key": "jet_l_bst_pump_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "caution_0_6": {
    "key": "jet_mode4",
    "hide": false,
@@ -354,6 +372,24 @@
     0.0
    ]
   },
+  "caution_0_12": {
+   "key": "jet_l_bleed_air",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_12": {
+   "key": "jet_l_bleed_air_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "caution_0_13": {
    "key": "jet_fuel_low",
    "hide": false,
@@ -365,6 +401,60 @@
   },
   "unlit_caution_0_13": {
    "key": "jet_fuel_low_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_0_14": {
+   "key": "jet_ecs",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_14": {
+   "key": "jet_ecs_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_1": {
+   "key": "jet_jfs_low",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_1": {
+   "key": "jet_jfs_low_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_2": {
+   "key": "jet_r_bst_pump",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_2": {
+   "key": "jet_r_bst_pump_unlit",
    "hide": false,
    "colour": [
     0.0,
@@ -473,6 +563,24 @@
   },
   "unlit_caution_1_9": {
    "key": "jet_cas_roll_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_10": {
+   "key": "jet_r_bleed_air",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_10": {
+   "key": "jet_r_bleed_air_unlit",
    "hide": false,
    "colour": [
     0.0,
