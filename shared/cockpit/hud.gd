@@ -830,7 +830,7 @@ func real_hud() -> Dictionary:
 		"roll": st.get("roll", 0.0),
 		"mach": st.get("mach", 0.0),
 		"g": st.get("g", 1.0),
-		"inset": cockpit.layout.get("HUD", {}).get("Inset"),  # the Baz's narrow glass (the layout's own; null: none)
+		"fit": _scales_fit(),
 		"no_g": cockpit.hud_vi,  # the F-15C's VI master mode (TO 1F-15A-1: the g in every mode but VI)
 		"g_limit": cockpit.ows_g if cockpit.ows_g > 0.0 else st.get("g_limit", 9.0),
 		"aoa": st.get("aoa", 0.0),
@@ -1817,6 +1817,13 @@ func _f15_cg():
 		return null
 	var kt: int = cockpit.ufc.cg(cockpit.ufc_nav())
 	return float(kt) if kt >= 0 else null
+
+
+## The layout's own fit of the F-15A/C HUD's scales to its glass (the Baz's [HUD] Inset, ScalesY, ScalesHalf and RowsY;
+## crates/iaf-avionics real_hud/mod.rs Fit); null: the display's own places.
+func _scales_fit() -> Variant:
+	var h: Dictionary = cockpit.layout.get("HUD", {})
+	return {"inset": h.Inset, "y": h.ScalesY, "half": h.ScalesHalf, "rows": h.RowsY} if h.has("ScalesY") else null
 
 
 ## The real FCR's AGR slant range (m), null without one (radar.rs ground_controls).

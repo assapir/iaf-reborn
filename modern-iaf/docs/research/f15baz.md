@@ -836,8 +836,23 @@ These controls only move, each for its own reason (**open**):
 
 - **HUD:** the F-15A/C's ([../../../docs/real-hud.md](../../../docs/real-hud.md)) without the F-15E's target designator
   from a pod, laser and terrain-following symbols. The load factor shows in tenths in every mode except VI (TO
-  1F-15A-1). The steering source's name is in the navigation window. The scales stand further in from the sides than on
-  the original game's glass (`Inset` in the layout), so that a five-digit altitude stays on the narrower glass.
+  1F-15A-1). The steering source's name is in the navigation window. The scales are fitted to the
+  Baz's own glass (`Inset`, `ScalesY`, `ScalesHalf`, `RowsY` in the layout `tools/f15c/cockpit.json`; `Fit` in
+  `real_hud/f15.rs`): further in from the sides, higher, and three quarters of their height on the original game's
+  glass, so that a five-digit altitude, the heading and the text rows stay on the glass and over the camera's box. The
+  order of the symbols is the flight manual's.
+  - The text rows stand clear of the lower pane's two edges, which cross the view: three rows between them, and a
+    fourth under the lower one for `GSUP` / `GSDN`, `IN RNG` and `TMR`. TO 1F-15A-1 shows no air-to-air HUD, so the
+    last two's place is ours.
+  - With the gear down the AoA scale's numbers stand outboard of its line, and it takes the lower 0.62 of the airspeed
+    scale, as fig. 1-15 draws it.
+  - The ladder's angles, the velocity vector and the gun cross keep their true scale. The ladder's bars and the horizon
+    line end inside the scales, at 0.50 and 0.75 of the scales' distance from the centre, as TO 1F-15A-1 figs. 1-14 and
+    1-15 (pp. 1-71, 1-72) draw them. A bar's number that would lie on the AoA scale's numbers or on a row is left out
+    (inferred: the figures show no such case).
+  - In level flight the 5° dive bar lies at or under the glass's foot, 6.6° under the eye's level. **Open:** the real
+    HUD's field of view; TO 1F-15A-1 gives no figure.
+  - `test_f15c_avionics.gd` checks every mode at its widest values from the seat.
 - **Helmet:** the DASH[^twz-f15d], as the shared helmet code draws it.
 - **Jammer:** the EL/L-8222 pod's. It works only while the pod hangs on the jet, the player's or an AI jet; its
   strength is the Ra'am's (inferred: no figure is public).

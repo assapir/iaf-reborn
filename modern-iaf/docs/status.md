@@ -1770,7 +1770,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15C Baz's displays and avionics (2026-12-24, [research/f15baz.md](research/f15baz.md) §11):** the radar scope,
   the round warning scope, the colour display's menu, the up-front control display with its keys, the HUD, the radar
   panel, IFF and interrogator, data link, the EL/L-8222's jammer, INS / GPS, TACAN, ILS and the F-15C's voice set, on
-  the Ra'am's code with the Baz's data. `test_f15c_cockpit.gd` and `test_f15c_avionics.gd` fly it; the Jet list keeps it
+  the Ra'am's code with the Baz's data. The HUD's scales, rows and ladder fit the Baz's own combiner glass in every
+  mode. `test_f15c_cockpit.gd` and `test_f15c_avionics.gd` fly it; the Jet list keeps it
   SOON. Open, for want of a source: the display rockers, two keys under the up-front display, the navigation keypad's
   and the built-in test panel's legends, the radar panel's SPL and CONTR, the WPN page, the overload warning system, and
   the NCTR and EWWS.

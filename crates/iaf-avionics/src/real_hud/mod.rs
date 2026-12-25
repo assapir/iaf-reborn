@@ -225,6 +225,17 @@ impl Field {
     }
 }
 
+/// The F-15A/C HUD's scales on a glass smaller than their own field (HUD px; the cockpit layout's [HUD] `Inset`,
+/// `ScalesY`, `ScalesHalf`, `RowsY`): how far in from the field's sides they stand, the airspeed and altitude scales'
+/// centre row and half their height, and the baseline of the first text row under them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Fit {
+    pub inset: f64,
+    pub y: f64,
+    pub half: f64,
+    pub rows: f64,
+}
+
 /// The locked target: range (m), closure (m/s, positive closing), its HUD point (None: behind the view).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Target {
@@ -412,9 +423,8 @@ pub struct Input {
     /// and its VI master mode, the only one without the g (TO 1F-15A-1 section I).
     pub steer: Option<String>,
     pub no_g: bool,
-    /// How far in from the glass's sides the F-15A/C HUD's scales stand (HUD px; the cockpit layout's [HUD] `Inset`),
-    /// None the display's own.
-    pub inset: Option<f64>,
+    /// The F-15A/C HUD's scales fitted to a cockpit's own glass; None: the display's own places.
+    pub fit: Option<Fit>,
     /// The F-15E HUD's command ground speed (kt) under the AoA, while the UFC's DATA 2 selects CG (TO p. 1-63).
     pub cg_kt: Option<f64>,
     pub aoa_deg: f64,
@@ -710,9 +720,10 @@ enum Zenith {
 /// How the ladder's rungs look.
 #[derive(Clone, Copy, Debug)]
 struct LadderStyle {
-    /// Rung half: gap from the centre line (the horizon's too) and length (px); the horizon's length.
+    /// Rung half: gap from the centre line and length (px); the horizon's.
     gap: f64,
     len: f64,
+    horizon_gap: f64,
     horizon_len: f64,
     tip: f64,
     /// The tips at the rungs' inner ends (F-35) instead of the outer ends (F-15, F-16).
@@ -761,8 +772,8 @@ fn ladder(p: &mut Vec<Prim>, i: &Input, fpm: P, f: Field, s: LadderStyle) {
         }
         if deg == 0 {
             for side in [-1.0, 1.0] {
-                let end = at(side * (s.gap + s.horizon_len), v);
-                p.push(line(at(side * s.gap, v), end));
+                let end = at(side * (s.horizon_gap + s.horizon_len), v);
+                p.push(line(at(side * s.horizon_gap, v), end));
                 if s.horizon_tabs {
                     p.push(line(end, (end.0 - s.tip * ev.0, end.1 - s.tip * ev.1)));
                 }

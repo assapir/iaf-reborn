@@ -3,6 +3,7 @@
 # - the radar scope and the round warning scope draw their own formats, inside the glass; the armament page names the
 #   Baz's stations;
 # - the radar panel's knobs and the steering knob work the radar, the HUD and the mechanical HSI; VI hides the g;
+# - the HUD's scales and rows stay on the combiner glass seen from the seat, at their widest, in every mode;
 # - AIM-7Ms are ready with a tank aboard (its waiver) and with the conformal tanks;
 # - the jammer works only while the EL/L-8222 hangs on the jet, an AI Baz's too; no missile approach warner; the
 #   interrogator;
@@ -57,6 +58,7 @@ func run() -> void:
 	tv.flight.start(s.own_dir(), tv.player.fm_section, pos, Vector3(0, 0, st0.heading), vel, flags)
 	await fly(tv, 1.0)
 	_scopes(tv)
+	await _hud_on_glass(tv)
 	await _stores(tv)
 	await _radar(tv)
 	await _steering(tv)
@@ -66,6 +68,48 @@ func run() -> void:
 	_ai_jammer(tv)
 	await _ew(tv)
 	tv.queue_free()
+	await frames(5)
+
+
+## The Real HUD on its combiner (tools/f15c/cockpit.json [HUD]) at the wide view and zoomed in: every scale and row at
+## its widest inside the glass seen from the seat, in NAV, ILS with the gear down, the radar missile, the Python, the
+## gun, a GPS bomb and the gun on the ground. The field's corners and the world-fixed symbols may leave the glass.
+func _hud_on_glass(tv: Node) -> void:
+	var was: Vector2i = await project_window()
+	var c = tv.cockpit
+	for zoom in [c.ZOOM_MIN, c.ZOOM_MAX]:
+		c.zoom = zoom
+		await frames(5)
+		var ins: Array = widest_real_hud_inputs(c.hud)
+		var strafe: Dictionary = ins[0].duplicate(true)
+		strafe.weapons.hud_mode = 4
+		ins.append(strafe)
+		for i in ins:
+			i.gear_down = false
+		for y in [5.0, -5.0]:
+			var ils: Dictionary = ins[0].duplicate(true)
+			ils.merge({"gear_down": true, "ils": Vector2(10.0, y), "steer": "ILS-N"}, true)
+			ins.append(ils)
+		for i in ins:
+			i.g = -9.0
+			var off := {}
+			for alt in range(49500, 50000, 50):  # the scales' labels at every place they pass
+				i.alt_ft = float(alt)
+				i.kcas = 800.0 + (alt - 49500) / 10.0
+				i.heading = 330.0 + (alt - 49500) / 50.0
+				for p in ClassDB.instantiate("IafRealHud").frame(c.hud._field(), i).outer:
+					var pts := real_hud_points(c.hud, {"outer": [p]})
+					if not pts.all(func(q): return Geometry2D.is_point_in_polygon(c.hud.position + q, c.hud_clip)):
+						off[String(p.get("text", p.k))] = true
+			check(
+				c.hud_on_glass and off.is_empty(),
+				(
+					"the HUD on the glass, mode %d%s, zoom %.1f (outside: %s)"
+					% [i.weapons.hud_mode, " with the gear down" if i.gear_down else "", zoom, off.keys()]
+				)
+			)
+	c.zoom = c.ZOOM_MIN
+	root.size = was
 	await frames(5)
 
 
@@ -140,7 +184,8 @@ func _steering(tv: Node) -> void:
 	for at in want:
 		await _turn(tv, "BAZ_STEER_MODE", at)
 		check(c.steering() == want[at], "the steering knob at %d: %s" % [at, c.steering()])
-		check(_hud_says(tv, want[at]), "the HUD's NAV window: %s" % want[at])
+		var word: String = want[at].replace("-", "")  # as TO 1F-15A-1 fig. 1-15 draws it
+		check(_hud_says(tv, word), "the HUD's NAV window: %s" % word)
 	await _turn(tv, "BAZ_STEER_MODE", 0.0)
 	var stp: Dictionary = c.steer_bearing()
 	var hands: Dictionary = c.hsi_hands()

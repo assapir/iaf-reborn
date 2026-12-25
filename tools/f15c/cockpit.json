@@ -1,16 +1,19 @@
 {
- "_doc": "Modern IAF's F-15C Baz layout for the 3D cockpit (ours; modern-iaf/docs/cockpit.md §4), for modern-iaf/data/planes/f15c/cockpit/: that folder makes the unit a plane a player can pick (sim_settings.gd _planes), so the file waits here until the jet's end-to-end pieces are in (research/f15baz.md §8). No panel art, [MFD] Frame mpd: the radar scope, the warning scope and the lower left display, fitted by the definition's displays (research/f15baz.md §11). [HUD] in the layout's px (686.2 px focal length): the combiner glass seen from the eye (HUD_glass of shared/extra/models/cockpit3d/f15c.glb: 16.8 cm wide, from 9 deg under to 7 deg over the eye's level, 0.58 to 0.62 m ahead), half width 686.2 tan 8 = 96 px, its middle 1 deg under the boresight's row (16): CenterY 4, half height 95 px; TopBorder 86 keeps the heading scale's end labels under the glass's cut upper corners. Inset 27: the scales stand that far in from the sides, so that a five-digit altitude stays on the glass. The gun cross 2 deg over the boresight and the gun line as the F-15I's.",
+ "_doc": "Modern IAF's F-15C Baz layout for the 3D cockpit (ours; modern-iaf/docs/cockpit.md §4), for modern-iaf/data/planes/f15c/cockpit/: that folder makes the unit a plane a player can pick (sim_settings.gd _planes), so the file waits here until the jet's end-to-end pieces are in (research/f15baz.md §8). No panel art, [MFD] Frame mpd: the radar scope, the warning scope and the lower left display, fitted by the definition's displays (research/f15baz.md §11). [HUD] in the layout's px (686.2 px focal length, y down from the HUD's centre, 12 px under the eye's level): the combiner glass seen from the eye (HUD_glass of shared/extra/models/cockpit3d/f15c.glb) has its top edge at y -78, 28 px either side, its cut corners end at -48, 86 px either side, and its foot is at 67, 71 px either side; the camera's box hides its lower right corner from y 48.8 down, 37 px outward; the lower pane's ground edges cross it at 9 to 11 and 39 to 41. The field: 73 px either side, -78 to 67. Inset, ScalesY and ScalesHalf: the airspeed and altitude scales' place on that glass, over the upper edge; RowsY the first text row under them, three rows between the edges and one under the lower: so that a five-digit altitude, the heading and the rows under the scales stay on it, over the camera (crates/iaf-avionics/src/real_hud/f15.rs). The gun cross 2 deg over the boresight and the gun line as the F-15I's.",
  "image_scale": 4,
  "HUD": {
   "BorePositionY": 16,
   "GunRetPositionY": 40,
   "GunElevationDeg": 1.978,
   "CenterY": 4,
-  "LeftBorder": 96,
-  "RightBorder": 96,
-  "TopBorder": 86,
-  "BottomBorder": 95,
+  "LeftBorder": 73,
+  "RightBorder": 73,
+  "TopBorder": 78,
+  "BottomBorder": 67,
   "Inset": 27.0,
+  "ScalesY": -24.0,
+  "ScalesHalf": 27.0,
+  "RowsY": 18.4,
   "Dash": 1
  },
  "MFD": {

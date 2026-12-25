@@ -207,6 +207,7 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
         let style = LadderStyle {
             gap: i.deg(1.4),
             len: i.deg(2.6),
+            horizon_gap: i.deg(1.4),
             horizon_len: i.deg(4.2),
             tip: i.deg(0.35),
             inner_tips: false,

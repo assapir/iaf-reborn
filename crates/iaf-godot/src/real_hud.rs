@@ -10,7 +10,7 @@ use iaf_avionics::gps::Lar;
 use iaf_avionics::hud;
 use iaf_avionics::missile::Dlz;
 use iaf_avionics::real_hud::{
-    AcmCue, Align, AltSwitch, Delay, Field, FpmSwitch, GpsCue, Hobs, Input, Jet, P, Panel, Prim, RealHud, Scales,
+    AcmCue, Align, AltSwitch, Delay, Field, Fit, FpmSwitch, GpsCue, Hobs, Input, Jet, P, Panel, Prim, RealHud, Scales,
     Steerpoint, Target, Velocity, Weapons,
 };
 
@@ -272,7 +272,10 @@ fn input_of(i: &VarDictionary) -> Input {
         ralt_off: get::<bool>(i, "ralt_off").unwrap_or(false),
         steer: get::<GString>(i, "steer").map(|s| s.to_string()).filter(|s| !s.is_empty()),
         no_g: get::<bool>(i, "no_g").unwrap_or(false),
-        inset: get(i, "inset"),
+        fit: get::<VarDictionary>(i, "fit").map(|d| {
+            let f = |k: &str| num(&d, k).unwrap_or_default();
+            Fit { inset: f("inset"), y: f("y"), half: f("half"), rows: f("rows") }
+        }),
         cg_kt: num(i, "cg_kt"),
         vs_fpm: f("vs_fpm"),
         heading_deg: f("heading"),

@@ -48,6 +48,7 @@ pub(super) fn frame(f: Field, i: &Input) -> Frame {
         let style = LadderStyle {
             gap: i.deg(1.0),
             len: i.deg(1.8),
+            horizon_gap: i.deg(1.0),
             horizon_len: i.deg(3.0),
             tip: i.deg(0.35),
             inner_tips: false,

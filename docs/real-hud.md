@@ -283,7 +283,9 @@ Symbology:
   Barometric only (no radar altitude on the HUD). Gear down: 300 ft window, 20 ft ticks.
 - Heading: top edge between the scales. 30° window, two-digit labels (`26 27 28`), a caret below pointing up.
 - Ladder: 5° rungs to 30° (compressed beyond), no signs. Climb rungs solid, tips down, the number at the tip; dive
-  rungs dashed, tips up. Zenith ⊖ "90", nadir ⊗.
+  rungs dashed, tips up. Zenith ⊖ "90", nadir ⊗. On the page of figs. 1-14 and
+  1-15[^f15-1] the rungs end at half the scales' distance from the centre and the horizon at 0.72 to 0.79 of it; a rung
+  crosses the heading scale and stands above it, with no blanking.
 - Velocity vector: a circle with wings and fin; it flashes when caged / out of the FOV. The aircraft symbol `-W-`
   sits above it.
 - Gun cross `+`: shown only with Master Arm on.
@@ -294,8 +296,9 @@ Symbology:
   minutes to go).
 - Steering: a bank steering bar.
 - ILS (ILS/NAV or ILS/TCN steering mode, fig. 1-15 and p. 1-70)[^f15-1]: the steering mode reads `ILS-N` / `ILS-T` in
-  the NAV window and `CSET` flashes 10 s. The integrated flight director: the bank steering bar (to the localizer) and
-  the pitch steering bar, which joins it as a cross once the glide slope's centre is captured. Before that, within
+  the NAV window (the text's spelling; the figure draws `ILSN` / `ILST`, as Modern IAF's Baz
+  shows it) and `CSET` flashes 10 s. The integrated flight director: the bank steering bar (to the localizer) and the
+  pitch steering bar, which joins it as a cross once the glide slope's centre is captured. Before that, within
   about 0.6° of the glide slope, `GSUP` or `GSDN` shows (the jet below / above it). `MKR` flashes over a marker
   beacon. The manual's figure shows the cross near the aircraft symbol; it gives no bar scale.
 - A-A[^f15-1][^twz-f15]: the TD box; the ASE (allowable steering error) circle with a steering dot; a range scale

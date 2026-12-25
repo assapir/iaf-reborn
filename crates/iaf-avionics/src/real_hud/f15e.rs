@@ -67,6 +67,7 @@ fn ladder_style(i: &Input) -> LadderStyle {
     LadderStyle {
         gap: i.deg(1.2),
         len: i.deg(2.4),
+        horizon_gap: i.deg(1.2),
         horizon_len: i.deg(5.0),
         tip: i.deg(0.35),
         inner_tips: false,
