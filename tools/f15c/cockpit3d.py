@@ -752,7 +752,7 @@ def low_left(mats):
                                                           "axis": r.face_axis(gm, (1, 0, 0)), "factor": -30.0, "offset": 15.0}])
     f35.put_push("BAZ_TONE_SIL", pg(573, 1213), mats, "f15i/console/baz_tone_sil", w=0.009, round_=True)
     f35.put_toggle("PITCH_RATIO", pg(631, 1222), mats, "f15i/pitch-ratio", modelled=1.0, length=0.011)
-    f35.put_toggle("HOOK", pg(488, 1105, 0.0, "WL"), mats, "f15i/hook", modelled=0.0)
+    f35.put_toggle("HOOK", pg(488, 1117, 0.0, "WL"), mats, "f15i/hook", modelled=0.0)
     stripes("emerg_lg", 434, 1112, 62, 22, 0.0008, mats, "WL")
     plate("emerg_lg_tag", rect(406, 1127, 462, 1139), -0.001, 0.0008, mats.dial, "WL", bevel=0)
     r.printed(lambda u, v: pg(u, v, 0.0008, "WL"), 434, 1133, "EMERG LG", 5 * S, mats.label, "lbl_front")
@@ -1186,12 +1186,13 @@ def walls(mats):
             r.band(g, mats.hatg, Vector((0.35, 1.0, 0.25)).normalized(), (y,), 0.0060)
         parts.append(g.name)
         parts.append(kit.box("canopy_jett_unlock", (0.021, 0.004, 0.004), (0.007, 0.024, 0.007), mats.needle, bevel=0.002).name)
-        parts.append(kit.box("canopy_jett_stem", (-0.004, -0.032, -0.004), (0.012, 0.022, 0.014), mats.knob, bevel=0.003).name)
+        parts.append(kit.box("canopy_jett_stem", (0.001, -0.018, -0.004), (0.009, 0.018, 0.010), mats.knob, bevel=0.0025).name)
     f35.placed(wall, grip)
-    kit.sweep("canopy_jett_arm", mats.knob, kit.rounded_rect(0.020, 0.030, 0.004),
-              [(-0.379, 0.602, -0.496), (-0.387, 0.612, -0.535), (-0.392, 0.622, -0.568)], ref=(0, 1, 0))
-    kit.sweep("canopy_jett_bracket", mats.knob, kit.rounded_rect(0.012, 0.016, 0.003),
-              [(-0.392, 0.622, -0.560), (-0.450, 0.640, -0.566)], ref=(0, 0, 1))
+    # Its arm is a thin rod, as the 2005 photo shows it: the hook switch and the flap lights stay in sight beside it.
+    kit.sweep("canopy_jett_arm", mats.knob, kit.rounded_rect(0.008, 0.010, 0.003),
+              [(-0.374, 0.602, -0.490), (-0.3785, 0.612, -0.535), (-0.383, 0.622, -0.568)], ref=(0, 1, 0))
+    kit.sweep("canopy_jett_bracket", mats.knob, kit.rounded_rect(0.008, 0.010, 0.003),
+              [(-0.383, 0.618, -0.5685), (-0.394, 0.660, -0.588)], ref=(0, 0, 1))
     f35.put_push("CANOPY_JETT", wall, mats, "f15i/canopy/jettison", pull=True, travel=f35.PULL_M, parts=parts)
     f35.REG["CANOPY_JETT"]["anim"][0]["axis"] = f35.gltf(Vector((0.0, -1.0, 0.0)))
     r._latching("CANOPY_JETT")

@@ -336,7 +336,7 @@ foldouts give their places and words[^to-a1], a public domain photo of an F-15A'
 | pedestal | standby airspeed, attitude and altimeter; an air outlet between circuit breakers | 2005, TO |
 | lower left | gear lights and handle, tone silence, pitch ratio gauge and switch, hook, emergency gear handle, flap lights, radio call plate | 2005, TO |
 | lower right | starter handle, cabin altimeter, caution lights, emergency vent handle | 2005, TO |
-| left wall | a plate with printed lines between large fasteners, under the windscreen's sill ahead of the bow's foot (its words cannot be read); the canopy jettison grip, yellow with black bands | 2005 |
+| left wall | a plate with printed lines between large fasteners, under the windscreen's sill ahead of the bow's foot (its words cannot be read); the canopy jettison grip, yellow with black bands, on a thin black rod, so that the hook switch and the flap lights under it stay in sight | 2005 |
 | right wall | a unit with three windows and a guarded yellow switch under the hood's end (its use inferred: countermeasures); from it to the bow's foot, three small checklist cards in a row along the sill; the canopy handle: a black lever; behind it the ribbed green oxygen hose and its black cable, their coupling on the rail | 2005 |
 | both walls | riveted sheet with frames, stringers and a clamped bundle of cables; a moulding along the rail's inner edge, worn to the metal | 2005 (the cables' run inferred) |
 | knobs | light blue-grey on the consoles and at the steer mode; the displays' dark | 2005, 2024 |
