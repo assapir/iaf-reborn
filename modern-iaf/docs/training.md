@@ -308,7 +308,10 @@ not in the key list), runs it all at once
 | engine stopped (`set_engine_on(false)`, the ejection) | winds down as after a flame-out (phase "rundown", then "off"): the ENGINE and HYD/OIL cautions light; a new command starts from the beginning | the same | inferred |
 
 The F-15I's is the F-16's with TO 1F-15E-1's own two figures: the throttles to IDLE at 18 % RPM and the generators
-on line at 56 to 58 % (57 % here; `start.rs` `RAAM_JFS`); its times are the F-16's (inferred). Its avionics step is
+on line at 56 to 58 % (57 % here; `start.rs` `RAAM_JFS`); its times are the F-16's (inferred). The F-15s have no
+battery: the main power step is their GEN switches at ON, the starter step needs no power, and the jet is dark until the
+emergency generator comes on at 18 % RPM ([flight-model.md](flight-model.md) §9.25). The Baz's generators come on line
+at 44 %, and its INS aligns in 3 minutes at STOR and 9½ at GC (`BAZ_JFS`). The F-15I's avionics step is
 the three displays' power rockers and the HUD's BRT knob (the F-15 has no avionics master switch; TO p. 2-8); the
 up-front controls, the armament and the WSO's targeting pod come with the generators (`powered`;
 [../../docs/f15i.md](../../docs/f15i.md) §4.1). The F-35I's engine steps are the F-16's: no public
@@ -404,6 +407,7 @@ and `master_fuel_off_flames_the_engine_out`), after the throttle to OFF or a fla
 | JFS-assisted airstart | below 12 %: the starter, then the throttle at 20 %, as on the ground; the F-16's JFS only below 20,000 ft and 400 KCAS (else the fault `starter_envelope`) | the dash-1's airstart, as the F-16 manual chapter quotes it (secondary)[^boltepu][^f16num] |
 | F-16 EPU | starts by itself with the generators off line in flight (the EPU switch at NORM, cockpit3d.gd `_epu`); while it runs the displays and the avionics stay up (`IafFlight.set_epu`); its 10 minutes of hydrazine spent, or the switch at OFF, they go dark | "approximately 10–15 minutes" (secondary)[^boltepu]; the hydrazine's 10 min as the gauge (cockpit.md) |
 | F-35I IPP | keeps the displays up in the air with no limit | inferred: the IPP is the jet's only power source besides the engine's generator; no figure is public |
+| the F-15s' JFS | inside their TOs' figure 3-1: up to 450 KCAS below 15,000 ft and 325 KCAS below 20,000 ft, under 120 KCAS only below 10,000 ft, less with the centreline pylon ([flight-model.md](flight-model.md) §9.25) | the JFS assisted airstart, TO 1F-15A-1 p. 3-15, TO 1F-15E-1 p. 3-16 |
 | F-15I emergency generator | one engine out, the other's generator carries the jet; with both generators off line in the air the emergency generator, on the utility hydraulic pumps, comes on by itself (EMER GEN at AUTO) or by hand (MAN) and keeps the displays and the avionics up (the real jet's front MPCD alone; twin.rs) | TO 1F-15E-1 pp. 1-18A, 3-23[^raam-to] |
 | MiG-29A | no emergency power: the displays go at 52 % | inferred: none sourced |
 
@@ -1133,9 +1137,9 @@ the recording gets a `failure` event with its id.
 | hydraulic system A (`hyd_a`) | the F-16s | HYD/OIL PRESS, HYD PRESS A at zero, ISA ALL FAIL on the fault list, FLCS FAULT | the speed brakes stay where they are; the flight controls fly on B | land as soon as practical, straight in | p. 3-123[^haf3] |
 | PC1 (`hyd_a`) | the F-15I | PC1's gauge at zero | none: the flight controls fly on PC2 and the utility system; the speed brake works (it is on the utility system) | none ("a failure of a single hydraulic system is not considered a critical item"); land as soon as practical | p. 3-32[^raam-to] |
 | hydraulic system B (`hyd_b`) | the F-16s | HYD/OIL PRESS, HYD PRESS B at zero, ISA ALL FAIL, FLCS FAULT | the gear handle no longer moves the gear; no nose wheel steering (the nose wheel casters, inferred); the brakes on the accumulators, 75 s of braking | ALT GEAR pulled lowers the gear (`IafFlight.set_alt_gear`); one steady brake application | p. 3-123[^haf3] |
-| UTL A (`hyd_b`) | the F-15I | MASTER CAUTION and the voice's "Caution"; the UTL A caution's light is the caution lights' work (twin.rs `rls_off`) | the gear handle no longer moves the gear; the speed brake closes by air pressure (p. 3-26); no brakes, no holding brake (inferred) and the nose wheel castering until the emergency brake/steering handle is pulled | the emergency gear handle lowers the gear (once pulled it stays pulled); after the nose wheel is down, the emergency brake/steering handle (`f15:emer_brake`): the brakes and steering on the JFS accumulator, kept charged by UTL B | p. 3-32, section I "Emergency brake system"[^raam-to] |
+| UTL A (`hyd_b`) | the F-15I | MASTER CAUTION and the voice's "Caution"; the UTL A caution's light is the caution lights' work (twin.rs `rls_off`) | the gear handle no longer moves the gear; the speed brake closes by air pressure (p. 3-26); no brakes, no holding brake (inferred) and the nose wheel castering until the emergency brake/steering handle is pulled | the emergency gear handle lowers the gear (its RESET leaves it down); after the nose wheel is down, the emergency brake/steering handle (`f15:emer_brake`): the brakes and steering on the JFS accumulator, kept charged by UTL B | p. 3-32, section I "Emergency brake system"[^raam-to] |
 | main generator (`gen_main`) | all | MAIN GEN and ELEC SYS (the F-35I: ELEC FAIL on the ICAWS), GEN MAIN FAIL | the F-16s: the standby generator carries the jet; the F-35I (one starter/generator): its IPP holds the displays in the air | ELEC CAUTION RESET (the generator stays failed), land as soon as practical | pp. 3-43, 3-44[^haf3]; the F-35I's: inferred |
-| left generator (`gen_main`) | the F-15I | the L GEN and EMER BST ON lights on the caution lights panel, MASTER CAUTION | the right generator carries the jet; the emergency generator comes on in AUTO | the GEN switch cycled (it stays failed), then OFF; land as soon as practical | p. 3-23, "Generator failure"[^raam-to]; which side fails is inferred |
+| left generator (`gen_main`) | the F-15I | the L GEN and EMER BST ON lights on the caution lights panel, MASTER CAUTION | the right generator carries the jet; the emergency generator comes on in AUTO | the GEN switch cycled: it comes back once its fault is over (30 s, inferred), else OFF; land as soon as practical | p. 3-23, "Generator failure"[^raam-to]; which side fails is inferred |
 | main and standby generators (`gen_both`) | the F-16s | MAIN GEN, STBY GEN, ELEC SYS; EPU run and AIR | the generators off line: the displays drop, the EPU starts by itself and brings them back while its hydrazine lasts (§7.2) | check EPU run, land as soon as possible | p. 3-44[^haf3] |
 | both generators (`gen_both`) | the F-15I | the displays stay up; the L GEN, R GEN and EMER BST ON lights on the caution lights panel, MASTER CAUTION | the emergency generator holds the essential buses and the displays (§7.2) | the displays checked on, the GEN switches cycled; land as soon as possible | p. 3-23, "Double generator failure"[^raam-to] |
 | the generators and the EPU's automatic start (`gen_epu`) | the F-16s | as `gen_both`, EPU run and AIR dark, the displays dark | the EPU gets no automatic start | EPU switch to ON: it runs and the displays come back | p. 3-44 ("manually turning the EPU on may correct this failure")[^haf3] |
@@ -1352,7 +1356,7 @@ spot, the wind calm, the sky clear:
 
 | Lesson | Time | The card it asks for | Calls asked | Ends |
 |--------|------|----------------------|-------------|------|
-| 1.1 Cockpit and power | 08:00 | BEFORE STARTING ENGINE; the F-16s' lamp tests (FIRE & OHEAT, MAL & IND) and MAIN PWR OFF, the F-35I's battery, IPP, self test, HMD, cautions and BATT OFF, the F-15I's generators, FIRE EXT TEST, LT TEST and `gen_off` | radio check | `called:radio_check`, `power_off` |
+| 1.1 Cockpit and power | 08:00 | BEFORE STARTING ENGINE; the F-16s' lamp tests (FIRE & OHEAT, MAL & IND) and MAIN PWR OFF, the F-35I's battery, IPP, self test, HMD, cautions and BATT OFF, the F-15s' generator switches, EXT PWR RESET, FIRE EXT TEST, LT TEST and EXT PWR OFF | radio check | `called:radio_check`, `power_off` |
 | 1.2 Engine start and INS | 08:00 | the start-up to BEFORE TAXI's INS and canopy, then the shutdown | start-up | `aligned` (F-35I: `item:canopy`), `engine_off`, `power_off` |
 | 1.3 Taxi and radio | 08:00 | the start-up, BEFORE TAXI, AFTER LANDING and the shutdown | start-up, taxi | `parked`, `engine_off`, `power_off` |
 | 1.4 At night | 21:00 | 1.3's with the night lighting (F-16s and F-15I: `interior_lights`; F-35I: `hmd_night` in place of `hmd`) | start-up, taxi | `parked`, `engine_off`, `power_off` |
@@ -1365,8 +1369,9 @@ done) are as built (Approvals A142; the user, 29 November 2026).
 lines up (its `clearances` hold `takeoff`, so a roll fails it). The F-16s' 1.1 stays on the battery: the displays
 and the HUD need the engine's generators, which 1.2 brings. The F-35I's 1.1 powers down with BATT to OFF, the card's
 one power-down item (ENGINE SHUTDOWN, §12): BATT off takes all power and stops the IPP with it (inferred). The
-F-15I's generator switches are the sim's one main power, as a battery (docs/f15i.md §4.1): its lessons end dark with
-GEN L and R at OFF, the card's lesson-only `gen_off`; it taxies with the canopy open, so 1.2 alone closes it. The
+F-15s have no battery: their 1.1 runs on external power (the card's lesson-only `ext_pwr` and `ext_pwr_off`), and so does
+their night start, for the cockpit's lights. In 1.2 to 1.5 the jet goes dark by itself as the engines run down, so those
+lessons end with GEN L and R at OFF, `item:gen_off`. They taxi with the canopy open, so 1.2 alone closes it. The
 instructor speaks as a person: short, warm sentences in the
 first-person plural, gender-neutral in Hebrew ("היום נתניע את המנוע וניישר את ה-INS"), each naming the next task,
 in 1.1 and 1.2 with its switch and the panel it is on (Approvals A224, the user, 22 December 2026) and elsewhere

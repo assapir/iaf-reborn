@@ -55,7 +55,7 @@
     "end": [
       "aligned",
       "engine_off",
-      "power_off"
+      "item:gen_off"
     ],
     "clearances": [
       "startup",

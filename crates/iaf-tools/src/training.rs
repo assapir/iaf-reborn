@@ -91,6 +91,11 @@ const STRINGS: &[(&str, &str, &str)] = &[
     // The start-up checklist's faults (iaf_flight start.rs `press`) and skipped steps.
     ("no_power", "The starter had no power: the main power was off.", "למתנע לא היה מתח: המתח הראשי היה כבוי."),
     (
+        "jfs_switch",
+        "The JFS handle was pulled with the JFS switch at OFF: it did not start.",
+        "ידית ה־JFS נמשכה כשמתג ה־JFS ב־OFF: ה־JFS לא הופעל.",
+    ),
+    (
         "hot_start",
         "Hot start: the throttle went to idle below 20 % RPM; the engine was shut down.",
         "המצערת הועברה לסרק מתחת ל־20% סל\"ד (Hot start); המנוע כובה.",

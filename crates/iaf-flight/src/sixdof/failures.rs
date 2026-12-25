@@ -213,6 +213,11 @@ pub const ACCUMULATOR_S: f64 = 75.0;
 /// A circuit B leak's time from circuit A shut to A restored and B shut, s (inferred: the TO gives none).
 pub const RLS_B_S: f64 = 5.0;
 
+/// A failed F-15 generator's fault lasts this long, s (inferred): its switch cycled later brings it back, sooner it does
+/// not (TO 1F-15A-1 p. 3-23, "Generator failure": "CYCLE", then OFF if it is still failed; p. 1-19: the fault gone, the
+/// switch resets the generator; TO 1F-15E-1 p. 3-23 the same).
+pub const GEN_FAULT_S: f64 = 30.0;
+
 /// What the failures read from the flight each frame.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Inputs {
@@ -247,6 +252,8 @@ pub struct Failures {
     accumulator_s: f64,
     /// When each level-sensing circuit's leak began ([`Failures::rls_off`]'s order).
     leak_at: [Option<f64>; 6],
+    /// When the main and the standby generator (the F-15's left and right) failed; None: up.
+    gen_fault: [Option<f64>; 2],
 }
 
 impl Failures {
@@ -266,6 +273,8 @@ impl Failures {
         match f {
             Failure::EngineFire => (self.fire, self.fire_low_s, self.fire_high_s) = (true, 0.0, 0.0),
             Failure::HydB => self.accumulator_s = ACCUMULATOR_S,
+            Failure::GenMain => self.gen_fault[0] = self.gen_fault[0].or(Some(self.t)),
+            Failure::GenBoth | Failure::GenEpu => self.gen_fault = self.gen_fault.map(|g| g.or(Some(self.t))),
             Failure::Leak(c) => self.leak_at[usize::from(c)] = Some(self.t),
             _ => {}
         }
@@ -360,8 +369,13 @@ impl Failures {
 
     /// The main and the standby generator up.
     pub fn gens_ok(&self) -> [bool; 2] {
-        let both = self.on(Failure::GenBoth) || self.on(Failure::GenEpu);
-        [!both && !self.on(Failure::GenMain), !both]
+        self.gen_fault.map(|g| g.is_none())
+    }
+
+    /// The F-15's GEN switch of [`Failures::gens_ok`]'s generator `i` cycled, OFF then ON: back once its fault is over
+    /// ([`GEN_FAULT_S`]).
+    pub fn cycle_gen(&mut self, i: usize) {
+        self.gen_fault[i] = self.gen_fault[i].filter(|at| self.t - at < GEN_FAULT_S);
     }
 
     /// The EPU gets its automatic start with the generators off line ([`Failure::GenEpu`] takes it away).

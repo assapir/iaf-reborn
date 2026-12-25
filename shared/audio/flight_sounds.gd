@@ -410,15 +410,17 @@ func _update_engine2(stage: int, rpm: float, inside: bool) -> void:
 
 
 ## The F-15's one JFS for both engines (TO 1F-15E-1 p. 1-9, 2-7; IafFlightSounds.jfs_twin): it runs from the first
-## start until the second start ends, its whine dipping at each clutch engagement and 8 % higher while coupled; a
-## light-off thump for each engine. SFX_JFS_F15 is the free-running JFS (freesound 221664, sound.md §1.4).
+## start until both engines run or its switch goes OFF (IafFlight.twin_power `jfs_gen`), its whine dipping at each
+## clutch engagement and 8 % higher while coupled; a light-off thump for each engine. SFX_JFS_F15 is the free-running
+## JFS (freesound 221664, sound.md §1.4).
 func _jfs_twin(phases: PackedStringArray) -> void:
 	for i in 2:
 		if rules.twin_light(i, phases[i]):
 			var p := play("SFX_AB_LIGHT")
 			if p != null:
 				p.set_meta("base_volume", float(p.get_meta("base_volume")) * db_to_linear(LIGHT_OFF_DB))
-	var j: Vector2 = rules.jfs_twin(phases[0], phases[1], get_process_delta_time())
+	var runs: bool = host.flight != null and host.flight.twin_power().get("jfs_gen", false)
+	var j: Vector2 = rules.jfs_twin(phases[0], phases[1], runs, get_process_delta_time())
 	if j.x <= 0.0:
 		if _jfs != null:
 			_stop(_jfs)

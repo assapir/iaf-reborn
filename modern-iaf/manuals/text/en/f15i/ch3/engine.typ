@@ -84,7 +84,7 @@ The JFS can be started in flight to help a restart, after the other options have
 + The other engine: start, if applicable.
 + JFS: confirm OFF#to[section III, "JFS assisted restart", pages 3-15 to 3-17].
 
-#in-sim[The JFS turns an engine in flight as on the ground, with the F-16's limits (the JFS's own air-start chart is not read).]
+#in-sim[The JFS turns an engine in flight as on the ground, inside the limits of figure 3-1: up to 450~kt below 15,000~ft, 325~kt at 20,000~ft, and below 120~kt only up to 10,000~ft.]
 
 === Air inlet malfunction <emergency-inlet>
 #state("none")

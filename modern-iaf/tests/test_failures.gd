@@ -220,6 +220,23 @@ func adir(tv: Node) -> void:
 
 func raam(tv: Node) -> void:
 	var power := func() -> int: return int(tv.flight.state().get("power", 0))
+	# Parked with the gear handle UP (as after a landing on the emergency handle): RESET never raises the gear.
+	check(bool(tv.flight.state().on_ground), "F-15I: parked")
+	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
+	tv.gear_down = false
+	await fly(tv, 1.0)
+	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
+	await fly(tv, 6.0)
+	var parked: Dictionary = tv.flight.state()
+	check(
+		(
+			int(tv.flight.switch("alt_gear")) == 0
+			and bool(parked.on_ground)
+			and float(parked.gear) == 0.0
+			and tv.cockpit.gear_legs.all(func(v): return int(v) == 2)
+		),
+		"F-15I: RESET on the ground leaves the gear down (%s, gear %.2f)" % [tv.cockpit.gear_legs, parked.gear]
+	)
 	await _air(tv)
 	var emd := func() -> Array: return tv.flight.instruments([]).get("emd", [])
 	var full: Array = emd.call()
@@ -267,7 +284,7 @@ func raam(tv: Node) -> void:
 	await _fail(tv, "gen_epu")
 	await fly(tv, 3.0)
 	check(
-		not bool(tv.flight.twin_power().emer_gen) and power.call() == 1,
+		not bool(tv.flight.twin_power().emer_gen) and power.call() == 0,
 		"F-15I gen_epu: AUTO does not bring the emergency generator, the displays dark"
 	)
 	tv.cockpit_3d.clickable._system_put("emer_gen", 1.0)  # EMER GEN - MAN
@@ -290,10 +307,26 @@ func raam(tv: Node) -> void:
 	tv._press([14, 0, 0])  # the gear handle down: nothing moves
 	await fly(tv, 8.0)
 	check(not tv.cockpit.gear_legs.any(func(v): return int(v) == 2), "F-15I hyd_b: the gear handle alone leaves it up")
-	tv.cockpit_3d.clickable._system_put("alt_gear", 1.0)  # the emergency gear handle - PULL
-	tv.cockpit_3d.clickable._system_put("alt_gear", 0.0)  # let go: the gear keeps coming down
+	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)  # the emergency gear handle - PULL
 	await fly(tv, 8.0)
 	check(
 		tv.cockpit.gear_legs.all(func(v): return int(v) == 2),
 		"F-15I hyd_b: the emergency gear handle lowers it (%s)" % [tv.cockpit.gear_legs]
 	)
+	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)  # RESET: with circuit A lost the gear stays down
+	await fly(tv, 3.0)
+	check(int(tv.flight.switch("alt_gear")) == 0, "F-15I hyd_b: the emergency gear handle at RESET")
+	check(tv.cockpit.gear_legs.all(func(v): return int(v) == 2), "F-15I hyd_b: RESET leaves the gear down")
+	# With the hydraulics up: the handle lowers a gear whose handle is UP, and RESET gives it back to the gear handle.
+	await _air(tv, 0.6)
+	tv.throttle = 0.0
+	tv.brakes = true
+	await _until(tv, func(): return float(tv.flight.state().cas_kt) < 220.0, 120.0)
+	tv.brakes = false
+	tv.throttle = 0.6
+	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
+	await fly(tv, 8.0)
+	check(tv.cockpit.gear_legs.all(func(v): return int(v) == 2), "F-15I: the emergency handle lowers the gear, UP")
+	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
+	await fly(tv, 10.0)
+	check(tv.cockpit.gear_legs.all(func(v): return int(v) == 0), "F-15I: RESET, the gear back up by its handle")

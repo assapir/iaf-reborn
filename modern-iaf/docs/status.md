@@ -1787,6 +1787,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   flown by the Baz from Tel Nof with TO 1F-15A-1's steps, speeds and limits (all but low level by night and
   the dive bombs), its checklist card, its notebook pages and the instructor in a second Baz. The front end does not
   offer it while the jet is SOON.
+- **The F-15s' systems by their TOs (2026-12-25; [flight-model.md](flight-model.md) §9.25, §9.27):** the GEN switches give
+  no power by themselves (a cold jet is dark until the first engine turns, or on EXT PWR RESET), the JFS switch stays ON
+  and the handle starts it, the JFS runs in the air up to 450 kt (TO fig. 3-1), a failed generator can come back when its
+  switch is cycled, the emergency gear handle has its RESET, and the radar goes to STBY after landing. The Baz alone: 80 %
+  thrust in the secondary engine mode, its INS's 3 and 9½ minutes, and MASTER CAUTION putting out the HYDRAULIC light.
 - **The F-15C Baz's missions and campaign, behind the switch (2026-12-24, [research/f15baz.md](research/f15baz.md) §8.1,
   §8.2):** Scramble from Tel Nof (in the air, on 33L, cold in a shelter), 133 and 106 Squadrons' CAP four-ships on the
   campaign's defensive days, and the calls to the Tel Nof tower. The player sees none of it until the Baz leaves SOON,

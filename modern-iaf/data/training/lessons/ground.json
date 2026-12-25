@@ -36,15 +36,15 @@
             "jets": [
               "f15i"
             ],
-            "en": "After this lesson you can set the cockpit for the start in the checklist's order, bring the jet to power with the generator switches, test the fire and warning lights, check the radio with the tower and power the jet down.",
-            "he": "בסיום התרגול הזה תדעו להכין את תא הטייס להתנעה לפי סדר הבד\"ח, להזין חשמל במתגי הגנרטורים, לבדוק את נוריות האש והאזהרה, לבצע בדיקת קשר עם המגדל ולכבות את החשמל."
+            "en": "After this lesson you can set the cockpit for the start in the checklist's order, bring the jet to power on the ground power unit, test the fire and warning lights, check the radio with the tower and power the jet down.",
+            "he": "בסיום התרגול הזה תדעו להכין את תא הטייס להתנעה לפי סדר הבד\"ח, להזין חשמל חיצוני, לבדוק את נוריות האש והאזהרה, לבצע בדיקת קשר עם המגדל ולכבות את החשמל."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "After this lesson you can set the cockpit for the start in the checklist's order, bring the jet to power on the generator switches, test the fire and warning lights, check the radio with the tower and power the jet down.",
-            "he": "בסיום התרגול הזה תדעו להכין את התא להתנעה לפי סדר הבד\"ח, להזין חשמל במתגי הגנרטורים, לבדוק את נוריות האש והאזהרה, לבצע בדיקת קשר עם המגדל ולכבות את החשמל."
+            "en": "After this lesson you can set the cockpit for the start in the checklist's order, bring the jet to power on the ground power unit, test the fire and warning lights, check the radio with the tower and power the jet down.",
+            "he": "בסיום התרגול הזה תדעו להכין את התא להתנעה לפי סדר הבד\"ח, להזין חשמל חיצוני, לבדוק את נוריות האש והאזהרה, לבצע בדיקת קשר עם המגדל ולכבות את החשמל."
           }
         ],
         "enemy": [
@@ -136,15 +136,15 @@
             "switches": [
               "main_power"
             ],
-            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): in the sim either switch powers the jet at once, as a battery; the real jet's power comes once the engines turn the generators. Then EMER GEN at AUTO, both ENG CONTR on, and both ENG MASTER on: lift each red guard first. The displays light up blank: the F-15I's formats are not built yet.",
-            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): בסימולטור כל אחד מהמתגים מזין את המטוס מיד, כמו מצבר; במטוס האמיתי החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMER GEN ל-AUTO ולהפעיל את שני ה-ENG CONTR, ואת שני ה-ENG MASTER אחרי הרמת המכסה האדום של כל אחד. התצוגות נדלקות ריקות: דפי התצוגה של ה-F-15I עוד לא נבנו."
+            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): they give power only once the engines turn the generators. Then EMER GEN at AUTO, both ENG CONTR on, and both ENG MASTER on: lift each red guard first. EXT PWR to RESET, on the same panel: the ground power unit powers the jet and the lamps come alive; the switch springs back to NORM.",
+            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMER GEN ל-AUTO ולהפעיל את שני ה-ENG CONTR, ואת שני ה-ENG MASTER אחרי הרמת המכסה האדום של כל אחד. באותו לוח יש להעביר את EXT PWR ל-RESET: החשמל החיצוני מזין את המטוס והנוריות נדלקות; המתג חוזר לבד ל-NORM."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): in the sim either switch powers the jet at once, as a battery; the real jet's power comes once the engines turn the generators. Then EMERG GEN at AUTO, both ENG CONTR on, both ENG MASTER on (lift each red guard first), AIR SOURCE at BOTH and CABIN TEMP at AUTO.",
-            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): בסימולטור כל אחד מהמתגים מזין את המטוס מיד, כמו מצבר; במטוס האמיתי החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMERG GEN ל-AUTO, להפעיל את שני ה-ENG CONTR, להרים את המכסים האדומים ולהפעיל את שני ה-ENG MASTER, ולהעביר את AIR SOURCE ל-BOTH ואת CABIN TEMP ל-AUTO.",
+            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): they give power only once the engines turn the generators. Then EMERG GEN at AUTO, both ENG CONTR on, both ENG MASTER on (lift each red guard first), EXT PWR to RESET (the ground power unit powers the jet and the lamps come alive; the switch springs back to NORM), AIR SOURCE at BOTH and CABIN TEMP at AUTO.",
+            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMERG GEN ל-AUTO, להפעיל את שני ה-ENG CONTR, להרים את המכסים האדומים ולהפעיל את שני ה-ENG MASTER, להעביר את EXT PWR ל-RESET (החשמל החיצוני מזין את המטוס והנוריות נדלקות; המתג חוזר לבד ל-NORM), ולהעביר את AIR SOURCE ל-BOTH ואת CABIN TEMP ל-AUTO.",
             "switches": [
               "main_power"
             ]
@@ -207,8 +207,8 @@
               "f15i",
               "f15c"
             ],
-            "en": "Power down: GEN L and GEN R to OFF; with both off the jet goes dark. The lesson ends when the jet is dark.",
-            "he": "בסוף יש לכבות את החשמל: להעביר את GEN L ו-GEN R ל-OFF; כששניהם כבויים המטוס כבה. התרגול מסתיים כשהמטוס כבוי."
+            "en": "Power down: EXT PWR to OFF (ENGINE CONTROL panel, right console): the jet goes dark. The lesson ends when the jet is dark.",
+            "he": "בסוף יש לכבות את החשמל: להעביר את EXT PWR ל-OFF (לוח ENGINE CONTROL, הקונסולה הימנית): המטוס כבה. התרגול מסתיים כשהמטוס כבוי."
           }
         ],
         "coordination": [
@@ -295,8 +295,8 @@
           "jets": [
             "f15i"
           ],
-          "en": "GEN L, R – ON; EMER GEN – AUTO; ENG CONTR, ENG MASTER – ON",
-          "he": "GEN L, ‏R – ‏ON; ‏EMER GEN – ‏AUTO; ‏ENG CONTR, ‏ENG MASTER – ‏ON",
+          "en": "GEN L, R – ON; EMER GEN – AUTO; ENG CONTR, ENG MASTER – ON; EXT PWR – RESET",
+          "he": "GEN L, ‏R – ‏ON; ‏EMER GEN – ‏AUTO; ‏ENG CONTR, ‏ENG MASTER – ‏ON; ‏EXT PWR – ‏RESET",
           "wait": {
             "en": "the lamps and gauges live; the displays lit, blank",
             "he": "נוריות ומחוונים פועלים; התצוגות דולקות וריקות"
@@ -306,8 +306,8 @@
           "jets": [
             "f15c"
           ],
-          "en": "GEN L, R – ON; EMERG GEN – AUTO; ENG CONTR, ENG MASTER – ON",
-          "he": "GEN L, ‏R – ‏ON; ‏EMERG GEN – ‏AUTO; ‏ENG CONTR, ‏ENG MASTER – ‏ON",
+          "en": "GEN L, R – ON; EMERG GEN – AUTO; ENG CONTR, ENG MASTER – ON; EXT PWR – RESET",
+          "he": "GEN L, ‏R – ‏ON; ‏EMERG GEN – ‏AUTO; ‏ENG CONTR, ‏ENG MASTER – ‏ON; ‏EXT PWR – ‏RESET",
           "wait": {
             "en": "the lamps and gauges live",
             "he": "נוריות ומחוונים פועלים"
@@ -539,8 +539,8 @@
           ],
           "lines": [
             {
-              "en": "The generators are on. In the sim they give us power at once; in the real jet that waits for the engines. Now the rest of the ENGINE CONTROL panel, right here on the right console.",
-              "he": "הגנרטורים מחוברים. בסימולטור הם נותנים חשמל מיד; במטוס האמיתי זה מחכה למנועים. עכשיו נשלים את לוח ENGINE CONTROL, כאן בקונסולה הימנית."
+              "en": "The generators are on, but they give us power only once the engines turn them. Now the rest of the ENGINE CONTROL panel, right here on the right console; then EXT PWR to RESET, for ground power.",
+              "he": "הגנרטורים מחוברים, אבל הם יתנו חשמל רק כשהמנועים יסובבו אותם. עכשיו נשלים את לוח ENGINE CONTROL, כאן בקונסולה הימנית; ואז EXT PWR ל-RESET, לחשמל חיצוני."
             }
           ]
         },
@@ -550,7 +550,7 @@
             "f15i"
           ],
           "when": [
-            "item:eng_master"
+            "item:ext_pwr"
           ],
           "lines": [
             {
@@ -565,7 +565,7 @@
             "f15c"
           ],
           "when": [
-            "item:eng_master"
+            "item:ext_pwr"
           ],
           "lines": [
             {
@@ -695,8 +695,8 @@
           ],
           "lines": [
             {
-              "en": "We hear them fine. Now we power down: GEN L and GEN R to OFF, right console.",
-              "he": "שומעים אותם היטב. עכשיו נכבה את החשמל: GEN L ו-GEN R ל-OFF, בקונסולה הימנית."
+              "en": "We hear them fine. Now we power down: EXT PWR to OFF, right console.",
+              "he": "שומעים אותם היטב. עכשיו נכבה את החשמל: EXT PWR ל-OFF, בקונסולה הימנית."
             }
           ]
         },
@@ -773,8 +773,8 @@
           "before": "called:radio_check",
           "lines": [
             {
-              "en": "The power is off, and we're not done yet. Let's bring the generators back on, right console.",
-              "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את הגנרטורים, בקונסולה הימנית."
+              "en": "The power is off, and we're not done yet. EXT PWR to RESET again, right console.",
+              "he": "החשמל כבה, ועוד לא סיימנו. EXT PWR שוב ל-RESET, בקונסולה הימנית."
             }
           ]
         }
@@ -937,15 +937,15 @@
               "starter",
               "engine"
             ],
-            "en": "STARTING ENGINES: the JFS switch at ON, then the JFS handle (front panel, lower right) pulled and let go: JFS READY lights within 10 s and the JFS cranks the engines to 18 % RPM in about 15 s, holding them there. FIRE EXT to TEST: the fire lights and the voice. At 18 %, not before, the throttles from OFF to IDLE: the engines light about 5 s later and run up to idle. Then LT TEST held: every warning and caution light comes on. Below 18 % it is a hot start, and the engines shut down. In the sim the two engines start as one. At about 57 % the generators come on line, the JFS shuts down by itself and JFS READY goes out.",
-            "he": "התנעה: להעביר את מתג JFS ל-ON, ואז למשוך את ידית ה-JFS (הלוח הקדמי, למטה מימין) ולשחרר: נורית JFS READY נדלקת תוך 10 שניות, וה-JFS מסובב את המנועים עד 18% סל\"ד תוך כ-15 שניות ומחזיק אותם שם. להעביר את FIRE EXT ל-TEST: נוריות האש והאזהרה הקולית. ב-18%, ולא לפני, יש להעביר את המצערות מ-OFF לסרק: המנועים ניצתים כעבור כ-5 שניות ומאיצים לסרק. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות. מתחת ל-18% זה Hot start, והמנועים נכבים. בסימולטור שני המנועים מותנעים כאחד. בסביבות 57% הגנרטורים נכנסים, ה-JFS נכבה מעצמו ונורית JFS READY כבה."
+            "en": "STARTING ENGINES: the JFS switch at ON, then the JFS handle (front panel, lower right) pulled and let go: JFS READY lights within 10 s and the JFS cranks the engines to 18 % RPM in about 15 s, holding them there. FIRE EXT to TEST: the fire lights and the voice. At 18 %, not before, the throttles from OFF to IDLE: the engines light about 5 s later and run up to idle. Then LT TEST held: every warning and caution light comes on. Below 18 % it is a hot start, and the engines shut down. The right engine starts first, and the left follows by itself in the sim. The jet is dark until about 18 % RPM, where the emergency generator comes on; at about 57 % each main generator comes on line. The JFS shuts down by itself after the second engine and JFS READY goes out; its switch stays ON.",
+            "he": "התנעה: להעביר את מתג JFS ל-ON, ואז למשוך את ידית ה-JFS (הלוח הקדמי, למטה מימין) ולשחרר: נורית JFS READY נדלקת תוך 10 שניות, וה-JFS מסובב את המנועים עד 18% סל\"ד תוך כ-15 שניות ומחזיק אותם שם. להעביר את FIRE EXT ל-TEST: נוריות האש והאזהרה הקולית. ב-18%, ולא לפני, יש להעביר את המצערות מ-OFF לסרק: המנועים ניצתים כעבור כ-5 שניות ומאיצים לסרק. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות. מתחת ל-18% זה Hot start, והמנועים נכבים. המנוע הימני מותנע קודם, והשמאלי אחריו לבד בסימולטור. המטוס חשוך עד כ-18% סל\"ד, שבהם גנרטור החירום נכנס לפעולה; בסביבות 57% כל גנרטור ראשי נכנס. ה-JFS נכבה מעצמו אחרי המנוע השני ונורית JFS READY כבה; המתג שלו נשאר ב-ON."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "STARTING ENGINES: the STARTER switch at ON, then the JET FUEL STARTER handle (front panel, lower right) pulled and let go: READY lights within 10 s, and the starter turns the right engine first, to 18 % RPM, and holds it there. FIRE EXT to TEST: the fire lights and the voice. At 18 %, not before, the finger lifts up and the throttles from OFF to IDLE: the right engine lights and runs up to idle, and the left follows by itself in the sim. At about 44 % each generator comes on line; the starter shuts down after the second engine and READY goes out. Then LT TEST held: every warning and caution light comes on. An engine lit below 18 % is a hot start, and it shuts down.",
-            "he": "התנעה: להעביר את מתג STARTER ל-ON, ואז למשוך את ידית JET FUEL STARTER (הלוח הקדמי, למטה מימין) ולשחרר: נורית READY נדלקת תוך 10 שניות, והמתנע מסובב קודם את המנוע הימני עד 18% סל\"ד ומחזיק אותו שם. להעביר את FIRE EXT ל-TEST: נוריות האש והאזהרה הקולית. ב-18%, ולא לפני, יש להרים את מנופי האצבע ולהעביר את המצערות מ-OFF לסרק: המנוע הימני ניצת ועולה לסרק, והשמאלי מותנע אחריו לבד בסימולטור. בסביבות 44% כל גנרטור נכנס לעבודה; המתנע נכבה אחרי המנוע השני ונורית READY כבה. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות. הצתה מתחת ל-18% היא Hot start, והמנוע נכבה.",
+            "en": "STARTING ENGINES: the STARTER switch at ON, then the JET FUEL STARTER handle (front panel, lower right) pulled and let go: READY lights within 10 s, and the starter turns the right engine first, to 18 % RPM, and holds it there. FIRE EXT to TEST: the fire lights and the voice. At 18 %, not before, the finger lifts up and the throttles from OFF to IDLE: the right engine lights and runs up to idle, and the left follows by itself in the sim. The jet is dark until about 18 % RPM, where the emergency generator comes on; at about 44 % each main generator comes on line. The starter shuts down after the second engine and READY goes out; its switch stays ON. Then LT TEST held: every warning and caution light comes on. An engine lit below 18 % is a hot start, and it shuts down.",
+            "he": "התנעה: להעביר את מתג STARTER ל-ON, ואז למשוך את ידית JET FUEL STARTER (הלוח הקדמי, למטה מימין) ולשחרר: נורית READY נדלקת תוך 10 שניות, והמתנע מסובב קודם את המנוע הימני עד 18% סל\"ד ומחזיק אותו שם. להעביר את FIRE EXT ל-TEST: נוריות האש והאזהרה הקולית. ב-18%, ולא לפני, יש להרים את מנופי האצבע ולהעביר את המצערות מ-OFF לסרק: המנוע הימני ניצת ועולה לסרק, והשמאלי מותנע אחריו לבד בסימולטור. המטוס חשוך עד כ-18% סל\"ד, שבהם גנרטור החירום נכנס לפעולה; בסביבות 44% כל גנרטור ראשי נכנס. המתנע נכבה אחרי המנוע השני ונורית READY כבה; המתג שלו נשאר ב-ON. אחר כך להחזיק את LT TEST: כל נוריות האזהרה והזהירות נדלקות. הצתה מתחת ל-18% היא Hot start, והמנוע נכבה.",
             "switches": [
               "starter",
               "engine"
@@ -986,8 +986,8 @@
             "jets": [
               "f15c"
             ],
-            "en": "The stored-heading alignment takes 90 s from STOR in the sim; the notebook counts it. Then the INS knob two more clicks, through GC, to NAV. Then the CANOPY handle on the right wall: the canopy closes and locks.",
-            "he": "היישור בכיוון השמור נמשך בסימולטור 90 שניות מ-STOR, והפנקס סופר אותן. אחר כך יש ללחוץ עוד פעמיים על בורר ה-INS, דרך GC, עד NAV, ואז על ידית CANOPY בדופן הימנית: החופה נסגרת וננעלת.",
+            "en": "The stored-heading alignment takes about 3 minutes from STOR; the notebook counts it. Then the INS knob two more clicks, through GC, to NAV. Then the CANOPY handle on the right wall: the canopy closes and locks.",
+            "he": "היישור בכיוון השמור נמשך כ-3 דקות מ-STOR, והפנקס סופר אותן. אחר כך יש ללחוץ עוד פעמיים על בורר ה-INS, דרך GC, עד NAV, ואז על ידית CANOPY בדופן הימנית: החופה נסגרת וננעלת.",
             "switches": [
               "ins",
               "canopy"
@@ -1043,15 +1043,15 @@
             "jets": [
               "f15i"
             ],
-            "en": "The shutdown, ENGINE SHUTDOWN: BRAKE HOLD on, NAV FLIR off (the instructor turns TGT FLIR off in the back seat), the INS off, RDR ALT and the HUD's BRT knob off, then the throttles to OFF over the idle detent (Throttle OFF, {key:121}). The RPM runs down for about a minute; at 57 % the generators drop off and the displays go dark. Then the canopy open, and GEN L and R to OFF.",
-            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: להעביר את BRAKE HOLD ל-HOLD, לכבות את NAV FLIR (המדריכה במושב האחורי מכבה את TGT FLIR), לכבות את ה-INS, לכבות את RDR ALT ואת בורר BRT של ה-HUD, ואז להעביר את המצערות ל-OFF מעבר לנקודת הסרק (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה; ב-57% הגנרטורים מתנתקים והתצוגות כבות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
+            "en": "The shutdown, ENGINE SHUTDOWN: BRAKE HOLD on, NAV FLIR off (the instructor turns TGT FLIR off in the back seat), the INS off, RADAR, RDR ALT and the HUD's BRT knob off, then the throttles to OFF over the idle detent (Throttle OFF, {key:121}). The RPM runs down for about a minute; at 57 % the generators drop off and the displays go dark. Then the canopy open, and GEN L and R to OFF.",
+            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: להעביר את BRAKE HOLD ל-HOLD, לכבות את NAV FLIR (המדריכה במושב האחורי מכבה את TGT FLIR), לכבות את ה-INS, לכבות את RADAR, את RDR ALT ואת בורר BRT של ה-HUD, ואז להעביר את המצערות ל-OFF מעבר לנקודת הסרק (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה; ב-57% הגנרטורים מתנתקים והתצוגות כבות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "The shutdown, ENGINE SHUTDOWN: SLIPWAY at CLOSE, the INS off, the HUD and the UFCD off, and 15 s after the INS the throttles to OFF over the finger lifts (Throttle OFF, {key:121}). The RPM runs down for about a minute and the GEN OUT lights come on. Then the canopy open, and GEN L and R to OFF.",
-            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: ‏SLIPWAY ב-CLOSE, לכבות את ה-INS, את ה-HUD ואת ה-UFCD, ו-15 שניות אחרי ה-INS להעביר את המצערות ל-OFF מעל מנופי האצבע (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה ונוריות GEN OUT נדלקות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
+            "en": "The shutdown, ENGINE SHUTDOWN: SLIPWAY at CLOSE, the INS off, the HUD, the UFCD and the radar off, and 15 s after the INS the throttles to OFF over the finger lifts (Throttle OFF, {key:121}). The RPM runs down for about a minute and the GEN OUT lights come on. Then the canopy open, and GEN L and R to OFF.",
+            "he": "לכיבוי יש לבצע את ENGINE SHUTDOWN: ‏SLIPWAY ב-CLOSE, לכבות את ה-INS, את ה-HUD, את ה-UFCD ואת המכ\"ם, ו-15 שניות אחרי ה-INS להעביר את המצערות ל-OFF מעל מנופי האצבע (Throttle OFF, ‏{key:121}). הסל\"ד יורד במשך כדקה ונוריות GEN OUT נדלקות. בסוף יש לפתוח את החופה ולהעביר את GEN L ו-GEN R ל-OFF."
           }
         ],
         "coordination": [
@@ -1602,8 +1602,8 @@
           ],
           "lines": [
             {
-              "en": "The displays are up. The INS knob to STOR, right beside the UFCD: ninety seconds. Meanwhile we carry on down the card.",
-              "he": "התצוגות עלו. בורר INS ל-STOR, ממש ליד ה-UFCD: תשעים שניות. בינתיים נמשיך לפי הכרטיס."
+              "en": "The displays are up. The INS knob to STOR, right beside the UFCD: about three minutes. Meanwhile we carry on down the card.",
+              "he": "התצוגות עלו. בורר INS ל-STOR, ממש ליד ה-UFCD: כשלוש דקות. בינתיים נמשיך לפי הכרטיס."
             }
           ],
           "jets": [
@@ -1841,10 +1841,31 @@
         },
         {
           "id": "end",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
           "when": [
             "power_off"
           ],
           "new": true,
+          "lines": [
+            {
+              "en": "We're dark. That's a start and a shutdown. Next time we taxi.",
+              "he": "המטוס כבוי. זאת הייתה התנעה וכיבוי. בפעם הבאה נסיע."
+            }
+          ]
+        },
+        {
+          "id": "end_f15",
+          "jets": [
+            "f15i",
+            "f15c"
+          ],
+          "when": [
+            "item:gen_off"
+          ],
           "lines": [
             {
               "en": "We're dark. That's a start and a shutdown. Next time we taxi.",
@@ -2052,15 +2073,15 @@
             "jets": [
               "f15i"
             ],
-            "en": "Back on the spot: AFTER LANDING (the radar and TF radar off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
-            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לכבות את המכ\"ם ואת מכ\"ם עקיבת הקרקע, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+            "en": "Back on the spot: AFTER LANDING (RADAR at STBY, TF RADAR off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark, GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (להעביר את RADAR ל-STBY, לכבות את TF RADAR, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי, GEN L ו-GEN R ב-OFF."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR and AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
-            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, לכבות את RADAR ואת AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR at STBY, AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark, GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, להעביר את RADAR ל-STBY, לכבות את AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי, GEN L ו-GEN R ב-OFF."
           }
         ],
         "coordination": [
@@ -2273,10 +2294,31 @@
         },
         {
           "id": "end",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
           "when": [
             "power_off"
           ],
           "new": true,
+          "lines": [
+            {
+              "en": "We're dark. Good taxiing. Next time the same, at night.",
+              "he": "המטוס כבוי. הסעה יפה. בפעם הבאה אותו דבר, בלילה."
+            }
+          ]
+        },
+        {
+          "id": "end_f15",
+          "jets": [
+            "f15i",
+            "f15c"
+          ],
+          "when": [
+            "item:gen_off"
+          ],
           "lines": [
             {
               "en": "We're dark. Good taxiing. Next time the same, at night.",
@@ -2388,15 +2430,15 @@
             "jets": [
               "f15i"
             ],
-            "en": "At night, with the generators on: the interior lights for the night, CONSOLE, INST and FLOOD each turned down from its middle, short of OFF (INTERIOR LIGHTS panel, right console): the floods and the backlit labels light the cockpit as low as the eyes need.",
-            "he": "בלילה, אחרי הפעלת הגנרטורים, יש לכוון את התאורה הפנימית ללילה: להנמיך את CONSOLE, ‏INST ו-FLOOD מהאמצע, בלי להגיע ל-OFF (לוח INTERIOR LIGHTS, הקונסולה הימנית): תאורת ההצפה והכיתובים המוארים מאירים את התא נמוך ככל שהעיניים צריכות."
+            "en": "At night, with the ground power on (EXT PWR to RESET): the interior lights for the night, CONSOLE, INST and FLOOD each turned down from its middle, short of OFF (INTERIOR LIGHTS panel, right console): the floods and the backlit labels light the cockpit as low as the eyes need.",
+            "he": "בלילה, אחרי חיבור החשמל החיצוני (EXT PWR ל-RESET), יש לכוון את התאורה הפנימית ללילה: להנמיך את CONSOLE, ‏INST ו-FLOOD מהאמצע, בלי להגיע ל-OFF (לוח INTERIOR LIGHTS, הקונסולה הימנית): תאורת ההצפה והכיתובים המוארים מאירים את התא נמוך ככל שהעיניים צריכות."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "At night, with the generators on: the interior lights for the night, L CONSOLE, FLT INST and STORM FLOOD each turned down from its middle, short of OFF (INTERIOR LT panel, right console): the floods and the backlit labels as low as the eyes need.",
-            "he": "בלילה, אחרי הפעלת הגנרטורים, יש לכוון את התאורה הפנימית ללילה: להנמיך את L CONSOLE, ‏FLT INST ו-STORM FLOOD מהאמצע, בלי להגיע ל-OFF (לוח INTERIOR LT, הקונסולה הימנית): תאורת ההצפה והכיתובים המוארים נמוכים ככל שהעיניים צריכות."
+            "en": "At night, with the ground power on (EXT PWR to RESET): the interior lights for the night, L CONSOLE, FLT INST and STORM FLOOD each turned down from its middle, short of OFF (INTERIOR LT panel, right console): the floods and the backlit labels as low as the eyes need.",
+            "he": "בלילה, אחרי חיבור החשמל החיצוני (EXT PWR ל-RESET), יש לכוון את התאורה הפנימית ללילה: להנמיך את L CONSOLE, ‏FLT INST ו-STORM FLOOD מהאמצע, בלי להגיע ל-OFF (לוח INTERIOR LT, הקונסולה הימנית): תאורת ההצפה והכיתובים המוארים נמוכים ככל שהעיניים צריכות."
           },
           {
             "en": "The start-up by the checklist, as in lesson 1.2, up to BEFORE TAXI.",
@@ -2463,15 +2505,15 @@
             "jets": [
               "f15i"
             ],
-            "en": "Back on the spot: AFTER LANDING (the radar and TF radar off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
-            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לכבות את המכ\"ם ואת מכ\"ם עקיבת הקרקע, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+            "en": "Back on the spot: AFTER LANDING (RADAR at STBY, TF RADAR off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark, GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (להעביר את RADAR ל-STBY, לכבות את TF RADAR, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי, GEN L ו-GEN R ב-OFF."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR and AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
-            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, לכבות את RADAR ואת AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR at STBY, AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark, GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, להעביר את RADAR ל-STBY, לכבות את AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי, GEN L ו-GEN R ב-OFF."
           }
         ],
         "coordination": [
@@ -2524,15 +2566,15 @@
           "jets": [
             "f15i"
           ],
-          "en": "Generators on; interior lights: CONSOLE, INST, FLOOD dimmed",
-          "he": "גנרטורים פועלים; תאורה פנימית: CONSOLE, ‏INST, ‏FLOOD מעומעמים"
+          "en": "EXT PWR – RESET; interior lights: CONSOLE, INST, FLOOD dimmed",
+          "he": "EXT PWR – ‏RESET; תאורה פנימית: CONSOLE, ‏INST, ‏FLOOD מעומעמים"
         },
         {
           "jets": [
             "f15c"
           ],
-          "en": "Generators on; interior lights: L CONSOLE, FLT INST, STORM FLOOD dimmed",
-          "he": "גנרטורים פועלים; תאורה פנימית: L CONSOLE, ‏FLT INST, ‏STORM FLOOD מעומעמים"
+          "en": "EXT PWR – RESET; interior lights: L CONSOLE, FLT INST, STORM FLOOD dimmed",
+          "he": "EXT PWR – ‏RESET; תאורה פנימית: L CONSOLE, ‏FLT INST, ‏STORM FLOOD מעומעמים"
         },
         {
           "wait": {
@@ -2654,7 +2696,7 @@
             "f15c"
           ],
           "when": [
-            "item:eng_master"
+            "item:ext_pwr"
           ],
           "lines": [
             {
@@ -2768,10 +2810,31 @@
         },
         {
           "id": "end",
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
           "when": [
             "power_off"
           ],
           "new": true,
+          "lines": [
+            {
+              "en": "We're dark. That was the night taxi. Next comes check ride one.",
+              "he": "המטוס כבוי. זאת הייתה הסעת לילה. הבא בתור: טיסת מבחן 1."
+            }
+          ]
+        },
+        {
+          "id": "end_f15",
+          "jets": [
+            "f15i",
+            "f15c"
+          ],
+          "when": [
+            "item:gen_off"
+          ],
           "lines": [
             {
               "en": "We're dark. That was the night taxi. Next comes check ride one.",
@@ -2873,15 +2936,15 @@
             "jets": [
               "f15i"
             ],
-            "en": "Back on the spot: AFTER LANDING (the radar and TF radar off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
-            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לכבות את המכ\"ם ואת מכ\"ם עקיבת הקרקע, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+            "en": "Back on the spot: AFTER LANDING (RADAR at STBY, TF RADAR off, the flaps up, the LDG/TAXI light at TAXI, the pitot and windshield anti-ice off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark, GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (להעביר את RADAR ל-STBY, לכבות את TF RADAR, לאסוף מדפים, להעביר את LDG/TAXI ל-TAXI, לכבות את מניעת הקרח של הפיטו והשמשה ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי, GEN L ו-GEN R ב-OFF."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR and AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark with GEN L and R at OFF.",
-            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, לכבות את RADAR ואת AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי כש-GEN L ו-GEN R ב-OFF."
+            "en": "Back on the spot: AFTER LANDING (the speed brake in, the flaps up, RADAR at STBY, AAI off, the LDG/TAXI light at TAXI, FORMATION off, MASTER ARM at SAFE), then the shutdown as in lesson 1.2: the jet dark, GEN L and R at OFF.",
+            "he": "בחזרה בעמדה יש לבצע את AFTER LANDING (לסגור את מעצור האוויר, לאסוף מדפים, להעביר את RADAR ל-STBY, לכבות את AAI, להעביר את LDG/TAXI ל-TAXI, לכבות את FORMATION ולהעביר את MASTER ARM ל-SAFE), ואז לכבות כמו בתרגול 1.2: המטוס כבוי, GEN L ו-GEN R ב-OFF."
           }
         ],
         "coordination": [

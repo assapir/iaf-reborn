@@ -86,6 +86,7 @@ const JET_SWITCHES := [
 	["att_hold", "ATT HOLD ", ["OFF", "ON"]],  # the F-15C's CAS panel
 	["alt_hold", "ALT HOLD ", ["OFF", "ON"]],
 	["tone_sil", "", []],  # its gear warning tone silence
+	["alt_gear", "Emergency landing gear handle ", ["reset", "pulled"]],  # the F-15s'
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -203,6 +204,7 @@ const TWIN_SWITCHES := [
 	["gnd_pwr_mpdp", "GND PWR MPDP/AIU 1", ["AUTO", "ON", "OFF"]],
 	["throttle_mid_l", "Left throttle", ["OFF", "IDLE", "MID RANGE"]],
 	["throttle_mid_r", "Right throttle", ["OFF", "IDLE", "MID RANGE"]],
+	["jfs_switch", "JFS switch", ["OFF", "ON"]],
 ]
 ## Ours (Settings.cockpit_neck_bend, Modern IAF): looking down in the 3D cockpit the head bends
 ## forward on the neck, so the eye moves forward (toward the head's yaw, never aft) and down by up to this, blended in
@@ -3218,6 +3220,8 @@ func _followed_destroyed() -> void:
 
 ## The gear was held at the last indicator update (_update_indicators: its legs start once released).
 var _gear_was_held := false
+## The way the legs were last to go (_gear_way), for its change by the F-15's emergency handle.
+var _gear_was_down := true
 
 
 ## The gear held where it is: gear damage (7, docs/damage.md §5.2), or Modern IAF's hydraulic system B lost with the
@@ -3229,20 +3233,28 @@ func _gear_held() -> bool:
 	return bool(f.get("gear_held", false))
 
 
+## The way the gear goes: the lever's, or down on an F-15 with its emergency handle pulled or weight on the gear.
+func _gear_way() -> bool:
+	return gear_down or (flight != null and flight.has_method("gear_kept_down") and flight.gear_kept_down())
+
+
 ## Gear legs / flaps lamps and the panel indicators the cockpit shows.
 func _update_indicators(delta: float) -> void:
 	var held := _gear_held()
-	var released := _gear_was_held and not held
+	var down := _gear_way()
+	var released := not held and (_gear_was_held or down != _gear_was_down)
 	_gear_was_held = held
+	_gear_was_down = down
 	for i in 3:
-		# A gear held at the handle's move (hydraulic system B lost) starts once released (ALT GEAR pulled).
-		if released and gear_legs[i] == (0 if gear_down else 2):
+		# A gear held at the handle's move (hydraulic system B lost) starts once released (ALT GEAR pulled), one the
+		# F-15's emergency handle turns at its pull or RESET.
+		if released and gear_legs[i] == (0 if down else 2):
 			gear_legs[i] = 1
 			leg_timers[i] = GEAR_LEG_TIME
 		if gear_legs[i] == 1 and not held:
 			leg_timers[i] -= delta
 			if leg_timers[i] <= 0.0:
-				gear_legs[i] = 2 if gear_down else 0
+				gear_legs[i] = 2 if down else 0
 	# With both main legs up the nose leg reads up (FUN_0045b150).
 	if gear_legs[1] == 0 and gear_legs[2] == 0:
 		gear_legs[0] = 0
@@ -3524,7 +3536,7 @@ func _toggle_gear() -> void:
 	gear_down = not gear_down
 	# Each leg only starts moving from locked (flight-model.md §12): 2 -> 1 -> 0 or 0 -> 1 -> 2; a held gear does not.
 	for i in 3:
-		if gear_legs[i] == (0 if gear_down else 2) and not _gear_held():
+		if gear_legs[i] == (0 if _gear_way() else 2) and not _gear_held():
 			gear_legs[i] = 1
 			leg_timers[i] = GEAR_LEG_TIME
 
@@ -5516,7 +5528,7 @@ func _process(delta: float) -> void:
 			var gear_limit: Dictionary = (
 				Settings.airframe(player.type).get("gear_limit", {}) if Settings.real_data() else {}
 			)
-			player_damage.gear_overspeed(st, gear_limit, gear_down, gear_legs[1], mission_pref("invulnerable"))
+			player_damage.gear_overspeed(st, gear_limit, _gear_way(), gear_legs[1], mission_pref("invulnerable"))
 		for k in [
 			"speed_kt",
 			"mach",

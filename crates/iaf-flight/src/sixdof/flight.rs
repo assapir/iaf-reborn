@@ -419,8 +419,14 @@ impl SixDof {
             s.aoa_ind = s.body.alpha().to_degrees();
         } else {
             s.controls = Controls { throttle: 0.0, gear_down: true, brakes: true, flaps: 1.0, ..Controls::default() };
-            // A cold jet: the shelter's ground power unit plugged in (the TO's EXT PWR "AS REQUIRED", p. 2-6).
-            s.twin_sys.ext_connected = !st.engine_on;
+            // A cold jet: the shelter's ground power unit plugged in, its power off the line until EXT PWR at RESET (the
+            // TO's "AS REQUIRED", p. 2-6); the interior check sets the GEN and JFS switches ON.
+            if s.twin_split() && !st.engine_on {
+                s.start_seq.set_buses(false);
+                s.twin_sys.ext_connected = true;
+                s.twin_sys.gens = [false; 2];
+                s.twin_sys.jfs_switch = false;
+            }
         }
         s
     }
@@ -519,6 +525,7 @@ impl SixDof {
             self.start_seq = Sequence::running_from(&self.start_seq);
             self.engine2_on = true;
             self.left_seq = Sequence::running();
+            (self.twin_sys.gens, self.twin_sys.jfs_switch) = ([true; 2], true);
         } else {
             self.engine_off();
         }
@@ -532,6 +539,8 @@ impl SixDof {
         self.eng_feed = self.eng_feed.max(1);
         if self.twin_split() {
             self.twin_sys.master = [true; 2];
+            self.twin_sys.gens = [true; 2];
+            self.twin_sys.jfs_switch = true;
             self.auto_left = !self.engine2_on;
         }
         if !self.engine_on {
@@ -570,6 +579,7 @@ impl SixDof {
             }
             "starter" if !self.twin_sys.master[i] => Err("eng_master"),
             "starter" if self.twin_sys.fire_push[i] => Err("fire_push"),
+            "starter" if !self.twin_sys.jfs_switch => Err("jfs_switch"),
             "starter" if other.cranking() => Err("jfs_busy"),
             _ => seq.press(&spec, step),
         }
@@ -606,7 +616,7 @@ impl SixDof {
         };
         let thrust_loss = self.jet.f15e_systems
             && ((self.engine.power > 50.0 && lost(LEFT)) || (self.engine2.power > 50.0 && lost(RIGHT)));
-        let jfs = self.start_seq.cranking() || self.left_seq.cranking() || self.start_seq.on("starter");
+        let jfs = self.start_seq.cranking() || self.left_seq.cranking();
         self.twin_sys.step(&twin::Inputs {
             t: self.t,
             on_ground: self.on_ground,
@@ -626,6 +636,8 @@ impl SixDof {
             rls_off: self.failures.rls_off(),
         });
         let p = self.twin_sys.power;
+        self.start_seq.set_buses(p.essential);
+        self.start_seq.centreline = self.tanks.ctr_cap > 0.0;
         // The first engine's generator: its switch; the other's or external power keeps the displays, and in the air
         // the emergency generator (TO p. 3-23: the front MPCD; here the sim's one display power, as the F-16's EPU).
         // On the ground it powers only the engine monitor display (TO p. 3-2A).
@@ -678,10 +690,12 @@ impl SixDof {
     /// throttle to OFF, the fuel cut ([`Sequence::cut_off`]): the engine stops giving thrust and winds down.
     pub fn start_step(&mut self, step: &str) -> Result<(), &'static str> {
         if self.twin_split() {
-            // The main power key with both GEN switches OFF puts both ON: the 3D cockpit's GEN switches are the main
-            // power (inferred, as cockpit3d_controls.gd shows them).
-            if step == "main_power" && self.twin_sys.gens == [false; 2] {
-                self.twin_sys.gens = [true; 2];
+            // The jet has no main power switch: the step is its GEN switches, both ON.
+            if step == "main_power" {
+                if self.twin_sys.gens == [false; 2] {
+                    self.set_gens([true; 2]);
+                }
+                return Ok(());
             }
             // The throttle keys move both throttles; "_r" / "_l" one (the starter's: that engine's finger lift).
             let (base, one) = match step.rsplit_once('_') {
@@ -723,7 +737,7 @@ impl SixDof {
                     }
                     return r;
                 }
-                // The JFS switch or handle: the right engine, once it runs the left (the TO's order, p. 2-7).
+                // The JFS handle: the right engine, once it runs the left (the TO's order, p. 2-7).
                 ("starter", None) => {
                     let i = if self.engine_on && !self.start_seq.cranking() { LEFT } else { RIGHT };
                     return self.engine_step(i, "starter");
@@ -746,6 +760,29 @@ impl SixDof {
         r
     }
 
+    /// The GEN switches set; one going from OFF to ON resets its generator ([`failures::Failures::cycle_gen`]).
+    fn set_gens(&mut self, gens: [bool; 2]) {
+        for (i, on) in gens.into_iter().enumerate() {
+            if on && !self.twin_sys.gens[i] {
+                self.failures.cycle_gen(1 - i); // its order: the left first
+            }
+        }
+        self.twin_sys.gens = gens;
+    }
+
+    /// The JFS switch: OFF shuts the JFS down, an engine it was turning winds down.
+    fn set_jfs_switch(&mut self, on: bool) {
+        self.twin_sys.jfs_switch = on;
+        if !on {
+            self.auto_left = false;
+            for seq in [&mut self.start_seq, &mut self.left_seq] {
+                if seq.cranking() {
+                    seq.release("starter");
+                }
+            }
+        }
+    }
+
     /// The F-35I's IPP, whose air the cockpit breathes, switched off (its switch or EMER OFF) or on again.
     fn ipp_cut(&mut self, cut: bool) {
         if let Some(e) = self.ecs.as_mut().filter(|_| self.jet.start.starter_emergency) {
@@ -764,6 +801,26 @@ impl SixDof {
             self.start_seq.canopy_set(want); // the lever, the key's whole sequence (`want` 0)
             return Ok(());
         }
+        // The F-15's JFS and generators: `want` 1 the handle (the switch as it is), 0 the key (the switch ON and the
+        // handle; the switch OFF while the JFS turns an engine or both run), -1 the switch OFF.
+        if self.twin_split() {
+            let turning = self.start_seq.cranking() || self.left_seq.cranking();
+            match (step, want) {
+                ("starter", 0) if !turning && !(self.engine_on && self.engine2_on && self.twin_sys.jfs_run) => {
+                    self.set_jfs_switch(true);
+                    return self.start_step(step);
+                }
+                ("starter", ..=0) => {
+                    self.set_jfs_switch(false);
+                    return Ok(());
+                }
+                ("main_power", w) if w < 0 || (w == 0 && self.start_on(step)) => {
+                    self.set_gens([false; 2]);
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
         if want > 0 || (want == 0 && !self.start_on(step)) {
             return self.start_step(step);
         }
@@ -779,11 +836,22 @@ impl SixDof {
 
     /// The position of checklist step `step`'s switch ([`Sequence::on`]; an IPP switched off is off with the engine lit).
     pub fn start_on(&self, step: &str) -> bool {
+        if self.twin_split() && step == "main_power" {
+            return self.twin_sys.gens != [false; 2]; // the F-15's: a GEN switch ON
+        }
+        if self.twin_split() && step == "starter" && self.twin_sys.jfs_run {
+            return true;
+        }
         self.start_seq.on(step) && !(step == "starter" && self.ecs.is_some_and(|e| e.ipp_cut))
     }
 
     /// The position of a switch of three positions ([`Sequence::position`]: MAIN PWR, the JFS, RDR ALT).
     pub fn start_position(&self, step: &str) -> i8 {
+        match step {
+            "main_power" if self.twin_split() => return 2 * i8::from(self.start_on(step)),
+            "starter" if self.twin_split() => return i8::from(self.twin_sys.jfs_switch),
+            _ => {}
+        }
         self.start_seq.position(step)
     }
 
@@ -1020,6 +1088,9 @@ impl SixDof {
     /// PUMP, the CAS axes off, the ratios at EMERG, ANTI-SKID, HOOK, OXY LOW (p. 3-48).
     pub fn cautions15(&self) -> Vec<&'static str> {
         let (Some(r), Some(rat)) = (self.f15.as_ref(), self.ratios15()) else { return Vec::new() };
+        if self.twin_split() && !self.twin_sys.power.essential {
+            return Vec::new(); // no light without power
+        }
         let mut c = Vec::new();
         let mut add = |on: bool, legend: &'static str| {
             if on {
@@ -1188,7 +1259,18 @@ impl SixDof {
                     self.lever_stop[i] = to as u8;
                 }
             }
-            _ if self.twin_split() => return self.twin_sys.set(name, pos).is_some(),
+            // The F-15's emergency landing gear handle: pulled, or turned and pushed back in (RESET).
+            "alt_gear" if self.f15.is_some() => self.alt_gear = to(i8::from(self.alt_gear)) == 1,
+            _ if self.twin_split() => {
+                let mut t = self.twin_sys;
+                let ok = t.set(name, pos).is_some();
+                let (gens, jfs) = (t.gens, t.jfs_switch);
+                t.gens = self.twin_sys.gens;
+                self.twin_sys = t;
+                self.set_gens(gens);
+                self.set_jfs_switch(jfs);
+                return ok;
+            }
             _ => return false,
         }
         true
@@ -1230,6 +1312,7 @@ impl SixDof {
                     0
                 }
             }
+            "alt_gear" if self.f15.is_some() => i8::from(self.alt_gear),
             _ if self.twin_split() => self.twin_sys.get(name).unwrap_or(-1),
             _ => -1,
         }
@@ -1554,6 +1637,13 @@ impl SixDof {
         self.aoa_ind
     }
 
+    /// The F-15's gear down whatever its lever's position: the emergency handle pulled (RESET with the pressure back
+    /// gives it back to the lever, TO 1F-15A-1 pp. 1-23, 3-32; TO 1F-15E-1 the same), or weight on the gear, which
+    /// "cannot be retracted" then (TO 1F-15A-1 p. 1-22). With the lever UP it goes up as the jet leaves the ground.
+    pub fn gear_kept_down(&self) -> bool {
+        self.f15.is_some() && (self.alt_gear || self.on_ground)
+    }
+
     fn substep(&mut self, dt: f64, af: &super::body::Airframe) {
         let c = self.controls;
         self.t += dt;
@@ -1566,10 +1656,11 @@ impl SixDof {
         if self.damage & (1 << 7) == 0 {
             let target = match (hyd[1], c.gear_down) {
                 _ if self.failures.on(Failure::GearFault) => self.gear,
+                _ if self.alt_gear && self.f15.is_some() => 0.0,
                 (false, _) if self.alt_gear => 0.0,
                 (false, _) => self.gear,
-                (true, true) => 0.0,
-                (true, false) => GEAR_UP,
+                (true, down) if down || self.gear_kept_down() => 0.0,
+                (true, _) => GEAR_UP,
             };
             self.gear += (target - self.gear).clamp(-GEAR_RATE * dt as f32, GEAR_RATE * dt as f32);
         }
@@ -2588,7 +2679,8 @@ mod tests {
         let mut f = airborne(raam());
         f.failures.start(Failure::GenEpu);
         run(&mut f, 2.0);
-        assert!(!f.twin_sys.power.emer_gen && f.power() == 1, "AUTO does not bring it");
+        assert!(!f.twin_sys.power.emer_gen && f.power() == 0, "AUTO does not bring it: no power at all");
+        assert!(f.cautions15().is_empty(), "no light without power");
         assert!(f.set_switch("emer_gen", 1));
         run(&mut f, 5.0);
         assert!(f.twin_sys.power.emer_gen && f.power() == 2, "MAN brings it and the displays");
@@ -2613,6 +2705,74 @@ mod tests {
         assert!(f.set_switch("emer_brake", 1));
         let w = f.failed_wheels(&c, f.failures.hyd_ok()[1], 0.1);
         assert!(w.brake > 0.0 && !w.castor, "{w:?}");
+    }
+
+    #[test]
+    fn a_failed_f15_generator_comes_back_once_its_switch_is_cycled_after_the_fault() {
+        let run = |f: &mut SixDof, s: f64| (0..(s * 60.0) as usize).for_each(|_| f.step(1.0 / 60.0));
+        let cycle = |f: &mut SixDof| f.set_switch("gen_l", 0) && f.set_switch("gen_l", 1);
+        for jet in jets::all().into_iter().filter(|j| j.engine_y > 0.0) {
+            let mut f = airborne(jet);
+            f.failures.start(super::Failure::GenMain);
+            run(&mut f, 5.0);
+            assert!(cycle(&mut f));
+            run(&mut f, 0.1);
+            assert_eq!(f.twin_sys.power.gen_on, [true, false], "{}: the fault is still there", jet.name);
+            run(&mut f, super::super::failures::GEN_FAULT_S);
+            assert_eq!(f.twin_sys.power.gen_on, [true, false], "{}: not by itself", jet.name);
+            assert!(cycle(&mut f));
+            run(&mut f, 0.1);
+            assert_eq!(f.twin_sys.power.gen_on, [true, true], "{}", jet.name);
+        }
+    }
+
+    #[test]
+    fn the_f15s_emergency_gear_handle_lowers_the_gear_and_reset_gives_it_back() {
+        let run = |f: &mut SixDof, s: f64| (0..(s * 60.0) as usize).for_each(|_| f.step(1.0 / 60.0));
+        let mut f = airborne(raam());
+        assert!(f.set_switch("alt_gear", 1));
+        run(&mut f, 10.0);
+        assert!(f.gear < 0.01 && f.switch("alt_gear") == 1, "the lever up, the handle pulled: {}", f.gear);
+        assert!(f.set_switch("alt_gear", 0));
+        run(&mut f, 10.0);
+        assert!(f.gear > 0.9 * super::GEAR_UP && f.switch("alt_gear") == 0, "RESET: back to the lever: {}", f.gear);
+        // With UTL A lost RESET leaves it where it is.
+        f.failures.start(super::Failure::HydB);
+        f.set_switch("alt_gear", 1);
+        run(&mut f, 10.0);
+        f.set_switch("alt_gear", 0);
+        run(&mut f, 5.0);
+        assert!(f.gear < 0.01, "{}", f.gear);
+    }
+
+    /// RESET on the ground with the lever UP: the gear stays down, and goes up as the jet leaves the ground.
+    #[test]
+    fn the_f15s_gear_never_goes_up_with_weight_on_it() {
+        for jet in [raam(), jets::baz()] {
+            let mut f = on_runway(jet);
+            f.set_switch("alt_gear", 1);
+            f.set_controls(crate::aircraft::Controls { gear_down: false, ..f.controls() });
+            for _ in 0..60 {
+                f.step(1.0 / 60.0);
+            }
+            f.set_switch("alt_gear", 0);
+            for _ in 0..(5 * 60) {
+                f.step(1.0 / 60.0);
+            }
+            assert!(f.on_ground && f.gear == 0.0 && f.crashed.is_none(), "{}: RESET, parked: {}", jet.name, f.gear);
+            let c = crate::aircraft::Controls { throttle: 1.0, gear_down: false, brakes: false, ..f.controls() };
+            f.parking_brake = false;
+            for _ in 0..(40 * 60) {
+                let s = f.state();
+                let stick_y =
+                    if s.speed > 80.0 { (0.15 * (12.0 - s.pitch.to_degrees())).clamp(-1.0, 1.0) } else { 0.0 };
+                f.set_controls(crate::aircraft::Controls { stick_y, ..c });
+                f.step(1.0 / 60.0);
+                assert!(f.gear == 0.0 || !f.on_ground, "{}: the gear moves on the ground", jet.name);
+            }
+            assert!(f.crashed.is_none(), "{}: the take-off", jet.name);
+            assert!(!f.on_ground && f.gear > 0.9 * super::GEAR_UP, "{}: up once airborne: {}", jet.name, f.gear);
+        }
     }
 
     #[test]
@@ -2641,9 +2801,13 @@ mod tests {
         let mut f = SixDof::start(Params::from_section(ini.section("X").unwrap()), Envelope::parse(b""), raam(), st);
         f.set_ground_height(0.0);
         assert_eq!(f.start_step("main_power"), Ok(()));
+        assert_eq!(f.start_step("starter"), Err("jfs_switch"), "the handle with the switch OFF");
+        assert!(f.set_switch("jfs_switch", 1));
         assert_eq!(f.start_step("starter"), Ok(()));
         assert!(!f.left_seq.cranking());
         assert!(f.twin_sys.ext_connected, "a cold jet on the ground power unit");
+        f.step(1.0 / 30.0);
+        assert_eq!(f.power(), 0, "the GEN switches ON power nothing");
         let mut held = 0;
         for _ in 0..(90 * 30) {
             if f.switch("throttle_r") == 0 && f.rpm() as f64 >= f.lightoff_rpm() - 0.001 {
@@ -2655,11 +2819,16 @@ mod tests {
             f.step(1.0 / 30.0);
         }
         assert!(f.engine_on && !f.engine2_on, "the right runs");
-        assert_eq!(f.start_step("starter"), Ok(()), "the JFS again: the left");
+        assert!(f.twin_sys.jfs_run && !f.start_seq.cranking(), "the JFS runs free");
+        assert_eq!(f.start_switch("starter", 0), Ok(()), "the key: the handle again, the left");
+        assert!(f.twin_sys.jfs_switch);
         for _ in 0..(5 * 30) {
             f.step(1.0 / 30.0);
         }
         assert!(f.left_seq.cranking() && f.rpm2() > 5.0, "the JFS turns the left: {}", f.rpm2());
+        assert_eq!(f.start_switch("starter", 0), Ok(()), "the key with the JFS turning an engine: the switch OFF");
+        assert!(!f.twin_sys.jfs_switch && !f.left_seq.cranking(), "the switch OFF drops the engine it turned");
+        assert_eq!(f.start_step("starter_l"), Err("jfs_switch"));
     }
 
     #[test]
@@ -2669,7 +2838,7 @@ mod tests {
         let mut f = SixDof::start(Params::from_section(ini.section("X").unwrap()), Envelope::parse(b""), raam(), st);
         f.set_ground_height(0.0);
         assert_eq!(f.start_step("main_power"), Ok(()));
-        assert_eq!(f.start_step("starter"), Ok(()));
+        assert_eq!(f.start_switch("starter", 0), Ok(()), "the key: the switch ON and the handle");
         let (mut lit, mut held) = (false, 0);
         for _ in 0..(180 * 30) {
             if !lit && f.rpm() as f64 >= f.lightoff_rpm() - 0.001 {
@@ -2681,6 +2850,7 @@ mod tests {
             f.step(1.0 / 30.0);
         }
         assert!(lit && f.engine_on && f.engine2_on, "both run: {} {}", f.engine_on, f.engine2_on);
+        assert_eq!((f.start_position("starter"), f.twin_sys.jfs_run), (1, false), "the switch stays ON, the JFS off");
     }
 
     #[test]

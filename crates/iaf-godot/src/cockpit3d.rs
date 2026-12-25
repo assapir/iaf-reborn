@@ -222,6 +222,12 @@ impl IafCockpit3d {
         self.c.set_jet_cautions(&names.as_slice().iter().map(|n| n.to_string()).collect::<Vec<_>>());
     }
 
+    /// MASTER CAUTION puts the HYD light out too (airframe.json `hyd_light_resets`).
+    #[func]
+    fn set_hyd_light_resets(&mut self, on: bool) {
+        self.c.hyd_light_resets = on;
+    }
+
     /// MASTER CAUTION (or, `elec`, the ELEC panel's CAUTION RESET) pushed.
     #[func]
     fn acknowledge(&mut self, elec: bool) {

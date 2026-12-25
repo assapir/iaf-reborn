@@ -47,10 +47,29 @@ pub const STOP_RPM: f64 = 1.0;
 /// (inferred: 20 % at 250 KCAS, inside the "20–25 %" a dive gives, secondary); the run-down settles there instead of
 /// stopping. The throttle up from OFF lights a windmilling engine from `AIRSTART_RPM`, % (below it the main fuel
 /// pump gives too little flow, second-hand); below it the JFS cranks it, inside `JFS_AIR_ENVELOPE` (ft, KCAS: below
-/// 20,000 ft and 400 KCAS, secondary). Sources in modern-iaf/docs/training.md §7.2.
+/// 20,000 ft and 400 KCAS, secondary) or the F-15's figure ([`F15_JFS_AIR`]). Sources in modern-iaf/docs/training.md
+/// §7.2.
 pub const WINDMILL_RPM_PER_KT: f64 = 0.08;
 pub const AIRSTART_RPM: f64 = 12.0;
-pub const JFS_AIR_ENVELOPE: (f64, f64) = (20_000.0, 400.0);
+pub const JFS_AIR_ENVELOPE: JfsAir = &[(0.0, 20_000.0), (400.0, 20_000.0)];
+
+/// Where the JFS runs in the air: the highest altitude (ft) by speed (KCAS), linear between the points; at a speed given
+/// twice, the second holds from there on. None past the last speed.
+pub type JfsAir = &'static [(f64, f64)];
+
+/// The F-15's (TO 1F-15A-1 fig. 3-1, p. 3-15, and TO 1F-15E-1 fig. 3-1, p. 3-16, the same figure): with a clean
+/// centreline, and with the centreline pylon on it.
+pub const F15_JFS_AIR: JfsAir =
+    &[(0.0, 10_000.0), (120.0, 10_000.0), (120.0, 20_000.0), (325.0, 20_000.0), (450.0, 15_000.0)];
+pub const F15_JFS_AIR_CENTRELINE: JfsAir = &[(0.0, 10_000.0), (120.0, 10_000.0), (120.0, 20_000.0), (450.0, 6_000.0)];
+
+/// The JFS runs at `kcas` and `ft` ([`JfsAir`]).
+fn jfs_runs(e: JfsAir, kcas: f64, ft: f64) -> bool {
+    e.windows(2)
+        .rev()
+        .find(|w| kcas >= w[0].0 && w[1].0 > w[0].0)
+        .is_some_and(|w| kcas < w[1].0 && ft < w[0].1 + (w[1].1 - w[0].1) * (kcas - w[0].0) / (w[1].0 - w[0].0))
+}
 
 /// The F-16's per-system power switches (`Start::system`): the four AVIONIC POWER switches (the checklist's avionics
 /// step) and the SNSR PWR panel's FCR, RDR ALT, LEFT HDPT and RIGHT HDPT (the chin stations' pods: the navigation pod
@@ -73,7 +92,8 @@ pub const NORM_ALIGN_S: f64 = 480.0;
 /// The F-15E's INS: NO TAXI, the attitude not yet valid, this long after the alignment starts (TO 1F-15E-1 p. 2-22:
 /// "GC NO TAXI - displayed for 60 seconds").
 pub const INS_NO_TAXI_S: f64 = 60.0;
-/// RDR ALT's index in `SYSTEMS` (the switch with a STBY position).
+/// FCR's and RDR ALT's index in `SYSTEMS` (the switches with a STBY position; FCR's is the F-15's radar power knob).
+const FCR: usize = 4;
 const RDR_ALT: usize = 5;
 
 /// The canopy's travel, open to shut (s): FlightGear's F-16 (Systems/jsb-controls.xml fcs/canopy-control-1, 10 s); the
@@ -107,8 +127,8 @@ impl std::ops::Not for Jfs {
     }
 }
 
-/// One of the F-16's `SYSTEMS` switches: OFF, or on since a time (s since the command); RDR ALT also at STBY (warmed up
-/// with its time, no radar altitude).
+/// One of the F-16's `SYSTEMS` switches: OFF, or on since a time (s since the command); RDR ALT and the F-15's radar also
+/// at STBY (warmed up with its time; no radar altitude, the radar not transmitting).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 enum Sys {
     #[default]
@@ -172,8 +192,11 @@ pub struct StartSpec {
     pub starter_emergency: bool,
     /// By keys: the engine start runs on its own once commanded (the F-35's): no throttle step, no avionics switches.
     pub fadec: bool,
-    /// By keys: the INS stored-heading alignment, s (0: none to fly).
+    /// By keys: the INS stored-heading alignment, s (0: none to fly), and the gyrocompass one.
     pub ins_align_s: f64,
+    pub gc_align_s: f64,
+    /// In the air the starter runs inside this envelope: with a clean centreline, and with its pylon on.
+    pub jfs_air: [JfsAir; 2],
     /// The F-15E's INS rules (TO 1F-15E-1 pp. 1-125 to 1-127, 2-22 to 2-23; docs/f15i.md §4.5): moving on the ground
     /// holds the alignment until the jet stands with its holding brake on (moved in its first [`INS_NO_TAXI_S`] it
     /// starts again); taking off while held, it navigates as it is (degraded); OFF straight to NAV or IFA aligns as a
@@ -202,6 +225,8 @@ pub const JFS: StartSpec = StartSpec {
     starter_emergency: false,
     fadec: false,
     ins_align_s: 90.0,
+    gc_align_s: NORM_ALIGN_S,
+    jfs_air: [JFS_AIR_ENVELOPE; 2],
     ins_f15e: false,
     powered: &[],
     windmill_per_kt: WINDMILL_RPM_PER_KT,
@@ -220,13 +245,15 @@ pub const RAAM_JFS: StartSpec = StartSpec {
     lightoff_rpm: 18.0,
     generator_rpm: 57.0,
     ins_f15e: true,
+    jfs_air: [F15_JFS_AIR, F15_JFS_AIR_CENTRELINE],
     powered: &["st_sta", "ufc", "r_hdpt"],
     windmill_per_kt: 12.0 / 350.0,
     ..JFS
 };
 
-/// The F-15C's: the F-15I's with the generators on line at about 44 % RPM (TO 1F-15A-1, "Starting engines").
-pub const BAZ_JFS: StartSpec = StartSpec { generator_rpm: 44.0, ..RAAM_JFS };
+/// The F-15C's: the F-15I's with the generators on line at about 44 % RPM (TO 1F-15A-1, "Starting engines") and its own
+/// INS's alignments: GC about 9½ minutes, the stored heading's about 3 (p. 2-17).
+pub const BAZ_JFS: StartSpec = StartSpec { generator_rpm: 44.0, ins_align_s: 180.0, gc_align_s: 570.0, ..RAAM_JFS };
 
 /// The F-35I's: battery, the IPP (10 s to run, inferred), the engine start button; the displays on the IPP's power;
 /// the aircraft declares itself ready 90 s after the start (AIR International, 2012). The engine's own steps are the
@@ -335,6 +362,11 @@ pub struct Start {
     /// power with the displays' ground power switch ON (`twin.rs`). The displays keep their power with this engine
     /// stopped or its generator off.
     pub other_power: bool,
+    /// The jet's power is its buses', not a main power switch's (the F-15s, set by the flight each frame from
+    /// `twin.rs`'s [`Power`](super::twin::Power); [`Start::set_buses`]): Some(they have power). None: MAIN PWR's jets.
+    buses: Option<bool>,
+    /// A store's pylon on the centreline ([`StartSpec::jfs_air`]; set by the flight each frame).
+    pub centreline: bool,
 }
 
 impl Start {
@@ -435,7 +467,7 @@ impl Start {
     /// Advances `dt` s; true on the step the sequence reaches idle.
     pub fn step(&mut self, s: &StartSpec, dt: f64) -> bool {
         // On main power the clock runs for the INS alignment (a jet with one), the engine stopped or not.
-        let aligning = self.main_on() && s.ins_align_s > 0.0;
+        let aligning = self.live() && s.ins_align_s > 0.0;
         if dt.is_nan() || dt <= 0.0 || (self.phase == Phase::Off && !aligning && !self.other_power) {
             return false;
         }
@@ -491,7 +523,8 @@ impl Start {
         if self.rpm >= s.generator_rpm {
             self.starter_on = Jfs::Off;
         }
-        let main = self.main == MainPwr::Main; // MAIN PWR at MAIN PWR: the generators on the buses
+        // MAIN PWR at MAIN PWR: the generators on the buses; the F-15s' generators have their own switches.
+        let main = self.buses.unwrap_or(self.main == MainPwr::Main);
         let own = !self.gens_failed
             && self.phase != Phase::Rundown
             && self.phase != Phase::Off
@@ -520,7 +553,7 @@ impl Start {
             }
         }
         // The INS knob left on through a main power loss aligns again once main power is back (inferred).
-        if self.ins_aligning() && self.ins_at.is_none() && self.main_on() {
+        if self.ins_aligning() && self.ins_at.is_none() && self.live() {
             self.ins_start(s);
         }
         if s.ins_f15e {
@@ -535,9 +568,10 @@ impl Start {
         self.air.map_or(0.0, |(kcas, _)| s.windmill_per_kt * kcas.max(0.0))
     }
 
-    /// A twin's second engine's sequence takes `first`'s jet-wide state: main power, flown by keys, in the air.
+    /// A twin's second engine's sequence takes `first`'s jet-wide state: the power, flown by keys, in the air.
     pub fn follow(&mut self, first: &Start) {
         (self.main, self.manual, self.air) = (first.main, first.manual, first.air);
+        (self.buses, self.centreline) = (first.buses, first.centreline);
     }
 
     /// The JFS is coupled to this engine: its starter spooling or cranking.
@@ -570,7 +604,7 @@ impl Start {
     /// generators, or the F-35's IPP, and the warm-up).
     pub fn power(&self, s: &StartSpec) -> u8 {
         match self.displays_at {
-            _ if self.main == MainPwr::Off => 0,
+            _ if !self.live() => 0,
             _ if self.main == MainPwr::Batt => 1,
             Some(at) if self.t >= at + s.warmup_s => 2,
             _ => 1,
@@ -610,11 +644,14 @@ impl Start {
                 self.press(s, "starter")?;
                 self.starter_on = Jfs::Start1;
             }
-            "starter" if !self.main_on() => return Err("no_power"),
+            // The F-15's JFS starts on its accumulators and its own generator (TO 1F-15A-1 pp. 1-9, 1-20).
+            "starter" if self.buses.is_none() && !self.main_on() => return Err("no_power"),
             // In the air the JFS runs only inside its envelope.
             "starter"
                 if !s.fadec
-                    && self.air.is_some_and(|(kcas, ft)| ft >= JFS_AIR_ENVELOPE.0 || kcas >= JFS_AIR_ENVELOPE.1) =>
+                    && self
+                        .air
+                        .is_some_and(|(kcas, ft)| !jfs_runs(s.jfs_air[usize::from(self.centreline)], kcas, ft)) =>
             {
                 return Err("starter_envelope");
             }
@@ -662,7 +699,10 @@ impl Start {
             "ins" => {}
             "canopy" => self.canopy_set(1),
             // STBY keeps the time it went on (warmed up there, RDR ALT gives the altitude at once).
-            "rdr_alt_stby" => self.systems[RDR_ALT] = Sys::Stby(self.systems[RDR_ALT].since().unwrap_or(self.t)),
+            "rdr_alt_stby" | "fcr_stby" => {
+                let i = if step == "fcr_stby" { FCR } else { RDR_ALT };
+                self.systems[i] = Sys::Stby(self.systems[i].since().unwrap_or(self.t));
+            }
             _ => {
                 if let Some(i) = SYSTEMS.iter().position(|n| *n == step) {
                     self.systems[i] = Sys::On(self.systems[i].since().unwrap_or(self.t));
@@ -716,7 +756,7 @@ impl Start {
             w if w > 0 => (self.ins_knob + 1).min(last),
             _ => self.ins_knob.saturating_sub(1),
         };
-        if self.ins_knob == INS_OFF && to != INS_OFF && !self.main_on() {
+        if self.ins_knob == INS_OFF && to != INS_OFF && !self.live() {
             return Err("ins_no_power");
         }
         self.ins_aligned = self.ins_aligned || self.ins_done(s);
@@ -724,7 +764,7 @@ impl Start {
         self.ins_knob = to;
         if !self.ins_aligning() {
             self.ins_lost();
-        } else if self.main_on() && (self.ins_at.is_none() || (mode_changed && !self.ins_aligned)) {
+        } else if self.live() && (self.ins_at.is_none() || (mode_changed && !self.ins_aligned)) {
             self.ins_start(s);
         }
         Ok(())
@@ -782,11 +822,11 @@ impl Start {
     /// at STORE or GC (an alignment mode) the INS starts a full GC alignment again; otherwise nothing. True when it
     /// restarted.
     pub fn ins_new_pp(&mut self, s: &StartSpec) -> bool {
-        if !s.ins_f15e || self.air.is_some() || !matches!(self.ins_knob, INS_STOR_HDG | INS_NORM) || !self.main_on() {
+        if !s.ins_f15e || self.air.is_some() || !matches!(self.ins_knob, INS_STOR_HDG | INS_NORM) || !self.live() {
             return false;
         }
         (self.ins_at, self.ins_need, self.ins_aligned, self.ins_held, self.ins_degraded) =
-            (Some(self.t), NORM_ALIGN_S, false, false, false);
+            (Some(self.t), s.gc_align_s, false, false, false);
         true
     }
 
@@ -795,14 +835,14 @@ impl Start {
         self.ins_knob != INS_OFF && self.ins_knob != INS_ATT
     }
 
-    /// The alignment starts now, its length the knob's mode: NORM's gyrocompass `NORM_ALIGN_S`, any other aligning
+    /// The alignment starts now, its length the knob's mode: NORM's gyrocompass `gc_align_s`, any other aligning
     /// position the stored-heading `ins_align_s`.
     fn ins_start(&mut self, s: &StartSpec) {
         self.ins_at = Some(self.t);
         (self.ins_held, self.ins_degraded) = (false, false);
         // The F-15E's: OFF straight to NAV (or IFA) aligns as GC (TO 1F-15E-1 p. 1-125).
         let gc = self.ins_knob == INS_NORM || (s.ins_f15e && self.ins_knob != INS_STOR_HDG);
-        self.ins_need = if gc { NORM_ALIGN_S } else { s.ins_align_s };
+        self.ins_need = if gc { s.gc_align_s } else { s.ins_align_s };
     }
 
     /// The alignment's time done (its length as it started).
@@ -845,7 +885,7 @@ impl Start {
 
     /// The position of a switch of three positions, in FlightGear's values: "main_power" 0 OFF, 1 BATT, 2 MAIN PWR;
     /// "starter" (the JFS switch as it stands: back at OFF once the JFS has cut out) -1 START 1, 0 OFF, 1 START 2;
-    /// "rdr_alt" 0 OFF, 1 STBY, 2 RDR ALT. Any other step: 1 on, 0 off.
+    /// "rdr_alt" 0 OFF, 1 STBY, 2 RDR ALT; "fcr" 0 OFF, 1 STBY (the F-15's), 2 on. Any other step: 1 on, 0 off.
     pub fn position(&self, step: &str) -> i8 {
         match step {
             "main_power" => self.main as i8, // OFF 0, BATT 1, MAIN PWR 2
@@ -854,7 +894,7 @@ impl Start {
                 Jfs::Off => 0,
                 Jfs::Start2 => 1,
             },
-            "rdr_alt" => match self.systems[RDR_ALT] {
+            "rdr_alt" | "fcr" => match self.systems[if step == "fcr" { FCR } else { RDR_ALT }] {
                 Sys::Off => 0,
                 Sys::Stby(_) => 1,
                 Sys::On(_) => 2,
@@ -866,6 +906,23 @@ impl Start {
     /// MAIN PWR at BATT or MAIN PWR (the command given).
     fn main_on(&self) -> bool {
         self.main != MainPwr::Off
+    }
+
+    /// The electrical power is on: MAIN PWR off OFF, or the F-15s' buses.
+    fn live(&self) -> bool {
+        self.buses.unwrap_or(self.main_on())
+    }
+
+    /// The F-15s' buses this frame ([`Start::buses`]). Losing them darkens the displays and, on the ground, loses the
+    /// INS alignment, as MAIN PWR off. A stopped engine of theirs is started by keys; the start command says otherwise.
+    pub fn set_buses(&mut self, on: bool) {
+        self.manual |= self.phase == Phase::Off;
+        if self.buses.replace(on) == Some(true) && !on {
+            self.displays_at = None;
+            if self.air.is_none() {
+                self.ins_lost();
+            }
+        }
     }
 
     /// The canopy's lever or switch (commands 215's p1, modern-iaf/docs/cockpit.md §5.6). With the F-16's lock lever:
@@ -1502,6 +1559,35 @@ mod tests {
             st.step(&IPP, 1.0 / 30.0);
         }
         assert_eq!(st.power(&IPP), 2);
+    }
+
+    #[test]
+    fn the_jfs_runs_in_the_air_inside_its_jets_envelope() {
+        let e = |c: usize, kcas: f64, ft: f64| jfs_runs(BAZ_JFS.jfs_air[c], kcas, ft);
+        assert!(e(0, 440.0, 15_000.0) && !e(0, 440.0, 16_000.0) && !e(0, 450.0, 1_000.0));
+        assert!(e(0, 325.0, 19_900.0) && e(0, 120.0, 19_900.0) && !e(0, 119.0, 10_100.0) && e(0, 119.0, 9_900.0));
+        assert!(e(1, 285.0, 12_900.0) && !e(1, 285.0, 13_100.0) && e(1, 449.0, 6_000.0));
+        assert!(jfs_runs(JFS.jfs_air[0], 399.0, 19_999.0) && !jfs_runs(JFS.jfs_air[0], 400.0, 1_000.0));
+        assert!(!jfs_runs(JFS.jfs_air[0], 100.0, 20_000.0));
+        assert_eq!(BAZ_JFS.jfs_air, RAAM_JFS.jfs_air);
+    }
+
+    #[test]
+    fn the_f15cs_ins_alignments_and_its_radar_at_stby() {
+        for (s, stor, gc) in [(&BAZ_JFS, 180.0, 570.0), (&RAAM_JFS, 90.0, 480.0), (&JFS, 90.0, 480.0)] {
+            let mut st = Start::default();
+            st.set_buses(false);
+            assert_eq!(st.turn_ins(s, 1), Err("ins_no_power"));
+            st.set_buses(true);
+            st.turn_ins(s, 1).unwrap();
+            assert_eq!(st.ins_status(s).1, stor);
+            st.turn_ins(s, 1).unwrap();
+            assert_eq!(st.ins_status(s).1, gc);
+        }
+        let mut st = Start::running();
+        assert_eq!(st.position("fcr"), 2);
+        st.press(&BAZ_JFS, "fcr_stby").unwrap();
+        assert_eq!((st.position("fcr"), st.system(&BAZ_JFS, "fcr"), st.on("fcr")), (1, false, true));
     }
 
     /// The switches of three positions are one value each (the statemachines audit, #10): the JFS back at OFF has no

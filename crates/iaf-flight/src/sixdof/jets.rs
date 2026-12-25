@@ -103,6 +103,8 @@ pub struct Jet {
     /// The F-15E's systems the F-15C lacks (TO 1F-15A-1): the asymmetric thrust departure prevention system
     /// (`twin.rs`), and the autopilot's coupled steering and radar altitude modes ([`super::SixDof::f15_ap`]).
     pub f15e_systems: bool,
+    /// A twin's engine in the secondary mode (`twin.rs`): its thrust, a share of the primary mode's military.
+    pub sec_thrust: f64,
     /// The wave drag (w, k) of `aero::compressibility`: ΔCD `w` at Mach 1.2, × (M / 1.2)^k above. Fit to public
     /// performance, not a sourced table (2026-11-03, `fit_wave_drag` in tests/sixdof.rs): each jet's level top speed
     /// at its reference weight meets its published figures (modern-iaf/docs/flight-model.md §9.15).
@@ -318,6 +320,7 @@ pub fn mig29a() -> Jet {
         cft: None,
         cft_on: false,
         f15e_systems: false,
+        sec_thrust: 1.0,
         // Fit: Mach 1.225 (1,500 km/h) at sea level, 2.3 at 40,000 ft (`fit_wave_drag`, 2026-11-22).
         wave_drag: (0.0434, -0.427),
         drag: None,
@@ -386,6 +389,7 @@ pub fn yak130() -> Jet {
         cft: None,
         cft_on: false,
         f15e_systems: false,
+        sec_thrust: 1.0,
         // Fit: Mach 0.93 at 20,000 ft on its fitted thrust (`fit_yak130`, 2026-12-10); it never reaches Mach 1.2: no k.
         wave_drag: (YAK130_WAVE_DRAG, 0.0),
         drag: None,
@@ -461,6 +465,7 @@ pub fn g550() -> Jet {
         cft: None,
         cft_on: false,
         f15e_systems: false,
+        sec_thrust: 1.0,
         wave_drag: (0.05, 0.0),
         drag: None,
         stores_mach: None,
@@ -498,6 +503,7 @@ pub fn tp1538() -> Jet {
         cft: None,
         cft_on: false,
         f15e_systems: false,
+        sec_thrust: 1.0,
         // The Barak's fit (inferred: the same airframe).
         wave_drag: (0.0509, 0.195),
         drag: None,
@@ -698,6 +704,7 @@ pub fn all() -> [Jet; 4] {
             cft: None,
             cft_on: false,
             f15e_systems: false,
+            sec_thrust: 1.0,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's public figures, tests/validation.rs REFS).
             wave_drag: (0.0509, 0.195),
             drag: None,
@@ -734,6 +741,7 @@ pub fn all() -> [Jet; 4] {
             cft: None,
             cft_on: false,
             f15e_systems: false,
+            sec_thrust: 1.0,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89 sustained to 2.05).
             wave_drag: (0.0513, 0.212),
             drag: None,
@@ -772,6 +780,7 @@ pub fn all() -> [Jet; 4] {
             cft: None,
             cft_on: false,
             f15e_systems: false,
+            sec_thrust: 1.0,
             // Fit: Mach 1.6 at 40,000 ft (Lockheed Martin), with the Barak's k; the 700 kt at sea level is the F-35A's
             // placard (inferred), not fitted: Mach 1.14 there.
             wave_drag: (0.0682, 0.195),
@@ -822,6 +831,8 @@ pub fn all() -> [Jet; 4] {
             cft: None,
             cft_on: false,
             f15e_systems: true,
+            // The -229: "approximately 70 %" (TO 1F-15E-1 section I, "Engine").
+            sec_thrust: 0.70,
             // Its drag a table by Mach (RAAM_DRAG), not the wave drag.
             wave_drag: (0.0, 0.0),
             drag: Some(&RAAM_DRAG),
@@ -877,6 +888,8 @@ pub fn baz() -> Jet {
         tank_set: super::fuel::TankSet::F15c,
         cft: Some(&BAZ_CFT),
         f15e_systems: false,
+        // "Only about 80% of normal MIL thrust is available" (TO 1F-15A-1 p. 3-16).
+        sec_thrust: 0.80,
         // Inferred, swept 2026-12-24 (test `overhead_pattern_on_the_sixdof`): off the shared 1 NM downwind the light Baz
         // met its 1 NM final high, dived onto the path at 8 m/s, flared from 43 m and dropped onto the runway at
         // 3.6 m/s, past the gear's 3.05 (4.1 in the game). From 2,800 m, at most 1.2° steeper than the path, it touches
@@ -925,7 +938,7 @@ pub fn tef_schedule(handle_down: bool, cas_kt: f64, max: f64) -> f64 {
 }
 
 /// A twin's engines apart ([`Jet::forces_split`]): each one (index `twin::RIGHT`, `twin::LEFT`) running, and in the
-/// secondary mode, its thrust capped at `twin::SEC_THRUST` of its military.
+/// secondary mode, its thrust capped at [`Jet::sec_thrust`] of its military.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Split {
     pub on: [bool; 2],
@@ -941,7 +954,7 @@ impl Split {
             }
             let t = engines[i].thrust(&jet.engine, mach, alt_m);
             if self.sec[i] {
-                t.min(super::twin::SEC_THRUST * Engine { power: 50.0 }.thrust(&jet.engine, mach, alt_m))
+                t.min(jet.sec_thrust * Engine { power: 50.0 }.thrust(&jet.engine, mach, alt_m))
             } else {
                 t
             }

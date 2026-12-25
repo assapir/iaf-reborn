@@ -1772,7 +1772,9 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
   and a single-engine approach with the other at idle. A held lever rejoins the throttle control once the control
   crosses it (`SixDof::lever_stop`).
 - **The start.** The right engine first ("to permit checking utility hydraulic pressure with only the right pump
-  operating", TO p. 2-7): the JFS couples to one engine at a time and only with its ENG MASTER ON. The throttle
+  operating", TO p. 2-7): the JFS couples to one engine at a time and only with its ENG MASTER ON. The JFS switch at ON arms it and stays ON, and the
+  handle starts it (TO 1F-15A-1 p. 1-9; the JFS key does both). It runs until both engines have started, or until the
+  switch goes OFF (`twin.rs` `jfs_run`). The throttle
   step on the JFS lights the right, and the left follows by itself once the right runs (the TO's second start flown
   for the pilot, inferred); so does the Start engine command. With the right running, the JFS's step turns the left
   alone. The start steps "starter_r" / "_l", "engine_r" / "_l", "cutoff_r" / "_l"
@@ -1780,25 +1782,32 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
 - **ENG MASTER** ON opens the engine's fuel shut-off valve; OFF cuts its fuel and uncouples the JFS (TO section I,
   "Engine").
 - **ENG CONTR** OFF, the secondary mode: no afterburner, about 70 % of primary military thrust (TO section I,
-  "Engine"), the nozzle closed. In the air below 12 % RPM the engine stays in the secondary mode until a ground
+  "Engine"; the Baz's about 80 %, TO 1F-15A-1 p. 3-16; `Jet::sec_thrust`), the nozzle closed. In the air below 12 % RPM the engine stays in the secondary mode until a ground
   restart (inferred from section III's airstart).
 - **ATDPS.** A large thrust loss on one engine (stopped, or its afterburner lost) with the other in afterburner at a
   high dynamic pressure puts both engines in the secondary mode; below that pressure primary comes back (TO section
   I). The TO gives no figure for the region: 1,000 lb/ft² here (inferred, about Mach 0.8 at sea level).
 - **Windmill and relight.** In the air the airflow turns a stopped engine at 12 % RPM per 350 KCAS ("An airspeed of
   350 knots will normally maintain 12% rpm or greater", section III; the line through zero inferred); the throttle
-  relights it from 12 %, or the JFS turns it as on the ground.
+  relights it from 12 %, or the JFS turns it as on the ground, inside figure 3-1 of both TOs (1F-15A-1 p. 3-15, 1F-15E-1
+  p. 3-16; `start.rs` `F15_JFS_AIR`): below 10,000 ft under 120 KCAS; from there to 325 KCAS below 20,000 ft, the limit
+  falling to 15,000 ft at 450 KCAS, the highest speed. With the centreline pylon it falls from 20,000 ft at 120 KCAS to
+  6,000 ft at 450 KCAS.
 - **Electrical** (TO pp. 1-18 to 1-20): each generator on line from about 56 % RPM with its GEN switch ON (57 % in
-  the start's spec); either powers every bus. External power (the shelter's ground power unit, `ext_connected`, EXT
-  PWR OFF / NORM / RESET; plugged in on a cold jet on the ground) powers the buses until the left generator comes on
-  line; the GND PWR panel's switches
+  the start's spec); either powers every bus. The switches give no power by themselves: a cold jet is dark until the
+  emergency generator comes on at 18 % RPM (TO 1F-15A-1 p. 2-6), with only the JFS's own generator for its READY light and
+  the AMAD fire warning (p. 1-20). External power (the shelter's ground power unit, `ext_connected`, plugged in on a cold jet
+  on the ground) goes on the buses with EXT PWR at RESET, which springs back to NORM, until OFF or until the left
+  generator comes on line (inferred: it then takes RESET again). A failed generator stays off until its switch is cycled
+  30 s or more after the failure (`failures.rs` `GEN_FAULT_S`, inferred: the TO's "may", p. 3-23).
+  The GND PWR panel's switches
   (1–4, CC, PACS, MPDP/AIU 1) are kept, and MPDP/AIU 1 at ON lights the displays on external power alone. EMER GEN AUTO / MAN / ISOLATE
   (p. 1-18A): the emergency generator runs on the utility hydraulic pumps (one engine at 18 % or both at 12 %,
   section III); in AUTO with a main generator off line, on the ground until 30 s after the first came on line; MAN
   and ISOLATE whenever the pumps turn it, ISOLATE keeping it on the emergency/essential bus alone and cutting the
   rear cockpit's. The buses after a step (`twin::Power`): main, essential, emergency/essential, ground power 1, rear;
-  the cautions L GEN, R GEN, EMER BST ON and BST SYS MAL as the TO's table gives them. The F-15I's GEN switches are
-  also the sim's main power step (either ON).
+  the cautions L GEN, R GEN, EMER BST ON and BST SYS MAL as the TO's table gives them. The sim's main power
+  step is the GEN switches (either ON).
 - **Hydraulics** (pp. 1-20, 1-21): PC1 on the left engine's pump, PC2 on the right's (which PC system is whose is the
   flow diagram's, a picture: inferred), the utility system on both pumps, 3,000 psi from the left and 2,775 psi from
   the right; each pump's pressure follows its engine's RPM up to `HYD_FULL_RPM`. The hydraulic damage (flag 18)
@@ -1810,7 +1819,9 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
   emergency generator off in AUTO, so only MAN or ISOLATE bring it. In the air the running emergency generator keeps
   the displays' power, and the cockpit lights only the front MPCD, in the ADI format (TO p. 3-23; f15i.md §4.2); on the ground it powers only the
   engine monitor. `hyd_a` empties PC1, with no other effect (no crew action, p. 3-32). `hyd_b` shuts UTL A: the gear
-  handle no longer moves the gear (the emergency gear handle lowers it, and once pulled it stays pulled), and the
+  handle no longer moves the gear (the emergency gear handle, pulled, lowers it; its RESET leaves the gear where it is, and with UTL A up gives it back to
+  the gear handle, TO 1F-15A-1 pp. 1-23, 3-32; with weight on it the gear never goes up, p. 1-22, and with the gear
+  handle UP it goes up as the jet leaves the ground, inferred; `SixDof::gear_kept_down`), and the
   brakes, the holding brake (inferred) and the nose wheel steering are lost until the emergency brake/steering
   handle is pulled; then they run on the JFS accumulator, which UTL B keeps charged (section I, "Emergency brake
   system"). The speed brake is on the utility system (p. 3-32's flow diagram): `hyd_b`, or no generator of any kind on
@@ -1825,7 +1836,6 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
 Open, with the reason:
 - VMAX: the -229 "does not respond to changes in the" VMAX switch (TO section I, "VMAX Switch -229 engines"): no
   effect.
-- The JFS's air-start envelope (TO figure 3-1, a chart not read in the text layer): the F-16's JFS constants stay.
 - The start time with the engine control in the secondary mode: the TO gives no figure.
 - The ATDP test (an MPD menu item). The caution legends (`SixDof::cautions15`) light MASTER CAUTION; the MPD caution
   page (TO figure 1-11) shows them (docs/f15i.md §4.2); the voice warnings speak with them (docs/f15i.md §6); their own lamps and the ENGINE /
@@ -2003,6 +2013,8 @@ unchanged.
 | limits | 800 KCAS, Mach 2.5; with conformal tanks 700 KCAS, Mach 2.0; gear 300 KCAS | TO figs. 5-3A, 5-4 |
 | load factor | the control system holds +9 / −3 g, +8 g with conformal tanks | the turn charts' structural limit (TO figs. A9-31, A9-36). The real jet has no limiter; its limit without the overload warning system is 7.33 g (TO fig. 5-5) |
 | starter | the JFS as the Ra'am's; the generators come on line at 44 % rpm | TO section I |
+| secondary engine mode | about 80 % of military thrust (the Ra'am's 70 %) | TO p. 3-16 |
+| INS alignment | GC 9½ minutes, STOR 3 minutes (`start.rs` `BAZ_JFS`) | TO pp. 2-17, 3-5 |
 
 **What the Baz leaves out.** `Jet::f15e_systems` is false: no thrust departure prevention (ATDPS), no coupled steering
 and no radar altitude hold; its own autopilot modes hold attitude and altitude. The game's NAV steering, which every jet

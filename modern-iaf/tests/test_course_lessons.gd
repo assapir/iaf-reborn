@@ -140,6 +140,9 @@ func _fly_lesson(unit: String, key: String) -> void:
 	check(done and bool(addon.result.get("pass", false)), "%s: a Pass (%s)" % [what, addon.result.get("reasons")])
 	for g in addon.result.get("graded", []):
 		check(String(g.grade) in GOOD, "%s: %s %s (%s)" % [what, g.id, g.grade, g.get("flown")])
+	if not "radio_check" in addon.rules.calls:  # lesson 1.2, its power never cut early (the F-15s start dark)
+		var early: Array = addon.instructor.done.filter(func(id): return id.begins_with("early_off"))
+		check(early.is_empty(), "%s: no power-off prompt in a start by the card (%s)" % [what, early])
 	Engine.time_scale = 1.0
 
 
@@ -158,11 +161,11 @@ func work_card(tv: Node, what: String) -> void:
 		var it: Dictionary = card.current()
 		if it.is_empty():
 			break
-		if it.id in ["main_power_off", "batt_off", "gen_off"] and "radio_check" in calls and not early:
+		if it.id in ["main_power_off", "batt_off", "ext_pwr_off"] and "radio_check" in calls and not early:
 			early = true
 			await _early_off(tv, what)
 			continue  # the card's current item again: the power on again has unticked the power off
-		if it.id in ["main_power_off", "batt_off", "gen_off"] and "radio_check" in calls and not checked:
+		if it.id in ["main_power_off", "batt_off", "ext_pwr_off"] and "radio_check" in calls and not checked:
 			await _radio_check(tv, what)  # lesson 1.1: the radio checked before the power goes off
 			checked = true
 		if it.check.has("throttle_off"):
@@ -180,7 +183,7 @@ func work_card(tv: Node, what: String) -> void:
 		if not ticked or not addon.result.is_empty():
 			break
 	# Lesson 1.1 ends dark: the power off by its switch, as the call says (the F-35I's BATT alone, which also stops
-	# the IPP; the F-15I's generator switches are the card's own item, gen_off).
+	# the IPP; the F-15s' EXT PWR is the card's own item, ext_pwr_off).
 	var sw := "BATT" if unit == "f35i" else "MAIN_PWR"
 	if addon.card.record(sw).is_empty():
 		return
@@ -192,22 +195,24 @@ func work_card(tv: Node, what: String) -> void:
 
 ## Lesson 1.1's power off before the radio check: the instructor says so once and the lesson goes on; then on again.
 func _early_off(tv: Node, what: String) -> void:
-	var nodes := ["GEN_L", "GEN_R"]
-	if not tv.addon.plane in ["f15i", "f15c"]:
-		nodes = ["BATT" if tv.addon.plane == "f35i" else "MAIN_PWR"]
-	var clicks := func(want: Callable) -> void:
-		for node: String in nodes:
-			for k in 3:
-				if want.call(node):
-					break
-				await _click_control(tv, node, _moves(tv, node))
-	await clicks.call(func(node): return tv.addon.card.at(node, 0))
+	var f15: bool = tv.addon.plane in ["f15i", "f15c"]
+	var node: String = "EXT_PWR" if f15 else "BATT" if tv.addon.plane == "f35i" else "MAIN_PWR"
+	var clicks := func(want: Callable, button: int) -> void:
+		for k in 3:
+			if want.call():
+				break
+			await _click_control(tv, node, _moves(tv, node), button)
+	# EXT PWR goes down to OFF by a drag (_click_control's wheel down): a click from NORM is RESET.
+	var down := MOUSE_BUTTON_WHEEL_DOWN if f15 else MOUSE_BUTTON_LEFT
+	await clicks.call(func(): return tv.addon.card.at(node, 0), down)
 	await fly(tv, 2.0)
 	check(int(tv.flight.state().power) == 0, "%s: the power off too early" % what)
 	check(tv.addon.result.is_empty(), "%s: it does not end the lesson" % what)
 	var said: Array = tv.addon.instructor.done.filter(func(id): return id.begins_with("early_off"))
 	check(said.size() == 1, "%s: the instructor says to bring it back (%s)" % [what, said])
-	await clicks.call(func(node): return tv.addon.card.at(node, 2 if node == "MAIN_PWR" else 1))
+	var on := func() -> bool:
+		return int(tv.flight.state().power) > 0 if f15 else tv.addon.card.at(node, 2 if node == "MAIN_PWR" else 1)
+	await clicks.call(on, MOUSE_BUTTON_LEFT)
 	await fly(tv, 1.0)
 	check(int(tv.flight.state().power) > 0, "%s: the power on again" % what)
 

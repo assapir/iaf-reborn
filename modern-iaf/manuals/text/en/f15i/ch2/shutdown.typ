@@ -60,6 +60,6 @@ Stop on the parking spot.
   fill: (_, y) => if y == 0 { navy } else if calc.even(y) { paper },
   table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
   [One engine keeps running after the other stops.], [Only one throttle moved to OFF.], [Move the other throttle to OFF (#key("Left throttle OFF / IDLE"), #key("Right throttle OFF / IDLE")) or set its #row("ENG_MASTER_L") / #row("ENG_MASTER_R") switch OFF.],
-  [The cockpit stays lit with both engines stopped.], [The generator switches remain ON (main power in the sim).], [Set #row("GEN_L") and #row("GEN_R") to OFF.],
+  [The cockpit stays lit with both engines stopped.], [External power is still connected.], [Set #row("EXT_PWR") to OFF.],
   [The canopy stays closed.], [The handle was not moved aft.], [Move #row("CANOPY") aft or press #key("Canopy").],
 )

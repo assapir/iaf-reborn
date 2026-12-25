@@ -30,16 +30,14 @@ const JETS := {
 	[
 		"f15i_ground_engine",
 		[
-			# OFF to ON: its generator (command 320, both GEN switches as the store has them), and either generator is
-			# the main power (sim_flight.gd)
-			["GEN_L", [[320, 6, 1], [320, 7, 0], [210, 1, 0]]],
-			["GEN_R", [[320, 7, 1], [320, 6, 1], [210, 1, 0]]],  # GEN_L already ON from its click
+			["GEN_L", [320, 6, 1]],  # OFF to ON: its generator (command 320, cockpit3d_controls.gd TWIN_SWITCHES)
+			["GEN_R", [320, 7, 1]],
 			# guarded: the guard up, then the switch: ON (the cold jet's, the TO's interior check) to OFF, its fuel cut
 			["ENG_MASTER_L", [320, 2, 0]],
 			["ENG_MASTER_R", [320, 3, 0]],
-			["JFS", [211, 1, 0]],
+			["JFS", [320, 19, 1]],  # OFF to ON: it arms the JFS and stays ON
 			["JFS_HANDLE", [211, 1, 0]],
-			["RADAR", [219, 1, 4]],  # a knob, OFF to ON (the drawing's)
+			["RADAR", [219, 2, 4]],  # a knob, OFF to STBY
 			["JTIDS", []],  # OFF to POLL: it moves (no data link on this jet; TO Fig 1-44)
 			["RDR_ALT", [219, 1, 5]],  # OFF to ON (then OVERRIDE: TO Fig 1-44)
 			["LAND_TAXI", []],  # on the MISC panel (TO FO-2): OFF to TAXI, the light's property only
@@ -151,13 +149,13 @@ func _switch(tv: Node, rec: Rec, id: String, node: String, cmd: Array) -> void:
 	vp.push_input(hover)
 
 
-## The Ra'am's FIRE EXT held at TEST on the generators: both fire lights lit and the fire voice warning; let go (it
+## The Ra'am's FIRE EXT held at TEST on external power: both fire lights lit and the fire voice warning; let go (it
 ## springs back to OFF), dark (TO 1F-15E-1 pp. 1-9, 2-7).
 func _fire_test(tv: Node) -> void:
 	var c3d = tv.cockpit_3d
-	tv._press([210, 1, 0])
+	tv.flight.set_switch("ext_pwr", 2)
 	await frames(2)
-	check(tv.cockpit.power >= 1, "f15i: the generators on: power")
+	check(tv.cockpit.power >= 1, "f15i: EXT PWR RESET: power")
 	var r: Dictionary = c3d.clickable._controls.filter(func(c): return c[0].name == "FIRE_EXT")[0][1]
 	var n: int = tv.sounds.played.size()
 	c3d.clickable.press(r)

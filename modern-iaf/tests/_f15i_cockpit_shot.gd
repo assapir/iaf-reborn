@@ -249,7 +249,7 @@ func _probe(tv: Node, dir: String) -> void:
 	sun.light_energy = se
 
 
-## The two generator switches are one main power: one OFF keeps it, both OFF cut it, one back ON restores it.
+## The checklist's main power step is the generator switches: one OFF keeps it, both OFF undo it, one back ON does it.
 func _gens(tv: Node) -> void:
 	var cl = tv.cockpit_3d.clickable
 	var rec := {}

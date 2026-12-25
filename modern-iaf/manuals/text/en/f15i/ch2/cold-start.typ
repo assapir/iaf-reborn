@@ -71,7 +71,7 @@ The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fue
     engine: [In the real jet the finger lift on the throttle couples the JFS to its engine; the engine turns, and the throttle goes to IDLE at 18~% RPM. The right engine is started first, so that the utility hydraulic pressure is checked on the right pump alone#to[section II, "Starting engines" and "Engine start", page 2-7]. In the sim one press of #key("Throttle idle") does both: the right engine starts first, then the left by itself. The finger lifts are drawn on the throttles and do not move.],
     engine_gauges: [Abort the start if no oil pressure shows within one minute#to[section II, "Engine start", the caution, page 2-7].],
     jfs_off: [After the first engine the JFS uncouples by itself and is ready for the second; after the second it shuts down by itself#to[section II, "Starting engines", page 2-7].],
-    other_engine: [In the sim, once the right engine runs, the JFS turns the left engine and lights it by itself. With the right engine running, #row("JFS") or #row("JFS_HANDLE") starts the left engine alone.],
+    other_engine: [In the sim, once the right engine runs, the JFS turns the left engine and lights it by itself. With the right engine running, #row("JFS_HANDLE") starts the left engine alone.],
     fire_test: [In the real jet every fire light comes on and the voice warning sounds#to[section II, "Engine start", item 3, page 2-7]. In the sim the #term("AMAD") fire light and the burn-through lights come on at this test only.],
   ),
 )
@@ -175,7 +175,7 @@ The take-off is flown from memory. It is not on the card.
 )
 
 #in-sim[
-  - *The start.* One engine at a time, the right first. The JFS turns the engine to 18~% RPM in about 13.5 seconds. With its throttle out of OFF it lights 5 seconds later and reaches idle about 15 seconds after that; its generator comes on line at 57~%. Then the JFS turns the left engine and lights it the same way by itself, and stops once it runs. With the right engine running, #row("JFS") or #row("JFS_HANDLE") turns the left one alone. These times are the sim's own (inferred).
+  - *The start.* One engine at a time, the right first. The JFS turns the engine to 18~% RPM in about 13.5 seconds. With its throttle out of OFF it lights 5 seconds later and reaches idle about 15 seconds after that; its generator comes on line at 57~%. Then the JFS turns the left engine and lights it the same way by itself, and stops once it runs. With the right engine running, #row("JFS_HANDLE") turns the left one alone. These times are the sim's own (inferred).
   - #key("Throttle idle") lifts the throttle of the engine the JFS turns; #key("Left throttle OFF / IDLE") and #key("Right throttle OFF / IDLE") move one throttle alone.
   - A throttle out of OFF below 18~% RPM is a #term("hot start"): that engine shuts down (@emergency-ground).
   - #term("Not modelled"): the JFS accumulators, the flight control checks with the CAS off, the engine control transfer check.

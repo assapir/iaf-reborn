@@ -54,11 +54,11 @@
 },
 "ALT_GEAR": {
 "status": "works",
-"note": "Pulled, it lowers the gear, also with the utility system's circuit A lost (TO 1F-15E-1 p. 3-32); once pulled the gear keeps coming down."
+"note": "Pulled, it lowers the gear whatever the gear handle's position, also with the utility system's circuit A lost (TO 1F-15A-1 pp. 1-23, 3-32). A second click turns and pushes it in (RESET): the gear handle works the gear again, and with circuit A lost the gear stays where it is."
 },
 "JFS_HANDLE": {
 "status": "works",
-"note": "Pulled, it starts the JFS (the starter step), as the JFS switch."
+"note": "Pulled with the JFS switch ON, it starts the JFS (the starter step), which turns the right engine; with the throttles at IDLE the left follows once the right runs. With the right running, pulled it turns the left alone. In the air the JFS runs up to 450 kt (TO fig. 3-1)."
 },
 "EMER_VENT": {
 "status": "works",
@@ -209,7 +209,7 @@
 },
 "INS": {
 "status": "works",
-"note": "OFF, STOR (the stored-heading alignment), GC (the gyrocompass alignment), NAV, IFA and ATT: the sim's INS knob, with HOLD while moving. Aided by GPS, the position does not drift."
+"note": "OFF, STOR (the stored-heading alignment, about 3 minutes), GC (the gyrocompass alignment, about 9½; TO 1F-15A-1 p. 2-17), NAV, IFA and ATT: the sim's INS knob, with HOLD while moving. Aided by GPS, the position does not drift."
 },
 "BAZ_UFCD_BRT": {
 "status": "works",
@@ -281,7 +281,7 @@
 },
 "RADAR": {
 "status": "works",
-"note": "The radar's power."
+"note": "The radar's power: OFF, STBY (warm, not transmitting) and OPR."
 },
 "BAZ_RDR_RANGE": {
 "status": "works",
@@ -557,11 +557,11 @@
 },
 "GEN_L": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from 44 % RPM (TO 1F-15A-1 p. 1-19): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Its own engine's generator on line from 44 % RPM with the switch ON (TO 1F-15A-1 p. 1-19); no power by itself: with the engines stopped the jet is dark, except on external power. With one generator off line the other powers every bus, external power or the emergency generator keep the essential ones. A failed generator comes back when the switch is cycled, once its fault is over (30 s, inferred). The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "GEN_R": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from 44 % RPM (TO 1F-15A-1 p. 1-19): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Its own engine's generator on line from 44 % RPM with the switch ON (TO 1F-15A-1 p. 1-19); no power by itself: with the engines stopped the jet is dark, except on external power. With one generator off line the other powers every bus, external power or the emergency generator keep the essential ones. A failed generator comes back when the switch is cycled, once its fault is over (30 s, inferred). The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "EMER_GEN": {
 "status": "works",
@@ -569,11 +569,11 @@
 },
 "ENG_CONTR_L": {
 "status": "works",
-"note": "ON: the engine's primary control. OFF: the secondary mode (TO section I, \"Engine\"): no afterburner, about 70 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
+"note": "ON: the engine's primary control. OFF: the secondary mode (TO 1F-15A-1 p. 3-16): no afterburner, about 80 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
 },
 "ENG_CONTR_R": {
 "status": "works",
-"note": "ON: the engine's primary control. OFF: the secondary mode (TO section I, \"Engine\"): no afterburner, about 70 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
+"note": "ON: the engine's primary control. OFF: the secondary mode (TO 1F-15A-1 p. 3-16): no afterburner, about 80 % of military thrust, the nozzle closed. Below 12 % RPM in the air the engine stays in the secondary mode until a restart on the ground."
 },
 "ENG_MASTER_L_GUARD": {
 "status": "works",
@@ -585,11 +585,11 @@
 },
 "EXT_PWR": {
 "status": "works",
-"note": "OFF, NORM, RESET (springs back to NORM; TO p. 1-19): with the ground power unit plugged in (a cold jet on the ground), NORM puts external power on the buses until the left generator comes on line. Its positions' order on the switch (OFF down, RESET up) is inferred."
+"note": "OFF, NORM, RESET (springs back to NORM; TO pp. 1-19, 1-20): with the ground power unit plugged in (a cold jet on the ground), RESET puts external power on the buses; OFF, or the left generator coming on line, takes it off. Its positions' order on the switch (OFF down, RESET up) is inferred."
 },
 "JFS": {
 "status": "works",
-"note": "The JFS (the starter step): ON starts it and cranks the right engine; with the throttles at IDLE the left follows once the right runs; it goes OFF by itself once the engines sustain themselves. With the right running, ON again turns the left alone."
+"note": "ON arms the JFS and stays ON; the JFS handle starts it. OFF shuts it down, and an engine it turns winds down. It shuts down by itself after both engines have started (TO p. 1-9)."
 },
 "ENG_MASTER_R_GUARD": {
 "status": "works",
@@ -829,7 +829,7 @@
 },
 "lamp_master_caution_0": {
 "status": "works",
-"note": "Lit by a new caution of the jet's systems (the generators, the boost system, the engine controls and oil, the hydraulic pumps, the fuel, CAS and the ratios, anti-skid, the hook, the oxygen); pressing it puts it out until the next one. The caution stays on until its cause is gone."
+"note": "Lit by a new caution of the jet's systems (the generators, the boost system, the engine controls and oil, the hydraulic pumps, the fuel, CAS and the ratios, anti-skid, the hook, the oxygen); pressing it puts it out until the next one, and the HYDRAULIC light with it (TO 1F-15A-1 p. 1-22). Every other caution stays on until its cause is gone."
 },
 "lamp_eng_fire_0": {
 "status": "works",
@@ -1238,7 +1238,7 @@
 },
 "lamp_jfs_ready_0": {
 "status": "partly",
-"note": "Lit while the JFS runs, from the crank until it shuts down."
+"note": "Lit while the JFS runs, from the crank until it shuts down, on its own generator's power."
 },
 "MPD_L": {
 "status": "works",

@@ -56,7 +56,7 @@
     "end": [
       "parked",
       "engine_off",
-      "power_off"
+      "item:gen_off"
     ],
     "clearances": [
       "startup",
@@ -87,6 +87,7 @@
       "emer_gen",
       "eng_contr",
       "eng_master",
+      "ext_pwr",
       "air_cond",
       "interior_lights",
       "starter",

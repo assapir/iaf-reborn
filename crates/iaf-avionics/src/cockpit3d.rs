@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 103] = [
+pub const INPUTS: [&str; 104] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -113,6 +113,7 @@ pub const INPUTS: [&str; 103] = [
     "oxy_psi",       // the oxygen regulator's supply pressure, psi (IafFlight.cabin)
     "pitch_ratio",   // the F-15's pitch ratio, 0.05 to 1 (IafFlight.f15_systems)
     "gear_warning",  // the F-15C's: the gear handle's red light
+    "jfs_run",       // the F-15's JFS runs (its READY light), -1 on another jet: its JFS switch and engine tell
 ];
 
 fn slot(name: &str) -> usize {
@@ -405,6 +406,7 @@ enum Lamp {
     FlapDown,
     EmisLmt,
     FireTest,
+    AmadFire,
     RwrAi,
     RwrSam,
     CmProgram,
@@ -526,7 +528,8 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "flap_transit" => FlapTransit,
         "flap_down" => FlapDown,
         "emis_lmt" => EmisLmt,
-        "amad_fire" | "burn_thru_l" | "burn_thru_r" => FireTest,
+        "amad_fire" => AmadFire,
+        "burn_thru_l" | "burn_thru_r" => FireTest,
         "rwr_ai" => RwrAi,
         "rwr_sam" => RwrSam,
         "cm_program" => CmProgram,
@@ -595,6 +598,8 @@ pub struct Cockpit3d {
     /// The jet's own cautions on now (the F-15I's MPD / MPCD cautions, `set_jet_cautions`), each with whether
     /// MASTER CAUTION was pushed since it came on.
     jet: Vec<(String, bool)>,
+    /// MASTER CAUTION puts the HYD light out as well (airframe.json `hyd_light_resets`: the F-15C's).
+    pub hyd_light_resets: bool,
     /// AV BIT put out by MASTER CAUTION (until the failure is over).
     av_bit_acked: bool,
     hud_bit: bool, // the HUD's BIT indicator's last setting
@@ -644,6 +649,7 @@ impl Cockpit3d {
             law: Law::default(),
             warn: WarnLights::default(),
             jet: vec![],
+            hyd_light_resets: false,
         };
         for (n, _) in LAMP_SWITCHES {
             c.switch(n);
@@ -925,6 +931,10 @@ impl Cockpit3d {
             .iter()
             .map(|(l, _)| match l {
                 Some(Lamp::HudBit) => self.hud_bit,
+                // The JFS generator alone lights these two (TO 1F-15A-1 p. 1-20).
+                Some(l @ (Lamp::JfsRun | Lamp::AmadFire)) if !powered && f.inputs[slot("jfs_run")] > 0.5 => {
+                    self.raw(*l, f)
+                }
                 _ => powered && (test || l.is_some_and(|l| self.raw(l, f))),
             })
             .collect()
@@ -942,6 +952,10 @@ impl Cockpit3d {
         for n in names {
             if !self.jet.iter().any(|c| &c.0 == n) {
                 self.jet.push((n.clone(), false));
+                // Another hydraulic caution while HYD is on lights it anew.
+                if ["PC1", "PC2", "UTL", "L PUMP", "R PUMP"].iter().any(|h| n.starts_with(h)) {
+                    self.jet.iter_mut().filter(|c| c.0 == "HYD").for_each(|c| c.1 = false);
+                }
             }
         }
     }
@@ -1039,6 +1053,7 @@ impl Cockpit3d {
             FlcsPmg | FlcsRly => phase == PHASE_OFF,
             ToFlcs => phase != PHASE_OFF && !running && i("rpm") < 0.44,
             FlcsPwr => self.on(f, FLCS_PWR_TEST) || self.on(f, EPU_TEST),
+            JfsRun if i("jfs_run") >= 0.0 => b("jfs_run"),
             JfsRun => self.sw_or(f, JFS, 0.0).abs() > 0.5 && phase != PHASE_OFF && phase != PHASE_STARTER,
             FlcsBitFail => b("bit_fail"),
             FlcsBitRun => self.on(f, BIT),
@@ -1105,7 +1120,7 @@ impl Cockpit3d {
             EmisLmt => b("emis_lmt"),
             // AMAD FIRE PUSH and the L / R BURN THRU lights (p. 1-8B): FIRE EXT at TEST; the sim's failures have no
             // AMAD fire and no afterburner burn-through.
-            FireTest => self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            FireTest | AmadFire => self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
             // AI and SAM (p. 3-44): the RWR's air intercept and SAM threat lights.
             RwrAi => b("ind_ai"),
             RwrSam => b("ind_sam"),
@@ -1118,7 +1133,8 @@ impl Cockpit3d {
             VtrsEot => b("vtrs_eot"),
             Jet(k) => {
                 let key = JET_LAMPS[k as usize].0;
-                JET_LAMPS.iter().any(|(n, legend)| *n == key && self.jet.iter().any(|c| c.0 == *legend))
+                let out = |c: &(String, bool)| c.1 && self.hyd_light_resets && c.0 == "HYD";
+                JET_LAMPS.iter().any(|(n, legend)| *n == key && self.jet.iter().any(|c| c.0 == *legend && !out(c)))
             }
             // CHAFF / FLARE (p. 3-45): flashing while dispensing, steady with the dispenser empty.
             CmChaff | CmFlare => {
@@ -1156,6 +1172,7 @@ mod tests {
         v[slot("hyd_bar")] = HYD_LOW;
         v[slot("lox_l")] = 5.0;
         v[slot("ecs_air")] = -1.0;
+        v[slot("jfs_run")] = -1.0;
         v
     }
 
@@ -1307,6 +1324,37 @@ mod tests {
             c.set_jet_cautions(&[engine.to_string()]);
             assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![true, false], "{engine}");
         }
+    }
+
+    #[test]
+    fn master_caution_puts_the_f15c_hyd_light_out_until_the_next_hydraulic_caution() {
+        for (resets, after) in [(true, vec![false, false]), (false, vec![false, true])] {
+            let mut c = cockpit(&["master_caution", "jet_hyd"]);
+            c.hyd_light_resets = resets;
+            let v = frame_inputs();
+            let s = sw(&c, &[]);
+            let f = Frame { inputs: &v, switches: &s, flags: &[] };
+            let names = |n: &[&str]| n.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+            c.set_jet_cautions(&names(&["PC1 A", "HYD"]));
+            assert_eq!(c.lamps(&f, true), vec![true, true]);
+            c.acknowledge(false);
+            assert_eq!(c.lamps(&f, true), after);
+            c.set_jet_cautions(&names(&["PC1 A", "HOOK", "HYD"]));
+            assert_eq!(c.lamps(&f, true), vec![true, !resets], "another system's");
+            c.set_jet_cautions(&names(&["PC1 A", "UTL A", "HOOK", "HYD"]));
+            assert_eq!(c.lamps(&f, true), vec![true, true], "another circuit");
+        }
+    }
+
+    #[test]
+    fn the_jfs_generator_lights_ready_and_the_amad_test_alone() {
+        let mut c = cockpit(&["jfs_run", "amad_fire", "eng_fire_l"]);
+        let mut v = frame_inputs();
+        (v[slot("power")], v[slot("jfs_run")]) = (0.0, 1.0);
+        let s = sw(&c, &[(FIRE_EXT, -1.0)]);
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![true, true, false]);
+        v[slot("jfs_run")] = 0.0;
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![false; 3]);
     }
 
     #[test]

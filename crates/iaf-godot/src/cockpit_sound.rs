@@ -178,10 +178,11 @@ impl IafFlightSounds {
         self.s.twin_light(i.clamp(0, 1) as usize, &phase.to_string())
     }
 
-    /// The F-15's one JFS from the engines' start phases (left, right): (spool 0..1, pitch factor, 1 free-running).
+    /// The F-15's one JFS from the engines' start phases (left, right) and whether it `runs`
+    /// (IafFlight.twin_power `jfs_gen`): (spool 0..1, pitch factor, 1 free-running).
     #[func]
-    fn jfs_twin(&mut self, left: GString, right: GString, dt: f64) -> Vector2 {
-        let (spin, pitch) = self.s.jfs_twin([&left.to_string(), &right.to_string()], dt);
+    fn jfs_twin(&mut self, left: GString, right: GString, runs: bool, dt: f64) -> Vector2 {
+        let (spin, pitch) = self.s.jfs_twin([&left.to_string(), &right.to_string()], runs, dt);
         Vector2::new(spin as f32, pitch as f32)
     }
 

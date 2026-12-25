@@ -268,14 +268,21 @@ impl IafFlight {
         self.plan_checked(f, None)
     }
 
-    /// The ALT GEAR handle (the F-15I's emergency gear handle too) pulled: the gear comes down with hydraulic system B
-    /// lost (sixdof/failures.rs). A latch for both jets: once pulled it stays for the rest of the flight (the stored air
-    /// is spent into the gear; a handle let go does not stop it halfway), and `pulled` false does nothing.
+    /// The F-16's ALT GEAR handle pulled: the gear comes down with hydraulic system B lost (sixdof/failures.rs). A latch:
+    /// once pulled it stays for the rest of the flight (the stored air is spent into the gear; a handle let go does not
+    /// stop it halfway), and `pulled` false does nothing. The F-15's emergency handle, with its RESET, is the switch
+    /// "alt_gear" (`set_switch`).
     #[func]
     fn set_alt_gear(&mut self, pulled: bool) {
         if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
             s.alt_gear |= pulled;
         }
+    }
+
+    /// The F-15's gear down whatever its lever's position (`SixDof::gear_kept_down`); false on every other jet.
+    #[func]
+    fn gear_kept_down(&self) -> bool {
+        matches!(self.aircraft.as_ref(), Some(Fm::SixDof(s)) if s.gear_kept_down())
     }
 
     /// The lesson's failures (sixdof/failures.rs): `active` the started ones' names, `warnings` those of them that
@@ -309,7 +316,7 @@ impl IafFlight {
         d.set("accumulator_s", f.accumulator_s());
         // The gear stays where it is: hydraulic system B lost (unless ALT GEAR is pulled with the handle down), the gear
         // fault.
-        d.set("gear_held", f.gear_held(s.alt_gear && s.controls().gear_down));
+        d.set("gear_held", f.gear_held(s.alt_gear && s.controls().gear_down || s.switch("alt_gear") == 1));
         d.set("gear_fault", f.on(iaf_flight::sixdof::failures::Failure::GearFault));
         d
     }

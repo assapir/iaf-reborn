@@ -49,7 +49,7 @@ func run() -> void:
 	cl.put(_row(cl, "EWWS_ENABLE_GUARD"), 0.0)
 	check(not bool(w.ews.ewws_state().enable) and not w.ewws_active(), "the guard down: ENABLE off, EWWS off")
 	cl.put(_row(cl, "NCTR_ENABLE"), 0.0)
-	tv._press([210, 1, 0])  # main power, for the solenoid
+	tv.flight.set_switch("ext_pwr", 2)  # external power, for the solenoid
 	await fly(tv, 0.5)
 	check(tv.gear_down, "on the ground the gear handle is down")
 	cl.put(_row(cl, "ARMT_SAFETY_ORIDE"), 1.0)

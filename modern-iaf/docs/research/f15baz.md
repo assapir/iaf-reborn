@@ -651,12 +651,13 @@ manual gives no count for the IAF's jets (open).
 ### 10.3 Engines, starter, fire
 
 - **F100-PW-220:** a digital control (DEEC) with a backup mode (SEC). ENG CONTR OFF gives the backup mode: no
-  afterburner, about 80 % rpm at most, the nozzle nearly closed (p. 1-4). The DEEC relights the afterburner by itself,
+  afterburner, about 80 % rpm at most, the nozzle nearly closed (p. 1-4), about 80 % of military thrust (p. 3-16). The DEEC relights the afterburner by itself,
   three tries in about 12 s (p. 3-9). The PW-100 has EEC switches and a fuel flow switch HIGH / AUTO / LOW in its place.
 - **Inlets:** ramp switches AUTO / EMERG, INLET lights. No automatic thrust departure prevention (ATDPS) is described.
 - **Jet fuel starter (JFS):** two hydraulic accumulators; the handle pulled uses one, turned 45° and pulled uses both;
   READY within 10 s (15 s below 0 °F); engage for 90 s at most; it stops by itself when the second engine passes about
-  50 % rpm. The start needs no external power (p. 1-7 to 1-9, 5-9). No light: wait 30 s before another try (p. 3-2).
+  50 % rpm, its switch staying ON. The start needs no external power (p. 1-7 to 1-9, 5-9). In the air it runs up to
+  450 kt below 15,000 ft and 325 kt below 20,000 ft, under 120 kt below 10,000 ft (fig. 3-1, p. 3-15). No light: wait 30 s before another try (p. 3-2).
 - **Start:** the right engine first; IDLE at 18 % rpm; the generator comes on line at about 44 % rpm (p. 2-6). The
   start's FTIT limit is 680 °C. A hot start shows as FTIT above 500 °C below 40 % rpm. With no light-off in 30 s:
   throttle OFF, 10 s of windmilling, IDLE again (p. 3-4).
@@ -673,10 +674,11 @@ conformal tanks: STOP / NORM, and an emergency transfer switch L / NORM / R. A s
 
 - **Two AC generators**, each able to carry everything; L and R GEN OUT lights. The emergency generator runs on the
   utility hydraulic system, its switch AUTO / MAN / ISOLATE. Lights EMER BST ON and BST SYS MAL. External power NORM / OFF
-  / RESET. Five ground power switches: 1, 2, 3, 4 and CC (the F-15E has seven) (p. 1-18A to 1-21).
+  / RESET; RESET establishes it. A failed generator may come back when its switch is cycled (p. 3-23). Five ground power switches: 1, 2, 3, 4 and CC (the F-15E has seven) (p. 1-18A to 1-21).
 - **Three hydraulic systems**, 3,000 psi: PC1, PC2 and utility, each with circuits A and B and reservoir level sensing.
   Normal 2,750–3,250 psi, 3,400 at most (p. 1-22, 5-3). A failure of utility circuit A is the only single one that needs
-  the pilot's hand: the emergency gear and brake handles (p. 3-30).
+  the pilot's hand: the emergency gear and brake handles (p. 3-30). Resetting MASTER CAUTION puts the HYDRAULIC light out
+  (p. 1-22).
 
 ### 10.6 Gear, flaps, speed brake (p. 1-22 to 1-25)
 
@@ -733,8 +735,8 @@ conformal tanks: STOP / NORM, and an emergency transfer switch L / NORM / R. A s
   10 litres, so the single-seater's holds 5 (inferred). A 10-minute emergency bottle.
 - **Lights (p. 1-54):** a LDG / TAXI switch that needs the nose gear down; dimmers for the flight, engine and auxiliary
   instruments and both consoles; storm flood; a utility light; a lamp test.
-- **Inertial navigation (p. 3-5, 3-6):** OFF / STOR / GC / INS; gyrocompass alignment about 9 minutes, stored heading about
-  3. The jet stays still during it. The IAF's jets navigate with a GPS-aided set (§2.2), whose alignment is open.
+- **Inertial navigation (p. 3-5, 3-6):** OFF / STOR / GC / INS; gyrocompass alignment 9½ to 14 minutes, stored heading about
+  3 (p. 2-17). The jet stays still during it. The IAF's jets navigate with a GPS-aided set (§2.2), whose alignment is open.
 
 ### 10.11 Emergencies (section III)
 

@@ -410,6 +410,7 @@ func _setup_rules() -> void:
 	_lamp_keys = _lamps.keys()
 	var keys := PackedStringArray(_lamp_keys + _legend_lamps.map(func(l): return l[1]))
 	_rules.set_lamps(keys)
+	_rules.set_hyd_light_resets(bool(Settings.airframe(_type).get("hyd_light_resets", false)))
 	_needs = {}
 	for k in keys:
 		_needs[k] = true
@@ -2237,6 +2238,7 @@ func _inputs() -> PackedFloat64Array:
 	var to_trim := false
 	var pitch_ratio := 1.0
 	var gear_warning := false
+	var jfs_run := -1.0
 	var vtrs: Dictionary = cockpit.mpd.vtrs() if cockpit.mpd != null else {}
 	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
 		var f15: Dictionary = tv.flight.f15_systems()
@@ -2244,6 +2246,7 @@ func _inputs() -> PackedFloat64Array:
 		flaps = float(f15.get("flaps", 0.0))
 		to_trim = bool(f15.get("to_trim_light", false))
 		pitch_ratio = float(f15.get("pitch_ratio", 1.0))
+		jfs_run = float(bool(tv.flight.twin_power().get("jfs_gen", false)))
 		gear_warning = cockpit.power >= 1 and bool(f15.get("gear_warning", false))
 		cockpit.cas_bit = int(f15.get("bit", 0))
 		cockpit.ahrs_hdg = float(f15.get("ahrs_heading", 0.0))
@@ -2386,6 +2389,7 @@ func _inputs() -> PackedFloat64Array:
 			oxy_psi,
 			pitch_ratio,
 			float(gear_warning),
+			jfs_run,
 		]
 	)
 

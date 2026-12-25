@@ -553,7 +553,10 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 				for k in 3:
 					if step in tv.addon.done and (step != "main_power" or tv.flight.start_position(step) == 2):
 						break
-					await _click_control(tv, String(ctl[0]), _moves(tv, String(ctl[0])))
+					# The first control not where the check wants it (the F-15s' JFS switch at ON, then the JFS handle).
+					var at := func(n) -> bool: return c.get("set", {}).has(n) and card.at(n, c.set[n])
+					var next := String(ctl.filter(func(n): return not at.call(n))[0])
+					await _click_control(tv, next, _moves(tv, next))
 		"engine":
 			if f35:
 				await fly(tv, 11.0)  # the card's WAIT: the IPP up to speed (10 s)
@@ -575,7 +578,7 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 			else:
 				await _avionics_clicks(tv)
 		"ins":
-			await _until(tv, func(): return bool(tv.flight.ins_status()[2]), 120.0)
+			await _until(tv, func(): return bool(tv.flight.ins_status()[2]), 240.0)  # the Baz's STOR: 180 s
 			for k in 4:
 				if tv.flight.ins_knob() == tv.addon.INS_NAV:
 					break
@@ -593,8 +596,10 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 		for k in 6:
 			if card.at(n, c.set[n]):
 				break
-			if r.get("mode", "") == "slide":  # a continuous knob (the F-15I's lights): the wheel turns it, a click none
-				var want: float = float(c.set[n][0] if c.set[n] is Array else c.set[n])
+			var want: float = float(c.set[n][0] if c.set[n] is Array else c.set[n])
+			# A continuous knob (the F-15I's lights): the wheel turns it, a click none. A click never brings a switch
+			# down from beside its spring (the F-15s' EXT PWR at NORM goes to RESET): a drag does (_click_control).
+			if r.get("mode", "") == "slide" or (r.has("spring") and tv.cockpit_3d.clickable.value(r) > want):
 				var up: bool = tv.cockpit_3d.clickable.value(r) < want
 				await _click_control(tv, n, true, MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN)
 			else:
@@ -713,7 +718,18 @@ func _click_control(tv: Node, node: String, moves := true, button := MOUSE_BUTTO
 	var twin: bool = hov != null and _prop_of(c3d, mi) != "" and _prop_of(c3d, hov) == _prop_of(c3d, mi)
 	check(mi.material_overlay != null or twin, "%s: the pointer over it lights it (at %s)" % [node, at])
 	var rest := mi.transform
-	vp.push_input(_click(at, button, true))
+	var r: Dictionary = c3d.clickable._controls.filter(func(e): return e[0] == mi)[0][1]
+	if button == MOUSE_BUTTON_WHEEL_DOWN and not c3d.clickable._wheeled(r):
+		# A switch takes no wheel: pressed, dragged down to its lowest position and let go.
+		vp.push_input(_click(at, MOUSE_BUTTON_LEFT, true))
+		var drag := InputEventMouseMotion.new()
+		drag.position = at
+		drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+		drag.relative = Vector2(0.0, 2.0 * float(r.get("drag_px", c3d.clickable.DRAG_PX)))
+		vp.push_input(drag)
+		vp.push_input(_click(at, MOUSE_BUTTON_LEFT, false))
+	else:
+		vp.push_input(_click(at, button, true))
 	if button == MOUSE_BUTTON_LEFT:
 		vp.push_input(_click(at, button, false))
 	await frames(2)

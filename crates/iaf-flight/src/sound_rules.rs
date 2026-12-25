@@ -27,8 +27,6 @@ pub const JFS_COUPLED: f64 = 1.08;
 const JFS_DIP: f64 = 0.12;
 const JFS_DIP_S: f64 = 0.8;
 const JFS_GLIDE: f64 = 0.1;
-/// The twin's JFS running free between the starts stops after this long without a second start, s (inferred).
-pub const JFS_FREE_S: f64 = 60.0;
 const WIND_KT: f64 = 450.0;
 const WIND_MIN_KT: f64 = 30.0;
 const BETTY_PERIOD: f64 = 4.0;
@@ -121,11 +119,9 @@ pub struct Sounds {
     start_phase: String,
     /// The twin's JFS: running (from the first start to the second's end), its pitch factor, the clutch's dip
     /// (1 at the engagement .. 0), coupled last frame, and each engine's start phase (left, right).
-    jfs_run: bool,
     jfs_pitch: f64,
     jfs_dip: f64,
     jfs_coupled: bool,
-    jfs_free: f64,
     twin_phase: [String; 2],
     alt_timer: f64,
     pull_timer: f64,
@@ -152,11 +148,9 @@ impl Default for Sounds {
             tail_ab: false,
             jfs_spin: 0.0,
             start_phase: String::new(),
-            jfs_run: false,
             jfs_pitch: 1.0,
             jfs_dip: 0.0,
             jfs_coupled: false,
-            jfs_free: 0.0,
             twin_phase: Default::default(),
             alt_timer: -1.0,
             pull_timer: -1.0,
@@ -335,21 +329,11 @@ impl Sounds {
         light
     }
 
-    /// The F-15's one JFS for both engines (TO 1F-15E-1 p. 1-9, 2-7), from the engines' start phases (left, right):
-    /// (its spool 0..1, its pitch factor, 1 free-running). It runs from the first start until the second engine's
-    /// start ends (both running) and then shuts down by itself; a start given up with neither engine running stops
-    /// it too. Coupled to an engine (its start's phases) the whine dips at the clutch's engagement and comes back
-    /// `JFS_COUPLED` higher; between the starts it runs free, for at most `JFS_FREE_S`, and a start that ends in a
-    /// run-down stops it.
-    pub fn jfs_twin(&mut self, phases: [&str; 2], dt: f64) -> (f64, f64) {
+    /// The F-15's one JFS for both engines (TO 1F-15E-1 p. 1-9, 2-7), from the engines' start phases (left, right)
+    /// and whether it runs (`sixdof::twin`'s `jfs_run`): (its spool 0..1, its pitch factor, 1 free-running). Coupled to
+    /// an engine (its start's phases) the whine dips at the clutch's engagement and comes back `JFS_COUPLED` higher.
+    pub fn jfs_twin(&mut self, phases: [&str; 2], runs: bool, dt: f64) -> (f64, f64) {
         let coupled = phases.iter().any(|p| JFS_PHASES.contains(p));
-        let running = phases.iter().filter(|p| **p == "running").count();
-        self.jfs_free = if coupled { 0.0 } else { self.jfs_free + dt };
-        if coupled {
-            self.jfs_run = true;
-        } else if running != 1 || phases.contains(&"rundown") || self.jfs_free > JFS_FREE_S {
-            self.jfs_run = false;
-        }
         if coupled && !self.jfs_coupled {
             self.jfs_dip = 1.0;
         }
@@ -364,7 +348,7 @@ impl Sounds {
         };
         // The dip: down and straight back up over JFS_DIP_S, then the glide up to the coupled pitch.
         let dip = 1.0 - JFS_DIP * (std::f64::consts::PI * self.jfs_dip).sin();
-        let on = if self.jfs_run { dt / JFS_SPOOL } else { -dt / JFS_STOP };
+        let on = if runs { dt / JFS_SPOOL } else { -dt / JFS_STOP };
         self.jfs_spin = (self.jfs_spin + on).clamp(0.0, 1.0);
         (self.jfs_spin, self.jfs_pitch * dip)
     }
@@ -492,39 +476,28 @@ mod tests {
     #[test]
     fn twin_jfs_runs_between_the_starts() {
         let mut s = Sounds::default();
-        let run = |s: &mut Sounds, p: [&str; 2], secs: f64| {
+        let run = |s: &mut Sounds, p: [&str; 2], runs: bool, secs: f64| {
             let mut out = (0.0, 0.0);
             for _ in 0..(secs * 10.0) as usize {
-                out = s.jfs_twin(p, 0.1);
+                out = s.jfs_twin(p, runs, 0.1);
             }
             out
         };
-        assert_eq!(run(&mut s, ["off", "off"], 1.0).0, 0.0, "silent before the start");
-        let first = s.jfs_twin(["off", "starter"], 0.1).1;
+        assert_eq!(run(&mut s, ["off", "off"], false, 1.0).0, 0.0, "silent before the start");
+        let first = s.jfs_twin(["off", "starter"], true, 0.1).1;
         assert!(first < 1.0, "the clutch engages: the whine dips ({first})");
-        let (spin, pitch) = run(&mut s, ["off", "crank"], 15.0);
+        let (spin, pitch) = run(&mut s, ["off", "crank"], true, 15.0);
         assert!(spin > 0.9 && (pitch - JFS_COUPLED).abs() < 1e-9, "coupled: up to speed, 8 % higher ({spin}, {pitch})");
         assert!(
             s.twin_light(1, "accel") && !s.twin_light(1, "accel") && !s.twin_light(0, "off"),
             "right light-off once"
         );
-        let (spin, pitch) = run(&mut s, ["off", "running"], 5.0);
+        let (spin, pitch) = run(&mut s, ["off", "running"], true, 5.0);
         assert!(spin == 1.0 && (pitch - 1.0).abs() < 1e-9, "between the starts: free-running ({spin}, {pitch})");
-        assert!(s.jfs_twin(["starter", "running"], 0.1).1 < 1.0, "the second engagement dips too");
-        run(&mut s, ["accel", "running"], 10.0);
-        let (spin, _) = run(&mut s, ["running", "running"], JFS_STOP);
-        assert!(spin < 1e-9, "after the second start it shuts down by itself ({spin})");
-        let (spin, _) = run(&mut s, ["running", "off"], 5.0);
-        assert_eq!(spin, 0.0, "an engine shut down later does not start the JFS");
-        let mut s = Sounds::default();
-        run(&mut s, ["off", "crank"], 15.0);
-        assert!(run(&mut s, ["off", "running"], JFS_FREE_S - 1.0).0 == 1.0, "free between the starts");
-        let (spin, _) = run(&mut s, ["off", "running"], 2.0 + JFS_STOP);
-        assert!(spin < 1e-9, "no second start: it stops after JFS_FREE_S ({spin})");
-        let mut s = Sounds::default();
-        run(&mut s, ["off", "crank"], 15.0);
-        let (spin, _) = run(&mut s, ["rundown", "running"], JFS_STOP);
-        assert!(spin < 1e-9, "the second start given up: it stops ({spin})");
+        assert!(s.jfs_twin(["starter", "running"], true, 0.1).1 < 1.0, "the second engagement dips too");
+        run(&mut s, ["accel", "running"], true, 10.0);
+        let (spin, _) = run(&mut s, ["running", "running"], false, JFS_STOP);
+        assert!(spin < 1e-9, "shut down it runs down ({spin})");
     }
 
     #[test]

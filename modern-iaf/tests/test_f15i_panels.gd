@@ -16,7 +16,7 @@ func run() -> void:
 	var tv := await _start("f15i_ground_check", true)
 	tv.addon.rules = {}
 	await fly(tv, 1.0)
-	tv._press([210, 1, 0])  # main power
+	tv.flight.set_switch("ext_pwr", 2)  # external power
 	await fly(tv, 3.0)
 	await _vtrs(tv)
 	await _intercom(tv)

@@ -214,12 +214,11 @@ engine spools. Now:
   references' level rises about 6 dB over several seconds there, with no sharp bang).
 - **The F-15I:** one JFS starts both engines in turn (TO 1F-15E-1 p. 1-9, 2-7). Its sound is `sfx_jfs_f15.ogg`, an
   F-15's JFS running free on the ramp (daveincamas, freesound 221664, CC BY 4.0: 2-5 s, the steadiest stretch of its
-  1648 Hz tone). It plays from the first start until the second engine's start ends (`IafFlightSounds.jfs_twin`): its
+  1648 Hz tone). It plays while the JFS runs, from the first start until both engines run or its switch goes OFF (`IafFlightSounds.jfs_twin`): its
   pitch dips 12 % over 0.8 s as the clutch takes each engine, stays 8 % higher while it turns an engine, and returns
   to its free pitch between the two starts (inferred). Each engine has its own loop by its own RPM (the flight's
   `twin_rpm`), each 3 dB down so the pair at the same RPM is as loud as one loop, and its own light-off thump; the
-  burner's cut tail is the right loop's (one burner stage for both). With no second start the free-running JFS stops
-  after 60 s (`JFS_FREE_S`, inferred), and at once when a start ends in a run-down.
+  burner's cut tail is the right loop's (one burner stage for both).
 
 ### 1.5 The gun
 `player_weapons.gd` loops `SFX_AIRCRAFT_FIRED_WEAPON` / `OST_GUNBULLET` from the first round to the trigger's

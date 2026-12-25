@@ -23,6 +23,7 @@
         "INS and avionics": "I N S and avionics",
         "GEN L": "jen left",
         "GEN R": "jen right",
+        "EXT PWR": "ext power",
         "FIRE EXT": "fire ext",
         "LT TEST": "light test"
       }
@@ -13325,6 +13326,8 @@
       "SENSOR": "סנסור",
       "GEN L": "ג'ן לפט",
       "GEN R": "ג'ן רייט",
+      "EXT PWR": "אקסט פאוור",
+      "RESET": "ריסט",
       "ENGINE CONTROL": "אנג'ין קונטרול",
       "FIRE EXT": "פייר אקסט",
       "LT TEST": "לייט טסט",

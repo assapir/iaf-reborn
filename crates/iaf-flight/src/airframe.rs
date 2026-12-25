@@ -74,6 +74,9 @@ pub struct Airframe {
     /// Modern IAF: the sub of the canopy's door sounds (`SFX_DOOR_CLOSE` / `SFX_DOOR_OPEN`, sim_flight.gd `_canopy_sub`;
     /// "None" without; "F15" the F-15I's hydraulic canopy).
     pub canopy_sound: Option<String>,
+    /// Modern IAF: MASTER CAUTION pushed puts the HYD light out too (the F-15C's, TO 1F-15A-1 p. 1-22; the F-15E's stays
+    /// on, TO 1F-15E-1 p. 1-20).
+    pub hyd_light_resets: Option<bool>,
     /// A drag chute (`false`: none, so the flight never asks the flight model for one; terrain_view.gd).
     pub drag_chute: Option<bool>,
     /// Flight data Real: the gear's airspeed limit; above it with the gear down the gear is damaged

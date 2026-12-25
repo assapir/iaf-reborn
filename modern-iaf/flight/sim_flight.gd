@@ -1363,7 +1363,8 @@ func _set_switch(sw: String, want: int, id: String) -> void:
 		return
 	var was: bool = host.flight.start_on(id)
 	var pos := _position(sw)
-	var fault: String = host.flight.start_switch(IN_BETWEEN.get(sw, sw) if want == 2 else sw, mini(want, 1))
+	var between: String = "fcr_stby" if sw == "fcr" else IN_BETWEEN.get(sw, sw)  # the F-15s' radar at STBY
+	var fault: String = host.flight.start_switch(between if want == 2 else sw, mini(want, 1))
 	var on: bool = host.flight.start_on(id)
 	var e := {"event": "checklist", "step": id}
 	var turned: bool = _position(sw) != pos
@@ -1389,6 +1390,15 @@ func _set_switch(sw: String, want: int, id: String) -> void:
 	_sync_switches()
 	if kneeboard != null:  # made a frame after the addon (_ready)
 		kneeboard.refresh()  # a fault shows on the START-UP page even with no switch changed
+
+
+## Checklist step `id` moved by its own switches (the F-15s' GEN switches, cockpit3d_controls.gd) to `on`: recorded as
+## _set_switch records a step's.
+func log_step(id: String, on: bool) -> void:
+	var e := {"event": "checklist", "step": id}
+	if not on:
+		e["on"] = false
+	host._log_event(host._log_st, e)
 
 
 ## The canopy's door sounds' sub (airframe.json `canopy_sound`): "F15" the F-15I's hydraulic canopy, else "None".

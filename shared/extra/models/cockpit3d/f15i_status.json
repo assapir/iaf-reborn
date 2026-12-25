@@ -3,11 +3,11 @@
 "controls": {
 "GEN_L": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Its own engine's generator on line from about 56 % RPM with the switch ON (TO p. 1-18); no power by itself: with the engines stopped the jet is dark, except on external power. With one generator off line the other powers every bus, external power or the emergency generator keep the essential ones. A failed generator comes back when the switch is cycled, once its fault is over (30 s, inferred). The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "GEN_R": {
 "status": "works",
-"note": "Either switch at ON is the sim's main power as well (the lamps, gauges and the start at once; both OFF, the jet goes dark). Each brings its own engine's generator on line from about 56 % RPM (TO p. 1-18): with one off line the other powers every bus, external power or the emergency generator keep the essential ones. The L GEN / R GEN cautions light their lights on the caution lights panel."
+"note": "Its own engine's generator on line from about 56 % RPM with the switch ON (TO p. 1-18); no power by itself: with the engines stopped the jet is dark, except on external power. With one generator off line the other powers every bus, external power or the emergency generator keep the essential ones. A failed generator comes back when the switch is cycled, once its fault is over (30 s, inferred). The L GEN / R GEN cautions light their lights on the caution lights panel."
 },
 "EMER_GEN": {
 "status": "works",
@@ -23,15 +23,15 @@
 },
 "JFS": {
 "status": "works",
-"note": "The JFS (the starter step): ON starts it and cranks the right engine; with the throttles at IDLE the left follows once the right runs; it goes OFF by itself once the engines sustain themselves. With the right running, ON again turns the left alone."
+"note": "ON arms the JFS and stays ON; the JFS handle starts it. OFF shuts it down, and an engine it turns winds down. It shuts down by itself after both engines have started (TO p. 1-9)."
 },
 "JFS_HANDLE": {
 "status": "works",
-"note": "Pulled, it starts the JFS (the starter step), as the JFS switch."
+"note": "Pulled with the JFS switch ON, it starts the JFS (the starter step), which turns the right engine; with the throttles at IDLE the left follows once the right runs. With the right running, pulled it turns the left alone. In the air the JFS runs up to 450 kt (TO fig. 3-1)."
 },
 "lamp_jfs_ready_0": {
 "status": "partly",
-"note": "Lit while the JFS runs, from the crank until it shuts down."
+"note": "Lit while the JFS runs, from the crank until it shuts down, on its own generator's power."
 },
 "ENG_MASTER_L": {
 "status": "works",
@@ -59,7 +59,7 @@
 },
 "RADAR": {
 "status": "works",
-"note": "The radar's power."
+"note": "The radar's power: OFF, STBY (warm, not transmitting) and ON."
 },
 "TF_RADAR": {
 "status": "works",
@@ -175,7 +175,7 @@
 },
 "ALT_GEAR": {
 "status": "works",
-"note": "Pulled, it lowers the gear, also with the utility system's circuit A lost (TO 1F-15E-1 p. 3-32); once pulled the gear keeps coming down."
+"note": "Pulled, it lowers the gear whatever the gear handle's position, also with the utility system's circuit A lost (TO 1F-15E-1 p. 3-32). A second click turns and pushes it in (RESET): the gear handle works the gear again, and with circuit A lost the gear stays where it is."
 },
 "BRAKE_HOLD": {
 "status": "works",
@@ -592,7 +592,7 @@
 },
 "EXT_PWR": {
 "status": "works",
-"note": "OFF, NORM, RESET (springs back to NORM; TO p. 1-19): with the ground power unit plugged in (a cold jet on the ground), NORM puts external power on the buses until the left generator comes on line. Its positions' order on the switch (OFF down, RESET up) is inferred."
+"note": "OFF, NORM, RESET (springs back to NORM; TO pp. 1-19, 1-20): with the ground power unit plugged in (a cold jet on the ground), RESET puts external power on the buses; OFF, or the left generator coming on line, takes it off. Its positions' order on the switch (OFF down, RESET up) is inferred."
 },
 "LT_UFC": {
 "status": "works",

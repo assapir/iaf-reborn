@@ -471,6 +471,7 @@ const TWIN_SWITCHES := [
 	"gnd_pwr_mpdp",
 	"throttle_mid_l",
 	"throttle_mid_r",
+	"jfs_switch",
 ]
 ## The F-15I's three-position ground power switches: the model's position (0 bottom, 1 centre, 2 top) of each of the
 ## flight model's (twin.rs GND_PWR: 0 AUTO, 1 ON, 2 the third, de-energized): AUTO at the centre, ON up, the third
@@ -588,9 +589,9 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"batt":  # the F-35I's BATT RESET (-1) / OFF / ON: off keeps RESET or OFF
 			if tv.flight != null:
 				return 1.0 if tv.flight.start_on("main_power") else minf(now, 0.0)
-		"gen_l", "gen_r":  # the F-15I's GEN L / R, the sim's main power as well: OFF without it, else the flight model's
-			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
-				return float(tv.flight.switch(name)) if tv.flight.start_on("main_power") else 0.0
+		"radar15":  # the F-15s' radar power knob: OFF 0, STBY 0.5, OPR (ON) 1 (start.rs Start::position "fcr")
+			if tv.flight != null:
+				return float(tv.flight.start_position("fcr")) * 0.5
 		"mpd":  # the F-15I's display power rockers, one system (MFD): OFF without it; with it, as set, or all ON when it
 			# came by the avionics key or a hot start
 			if tv.flight != null:
@@ -640,7 +641,8 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 		"parking_brake", "master_fuel", "eng_feed", "fuel_qty_sel":  # the flight model's (IafFlight.switch; -1: none)
 			if tv.flight != null and tv.get("_own_keys_in_table") and int(tv.flight.switch(name)) >= 0:
 				return float(tv.flight.switch(name))
-		"eng_master_l", "eng_master_r", "eng_contr_l", "eng_contr_r", "emer_gen", "ext_pwr":  # the F-15I's
+		"eng_master_l", "eng_master_r", "eng_contr_l", "eng_contr_r", "emer_gen", "ext_pwr", "gen_l", "gen_r", "jfs_switch":
+			# the F-15s'
 			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
 				return float(tv.flight.switch(name))
 		"gnd_pwr_1", "gnd_pwr_2", "gnd_pwr_3", "gnd_pwr_4", "gnd_pwr_cc", "gnd_pwr_pacs", "gnd_pwr_mpdp":
@@ -670,7 +672,7 @@ static func _system_state(tv: Object, name: String, now: float, memo := {}) -> f
 				return 1.0 if bool(tv.weapons.ews.ewws_state().enable) else 0.0
 		"armt_oride":  # the F-15I's armament safety switch: OVERRIDE is the gear handle's interlock bypassed
 			# (player_weapons.gd safety_off, Shift + S), solenoid held only with the gear handle down and power on
-			var powered: bool = tv.flight == null or tv.flight.start_on("main_power")
+			var powered: bool = tv.flight == null or tv.cockpit.power >= 1
 			var held: bool = ClassDB.class_call_static(
 				"IafRelease", "armt_override_held", tv.weapons.safety_off, tv.gear_down, powered
 			)
@@ -715,9 +717,9 @@ static func _sys(name: String) -> Array:
 	]
 
 
-## The F-15I's switches of a system beginning `system` set ON (the generators' "gen_l" / "gen_r", the display power
-## rockers' "mpd"; the store's positions).
-func gens_on(system := "gen_") -> int:
+## The F-15I's switches of a system beginning `system` set ON (the display power rockers' "mpd"; the store's
+## positions).
+func gens_on(system: String) -> int:
 	var sw: Dictionary = get_parent().switches
 	var n := 0
 	for e in _controls:
@@ -738,16 +740,15 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		var pos := roundi(v)
 		if name in GND_PWR_THREE:
 			pos = GND_PWR_NODE.find(pos)
+		var tv2: Object = cmd.get_object() if cmd.is_valid() and name.begins_with("gen_") else null
+		var gen: bool = tv2 != null and tv2.get("flight") != null and tv2.flight.start_on("main_power")
 		cmd.call([320, TWIN_SWITCHES.find(name), pos])
-		# The F-15I's two GEN switches are also the sim's one main power: on with either, off only with both off; both
-		# handed to the flight model as the store has them (the other one shown OFF while the power was off).
-		if name.begins_with("gen_") and (is_nan(was) or (v > 0.5) != (was > 0.5)):
-			var sw: Dictionary = get_parent().switches
-			for e in _controls:
-				var other: String = e[1].get("system", "")
-				if other.begins_with("gen_") and other != name:
-					cmd.call([320, TWIN_SWITCHES.find(other), roundi(float(sw.get(e[1].prop, 0.0)))])
-			cmd.call([210, 1 if gens_on() > 0 else -1, 0])  # the store already holds this switch's `v`
+		if tv2 != null and tv2.get("flight") != null and tv2.flight.start_on("main_power") != gen:
+			if tv2.get("addon") != null and tv2.addon.has_method("log_step"):
+				tv2.addon.log_step("main_power", not gen)  # the checklist's generators step
+		return
+	if name == "radar15":  # OFF, STBY, OPR (ON): command 219's p1 -1, 2, 1
+		cmd.call([219, [-1, 2, 1][clampi(roundi(v * 2.0), 0, 2)], 4])
 		return
 	if name == "rdr_alt15":  # the F-15I's RDR ALT: OFF, ON, OVERRIDE (TO Fig 1-44); the radar altimeter on at ON only
 		if is_nan(was) or (roundi(v) == 1) != (roundi(was) == 1):

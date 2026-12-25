@@ -80,7 +80,7 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 + If the gear extends: landing gear control circuit breaker reset.
 + If a leg still does not extend or cannot be seen down: the gear emergency landing chart (below). If any leg retracts: emergency landing gear handle pull, and do not reset it#to[section III, "Landing gear emergency extension", pages 3-34 and 3-35].
 
-#in-sim[#row("ALT_GEAR") pulled lowers the gear, also with utility A's pressure lost (such as a hydraulic failure); once pulled, the gear keeps coming down. #term("Not modelled"): the handle's RESET, the circuit breaker, a leg that does not extend.]
+#in-sim[#row("ALT_GEAR") pulled lowers the gear, also with utility A's pressure lost (such as a hydraulic failure). A second click is its RESET, which leaves the gear down while utility A's pressure is lost and otherwise gives the gear back to its handle. #term("Not modelled"): the circuit breaker, a leg that does not extend.]
 
 === Landing with the gear not down <emergency-abnormal-gear>
 #state("part")

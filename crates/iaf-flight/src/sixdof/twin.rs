@@ -13,9 +13,8 @@ pub const RIGHT: usize = 0;
 pub const LEFT: usize = 1;
 
 /// The engine control's secondary mode (ENG CONTR OFF, a fault, the ATDPS): afterburner inhibited, thrust limited to
-/// about 70 % of the primary mode's military (the -229 engine, TO section I, "Engine"), the nozzle closed to its
-/// minimum, under 5 % (the same section, the -220 engine's DEEC; inferred the same for the -229).
-pub const SEC_THRUST: f64 = 0.70;
+/// [`Jet::sec_thrust`](super::jets::Jet::sec_thrust) of the primary mode's military, the nozzle closed to its minimum,
+/// under 5 % (the -220 engine's DEEC, TO 1F-15E-1 section I, "Engine"; inferred the same for the -229).
 pub const SEC_NOZZLE: f32 = 3.0;
 /// Below this RPM in the air the engine control may lock in SEC, and cycling ENG CONTR will not bring primary back
 /// (TO section III, "Airstart"): taken as it does (inferred).
@@ -81,8 +80,17 @@ pub struct TwinSystems {
     pub emer_gen: u8,
     /// The EXT PWR switch's index in [`EXT_PWR`] (RESET is held only while pressed: stored as NORM).
     pub ext_pwr: u8,
-    /// The ground crew's power unit plugged in (the shelter's ground power unit).
+    /// The ground crew's power unit plugged in (the shelter's ground power unit), and its power established on the
+    /// line: RESET does it (TO 1F-15A-1 pp. 1-20, 2-21: "External power switch - RESET"), OFF or the left generator
+    /// coming on line ends it (inferred: it takes RESET again).
     pub ext_connected: bool,
+    pub ext_line: bool,
+    /// The JFS switch (TO 1F-15A-1 p. 1-9): ON arms the JFS and stays ON; the handle starts it ([`TwinSystems::jfs_run`]).
+    /// OFF shuts it down.
+    pub jfs_switch: bool,
+    /// The JFS runs: from its first start until both engines sustain themselves (it shuts down by itself) or the switch
+    /// goes OFF.
+    pub jfs_run: bool,
     /// The ground power panel's switches ([`GND_PWR`]).
     pub gnd_pwr: [u8; 7],
     /// The engine control in SEC for good until a ground restart: fell below [`SEC_LOCK_RPM`] in the air.
@@ -113,6 +121,9 @@ impl Default for TwinSystems {
             emer_gen: 0,
             ext_pwr: 1,
             ext_connected: false,
+            ext_line: false,
+            jfs_switch: true,
+            jfs_run: false,
             gnd_pwr: [0; 7],
             sec_locked: [false; 2],
             atdps: false,
@@ -184,7 +195,7 @@ pub struct Inputs {
     /// The lesson's failure of the emergency generator's automatic start: AUTO does not bring it on line, MAN and
     /// ISOLATE do (TO 1F-15E-1 p. 3-23, "Double generator failure", step 1).
     pub emer_auto_failed: bool,
-    /// The JFS turns.
+    /// The JFS turns an engine.
     pub jfs: bool,
     /// The flight's dynamic pressure, Pa, and whether an engine runs in afterburner while the other has lost its
     /// thrust (stopped, or its afterburner inhibited).
@@ -205,10 +216,11 @@ impl TwinSystems {
         !self.contr[i] || self.sec_locked[i] || self.atdps || self.test_sec
     }
 
-    /// A switch by name: "eng_master_r" / "_l", "fire_push_r" / "_l" (0 out, 1 pressed), "eng_contr_r" / "_l", "gen_r" / "_l" (0 OFF, 1 ON), "emer_gen"
-    /// ([`EMER_GEN`]), "ext_pwr" ([`EXT_PWR`]: RESET re-establishes the power and springs to NORM), "ext_connected"
-    /// (the ground power unit plugged in), the ground power panel's [`GND_PWR`]. `pos` -1: the next position, round
-    /// to the first. None: no such switch.
+    /// A switch by name: "eng_master_r" / "_l", "fire_push_r" / "_l" (0 out, 1 pressed), "eng_contr_r" / "_l", "gen_r" /
+    /// "_l" (0 OFF, 1 ON), "emer_gen" ([`EMER_GEN`]), "ext_pwr" ([`EXT_PWR`]: RESET establishes the power and springs to
+    /// NORM; `pos` -1 RESET, or OFF with the power on the line), "jfs_switch" (0 OFF, 1 ON), "ext_connected" (the ground
+    /// power unit plugged in), the ground power panel's [`GND_PWR`]. `pos` -1: the next position, round to the first.
+    /// None: no such switch.
     pub fn set(&mut self, name: &str, pos: i8) -> Option<()> {
         let side = |s: &str| match s {
             "r" => Some(RIGHT),
@@ -232,9 +244,15 @@ impl TwinSystems {
         } else if name == "emer_gen" {
             self.emer_gen = next(self.emer_gen, EMER_GEN.len() as u8);
         } else if name == "ext_pwr" {
-            // RESET springs back to NORM; the next position goes round OFF and NORM
-            self.ext_pwr =
-                if pos < 0 { 1 - self.ext_pwr.min(1) } else { next(self.ext_pwr, EXT_PWR.len() as u8).min(1) };
+            let to = match pos {
+                0.. => pos.min(2),
+                _ if self.ext_line => 0,
+                _ => 2,
+            };
+            self.ext_pwr = u8::from(to > 0); // RESET springs back to NORM
+            self.ext_line = to == 2 && self.ext_connected || to == 1 && self.ext_line;
+        } else if name == "jfs_switch" {
+            self.jfs_switch = flip(self.jfs_switch);
         } else if name == "ext_connected" {
             self.ext_connected = flip(self.ext_connected);
         } else if name == "atdp_test" {
@@ -265,6 +283,8 @@ impl TwinSystems {
             self.emer_gen as i8
         } else if name == "ext_pwr" {
             self.ext_pwr as i8
+        } else if name == "jfs_switch" {
+            i8::from(self.jfs_switch)
         } else if name == "ext_connected" {
             i8::from(self.ext_connected)
         } else if name == "atdp_test" {
@@ -299,10 +319,11 @@ impl TwinSystems {
         } else if self.first_gen_at.is_none() {
             self.first_gen_at = Some(i.t);
         }
-        // External power: on the buses with the switch at NORM while no generator powers them; once the left
+        // External power: established by RESET, on the buses with the switch at NORM; once the left
         // generator is on line the whole system goes over to it, the right alone takes only its own buses (TO
         // p. 1-19).
-        let ext_on = i.on_ground && self.ext_connected && self.ext_pwr == 1 && !gen_on[LEFT];
+        self.ext_line &= i.on_ground && self.ext_connected && self.ext_pwr == 1 && !gen_on[LEFT];
+        let ext_on = self.ext_line;
         // The emergency generator: on the utility system's pumps; AUTO with a main generator off line (not with
         // external power; on the ground 30 s after the first generator came on line it shuts off), MAN and ISOLATE
         // whenever the pumps turn it (TO p. 1-18A).
@@ -311,13 +332,12 @@ impl TwinSystems {
         let isolate = self.emer_gen == 2;
         let emer_gen = turns
             && match self.emer_gen {
-                0 => {
-                    !i.emer_auto_failed
-                        && gens < 2
-                        && !(i.on_ground && (self.ext_connected && self.ext_pwr == 1 || ground_off))
-                }
+                0 => !i.emer_auto_failed && gens < 2 && !(ext_on || i.on_ground && ground_off),
                 _ => true,
             };
+        // The JFS shuts down by itself after both engines have started (TO 1F-15A-1 p. 1-9).
+        let started = !i.jfs && i.rpm.iter().all(|r| *r >= i.generator_rpm);
+        self.jfs_run = (self.jfs_run || i.jfs) && self.jfs_switch && !started;
         let main = gens > 0 || ext_on;
         let essential = main || (emer_gen && !isolate);
         let emer_ess = main || emer_gen;
@@ -328,7 +348,7 @@ impl TwinSystems {
             gen_on,
             ext_on,
             emer_gen,
-            jfs_gen: i.jfs,
+            jfs_gen: self.jfs_run,
             main,
             essential,
             emer_ess,
@@ -462,6 +482,9 @@ mod tests {
         s.set("ext_connected", 1);
         s.set("gnd_pwr_mpdp", 1);
         s.step(&inputs(0.0, [0.0, 0.0]));
+        assert!(!s.power.main && !s.power.essential, "GEN switches ON, the unit plugged in: no power by themselves");
+        s.set("ext_pwr", 2);
+        s.step(&inputs(0.0, [0.0, 0.0]));
         assert!(s.power.ext_on && s.power.main && s.power.ext_displays && !s.power.emer_gen);
         s.step(&inputs(1.0, [60.0, 0.0]));
         assert!(s.power.ext_on, "the right generator takes only its own buses");
@@ -472,6 +495,23 @@ mod tests {
         assert_eq!(s.get("gnd_pwr_mpdp"), Some(2));
         s.set("ext_pwr", 2);
         assert_eq!(s.get("ext_pwr"), Some(1), "RESET springs back to NORM");
+    }
+
+    #[test]
+    fn the_jfs_runs_until_both_engines_do_or_its_switch_goes_off() {
+        let mut s = TwinSystems::default();
+        let mut run = |jfs: bool, rpm: [f64; 2]| {
+            s.step(&Inputs { jfs, ..inputs(0.0, rpm) });
+            (s.power.jfs_gen, s.jfs_switch)
+        };
+        assert_eq!(run(true, [10.0, 0.0]), (true, true));
+        assert_eq!(run(false, [65.0, 0.0]), (true, true), "between the engines it runs on");
+        assert_eq!(run(true, [65.0, 30.0]), (true, true));
+        assert_eq!(run(false, [65.0, 65.0]), (false, true), "both started: it shuts down, the switch stays ON");
+        run(true, [10.0, 0.0]);
+        s.set("jfs_switch", 0);
+        s.step(&inputs(1.0, [10.0, 0.0]));
+        assert!(!s.power.jfs_gen, "the switch OFF");
     }
 
     #[test]

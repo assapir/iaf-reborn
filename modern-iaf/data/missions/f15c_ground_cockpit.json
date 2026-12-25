@@ -84,10 +84,11 @@
       "emer_gen",
       "eng_contr",
       "eng_master",
+      "ext_pwr",
       "air_cond",
       "fire_test",
       "lamp_test",
-      "gen_off"
+      "ext_pwr_off"
     ],
     "time_budget_s": 900,
     "end_hold_s": 5,
