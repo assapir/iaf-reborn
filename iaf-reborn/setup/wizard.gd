@@ -79,6 +79,7 @@ const FRAME_TEXT := {
 	"credits": "Attributions",
 	"data_folder": "Data folder: %s",
 	"change": "Change…",
+	"data_inside": "Data folder is inside the game's folder: move it out, then Change…",
 	"survey_all": "all of Israel",
 	"survey_bases": "around the airbases only",
 	"survey_how":

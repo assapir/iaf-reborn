@@ -36,7 +36,7 @@ The first start opens the setup wizard. It builds the game's data.
 
 The data goes to ~/Library/Application Support/IAF/assets (setup can
 choose another folder). This folder is shared by both games of this
-project.
+project. It cannot be inside the app, which an update replaces.
 
 4. Play
 - Open "@GAME@" from Applications or Launchpad.
@@ -103,7 +103,8 @@ If something goes wrong
 @SETUP_HE@
 
 הנתונים נשמרים ב-~/Library/Application Support/IAF/assets (בהתקנה אפשר
-לבחור תיקייה אחרת). שני המשחקים של הפרויקט משתמשים בתיקייה הזו.
+לבחור תיקייה אחרת). שני המשחקים של הפרויקט משתמשים בתיקייה הזו. אי
+אפשר לבחור תיקייה בתוך היישום, שעדכון מחליף.
 
 4. משחק
 - לפתוח את "@GAME@" מ-Applications או מ-Launchpad.

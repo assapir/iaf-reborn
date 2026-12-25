@@ -18,7 +18,7 @@
 
 The game is not signed. On macOS, the first start is refused: then open System Settings, Privacy & Security, and select Open Anyway beside the game. On Windows, when the screen "Windows protected your PC" appears, select More info, then Run anyway.
 
-The downloaded game keeps its data in a folder of your user account (@start-game-files); the wizard's first page shows it, and #stp("change") picks another one. To run setup again later, open `setup` in the game's folder on Linux or `Setup.cmd` on Windows; on macOS, follow "README.txt" on the disk image. The rest of this section is the same for both.
+The downloaded game keeps its data in a folder of your user account (@start-game-files); the wizard's first page shows it, and #stp("change") picks another one, outside the game's folder: an update replaces that folder. To run setup again later, open `setup` in the game's folder on Linux or `Setup.cmd` on Windows; on macOS, follow "README.txt" on the disk image. The rest of this section is the same for both.
 
 === Updates on start <setup-updates>
 

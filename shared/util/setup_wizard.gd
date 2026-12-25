@@ -7,7 +7,8 @@
 # back, cancel, cancelling, not_started, installing, log_file, show_log, hide_log, state_checking, credits; the
 # Survey's survey_how, survey_copy, survey_copied, and for _survey_controls survey_all, survey_bases), and it
 # overrides _on_page, _update (calling super), _run, _polled, _finished and _finish, and _link and _hint for its
-# look. A release bundle's first page also shows the data folder (_data_folder_row; texts data_folder, change).
+# look. A release bundle's first page also shows the data folder (_data_folder_row; texts
+# data_folder, change, data_inside).
 extends Control
 
 ## One Survey sheet's link (tools/imagery/mapi2015_sheets.tsv): opened once in Firefox, it earns data.gov.il's pass.
@@ -84,7 +85,8 @@ func check_tools() -> void:
 
 
 ## A release bundle's data folder, on the first page (docs/release.md): its path and Change… (a folder picker, saved
-## by Settings.set_data_folder; the wizard opens again on the new folder). The checkout's assets/ is fixed: no row.
+## by Settings.set_data_folder; the wizard opens again on the new folder). A folder inside the game's is refused, and
+## a saved one there is named, with one line under the path. The checkout's assets/ is fixed: no row.
 func _data_folder_row(parent: Control) -> void:
 	if not Settings.bundled():
 		return
@@ -93,29 +95,36 @@ func _data_folder_row(parent: Control) -> void:
 	row.add_theme_constant_override("separation", 12)
 	parent.add_child(row)
 	var l := Label.new()
+	l.name = "Path"
 	l.text = s("data_folder") % assets
+	if Settings.inside_game(assets):
+		l.text += "\n" + s("data_inside")
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(l)
 	var b := Button.new()
 	b.text = s("change")
-	b.pressed.connect(_pick_data_folder)
+	b.pressed.connect(_pick_data_folder.bind(l))
 	row.add_child(b)
 
 
-func _pick_data_folder() -> void:
+func _pick_data_folder(line: Label) -> void:
 	var d := FileDialog.new()
 	d.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	d.access = FileDialog.ACCESS_FILESYSTEM
 	d.use_native_dialog = true
 	d.current_dir = assets
-	d.dir_selected.connect(
-		func(path: String) -> void:
-			if path != assets and Settings.set_data_folder(path):
-				get_tree().reload_current_scene.call_deferred()
-	)
+	d.dir_selected.connect(choose_data_folder.bind(line))
 	add_child(d)
 	d.popup_centered(Vector2i(800, 500))
+
+
+## The folder picked for the data: one inside the game's is refused with its line under the path (`line`).
+func choose_data_folder(path: String, line: Label) -> void:
+	if Settings.inside_game(path):
+		line.text = s("data_folder") % assets + "\n" + s("data_inside")
+	elif path != assets and Settings.set_data_folder(path):
+		get_tree().reload_current_scene.call_deferred()
 
 
 func _exit_tree() -> void:

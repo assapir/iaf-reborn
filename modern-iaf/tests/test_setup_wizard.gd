@@ -11,6 +11,7 @@
 # the front end in the same process. It runs no step
 # (the real run: modern-iaf/docs/setup.md "Checks"). It needs IAF_ASSETS_DIR (tools/test.sh gives it a scratch
 # folder): without it the first check fails and nothing else runs.
+# A data folder inside the game's folder ($IAF_GAME_DIR, a scratch one) is refused by Settings and by Change….
 extends "res://../tests/godot/base.gd"
 
 ## The Copernicus WorldDEM-30 licence's lines (b) and (c), word for word (modern-iaf/docs/terrain.md §5).
@@ -45,6 +46,7 @@ func run() -> void:
 	var w: Control = current_scene
 	check(w != null and w.PAGES[w.page] == "welcome", "the wizard opens on Welcome")
 	check(get_root().title == "Modern IAF — Setup", "the window title")
+	_data_folder_rule(w, assets + "-folders")
 	var tools: Dictionary = IafSetup.tools()
 	var room: bool = w.free_gb(assets) < 0 or w.free_gb(assets) >= w.need_gb()
 	check(w.req_ok == (tools.gdal and tools.curl and room), "Next waits for GDAL, curl and the space (%s)" % tools)
@@ -544,3 +546,30 @@ func _texts(n: Node) -> String:
 	for c in n.get_children():
 		out += _texts(c)
 	return out
+
+
+## Settings.inside_game, set_data_folder and Change… on a scratch game folder, the saved choice in a scratch per-user
+## folder (never the player's).
+func _data_folder_rule(w: Control, tmp: String) -> void:
+	var inside := tmp.path_join("game/data")
+	DirAccess.make_dir_recursive_absolute(inside)
+	check(not settings().inside_game(inside), "the checkout has no game folder to keep clear")
+	var was := OS.get_environment("IAF_DATA_HOME")
+	OS.set_environment("IAF_DATA_HOME", tmp.path_join("home"))
+	OS.set_environment("IAF_GAME_DIR", tmp.path_join("game"))
+	check(settings().inside_game(inside) and not settings().inside_game(tmp.path_join("game data")), "inside_game")
+	var home: String = settings().data_home()
+	check(home.begins_with(tmp), "a scratch per-user folder: " + home)
+	if home.begins_with(tmp):
+		check(not settings().set_data_folder(inside), "a folder inside the game's is not saved")
+		var line := Label.new()
+		w.choose_data_folder(inside, line)
+		check(line.text.ends_with("\n" + w.s("data_inside")), "Change… names why: " + line.text)
+		check(not FileAccess.file_exists(home.path_join("data-folder.txt")), "nothing saved")
+		line.free()
+	OS.unset_environment("IAF_GAME_DIR")
+	if was == "":
+		OS.unset_environment("IAF_DATA_HOME")
+	else:
+		OS.set_environment("IAF_DATA_HOME", was)
+	OS.execute("rm", ["-rf", tmp])

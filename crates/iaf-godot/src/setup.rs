@@ -274,6 +274,12 @@ impl IafSetup {
         GString::from(iaf_setup::update::app_dir(exe.to_string().as_ref(), &os.to_string()).to_string_lossy().as_ref())
     }
 
+    /// True when `path` is the folder `folder` or inside it (`update::inside`).
+    #[func]
+    fn update_inside(path: GString, folder: GString, os: GString) -> bool {
+        iaf_setup::update::inside(path.to_string().as_ref(), folder.to_string().as_ref(), &os.to_string())
+    }
+
     /// Where the download is unpacked, beside the game's folder `app`.
     #[func]
     fn update_stage_dir(app: GString) -> GString {

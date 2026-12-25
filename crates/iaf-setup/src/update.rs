@@ -4,7 +4,7 @@
 
 use std::cmp::Ordering;
 use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
 
@@ -109,6 +109,41 @@ pub fn verify(file: &Path, size: u64, sha256: &str, stop: &AtomicBool) -> Result
 pub fn app_dir(exe: &Path, os: &str) -> PathBuf {
     let dir = exe.parent().unwrap_or(exe);
     if os == "macOS" { dir.parent().and_then(Path::parent).unwrap_or(dir).into() } else { dir.into() }
+}
+
+/// True when `path` is the folder `folder` or inside it, as written or with links and junctions resolved; `os` is
+/// Godot's OS name (Windows and macOS compare without case). The data folder's rule: an update or a new install
+/// replaces the game's folder with everything in it.
+pub fn inside(path: &Path, folder: &Path, os: &str) -> bool {
+    let fold = |p: PathBuf| match os {
+        "Windows" | "macOS" => PathBuf::from(p.to_string_lossy().to_lowercase()),
+        _ => p,
+    };
+    let under = |form: fn(&Path) -> PathBuf| fold(form(path)).starts_with(fold(form(folder)));
+    !path.as_os_str().is_empty() && (under(tidy) || under(resolved))
+}
+
+/// `p` absolute, its `.` and `..` folded as text.
+fn tidy(p: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for c in std::path::absolute(p).unwrap_or_else(|_| p.into()).components() {
+        match c {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                out.pop();
+            }
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// `p` with the links of its existing part resolved; the rest, not made yet, as written.
+fn resolved(p: &Path) -> PathBuf {
+    let p = std::path::absolute(p).unwrap_or_else(|_| p.into());
+    p.ancestors()
+        .find_map(|a| Some(tidy(&std::fs::canonicalize(a).ok()?.join(p.strip_prefix(a).ok()?))))
+        .unwrap_or_else(|| tidy(&p))
 }
 
 /// Beside the game's folder `app`, with a leading dot: `.<name>.<tag>`.
@@ -505,6 +540,29 @@ pub fn setup_stale(assets: &Path, repo: &Path, sim: bool) -> Vec<Stale> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folder_of_the_game_is_inside_it_however_it_is_written() {
+        let t = tmp("inside");
+        let game = t.join("IAF Reborn");
+        std::fs::create_dir_all(game.join("data")).unwrap();
+        let is = |p: PathBuf| inside(&p, &game, "Linux");
+        assert!(is(game.clone()) && is(game.join("")) && is(game.join("data")) && is(game.join("not/made/yet")));
+        assert!(is(t.join("IAF Reborn data/../IAF Reborn/data")));
+        assert!(!is(t.join("IAF Reborn data")) && !is(game.join("..")) && !is(t.clone()) && !is(PathBuf::new()));
+        // Linux only: macOS and Windows find the folder under either case.
+        #[cfg(target_os = "linux")]
+        assert!(!is(t.join("iaf reborn")));
+        assert!(inside(&t.join("iaf reborn/x"), &game, "Windows") && inside(&t.join("iaf reborn"), &game, "macOS"));
+        #[cfg(unix)]
+        {
+            // A link outside to a folder inside, and one inside to a folder outside: both go with the game's folder.
+            std::os::unix::fs::symlink(game.join("data"), t.join("link-in")).unwrap();
+            std::os::unix::fs::symlink(&t, game.join("link-out")).unwrap();
+            assert!(is(t.join("link-in")) && is(t.join("link-in/new")) && is(game.join("link-out")));
+        }
+        let _ = std::fs::remove_dir_all(t);
+    }
 
     #[test]
     fn versions_compare_by_base_then_day_then_build() {

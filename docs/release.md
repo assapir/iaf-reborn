@@ -48,6 +48,10 @@ SHA-256). It is in English or Hebrew, by Windows' language, with the game's icon
   the settings and the pilot log stay: the data folder (§2), the per-user folder and Godot's user folder are left
   as they are. The uninstaller itself is kept in `%LOCALAPPDATA%\IAF\uninstall\<game>`, outside the game's folder,
   because the update on start replaces that folder.
+- When the saved data folder is inside the game's folder (§2), the installer and the uninstaller stop with one line
+  that says to move it out. They compare the path as written and as Windows resolves it (junctions and links,
+  `GetFinalPathNameByHandle`); a folder that exists and cannot be resolved counts as inside, so nothing is deleted. A
+  saved folder that does not exist stops nothing.
 - Silent: `<installer> /VERYSILENT` installs with the defaults (both shortcuts) and starts nothing.
 
 An installed copy updates on start like the zip's (§7.1): it downloads the zip, which `nightly.json` lists, and
@@ -145,6 +149,13 @@ update replaces the game and keeps the data. Its data folder is per user, shared
 
 The wizard's first page shows it with a Change… button (bundles only): the folder picked is written to `IAF/data-folder.txt`
 in the same per-user folder, and the wizard opens again on it. Data already built stays where it was.
+
+The data folder cannot be the game's own folder (the `.app` on macOS) or inside it: an update replaces that folder, and
+a new Windows install and the uninstaller delete folders in it. `Settings.inside_game` asks `update::inside` about
+`Settings.game_folder()` (`$IAF_GAME_DIR` names one in tests); it
+compares the paths as written and with links and junctions resolved, without case on Windows and macOS. The wizard
+refuses such a folder with one line under the path, and shows the same line for a saved folder that is already inside;
+the game keeps using that folder, and nothing moves or deletes it.
 
 `$IAF_ASSETS_DIR` overrides both (tests). The settings, pilot records, flights and logs stay in Godot's
 user folder (`user://`, per game), in the checkout and in a bundle alike.
@@ -365,8 +376,8 @@ none of them.
    the latest one). Never from or to a version that is not a nightly's. A second run of the workflow on the same day
    is newer by this rule; so is an older commit published again that day (a re-run of an old ref): the release then
    holds that build, and the game takes it, as the release is what the nightly is.
-3. **Update** first refuses, with one line in the dialog, when the data folder is inside the game's folder (it would go with the
-   old version), and removes an earlier update's leftovers beside the game's folder (`update::cleanup`). It then
+3. **Update** first refuses, with one line in the dialog, when the data folder is inside the game's folder (§2; it would go
+   with the old version; the new version checks again before the swap), and removes an earlier update's leftovers beside the game's folder (`update::cleanup`). It then
    downloads it into the per-user folder's `updates/` (`Settings.data_home()`), with the percentage on the
    line, while a shade over the screen holds the game. `update::verify` checks its size and SHA-256 against the
    manifest; a mismatch deletes the file and the line says the update failed.
@@ -433,7 +444,7 @@ sources stay under `assets/source` by name.
 
 ### 7.3 Checks
 
-- `cargo test -p iaf-setup update`: the version compare, the manifest's pick, the size and SHA-256 check, the swap
+- `cargo test -p iaf-setup update`: the data folder's rule (`update::inside`), the version compare, the manifest's pick, the size and SHA-256 check, the swap
   (refused over an old folder), rollback and cleanup, a process waited for and one started in another folder holding
   none of the starter's open files, Windows command-line quoting, a
   Linux bundle unpacked, on macOS a disk image unpacked, and setup's check finding nothing in a data folder never

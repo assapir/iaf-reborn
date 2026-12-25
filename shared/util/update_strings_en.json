@@ -15,7 +15,7 @@
 	"setup_steps": "Setup has %d steps to run again after a change.",
 	"setup_download": "They download %s.",
 	"setup_download_some": "They download new data.",
-	"data_inside": "The data folder is inside the game's folder: choose another data folder in setup, then update.",
+	"data_inside": "Data is inside the game's folder: move it out, pick it in setup, update.",
 	"stuck": "The update could not put the old version back: move %s back to %s.",
 	"setup_steps_one": "Setup has 1 step to run again after a change.",
 	"dont_ask": "Don't ask me again",

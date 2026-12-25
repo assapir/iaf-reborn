@@ -342,7 +342,7 @@ func _on_update() -> void:
 ## The download into `updates`, with its progress on the line.
 func download() -> void:
 	# A data folder inside the game's folder would go with the old version.
-	if _inside(Settings.assets_dir(), app):
+	if IafSetup.update_inside(Settings.assets_dir(), app, os_name):
 		_fail(s("data_inside"))
 		return
 	IafSetup.update_cleanup(app)  # an earlier update's leftovers
@@ -443,16 +443,6 @@ func _unpacked(r) -> void:
 	Settings.quit()
 
 
-## True when folder `path` is `folder` or inside it (Windows' and macOS' paths compared without case).
-func _inside(path: String, folder: String) -> bool:
-	var norm := func(p: String) -> String:
-		p = p.replace("\\", "/").simplify_path().trim_suffix("/")
-		return p.to_lower() if os_name in ["Windows", "macOS"] else p
-	var a: String = norm.call(path)
-	var b: String = norm.call(folder)
-	return a == b or a.begins_with(b + "/")
-
-
 func _fail(text: String) -> void:
 	if archive != "":
 		DirAccess.remove_absolute(archive)
@@ -473,6 +463,11 @@ func apply(to: String, pid: int) -> void:
 	var exe := to + OS.get_executable_path().trim_prefix(app)
 	if not await _job("update_wait", [str(maxi(pid, 0)), str(WAIT_QUIT)]):
 		push_warning("update: the old version still runs")
+		_relaunch(exe, ["--update-failed"], to)
+		return
+	# Checked again by the new version: an older one's check does not resolve links.
+	if IafSetup.update_inside(Settings.assets_dir(), to, os_name):
+		push_warning("update: the data folder is inside the game's folder")
 		_relaunch(exe, ["--update-failed"], to)
 		return
 	var started := _started_file()

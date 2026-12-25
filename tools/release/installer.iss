@@ -91,11 +91,84 @@ he.UninstalledAll=%1 הוסר מהמחשב.
 he.UninstalledMost=הסרת %1 הסתיימה.%n%nכמה פריטים לא הוסרו, ואפשר להסיר אותם ידנית.
 
 [CustomMessages]
+en.DataInside=Data is inside the game's folder: move it out, pick it in the game's setup, run again.
+he.DataInside=הנתונים בתוך תיקיית המשחק: יש להעביר החוצה, לבחור בהתקנת המשחק, ולהפעיל שוב.
 he.AdditionalIcons=קיצורי דרך נוספים:
 he.CreateDesktopIcon=קיצור דרך על &שולחן העבודה
 he.LaunchProgram=הפעלת %1
 en.ReadMe=Open the read-me file (README.txt)
 he.ReadMe=פתיחת קובץ ההסבר (README.txt)
+
+[Code]
+function CreateFileW(Name: String; Access, Share: DWORD; Security: THandle; Disposition, Flags: DWORD;
+  Template: THandle): THandle;
+  external 'CreateFileW@kernel32.dll stdcall';
+function GetFinalPathNameByHandleW(Handle: THandle; Path: String; Size, Flags: DWORD): DWORD;
+  external 'GetFinalPathNameByHandleW@kernel32.dll stdcall';
+function CloseHandle(Handle: THandle): BOOL;
+  external 'CloseHandle@kernel32.dll stdcall';
+
+// The folder `Path` with its junctions and links resolved; '' when Windows cannot say.
+function FinalPath(const Path: String): String;
+var
+  Handle: THandle;
+  Buffer: String;
+  Length: DWORD;
+begin
+  Result := '';
+  // No access asked, shared with everyone, an existing folder (FILE_FLAG_BACKUP_SEMANTICS), links followed.
+  Handle := CreateFileW(Path, 0, 7, 0, 3, $02000000, 0);
+  SetLength(Buffer, 32767);
+  Length := GetFinalPathNameByHandleW(Handle, Buffer, 32767, 0);
+  if (Length > 0) and (Length < 32767) then
+    Result := Copy(Buffer, 1, Length);
+  CloseHandle(Handle);
+end;
+
+function Under(const Path, Folder: String): Boolean;
+begin
+  Result := Pos(Lowercase(AddBackslash(Folder)), Lowercase(AddBackslash(Path))) = 1;
+end;
+
+// True when the saved data folder (Settings.set_data_folder) is there and is the game's folder or inside it, as
+// written or through junctions: a new install and the uninstaller delete folders there. A folder that cannot be
+// resolved counts as inside, so that nothing is deleted.
+function DataInsideApp: Boolean;
+var
+  Lines: TArrayOfString;
+  Data, App, FinalData, FinalApp: String;
+begin
+  Result := False;
+  if not LoadStringsFromFile(ExpandConstant('{localappdata}\IAF\data-folder.txt'), Lines) then
+    exit;
+  if GetArrayLength(Lines) = 0 then
+    exit;
+  Data := Trim(Lines[0]);
+  if Data = '' then
+    exit;
+  StringChangeEx(Data, '/', '\', True);
+  Data := ExpandFileName(Data);
+  App := ExpandConstant('{app}');
+  if not (DirExists(Data) and DirExists(App)) then
+    exit;
+  FinalData := FinalPath(Data);
+  FinalApp := FinalPath(App);
+  Result := Under(Data, App) or (FinalData = '') or (FinalApp = '') or Under(FinalData, FinalApp);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if DataInsideApp then
+    Result := CustomMessage('DataInside');
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := not DataInsideApp;
+  if not Result then
+    SuppressibleMsgBox(CustomMessage('DataInside'), mbError, MB_OK, IDOK);
+end;
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

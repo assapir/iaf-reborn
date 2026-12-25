@@ -1216,6 +1216,8 @@ static func project_folder() -> String:
 ## The per-user folder of a release bundle's data: ~/.local/share/IAF (or $XDG_DATA_HOME/IAF), ~/Library/Application
 ## Support/IAF, %LOCALAPPDATA%\IAF. It holds the default data folder (assets) and the player's choice (data-folder.txt).
 static func data_home() -> String:
+	if OS.get_environment("IAF_DATA_HOME") != "":  # tests, on every system
+		return OS.get_environment("IAF_DATA_HOME")
 	var local := OS.get_environment("LOCALAPPDATA") if OS.get_name() == "Windows" else ""
 	return (local if local != "" else OS.get_data_dir()).path_join("IAF")
 
@@ -1227,8 +1229,26 @@ static func data_folder() -> String:
 	return chosen if chosen != "" else data_home().path_join("assets")
 
 
-## Makes `path` the data folder (setup's Change button); false when it could not be saved.
+## The game's own folder, which an update replaces (the .app on macOS): a release bundle's, "" in the checkout, whose
+## data is in its assets/. $IAF_GAME_DIR (tests) names one.
+static func game_folder() -> String:
+	if OS.get_environment("IAF_GAME_DIR") != "":
+		return OS.get_environment("IAF_GAME_DIR")
+	return IafSetup.update_app_dir(OS.get_executable_path(), OS.get_name()) if bundled() else ""
+
+
+## True when `path` is the game's own folder (game_folder) or inside it: an update or a new install replaces that
+## folder, so it cannot hold the data (update::inside).
+static func inside_game(path: String) -> bool:
+	var game := game_folder()
+	return game != "" and IafSetup.update_inside(path, game, OS.get_name())
+
+
+## Makes `path` the data folder (setup's Change button); false when it is inside the game's folder or could not be
+## saved.
 static func set_data_folder(path: String) -> bool:
+	if inside_game(path):
+		return false
 	DirAccess.make_dir_recursive_absolute(data_home())
 	var f := FileAccess.open(data_home().path_join("data-folder.txt"), FileAccess.WRITE)
 	return f != null and f.store_line(path)

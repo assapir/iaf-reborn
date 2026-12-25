@@ -30,7 +30,8 @@ The first start opens the setup wizard. It builds the game's data.
 @SETUP_EN@
 
 The data goes to ~/.local/share/IAF/assets (setup can choose another
-folder). This folder is shared by both games of this project.
+folder). This folder is shared by both games of this project. It cannot
+be inside the game's folder, which an update replaces.
 
 4. Play
 - Start "@GAME@.x86_64" from its folder.
@@ -92,7 +93,8 @@ If something goes wrong
 @SETUP_HE@
 
 הנתונים נשמרים ב-~/.local/share/IAF/assets (בהתקנה אפשר לבחור תיקייה
-אחרת). שני המשחקים של הפרויקט משתמשים בתיקייה הזו.
+אחרת). שני המשחקים של הפרויקט משתמשים בתיקייה הזו. אי אפשר לבחור
+תיקייה בתוך תיקיית המשחק, שעדכון מחליף.
 
 4. משחק
 - להפעיל את "@GAME@.x86_64" מהתיקייה שלו.

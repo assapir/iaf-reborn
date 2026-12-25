@@ -42,7 +42,8 @@ STBY / STT / BORE / LRS / TWS / ACM / GMT / MAP are the radar modes (radar.md).
   [release.md](release.md) §7):** a bundle offers a newer nightly (download, size and SHA-256 check, swap with the old
   version kept until the new one starts, rollback); bundle and checkout offer the setup steps whose stamps no longer
   hold and run them in the wizard (a data folder never set up: none). A dialog asks (a click outside is Later; Don't
-  ask me again); Extras → "Updates on start": Ask / Always download / Never (2026-11-25).
+  ask me again); Extras → "Updates on start": Ask / Always download / Never (2026-11-25). The data folder cannot be inside the
+  game's folder ([release.md](release.md) §2).
 
 ## Priorities (user decision: 1. player experience, 2. enemies, 3. missions and general fixes)
 1. **Player experience:** built (Done table). Open: the stores that look detached (Small bugs).
