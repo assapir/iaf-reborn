@@ -47,7 +47,7 @@
   {"id": "flaps_check", "en": "FLAP – DN, then check both flaps", "he": "FLAP – ‏DN, ובדיקת שני המדפים", "check": {"set": {"FLAP": 1}}, "control": ["FLAP"], "key": 19},
   {"id": "to_trim", "en": "T/O TRIM – push until the T/O trim light; release", "he": "T/O TRIM – ללחוץ עד נורית T/O; לשחרר", "how": {"en": "hold a click on the button until the roll trim reaches the take-off position", "he": "להחזיק לחיצה על הכפתור עד שקיזוז הגלגול מגיע למצב ההמראה"}, "where": {"en": "CAS panel, left console", "he": "לוח CAS, הקונסולה השמאלית"}, "check": {"test": {"TO_TRIM": 1}}, "control": ["TO_TRIM"]},
   {"id": "flight_controls", "en": "Flight controls – check, stick and rudder through full travel", "he": "היגוי – בדיקה, סטיק והגה כיוון במלוא התנועה"},
-  {"id": "speedbrakes", "en": "Speed brake – cycle, then in", "he": "מעצור אוויר – פתיחה וסגירה", "where": {"en": "throttles, left console", "he": "מצערות, הקונסולה השמאלית"}, "check": {"speedbrake": "cycled"}, "control": ["throttle"]},
+  {"id": "speedbrakes", "en": "Speed brake – cycle, then in", "he": "מעצור אוויר – פתיחה וסגירה", "where": {"en": "throttles, left console", "he": "מצערות, הקונסולה השמאלית"}, "check": {"speedbrake": "cycled"}, "control": ["hotas_spdbrk"]},
   {"id": "cautions", "en": "Cautions and warnings – none lit, MASTER CAUTION out", "he": "אזהרות – אין, ‏MASTER CAUTION כבויה", "how": {"en": "push MASTER CAUTION once a caution has been read", "he": "ללחוץ על MASTER CAUTION אחרי קריאת האזהרה"}, "where": {"en": "MASTER CAUTION light: front panel", "he": "נורית MASTER CAUTION: הלוח הקדמי"}, "check": {"lamp_off": "master_caution"}, "control": ["lamp_master_caution_0"]}
 ]},
 {"id": "before_taxi", "en": "BEFORE TAXIING", "he": "לפני הסעה", "starts": "hot", "items": [
@@ -86,7 +86,7 @@
 ]},
 {"id": "after_landing", "en": "AFTER LANDING", "he": "אחרי נחיתה", "when": "landed", "items": [
   {"id": "seat_safe", "en": "Ejection controls safety lever – LOCKED", "he": "ידית הנצירה של כיסא המפלט – ‏LOCKED"},
-  {"id": "speedbrakes_closed", "en": "Speed brake – IN", "he": "מעצור אוויר – סגור", "where": {"en": "throttles, left console", "he": "מצערות, הקונסולה השמאלית"}, "check": {"speedbrake": "closed"}, "control": ["throttle"]},
+  {"id": "speedbrakes_closed", "en": "Speed brake – IN", "he": "מעצור אוויר – סגור", "where": {"en": "throttles, left console", "he": "מצערות, הקונסולה השמאלית"}, "check": {"speedbrake": "closed"}, "control": ["hotas_spdbrk"]},
   {"id": "flaps_up_ldg", "en": "FLAP – UP", "he": "FLAP – ‏UP", "check": {"set": {"FLAP": 0}}, "control": ["FLAP"], "key": 19},
   {"id": "sensors_stby", "en": "RADAR – STBY; AAI – OFF", "he": "RADAR – ‏STBY; ‏AAI – ‏OFF", "where": {"en": "RADAR panel, left console", "he": "לוח RADAR, הקונסולה השמאלית"}, "check": {"set": {"RADAR": 0.5, "BAZ_AAI_MASTER": 0}}, "control": ["RADAR", "BAZ_AAI_MASTER"]},
   {"id": "taxi_light_in", "en": "LDG/TAXI light – TAXI", "he": "LDG/TAXI – ‏TAXI", "check": {"set": {"LAND_TAXI": 1}}, "control": ["LAND_TAXI"]},

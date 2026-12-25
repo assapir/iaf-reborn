@@ -1,32 +1,56 @@
 # The F-15C Baz flight manual's outline: the chapters of the F-15A/B/C/D's flight manual, TO 1F-15A-1, in its order,
-# as the other jets' manuals have them (modern-iaf/docs/manuals.md §2). Section I -> chapter 1 and chapter 6, V -> limits,
+# as the other jets' manuals have them (modern-iaf/docs/manuals.md §2). Section I -> chapter 1 and chapter 6, II -> normal
+# procedures, III -> emergency procedures, V -> limits,
 # VI -> flight characteristics, appendix A's charts -> performance. sim: full | part | none; file: a section's text.
 title: "F-15C Baz"
 subtitle: Flight manual
 tagline: "The Israeli Air Force's single-seat air superiority fighter, as flown in Modern IAF."
-scope: "It describes the F-15C Baz as Modern IAF models it: its systems, its limits, how it flies, its avionics and its weapons. A part of the jet the sim does not have is marked. The real jet's figures are the F-15C's, from its public flight manual of 1986; where the Baz's own differ or are not public, the text says so."
+scope: "It describes the F-15C Baz as Modern IAF models it: its systems, its normal and emergency procedures, its limits, how it flies, its avionics and its weapons. A part of the jet the sim does not have is marked. The real jet's figures are the F-15C's, from its public flight manual of 1986; where the Baz's own differ or are not public, the text says so."
 jet: {name: "F-15C Baz", short: "Baz"}
+picture_credits: [FlightGear F-15, F-15C Baz cockpit references, F-15C paint]
 chapters:
 - id: description
   title: Description and systems
   intro: What the jet is and how each system works, with every control and indicator of the cockpit.
   sections:
-  - {id: aircraft, title: The aircraft, sim: part, file: f15c/ch1/aircraft.typ}
+  - {id: aircraft, title: The aircraft, sim: full, file: f15c/ch1/aircraft.typ}
   - {id: cockpit, title: Cockpit arrangement, sim: part, file: f15c/ch1/cockpit.typ}
   - {id: engine, title: Engines, sim: part, file: f15c/ch1/engine.typ}
-  - {id: fire, title: Fire warning and extinguishing, sim: part, file: f15c/ch1/fire.typ}
-  - {id: secondary-power, title: Secondary power and the jet fuel starter, sim: part, file: f15c/ch1/secondary-power.typ}
-  - {id: fuel, title: Fuel system, sim: part, file: f15c/ch1/fuel.typ}
-  - {id: electrical, title: Electrical system, sim: part, file: f15c/ch1/electrical.typ}
-  - {id: hydraulic, title: Hydraulic system, sim: part, file: f15c/ch1/hydraulic.typ}
-  - {id: gear, title: "Landing gear, brakes, steering and hook", sim: part, file: f15c/ch1/gear.typ}
-  - {id: flight-controls, title: "Flight controls, flaps, speed brake and autopilot", sim: part, file: f15c/ch1/flight-controls.typ}
+  - {id: fire, title: Fire warning and extinguishing, sim: full, file: f15c/ch1/fire.typ}
+  - {id: secondary-power, title: Secondary power and the jet fuel starter, sim: full, file: f15c/ch1/secondary-power.typ}
+  - {id: fuel, title: Fuel system, sim: full, file: f15c/ch1/fuel.typ}
+  - {id: electrical, title: Electrical system, sim: full, file: f15c/ch1/electrical.typ}
+  - {id: hydraulic, title: Hydraulic system, sim: full, file: f15c/ch1/hydraulic.typ}
+  - {id: gear, title: "Landing gear, brakes, steering and hook", sim: full, file: f15c/ch1/gear.typ}
+  - {id: flight-controls, title: "Flight controls, flaps, speed brake and autopilot", sim: full, file: f15c/ch1/flight-controls.typ}
   - {id: warnings, title: "Warning, caution and advisory lights", sim: part, file: f15c/ch1/warnings.typ}
-  - {id: avionics-core, title: Central computer and built-in test, sim: part, file: f15c/ch1/avionics-core.typ}
-  - {id: instruments, title: Flight instruments, sim: part, file: f15c/ch1/instruments.typ}
-  - {id: lighting, title: Lighting, sim: part, file: f15c/ch1/lighting.typ}
+  - {id: avionics-core, title: Central computer and built-in test, sim: full, file: f15c/ch1/avionics-core.typ}
+  - {id: instruments, title: Flight instruments, sim: full, file: f15c/ch1/instruments.typ}
+  - {id: lighting, title: Lighting, sim: full, file: f15c/ch1/lighting.typ}
   - {id: ecs, title: "Air conditioning, pressure and anti-ice", sim: part, file: f15c/ch1/ecs.typ}
-  - {id: canopy-seat, title: "Canopy, ejection seat and oxygen", sim: part, file: f15c/ch1/canopy-seat.typ}
+  - {id: canopy-seat, title: "Canopy, ejection seat and oxygen", sim: full, file: f15c/ch1/canopy-seat.typ}
+- id: normal
+  title: Normal procedures
+  intro: Each phase of a flight as a procedure, in the order of the jet's checklist card.
+  sections:
+  - {id: preflight, title: Preflight and cockpit entry, sim: none, file: f15c/ch2/preflight.typ}
+  - {id: cold-start, title: Cold start to take-off, sim: full, file: f15c/ch2/cold-start.typ}
+  - {id: climb-cruise, title: "Climb, cruise and descent", sim: full, file: f15c/ch2/climb-cruise.typ}
+  - {id: landing, title: Approach and landing, sim: full, file: f15c/ch2/landing.typ}
+  - {id: shutdown, title: After landing and engine shutdown, sim: full, file: f15c/ch2/shutdown.typ}
+  - {id: air-refuelling, title: Air refuelling, sim: full, file: f15c/ch2/air-refuelling.typ}
+- id: emergency
+  title: Emergency procedures
+  intro: The real jet's emergencies and abnormal operations by phase of flight. Each item says whether the sim can produce it.
+  sections:
+  - {id: emergency-general, title: How an emergency shows, sim: full, file: f15c/ch3/general.typ}
+  - {id: emergency-ground, title: Starting and ground emergencies, sim: part, file: f15c/ch3/ground.typ}
+  - {id: emergency-takeoff, title: Take-off emergencies, sim: part, file: f15c/ch3/takeoff.typ}
+  - {id: emergency-engine, title: Engine emergencies in flight, sim: part, file: f15c/ch3/engine.typ}
+  - {id: emergency-systems, title: "Electrical, hydraulic and flight control failures", sim: part, file: f15c/ch3/systems.typ}
+  - {id: emergency-control, title: Out-of-control recovery, sim: part, file: f15c/ch3/control.typ}
+  - {id: emergency-landing, title: Landing emergencies, sim: part, file: f15c/ch3/landing.typ}
+  - {id: ejection, title: Ejection, sim: full, file: f15c/ch3/ejection.typ}
 - id: limits
   title: Limits
   intro: The real jet's operating limits. A limit the sim does not enforce is marked.
@@ -39,23 +63,23 @@ chapters:
   title: Flight characteristics
   intro: How the jet behaves through its envelope, and its performance.
   sections:
-  - {id: handling-general, title: "Handling with the control augmentation system", sim: part, file: f15c/ch5/general.typ}
+  - {id: handling-general, title: "Handling with the control augmentation system", sim: full, file: f15c/ch5/general.typ}
   - {id: handling-high-aoa, title: "Stalls, departures and spins", sim: part, file: f15c/ch5/high-aoa.typ}
   - {id: handling-stores, title: "Flight with asymmetric loads", sim: part, file: f15c/ch5/stores.typ}
-  - {id: handling-special, title: "Negative g, low-altitude high-speed and single-engine flight", sim: part, file: f15c/ch5/special.typ}
-  - {id: handling-performance, title: "Performance", sim: part, file: f15c/ch5/performance.typ}
+  - {id: handling-special, title: "Negative g, low-altitude high-speed and single-engine flight", sim: full, file: f15c/ch5/special.typ}
+  - {id: handling-performance, title: "Performance", sim: full, file: f15c/ch5/performance.typ}
 - id: avionics
   title: Weapons and avionics
   intro: Each control and display, then how each weapon is used.
   sections:
-  - {id: hotas, title: The stick and throttle switches, sim: part, file: f15c/ch6/hotas.typ}
-  - {id: radar, title: The radar scope and the radar, sim: part, file: f15c/ch6/radar.typ}
-  - {id: displays, title: The colour display, sim: part, file: f15c/ch6/displays.typ}
-  - {id: ufc, title: The up-front display, sim: part, file: f15c/ch6/ufc.typ}
-  - {id: hud, title: The head-up display and the helmet, sim: part, file: f15c/ch6/hud.typ}
-  - {id: navigation, title: "Navigation: INS, TACAN and ILS", sim: part, file: f15c/ch6/navigation.typ}
-  - {id: radios, title: "Radios, identification and data link", sim: part, file: f15c/ch6/radios.typ}
-  - {id: ew, title: "The warning scope, the jammer, chaff and flares", sim: part, file: f15c/ch6/ew.typ}
-  - {id: stores, title: "Stores, master arm and jettison", sim: part, file: f15c/ch6/stores.typ}
-  - {id: aa-weapons, title: "Air-to-air employment: missiles and gun", sim: part, file: f15c/ch6/aa-weapons.typ}
-  - {id: ag-weapons, title: "Air-to-ground employment: the GBU-31 and the gun", sim: part, file: f15c/ch6/ag-weapons.typ}
+  - {id: hotas, title: The stick and throttle switches, sim: full, file: f15c/ch6/hotas.typ}
+  - {id: radar, title: The radar scope and the radar, sim: full, file: f15c/ch6/radar.typ}
+  - {id: displays, title: The colour display, sim: full, file: f15c/ch6/displays.typ}
+  - {id: ufc, title: The up-front display, sim: full, file: f15c/ch6/ufc.typ}
+  - {id: hud, title: The head-up display and the helmet, sim: full, file: f15c/ch6/hud.typ}
+  - {id: navigation, title: "Navigation: INS, TACAN and ILS", sim: full, file: f15c/ch6/navigation.typ}
+  - {id: radios, title: "Radios, identification and data link", sim: full, file: f15c/ch6/radios.typ}
+  - {id: ew, title: "The warning scope, the jammer, chaff and flares", sim: full, file: f15c/ch6/ew.typ}
+  - {id: stores, title: "Stores, master arm and jettison", sim: full, file: f15c/ch6/stores.typ}
+  - {id: aa-weapons, title: "Air-to-air employment: missiles and gun", sim: full, file: f15c/ch6/aa-weapons.typ}
+  - {id: ag-weapons, title: "Air-to-ground employment: the GBU-31 and the gun", sim: full, file: f15c/ch6/ag-weapons.typ}

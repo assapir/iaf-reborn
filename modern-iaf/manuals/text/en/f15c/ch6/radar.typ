@@ -4,7 +4,7 @@ The radar finds other aircraft and shows them on the radar scope, the #term("VSD
 
 === Switching on
 
-+ Turn #row("RADAR") on. #then[The scope shows STBY on the ground. In the air the radar starts to search.]
++ Turn #row("RADAR") past STBY to OPR. #then[The scope shows STBY on the ground. In the air the radar starts to search.]
 + Set the picture with #row("BAZ_VSD_BRT"), #row("BAZ_VSD_CONT") and #row("BAZ_VSD_SYM").
 
 The radar does not transmit with the wheels on the ground.
@@ -15,7 +15,7 @@ The scope is a map of the air ahead. The jet is at the bottom edge. Left and rig
 
 #facts(
   [Upper right corner], [The range at the top edge, in nautical miles.],
-  [Lower left corner], [The number of bars the antenna scans, then HI, the kind of radar pulse.],
+  [Lower left corner], [The number of bars the antenna scans, then HI, the high pulse rate.],
   [Middle of the foot], [The mode: RWS, TWS, and in close combat SS, VERT, SLEW or BST. STT is a single target tracked.],
   [Foot, left and right], [G: the ground speed. T: the true airspeed.],
   [Left edge], [The lowest and the highest altitude the scan covers at the cursor, in thousands of feet, and a caret for the antenna's elevation.],
@@ -30,6 +30,8 @@ The scope is a map of the air ahead. The jet is at the bottom edge. Left and rig
   [Dashed line], [A jammer at that bearing, with no range.],
 )
 
+#display("vsd_rws", [The scope in RWS at 20~NM: two contacts, the nearer one straight ahead.], width: 50%)
+
 === Search
 
 #row("BAZ_RDR_MODE") selects the search mode, and so does #key("Radar submode / ACM pattern").
@@ -37,6 +39,8 @@ The scope is a map of the air ahead. The jet is at the bottom edge. Left and rig
 - *RWS, range while search,* sees farthest: about 73~NM against a fighter.
 - *TWS, track while scan,* keeps a track on each contact while it searches, to about 40~NM against a fighter. It has three scans: 25° to each side with 3 bars, 10° with 4, and 60° with 2.
 - *VSR, velocity search,* shows closing speed in place of range. The legend stays RWS; the number at the upper right becomes the closing speed at the top edge, in knots.
+
+#display("vsd_tws", [TWS at 40~NM: the contact is a filled square, its track kept.], width: 50%)
 
 The rest of the radar panel shapes the search:
 
@@ -55,6 +59,8 @@ A narrow scan comes back to a contact sooner. In TWS the two scan knobs step the
 + Press #key("Radar: bug / lock (TMS up)"). #then[The contact becomes a hollow square; the scan follows it.]
 + Press it again. #then[STT: the radar tracks this target alone. The LOCK/SHOOT lights are steady in the air-to-air master mode. The top line shows its speed, aspect and heading; its altitude is at the left; the closing speed is beside its range at the right.]
 + To let go, press #key("Radar: drop bug / lock (TMS down)").
+
+#display("vsd_stt", [STT on a target 6~NM ahead: its speed, aspect and heading on the top line, its altitude at the left, the closing speed at the right.], width: 50%)
 
 === Close combat
 

@@ -54,5 +54,5 @@ The speed brake is a large panel on the top of the fuselage, behind the canopy. 
   - *Flaps.* #key("Flaps up / down"). The flaps go 30° down in about 6 seconds.
   - *Speed brake.* #key("Speedbrakes open (hold)") opens it, to 60°, and #key("Speedbrakes close") closes it.
   - *A hit.* Flaps damaged: #then[the flap switch does nothing.] Speed brake damaged: #then[it closes and stays closed.] All flight controls lost: #then[the surfaces stay where they were.]
-  - *#term("Not modelled").* The full roll travel in a spin; the limiter's light.
+  - *#term("Not modelled").* The full roll travel in a spin; the limiter's light. A failure of the flight controls is in @emergency-flight-controls.
 ]

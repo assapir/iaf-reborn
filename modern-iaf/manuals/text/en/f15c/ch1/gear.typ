@@ -11,6 +11,8 @@ The gear is worked by electricity and moved by hydraulics. It cannot retract wit
   [#row("ALT_GEAR")], [The emergency gear handle on the left of the main instrument panel. Pulled, it bypasses the normal system and releases the doors and the gear with the starter's accumulator pressure. The gear falls down and locks, and the doors stay open#to[page 1-23].],
 )
 
+#display("gear", [The gear handle down, with the three green lights on.], width: 50%)
+
 === Landing gear warning <gear-warning>
 
 The jet warns of a landing with the gear up: the handle's red light comes on and a tone sounds when all four are true at once#to[page 1-23]:
@@ -43,10 +45,10 @@ The ANTI-SKID light comes on when the anti-skid fails with the gear down, and th
 A hook under the rear fuselage stops the jet on a runway's arresting cable. #row("HOOK") lowers and raises it: the hook falls by its own weight, and the utility hydraulics raise it. The HOOK light stays on while the hook is not up and locked#to[page 1-25].
 
 #in-sim[
-  - *Gear.* #key("Landing gear up / down"). The four lights follow the legs. Faster than 300 KCAS or Mach 0.65 with the gear down, the gear is damaged.
+  - *Gear.* #key("Landing gear up / down"). With the jet's weight on the gear it stays down: with the handle at UP it goes up at lift-off (inferred). The four lights follow the legs. Faster than 300 KCAS or Mach 0.65 with the gear down, the gear is damaged.
   - *Gear warning.* The light and the tone work as in @gear-warning. With both main generators off line and the gear handle up, the warning is on too. #key("Gear warning tone silence (F-15C)") silences the tone until the next warning.
   - *Brakes.* #key("Wheel brakes (hold)") brakes both wheels; #key("Parking brake (set / off)") holds them. The brakes fade when they get too hot (@limits-weight). #row("ANTI_SKID") (#key("ANTI-SKID: next position (NORM / OFF / PULSER)")): PULSER brakes less; OFF #then[a hard pedal locks the wheels and the tyres slide.]
-  - *Emergency handles.* #row("EMER_BRAKE") (#key("Emergency brake / steering handle (pull / reset)")) keeps the brakes and the steering on the accumulator. #row("ALT_GEAR") lowers the gear, also with the utility system's circuit A lost; once pulled, the gear keeps coming down.
+  - *Emergency handles.* #row("EMER_BRAKE") (#key("Emergency brake / steering handle (pull / reset)")) keeps the brakes and the steering on the accumulator. #row("ALT_GEAR") lowers the gear, also with the utility system's circuit A lost. A second click is its RESET: the gear handle moves the gear again. On the ground, or with circuit A lost, the gear stays down.
   - *Steering.* The nose wheel steers with the rudder, 15° each side. #key("Missile seeker: UNCAGE / CAGE") on the ground, the steering button, gives 45° until the next press or the take-off.
   - *Hook.* #key("Arresting hook (DOWN / UP)") lowers and raises it. Where a runway has a cable, the hook down catches it as the jet rolls over, and the jet stops in about 290~m (inferred). Faster than 165~kt over the ground the hook fails.
   - *A hit.* It can damage the gear: #then[a leg stays where it is.]

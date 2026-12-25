@@ -23,6 +23,8 @@ const ZOOMS := [1.3, 1.0, 0.8, 0.6]
 const SPAN := 0.6
 ## The saved picture's width (px).
 const WIDTH := 1600
+## Its own: a picture the build prints a small part of (run with a window as wide: --resolution 1500x1760).
+const WIDTH_OF := {"f15c/overview_all": 1500}
 ## A shot's head off the seat's eye (views.gd lean: m, x right, y up, z aft; "<cockpit>/<shot>": one cockpit's): the
 ## stick from its side, the whole cockpit from as high and far back as the head goes.
 const LEAN := {
@@ -40,32 +42,78 @@ const ALL_UP := 0.25
 const LAMP := ["p_stick"]
 
 ## The panels' pictures taken from the pilot's eye: parts that are no flat panel.
-const EYE := ["p_stick", "p_throttle", "p_hud", "p_ded", "p_canopy"]
+const EYE := [
+	"p_stick",
+	"p_throttle",
+	"p_hud",
+	"p_ded",
+	"p_canopy",
+	"f15c/p_radar_scope",
+	"f15c/p_warning_scope",
+	"f15c/p_standby",
+	"f15c/p_starter",
+	"f15c/p_gear",
+	"f15c/p_canopy_jett",
+]
+## The pictures taken with the jet running (the developer's start), so its displays show what they show in flight; the
+## others show the cold jet of the procedures.
+const RUNNING := ["f15c/overview_all", "f15c/p_radar_scope", "f15c/p_warning_scope", "f15c/p_mpcd", "f15c/p_ufcd"]
+## A picture from a place of its own, no head's: [the camera in the cockpit model (its units), its pitch, its view
+## (degrees), how near it draws (model units)]. The whole F-15C cockpit from over the seat's back, which is cut away, so
+## the canopy bow and the consoles' aft ends are in it too.
+const PLACE := {"f15c/overview_all": [Vector3(0.0, 1.39, -5.16), -48.0, 73.0, 0.45]}
+## The control an overview's arrow points at, where the one nearest to the panel's middle is not the plainest to see.
+const TIP := {
+	"f15c/warning_scope": "MPD_R",
+	"f15c/flight_instruments": "HSI_CARD",
+	"f15c/caution": "caution_1_6",
+	"f15c/compass": "BAZ_COMPASS_SW",
+	"f15c/right_blank": "BAZ_BLANK_KNOB",
+}
 ## A square picture's view (degrees): narrow, so a panel's far rows are seen as square as its near ones.
 const SQUARE_FOV := 30.0
 ## A square picture cuts away what is nearer to the camera than this (m) before the panel's nearest marked part.
 const CLEAR := 0.04
+## Its own: a panel with another part of the cockpit close over it.
+const CLEAR_OF := {"f15c/p_caution": 0.008}
+## The panels taken from the eye with their surroundings: a display fills the picture any closer.
+const WIDE := ["f15c/p_radar_scope", "f15c/p_warning_scope"]
 ## The least half height (m) a square picture shows: a panel of one switch keeps its surroundings.
 const LEAST := 0.07
 ## Its own least half height: a panel of small controls close together, taken nearer.
-const LEAST_OF := {"p_hud_panel": 0.02}
+const LEAST_OF := {"p_hud_panel": 0.02, "f15c/p_caution": 0.04, "f15c/p_seat": 0.12}
 ## The front panels that lean back so far that they would count as a console: their picture's top is the jet's up.
-const FRONT := ["p_hud_panel"]
+const FRONT := ["p_hud_panel", "p_bow"]
 
 ## The throttle and the stick of the two cockpits (control-table nodes), hidden in every picture but their own, the
 ## whole cockpit's and one that marks them.
 const HIDE := ["THROTTLE", "anim000", "throttle", "throttle_l", "side_stick"]
+## A picture's own hidden parts: what stands before its marks from the seat (the canopy jettison handle before HOOK).
+const HIDE_OF := {"f15c/p_gear": ["CANOPY_JETT"], "f15c/lower_left": ["CANOPY_JETT"]}
 ## The panels that stand turned about their own normal to the jet's axes (the caution light panel, about 15°): the
 ## picture's top follows the grid of their marks, so their rows lie level in the picture.
 const GRID := ["p_caution"]
+## Added to that turn (degrees): a grid of columns of unlike lengths, whose spread leans.
+const TILT := {"f15c/p_caution": -11.0}
 ## The panels whose far rows the model's own side wall hides from the square view (the landing gear panel's GND JETT and
 ## EMER JETT, the F-15I's intercom panel's outboard column, its left wall's switches, the CONF TANK EMERG TRANS
 ## switch): the camera turns about the picture's top by these degrees, to look past it.
-const TURN := {"p_fuel": 25.0, "p_gear": 25.0, "p_left_wall": 40.0, "p_intercom": 20.0}
+const TURN := {
+	"f15c/p_fuel": 0.0,
+	"f15c/p_ext_lights": 30.0,
+	"f15c/p_iff": 25.0,
+	"f15c/p_right_blank": -55.0,
+	"p_fuel": 25.0,
+	"p_gear": 25.0,
+	"p_left_wall": 40.0,
+	"p_intercom": 20.0
+}
 
 var _turn := 0.0  # the next square picture's camera is turned about its top by this many degrees (TURN)
 var _front := false  # the next square picture's top is the jet's up (FRONT)
 var _least := LEAST  # the next square picture's least half height (LEAST_OF)
+var _clear := CLEAR  # what the next square picture cuts away before its marks (CLEAR_OF)
+var _tilt := 0.0  # and this much more (TILT, rad)
 var _grid := false  # the next square picture's top follows its marks' grid (GRID)
 var _pose = null  # a square picture's camera, [Transform3D, the near plane (m)]; null the game's
 var _near := 0.05  # the game's near plane
@@ -75,6 +123,10 @@ var _eye := Vector3.ZERO
 var _sides := true  # a console's picture may have a side of the jet as its top
 var _fov := 0.0  # the camera's view for the next pictures (_pre_draw), 0 the game's
 var _cam: Camera3D
+var _places := {}  # shots.json: the cockpit's marks with a place of their own
+var _width := WIDTH  # the next picture's width (WIDTH_OF)
+var _pose_fov := SQUARE_FOV  # and its view (PLACE)
+var _far := false  # the next picture starts at the zooms' true size (WIDE)
 
 
 func run() -> void:
@@ -89,6 +141,8 @@ func run() -> void:
 	for jet in spec.jets:
 		if not only.is_empty() and not jet in only:
 			continue
+		if jet == "f15c":  # the Jet list keeps the Baz from the player: registered for this process
+			load("res://tests/_f15c_jet.gd").register(settings())
 		load("res://flight/fly.gd").start(int(spec.jets[jet].mission))
 		var tv: Node = null
 		await process_frame
@@ -132,7 +186,10 @@ func run() -> void:
 			areas.get_or_add("overview_all", {})[p.id] = rows
 		shots.merge(areas)
 		var buttons: Dictionary = c3d.meta.get("buttons", {})
-		for shot in shots:
+		_places = spec.jets[jet].get("places", {})
+		var order: Array = shots.keys().filter(func(k): return not cockpit + "/" + k in RUNNING)
+		order.append_array(shots.keys().filter(func(k): return cockpit + "/" + k in RUNNING))
+		for shot in order:
 			if only_shots != "" and not String(shot).begins_with(only_shots):
 				continue
 			var overview: bool = shots[shot] is Dictionary
@@ -158,6 +215,21 @@ func run() -> void:
 			if parts.is_empty():
 				continue
 			var file := out.path_join(jet).path_join(String(shot) + ".jpg")
+			if cockpit + "/" + shot in RUNNING and not tv.cockpit.up("mfd"):
+				tv.addon.rules = {}  # a lesson would end at a start it did not ask for
+				tv.addon.result = {"pass": true}
+				tv._command([200, 0, 0])
+				for i in 90:
+					if tv.cockpit.up("mfd"):
+						break
+					await fly(tv, 1.0)
+				for n in [tv.cockpit.hud, tv.cockpit.hud.outer]:  # the HUD's symbols would lie over the panels
+					RenderingServer.canvas_item_set_visible(n.get_canvas_item(), false)
+				await fly(tv, 3.0)
+			var canopy: float = tv.aircraft.canopy_open
+			if shot == "p_bow" or cockpit + "/" + shot in PLACE:  # part of its marks hang on the canopy's frame: closed
+				tv.aircraft.canopy_open = 0.0
+				await frames(10)
 			# The throttle and the stick hidden: from the seat they stand before the panels beside them, and a marked
 			# control behind one would not show (their own pictures and the whole cockpit's keep them).
 			var panel := String(shot).begins_with("p_")
@@ -165,7 +237,8 @@ func run() -> void:
 			var own := []  # the shot's own nodes: a picture never hides what it marks (the Adir's seat panel, its stick)
 			for item in [] if overview else shots[shot]:
 				own.append_array(item if item is Array else [item])
-			for node in HIDE if not overview and not shot in ["p_throttle", "p_stick"] else []:
+			var before: Array = HIDE if not overview and not shot in ["p_throttle", "p_stick"] else []
+			for node in before + HIDE_OF.get(cockpit + "/" + shot, []):
 				if node in own:
 					continue
 				var e: Array = kneeboard._part(c3d, node)
@@ -178,9 +251,11 @@ func run() -> void:
 			_fov = ALL_FOV if shot == "overview_all" else 0.0
 			if panel and not c3d.lamp_test:  # the panels' pictures: the battery on, every lamp lit
 				tv._command([210, 1, 0])
+				if cockpit == "f15c":
+					tv.flight.set_switch("ext_pwr", 2)  # its battery is the ground power unit
 				c3d.lamp_test = true
 				await frames(10)
-			if panel and not shot in EYE:
+			if panel and not (shot in EYE or cockpit + "/" + shot in EYE):
 				# The head back at the seat's eye and at rest first: the cockpit is placed about the head.
 				tv.views.snap = Vector2.ZERO
 				var was := Vector3.INF
@@ -194,12 +269,34 @@ func run() -> void:
 				_up = _cam.global_basis.y
 				_eye = _cam.global_position
 				_grid = shot in GRID
-				_turn = TURN.get(shot, 0.0)
+				_tilt = deg_to_rad(TILT.get(cockpit + "/" + shot, 0.0))
+				_turn = TURN.get(cockpit + "/" + shot, TURN.get(shot, 0.0))
 				_front = shot in FRONT
-				_least = LEAST_OF.get(shot, LEAST)
+				_least = LEAST_OF.get(cockpit + "/" + shot, LEAST_OF.get(shot, LEAST))
+				_clear = CLEAR_OF.get(cockpit + "/" + shot, CLEAR)
 				_pose = _square(parts)
+			_width = WIDTH_OF.get(cockpit + "/" + shot, WIDTH)
+			_pose_fov = SQUARE_FOV
+			if cockpit + "/" + shot in PLACE:
+				var v: Array = PLACE[cockpit + "/" + shot]
+				var m: Transform3D = (c3d.find_child("*_cockpit3d", true, false) as Node3D).global_transform
+				var b := m.basis.orthonormalized() * Basis(Vector3.RIGHT, deg_to_rad(v[1]))
+				_pose = [Transform3D(b, m * (v[0] as Vector3)), v[3] * m.basis.get_scale().x]
+				_pose_fov = v[2]
+			_far = cockpit + "/" + shot in WIDE
 			marks[shot] = await _shot(tv, parts, names, file, overview or panel)
+			for item in list:
+				# An arrow ends on a control, not on the metal between two: one of the panel's or the row's own.
+				var each := []
+				for row in shots[shot][item] if overview else [item]:
+					each.append_array(row if row is Array else [row])
+				var name := String(item if overview or not item is Array else item[0])
+				if (overview or panel and each.size() > 1) and name in marks[shot]:
+					var rows := each.map(func(node): return _parts(kneeboard, c3d, buttons, String(node)))
+					var n := each.find(TIP.get(cockpit + "/" + name))
+					marks[shot][name].append_array(_tip(marks[shot][name], rows, n))
 			_pose = null
+			tv.aircraft.canopy_open = canopy
 			for n3 in hidden:
 				n3.visible = true
 		tv.views.lean_to = null
@@ -209,9 +306,15 @@ func run() -> void:
 		f.close()
 
 
-## The parts of `node` to box: its mesh (a control's, a lamp's, a display's), the meshes under it (a gauge's needle),
-## else its place (a part without a mesh), or a bezel button's place of the cockpit's `buttons`.
+## The parts of `node` to box: its place in shots.json, its mesh (a control's, a lamp's, a display's), the meshes under
+## it (a gauge's needle), else its place (a part without a mesh), or a bezel button's place of the cockpit's `buttons`.
 func _parts(kneeboard: GDScript, c3d: Node, buttons: Dictionary, node: String) -> Array:
+	if node in _places:
+		var at: Array = _places[node]
+		var model: Node3D = c3d.find_child("*_cockpit3d", true, false)
+		# Half its size (m): a word on a panel, smaller than a key, or the place's own fourth number.
+		var half: Vector3 = Vector3.ONE * float(at[3] if at.size() > 3 else 0.0015)
+		return [AABB(model.global_transform * Vector3(at[0], at[1], at[2]) - half, half * 2.0)]
 	var e: Array = kneeboard._part(c3d, node)
 	if not e.is_empty() and e[0] is MeshInstance3D:
 		return [e[0]]
@@ -230,6 +333,8 @@ func _parts(kneeboard: GDScript, c3d: Node, buttons: Dictionary, node: String) -
 func _box(part) -> AABB:
 	if part is MeshInstance3D:
 		return part.global_transform * part.get_aabb()
+	if part is AABB:  # a place of shots.json
+		return part
 	var at: Vector3 = part.global_position if part is Node3D else part
 	return AABB(at - Vector3.ONE * 0.006, Vector3.ONE * 0.012)
 
@@ -301,7 +406,7 @@ func _square(parts: Array) -> Array:
 			syy += d.y * d.y
 			sxy += d.x * d.y
 		var turn := wrapf(0.5 * atan2(2.0 * sxy, sxx - syy), -PI / 4.0, PI / 4.0)
-		basis = Basis.looking_at(-n, top.rotated(n, turn))
+		basis = Basis.looking_at(-n, top.rotated(n, turn + _tilt))
 	var half := Vector2(_least, _least)
 	var front := 0.0
 	for p in corners:
@@ -310,8 +415,8 @@ func _square(parts: Array) -> Array:
 		front = maxf(front, d.z)
 	var screen: Vector2 = _cam.get_viewport().get_visible_rect().size
 	var dist := maxf(half.y, half.x * screen.y / screen.x) / (0.8 * tan(deg_to_rad(SQUARE_FOV / 2.0)))
-	dist = maxf(dist, front + CLEAR + 0.02)
-	return [Transform3D(basis, c + n * dist), dist - front - CLEAR]
+	dist = maxf(dist, front + _clear + 0.02)
+	return [Transform3D(basis, c + n * dist), dist - front - _clear]
 
 
 ## The world points that bound one of _parts' parts in a picture: a mesh's own vertices, so a turned lever's box is
@@ -335,9 +440,14 @@ func _boxes(parts: Array, names: Array) -> Dictionary:
 	var screen: Vector2 = _cam.get_viewport().get_visible_rect().size
 	var boxes := {}
 	for j in parts.size():
-		var r := Rect2(_cam.unproject_position(_points(parts[j][0])[0]), Vector2.ZERO)
+		var ahead: Array = parts[j].filter(func(part): return not _cam.is_position_behind(_points(part)[0]))
+		if ahead.is_empty():
+			ahead = parts[j]
+		var r := Rect2(_cam.unproject_position(_points(ahead[0])[0]), Vector2.ZERO)
 		for part in parts[j]:
 			for p in _points(part):
+				if _cam.is_position_behind(p):  # it projects to a mirrored place
+					continue
 				r = r.expand(_cam.unproject_position(p))
 		boxes[names[j]] = [
 			snappedf(r.position.x / screen.x, 0.0001),
@@ -353,7 +463,7 @@ func _boxes(parts: Array, names: Array) -> Dictionary:
 func _shot(tv: Node, parts: Array, names: Array, file: String, wide := false) -> Dictionary:
 	var c3d = tv.cockpit_3d
 	var cam: Camera3D = c3d.camera
-	for zoom in ([2.0] + ZOOMS if wide else ZOOMS) if _pose == null else [1.0]:
+	for zoom in (ZOOMS.slice(1) if _far else [2.0] + ZOOMS if wide else ZOOMS) if _pose == null else [1.0]:
 		tv.cockpit.zoom = zoom
 		if _pose != null:
 			await frames(4)
@@ -398,7 +508,19 @@ func _shot(tv: Node, parts: Array, names: Array, file: String, wide := false) ->
 	var boxes := _boxes(parts, names)
 	if lamp != null:
 		lamp.queue_free()
+	# A panel's picture: its marks' part, whatever the outside behind the panel.
 	var mean := img.duplicate() as Image
+	if wide:
+		var part := Rect2()
+		for b in boxes.values():
+			var box := Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1])
+			part = box if part.size == Vector2.ZERO else part.merge(box)
+		var size := Vector2(img.get_size())
+		var cut := Rect2i(Rect2(part.position * size, part.size * size)).intersection(
+			Rect2i(Vector2i.ZERO, img.get_size())
+		)
+		if cut.has_area():
+			mean = img.get_region(cut)
 	mean.resize(1, 1, Image.INTERPOLATE_BILINEAR)
 	# A dark cockpit brightened toward a mean of 0.3, by at most 2 (more whitens the sky).
 	img.adjust_bcs(clampf(0.3 / maxf(mean.get_pixel(0, 0).get_luminance(), 0.01), 1.0, 2.0), 1.0, 1.0)
@@ -407,12 +529,24 @@ func _shot(tv: Node, parts: Array, names: Array, file: String, wide := false) ->
 	return boxes
 
 
-## The picture on the screen, WIDTH wide.
+## Where the arrow to the box `b` of `rows` ends: the middle of the row nearest to the box's middle, or of row `n`.
+func _tip(b: Array, rows: Array, n: int) -> Array:
+	var boxes := _boxes(rows, range(rows.size())).values()
+	var mids := boxes.map(func(r): return Vector2(r[0] + r[2], r[1] + r[3]) / 2.0)
+	var c := Vector2(b[0] + b[2], b[1] + b[3]) / 2.0
+	var best: Vector2 = mids[maxi(n, 0)]
+	for m in mids if n < 0 else []:
+		if m.distance_squared_to(c) < best.distance_squared_to(c):
+			best = m
+	return [snappedf(best.x, 0.0001), snappedf(best.y, 0.0001)]
+
+
+## The picture on the screen, _width wide.
 func _grab() -> Image:
 	await RenderingServer.frame_post_draw
 	var img := get_root().get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
-	img.resize(WIDTH, WIDTH * img.get_height() / img.get_width(), Image.INTERPOLATE_LANCZOS)
+	img.resize(_width, _width * img.get_height() / img.get_width(), Image.INTERPOLATE_LANCZOS)
 	return img
 
 
@@ -425,7 +559,7 @@ func _pre_draw() -> void:
 		_cam.global_transform = _pose[0]
 		_cam.force_update_transform()
 		RenderingServer.camera_set_transform(_cam.get_camera_rid(), _pose[0])
-		_cam.set_perspective(SQUARE_FOV, _pose[1], _cam.far)
+		_cam.set_perspective(_pose_fov, _pose[1], _cam.far)
 	elif _fov > 0.0:
 		_cam.set_perspective(_fov, _near, _cam.far)
 	else:

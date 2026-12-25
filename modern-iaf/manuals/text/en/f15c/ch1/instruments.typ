@@ -34,6 +34,8 @@ The flight manual gives every angle of attack in these units, and so does this m
 
 #row("BAZ_STEER_MODE") chooses the source: NAV, TCN, ILS/NAV or ILS/TCN (@navigation).
 
+#display("hsi_nav", [The horizontal situation indicator steering to a steerpoint: the heading at the top, the course arrow across the card with the deviation bar beside it, and the bearing pointer at the edge.], width: 46%)
+
 === Standby instruments
 
 #facts(

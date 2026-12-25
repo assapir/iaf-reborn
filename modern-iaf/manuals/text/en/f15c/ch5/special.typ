@@ -17,7 +17,7 @@ The wing is large for the jet's weight, so low and fast the jet feels gusts. In 
 
 === One engine
 
-One engine gives enough power to fly. What is lost is the second source of electricity and hydraulics, so keep the ailing engine running if it is safe, even at idle#to[page 3-28]. With an engine that will not start, the best cruise is a climb at 250 kt until the jet climbs no more, then military power at Mach 0.7, climbing slowly as the fuel burns#to[page 3-11].
+One engine gives enough power to fly. What is lost is the second source of electricity and hydraulics, so keep the ailing engine running if it is safe, even at idle#to[page 3-28]. With an engine that will not start, the best cruise is a climb at 250 kt until the jet climbs no more, then military power at Mach 0.7, climbing slowly as the fuel burns#to[page 3-11]. The procedures are in @emergency-engine and @emergency-single-engine-landing.
 
 #in-sim[
   - *Negative g.* The control system stops a full push at −3~g, the jet's limit.

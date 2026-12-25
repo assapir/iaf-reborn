@@ -10,6 +10,10 @@ The fire panel at the top of the instrument panel has three lights that are also
 - *The AMAD light*, pressed, arms the extinguisher for the bay of the gearboxes and the starter. The starter keeps working#to[page 1-7].
 - An armed light shows yellow and black stripes round its edge. Pressed again, it disarms the extinguisher and gives the system back its normal operation#to[page 1-7].
 
+#display("fire", [The fire panel with the extinguisher switch held at TEST: the three lights are on.], width: 50%)
+
+What to do with a fire light on is in @emergency-engine.
+
 The extinguisher switch, #row("FIRE_EXT"), rests at OFF. TEST lights the three fire lights and checks the warning circuits; while the starter alone gives electrical power, it lights the AMAD light only. DISCH fires the extinguisher into the armed bay. Both positions spring back to OFF#to[page 1-7].
 
 === Voice warnings

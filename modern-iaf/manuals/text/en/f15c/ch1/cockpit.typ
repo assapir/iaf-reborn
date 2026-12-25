@@ -23,9 +23,9 @@ The panels follow photographs of two upgraded jets, one of about 2005#isradecal 
 
 === Controls with no function in the sim <cockpit-no-function>
 
-These controls move and keep their position, and nothing in the sim follows them. No procedure in this manual uses them.
+#block(sticky: true)[These controls move and keep their position, and nothing in the sim follows them. No procedure in this manual uses them.]
 
-*The real use is known; the sim has no system for it:*
+#block(sticky: true)[*The real use is known; the sim has no system for it:*]
 
 #facts(
   [#row("RAMP_L"), #row("RAMP_R")], [Lock the inlets' ramps (@engine).],
@@ -36,12 +36,12 @@ These controls move and keep their position, and nothing in the sim follows them
   [#row("BAZ_BIT_SEL"), #row("BAZ_BIT_INIT")], [Select and start a system's test (@avionics-core).],
 )
 
-*No public source gives the use:*
+#block(sticky: true)[*No public source gives the use:*]
 
 #facts(
   [Front panel], [The switch under MASTER ARM #row("BAZ_PANEL_SW"), #row("BAZ_ADI_R"), the rockers under the colour display #row("BAZ_MFD_ROCKER_1"), #row("BAZ_UFCD_BOTTOM3"), #row("BAZ_UFCD_ROCKER_2"), #row("BAZ_UFCD_ROCKER_3")],
   [Right wall], [#row("BAZ_CM_GUARD_GUARD"), #row("BAZ_CM_GUARD")],
   [Left console], [#row("BAZ_RDR_SPL"), #row("BAZ_RDR_CONTR"), the panel of four switches #row("BAZ_FOUR_1"), #row("BAZ_BIT_MODE"), #row("BAZ_DL_2"), #row("BAZ_REC_1"), #row("BAZ_PWR_1"), #row("BAZ_FREQ_KNOB")],
-  [Right console], [The navigation panel's keys #row("BAZ_NAV_11"), square button #row("BAZ_NAV_RDY") and knobs #row("BAZ_NAV_DATA")\; the blank panel's knob #row("BAZ_BLANK_KNOB") and switch #row("BAZ_BLANK_SW")\; the block of brown caps #row("BAZ_LAMPS_1")\; the knobs under three windows #row("BAZ_WIN_1")\; the two small switches #row("BAZ_SMALL_1")],
+  [Right console], [The navigation panel's keys #row("BAZ_NAV_11"), button #row("BAZ_NAV_RDY") and knobs #row("BAZ_NAV_DATA"), #row("BAZ_NAV_MODE"), #row("BAZ_NAV_INT")\; the blank panel's knob #row("BAZ_BLANK_KNOB") and switch #row("BAZ_BLANK_SW")\; the switches by the brown caps #row("BAZ_LAMPS_1")\; the knobs under three windows #row("BAZ_WIN_1")\; the two small switches #row("BAZ_SMALL_1")],
 )
 A row that names several alike controls stands for all of them.

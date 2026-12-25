@@ -10,6 +10,8 @@ The up-front control display (#term("UFCD")) is the colour display under the #te
 - *The scratchpad*, in amber, holds what you type.
 - *The strip* at the foot always shows the flight: speed, Mach, heading and altitude; the steerpoint, its bearing, range and time; the source of the position, the clock, the fuel and the wind.
 
+#display("ufcd_data1", [The up-front display on DATA 1: the tabs, the options with their keys, the boxes of the two radios, and the strip at the foot.], width: 46%)
+
 === Entering a value
 
 + Open the page.
@@ -17,6 +19,8 @@ The up-front control display (#term("UFCD")) is the colour display under the #te
 + Press the key beside the option. #then[The option takes the value and the scratchpad empties. A value it cannot take stays in the scratchpad.]
 
 CLR removes the last character; pressed again, it clears the scratchpad. The cursor key steps from option to option, and ENT presses the one at the cursor. LNG types a letter: press it, then 2 for N, 4 for W, 5 for A, 6 for E, 7 for R, 8 for S or 9 for B. A minus sign has its own key.
+
+#display("ufcd_typed", [251.3 typed: the value waits in the scratchpad under the boxes of the radios.], width: 46%)
 
 === The pages
 
@@ -27,6 +31,8 @@ CLR removes the last character; pressed again, it clears the scratchpad. The cur
   [MENU 2], [Secure voice, the ILS frequency, the source of the position, the position updates, and both radios together.],
   [COMM], [The radios (@radios).],
 )
+
+#display("ufcd_menu1", [MENU 1: the TACAN channel, the transponder and the interrogator.], width: 46%)
 
 === The keys and knobs of the frame
 

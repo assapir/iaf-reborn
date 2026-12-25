@@ -1,6 +1,6 @@
 #import "../src.typ": *
 
-The engines' limits are read on their gauges: #term("RPM"), #term("FTIT") and oil pressure (@engine). Each engine has its own gauges and its own limits.
+The engines' limits are read on their gauges: #term("RPM"), #term("FTIT") and oil pressure (@engine). Each engine has its own gauges and its own limits. A failed engine is in @emergency-engine.
 
 === Engine limits
 
@@ -31,7 +31,7 @@ The limits are the flight manual's#to[figure 5-2, page 5-5].
 - It may turn an engine for 90 seconds at most; after a #term("hot start") for 150 seconds.
 - Wait 10 seconds between the first engine reaching idle and the start of the second. After more than 90 seconds of turning an engine, wait 20 seconds before turning it again or shutting the starter down.
 
-The limits are the flight manual's#to[figure 5-4, page 5-9]. How a start goes is in @secondary-power.
+The limits are the flight manual's#to[figure 5-4, page 5-9]. How a start goes is in @cold-start.
 
 === Fuel limits
 
@@ -44,7 +44,7 @@ The limits are the flight manual's#to[figure 5-4, page 5-9]. How a start goes is
 The three gauges read 2,750 to 3,250~psi with nothing moving, and 2,000 to 2,750~psi while the controls move fast. The most is 3,400~psi#to[figure 5-1, page 5-3].
 
 #in-sim[
-  - *The start.* It has one limit: the throttle leaves OFF at 18~% RPM or more. Below it the start is a hot start.
+  - *The start.* It has one limit: the throttle leaves OFF at 18~% RPM or more. Below it the start is a hot start (@emergency-hot-start).
   - *The gauges.* No temperature, RPM or oil-pressure limit has a consequence.
   - #term("Not modelled"): the starter's time limits, the negative-g limit, the kinds of fuel, nozzle failures.
 ]

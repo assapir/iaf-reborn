@@ -396,6 +396,8 @@
     let all = nodes.map(n => m.at(n))
     let small = all.filter(b => b.at(2) - b.at(0) < 0.3)
     let bs = if small.len() > 0 { small } else { all }
+    // The points the marks give for their arrows are always in it (the overview's canopy bow).
+    bs += all.filter(b => b.len() > 4).map(b => (b.at(4), b.at(5), b.at(4), b.at(5)))
     let (x0, y0) = (calc.min(..bs.map(b => b.at(0))) - 0.05, calc.min(..bs.map(b => b.at(1))) - 0.07)
     let (x1, y1) = (calc.max(..bs.map(b => b.at(2))) + 0.05, calc.max(..bs.map(b => b.at(3))) + 0.07)
     let grow(a, b, to) = {
@@ -414,14 +416,14 @@
     let gap = 2 * r + 1.5
     let room = calc.floor((h - 2) / gap)
     assert(nodes.len() <= 2 * room, message: "picture " + name + ": " + str(nodes.len()) + " numbers, room for " + str(2 * room) + "; split the panel")
-    // Each mark's middle in the drawing; the left half's numbers in the left column, top to bottom.
+    // Each mark's middle in the drawing, or the point the picture's marks give for its arrow (the overview's panels: a control); the left half's numbers in the left column, top to bottom.
     let at = nodes.map(n => {
       let k = m.at(n)
-      ((calc.max(k.at(0), x0) + calc.min(k.at(2), x1)) / 2 - x0) * scale
+      (k.at(4, default: (calc.max(k.at(0), x0) + calc.min(k.at(2), x1)) / 2) - x0) * scale
     })
     let ys = nodes.map(n => {
       let k = m.at(n)
-      ((calc.max(k.at(1), y0) + calc.min(k.at(3), y1)) / 2 - y0) * scale * ratio
+      (k.at(5, default: (calc.max(k.at(1), y0) + calc.min(k.at(3), y1)) / 2) - y0) * scale * ratio
     })
     // The numbers as drawn: beside the picture (7 pt), and on a mark's edge (6 pt). No label of a figure is under
     // 6 pt: each drawn number's height is measured against a 6 pt digit's.
@@ -990,7 +992,11 @@
 #let key-card(lead) = {
   let layers = ui.key_layers.pairs().filter(((mods, _)) => key-listed.any(r => kb-split(r).first() == mods))
   page(flipped: true, margin: (x: (297mm - kb-w) / 2, top: 24mm, bottom: 16mm), {
-    lead
+    // The landscape page is a new page already: the heading's own page break would leave it empty.
+    {
+      show pagebreak.where(weak: true): none
+      lead
+    }
     for (i, (mods, title)) in layers.enumerate() {
       if i > 0 { pagebreak() }
       heading(level: 2, title)

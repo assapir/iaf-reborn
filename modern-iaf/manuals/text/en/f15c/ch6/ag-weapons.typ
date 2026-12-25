@@ -19,6 +19,10 @@ The bomb flies to coordinates. The jet hands them over at the release, and the b
 + At IN RNG press #key("Release selected weapon"). #then[The bomb leaves. TTI counts the seconds to the impact.]
 + For the next bomb, check its target and press again.
 
+#display("hud_gbu_far", [A GBU-31 before its range: the upright line through the velocity vector, the caret above the bracket, and TMR.])
+
+#display("hud_gbu", [The same bomb in range: the caret in the bracket, and IN RNG at the lower right.])
+
 Height and speed carry the bomb farther: a release from high and fast opens the bracket sooner.
 
 After a release from one wing the jet is heavy on the other. A 2,000~lb bomb on one side alone is more than the 7,000~ft-lb of the asymmetry limit: read @handling-stores.
@@ -30,6 +34,8 @@ After a release from one wing the jet is heavy on the other. A 2,000~lb bomb on 
 + Dive at the target, wings level.
 + Put the pipper on it and hold #key("Gun trigger") for a short burst.
 + Let go and pull up early. #then[The pull-up from a steep dive takes much height.]
+
+#display("hud_gun_ag", [The gun in a dive at the ground: the ring and the pipper below the velocity vector.])
 
 === If a bomb will not release <ag-weapons-faults>
 

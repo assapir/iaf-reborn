@@ -45,14 +45,16 @@ The ILS brings the jet to the runway's centre line and down the glideslope#to[pa
 + Set the runway's heading with #row("BAZ_HSI_CRS").
 + Turn #row("BAZ_STEER_MODE") to ILS/NAV or ILS/TCN.
 + Lower the landing gear. #then[The HUD shows the upright bar for the localizer. Turn towards it.]
-+ When GSUP or GSDN shows, get ready to descend. #then[On the slope the level bar appears.] Hold both bars on the nose.
++ When GSUP or GSDN shows, get ready to descend. #then[On the slope the level bar appears.] Hold both bars on the nose. The approach itself is in @landing.
+
+#display("hsi_ils", [The HSI on the localizer: the course arrow on the runway's heading, the deviation bar a little to the left.], width: 46%)
 
 === The backup heading and attitude
 
 The attitude heading reference set (AHRS) gives the magnetic heading, and the attitude if the INS fails#to[page 1-67]. #row("BAZ_COMPASS_KNOB") stays at SLAVED: the gyro is then held to the magnetic heading. DG is for places where the magnetic field is no use, and COMP for a failed gyro. #row("BAZ_COMPASS_SW") at N is for the northern half of the earth#to[page 1-68].
 
 #in-sim[
-  - *Alignment.* 8 minutes at GC and 90 seconds at STOR. #key("INS alignment") turns the knob one position.
+  - *Alignment.* About 9½ minutes at GC and 3 at STOR. #key("INS alignment") turns the knob one position.
   - *Position.* The satellites aid the INS, so its position does not drift. The up-front display can take the position from the INS alone, the TACAN or the air data too.
   - *Updates.* MENU 2's update pages show the difference between the kept position and a known point, and correct it.
   - *Landing data.* The ILS steering shows on the HUD with the landing gear down.

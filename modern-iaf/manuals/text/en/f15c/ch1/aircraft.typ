@@ -15,6 +15,8 @@ Israel's own figures for the jet are mostly not public. This manual gives the F-
 )
 The sizes are approximate#to[page 1-1].
 
+#display("jet_side", [The #jet.name with no stores and no conformal tanks.], width: 90%)
+
 === Weights <aircraft-weights>
 
 The jet flies with or without two conformal fuel tanks (#term("CFT")), one along the outer side of each engine nacelle.
@@ -31,6 +33,8 @@ The jet flies with or without two conformal fuel tanks (#term("CFT")), one along
   [Maximum weight], [68,000 lb], [68,000 lb],
 ))
 The weights are approximate#to[pages 1-2 and 5-8A].
+
+#display("jet_cft", [The jet from below with the conformal tanks, one along the outer side of each engine nacelle.], width: 90%)
 
 === Stores stations <aircraft-stations>
 

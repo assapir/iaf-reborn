@@ -27,6 +27,8 @@ The gun has 940 rounds. The conformal tanks (#term("CFT")) are a choice of the l
 
 ARMT on the colour display shows the load: each store beside a push button at its place on the jet, with its count. The selected station is framed. In the middle are the master mode, the weapon with its count, and RDY when it can be fired. The rounds, the chaff and the flares are at the foot. Press a store's button to select its station.
 
+#display("mpcd_armt", [The armament page with a full load: a GBU-31 on each wing pylon and two Python 5 beside it, four AIM-120, a tank on the centreline, the gun's rounds, the chaff and the flares.], width: 50%)
+
 === Emergency jettison
 
 #row("EMER_JETT") jettisons the wing and centreline stores with their pylons, and the AIM-7s, all together and on the ground too#to[page 1-16].

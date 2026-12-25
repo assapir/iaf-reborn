@@ -40,6 +40,8 @@ The lights are L BST PMP and R BST PMP (that pump's pressure is low) and EMER BS
 
 The fuel quantity indicator, #row("FUEL_QTY"), is on the lower right of the main instrument panel. Its pointer shows the internal fuel. The TOTAL counter shows all the fuel, and the LEFT and RIGHT counters show the tanks chosen with the selector, #row("FUEL_QTY_SEL"). #term("BIT") on the selector drives the pointer and the total to 6,000 lb and the two counters to 600 lb: the indicator works#to[page 1-13].
 
+#display("fuel", [The fuel quantity indicator with the internal tanks and both conformal tanks full: the pointer at the internal fuel, the total below it, then the two feed tanks. The red index is the bingo setting.], width: 46%)
+
 *FUEL LOW* has its own sensors in the feed tanks, at 960 lb in the right one and 540 lb in the left. The light comes on when the fuel drops below either, normally with 1,500 ± 200 lb of internal fuel left. It also makes the conformal and external tanks transfer, whatever their switches#to[page 1-16].
 
 #term("Bingo fuel") is set with the bingo knob, #row("FUEL_BINGO_SET"), as an index on the indicator's scale. With the internal fuel down to the index, the BINGO FUEL light comes on#to[page 1-16].
@@ -52,7 +54,7 @@ The jet takes fuel from a tanker's boom through a fixed receptacle behind a slip
 - *ORIDE* does the same and also lets the boom lock when the normal latch system has failed. The tanker then cannot disconnect; the pilot does.
 - *CLOSE* closes the door and restores the transfer.
 
-The auto acquisition button on the stick, #row("hotas_auto_acq"), lets go of the boom#to[page 1-18].
+The auto acquisition button on the stick, #row("hotas_auto_acq"), lets go of the boom#to[page 1-18]. The procedure is in @air-refuelling.
 
 #in-sim[
   - *Tanks.* The tanks hold the quantities above, 13,450 lb inside. The conformal tanks are an option of the load. Each engine feeds from its own feed tank. Tank 1 gives its first 200 lb alone, then tank 1 and the wing tanks empty together, and the external fuel keeps the internal tanks full.

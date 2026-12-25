@@ -14,6 +14,8 @@ The round scope, #row("MPD_R"), is at the upper right of the panel. The jet is i
   [A flashing circle], [A missile launched at you.],
   [An open X in the middle], [The jammer: flashing while it waits, steady while it works.],
 )
+#display("tews_launch", [A missile launched at the jet: the launching radar near the middle, in the diamond.], width: 42%)
+
 A tone comes with each. #row("TEWS_LAUNCH_VOL") sets the launch tone's volume, #row("TEWS_VOL") the others', and #row("BAZ_TEWS_INT") the scope's brightness.
 
 #warning[The scope hears radars. A missile that homes on heat sends no signal, and the jet has no warner that sees it. Look out.]
@@ -43,6 +45,8 @@ The jet carries 60 chaff and 60 flares. Chaff draws radar missiles, flares missi
   [4], [None], [6 in three pairs],
 )
 #key("Drop chaff") and #key("Drop flares") drop one at a time. #key("CMS aft: stop dispensing") stops a program. The armament page shows how many are left; no voice warns of a low count.
+
+#display("tews_test", [The system test: four threats, the first of them in the diamond.], width: 42%)
 
 #in-sim[
   - *Modes.* #key("CMDS mode knob") steps OFF, STBY, MAN, SEMI, AUTO and BYP. The cockpit has no control for it. In SEMI a launch makes a program ready, and #key("CMS right: consent (SEMI) / enable AUTO") runs it; nothing on the displays asks for the key. In AUTO the same key lets the programs run by themselves at a launch.

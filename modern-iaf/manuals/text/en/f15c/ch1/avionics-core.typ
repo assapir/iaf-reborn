@@ -12,6 +12,8 @@ Each avionics system tests itself (#term("BIT")). Some signals are watched all t
 
 The F-15C's test panel is on the left console. A knob, #row("BAZ_BIT_SEL"), selects the system and a button, #row("BAZ_BIT_INIT"), starts its test#to[pages 1-58A and 1-58B]. On later F-15Cs the colour display shows the results#to[page 1-58B].
 
+#display("mpcd_bit", [The BIT page of the colour display: a legend for each system that can be tested, and AUTO for all.], width: 50%)
+
 #in-sim[
   - *The tests* run from the BIT page of the colour display, which lists the systems and their results (@displays). A test that ends NO GO lights AV BIT.
   - *#term("Not modelled").* The test panel's knob and button; the central computer's failures.

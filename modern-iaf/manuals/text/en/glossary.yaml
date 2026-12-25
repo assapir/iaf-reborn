@@ -22,7 +22,7 @@
 - {term: MFD, means: "Multifunction display.", in: [f16i, f16d]}
 - {term: MMC, means: "Modular mission computer.", in: [f16i, f16d]}
 - {term: Not modelled, means: "A function of the real jet that the sim does not have. Its switch may still move."}
-- {term: Notebook, means: "The pilot's kneeboard in the sim. Its CHECKLIST tab shows the jet's checklist card and ticks it.", in: [f16i, f16d, f35i, f15i, game]}
+- {term: Notebook, means: "The pilot's kneeboard in the sim. Its CHECKLIST tab shows the jet's checklist card and ticks it.", in: [f16i, f16d, f35i, f15i, f15c, game]}
 - {term: PCD, means: "Panoramic cockpit display: the F-35's one large touch display.", in: [f35i]}
 - {term: RPM, means: "Engine speed, in percent."}
 - {term: SNSR PWR, means: "Sensor power: the right console's panel that powers the radar, the radar altimeter and the pods.", in: [f16i, f16d]}

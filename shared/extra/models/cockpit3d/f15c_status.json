@@ -22,7 +22,7 @@
 },
 "EMER_BRAKE": {
 "status": "works",
-"note": "A click pulls the handle (the brakes and steering on the JFS accumulator, no anti-skid), the next resets it; the handle is drawn at rest. With the utility system's circuit A lost (the course's hydraulic failure) the brakes and the nose wheel steering work only with it pulled (TO 1F-15E-1 p. 3-32)."
+"note": "A click pulls the handle (the brakes and steering on the JFS accumulator, no anti-skid), the next resets it; the handle is drawn at rest. With the utility system's circuit A lost (the course's hydraulic failure) the brakes and the nose wheel steering work only with it pulled (TO 1F-15A-1 pp. 3-6 and 3-30)."
 },
 "HUD_AG": {
 "status": "works",
@@ -914,7 +914,7 @@
 },
 "HYD_PC1": {
 "status": "works",
-"note": "PC1 on the left engine's pump (which engine drives PC1 is inferred: the TO's flow diagram is a picture)."
+"note": "PC1 on the left engine's pump (TO 1F-15A-1 fig. 3-2, p. 3-31)."
 },
 "HYD_PC2": {
 "status": "works",
@@ -996,8 +996,8 @@
 "note": "Moves with its key."
 },
 "hotas_laser": {
-"status": "works",
-"note": "Moves with its key."
+"status": "moves",
+"note": "Moves with the laser key; the jet carries no laser."
 },
 "hotas_cmd": {
 "status": "works",
@@ -1255,6 +1255,30 @@
 "UFC_LCD": {
 "status": "works",
 "note": "The up-front control display's pages, after the maker's photo; the pages it does not show follow the F-15I's (inferred)."
+},
+"UFCD_SIDE": {
+"status": "works",
+"note": "The ten option keys beside the glass (f15c.json ufc_keys 31 to 40)."
+},
+"UFCD_DIGITS": {
+"status": "works",
+"note": "The digits and the decimal point (ufc_keys 0 to 9, 41)."
+},
+"UFCD_CLR": {
+"status": "works",
+"note": "ufc_keys 11."
+},
+"UFCD_MRK": {
+"status": "works",
+"note": "ufc_keys 50."
+},
+"UFCD_MENU": {
+"status": "works",
+"note": "ufc_keys 12."
+},
+"UFCD_DAT": {
+"status": "works",
+"note": "ufc_keys 18."
 }
 }
 }

@@ -13,6 +13,8 @@ The head-up display (#term("HUD")) shows the flight and the weapons on the glass
 
 With the landing gear down the scales move lower, and a scale of the angle of attack appears beside the airspeed#to[page 1-65].
 
+#display("hud_nav", [The HUD in ADI: the speed at the left, the altitude at the right, the heading on top, the velocity vector and the pitch ladder in the middle. The short upright bar right of the nose calls for a turn to the right.])
+
 === Master modes
 
 #facts(
@@ -24,19 +26,25 @@ With the landing gear down the scales move lower, and a scale of the angle of at
 
 === On an ILS approach
 
-With #row("BAZ_STEER_MODE") at one of the ILS positions the window reads ILS-N or ILS-T, for the range to a steerpoint or to a TACAN station. The upright bar steers to the localizer. Within 0.6° of the glideslope GSUP or GSDN tells you that the slope is above or below; once on it, a level bar joins the upright one#to[page 1-70]. The approach itself is in @navigation.
+With #row("BAZ_STEER_MODE") at one of the ILS positions the window reads ILSN or ILST, for the range to a steerpoint or to a TACAN station. The upright bar steers to the localizer. Within 0.6° of the glideslope GSUP or GSDN tells you that the slope is above or below; once on it, a level bar joins the upright one#to[page 1-70]. The approach itself is in @navigation.
+
+#display("hud_ils", [On an ILS approach with the gear down: the upright bar stands just left of the nose, GSDN under the window says that the slope is below, and the scale of the angle of attack stands beside the airspeed.])
 
 === Air-to-air symbols
 
 - *A box* stands on the radar's target.
-- *The range scale* at the right shows the target's range with the missile's nearest and farthest range. IN RNG shows between the two. An X across the glass means too near: break away.
+- *The range scale* at the right shows the target's range with the missile's nearest and farthest range. IN RNG, under the steering, shows between the two. An X across the glass means too near: break away.
 - *Medium-range missile:* a circle with a dot. Fly the dot into the circle.
 - *Short-range missile:* a large circle ahead of the jet, and a small one where the seeker looks.
 - *Gun:* the gunsight, a ring with 12 ticks and a dot, the pipper. An arc inside the ring shows the target's range: 1,000~ft a tick.
 
+#display("hud_mrm", [A medium-range missile with a target locked and in range: the box on the target, the circle with its dot, and the range scale at the right.])
+
 === The helmet
 
 The DASH helmet of the Israeli jets shows the pilot's data on the visor, and points the seeker of a short-range missile where the pilot looks#twz-f15d. A cross marks the line of sight. The heading is above it. On the left are the g, the airspeed and the mode; on the right the altitude and the range. The radar's target has its box here too.
+
+#display("helmet", [The helmet looking left at a locked target with a Python 5 selected: the cross, the box of the radar and the diamond of the seeker on the target.], width: 90%)
 
 With a Python 5 selected a diamond shows the seeker: on its target, or on the cross while it follows your look. An X over the diamond means that you look beyond the seeker's reach. SHOOT shows a good shot. LOAL flashes while a missile launched with no lock still searches.
 

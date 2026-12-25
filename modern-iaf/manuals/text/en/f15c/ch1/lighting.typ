@@ -22,6 +22,8 @@ The controls are on the interior lights panel on the right console#to[pages 1-54
 - *Warning and caution lights*, #row("LT_WARN_CAUT"): turned to RESET, the knob takes these lights from their bright day level to a dim night range, and then sets their brightness. They go back to bright when the flight instruments' lights are off or the storm flood lights are at full.
 - *The utility light* is the only cockpit light that works on the starter's generator.
 
+#display("night", [The cockpit at night: the backlit labels, the displays and the instruments.], width: 90%)
+
 #in-sim[
   - *Exterior.* The five controls work, with the generators on line.
   - *Cockpit.* At night the cockpit is lit by floodlights and backlit labels. The five panel and instrument knobs together dim the labels, and #row("LT_FLOOD") dims the floodlights: OFF is dark. #row("LT_STBY_COMP") lights the standby compass, as bright as #row("LT_INST") sets.

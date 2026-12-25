@@ -2,7 +2,7 @@
 
 === Canopy
 
-One clamshell canopy covers the cockpit, behind the windshield. Utility hydraulic pressure opens and closes it. Without that pressure an accumulator moves it 2½ to 3 times. With no pressure at all a handle on the right canopy frame unlocks it, and it is pushed up by hand#to[page 1-33].
+One clamshell canopy covers the cockpit, behind the windshield. Utility hydraulic pressure opens and closes it. Without that pressure an accumulator gives it 2½ to 3 cycles. With no pressure at all a handle on the right canopy frame unlocks it, and it is pushed up by hand#to[page 1-33].
 
 The canopy control handle, #row("CANOPY"), has four positions#to[page 1-33]:
 
@@ -21,7 +21,7 @@ The jet has an ACES II ejection seat, a catapult and a rocket that work by thems
 - *Mode 2*, at high speed: a small drogue parachute first slows the seat, then the parachute opens.
 - *Mode 3*, high up: the drogue opens as in mode 2, and the parachute waits until the seat has fallen to a safe height.
 
-#row("EJECT_HANDLE"), one on each side of the seat, fire it: either one is enough.
+#row("EJECT_HANDLE"), one on each side of the seat, fire it: either one is enough. When to eject, and how, is in @ejection.
 
 === Oxygen <oxygen>
 

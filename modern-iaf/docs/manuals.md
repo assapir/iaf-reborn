@@ -48,7 +48,7 @@ from it (`main.typ`), so the contents page of each PDF is the outline.
 |---|---|
 | `id` | the section's label: the target of cross-references, and of links from the other manuals |
 | `title` | the heading |
-| `sim` | `full` (modelled), `part` (partly modelled), `none` (not modelled: the real jet's content, for reference) |
+| `sim` | `full` (modelled), `part` (partly modelled), `none` (not modelled: the real jet's content, for reference). A section whose functions all work in the sim is `full`, with the details that are missing named after "Not modelled"; it is `part` when a function is missing |
 | `covers`, `not` | a planned section: what it will cover, and what of it the sim does not model |
 | `file` | a written section: its text file under `text/en/` |
 | `see` | links to the other manuals' sections, `[manual, section id]` |
@@ -124,11 +124,14 @@ display.
 
 The layout (`control-tables`) draws first the overview, one figure of the whole cockpit from above the seat with every
 panel in its box under its figure's number (`overview_all`: the head raised and back, a view 110° high, wider than the
-game's widest), then per
+game's widest; the F-15C's from over the seat's back, `PLACE` in `_manual_shots.gd`, so the canopy bow and the
+consoles' aft ends are in it), then per
 panel its figure and its table: number, label and full name, positions, what it does and "In the sim", and the state
 as a chip. A figure shows the part of the picture that holds the panel; the numbers stand in a column on each side with
 a leader line to each item (`callouts`), so no number covers a control or another number, and the build stops when a
-column has no room ("split the panel"). The numbers are 7 pt, the tables 8 pt.
+column has no room ("split the panel"). An arrow ends in the middle of its mark, or at the point that `marks.json`
+gives after the box: on the control nearest to the middle of a panel or of a row of several controls, never on bare
+metal. The numbers are 7 pt, the tables 8 pt.
 
 **Chapter 1's system sections** (1.1 and 1.3 to 1.12; `text/en/f16/ch1/`, `text/en/f35i/ch1/`, a file a section).
 Each describes the real system first, every statement with a footnote that names the exact place of its source, or the
@@ -176,14 +179,10 @@ released its entry moves to `manuals`. Its outline is TO 1F-15A-1 (15 January 19
 [research/f15baz.md](research/f15baz.md) §7 and §10), mapped to the chapters as the F-15I's is. The Israeli upgrade's
 parts, which no public manual describes, come from [research/f15baz.md](research/f15baz.md) §2 and §11 with their
 sources, and the text marks what is inferred. A control that only moves (`f15c_status.json`) is written as "Not
-modelled". Written: Description and systems, Limits, Flight characteristics, and Weapons and avionics. A draft may
-lack pictures and a checklist card: the panels are then tables with the same numbers, and Appendix A is the key card.
-Open, each waiting for another job:
-
-- Chapter 2 "Normal procedures", with the checklist card and its appendix, and chapter 3 "Emergency procedures".
-- The pictures of the cockpit and the displays: the cockpit's look is being rebuilt.
-- The training course's section.
-- The references from the written chapters to the sections above.
+modelled". It has the F-15I's six chapters and appendices, in English: the checklist card
+(`modern-iaf/data/checklists/f15c.json`) makes chapter 2's steps and Appendix A, and the training course is a link to
+the game manual. No public source gives the air refuelling procedure (TO 1-1C-1-25) or the Baz's own one-engine and
+glide figures: the text leaves them out.
 
 **Chapters 4 and 5** (`text/en/f16/ch4/`, `ch5/`, `text/en/f35i/ch4/`, `ch5/`, a file a section; `ch4/src.typ` holds
 both chapters' sources). Each section gives the real jet's limit or behaviour with its footnote, the word "open" where
@@ -461,6 +460,19 @@ real render with its command in its header, and then cut and joined with ImageMa
 `_adir_s7b_shot.gd` (the Adir's), `_adir_tflir_shot.gd` (`d_tflir`), `_adir_gps_shot.gd` (`d_helmet_gps`), `_f16_weapons_shot.gd` (`d_hud_ccip_delayed`, `d_hud_gps`, `d_hud_gps_inrng`, `d_hud_gun_lock`; the HUD's part of the frame; `d_helmet`, the helmet's; 19 November 2026). The Sufa's serve both F-16 manuals, but for the six `d_hud_*`: the
 Barak's, taken with `IAF_SIM_JET=f16d`, are in `pictures/f16d/` (19 November 2026).
 
+**The F-15C's displays** are taken by `_f15c_manual_shot.gd` (its header has the command), a group of pictures a run:
+`SHOT_GROUP` is `mpcd`, `aa`, `ag`, `ils`, `ew` or `night`. The head-up display draws only with the game's own lens, so
+the script runs at 3840 x 2160 (`night` at 1920 x 1080) and cuts the HUD's part out. The two pictures of the whole jet (`d_jet_side`,
+`d_jet_cft`) are `_baz_shot.gd`'s, scaled to 1,200 px. Their `SHOTS` entries:
+
+| picture | `eye` | `at` | `fov` | `size` | conformal tanks |
+|---|---|---|---|---|---|
+| `d_jet_side` | -28, 2.5, -9 | 0, 0.8, 0.1 | 13 | 1400, 420 | no |
+| `d_jet_cft` | -24, -8, -14 | 0, 0.3, 0 | 13.5 | 1400, 420 | yes |
+
+A control that is only a part of a bigger mesh has its place in `shots.json` `places`: a point in the cockpit, and
+optionally a fourth number, half the mark's size in metres.
+
 **The game manual's screens** (`pictures/game/`, 18 November 2026) are taken in English by the front end's own shot
 scripts, each a real render with its command in its header, and scaled to 1,600 px JPEGs with ImageMagick (the name
 without `_en`; a prefix per script): `_front_end_shot.gd` (no prefix), `_loadout_shot.gd` (`loadout_`),
@@ -519,7 +531,8 @@ original (`FUN_004d8eb0`); such a script also sets `cockpit.night` (`_cockpit_sh
 `_imagery_shot.gd` changes only a flight with no mission.
 
 `SHOT_ONLY=p_` (or `overview`) takes only those and keeps the others' pictures and marks. A picture is taken again
-when the cockpit's model, the shot list or a panel's rows change.
+when the cockpit's model, the shot list or a panel's rows change. `RUNNING` names the pictures of displays: they are
+taken with the jet running, so that no display is black.
 
 The F-16's cockpit model is derived from the FlightGear F-16 (GPL-2.0-or-later,
 `shared/extra/models/cockpit3d/SOURCES.md`), so its pictures carry that licence; the F-35I's cockpit is ours. The

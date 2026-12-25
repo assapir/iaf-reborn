@@ -40,6 +40,8 @@ The Python homes on heat. It looks where the radar looks, or where you look with
 
 Both can be aimed far to the side of the nose. The Python 5 can also be launched before it has a lock: it searches after the launch, and LOAL flashes in the helmet while it does (@hud).
 
+#display("hud_srm", [A Python 5 with a target ahead in range: the large circle, and the seeker's small circle in the box on the target.])
+
 === The gun
 
 The gun is the 20~mm M61A1.
@@ -48,6 +50,8 @@ The gun is the 20~mm M61A1.
 + Lock the target with a close-combat scan. #then[The gunsight takes the range; the arc in its ring shrinks as you close.]
 + Fly the pipper onto the target and hold it there.
 + Fire short bursts with #key("Gun trigger").
+
+#display("hud_gun", [The gun with a target locked: the ring with its 12 ticks, the pipper in its middle, and the box on the target.])
 
 === If a weapon does not fire <aa-weapons-faults>
 

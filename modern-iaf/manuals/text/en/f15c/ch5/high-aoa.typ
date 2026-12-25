@@ -15,7 +15,7 @@ A departure is an uncommanded change of the flight path: a nose slice, a roll aw
 
 - *Where.* Departures should not happen below 30 units at any height, speed or load. Above 30 units, stores and asymmetry make them more likely, the centreline tank alone more again. The jet resists them better low down.
 - *The weak region.* Between 40 and 44 units, at Mach 0.50 to 0.76, the jet's directional stability is slightly lower. A symmetric jet departs only there, usually after wing rock or yaw swings.
-- *Recovery.* Centre the controls at the first sign. The jet recovers, usually within one turn in roll and with little height lost. Do not jettison stores: they can hit the jet.
+- *Recovery.* Centre the controls at the first sign. The jet recovers, usually within one turn in roll and with little height lost. Do not jettison stores: they can hit the jet. The procedure is in @emergency-control.
 
 The descriptions are the flight manual's#to[page 6-5].
 

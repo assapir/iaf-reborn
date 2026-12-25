@@ -10,6 +10,7 @@ Each radio works from 225.000 to 399.975~MHz, on a frequency set by hand or on o
 - *By knob:* #row("BAZ_UFCD_K1") turns UHF 1's channel, #row("BAZ_UFCD_K3") UHF 2's.
 - *On the left console:* #row("BAZ_UHF_CHAN") sets UHF 1's channel, #row("BAZ_UHF_MODE") chooses it or a frequency, and the three windows beside it set the frequency. #row("BAZ_UHF_SET") stores that frequency in the channel, and #row("BAZ_UHF_VOL") sets the volume. #row("BAZ_GREC") turns the guard receiver on, #row("BAZ_ADF") the direction finder.
 
+#block(breakable: false)[
 The radio's page has these options:
 
 #facts(
@@ -21,7 +22,10 @@ The radio's page has these options:
   [ON], [The radio on or off.],
   [TR, TR+G], [The radio alone, or with a watch on guard.],
 )
+]
 BOTH, on the top edge, transmits on both radios together.
+
+#display("ufcd_comm", [UHF 1's page on the up-front display.], width: 46%)
 
 === Secure voice
 

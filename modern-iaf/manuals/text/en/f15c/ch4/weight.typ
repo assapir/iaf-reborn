@@ -35,7 +35,7 @@ At most 15° of pitch on the runway, or the tail drags#to[page 2-11]. Full braki
 #in-sim[
   - *Weight.* A load that makes the jet heavier than 68,000 lb is refused before the flight.
   - *Touchdown.* Sinking faster than 3 m/s (10 ft/s) #then[the gear is damaged.] Faster than 4 m/s, with too much bank or the nose too low #then[the jet is lost.] Above 15° of pitch #then[the tail strikes, and the jet is lost.]
-  - *Brakes.* They heat up and cool over about 15 minutes. Their limit is one full stop at 42,000 lb, from 192 kt without the conformal tanks and from 169 kt with them; past it they fade and are soon gone. The figures are inferred.
+  - *Brakes.* They heat up and cool over about 15 minutes. Their limit is one full stop at 42,000 lb, from 192 kt without the conformal tanks and from 169 kt with them; past it they fade and are soon gone (@emergency-brakes). The figures are inferred.
   - *Tyres.* They hold up to 225 kt over the ground (inferred).
   - #term("Not modelled"): the centre-of-gravity limits, the stores' own limits of speed and g.
 ]

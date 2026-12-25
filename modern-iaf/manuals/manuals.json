@@ -9,6 +9,6 @@
 "game-he": {"file": "game-manual-he.pdf", "of": "game", "lang": "he"}
 },
 "drafts": {
-"f15c": {"file": "f15c-baz-flight-manual.pdf", "cockpit": "f15c", "pictures": false}
+"f15c": {"file": "f15c-baz-flight-manual.pdf", "checklist": "f15c", "cockpit": "f15c"}
 }
 }

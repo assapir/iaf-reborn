@@ -60,7 +60,7 @@ The headset carries the tones of the gear warning (@gear-warning), the angle of 
 - "Warning, fuel low", at most once a minute.
 
 #in-sim[
-  - *Lights.* A new caution lights #row("lamp_master_caution_0") and its own light. Pressing MASTER CAUTION puts out AUTO PLT too; HYDRAULIC stays on until its cause is gone. #row("LT_TEST") held lights every lamp.
+  - *Lights.* A new caution lights #row("lamp_master_caution_0") and its own light. Pressing MASTER CAUTION puts out AUTO PLT too, and HYDRAULIC until another pump or circuit fails. #row("LT_TEST") held lights every lamp.
   - *Legends without a light.* These fifteen are printed on the panel, with no light behind them: L INLET, R INLET, INLET ICE, TOT TEMP HI, L BST PMP, R BST PMP, FUEL HOT, JFS LOW, RUD LMTR, SPD BK OUT, L BLEED AIR, R BLEED AIR, ECS, WNDSHLD HOT and ATTITUDE.
   - *Voice.* It says "Warning, engine fire left" or "right", "Warning, fuel low" and "Bingo fuel", one call at a time and each once. The test of the fire lights gives the calls of the three fires.
   - *Silence.* #row("RIC_VW_SILENCE") on the audio panel (#key("Voice warnings and tones silenced for a minute")) stops the voice and the tones for one minute. A condition that is still there after it is called again. The gear warning's tone has its own button (@gear).
