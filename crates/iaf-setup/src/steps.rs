@@ -273,7 +273,7 @@ pub(crate) fn run(step: &Step, ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool
         "mapi2015-fetch" => return survey_fetch(ctx, pr, cancel),
         "guide-shots" | "guides" => {
             let Some(g) = ctx.guides else { return Ok(Outcome::Skipped("no guide renderer".into())) };
-            g(if id == "guides" { crate::GuidePart::Night } else { crate::GuidePart::Day }, pr, cancel)?;
+            g(if step.id == "guides" { crate::GuidePart::Night } else { crate::GuidePart::Day }, pr, cancel)?;
         }
         other => bail!("unknown step {other}"),
     }
