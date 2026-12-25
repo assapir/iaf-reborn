@@ -1070,7 +1070,10 @@ Explosion class 0x19: the falling store's (flash + streamers, no trail). Code: `
   squared) → the weapon's pre-explosion event (vfunc +4, not ported: no receiver traced); the mode for the **next**
   update: d² > switch → 0, switch > d² > _debugParam014² (200 m) → 1, d² < _debugParam014² → 2. End: (age > end time
   or below the terrain) and age ≥ tCO; the burst at the aim if within _debugParam013 (200 m, 3D) of it, else where it
-  is (`FUN_004d6130`). The 650's switch distance (3e37) is never passed: after the start's mode 0 its first updates
+  is (`FUN_004d6130`). The end is read at an update, up to 0.5 s of flight past the ground (about 165 m at 330 m/s);
+  Modern IAF looks along the path every 0.05 s and ends it where it first meets the ground, a building or a tree, with
+  no snap past a building or a tree (`GuidedMotion::modern`, `bombs::first_hit`); its GPS bombs (§13.2) stop there too.
+  The 650's switch distance (3e37) is never passed: after the start's mode 0 its first updates
   run in mode 1, its 0.5–1 s step in mode 0 (pulled up toward 0.34 rad at up to 165 · 0.698 ≈ 115 m/s²; traced).
 - **Time left** (`FUN_00564f10`): |aim − position| / speed, at most 280 s (0x60cf70).
 - **DLZ** (`FUN_005641c0`, max = min): h = the height above the terrain (≥ 0); a = 9.806 − _debugParam011 (70) · π/180
