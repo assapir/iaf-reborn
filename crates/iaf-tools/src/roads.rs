@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use anyhow::{Context, Result, bail};
 use iaf_avionics::roads::*;
@@ -16,7 +16,7 @@ use sha2::{Digest, Sha256};
 
 use crate::georef::Georef;
 use crate::imagery::{Rules, Theatre};
-use crate::progress::{Progress, check};
+use crate::progress::{Progress, check, par_map, par_map_all};
 use crate::scenery::{
     ADDED, Added, Warp, base_moves, converted_inputs, geojsonl, ogr_cut, other_tags, run, tag_number,
 };
@@ -151,56 +151,67 @@ pub fn parse(v: &Value) -> Option<RawWay> {
 /// each vertex and each segment's middle.
 pub fn convert(
     ways: &[RawWay],
-    warp: &dyn Fn(f64, f64) -> [f64; 2],
+    warp: &(dyn Fn(f64, f64) -> [f64; 2] + Sync),
     open: &(dyn Fn([f64; 2]) -> bool + Sync),
 ) -> Roads {
     let mut ids: HashMap<(u64, u64), u32> = HashMap::new();
-    let mut eng: Vec<[f64; 2]> = Vec::new();
-    let mut out_ways = Vec::new();
-    let mut index = Vec::new();
+    let mut nodes: Vec<[f64; 2]> = Vec::new();
+    let mut lines: Vec<(&RawWay, Vec<u32>)> = Vec::new();
     for w in ways {
         for part in &w.parts {
             let mut idx: Vec<u32> = part
                 .iter()
                 .map(|p| {
                     *ids.entry((p[0].to_bits(), p[1].to_bits())).or_insert_with(|| {
-                        eng.push(warp(p[0], p[1]));
-                        eng.len() as u32 - 1
+                        nodes.push(*p);
+                        nodes.len() as u32 - 1
                     })
                 })
                 .collect();
             idx.dedup();
-            if idx.len() < 2 {
-                continue;
-            }
-            let seg_open: Vec<bool> = idx
-                .windows(2)
-                .map(|s| {
-                    let (a, b) = (eng[s[0] as usize], eng[s[1] as usize]);
-                    open(a) && open(b) && open([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5])
-                })
-                .collect();
-            let mut start = 0;
-            for k in 1..=seg_open.len() {
-                if k == seg_open.len() || seg_open[k] != seg_open[start] {
-                    let piece = &idx[start..=k];
-                    let off = if seg_open[start] { 0 } else { FLAG_OFF_GROUND };
-                    out_ways.push(Way {
-                        osm_id: w.osm_id,
-                        first: 0,
-                        count: piece.len() as u32,
-                        class: w.class,
-                        flags: w.flags | off,
-                        layer: w.layer,
-                        width: w.width,
-                    });
-                    index.extend_from_slice(piece);
-                    start = k;
-                }
+            if idx.len() >= 2 {
+                lines.push((w, idx));
             }
         }
     }
-    let points = eng.iter().map(|p| [p[0] as f32, p[1] as f32]).collect();
+    drop(ids);
+    // The lookups are nearly all of the work: on every core, each vertex once.
+    let eng: Vec<([f64; 2], bool)> = par_map_all(&nodes, |p| {
+        let e = warp(p[0], p[1]);
+        (e, open(e))
+    });
+    drop(nodes);
+    let opens: Vec<Vec<bool>> = par_map_all(&lines, |(_, idx)| {
+        idx.windows(2)
+            .map(|s| {
+                let ((a, on_a), (b, on_b)) = (eng[s[0] as usize], eng[s[1] as usize]);
+                on_a && on_b && open([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5])
+            })
+            .collect()
+    });
+    let mut out_ways = Vec::new();
+    let mut index = Vec::new();
+    for ((w, idx), seg_open) in lines.iter().zip(&opens) {
+        let mut start = 0;
+        for k in 1..=seg_open.len() {
+            if k == seg_open.len() || seg_open[k] != seg_open[start] {
+                let piece = &idx[start..=k];
+                let off = if seg_open[start] { 0 } else { FLAG_OFF_GROUND };
+                out_ways.push(Way {
+                    osm_id: w.osm_id,
+                    first: 0,
+                    count: piece.len() as u32,
+                    class: w.class,
+                    flags: w.flags | off,
+                    layer: w.layer,
+                    width: w.width,
+                });
+                index.extend_from_slice(piece);
+                start = k;
+            }
+        }
+    }
+    let points = eng.iter().map(|(p, _)| [p[0] as f32, p[1] as f32]).collect();
     Roads::new(points, out_ways, index)
 }
 
@@ -284,7 +295,7 @@ pub struct Summary {
 
 /// The extracts to read, in order: Israel and Palestine (the scenery's, required), then each other country
 /// downloaded (`thirdparty::ROADS`, optional).
-pub(crate) fn inputs(assets: &Path) -> Result<Vec<(&'static thirdparty::Download, PathBuf)>> {
+pub fn inputs(assets: &Path) -> Result<Vec<(&'static thirdparty::Download, PathBuf)>> {
     let osm = thirdparty::SCENERY.iter().find(|d| d.file.starts_with("israel-and-palestine")).context("no OSM")?;
     let src = assets.join("source/scenery");
     if !thirdparty::file_done(&src, osm) {
@@ -421,40 +432,38 @@ pub(crate) fn make(
     // Without the blocks only the main roads' classes (motorway to secondary, HIGHWAYS' first four), no railways.
     let highways = if t.blocks { &HIGHWAYS[..] } else { &HIGHWAYS[..=usize::from(MAIN_CLASS)] };
     let list = highways.iter().flat_map(|h| [format!("'{h}'"), format!("'{h}_link'")]).collect::<Vec<_>>().join(",");
-    let lines = out.join("osm-lines.geojsonl");
-    // A way in two extracts (they overlap at the borders) is kept once: the copy with the most points.
-    let mut ways: Vec<RawWay> = Vec::new();
-    let mut seen: HashMap<u64, usize> = HashMap::new();
-    for (k, (d, file)) in inputs.iter().enumerate() {
+    let filter =
+        if t.blocks { format!("highway IN ({list}) OR railway = 'rail'") } else { format!("highway IN ({list})") };
+    // Every extract cut and read at once: ogr2ogr uses one core.
+    let read = AtomicUsize::new(0);
+    let cuts: Vec<Vec<RawWay>> = par_map(inputs, cancel, |(d, file)| {
         let t0 = std::time::Instant::now();
+        let lines = out.join(format!("osm-lines-{}.geojsonl", country(d.file)));
         let _ = std::fs::remove_file(&lines);
-        let filter =
-            if t.blocks { format!("highway IN ({list}) OR railway = 'rail'") } else { format!("highway IN ({list})") };
         let mut cmd = ogr_cut(file, "lines", &filter, "osm_id,highway,railway,other_tags", box_geo, &lines);
         cmd.env("CPL_TMPDIR", out);
         run(cmd)?;
         check(cancel)?;
-        let (mut n, mut pts) = (0, 0);
-        for mut w in geojsonl(&lines)?.filter_map(|v| parse(&v)) {
-            clip(&mut w, box_geo);
-            let len: usize = w.parts.iter().map(Vec::len).sum();
-            if len == 0 {
-                continue;
-            }
-            match seen.get(&w.osm_id) {
-                Some(&i) if ways[i].parts.iter().map(Vec::len).sum::<usize>() >= len => continue,
-                Some(&i) => ways[i] = w,
-                None => {
-                    seen.insert(w.osm_id, ways.len());
-                    ways.push(w);
-                    n += 1;
-                    pts += len;
-                }
+        let mut ways: Vec<RawWay> = geojsonl(&lines)?.filter_map(|v| parse(&v)).collect();
+        ways.iter_mut().for_each(|w| clip(w, box_geo));
+        std::fs::remove_file(&lines)?;
+        log!(pr, "roads: {}: {} ways in {}", d.file, ways.len(), crate::progress::duration(t0.elapsed()));
+        pr.fraction(0.6 * (read.fetch_add(1, Ordering::Relaxed) + 1) as f32 / inputs.len() as f32);
+        Ok(ways)
+    })?;
+    // A way in two extracts (they overlap at the borders) is kept once: the copy with the most points.
+    let mut ways: Vec<RawWay> = Vec::new();
+    let mut seen: HashMap<u64, usize> = HashMap::new();
+    let points = |w: &RawWay| w.parts.iter().map(Vec::len).sum::<usize>();
+    for w in cuts.into_iter().flatten().filter(|w| points(w) > 0) {
+        match seen.get(&w.osm_id) {
+            Some(&i) if points(&ways[i]) >= points(&w) => {}
+            Some(&i) => ways[i] = w,
+            None => {
+                seen.insert(w.osm_id, ways.len());
+                ways.push(w);
             }
         }
-        std::fs::remove_file(&lines)?;
-        log!(pr, "roads: {}: {n} new ways, {pts} points in {}", d.file, crate::progress::duration(t0.elapsed()));
-        pr.fraction(0.6 * (k + 1) as f32 / inputs.len() as f32);
     }
 
     // The warp over the ways' box.
@@ -489,12 +498,13 @@ pub(crate) fn make(
         std::fs::create_dir_all(&l3)?;
     }
     let mut s = Summary { points: roads.points.len(), bytes: main_data.len() as u64, ..Summary::default() };
-    for ((i, j), b) in &blocks {
+    let written = par_map(&blocks.iter().collect::<Vec<_>>(), cancel, |((i, j), b)| {
         let data = b.encode();
-        s.bytes += data.len() as u64;
-        s.blocks_max = s.blocks_max.max(data.len() as u64);
-        std::fs::write(l3.join(format!("r_{i}_{j}.bin")), data)?;
-    }
+        std::fs::write(l3.join(format!("r_{i}_{j}.bin")), &data)?;
+        Ok(data.len() as u64)
+    })?;
+    s.bytes += written.iter().sum::<u64>();
+    s.blocks_max = written.iter().copied().max().unwrap_or(0);
     s.blocks = blocks.len();
     s.main_bytes = main_data.len() as u64;
     for w in &roads.ways {

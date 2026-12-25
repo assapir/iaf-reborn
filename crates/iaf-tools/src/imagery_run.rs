@@ -1149,28 +1149,46 @@ pub fn run(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Estimate> 
     };
     let written = Mutex::new(BTreeSet::<Key>::new());
     let done_units = AtomicUsize::new(0);
-    crate::progress::pool(threads)?.install(|| {
-        units.par_iter().try_for_each_init(Cache::default, |cache, u| -> Result<()> {
-            check(cancel)?;
-            let keys = match unit_done(&work, u) {
-                Ok(keys) => keys,
-                Err(_) => {
-                    let keys = convert_unit(&job, u, cache).with_context(|| format!("unit {:?}", u.k))?;
-                    let mut text = format!("rules {}\n", u.rules);
-                    if !u.sheets.is_empty() {
-                        text += &format!("# {}\n", u.sheets.join(" "));
-                    }
-                    text.extend(keys.iter().map(|k| format!("{} {} {}\n", k.0, k.1, k.2)));
-                    std::fs::write(mark(&work, u), text)?;
-                    keys
+    // The nodes of a unit go to every worker, so few units (their photos, about 0.4 GB each) are in memory however
+    // many workers there are: two from tiles, so that one is read while the other is worked on; four from GDAL, which
+    // reads slowly and on one core.
+    let pool = crate::progress::pool(threads)?;
+    let caches: Vec<Mutex<Cache>> = (0..threads.max(1)).map(|_| Mutex::default()).collect();
+    let one = |u: &Unit| -> Result<()> {
+        check(cancel)?;
+        let keys = match unit_done(&work, u) {
+            Ok(keys) => keys,
+            Err(_) => {
+                let nodes = Nodes { pool: &pool, caches: &caches, cancel };
+                let keys = convert_unit(&job, u, &nodes).with_context(|| format!("unit {:?}", u.k))?;
+                let mut text = format!("rules {}\n", u.rules);
+                if !u.sheets.is_empty() {
+                    text += &format!("# {}\n", u.sheets.join(" "));
                 }
-            };
-            written.lock().map_err(|_| anyhow::anyhow!("worker panicked"))?.extend(keys);
-            let d = done_units.fetch_add(1, Ordering::Relaxed) + 1;
-            pr.fraction(d as f32 / units.len() as f32);
-            log!(pr, "  unit {d}/{} ({})", units.len(), crate::progress::duration(t0.elapsed()));
+                text.extend(keys.iter().map(|k| format!("{} {} {}\n", k.0, k.1, k.2)));
+                std::fs::write(mark(&work, u), text)?;
+                keys
+            }
+        };
+        written.lock().map_err(|_| anyhow::anyhow!("worker panicked"))?.extend(keys);
+        let d = done_units.fetch_add(1, Ordering::Relaxed) + 1;
+        pr.fraction(d as f32 / units.len() as f32);
+        log!(pr, "  unit {d}/{} ({})", units.len(), crate::progress::duration(t0.elapsed()));
+        Ok(())
+    };
+    // Plain threads: a rayon worker that waits for a unit's nodes would begin more units.
+    let next = AtomicUsize::new(0);
+    let units_at_once = threads.clamp(1, if r.ready.is_some() { 2 } else { 4 });
+    std::thread::scope(|s| {
+        let work = || -> Result<()> {
+            while let Some(u) = units.get(next.fetch_add(1, Ordering::Relaxed)) {
+                // An error ends the other threads after their unit.
+                one(u).inspect_err(|_| next.store(units.len(), Ordering::Relaxed))?;
+            }
             Ok(())
-        })
+        };
+        let all: Vec<_> = (0..units_at_once).map(|_| s.spawn(work)).collect();
+        all.into_iter().try_for_each(|h| h.join().map_err(|_| anyhow::anyhow!("worker panicked"))?)
     })?;
     // Coarser levels: every ancestor of a written node, from its children (all rebuilt each run, so nodes
     // above newly converted units take them in).
@@ -1268,6 +1286,13 @@ struct Job<'a> {
     pr: &'a dyn Progress,
 }
 
+/// Where a unit's nodes are composed: the workers, a cache for each, and the run's cancel.
+struct Nodes<'a> {
+    pool: &'a rayon::ThreadPool,
+    caches: &'a [Mutex<Cache>],
+    cancel: &'a AtomicBool,
+}
+
 /// A source in memory, with its upper left corner and pixel size (x, y, dx, dy) on its own projection.
 pub(crate) type Cut = (Box<dyn Imagery>, [f64; 4]);
 
@@ -1338,7 +1363,7 @@ pub(crate) fn cut(
 }
 
 /// Cuts one unit's source window and writes its layer-level nodes; returns the keys written.
-fn convert_unit(job: &Job, u: &Unit, cache: &mut Cache) -> Result<Vec<Key>> {
+fn convert_unit(job: &Job, u: &Unit, on: &Nodes) -> Result<Vec<Key>> {
     let Job { spec, prep, ready, theatre, rules, warp, work, out, pr } = *job;
     let k = u.k;
     let (mut window, mut sheets) = (u.itm, Vec::new());
@@ -1368,19 +1393,24 @@ fn convert_unit(job: &Job, u: &Unit, cache: &mut Cache) -> Result<Vec<Key>> {
         .collect();
     finer.sort();
     nodes.extend(finer);
-    let mut keys = Vec::new();
-    for n in nodes {
+    let compose = |&n: &Key| {
         if !theatre.inside(n) || !rules.node_wanted(n) {
-            continue;
+            return Ok(None);
         }
-        if let Some((matched, modern)) = imagery::compose_node(n, theatre, rules, warp, src.as_ref(), cache)? {
-            for (layer, img) in spec.layers.iter().zip([&matched, &modern]) {
-                imagery::save(img, &out.join(layer).join(format!("L{}/c_{}_{}.jpg", n.0, n.1, n.2)))?;
-            }
-            keys.push(n);
+        // Each worker has its own cache: the lock is never waited for.
+        let mut cache = on.caches[rayon::current_thread_index().unwrap_or(0) % on.caches.len()]
+            .lock()
+            .map_err(|_| anyhow::anyhow!("worker panicked"))?;
+        let Some((matched, modern)) = imagery::compose_node(n, theatre, rules, warp, src.as_ref(), &mut cache)? else {
+            return Ok(None);
+        };
+        for (layer, img) in spec.layers.iter().zip([&matched, &modern]) {
+            imagery::save(img, &out.join(layer).join(format!("L{}/c_{}_{}.jpg", n.0, n.1, n.2)))?;
         }
-    }
-    Ok(keys)
+        Ok(Some(n))
+    };
+    let written = on.pool.install(|| par_map(&nodes, on.cancel, compose))?;
+    Ok(written.into_iter().flatten().collect())
 }
 
 /// `manifest.json`: what the runtime and the Extras page need (docs/imagery.md §5).

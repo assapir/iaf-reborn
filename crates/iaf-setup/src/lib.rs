@@ -163,18 +163,25 @@ pub fn plan(inputs: &Inputs) -> Vec<Step> {
         let (fetch, make) = match (k.buildings, k.trees) {
             (true, false) => (
                 "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights; about 373 MB; the rest of the theatre 1522 MB; the other countries' OpenStreetMap 366 MB)",
-                "scenery: buildings over the Survey 2 m layer and the rest of the theatre; the theatre's roads",
+                "scenery: buildings over the Survey 2 m layer and the rest of the theatre",
             ),
             (false, true) => (
                 "scenery: sources (OpenStreetMap, ETH canopy; about 267 MB; the rest of the theatre 294 MB; the other countries' OpenStreetMap 366 MB)",
-                "scenery: trees over the Survey 2 m layer and the rest of the theatre; the theatre's roads",
+                "scenery: trees over the Survey 2 m layer and the rest of the theatre",
             ),
             _ => (
                 "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights, ETH canopy; about 520 MB; the rest of the theatre 1816 MB; the other countries' OpenStreetMap 366 MB)",
-                "scenery: buildings and trees over the Survey 2 m layer and the rest of the theatre; the theatre's roads",
+                "scenery: buildings and trees over the Survey 2 m layer and the rest of the theatre",
             ),
         };
         add("scenery-fetch", fetch, false, &[]);
+        // Beside the photos: the roads read none of them.
+        add(
+            "roads",
+            "roads: the theatre's roads and railways (OpenStreetMap)",
+            false,
+            &["scenery-fetch", "missions", "airbases"],
+        );
         // After Sentinel-2 when it is made: the theatre's cells stand where it shows (docs/scenery.md §1.7).
         add("scenery", make, false, &["mapi2015", "sentinel2", "scenery-fetch", "missions", "objects", "airbases"]);
     }
@@ -639,6 +646,7 @@ mod tests {
         assert!(shots.contains(&"sentinel2") && shots.contains(&"mapi2015") && !shots.contains(&"scenery"));
         assert_eq!(get("guides").after, ["guide-shots", "scenery"]);
         assert_eq!(get("scenery").after, ["mapi2015", "sentinel2", "scenery-fetch", "missions", "objects", "airbases"]);
+        assert_eq!(get("roads").after, ["scenery-fetch", "missions", "airbases"], "beside the photos");
         assert!(get("scenery-fetch").after.is_empty());
         assert!(get("scenery").title.starts_with("scenery: buildings and trees"), "both by default");
         let trees =
@@ -827,7 +835,7 @@ mod tests {
         let more = Inputs { imagery: vec![Imagery::Sentinel2], ..first.clone() };
         assert_eq!(go(&more), ["bc1", "sentinel2"]);
         let scenery = Inputs { scenery: true, ..more.clone() };
-        assert_eq!(go(&scenery), ["scenery", "scenery-fetch"]);
+        assert_eq!(go(&scenery), ["roads", "scenery", "scenery-fetch"]);
         let he = Inputs {
             hebrew: Hebrew::Packs { brief: Some("b.zip".into()), menu: Some("m.zip".into()) },
             ..more.clone()

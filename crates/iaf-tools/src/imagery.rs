@@ -566,18 +566,32 @@ pub fn tone(refl: [f32; 3]) -> [f32; 3] {
 /// Separable box blur (radius r, clamped edges), twice ≈ a tent / Gaussian. The vertical pass runs
 /// over whole rows (cache-friendly).
 pub fn blur(img: &mut [f32], w: usize, h: usize, r: i32) {
+    let norm = 1.0 / (2 * r + 1) as f32;
+    // One value everywhere (most masks inland): the passes give one value again, by the same sums.
+    if let Some(&v) = img.first()
+        && img.iter().all(|&x| x == v)
+    {
+        let pass = |v: f32| (-r..=r).fold(0.0, |a, _| a + v) * norm;
+        img.fill(pass(pass(pass(pass(v)))));
+        return;
+    }
     let mut tmp = vec![0f32; img.len()];
     let mut acc = vec![0f32; w];
-    let norm = 1.0 / (2 * r + 1) as f32;
     for _ in 0..2 {
-        for y in 0..h {
-            let row = &img[y * w..(y + 1) * w];
-            let mut a: f32 = (-r..=r).map(|k| row[k.clamp(0, w as i32 - 1) as usize]).sum();
+        // Eight rows side by side: their running sums do not wait for each other.
+        for (rows, out) in img.chunks(8 * w).zip(tmp.chunks_mut(8 * w)) {
+            let n = rows.len() / w;
+            let mut a = [0f32; 8];
+            for (y, a) in a[..n].iter_mut().enumerate() {
+                *a = (-r..=r).fold(0.0, |s, k| s + rows[y * w + k.clamp(0, w as i32 - 1) as usize]);
+            }
             for x in 0..w {
-                tmp[y * w + x] = a * norm;
                 let add = (x as i32 + r + 1).min(w as i32 - 1) as usize;
                 let sub = (x as i32 - r).max(0) as usize;
-                a += row[add] - row[sub];
+                for (y, a) in a[..n].iter_mut().enumerate() {
+                    out[y * w + x] = *a * norm;
+                    *a += rows[y * w + add] - rows[y * w + sub];
+                }
             }
         }
         acc.fill(0.0);
@@ -612,6 +626,11 @@ fn majority(mask: &[bool], w: usize, h: usize, r: i32) -> Vec<bool> {
 
 /// One layer node (level ≤ 3) in both looks: (1998 colours, the source's colours); None when the
 /// layer shows nowhere in it.
+pub static T: [std::sync::atomic::AtomicU64; 8] = [const { std::sync::atomic::AtomicU64::new(0) }; 8];
+fn lap(k: usize, t: &mut std::time::Instant) {
+    T[k].fetch_add(t.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
+    *t = std::time::Instant::now();
+}
 pub fn compose_node(
     k: Key,
     theatre: &Theatre,
@@ -629,7 +648,9 @@ pub fn compose_node(
     let upp = (1u32 << k.0) as f64;
     let x0 = k.1 as i64 * n as i64 - margin as i64;
     let y0 = k.2 as i64 * n as i64 - margin as i64;
+    let mut tt = std::time::Instant::now();
     let orig = theatre.original_rect(k.0, x0, y0, size, size, cache)?;
+    lap(0, &mut tt);
     // Warp grid: the source pixel position every WARP_STEP pixels.
     let g = (size as i32 / WARP_STEP + 2) as usize;
     let grid: Vec<[f64; 2]> = (0..g * g)
@@ -645,11 +666,14 @@ pub fn compose_node(
     let mut land = vec![false; size * size];
     let mut nodata = vec![false; size * size];
     let mut water = vec![false; size * size];
+    lap(1, &mut tt);
+    let al: Vec<Allowed> = (0..size * size).map(|i| rules.at((x0 as f64 + (i % size) as f64 + 0.5) * upp, (y0 as f64 + (i / size) as f64 + 0.5) * upp)).collect();
+    lap(2, &mut tt);
     for y in 0..size {
         for x in 0..size {
             let i = y * size + x;
             let (px, py) = (x as f64 + 0.5, y as f64 + 0.5);
-            let a = rules.at((x0 as f64 + px) * upp, (y0 as f64 + py) * upp);
+            let a = al[i];
             allowed[i] = a.region;
             off_base[i] = a.base;
             land[i] = a.land;
@@ -668,6 +692,7 @@ pub fn compose_node(
             water[i] = s.water && !s.nodata;
         }
     }
+    lap(3, &mut tt);
     // No data (outside the source's coverage) fades over the soft feather; water (the real coast)
     // over the coast feather, like terraintype.dat's sea.
     let has: Vec<bool> = majority(&nodata, size, size, speck).iter().map(|&b| !b).collect();
@@ -690,6 +715,7 @@ pub fn compose_node(
     if !(0..size * size).any(|i| crop(i) && weight[i] > 0.0) {
         return Ok(None);
     }
+    lap(4, &mut tt);
     // 1998 colours: the modern pixel times the ratio of the local (dry land with data, off the airbases) means of
     // the original and the modern image, per channel.
     let m: Vec<bool> = (0..size * size).map(|i| dry[i] && !water[i] && !nodata[i] && has[i] && off_base[i]).collect();
@@ -707,6 +733,7 @@ pub fn compose_node(
             }
         }
     }
+    lap(5, &mut tt);
     let mut a = RgbImage::new(NODE_PIXELS, NODE_PIXELS);
     let mut b = RgbImage::new(NODE_PIXELS, NODE_PIXELS);
     for y in 0..n as usize {
@@ -724,6 +751,7 @@ pub fn compose_node(
             b.put_pixel(x as u32, y as u32, mix(modern[i], [0, 1, 2].map(|c| 1.0 + (1.0 / ratio[i][c] - 1.0) * w)));
         }
     }
+    lap(6, &mut tt);
     Ok(Some((a, b)))
 }
 

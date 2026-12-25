@@ -197,5 +197,6 @@ fn main() -> Result<()> {
         threads,
     };
     imagery_run::run(&r, &Stdout, &AtomicBool::new(false))?;
+    println!("LAPS ms {:?}", iaf_tools::imagery::T.each_ref().map(|t| t.load(std::sync::atomic::Ordering::Relaxed) / 1000));
     Ok(())
 }
