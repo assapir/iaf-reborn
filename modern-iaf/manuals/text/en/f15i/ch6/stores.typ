@@ -1,7 +1,5 @@
 #import "src.typ": *
 
-#to-line
-
 === The stations
 
 The F-15E has two wing stations (2 and 8), each a pylon with two missile rails (2A and 2B, 8A and 8B), the centreline station (5), and on each conformal fuel tank six bomb racks, three on top and three in a row below, with two missile launchers in each tank's lower row for AIM-7 and AIM-120 (@aircraft-stations)#to[section I, "Aircraft", "Weapon systems"; the stations' figure in the flight manual's foldout section].
@@ -27,15 +25,17 @@ All stores are jettisoned unarmed whatever the master arm switch says: pressing 
 
 The programmable armament control set (PACS) is described in TO 1F-15E-34-1-1, which is not public, as are the ARMT format's other pages and the stores inventory: open.
 
+#display("armt", [The ARMT format: each station's store and count beside its button, the selected weapon boxed, the gun's rounds and the decoys left.], width: 46%)
+
 #in-sim[
-  - The MASTER ARM switch works (#row("MASTER_ARM")), and so does the emergency jettison button (#row("EMER_JETT"), the sim's #key("Emergency jettison")).
-  - Selective jettison: turn the SELECT JETT knob (#row("JETT_KNOB"): click it, or #key("SELECT JETT knob clockwise") and #key("SELECT JETT knob back")) and press its button with #key("JETT button: selective jettison"). The landing gear handle down stops it, unless the armament safety switch is at OVERRIDE; the master arm switch has no effect. The pods stay on the jet.
-  - CBT JETT is the push button at the lower left of the ARMT format (its place is inferred). The five top buttons are the left wing, the left conformal tank, the centreline, the right conformal tank and the right wing (inferred). The programs are empty at the start of each flight, ENTER on the display and the up-front control's ENTR both store one, and a third press at COMBAT does nothing.
+  - *Panel.* The MASTER ARM switch works (#row("MASTER_ARM")), and so does the emergency jettison button (#row("EMER_JETT"), the sim's #key("Emergency jettison")).
+  - *Selective jettison.* Turn the SELECT JETT knob (#row("JETT_KNOB"): click it, or #key("SELECT JETT knob clockwise") and #key("SELECT JETT knob back")) and press its button with #key("JETT button: selective jettison"). The landing gear handle down stops it, unless the armament safety switch is at OVERRIDE; the master arm switch has no effect. The pods stay on the jet.
+  - *Combat jettison.* CBT JETT is the push button at the lower left of the ARMT format (its place is inferred). The five top buttons are the left wing, the left conformal tank, the centreline, the right conformal tank and the right wing (inferred). The programs are empty at the start of each flight, ENTER on the display and the up-front control's ENTR both store one, and a third press at COMBAT does nothing.
   - PYLON takes the wing pylon with its rails and their missiles; RACK takes the store and its rack; STORE takes the store alone (inferred). A/G leaves the air-to-air missiles on the jet.
-  - A/A JETTISON lists each conformal tank's AIM-7 or AIM-120 (the front one at the upper button, the rear one at the lower) and LEFT PYLON and RIGHT PYLON. The status reads MRM, RDY (the selected missile, master arm on), STBY (no stores power) or FAIL (weapon system damage); no store ever hangs.
-  - TRNG, the push button at the bottom right of the ARMT format, puts the armament control system in its training mode: the #term("HUD") shows TRNG in every master mode, and the trigger and the weapon release button release and fire nothing. The jettisons still work. How the real jet enters the mode comes with the data loaded before the flight; this button and its behaviour are inferred.
+  - *A/A.* A/A JETTISON lists each conformal tank's AIM-7 or AIM-120 (the front one at the upper button, the rear one at the lower) and LEFT PYLON and RIGHT PYLON. The status reads MRM, RDY (the selected missile, master arm on), STBY (no stores power) or FAIL (weapon system damage); no store ever hangs.
+  - *TRNG.* The push button at the bottom right of the ARMT format puts the armament control system in its training mode: the #term("HUD") shows TRNG in every master mode, and the trigger and the weapon release button release and fire nothing. The jettisons still work. How the real jet enters the mode comes with the data loaded before the flight; this button and its behaviour are inferred.
   - #row("ARMT_SAFETY_ORIDE") at OVERRIDE lets the weapons fire and release with the gear handle down; it drops to SAFE when the gear handle goes up or the power goes off.
-  - The jet's loads are the sim's records: Python 5 or AIM-9L two to a wing pylon, the GBU-31 and its BLU-109 version, GBU-28, GBU-39, SPICE 1000, the AIM-120, the AIM-7M on the conformal stations and the gun of 500 rounds; the stores screen before the flight refuses a load the jet cannot use (#other("game", "loadout")).
-  - The ARMT format (@displays) shows each station's store and count by its button, the conformal tanks' stations in a column at each side, the selected weapon boxed with its count and status (RDY with the master arm on), the gun's rounds and the chaff and flares left; a store's button selects its station. Its layout is inferred: the real format is in the avionics manual.
+  - *Loads.* The jet's loads are the sim's records: Python 5 or AIM-9L two to a wing pylon, the GBU-31 and its BLU-109 version, GBU-28, GBU-39, SPICE 1000, the AIM-120, the AIM-7M on the conformal stations and the gun of 500 rounds; the stores screen before the flight refuses a load the jet cannot use (#other("game", "loadout")).
+  - *ARMT format* (@displays). It shows each station's store and count by its button, the conformal tanks' stations in a column at each side, the selected weapon boxed with its count and status (RDY with the master arm on), the gun's rounds and the chaff and flares left; a store's button selects its station. Its layout is inferred: the real format is in the avionics manual.
   - #term("Not modelled"): the ALTN REL, MAN RET and MAN FF positions (nuclear weapons), and hung stores.
 ]

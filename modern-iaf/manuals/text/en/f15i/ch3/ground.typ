@@ -24,12 +24,12 @@ If the fire goes on, the ground crew's extinguishers are needed.
 - *The engagement or disengagement is abnormal.* Once engaged, any odd sound or sign (no rise of the whine, no engine rotation, an #term("RPM") that hangs, the JFS letting go) needs the JFS shut down at once: throttle OFF, engine master switch OFF, JFS switch OFF, and no further start. A JFS that does not slow down after an engine's start may mean a failed AMAD oil pump: shut down the JFS and both engines#to[section III, "JFS fails to engage or abnormal engagement/disengagement", pages 3-2A and 3-3].
 
 #in-sim[
-  - The JFS always starts and engages: #row("JFS") or #row("JFS_HANDLE") starts it.
+  - The JFS always starts and engages: #row("JFS") at ON arms it and #row("JFS_HANDLE") starts it.
   - #term("Not modelled"): the JFS READY light's fault, a JFS that does not engage, the AMAD oil pump.
 ]
 
 === Emergency generator not on line <emergency-emer-gen-start>
-#state("none")
+#state("part")
 
 On a start from the jet's own power, the emergency generator comes on line within 30 seconds of raising the finger lift for the first engine: the RPM starts to show on the engine display. It stays on line for 30 seconds after the first main generator. If it is not on line in 30 seconds: cycle the emergency generator switch through ISOLATE; if it still does not come on line, engine master switches OFF, JFS OFF, and abort the start. If it drops off line early, the RPM and #term("FTIT") go blank: throttles OFF and engine master switches OFF#to[section III, "Emergency generator not on line on start", page 3-3].
 
@@ -110,7 +110,7 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 ]
 
 === Loss of directional control <emergency-directional>
-#state("none")
+#state("part")
 
 On the ground the jet can veer with a blown tyre, nose gear shimmy, a steering fault, the anti-skid, an over-extended strut or a brake. When the cause is not known, time spent finding it makes things worse: one procedure covers all of them, because the emergency handle gives each powered system another source#to[section III, "Loss of directional control", page 3-6].
 
@@ -119,10 +119,10 @@ On the ground the jet can veer with a blown tyre, nose gear shimmy, a steering f
 + Paddle switch: hold pressed.
 + Leaving the paved surface: throttles OFF, if conditions permit.
 
-#in-sim[#term("Not modelled"): the steering's faults and the blown tyre.]
+#in-sim[A blown main tyre pulls the jet toward its side (@emergency-blown-tyres). #row("EMER_BRAKE") works. #term("Not modelled"): the steering's faults, the shimmy and the strut.]
 
 === Cabin pressure on the ground <emergency-cabin-pressure>
-#state("none")
+#state("part")
 
 A pressure fault is felt in the ears and read on the cabin altimeter. On the ground, if the cabin altimeter does not read the field's elevation, turn the emergency vent handle before you open the canopy: a canopy opened under pressure can tear off#to[section III, "Cabin pressurization malfunction", page 3-6].
 

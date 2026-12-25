@@ -1,7 +1,5 @@
 #import "src.typ": *
 
-#to-line
-
 The front cockpit has two monochrome multipurpose displays (#term("MPD")) and one multipurpose colour display (#term("MPCD")); the rear cockpit has two MPDs and two MPCDs. Each has twenty buttons round its frame, numbered counterclockwise from the upper button on the left side to the left button on the top edge, a power rocker switch, a brightness switch, a contrast switch and a built-in-test (#term("BIT")) ball that rolls white when the unit has failed#to[section I, "Multipurpose display / multipurpose color display (MPD/MPCD)", pages 1-83 and 1-84, figure 1-24]. A legend beside each button names what it does on the format shown. The content of the formats is software programmable#to[section I, "Multipurpose display / multipurpose color display (MPD/MPCD)", page 1-83].
 
 === Switching on
@@ -15,7 +13,7 @@ After a short power interruption in flight the displays return by themselves; th
 
 The lower right button, always labelled M or M2, opens the menu and then alternates between the two menu formats. Any format may be shown on any display, except the air-to-ground radar, which a colour display does not offer#to[section I, "Menu display", page 1-83].
 
-#table(columns: (24%, 1fr), table.header[*Menu*][*Legends*],
+#grid-table((24%, 1fr), ([Menu], [Legends]),
   [Menu 1], [ADI, ARMT (the armament format), HSI, TF (terrain following), TSD (the tactical situation display), PROG (display sequence and master mode program), the master mode legend (NAV, A/A, A/G or INST), WPN 1 and WPN 2 (video weapon formats, offered when a video weapon is loaded), VTRS (the video tape recording system), M2, TGT IR (the LANTIRN targeting FLIR), TEWS, A/G RDR (air-to-ground radar, monochrome MPD only), A/A RDR (air-to-air radar), #term("OWS") (button 16, as the recording figure shows it), #term("HUD") (repeater), ENG (engine display), EVENT (marks the flight recorder), and BIT.],
   [Menu 2], [PROG, the master mode legend, M, and DTM (the data transfer module).],
 )
@@ -42,17 +40,31 @@ The displays then fall back: in the front cockpit the left MPD shows the air-to-
 
 The video tape recorder set (VTRS) records the HUD, the targeting FLIR and the weapon videos. The stick's gun trigger starts the camera video at its first detent, and the weapon release button, pressed with the VTRS selected, enables the programmed recording#to[section I, "Control stick", figure 1-13 sheet 2, page 1-45; section I, "Video tape recorder set (VTRS)", page 1-146].
 
+#grid(columns: (1fr, 1fr), column-gutter: 14pt,
+  display("menu1", [MENU 1 on the right MPD.], width: 100%),
+  display("tsd", [The TSD: the map round the jet, with the wingman.], width: 100%),
+)
+
+#grid(columns: (1fr, 1fr), column-gutter: 14pt,
+  display("eng", [The ENG format.], width: 100%),
+  display("ows", [The OWS format with two stored overloads.], width: 100%),
+)
+
+#grid(columns: (1fr, 1fr), column-gutter: 14pt,
+  display("bit", [The BIT format during the automatic test.], width: 100%),
+  display("vtrs", [The VTRS format with two displays picked.], width: 100%),
+)
+
 #in-sim[
-  - The two MPDs and the MPCD come on with their power rocker switches (#row("PWR_MPD_L"), #row("PWR_MPCD"), #row("PWR_MPD_R")) and draw the F-15E's formats (the F-15I's own are not public). MENU 1 and MENU 2, PROG with its sequences and master modes, the instrument master mode and the castle switch's rotation and take command work as above; command of the air-to-ground radar is refused with the radar in an air-to-air mode or within 15 seconds of release. The places on MENU 1 and MENU 2 are the flight manual's figures; the default programs are the sim's own (inferred).
-  - The cautions show on the right MPD and move with MASTER CAUTION and the castle switch (@warnings). On the emergency generator alone only the front MPCD is lit, in the ADI (@electrical).
-  - The formats drawn: the air-to-air radar and the air-to-ground radar (@radar), the TSD, the ADI and the HSI (@instruments), ARMT (@stores), TEWS (@ew), TF and TGT IR (@pods), and ENG, OWS, BIT, VTRS, DTM and the HUD repeater below. Their layouts are inferred where the avionics manual holds them. EVENT draws no format: it marks the flight recorder. OWS is on MENU 1's button 16, as the recording figure shows it; DTM stays on MENU 2.
-  - ENG shows each engine's rpm, turbine temperature, fuel flow, nozzle position and oil pressure; a value out of its range shows the limit, boxed. ATDP TEST (button 20) is offered on the ground at taxi speed#to[section I, "MPD/MPCD engine display", page 1-8A, figure 1-4].
-  - OWS lists the stored overloads: the flight's worst, the latest, then each one in turn, with the load (ACC, g × 10), the percent overload (OVL) and a severity code under the component. CLR (button 15) clears it on the ground#to[section I, "Overload warning system", page 1-36, figure 1-10].
-  - BIT starts a system's test from its button and the automatic test from AUTO; STOP ends them. The upper window lists the systems in test, the lower the failed ones; DETAIL shows the flight controls', the pods' and the terrain following radar's status#to[section I, "Built-in test (BIT) system", pages 1-39 to 1-42, figure 1-12].
-  - VTRS picks up to two displays to record, numbered by priority, and OFF, STBY (recording from the weapon release), RUN (recording now) and AUTO (the HUD with the gun and a radar target within 10 nautical miles, or after an air-to-air missile launch). RCD beside a format's button records that display alone; the clock time beside the button shows it recording#to[section I, "Video tape recorder set (VTRS)", pages 1-132 to 1-136, figure 1-48].
-  - DTM loads the flight's data (LOAD) and clears the central computer's buffer (CLR); the HUD format repeats the HUD's symbols.
+  - *Displays.* The two MPDs and the MPCD come on with their power rocker switches (#row("PWR_MPD_L"), #row("PWR_MPCD"), #row("PWR_MPD_R")) and draw the F-15E's formats (the F-15I's own are not public). MENU 1 and MENU 2, PROG with its sequences and master modes, the instrument master mode and the castle switch's rotation and take command work as above; command of the air-to-ground radar is refused with the radar in an air-to-air mode or within 15 seconds of release. The places on MENU 1 and MENU 2 are the flight manual's figures; the default programs are the sim's own (inferred).
+  - *Cautions.* They show on the right MPD and move with MASTER CAUTION and the castle switch (@warnings). On the emergency generator alone only the front MPCD is lit, in the ADI (@electrical).
+  - *Formats.* The sim draws the air-to-air radar and the air-to-ground radar (@radar), the TSD, the ADI and the HSI (@instruments), ARMT (@stores), TEWS (@ew), TF and TGT IR (@pods), and ENG, OWS, BIT, VTRS, DTM and the HUD repeater below. Their layouts are inferred where the avionics manual holds them. EVENT draws no format: it marks the flight recorder. OWS is on MENU 1's button 16, as the recording figure shows it; DTM stays on MENU 2.
+  - *ENG* (@fig-d-eng) shows each engine's rpm, turbine temperature, fuel flow, nozzle position and oil pressure; a value out of its range shows the limit, boxed. ATDP TEST (button 20) is offered on the ground at taxi speed#to[section I, "MPD/MPCD engine display", page 1-8A, figure 1-4].
+  - *OWS* (@fig-d-ows) lists the stored overloads: the flight's worst, the latest, then each one in turn, with the load (ACC, g × 10), the percent overload (OVL) and a severity code under the component. CLR (button 15) clears it on the ground#to[section I, "Overload warning system", page 1-36, figure 1-10].
+  - *BIT* (@fig-d-bit) starts a system's test from its button and the automatic test from AUTO; STOP ends them. The upper window lists the systems in test, the lower the failed ones; DETAIL shows the flight controls', the pods' and the terrain following radar's status#to[section I, "Built-in test (BIT) system", pages 1-39 to 1-42, figure 1-12].
+  - *VTRS* (@fig-d-vtrs) picks up to two displays to record, numbered by priority, and OFF, STBY (recording from the weapon release), RUN (recording now) and AUTO (the HUD with the gun and a radar target within 10 nautical miles, or after an air-to-air missile launch). RCD beside a format's button records that display alone; the clock time beside the button shows it recording#to[section I, "Video tape recorder set (VTRS)", pages 1-132 to 1-136, figure 1-48].
+  - *DTM* loads the flight's data (LOAD) and clears the central computer's buffer (CLR); the HUD format repeats the HUD's symbols.
   - WPN 1 and WPN 2 are not offered: none of the sim's stores for the #jet.short is a video weapon.
-  - The engine monitor display shows each engine's #term("RPM"), temperature, fuel flow, nozzle position and oil pressure.
-  - BRT and CONT rockers under each MPD set its brightness and contrast. The VTRS panel's RECORD switch, RESET, RCD and EOT lights and minutes counter work.
-  - #term("Not modelled"): the rear cockpit's displays and its take command, the fallback when the central computer fails, and the BIT balls.
+  - *Rockers.* BRT and CONT under each MPD set its brightness and contrast. The VTRS panel's RECORD switch, RESET, RCD and EOT lights and minutes counter work.
+  - #term("Not modelled"): the rear cockpit's displays and its take command, the displays' fallback when the central computer fails, and the BIT balls.
 ]

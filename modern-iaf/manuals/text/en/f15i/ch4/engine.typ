@@ -1,7 +1,5 @@
 #import "src.typ": *
 
-#block-head
-
 The engines' limits are read on their gauges: #term("RPM"), #term("FTIT") and oil pressure (@engine). Past a limit an engine can be damaged at once or lose life, so the pilot reduces its power and lands (@emergency-engine). Each engine has its own gauges and its own limits.
 
 === Engine limits <limits-engine-table>
@@ -47,5 +45,5 @@ The limits are the flight manual's#to[section V, "Systems limitations", figure 5
   - *The start.* It has one limit: the throttle leaves OFF at 18~% RPM or more. Below it the start is a hot start (@emergency-ground).
   - No temperature, RPM or oil-pressure limit has a consequence.
   - #term("Not modelled"): the JFS's time limits, the negative-g limit, the kinds of fuel, nozzle failures.
-  - *VMAX.* #row("VMAX") moves; the F100-PW-229 does not respond to it#to[section I, "VMAX Switch -229 Engines"], in the sim as in the jet.
+  - #row("VMAX") moves; the F100-PW-229 does not respond to it#to[section I, "VMAX Switch -229 Engines"], in the sim as in the jet.
 ]

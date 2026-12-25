@@ -1,7 +1,5 @@
 #import "../ch4/src.typ": *
 
-#block-head
-
 Angle of attack is read in units on the jet's own gauge (@instruments); their relation to degrees is open. The #jet.short has no angle-of-attack limiter: its resistance to stalls, departures and spins is its own design's (inferred: the flight manual describes no limiter).
 
 === Stalls

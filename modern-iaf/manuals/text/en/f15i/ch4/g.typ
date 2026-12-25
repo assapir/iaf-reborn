@@ -1,7 +1,5 @@
 #import "src.typ": *
 
-#block-head
-
 The pilot keeps the jet inside its g limit, helped by the #term("OWS") (@ows), a warning; that the control system holds no g limit of its own is inferred, since the flight manual describes none. Its limit depends on the weight, the stores and whether the jet rolls.
 
 === With the OWS working

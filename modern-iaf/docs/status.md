@@ -1444,7 +1444,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   snap-look, look-into-turn) and the Sufa's terrain following from the LANTIRN's TFR (the FLIR and TFR formats, SCP,
   ride, manual TF box, ADV MODE automatic TF, fly-ups, the paddle, MANUAL TF FLYUP, the RF switch, TF FAIL and its
   lamp; `modern-iaf/tests/test_sim_nav_pod.gd`). Open: LO TF's meaning and the formats' real layouts (no source).
-  Not started (outside pods part 2): laser spot search (P6), the Ra'am's pods (P10), Litening page polish (P11).
+  Not started (outside pods part 2): laser spot search (P6), Litening page polish (P11).
 - **The Sufa's radar, air to ground (2026-11-17, avionics-plan.md slice 3, G9–G12;
   [../../docs/radar.md](../../docs/radar.md) §9.7):** R gives GM, Q steps GMT and SEA; NORM's fan and the EXP, DBS1
   and DBS2 patches (Ctrl + `;`) over a radar picture made from the terrain (slopes, shadows, dark water and runways,

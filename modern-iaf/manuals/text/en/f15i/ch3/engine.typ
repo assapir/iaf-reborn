@@ -18,7 +18,7 @@ After a stagnation the engine's figures at MIL are lower until its control has t
 #in-sim[#term("Not modelled"): stalls and stagnations.]
 
 === Flight on one engine <emergency-single-engine>
-#state("part")
+#state("full")
 
 #idx("Single-engine flight")If the dead engine will not start, the best cruise is about a climb at 250 kt until the climb stops, then an acceleration to Mach 0.7 at MIL, and a cruise climb as the fuel burns off#to[section III, "Single engine operation", page 3-12]. The landing on one engine is in @emergency-single-engine-landing.
 
@@ -68,7 +68,7 @@ During the restart the engine does not answer the throttle above IDLE until it h
 ]
 
 === JFS assisted restart <emergency-jfs-restart>
-#state("part")
+#state("full")
 
 The JFS can be started in flight to help a restart, after the other options have failed or been rejected after a stall or stagnation. It works best inside the in-flight JFS starting envelope (the manual's figure 3-1), with the centreline pylon jettisoned if possible; with the pylon on, a lower height may be needed. Keep the ejection envelope in mind, and keep at least one engine turning at 18~% RPM or more for the flight controls and the emergency generator#to[section III, "JFS assisted restart", page 3-15]. The engine displays may freeze if the engine's control loses power; the engine monitor display stays right.
 
@@ -84,7 +84,7 @@ The JFS can be started in flight to help a restart, after the other options have
 + The other engine: start, if applicable.
 + JFS: confirm OFF#to[section III, "JFS assisted restart", pages 3-15 to 3-17].
 
-#in-sim[The JFS turns an engine in flight as on the ground, inside the limits of figure 3-1: up to 450~kt below 15,000~ft, 325~kt at 20,000~ft, and below 120~kt only up to 10,000~ft.]
+#in-sim[The JFS turns an engine in flight as on the ground, inside the limits of figure 3-1: up to 450~kt below 15,000~ft, 325~kt at 20,000~ft, and below 120~kt only up to 10,000~ft. With a pylon on the centreline the limit is lower above 120~kt: it falls evenly from 20,000~ft at 120~kt to 6,000~ft at 450~kt.]
 
 === Air inlet malfunction <emergency-inlet>
 #state("none")

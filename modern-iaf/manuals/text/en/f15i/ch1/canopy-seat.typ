@@ -14,10 +14,6 @@ The canopy control handle (#row("CANOPY")), under the right canopy sill in each 
 The red CANOPY UNLOCKED light, at the upper right of the instrument panel in each cockpit, is on whenever the canopy is not locked#to[section I, "Canopy unlocked warning lights"].
 The black and yellow canopy jettison handle under the left canopy sill fires a charge that throws the canopy off; it works only with the canopy closed and locked#to[section I, "Emergency canopy system" and "Internal canopy jettison handle"].
 
-#in-sim[
-  - #row("CANOPY_JETT") pulled throws the canopy off; the handle stays aft. With the canopy not closed and locked it does nothing.
-]
-
 === Ejection seats
 
 Each cockpit has an ACES II ejection seat, a catapult and a rocket that work by themselves once fired#to[section I, "Ejection seat system", and figure 1-54]. The seat chooses one of three modes by itself#to[section I, "Ejection seat system", and figure 1-54]:
@@ -38,9 +34,9 @@ When to eject is in @ejection.
 
 Later jets breathe from an oxygen concentrator (#term("MSOGS")), which takes the oxygen out of engine bleed air while either engine runs, with a backup supply in it; earlier ones from a liquid oxygen converter, with OXY LOW below 4 litres. Each seat also carries an emergency bottle of about 10 minutes' oxygen, which opens by itself in an ejection or with its green ring#to[section I, "Oxygen system", "Emergency oxygen supply" and "Molecular sieve oxygen generating system (MSOGS)"]. A regulator on each right console, with its supply lever #row("OXY_SUPPLY"), sets the flow and pressure by demand and cockpit altitude#to[section I, "Oxygen regulator"].
 
-#block(breakable: false, in-sim[
-  - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") forward closes and locks it, aft opens it. The CAN UNLKD light, over the right #term("MPD"), is on until the canopy is closed and locked.
+#in-sim[
+  - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") forward closes and locks it, aft opens it. The CAN UNLKD light, over the right #term("MPD"), is on until the canopy is closed and locked. #row("CANOPY_JETT") pulled throws it off, only while it is closed and locked.
   - *Seat height.* #row("SEAT_ADJUST") held UP or DN moves the seat, and your eye with it, up or down: 5 inches in all, from the middle of the travel at the start.
   - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects both seats: the rear leaves first, the front 0.4 seconds later, as with the command selector valve at AFT INITIATION.
   - *#term("Not modelled").* The seat's modes, its safety lever and the command selector valve's other positions; the canopy's seal and the accumulator. The oxygen system is in @ecs.
-])
+]

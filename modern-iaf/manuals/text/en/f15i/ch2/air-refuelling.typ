@@ -1,6 +1,6 @@
 #import "../ch1/src.typ": *
 #let caps = (
-  front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
+  master_arm: [The MASTER ARM switch, main instrument panel, on the left.],
   fuel: [The fuel control panel with the SLIPWAY switch, left console.],
 )
 
@@ -18,7 +18,7 @@ The F-15 takes fuel from a tanker's boom into a fixed receptacle behind a hydrau
 
 === Before contact <ar-before>
 
-#steps("ar_before", captions: caps, figs: ("front", "fuel"))
+#steps("ar_before", captions: caps, figs: ("master_arm", "fuel"))
 
 === Contact <ar-contact>
 

@@ -4,11 +4,11 @@ The jet tells the crew of a fault in three steps of urgency: red warning lights,
 
 === Warning lights
 
-The red warning lights call for the crew's action at once. Apart from the gear handle's light, they are at or near the top of the instrument panel in both cockpits: the fire lights (@fire), the AB BURN THRU lights (front cockpit only), CANOPY UNLOCKED (@canopy-seat) and LOW ALT (@instruments)#to[section I, "Warning/caution/advisory lights", "Canopy unlocked warning lights" and "Low altitude warning light"].
+The red warning lights call for the crew's action at once. Apart from the gear handle's light, they are at or near the top of the instrument panel in both cockpits: the fire lights (@fire), the AB BURN THRU lights (front cockpit only), CANOPY UNLOCKED (@canopy-seat) and LOW ALT (@instruments). The row of red lights over the right display is @fig-p-warning#to[section I, "Warning/caution/advisory lights", "Canopy unlocked warning lights" and "Low altitude warning light"].
 
 === Cautions
 
-A caution calls for action, though less at once. Most cautions show as text on a display: in the front cockpit on the right #term("MPD"), in up to three columns, the newest at the top of the right column. Pressing MASTER CAUTION and moving the castle switch on the stick toward another display moves them there#to[section I, "Warning/caution/advisory lights"]. Three amber lights on the caution lights panel name the category of a displayed caution#to[section I, "Caution lights"]:
+A caution calls for action, though less at once. Most cautions show as text on a display: in the front cockpit on the right #term("MPD"), in up to three columns, the newest at the top of the right column. Pressing MASTER CAUTION and moving the castle switch on the stick toward another display moves them there#to[section I, "Warning/caution/advisory lights"]. Three amber lights on the caution lights panel (@fig-p-caution) name the category of a displayed caution#to[section I, "Caution lights"]:
 
 #table(
   columns: (auto, 1fr),

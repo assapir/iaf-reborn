@@ -1,7 +1,5 @@
 #import "../ch4/src.typ": *
 
-#block-head
-
 An asymmetric load is one heavier on one side: a fuel difference between the wing or conformal tanks, a tank, missiles or stores on one side only. It is measured as a rolling moment about the jet's centre line, in foot-pounds: each weight times its distance from the centre line. A 650~lb difference in the internal wing fuel is 5,000~ft-lb (650~lb at 7.7~ft); two AIM-7s on one side and none on the other need only 200~lb of wing fuel more on that side to make the same#to[section VI, "Weight limits", page 6-4].
 
 === How it flies
@@ -32,5 +30,5 @@ Stores and wing tanks lower the stability in pitch, the centreline tank alone in
 #in-sim[
   - *Rolling moment.* A load heavier on one side, the stores' and the tanks' fuel included, rolls the jet towards the heavy side by its moment, more as the g rises; the stick holds it up. Stores' drag on one side yaws it.
   - *The loads.* Above 7,000 ft-lb (968 kg·m) of lateral weight asymmetry, the sim shows a warning (not a hard block): the jet may still be loaded and flown, and an uneven load rolls it toward the heavy side.
-  - #term("Not modelled"): the lower departure resistance with an asymmetric load, the roll away from the heavy wing at high angle of attack, a fuel difference between the sides.
+  - #term("Not modelled"): the lower departure resistance with an asymmetric load, the roll away from the heavy wing at high angle of attack, a fuel difference between the two internal wing tanks.
 ]

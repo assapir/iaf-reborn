@@ -1,7 +1,5 @@
 #import "../ch4/src.typ": *
 
-#block-head
-
 === Negative g
 
 At negative load factors the jet's answer to roll and yaw can be very disorienting, and abrupt rudder or crossed controls can put it out of control#to[section VI, "Negative G flight characteristics", page 6-9].

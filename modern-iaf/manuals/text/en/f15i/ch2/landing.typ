@@ -1,12 +1,8 @@
 #import "../ch1/src.typ": *
 #let caps = (
-  lower_left: [The landing gear handle, HOOK and PITCH RATIO, under the main instrument panel on the left.],
-  lower_right: [The #term("JFS") handle and BRAKE HOLD, under the main instrument panel on the right.],
-  left_fwd: [The #term("CAS") panel, the anti-skid, landing light and flap switches, left console, forward.],
-  left_aft: [The sensor control panel, left console, aft.],
-  right_console: [The oxygen supply lever, the anti-ice switches and LT TEST, right console.],
-  front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
-  canopy: [The canopy control handle, right wall.],
+  lower_left: [The landing gear panel and its surroundings, under the main instrument panel, on the left.],
+  left_fwd: [The #term("CAS") and miscellaneous control panels, left console, forward.],
+  flap: [The FLAP switch, beside the throttles.],
 )
 
 This section takes the #jet.name from the descent to the end of the landing roll. The sim models it in part: the jet, its speeds, its gear and flaps are modelled; the radio calls of the pattern are the #other("game", "tower")'s.
@@ -28,7 +24,7 @@ This section takes the #jet.name from the descent to the end of the landing roll
 #steps(
   "before_landing",
   captions: caps,
-  figs: ("lower_left", "left_fwd"),
+  figs: ("lower_left", "left_fwd", "flap"),
   seen: (
     gear_down_ldg: [Three green lights; the handle's light out],
   ),

@@ -77,8 +77,8 @@ says what the sim does with the displays, the radar, the UFC, navigation and the
 is not modelled; chapter 6 describes the real jet's controls first and the sim's keys after. Pictures
 of the cockpit show it as the player sees it, the shell setup makes from the FlightGear F-15 included (the user, 19
 December 2026: Ra'am pictures may be published with the FlightGear F-15's credit); "About this manual" credits it from
-`shared/credits.json` (the outline's `picture_credits`). The pictures were taken on the approved cockpit (A193) on 19
-December 2026, and the "In the sim" figures are the Ra'am flight model's of [flight-model.md](flight-model.md) §9.24
+`shared/credits.json` (the outline's `picture_credits`). The pictures show the cockpit of 25 December 2026 without
+the pilot's body; the displays, the UFC and the HUD have figures of their own (§4). The "In the sim" figures are the Ra'am flight model's of [flight-model.md](flight-model.md) §9.24
 and its validation table. Appendix A's charts are the F100-PW-220's (appendix B, the -229's, was still empty in
 this change), so a performance figure is marked as the -220's. The manual is English only, as the other jets' (§2.1).
 Its checklist card is `modern-iaf/data/checklists/f15i.json` (from section II, read by the Ra'am's training lessons).
@@ -421,15 +421,24 @@ Barak share the F-16's cockpit, so both manuals draw the one set `pictures/f16/`
 
 | shots | from | camera | marks |
 |---|---|---|---|
-| a procedure's (`elec`, `jfs`, …) | `shots.json` | the pilot's eye: the head turns to the parts, as close as keeps them all in the picture; the cockpit cold and dark, as the procedure finds it | each control's box; the build draws a numbered arrow to each, the number of the step that uses it, at the nearest free spot |
+| a procedure's (`elec`, `jfs`, …) | `shots.json` | the pilot's eye: the head turns to the parts, as close as keeps them all in the picture; the cockpit cold and dark, as the procedure finds it. The F-15I's stand square in front of a few controls of one panel, as a panel's picture (only `canopy` is from the eye), and `avionics` has the displays on | each control's box; the build draws a numbered arrow to each, the number of the step that uses it, at the nearest free spot |
 | `p_<panel>` | every row of the panel in `systems.json` | square in front of the panel (below) | each row's box (a row's `nodes` together); the build crops to them and numbers them |
 | `overview_all` | every panel | the whole cockpit from above the seat | each panel's box |
+| `d_<name>` (the F-15I) | `modern-iaf/tests/_f15i_manual_shot.gd` (its header has the command) | a display's or the UFC's own drawing; for the HUD the combiner glass in the pilot's view, in flight | none: the caption names the format |
 
 **A panel's picture** is a figure, so it is taken from where every control shows (the orchestrator's brief, 18
 November 2026), with the battery on and the lamp test held, so every lamp and legend is lit:
 
+- The F-15I's overview is 2,560 px wide and closer (`PLACE`, `WIDTH_OF`), so that its boxes and pointers can be read;
+  its HUD draws no symbols there. The seat above its cushion is cut out of the shell (`SHELL_CUT`), so that the stick,
+  the throttles and the consoles show; two panels are marked on one control (`OVERVIEW_ON`).
+- A pointer ends in the middle of its mark. So the mark of a row whose parts stand round bare panel is its first part
+  (`FIRST_PART`: the AERP fittings, the HUD's mode buttons), and the mark of an F-15I light or switch guard is its
+  outer end, clear of its words and of the switch (`_clear_legends`). `MARK_ON` names the part of any other control
+  whose middle lies under a word or a neighbour.
 - The camera stands on the normal of the plane through the marked parts' middles, on the pilot's side, far enough to
-  hold them in 0.8 of the picture at a 30° view. Parts on one line (a row of switches) span no plane: the camera
+  hold them in 0.8 of the picture at a 30° view (`FILL_OF`: less for a panel whose legends stand far outside its
+  controls). Parts on one line (a row of switches) span no plane: the camera
   looks across the line from the eye's side.
 - Its near plane is 4 cm before the nearest marked part, so what stands in the way (the stick, the throttle, the
   ICP's edge before the MFDs' inner buttons, a sill) is cut away without a list of things to hide.

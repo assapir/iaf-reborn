@@ -1,7 +1,5 @@
 #import "src.typ": *
 
-#block-head
-
 Every airspeed in this chapter is a calibrated airspeed (KCAS)#to[section V, "General", page 5-1]. Stores can lower a limit further; the stores' own limits are in @limits-weight.
 
 === Airspeed and Mach limits
@@ -13,7 +11,7 @@ Every airspeed in this chapter is a calibrated airspeed (KCAS)#to[section V, "Ge
 
 === The afterburner's envelope
 
-At low speed and high altitude the engine control limits the afterburner by itself, so the throttle may be moved anywhere in the whole envelope. In region 1 of the chart it lights segments I to IV only; in region 2 it holds the afterburner at segment 1 or stops the segments' sequence#to[section V, figure 5-3, the notes, page 5-4]. The regions lie above about 30,000 ft at the low speeds (read off the chart). The chart is drawn for the F100-PW-220; the -229’s envelope is open.
+At low speed and high altitude the engine control limits the afterburner by itself, so the throttle may be moved anywhere in the whole envelope. In region 1 of the chart it lights segments I to IV only; in region 2 it holds the afterburner at segment 1 or stops the segments' sequence#to[section V, figure 5-3, the notes, page 5-4]. The regions lie above about 30,000 ft at the low speeds (read off the chart). The chart is drawn for the F100-PW-220; the -229's envelope is open.
 
 === Systems limits
 
@@ -35,6 +33,7 @@ Keep the sideslip small while the gear moves. The limits are the flight manual's
   - *Speed.* The #jet.short's limits are 800 KCAS and Mach 2.5. Past the limit the overspeed is counted. Further past it #sym.arrow.r *the structure is damaged:* the master caution, more drag, and from then on it fails sooner. Further still #sym.arrow.r *the structure fails (flutter), and the jet is lost.* The margins are 10~% over the limit to damage and 15~% to flutter, inferred.
   - *Gear.* Moved or flown down past 300 KCAS or Mach 0.65 #sym.arrow.r *the gear is damaged and stays where it is.*
   - *Flaps.* Selected down above 250 KCAS they stay up; down, they blow up past 250 KCAS and come down again below 240 KCAS.
+  - *Tyres.* A main tyre bursts above 225~kt over the ground (inferred from the F-16's limit; @emergency-blown-tyres).
   - *Canopy.* The canopy opens and closes with #row("CANOPY") in flight too; the sim gives an open canopy no airload.
   - #term("Not modelled"): the lower limits with the conformal tanks, wing tanks or stores, the gear's 250 KCAS with stores, the gear's and flaps' load-factor limits, the afterburner's regions, the intakes.
 ]

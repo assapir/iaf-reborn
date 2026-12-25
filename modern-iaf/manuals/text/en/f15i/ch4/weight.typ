@@ -1,7 +1,5 @@
 #import "src.typ": *
 
-#block-head
-
 === Weight
 
 The greatest weight for flight, ground operation and landing is 81,000 lb. At a heavy weight avoid abrupt nose-wheel steering, make turns at a practical radius and keep off rough taxiways and runways, or the tyres can be damaged#to[section V, "Gross weight limitations", page 5-9].

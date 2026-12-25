@@ -56,7 +56,7 @@ chapters:
   - {id: ejection, title: Ejection, sim: part, file: f15i/ch3/ejection.typ}
 - id: limits
   title: Limits
-  intro: The real jet's operating limits. A limit the sim does not enforce is marked.
+  intro: "The operating limits of the F-15E, from its public flight manual; that they hold for the Ra'am is inferred. A limit the sim does not enforce is marked."
   sections:
   - {id: limits-engine, title: "Engine and fuel limits", sim: part, file: f15i/ch4/engine.typ}
   - {id: limits-airspeed, title: "Airspeed, Mach and systems limits", sim: part, file: f15i/ch4/airspeed.typ}
@@ -64,7 +64,7 @@ chapters:
   - {id: limits-weight, title: "Weight, centre of gravity and stores limits", sim: part, file: f15i/ch4/weight.typ}
 - id: handling
   title: Flight characteristics
-  intro: How the jet behaves through its envelope, and its performance.
+  intro: "How the jet behaves through its envelope, and its performance. The real jet's figures are the F-15E's, from its public flight manual; that they hold for the Ra'am is inferred."
   sections:
   - {id: handling-general, title: "Handling with the control augmentation system", sim: part, file: f15i/ch5/general.typ}
   - {id: handling-high-aoa, title: "Stalls, departures and spins", sim: part, file: f15i/ch5/high-aoa.typ}
@@ -73,7 +73,7 @@ chapters:
   - {id: handling-performance, title: "Performance", sim: part, file: f15i/ch5/performance.typ}
 - id: avionics
   title: Weapons and avionics
-  intro: Each control and display, then each weapon's employment procedure, as the F-15E's flight manual gives them. Where that manual refers to the avionics manual, which is not public, the section says so.
+  intro: "Each control and display, then each weapon's employment procedure. The controls, the displays, the HUD, the radios and the navigation are the F-15E's, from its public flight manual; that the Ra'am's are the same is inferred. The radar, the pods, the electronic warfare and the weapons are in the avionics manual, TO 1F-15E-34-1-1, which is not public: those sections hold what other sources say, and mark the rest open."
   sections:
   - {id: hotas, title: The stick and throttle switches, sim: part, file: f15i/ch6/hotas.typ}
   - {id: displays, title: The multipurpose displays, sim: part, file: f15i/ch6/displays.typ}

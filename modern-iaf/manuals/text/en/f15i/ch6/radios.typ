@@ -1,7 +1,5 @@
 #import "src.typ": *
 
-#to-line
-
 === Intercom
 
 The intercom (ICS) connects the two crew members and the ground crew, through a receptacle and a volume knob on the jet's outside. The controls are on the remote intercom control panel in the front cockpit and the intercom set control panel in the rear: the ICS volume knob and the MIC switch (RAD ORIDE, ON, OFF). RAD ORIDE lowers the radio in favour of the intercom; the voice warnings are not lowered, and neither are the tones of yaw rate, angle of attack, unsafe landing, over-g and TEWS launch#to[section I, "Intercom system", "Intercom controls"].

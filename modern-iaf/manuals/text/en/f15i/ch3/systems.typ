@@ -18,7 +18,7 @@ Treat any odour you cannot name as toxic, and do not take the air conditioning's
 #in-sim[#term("Not modelled"): smoke and fire in the cockpit.]
 
 === Canopy unlocked or lost <emergency-canopy>
-#state("none")
+#state("part")
 
 The CANOPY UNLOCKED caution means the lock has moved to unlocked, or the canopy's initiator lanyard has come off: slow below 250 kt, turn the emergency vent handle below 25,000 ft, and move the canopy control handle fully forward. With the canopy gone the radio may still work up to about 400 kt, but slow as much as you can and keep inside the cockpit's shelter; the rear seat has the worst of the wind. Slow to 200 kt at most, descend as low as practical, and land as soon as practical#to[section III, "Canopy unlocked inflight/loss of canopy", page 3-20].
 
@@ -40,7 +40,7 @@ The EMER BST ON and BST SYS MAL cautions together tell how the emergency boost p
 
 With every boost pump out, the engines get fuel by gravity only, the fuel can boil, and one or both engines are likely to flame out, most of all in the first 30 seconds, above 15,000 ft and at low power. Cooler fuel and a lower height help; more fuel flow cools it fastest. With one boost pump left, fly as low as practical below 30,000 ft at a high power short of afterburner, and land as soon as practical. With none: if possible, hold high power for 3 minutes, descend with both throttles at military, then keep one at military and bring the other back toward IDLE as the descent needs; reduce the electrical load; keep the throttles split until the landing pattern#to[section III, "Fuel boost pumps inoperative", pages 3-20B and 3-20C].
 
-#in-sim[#term("Not modelled"): the boost pumps.]
+#in-sim[#term("Not modelled"): the boost pumps' faults. EMER BST ON and BST SYS MAL come on with the emergency generator (@electrical).]
 
 === Fuel transfer and fuel leaks <emergency-fuel>
 #state("part")
@@ -59,7 +59,7 @@ With every boost pump out, the engines get fuel by gravity only, the fuel can bo
 ]
 
 === Generator failure <emergency-generator>
-#state("part")
+#state("full")
 
 #idx("Generator failure")A failed generator shows as the L GEN or R GEN caution. The emergency generator comes on and drives the emergency boost pump (EMER BST ON); with BST SYS MAL as well, the emergency generator has probably failed too. One generator carries the jet's normal flight load. Check the hydraulic lights and gauges for a failed #term("AMAD"), and the engine's figures for a stall or a flame-out#to[section III, "Generator failure", page 3-23].
 
@@ -120,7 +120,7 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
   - #row("CAS_PITCH"), #row("CAS_ROLL"), #row("CAS_YAW"), #row("PITCH_RATIO") and #row("TO_TRIM") work as in @flight-controls.
   - Damage to the flight controls #sym.arrow.r *the console says "Total flight control": the control surfaces stay where they are, and the stick does nothing.* Eject.
   - A course's check ride can give a trim runaway #sym.arrow.r *the roll trim runs to its stop and the trim switch has no effect.* Hold the stick against the roll and land.
-  - #term("Not modelled"): the CAS's three channels and their failures, the rudder cables.
+  - #term("Not modelled"): the CAS's three channels and its failures by itself, the rudder cables.
 ]
 
 === Speed brake and boarding steps <emergency-speed-brake>

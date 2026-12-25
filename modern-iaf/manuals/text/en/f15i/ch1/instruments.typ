@@ -2,6 +2,11 @@
 
 The jet's main flight data are on the #term("HUD") and on the displays: the attitude director (ADI) and the horizontal situation indicator (HSI) can be shown on any #term("MPD") or #term("MPCD")#to[section I, "Attitude director indicator (ADI)" and "Horizontal situation indicator (HSI)"]. Standby instruments back them up in both cockpits. Their data come from the pitot-static system and the air data computer#to[section I, "Pitot-static system" and "Air data computer"].
 
+#grid(columns: (1fr, 1fr), column-gutter: 14pt,
+  display("adi", [The ADI format, on the right MPD.], width: 100%),
+  display("hsi", [The HSI format, steering to a point.], width: 100%),
+)
+
 === Air data
 
 Each side of the forward fuselage has a pitot-static mast, and each intake has its own pitot mast and static port, so each intake's controller gets its own side's data. The pitot heat switch (ON, OFF) on the right console, #row("ANTI_ICE_PITOT"), heats all four probes#to[section I, "Pitot-static system" and "Pitot heat switch"].

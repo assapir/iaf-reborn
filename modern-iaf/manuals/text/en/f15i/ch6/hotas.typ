@@ -1,12 +1,10 @@
 #import "src.typ": *
 
-#to-line
-
 The F-15E's stick and throttles carry the switches that work the sensors, the weapons and the displays, so that the crew's hands stay on them. The front stick holds the weapon release button, castle switch, trim switch, gun trigger, nosewheel steering button, paddle switch and auto acquisition switch. The throttles hold the communications switch, BOAT switch, speed brake switch, weapon mode select switch, COOLIE switch, target designator controller (TDC), laser fire button, thumbwheel and pinky switch#to[section I, "Front cockpit controls", figures 1-13 and 1-14, pages 1-45 to 1-51].
 
 === The stick
 
-#table(columns: (24%, 1fr), table.header[*Switch*][*Action*],
+#grid-table((24%, 1fr), ([Switch], [Action]),
   [Weapon release button], [Pressed: the weapon system's release and consent#to[figure 1-13 sheet 2, page 1-45]. With the VTRS selected, the programmed recording enable.],
   [Castle switch], [Forward or aft scrolls the displays. Aft, left or right scrolls the formats of the #term("MPCD"), the left #term("MPD") or the right MPD. Pressed and released, then moved within two seconds toward a display or the #term("HUD"), it takes command of the display (@displays). With the NAV FLIR on, with the throttle's COOLIE switch down, it snaps the look down, up, left or right. With the MASTER CAUTION light pressed at the same time, aft, left and right choose the MPCD, the left MPD or the right MPD (the caution control)#to[figure 1-13 sheet 2, page 1-45; section I, "Take command operation"].],
   [Trim switch], [Nose down or up, left or right wing down; pressed, the countermeasures dispenser's manual program 1#to[figure 1-13 sheet 2, page 1-45].],
@@ -18,7 +16,7 @@ The F-15E's stick and throttles carry the switches that work the sensors, the we
 
 === The throttles
 
-#table(columns: (24%, 1fr), table.header[*Switch*][*Action*],
+#grid-table((24%, 1fr), ([Switch], [Action]),
   [Communications switch], [Forward: transmit on radio 1 or radio 3; aft: transmit on radio 2 or radio 4#to[figure 1-14 sheet 2, page 1-49].],
   [BOAT switch], [Forward on the air-to-air radar and on a guided air-to-ground weapon: missile reject. Aft: undesignate the target; on the HRM, RBM and BCN set, undesignate the target or the PSL#to[figure 1-14 sheet 2, page 1-49].],
   [Speed brake switch], [Forward retracts; aft extends; the centre holds#to[figure 1-14 sheet 2, page 1-49].],
@@ -35,7 +33,7 @@ The rear cockpit's stick has a paddle switch, a weapon release button, a trim sw
 #in-sim[
   - The stick and the throttle are drawn and move: the stick tilts with the sim's stick keys or the joystick, and both throttles slide together with the throttle keys or the joystick's axis. Each switch on the grips is drawn and is pressed while a key of its function is held; the thumbwheel turns with the antenna elevation keys.
   - Each switch works on the key of the same function; the Keys screen's label names the F-15 switch:
-    #table(columns: (30%, 1fr), stroke: none, inset: (x: 5pt, y: 3pt),
+    #table(columns: (30%, 1fr), stroke: none, inset: (x: 5pt, y: 6pt),
       fill: (_, y) => if calc.even(y) { paper },
       table.header[*Switch*][*Key*],
       [Castle switch], [The DMS keys for moves, and #key("Castle switch pressed") (@displays). With #key("MASTER CAUTION (held; F-15I: with the castle switch, moves the MPD cautions)") held, left, right or aft moves the cautions to that display (@warnings).],

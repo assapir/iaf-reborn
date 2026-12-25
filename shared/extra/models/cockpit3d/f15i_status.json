@@ -619,28 +619,28 @@
 "note": "The sim has no nuclear weapons."
 },
 "GND_PWR_1": {
-"status": "works",
-"note": "AUTO (centre), ON (up), the third position down de-energizing its group (TO p. 1-20; which end is which is inferred). The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
+"status": "moves",
+"note": "The switch keeps its position; the sim has no effect for its group on external power."
 },
 "GND_PWR_2": {
-"status": "works",
-"note": "AUTO, ON (TO p. 1-20): ON lets external power feed its group of systems. The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
+"status": "moves",
+"note": "The switch keeps its position; the sim has no effect for its group on external power."
 },
 "GND_PWR_3": {
-"status": "works",
-"note": "AUTO, ON (TO p. 1-20): ON lets external power feed its group of systems. The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
+"status": "moves",
+"note": "The switch keeps its position; the sim has no effect for its group on external power."
 },
 "GND_PWR_4": {
-"status": "works",
-"note": "AUTO, ON (TO p. 1-20): ON lets external power feed its group of systems. The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
+"status": "moves",
+"note": "The switch keeps its position; the sim has no effect for its group on external power."
 },
 "GND_PWR_CC": {
 "status": "works",
-"note": "AUTO (centre), ON (up), the third position down de-energizing its group (TO p. 1-20; which end is which is inferred). The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
+"note": "AUTO, ON, OFF (which end is which is inferred): OFF takes the central computer's power, so the HUD draws its back-up mode."
 },
 "GND_PWR_PACS": {
-"status": "works",
-"note": "AUTO (centre), ON (up), the third position down de-energizing its group (TO p. 1-20; which end is which is inferred). The sim keeps the switch's position; of the panel, only MPDP/AIU 1 changes what the sim shows."
+"status": "moves",
+"note": "The switch keeps its position; the sim has no effect for its group on external power."
 },
 "GND_PWR_MPDP": {
 "status": "works",

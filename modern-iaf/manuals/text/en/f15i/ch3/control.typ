@@ -21,5 +21,4 @@ Do not move the throttles unless in afterburner; in afterburner, bring them back
   - The jet departs and spins as its flight model flies it: the limiter keeps the jet below its angle-of-attack limit, so a departure takes a load or a manoeuvre the limiter cannot hold (inferred: the control laws are the F-16’s).
   - The control laws hold the angle of attack under their limit: 25.2° (@handling-high-aoa).
   - The yaw-rate departure tone sounds as above: 900~Hz from 30° a second of yaw, beeping faster to 60° a second, with the gear up (@ows). It stops when the yaw rate falls below 30° a second; it does not fail.
-  - #term("Not modelled"): the auto-roll by name.
 ]

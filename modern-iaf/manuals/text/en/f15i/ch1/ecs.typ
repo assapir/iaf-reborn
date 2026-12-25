@@ -6,12 +6,12 @@ The environmental control system (#term("ECS")) gives conditioned air and pressu
 
 The air conditioning control panel on the right console holds:
 
-#table(columns: (24%, 1fr), table.header[*Control*][*Positions and effect*],
-  [Air source knob], [BOTH: bleed air from both engines. L ENG shuts off the right engine's bleed air, R ENG the left's, OFF both. With OFF, the avionics' cooling goes to ram air and may overheat; watch the ECS caution#to[section I, "Air source knob"].],
+#grid-table((24%, 1fr), ([Control], [Positions and effect]),
+  [#row("AIR_SOURCE")], [BOTH: bleed air from both engines. L ENG shuts off the right engine's bleed air, R ENG the left's, OFF both. With OFF, the avionics' cooling goes to ram air and may overheat; watch the ECS caution#to[section I, "Air source knob"].],
   [Air flow selector], [MAX, NORM, MIN: the cockpit's flow at the pilot's choice; the step from MIN to MAX is not always felt.],
   [Cabin temperature knob and switch], [The switch AUTO holds the temperature set on the knob; MANUAL lets the knob change it without holding it; OFF turns off the cockpit air, the avionics air and the anti-fog, puts the avionics on ram air, and leaves the canopy seal, the fuel pressurisation, the radar waveguide, the anti-g and the windshield anti-ice working#to[section I, "Cockpit temperature control"].],
-  [Anti-fog switch], [NORMAL, HOT or COLD (the cockpit temperature knob then sets the air's temperature, from colder to hotter than normal); electrically held, it returns to NORMAL when power is lost.],
-  [Emergency vent handle (right main instrument sub-panel)], [Turned 45° counterclockwise, it dumps the cabin pressure; drawn out, it shuts off the ECS air to the cockpit, sends all cooling air to the avionics and lets ram air into the cockpit, in proportion to how far the handle is drawn; at full travel it locks. Pushed in and turned clockwise, it restores normal operation. Drawn, it selects hot anti-fog air#to[section I, "Emergency vent control"].],
+  [#row("ANTI_FOG")], [NORMAL, HOT or COLD (the cockpit temperature knob then sets the air's temperature, from colder to hotter than normal); electrically held, it returns to NORMAL when power is lost.],
+  [#row("EMER_VENT"), on the right of the main instrument panel], [Turned 45° counterclockwise, it dumps the cabin pressure; drawn out, it shuts off the ECS air to the cockpit, sends all cooling air to the avionics and lets ram air into the cockpit, in proportion to how far the handle is drawn; at full travel it locks. Pushed in and turned clockwise, it restores normal operation. Drawn, it selects hot anti-fog air#to[section I, "Emergency vent control"].],
 )
 
 === Pressure
@@ -34,7 +34,7 @@ The engine anti-ice is described with the engines (@engine). The windshield anti
   - *Temperature and anti-g.* TEMP AUTO holds the knob's temperature, MAN lets the outside air pull on it. The ANTI-G TEST button fills the suit. A cockpit above 30 °C or below 10 °C is called out.
   - *Hypoxia.* The view narrows into a tunnel before consciousness is lost.
   - *Fog and vent.* The windshield fogs when the air is much warmer than the glass and no hot air reaches it; #row("ANTI_FOG") at HOT clears it fast. #row("EMER_VENT") pulled dumps the cabin's pressure, shuts off the cockpit's ECS air and sends hot air to the windshield.
-  - The windshield anti-ice and the pitot heat switches are drawn and move only: the sim has no icing (#row("ANTI_ICE_WSHLD"), #row("ANTI_ICE_PITOT")).
+  - *Icing.* The sim has none: #row("ANTI_ICE_WSHLD") and #row("ANTI_ICE_PITOT") move only.
   - *Caution.* OXY LOW shows on the displays with MASTER CAUTION when the gauge reads under 4 litres, in the test too (@warnings).
   - #term("Not modelled"): the avionics' cooling, the ECS, bleed air and display flow cautions.
 ]

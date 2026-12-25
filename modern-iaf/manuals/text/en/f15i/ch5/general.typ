@@ -1,7 +1,5 @@
 #import "../ch4/src.typ": *
 
-#block-head
-
 The #jet.short's flight controls are hydraulic and mechanical, with the control augmentation system (#term("CAS")) on top of them in pitch, roll and yaw (@flight-controls)#to[section I, "Flight control system", page 1-24]. The CAS shapes how the jet answers the stick; when an axis of it fails, the mechanical controls still fly the jet, with other handling. This section gives the handling with the CAS on, and how it changes with each failure#to[section VI, "Handling qualities", page 6-1].
 
 === Pitch

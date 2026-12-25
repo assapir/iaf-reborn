@@ -1,7 +1,7 @@
 #import "src.typ": *
 
 === Abort <emergency-abort>
-#state("part")
+#state("full")
 
 #idx("Abort")Whether to stop or to go on depends on the runway (what is left, its surface, the arresting gear, what stands beside and beyond it, the wind and the weather). It also depends on the jet (weight, stores, the emergency, speed, the flight's priority) and what stops it (brakes, speed brake, hook, jettisoning stores, shutting the engines down). The jet's take-off is short, so an abort is seldom a problem, but an early decision gives the best conditions. Once in the air with enough runway left, an abort can still be considered#to[section III, "Abort", page 3-7].
 
@@ -11,7 +11,7 @@
 + If the brakes may be hot: the brake overheat procedure (@emergency-brake-overheat)#to[section III, "Abort", page 3-7].
 
 #in-sim[
-  - The throttles to idle and the wheel brakes stop the jet; the speed brake opens on the ground: the brakes fade past 48 million ft-lb a brake, the energy of a stop from about 161 kt at about 83,500 lb.
+  - The throttles to idle, the wheel brakes and the speed brake stop the jet. The brakes fade past 48 million ft-lb a brake, the energy of a stop from about 161 kt at about 83,500 lb.
   - #row("HOOK") lowers the hook; where the runway has an arresting cable, the hook catches it at up to 165~kt over the ground (@gear).
 ]
 
@@ -38,7 +38,7 @@ Two controls jettison the stores: the emergency jettison button on the front ins
 ]
 
 === Asymmetric thrust departure prevention system <emergency-atdps-takeoff>
-#state("part")
+#state("full")
 
 The #term("ATDPS") guards against the yaw of a large thrust loss on one engine at high dynamic pressure: it puts both engines in their secondary mode until the jet leaves that region#to[section I, "Asymmetric thrust departure prevention system (ATDPS)"] (@engine). When its ATDP caution is on, the loss of an afterburner or a change to the secondary mode on one engine can take thrust off both engines: follow the engine control malfunction procedure (@emergency-engine-control)#to[section III, "Asymmetric thrust departure prevention system (ATDPS) failure", page 3-8].
 
@@ -75,14 +75,14 @@ With the #term("CAS") on, a pitch ratio failure is unlikely to make the jet hard
 #in-sim[The pitch ratio and the CAS work as in @flight-controls; a failure of the pitch ratio itself is #term("not modelled").]
 
 === Tyre failure on take-off <emergency-tyre-takeoff>
-#state("none")
+#state("part")
 
 A blown tyre is hard to notice in the cockpit. If you suspect it or know it:
 
 - To stop: abort, anti-skid switch to PULSER.
 - To go on: do not raise the gear, and follow the blown tyres procedure (@emergency-blown-tyres)#to[section III, "Tire failure during takeoff", page 3-9].
 
-#in-sim[#term("Not modelled"): the tyres.]
+#in-sim[As @emergency-blown-tyres.]
 
 === Landing gear fails to retract <emergency-gear-retract>
 #state("part")

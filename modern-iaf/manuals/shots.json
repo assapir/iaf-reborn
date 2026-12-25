@@ -3,7 +3,7 @@
 "jets": {
 "f16": {"mission": 2011, "shots": "f16"},
 "f35i": {"mission": 2031, "shots": "f35i", "legends": "nose"},
-"f15i": {"mission": 2049, "shots": "f15i", "legends": "nose"},
+"f15i": {"mission": 2049, "shots": "f15i", "legends": "nose", "places": {"EJECT_HANDLE": [0.119, 0.812, -5.595, 0.02]}},
 "f15c": {"mission": 3115, "shots": "f15c", "legends": "nose", "places": {"caution_0_0": [0.2131, 0.9001, -5.6958], "caution_0_1": [0.2131, 0.8955, -5.6935], "caution_0_3": [0.2131, 0.8863, -5.6889], "caution_0_4": [0.2131, 0.8817, -5.6866], "caution_0_5": [0.2131, 0.8772, -5.6842], "caution_0_12": [0.2131, 0.845, -5.6681], "caution_0_14": [0.2131, 0.8358, -5.6634], "caution_1_0": [0.2261, 0.8909, -5.6912], "caution_1_1": [0.2261, 0.8863, -5.6889], "caution_1_2": [0.2261, 0.8817, -5.6866], "caution_1_3": [0.2261, 0.8772, -5.6842], "caution_1_10": [0.2261, 0.845, -5.6681], "caution_2_1": [0.2391, 0.868, -5.6796], "caution_2_6": [0.2391, 0.845, -5.6681], "caution_2_7": [0.2391, 0.8404, -5.6658], "UFCD_SIDE": [0.0295, 1.0629, -5.6283], "UFCD_DIGITS": [-0.042, 1.0775, -5.6249], "UFCD_CLR": [-0.0284, 1.0503, -5.6313], "UFCD_MRK": [-0.0214, 1.0834, -5.6236], "UFCD_MENU": [-0.0444, 1.0254, -5.637], "UFCD_DAT": [-0.0444, 0.9977, -5.6435], "EJECT_HANDLE": [0.118, 0.82, -5.6, 0.025], "SBY_ADI_ball": [-0.0004, 0.8361, -5.7]}}
 },
 "shots": {
@@ -24,13 +24,20 @@
 "cmds": ["RWR_50_switch", "JMR_50_switch", "MWS_50_switch", "01_50_switch", "02_50_switch", "CH_50_switch", "FL_50_switch", "MODE_50_knob", "PRGM_50_knob"]
 },
 "f15i": {
-"engine_panel": ["GEN_L", "GEN_R", "EMER_GEN", "ENG_CONTR_L", "ENG_CONTR_R", "JFS", "ENG_MASTER_L", "ENG_MASTER_R"],
+"engine_panel": ["GEN_L", "GEN_R", "EMER_GEN", "ENG_CONTR_L", "ENG_CONTR_R", "JFS", "ENG_MASTER_L", "ENG_MASTER_R", "EXT_PWR"],
 "lower_right": ["JFS_HANDLE", "BRAKE_HOLD"],
 "lower_left": ["gear_handle", "HOOK", "PITCH_RATIO"],
-"left_fwd": ["CAS_PITCH", "CAS_ROLL", "CAS_YAW", "TO_TRIM", "ANTI_SKID", "LAND_TAXI", "FLAP"],
-"left_aft": ["INS", "RADAR", "TF_RADAR", "RDR_ALT", "NAV_FLIR", "JTIDS"], "avionics": ["PWR_MPD_L", "PWR_MPCD", "PWR_MPD_R", "HUD_BRT"],
-"right_console": ["OXY_SUPPLY", "ANTI_ICE_WSHLD", "ANTI_ICE_PITOT", "ANTI_ICE_ENG", "LT_TEST"],
-"front": ["MASTER_ARM", "FIRE_EXT", "lamp_master_caution_0"],
+"left_fwd": ["CAS_PITCH", "CAS_ROLL", "CAS_YAW", "TO_TRIM", "ANTI_SKID", "LAND_TAXI"],
+"flap": ["FLAP"],
+"left_aft": ["INS", "RADAR", "TF_RADAR", "RDR_ALT", "NAV_FLIR", "JTIDS"],
+"avionics": ["PWR_MPD_L", "PWR_MPCD", "PWR_MPD_R"],
+"hud_brt": ["HUD_BRT", "HUD_SYM", "HUD_DAY", "HUD_TEST", "HUD_VID_BRT", "HUD_VID_CONT"],
+"oxygen": ["OXY_SUPPLY", "OXY_EMERG", "OXY_100"],
+"anti_ice": ["ANTI_ICE_WSHLD", "ANTI_ICE_PITOT", "ANTI_ICE_ENG"],
+"lamp_test": ["LT_TEST", "LT_CONSOLE", "LT_INST", "LT_FLOOD"],
+"master_arm": ["MASTER_ARM"],
+"fire_test": ["FIRE_EXT", "lamp_amad_fire", "lamp_eng_fire_0", "lamp_eng_fire_1"],
+"master_caution": ["lamp_master_caution_0"],
 "canopy": ["CANOPY"],
 "fuel": ["SLIPWAY", "FUEL_CFT", "FUEL_EXT_WING", "FUEL_EXT_CTR"]
 },
