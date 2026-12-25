@@ -121,8 +121,8 @@ fn main() -> Result<()> {
     let game = iaf_setup::Game::checkout(&repo);
     let guide_assets = assets.clone();
     // --redo-all renders every guide picture and makes every PDF again.
-    let render = |pr: &dyn Progress, cancel: &AtomicBool| {
-        let o = iaf_setup::GuideOptions { force: redo_all, ..Default::default() };
+    let render = |part, pr: &dyn Progress, cancel: &AtomicBool| {
+        let o = iaf_setup::GuideOptions { part, force: redo_all, ..Default::default() };
         iaf_setup::make_guides(&repo, &guide_assets, &game, &o, pr, cancel)
     };
     let ctx = Ctx {

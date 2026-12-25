@@ -6,7 +6,8 @@
 //! A shot whose picture is up to date (its stamp, `<name>.stamp` beside it) is skipped. The stamp covers the shot's
 //! entry in <jet>.shots.json, the shot script (in a checkout), Godot's version, the frame size and the data
 //! (assets/install and assets/converted, the path and size of every file a shot can show: `shown`). Other game
-//! code changes do not re-render (so setup runs again without rendering): `force` does.
+//! code changes do not re-render (so setup runs again without rendering): `force` does. A night shot (`hour` in its
+//! entry) also shows the city lights, which the scenery step makes last: its stamp holds the scenery's manifests too.
 
 use anyhow::{Context, Result, bail};
 use iaf_tools::progress::Progress;
@@ -51,12 +52,24 @@ fn project_args(repo: &Path) -> Vec<String> {
     if p.join("project.godot").is_file() { vec!["--path".into(), p.to_string_lossy().into_owned()] } else { vec![] }
 }
 
+/// Which part of the guides a setup step makes: the night pictures wait for the scenery, the others do not.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Part {
+    #[default]
+    All,
+    /// The pictures by day.
+    Day,
+    /// The pictures by night, then the PDFs.
+    Night,
+}
+
 /// What to make: `jets` (empty: every guide), only the shots `only` (empty: all), `force` remakes what is up to date.
 #[derive(Clone, Debug, Default)]
 pub struct Options {
     pub jets: Vec<String>,
     pub only: Vec<String>,
     pub force: bool,
+    pub part: Part,
 }
 
 /// The guides' pictures, then their PDFs.
@@ -71,6 +84,9 @@ pub fn make(
     let docs = repo.join("docs/guides");
     let jets = if o.jets.is_empty() { iaf_tools::guide_pdf::all(&docs) } else { o.jets.clone() };
     shots(&docs, assets, game, &Options { jets: jets.clone(), ..o.clone() }, pr, cancel)?;
+    if o.part == Part::Day {
+        return Ok(());
+    }
     iaf_tools::guide_pdf::make(&docs, assets, &jets, o.force, pr)
 }
 
@@ -114,7 +130,7 @@ fn data_files(assets: &Path) -> Vec<(String, u64)> {
     v
 }
 
-/// The guides' own output and what every shot's settings leave out.
+/// The guides' own output and what every shot's settings leave out (but the city lights by night: [`lights`]).
 const UNSEEN: &[&str] = &["converted/guides", "converted/scenery", "converted/roads", "converted/models"];
 /// The towns' names (the scenery step writes them): no shot shows them.
 const PLACES: &str = "converted/terrain/theatre/places.json";
@@ -152,6 +168,22 @@ fn old_hashes(renderer: &[u8], files: &[(String, u64)]) -> [String; 4] {
     })
 }
 
+/// Whether the shot `e` shows the ground by night (the F-35I's `panel_night` looks over the sea: no town's lights).
+fn night(e: &serde_json::Value) -> bool {
+    !e["hour"].is_null()
+}
+
+/// What the city lights of a night shot were made from: the scenery's manifests (none without the scenery).
+fn lights(assets: &Path) -> String {
+    let mut h = Sha256::new();
+    for f in ["manifest.json", "lights/manifest.json", "theatre.json"] {
+        let b = std::fs::read(assets.join("converted/scenery").join(f)).unwrap_or_default();
+        h.update(format!("{f} {}\n", b.len()));
+        h.update(b);
+    }
+    format!("{:x}", h.finalize())
+}
+
 /// `objects`: the size [`OBJECTS`] counts with.
 fn hash<'a>(renderer: &[u8], files: impl Iterator<Item = &'a (String, u64)>, objects: u64) -> String {
     let mut h = Sha256::new();
@@ -185,6 +217,7 @@ fn shots(docs: &Path, assets: &Path, game: &Game, o: &Options, pr: &dyn Progress
     let renderer = renderer(&repo_script, game, &size);
     let files = data_files(assets);
     let build = build_hash(&renderer, &files, assets);
+    let lights = lights(assets);
     let old = std::cell::LazyCell::new(|| old_hashes(&renderer, &files));
     let out = assets.join("converted/guides/shots");
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
@@ -198,16 +231,18 @@ fn shots(docs: &Path, assets: &Path, game: &Game, o: &Options, pr: &dyn Progress
         let mut names = vec![];
         for e in list.as_array().into_iter().flatten() {
             let name = e["name"].as_str().unwrap_or("").to_string();
-            if !o.only.is_empty() && !o.only.contains(&name) {
+            let night = night(e);
+            if !o.only.is_empty() && !o.only.contains(&name) || o.part == if night { Part::Day } else { Part::Night } {
                 continue;
             }
             let of = |build: &str| format!("{:x}", Sha256::digest(format!("{build}{e}").as_bytes()));
-            let stamp = of(&build);
+            let stamp = if night { of(&format!("{build}{lights}")) } else { of(&build) };
             let pic = out.join(jet).join(&name);
             let mark = pic.with_extension("stamp");
             let was = std::fs::read_to_string(&mark).ok().filter(|_| !o.force && pic.with_extension("png").is_file());
             let current = was.as_ref() == Some(&stamp);
-            if current || was.is_some_and(|w| old.iter().any(|b| of(b) == w)) {
+            // An old stamp of a night picture does not say whether the lights were there.
+            if current || was.is_some_and(|w| !night && old.iter().any(|b| of(b) == w)) {
                 if !current {
                     std::fs::write(&mark, &stamp).with_context(|| format!("{}", mark.display()))?;
                 }
@@ -510,6 +545,52 @@ mod tests {
         assert_eq!(now(), first, "nothing a shot shows");
         put("converted/imagery/mapi2015/L1/c_1_2.jpg", "another photo");
         assert_ne!(now(), first, "a tile");
+        std::fs::remove_dir_all(&a).unwrap();
+    }
+
+    /// A picture by day with a stamp of the form before stays and gets today's; one by night is made again, and again
+    /// when the city lights come. `Part` tells them apart. The run is cancelled, so a picture to make is an error and
+    /// no game starts.
+    #[test]
+    fn old_stamps_count_by_day_only() {
+        let a = std::env::temp_dir().join(format!("iaf-guide-shots-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&a);
+        let (docs, assets) = (a.join("repo/docs/guides"), a.join("assets"));
+        let out = assets.join("converted/guides/shots/f16");
+        for d in [&docs, &out, &assets.join("install"), &assets.join("converted/scenery/lights")] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::fs::write(assets.join("install/iaf.ibx"), "x").unwrap();
+        std::fs::write(assets.join("converted/keys.stamp"), "in the form before only").unwrap();
+        let list = serde_json::json!([{"name": "hud", "mission": 231}, {"name": "night", "mission": 231, "hour": 1}]);
+        std::fs::write(docs.join("f16.shots.json"), list.to_string()).unwrap();
+        let game = Game { exe: a.join("no-game"), args: vec![] };
+        let size = std::env::var("GUIDE_SIZE").unwrap_or_else(|_| SIZE.into());
+        let files = data_files(&assets);
+        let old = &old_hashes(&renderer(&a.join("no-script"), &game, &size), &files)[1];
+        let mark = |n: &str| out.join(format!("{n}.stamp"));
+        for (e, n) in list.as_array().unwrap().iter().zip(["hud", "night"]) {
+            std::fs::write(out.join(format!("{n}.png")), "x").unwrap();
+            std::fs::write(mark(n), format!("{:x}", Sha256::digest(format!("{old}{e}")))).unwrap();
+        }
+        let was = std::fs::read_to_string(mark("hud")).unwrap();
+        let run = |part: Part| {
+            let o = Options { jets: vec!["f16".into()], part, ..Default::default() };
+            shots(&docs, &assets, &game, &o, &iaf_tools::progress::Stdout, &AtomicBool::new(true))
+        };
+        run(Part::Day).unwrap();
+        let now = std::fs::read_to_string(mark("hud")).unwrap();
+        assert_ne!(now, was, "today's form");
+        run(Part::Day).unwrap();
+        assert!(run(Part::Night).is_err() && run(Part::All).is_err(), "the lights may be missing in it");
+        // Made without the scenery, it stays until the lights are there.
+        let build = build_hash(&renderer(&a.join("no-script"), &game, &size), &files, &assets);
+        let stamp = |e: &serde_json::Value| format!("{:x}", Sha256::digest(format!("{build}{}{e}", lights(&assets))));
+        std::fs::write(mark("night"), stamp(&list[1])).unwrap();
+        run(Part::All).unwrap();
+        std::fs::write(assets.join("converted/scenery/lights/manifest.json"), "{}").unwrap();
+        run(Part::Day).unwrap();
+        assert!(run(Part::Night).is_err(), "the lights came");
         std::fs::remove_dir_all(&a).unwrap();
     }
 }

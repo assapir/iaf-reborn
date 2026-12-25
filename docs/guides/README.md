@@ -98,7 +98,11 @@ are never committed. From the checkout, by hand: `target/release/iaf-setup guide
    - A picture whose stamp (`<name>.stamp`: its entry, the shot script, Godot's version, the frame size, the paths and
      sizes of the data a shot can show: `guides.rs` `shown`) still matches is kept. Left out are the scenery, roads and
      detailed models, and what other steps, a flight or Modern IAF's setup add later (compressed tiles, towns' names,
-     marks). A stamp of the form before 25 December 2026 counts too and is rewritten;
+     marks). A picture by day with a stamp of the form before 25 December 2026 is kept and its
+     stamp rewritten.
+     A shot by night has `hour` in its entry and shows the city lights, so its stamp also holds the scenery's
+     manifests. Setup makes the pictures by day in the step `guide-shots`, and those by night with the PDFs in
+     `guides`, after the scenery.
      `--force` renders every one. Other game code is not in the stamp, so a game update keeps the pictures (in a
      release bundle the shot script is inside the game too); the wizard's redo on the Pilot guides step renders them
      again, in a release bundle as in a checkout (`IafSetup.start`: the step's redo sets `force`). A FAIL

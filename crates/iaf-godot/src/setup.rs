@@ -484,11 +484,13 @@ impl IafSetup {
         self.launch(steps.clone(), &header, log_file, prefix, None, move |sink, cancel| {
             // The pictures by this game's own executable (a bundle's, or the checkout's Godot), the PDFs in Rust.
             let game = iaf_setup::Game::this_one(&repo);
-            // A redo of the step (or of everything) renders every picture and makes every PDF again.
-            let force = redo.iter().any(|r| r == "*" || r == "guides");
-            let guides = |pr: &dyn Progress, c: &AtomicBool| {
+            // A redo of the guides (or of everything) renders every picture and makes every PDF again; one of the
+            // pictures by day only those.
+            let day = |p| p == iaf_setup::GuidePart::Day;
+            let guides = |part, pr: &dyn Progress, c: &AtomicBool| {
+                let force = redo.iter().any(|r| r == "*" || r == "guides" || r == "guide-shots" && day(part));
                 let game = game.as_ref().map_err(|e| anyhow::anyhow!("{e:#}"))?;
-                let o = iaf_setup::GuideOptions { force, ..Default::default() };
+                let o = iaf_setup::GuideOptions { part, force, ..Default::default() };
                 iaf_setup::make_guides(&repo, &assets, game, &o, pr, c)
             };
             let ctx = Ctx { assets: assets.clone(), repo: repo.clone(), inputs: i, guides: Some(&guides) };
