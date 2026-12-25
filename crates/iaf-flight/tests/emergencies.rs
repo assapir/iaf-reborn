@@ -426,7 +426,6 @@ fn a_landing_on_two_legs_ends_stopped_and_whole() {
                     gear_down: true,
                     brakes: down,
                     flaps: 1.0,
-                    ..Controls::default()
                 });
                 f.step(1.0 / 60.0);
                 t += 1.0 / 60.0;
