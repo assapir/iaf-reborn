@@ -34,96 +34,96 @@
       {"art": "res://shared/extra/planes/f15c/kills.png", "foot": [0.465, -7.05], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "658": { "name": "טייפון", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 0, 420, 321], "foot": [0.049, -7.48], "height": 0.4815, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 0, 478, 296], "foot": [0.068, -7.48], "height": 0.444, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 400, 190], "foot": [0.375, -6.88], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "663": { "name": "המדליק", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [420, 0, 425, 256], "foot": [0.188, -7.4], "height": 0.384, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [478, 0, 449, 195], "foot": [0.234, -7.4], "height": 0.2925, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 190, 190], "foot": [0.375, -6.915], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "667": { "name": "ציקלון", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 321, 352, 280], "foot": [0.13, -7.38], "height": 0.42, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 296, 380, 228], "foot": [0.169, -7.38], "height": 0.342, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 190, 190], "foot": [0.375, -6.855], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "673": { "name": "העוקץ", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [352, 321, 432, 234], "foot": [0.184, -7.44], "height": 0.351, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [380, 296, 432, 210], "foot": [0.202, -7.44], "height": 0.315, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 190, 190], "foot": [0.405, -6.825], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "678": { "name": "היורה", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 601, 332, 162], "foot": [0.259, -7.42], "height": 0.243, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.36, 0.64]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 524, 395, 154], "foot": [0.265, -7.42], "height": 0.231, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.36, 0.64]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 400, 190], "foot": [0.385, -6.82], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "681": { "name": "רומח", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [332, 601, 375, 204], "foot": [0.207, -7.44], "height": 0.306, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [395, 524, 417, 181], "foot": [0.224, -7.44], "height": 0.2715, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]}
     ] },
     "686": { "name": "הלוהט", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 805, 357, 204], "foot": [0.187, -7.37], "height": 0.306, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 705, 367, 176], "foot": [0.208, -7.37], "height": 0.264, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 400, 190], "foot": [0.355, -6.81], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "689": { "name": "בומרנג", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [357, 805, 415, 166], "foot": [0.245, -7.27], "height": 0.249, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [367, 705, 431, 177], "foot": [0.237, -7.27], "height": 0.2655, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 190, 190], "foot": [0.345, -6.685], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "692": { "name": "גלקסייה", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1009, 400, 233], "foot": [0.165, -7.37], "height": 0.3495, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 882, 425, 176], "foot": [0.208, -7.37], "height": 0.264, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 190, 190], "foot": [0.385, -6.785], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "695": { "name": "הכוכב", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [400, 1009, 380, 158], "foot": [0.202, -7.42], "height": 0.237, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.36, 0.64]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [425, 882, 418, 161], "foot": [0.199, -7.42], "height": 0.2415, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.36, 0.64]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 820, 190], "foot": [0.425, -7.05], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "698": { "name": "שביט", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1242, 376, 173], "foot": [0.23, -7.37], "height": 0.2595, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1058, 373, 175], "foot": [0.229, -7.37], "height": 0.2625, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "848": { "name": "בז", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [376, 1242, 215, 162], "foot": [0.199, -7.24], "height": 0.243, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [373, 1058, 208, 151], "foot": [0.207, -7.24], "height": 0.2265, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 400, 190], "foot": [0.365, -6.71], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "505": { "name": "נחשון", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [591, 1242, 350, 249], "foot": [0.173, -7.37], "height": 0.3735, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [581, 1058, 403, 214], "foot": [0.199, -7.37], "height": 0.321, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "519": { "name": "איתן", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1491, 298, 238], "foot": [0.181, -7.37], "height": 0.357, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1272, 321, 208], "foot": [0.204, -7.37], "height": 0.312, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "525": { "name": "נץ", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [298, 1491, 225, 281], "foot": [0.149, -7.35], "height": 0.4215, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [321, 1272, 176, 269], "foot": [0.158, -7.35], "height": 0.4035, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "530": { "name": "חץ", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [523, 1491, 234, 281], "foot": [0.149, -7.35], "height": 0.4215, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [497, 1272, 241, 221], "foot": [0.194, -7.35], "height": 0.3315, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "541": { "name": "הוק", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1772, 303, 278], "foot": [0.151, -7.37], "height": 0.417, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1541, 332, 215], "foot": [0.199, -7.37], "height": 0.3225, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "552": { "name": "עקב", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [303, 1772, 339, 237], "foot": [0.182, -7.37], "height": 0.3555, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [332, 1541, 315, 198], "foot": [0.211, -7.37], "height": 0.297, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "560": { "name": "צדק", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [642, 1772, 318, 247], "foot": [0.175, -7.37], "height": 0.3705, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [647, 1541, 294, 203], "foot": [0.208, -7.37], "height": 0.3045, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "575": { "name": "מאדים", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 2050, 454, 224], "foot": [0.192, -7.37], "height": 0.336, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1756, 430, 182], "foot": [0.223, -7.37], "height": 0.273, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "583": { "name": "גולן", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [454, 2050, 273, 296], "foot": [0.138, -7.37], "height": 0.444, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [430, 1756, 311, 237], "foot": [0.182, -7.37], "height": 0.3555, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "810": { "name": "פתן", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 2346, 386, 304], "foot": [0.132, -7.42], "height": 0.456, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.36, 0.64]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 1993, 415, 272], "foot": [0.156, -7.42], "height": 0.408, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.36, 0.64]}
     ] },
     "812": { "name": "אפעה", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [386, 2346, 418, 180], "foot": [0.225, -7.37], "height": 0.27, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [415, 1993, 433, 169], "foot": [0.233, -7.37], "height": 0.2535, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "818": { "name": "תמנון", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 2650, 354, 244], "foot": [0.177, -7.37], "height": 0.366, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 2265, 378, 210], "foot": [0.202, -7.37], "height": 0.315, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "828": { "name": "אוח", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [354, 2650, 233, 159], "foot": [0.241, -7.37], "height": 0.2385, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [378, 2265, 272, 147], "foot": [0.25, -7.37], "height": 0.2205, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]}
     ] },
     "832": { "name": "השישי ביוני", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [587, 2650, 405, 318], "foot": [0.071, -7.24], "height": 0.477, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 2475, 388, 331], "foot": [0.062, -7.24], "height": 0.4965, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.1, 0.3, 0.55]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 95, 190], "foot": [0.405, -6.723], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] },
     "840": { "name": "קומנדו", "marks": [
-      {"art": "res://shared/extra/planes/f15c/names.png", "region": [0, 2968, 366, 185], "foot": [0.081, -7.44], "height": 0.2775, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
+      {"art": "res://shared/extra/planes/f15c/names.png", "region": [388, 2475, 378, 172], "foot": [0.091, -7.44], "height": 0.258, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2, "colour": [0.07, 0.17, 0.33]},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 95, 190], "foot": [0.375, -7.372], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2},
       {"art": "res://shared/extra/planes/f15c/kills.png", "region": [0, 0, 610, 190], "foot": [0.375, -7.0], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": 0.2}
     ] }

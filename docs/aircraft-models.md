@@ -459,10 +459,12 @@ The Adir's is low-visibility pale grey, the whole number on each side of the nos
 
 Every single-seat Baz wears its own Hebrew name on the nose, beside its number, and its kill marks, on the left side
 alone (`jets`; the user, 24 December 2026: "in baz it also should change the plane name"). The names are our own
-drawing, `tools/f15baz/names.py`: one alphabet of strokes in the hand the photos show (Hebrew script, leaning forward,
-the line rising aft), set per jet at the size, place and shade of blue its photo shows, or at the fleet's usual
-place where no photo is clear enough to measure. All are in one picture, `names.png` (white on clear, 1.5 mm a
-pixel, 1024 × 3153); the game keeps it in main memory and makes a texture of the names of the jets it draws only
+drawing, `tools/f15baz/names.py`: Hebrew script from a font file (the script's argument; by default Gveret Levin, SIL
+OFL, https://github.com/google/fonts/tree/main/ofl/gveretlevin, kept outside the repo), leaning forward with
+the line rising aft and every letter clear of the next, its strokes widened by a round outline to the weight the photos
+show, set per jet at the size, place and shade of blue its photo shows, or at the fleet's usual place where no photo is
+clear enough to measure. All are in one picture, `names.png` (white on clear, 1.5 mm a
+pixel, 1024 × 2806); the game keeps it in main memory and makes a texture of the names of the jets it draws only
 (about 0.5 MB each). The kill marks are parts of 802's row, `kills.png`: one to four roundels, or the forward half of one
 for a shared kill. The script writes the `jets` block too. Which jet has which name, and what proves it:
 modern-iaf/docs/research/f15baz.md §2.6.

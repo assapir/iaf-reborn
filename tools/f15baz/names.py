@@ -2,52 +2,28 @@
 """The Baz jets' names on the nose, drawn by us (docs/aircraft-models.md §1.6; dev only).
 
 Writes shared/extra/planes/f15c/names.png, every name in one picture (white on clear, 1.5 mm a pixel; the game colours
-it and cuts each jet's out by its `region`), and the `jets` block of f15c.tail.json: each jet's name, its place and its
-kill marks. The letters are strokes in the hand the photos show (Hebrew script, leaning forward, rising aft), one
-alphabet for all; JETS holds what the photos show of each jet (modern-iaf/docs/research/f15baz.md §2.6). 802's name and
-its four kill marks are pictures of their own (crates/iaf-tools/data/f15-livery/).
+it and cuts each jet's out by its `region`), and the `jets` block of f15c.tail.json: each jet's name, its place and
+its kill marks. The letters come from a font file, leaning forward and rising aft as the photos show. The default is
+Gveret Levin (SIL OFL, https://github.com/google/fonts/tree/main/ofl/gveretlevin), expected at FONT below. JETS holds
+what the photos show of each jet (modern-iaf/docs/research/f15baz.md §2.6). 802's name and its four kill marks are
+pictures of their own (crates/iaf-tools/data/f15-livery/).
 
-  python3 -I tools/f15baz/names.py            # needs rsvg-convert
+  python3 -I tools/f15baz/names.py [font.ttf]  # needs ImageMagick and fc-query
 """
-import json, math, os, re, subprocess
+import json, math, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIR = f"{ROOT}/shared/extra/planes/f15c"
 RES = "res://shared/extra/planes/f15c"
+FONT = f"{ROOT}/assets/source/research/f15/fonts/GveretLevin-Regular.ttf"
 STEP = 0.0015  # m a pixel
 WIDTH = 1024  # the picture's, pixels
-SLANT = 0.22  # the letters' lean
-PEN = 0.24  # the stroke's width, in x-heights
-GAP = 0.27  # between two letters, in x-heights
-
-# Each letter's strokes through the points given, x right and y up, the small letters 0 to 1.
-LETTERS = {
-    "א": [[(0.1, 1.0), (0.05, 0.5), (0.0, 0.0)], [(0.72, 0.95), (0.4, 0.72), (0.24, 0.5), (0.45, 0.22), (0.78, 0.02)]],
-    "ב": [[(0.05, 0.93), (0.45, 1.0), (0.72, 0.85), (0.66, 0.4), (0.55, 0.06)], [(-0.05, 0.06), (0.4, 0.03), (0.85, 0.08)]],
-    "ג": [[(0.42, 1.06), (0.5, 0.9), (0.56, 0.7)], [(0.9, 0.76), (0.5, 0.69), (0.1, 0.44), (0.08, 0.12), (0.4, 0.0), (0.82, 0.1)]],
-    "ד": [[(0.0, 0.88), (0.4, 0.92), (0.85, 1.02)], [(0.62, 0.95), (0.6, 0.5), (0.52, 0.0)]],
-    "ה": [[(0.0, 0.86), (0.4, 1.0), (0.74, 0.86), (0.76, 0.5), (0.62, 0.0)], [(0.2, 0.52), (0.17, 0.28), (0.1, 0.02)]],
-    "ו": [[(0.08, 1.0), (0.06, 0.5), (0.0, 0.0)]],
-    "ז": [[(0.58, 1.06), (0.4, 0.8), (0.14, 0.56)], [(0.14, 0.56), (0.5, 0.6), (0.66, 0.42), (0.44, 0.1), (0.1, -0.1), (-0.12, -0.14)]],
-    "ח": [[(0.0, 0.0), (0.12, 0.45), (0.2, 0.98)], [(0.2, 0.98), (0.4, 0.62), (0.52, 0.3), (0.58, 0.0)]],
-    "ט": [[(0.98, 1.22), (0.55, 1.08), (0.18, 0.75), (0.02, 0.35), (0.2, 0.04), (0.55, 0.04), (0.78, 0.35), (0.72, 0.72), (0.52, 0.74)]],
-    "י": [[(0.05, 1.0), (0.05, 0.78), (0.0, 0.5)]],
-    "כ": [[(0.05, 0.92), (0.4, 1.0), (0.66, 0.78), (0.64, 0.3), (0.36, 0.04), (-0.02, 0.08)]],
-    "ל": [[(0.18, 1.8), (0.06, 1.45), (0.04, 0.98)], [(0.04, 0.98), (0.35, 1.02), (0.5, 0.8), (0.36, 0.4), (0.08, 0.0)]],
-    "מ": [[(0.0, 0.0), (0.06, 0.5), (0.08, 0.98)], [(0.08, 0.98), (0.3, 0.55), (0.56, 0.05)], [(0.56, 0.05), (0.66, 0.5), (0.7, 1.0)]],
-    "ם": [[(0.12, 1.0), (0.06, 0.4), (-0.08, -0.35)], [(0.12, 0.95), (0.5, 1.0), (0.72, 0.72), (0.56, 0.22), (0.05, 0.12)]],
-    "נ": [[(0.42, 1.0), (0.44, 0.5), (0.34, 0.1), (0.18, -0.1), (0.02, -0.17)]],
-    "ן": [[(0.12, 1.0), (0.12, 0.2), (0.0, -0.75)]],
-    "ס": [[(0.45, 1.0), (0.12, 0.8), (0.02, 0.38), (0.24, 0.02), (0.58, 0.1), (0.74, 0.5), (0.66, 0.88), (0.4, 1.0)]],
-    "ע": [[(0.05, 0.9), (0.28, 0.6), (0.6, 0.36), (0.52, 0.05), (0.2, 0.03), (0.16, 0.36), (0.45, 0.76), (0.98, 1.02)]],
-    "פ": [[(0.3, 0.62), (0.34, 0.45), (0.14, 0.42), (0.02, 0.68), (0.25, 0.96), (0.62, 0.92), (0.8, 0.55), (0.58, 0.12), (0.12, -0.02)]],
-    "צ": [[(0.08, 0.95), (0.42, 1.04), (0.6, 0.88), (0.42, 0.62), (0.28, 0.54)], [(0.28, 0.54), (0.6, 0.44), (0.62, 0.14), (0.3, -0.03), (-0.06, 0.1)]],
-    "ץ": [[(-0.12, 0.95), (0.06, 0.78), (0.26, 0.72)], [(0.1, -0.62), (0.12, 0.1), (0.26, 0.72), (0.5, 1.28), (0.78, 1.42), (0.86, 1.16), (0.66, 0.84), (0.26, 0.72)]],
-    "ק": [[(0.05, 0.9), (0.42, 1.02), (0.74, 0.82), (0.66, 0.42), (0.4, 0.14)], [(0.2, 0.52), (0.16, -0.1), (0.02, -0.75)]],
-    "ר": [[(0.0, 0.9), (0.36, 1.02), (0.62, 0.86), (0.62, 0.45), (0.5, 0.0)]],
-    "ש": [[(0.2, 0.42), (0.5, 0.56), (0.62, 0.84), (0.42, 1.02), (0.12, 0.76), (0.04, 0.3), (0.28, 0.0), (0.62, 0.08), (0.88, 0.3)]],
-    "ת": [[(-0.22, 0.04), (0.02, 0.06), (0.14, 0.4), (0.24, 0.98)], [(0.24, 0.98), (0.46, 0.7), (0.58, 0.35), (0.62, 0.0)]],
-}
+LEAN = 0.29  # an upright's lean before the rise, x for y: the font's own and ours together
+GAP = 0.18  # the least clear space between two letters, in small letters' heights (photos of 658, 681 and 689)
+TUCK = 0.4  # how far a letter may reach over the one before or its tail, as ג over נ on 689; never wholly over it, as on נץ
+BOLD = 0.035  # the outline round each letter, in small letters' heights: stroke over letter height 0.215, photos 0.213
+PAD = 12  # clear pixels round each name, also in the mipmaps
+FINE = 2  # drawn this much larger, then scaled down
 
 NAVY, BLUE, LIGHT = (0.07, 0.17, 0.33), (0.1, 0.3, 0.55), (0.1, 0.36, 0.64)
 # number: (name, x-height m, middle of the name behind the nose number's (m, forward +), its middle over the datum (m),
@@ -87,49 +63,120 @@ FADE = 0.2  # the names stand high on the nose, where it curves in: full there t
 NUMBER_Z = -6.82  # the nose number's middle in the model's frame (f15c.tail.json `marks`)
 
 
-def curve(p):
-    """A smooth SVG path through the points (Catmull-Rom)."""
-    out = f"M{p[0][0]:.4f},{p[0][1]:.4f}"
-    q = [p[0], *p, p[-1]]
-    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
-        out += "C" + " ".join(f"{v:.4f}" for v in (
-            b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, *c))
-    return out
+def magick(*args):
+    return subprocess.run(["magick", *map(str, args)], check=True, capture_output=True, text=True).stdout
 
 
-def strokes(name, size, rise):
-    """The name's strokes in metres, y down, its lines (`/` between them) one over the other, the second further
-    forward, as on 832."""
-    out, turn = [], math.radians(rise)
-    for row, word in enumerate(name.split("/")):
-        x = -0.75 * row  # the second line starts further forward (its last letter to the left)
-        letters = []
-        for ch in reversed(word):  # laid from the left: the last letter first
-            xs = [px for s in LETTERS[ch] for px, py in s if py >= -0.2]  # a tail goes under the next letter
-            letters += [[(x - min(xs) + px, py - 1.75 * row) for px, py in s] for s in LETTERS[ch]]
-            x += max(xs) - min(xs) + GAP
-        for s in letters:
-            lean = [(px + SLANT * py, py) for px, py in s]
-            out.append([(size * (px * math.cos(turn) - py * math.sin(turn)), -size * (px * math.sin(turn) + py * math.cos(turn)))
-                        for px, py in lean])
-    return out
+def x_height(font):
+    """A small letter's height (ה) over the point size."""
+    out = magick("-background", "none", "-font", font, "-pointsize", 1000, "label:ה", "-trim", "-format", "%h", "info:")
+    return int(out) / 1000
+
+
+def own_lean(font):
+    """How far the font's uprights (ו and ן) lean by themselves, x for y: from their ink's top and bottom fifths."""
+    leans = []
+    for ch in "ון":
+        glyph = ["-size", "1200x1600", "xc:none", "-font", font, "-pointsize", 800, "-fill", "white",
+                 "-annotate", "+400+1000", ch, "-trim", "+repage"]
+        w, h = map(int, magick(*glyph, "-format", "%w %h", "info:").split())
+        ends = []
+        for gravity in ("North", "South"):
+            box = magick(*glyph, "-gravity", gravity, "-crop", f"{w}x{h // 5}+0+0", "+repage", "-format", "%@", "info:")
+            bw, _, bx, _ = map(int, re.findall(r"\d+", box))
+            ends.append(bx + bw / 2)
+        leans.append((ends[0] - ends[1]) / (h * 0.8))
+    return sum(leans) / len(leans)
+
+
+def glyph(font, ch, point, edge, out):
+    """One letter into the PNG `out`, every letter on the same baseline, its outline drawn `edge` pixels wider all
+    round (round joins); returns each inked row's left and right end."""
+    magick("-size", f"{2 * point:.0f}x{3 * point:.0f}", "xc:none", "-font", font, "-pointsize", f"{point:.1f}",
+           "-fill", "white", "-annotate", f"+{point / 2:.0f}+{2 * point:.0f}", ch,
+           *(["-channel", "A", "-morphology", "Dilate", f"Disk:{edge:.1f}", "+channel"] if edge else []), f"PNG32:{out}")
+    pgm = subprocess.run(["magick", out, "-alpha", "extract", "-depth", "8", "pgm:-"], check=True, capture_output=True)
+    _, dim, _, px = pgm.stdout.split(b"\n", 3)
+    w, h = map(int, dim.split())
+    rows = {}
+    for y in range(h):
+        ink = [x for x, v in enumerate(px[y * w:(y + 1) * w]) if v > 32]
+        if ink:
+            rows[y] = (ink[0], ink[-1])
+    return rows
+
+
+def spaced(font, word, point, u, edge, tmp):
+    """The word's letters right to left, each as near the ones before as leaves `gap` pixels clear (no ligatures, no
+    two letters touching): [(png, x)], and the word's left edge."""
+    placed, left, before = [], {}, None  # `left`: each row's leftmost ink so far; `before`: the last letter's, its tail too
+    gap = math.ceil(GAP * u)
+    for i, ch in enumerate(word):
+        png = f"{tmp}/{i}_{ord(ch)}_{word}.png"
+        rows = glyph(font, ch, point, edge, png)
+        near = [(min((left[r] for r in range(y - gap, y + gap + 1) if r in left), default=None), right)
+                for y, (_, right) in rows.items()]
+        x = min((edge - gap - right for edge, right in near if edge is not None), default=0)
+        body = [rows[y] for y in rows if 2 * point - u <= y <= 2 * point]  # between the baseline and a small letter's top
+        if before is not None:
+            x = min(x, before - max(r for _, r in body) + TUCK * u)
+        before = x + min(first for y, (first, _) in rows.items() if y >= 2 * point - u)
+        placed.append((png, x))
+        for y, (first, _) in rows.items():
+            left[y] = min(left.get(y, x + first), x + first)
+    return placed, min(left.values())
+
+
+def draw(font, unit, shear, name, size, rise, out):
+    """The name in `font`, white on clear, into the PNG `out`: small letters `size` m tall, leaning and rising; its lines
+    (`/` between them) one over the other, the second further forward, as on 832. Returns the picture's size."""
+    u = size / STEP * FINE  # a small letter's height, pixels
+    edge = BOLD * u / 2
+    point = (u - 2 * edge) / unit  # the outline counts in the letter's height
+    lines = name.split("/")
+    layers = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for row, word in enumerate(lines):
+            placed, first = spaced(font, word, point, u, edge, tmp)
+            start = 0.75 * u * (len(lines) - 1 - row) - first
+            for png, x in placed:
+                layers += ["(", png, "-repage", f"{x + start:+.0f}{1.75 * u * row:+.0f}", ")"]
+        # Lean then rise, in the picture's y-down frame: x' = sx x + ry y, y' = rx x + sy y.
+        c, s = math.cos(math.radians(rise)), math.sin(math.radians(rise))
+        matrix = f"{c},{-s},{s - c * shear},{c + s * shear},0,0"
+        magick(*layers, "-background", "none", "-layers", "merge", "+repage", "-virtual-pixel", "transparent",
+               "+distort", "AffineProjection", matrix, "-resize", f"{100 / FINE}%", "-trim", "+repage",
+               "-bordercolor", "none", "-border", PAD, "-channel", "RGB", "-evaluate", "set", "100%", "+channel",
+               f"PNG32:{out}")
+    return tuple(map(int, magick(out, "-format", "%w %h", "info:").split()))
+
+
+def check_font(font):
+    """Stops unless the file is there and holds every letter of every name: a font given by path has no fallback."""
+    if not os.path.isfile(font):
+        sys.exit(f"no font file {font} (see this script's head)")
+    spans = subprocess.run(["fc-query", "-f", "%{charset}", font], check=True, capture_output=True, text=True).stdout
+    held = [[int(v, 16) for v in span.split("-")] for span in spans.split()]
+    missing = {ch for name, *_ in JETS.values() for ch in name if ch != "/" and
+               not any(r[0] <= ord(ch) <= r[-1] for r in held)}
+    if missing:
+        sys.exit(f"{font} has no {' '.join(sorted(missing))}")
 
 
 def main():
-    marks, svg = {}, []
+    font = sys.argv[1] if len(sys.argv) > 1 else FONT
+    check_font(font)
+    unit, shear = x_height(font), LEAN - own_lean(font)
+    marks, place = {}, []
     x = y = row = 0
+    tmp = tempfile.TemporaryDirectory()
     for tail, (name, size, ahead, up, rise, colour, *kills) in JETS.items():
-        lines = strokes(name, size, rise)
-        pen = size * PEN
-        px, py = [p[0] for s in lines for p in s], [p[1] for s in lines for p in s]
-        pad = pen / 2 + 12 * STEP  # clear edges, also in the mipmaps
-        left, top = min(px) - pad, min(py) - pad
-        w, h = (math.ceil((max(v) - min(v) + 2 * pad) / STEP) for v in (px, py))
+        png = f"{tmp.name}/{tail}.png"
+        w, h = draw(font, unit, shear, name, size, rise, png)
         if x + w > WIDTH:
             x, y, row = 0, y + row, 0
         row = max(row, h)
-        at = f"translate({x},{y}) scale({1 / STEP:.4f}) translate({-left:.4f},{-top:.4f})"
-        svg.append(f'<g transform="{at}" stroke-width="{pen:.4f}">' + "".join(f'<path d="{curve(s)}"/>' for s in lines) + "</g>")
+        place += [png, "-geometry", f"+{x}+{y}", "-composite"]
         art = [{"art": f"{RES}/names.png", "region": [x, y, w, h], "foot": [round(up - h * STEP / 2, 3), round(NUMBER_Z - ahead, 3)],
                 "height": round(h * STEP, 4), "x": [0.35, 0.85], "sides": [-1], "fade": FADE, "colour": colour}]
         x += w
@@ -143,9 +190,7 @@ def main():
                 fore += wide / 1000 + 0.02
         marks[tail] = {"name": name.replace("/", " "), "marks": art}
     height = y + row
-    doc = f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}"><g fill="none" stroke="#fff" ' \
-        f'stroke-linecap="round" stroke-linejoin="round">{"".join(svg)}</g></svg>'
-    subprocess.run(["rsvg-convert", "-o", f"{DIR}/names.png"], input=doc.encode(), check=True)
+    magick("-size", f"{WIDTH}x{height}", "xc:#fff0", *place, "-strip", f"PNG32:{DIR}/names.png")
     marks["802"] = {"name": "פנתר", "marks": [
         {"art": f"{RES}/name_802.png", "foot": [0.26, -7.65], "height": 0.2, "x": [0.35, 0.85], "sides": [-1], "fade": FADE},
         {"art": f"{RES}/kills.png", "foot": [0.465, -7.05], "height": 0.19, "x": [0.35, 0.85], "sides": [-1], "fade": FADE}]}

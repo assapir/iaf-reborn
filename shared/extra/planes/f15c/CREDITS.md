@@ -7,7 +7,8 @@ repo or the game's distribution (its authors and terms: `shared/extra/planes/f15
 Ours in this repository: the paint's rules (`crates/iaf-tools/src/baz_paint.rs`), the points the game reads
 (`crates/iaf-tools/data/baz/aircraft.json`), the digits (`digits_*.png`, `tools/f16/digits.py`), 802's name and the kill
 marks (`name_802.png`, `kills.png`: `crates/iaf-tools/data/f15-livery/`), the other jets' names (`names.png`,
-`tools/f15baz/names.py`: our strokes, in the hand the photos of modern-iaf/docs/research/f15baz.md §2.6 show), the
+`tools/f15baz/names.py`: our drawing with the letters of the font Gveret Levin, SIL Open Font License 1.1,
+https://github.com/google/fonts/tree/main/ofl/gveretlevin), the
 radome (`radome.png`) and the tail numbers (`f15c.tail.json`). The rest is traced by `tools/f15baz/trace.py` (flat colours, no photo pixel) and is an adaptation of:
 
 | part | photo | author | licence |
