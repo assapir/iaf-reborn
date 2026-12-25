@@ -27,6 +27,7 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 
 use crate::progress::{Progress, check};
+use crate::scenery::cut::{self, Cut};
 use crate::scenery::{self, Env, Kinds, NodeIn, Sources};
 use crate::sim_terrain::Meta;
 use crate::thirdparty::{self, Download, is_heights};
@@ -104,6 +105,13 @@ fn places_from(files: &[(Download, &Path)], geo: [f64; 4], out: &Path, pr: &dyn 
     }
 }
 
+/// The places of an extract.
+pub(crate) fn places_cut() -> Cut {
+    let kinds = PLACE_KINDS.map(|k| format!("'{k}'")).join(",");
+    let filter = format!("place IN ({kinds})");
+    Cut { name: "places", layer: "points", filter, fields: "osm_id,name,place,other_tags" }
+}
+
 /// `places` with the position in the frame `to_engine` (lon, lat) -> (x, y) gives: the original's for its scenery step
 /// (scenery.rs `build`).
 pub fn places_in(
@@ -115,16 +123,26 @@ pub fn places_in(
     let work = out.with_extension("geojsonl");
     let mut seen = std::collections::HashSet::new();
     let mut list = vec![];
-    let kinds = PLACE_KINDS.map(|k| format!("'{k}'")).join(",");
+    let of = places_cut();
     for pbf in pbfs {
         let _ = std::fs::remove_file(&work);
-        let filter = format!("place IN ({kinds})");
-        scenery::run(scenery::ogr_cut(pbf, "points", &filter, "osm_id,name,place,other_tags", geo, &work))?;
-        for v in scenery::geojsonl(&work)? {
+        let made = pbf.join(format!("{}.gz", of.name));
+        let made = if cut::is_cut(pbf) {
+            made
+        } else {
+            scenery::run(scenery::ogr_cut(pbf, of.layer, &of.filter, of.fields, geo, &work))?;
+            work.clone()
+        };
+        for v in scenery::features(&made)? {
+            let v = v?;
             let pr = &v["properties"];
             let (Some(name), Some(kind)) = (pr["name"].as_str(), pr["place"].as_str()) else { continue };
             let c = &v["geometry"]["coordinates"];
             let (Some(lon), Some(lat)) = (c[0].as_f64(), c[1].as_f64()) else { continue };
+            // A ready-made cut holds a wider box.
+            if lon < geo[0] || lon > geo[2] || lat < geo[1] || lat > geo[3] {
+                continue;
+            }
             if !seen.insert(pr["osm_id"].as_str().unwrap_or(name).to_string()) {
                 continue;
             }

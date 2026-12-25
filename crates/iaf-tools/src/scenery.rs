@@ -32,6 +32,9 @@ use crate::imagery::{Cache, Rules, Theatre};
 use crate::progress::{Progress, check, par_map, par_map_all, utf8};
 use crate::thirdparty::{self, Download, SCENERY, SCENERY_THEATRE};
 use crate::{airbases, bbox, log, sim_bases};
+
+pub mod cut;
+use cut::{Cut, OnDisk};
 pub use iaf_avionics::frame::{Frame, GAME};
 
 /// The generator's version: part of the release, so a change to the rules below makes new ids.
@@ -1096,7 +1099,7 @@ impl Heights {
 // Reading the sources
 
 /// Outer rings of a GeoJSON Polygon / MultiPolygon geometry.
-fn outer_rings(g: &Value) -> Vec<Vec<[f64; 2]>> {
+pub(crate) fn outer_rings(g: &Value) -> Vec<Vec<[f64; 2]>> {
     let ring = |r: &Value| -> Vec<[f64; 2]> {
         r.as_array().into_iter().flatten().filter_map(|p| Some([p[0].as_f64()?, p[1].as_f64()?])).collect()
     };
@@ -1212,19 +1215,21 @@ pub(crate) fn geojsonl(p: &Path) -> Result<impl Iterator<Item = Value>> {
     Ok(BufReader::new(f).lines().map_while(std::result::Result::ok).filter_map(|l| serde_json::from_str(&l).ok()))
 }
 
-/// OpenStreetMap's layers cut to the box (ogr2ogr → GeoJSONSeq in `work`).
-fn osm_extract(pbf: &Path, geo: [f64; 4], work: &Path, pr: &dyn Progress) -> Result<[PathBuf; 3]> {
+/// What the cells read of an extract: the areas, the trees, the lines.
+pub(crate) fn osm_cuts() -> [Cut; 3] {
     let tag = |k: &str, v: &str| format!("other_tags LIKE '%\"{k}\"=>\"{v}\"%'");
-    let jobs = [
-        (
-            "multipolygons",
-            "building IS NOT NULL OR landuse IN ('forest','orchard','farmland','vineyard','plant_nursery','residential') OR natural = 'wood' OR aeroway IN ('apron','runway','taxiway') OR historic IN ('archaeological_site','ruins')",
-            "name,building,landuse,natural,aeroway,historic,other_tags",
-        ),
-        ("points", &*tag("natural", "tree"), "other_tags"),
-        (
-            "lines",
-            &*format!(
+    [
+        Cut {
+            name: "multipolygons",
+            layer: "multipolygons",
+            filter: "building IS NOT NULL OR landuse IN ('forest','orchard','farmland','vineyard','plant_nursery','residential') OR natural = 'wood' OR aeroway IN ('apron','runway','taxiway') OR historic IN ('archaeological_site','ruins')".into(),
+            fields: "name,building,landuse,natural,aeroway,historic,other_tags",
+        },
+        Cut { name: "points", layer: "points", filter: tag("natural", "tree"), fields: "other_tags" },
+        Cut {
+            name: "lines",
+            layer: "lines",
+            filter: format!(
                 "{} OR {} OR {} OR highway IN ({}) OR railway IN ('rail','light_rail','subway','tram')",
                 tag("natural", "tree_row"),
                 tag("aeroway", "runway"),
@@ -1235,12 +1240,20 @@ fn osm_extract(pbf: &Path, geo: [f64; 4], work: &Path, pr: &dyn Progress) -> Res
                     .collect::<Vec<_>>()
                     .join(",")
             ),
-            "highway,railway,other_tags",
-        ),
-    ];
-    // The extract is kept for the next run with the same box and filter (named by them).
+            fields: "highway,railway,other_tags",
+        },
+    ]
+}
+
+/// OpenStreetMap's layers cut to the box (ogr2ogr → GeoJSONSeq in `work`); the ready-made cuts as they are.
+fn osm_extract(pbf: &Path, geo: [f64; 4], work: &Path, pr: &dyn Progress) -> Result<[PathBuf; 3]> {
     let mut out = Vec::new();
-    for (layer, filter, fields) in jobs {
+    // The extract is kept for the next run with the same box and filter (named by them).
+    for Cut { name, layer, filter, fields } in osm_cuts() {
+        if cut::is_cut(pbf) {
+            out.push(pbf.join(format!("{name}.gz")));
+            continue;
+        }
         let key: Vec<u64> = geo.map(f64::to_bits).into_iter().chain(filter.bytes().map(u64::from)).collect();
         let tag = hash(&key) as u32;
         let p = work.join(format!("osm-{layer}-{tag:08x}.geojsonl"));
@@ -1257,7 +1270,7 @@ fn osm_extract(pbf: &Path, geo: [f64; 4], work: &Path, pr: &dyn Progress) -> Res
             cmd.env("CPL_TMPDIR", work)
                 .args(["-f", "GeoJSONSeq", "-spat"])
                 .args(geo.map(|v| v.to_string()))
-                .args(["-where", filter, "-select", fields])
+                .args(["-where", &filter, "-select", fields])
                 .arg(&part)
                 .arg(pbf)
                 .arg(layer);
@@ -1269,8 +1282,14 @@ fn osm_extract(pbf: &Path, geo: [f64; 4], work: &Path, pr: &dyn Progress) -> Res
     Ok([out[0].clone(), out[1].clone(), out[2].clone()])
 }
 
+/// The features of a GeoJSONSeq file or of a ready-made cut.
+pub(crate) fn features(p: &Path) -> Result<Box<dyn Iterator<Item = Result<Value>> + '_>> {
+    Ok(if p.extension().is_some_and(|e| e == "gz") { Box::new(cut::read(p)?) } else { Box::new(geojsonl(p)?.map(Ok)) })
+}
+
 fn read_osm(files: &[PathBuf; 3], g: &mut Gather, cancel: &AtomicBool) -> Result<()> {
-    for (k, v) in geojsonl(&files[0])?.enumerate() {
+    for (k, v) in features(&files[0])?.enumerate() {
+        let v = v?;
         if k % 100_000 == 0 {
             check(cancel)?;
         }
@@ -1300,7 +1319,8 @@ fn read_osm(files: &[PathBuf; 3], g: &mut Gather, cancel: &AtomicBool) -> Result
             }
         }
     }
-    for v in geojsonl(&files[1])? {
+    for v in features(&files[1])? {
+        let v = v?;
         let tags = other_tags(v["properties"]["other_tags"].as_str().unwrap_or(""));
         let c = &v["geometry"]["coordinates"];
         let (Some(lon), Some(lat)) = (c[0].as_f64(), c[1].as_f64()) else { continue };
@@ -1309,7 +1329,8 @@ fn read_osm(files: &[PathBuf; 3], g: &mut Gather, cancel: &AtomicBool) -> Result
             g.tree(MappedTree { p: g.warp.at(lon, lat), kind: tagged_kind(&tags), height });
         }
     }
-    for v in geojsonl(&files[2])? {
+    for v in features(&files[2])? {
+        let v = v?;
         let pr = &v["properties"];
         let tags = other_tags(pr["other_tags"].as_str().unwrap_or(""));
         let s = |k: &str| pr[k].as_str().unwrap_or("");
@@ -1368,30 +1389,49 @@ fn row_points(line: &[[f64; 2]]) -> Vec<[f64; 2]> {
     out
 }
 
-/// Microsoft's footprints of one `.csv.gz` (GeoJSON lines, gzip) inside the coverage.
-fn read_ms(file: &Path, g: &Gather) -> Result<Vec<Footprint>> {
+/// The features of one of Microsoft's `.csv.gz` files (GeoJSON lines, gzip).
+pub(crate) fn ms_features(file: &Path) -> Result<impl Iterator<Item = Value>> {
+    ms_lines(file).map(|l| l.filter_map(|l| serde_json::from_str(&l.ok()?).ok()))
+}
+
+fn ms_lines(file: &Path) -> Result<impl Iterator<Item = Result<String>>> {
     let gz = std::fs::File::open(file).with_context(|| format!("{}", file.display()))?;
     if gz.metadata()?.len() == 0 {
         bail!("{}: empty", file.display());
     }
-    let out = flate2::read::MultiGzDecoder::new(BufReader::new(gz));
+    let at = file.to_path_buf();
+    let out = BufReader::new(flate2::read::MultiGzDecoder::new(BufReader::new(gz)));
+    Ok(out.lines().map(move |l| l.with_context(|| format!("{}: gzip", at.display()))))
+}
+
+/// Microsoft's footprints of one file (theirs or its ready-made cut) inside the coverage.
+fn read_ms(file: &Path, g: &Gather) -> Result<Vec<Footprint>> {
     let mut v = Vec::new();
-    for line in BufReader::new(out).lines() {
-        let line = line.with_context(|| format!("{}: gzip", file.display()))?;
-        // A cheap look at the first point before parsing the line.
-        let first = line.split("[[[").nth(1).and_then(|s| {
-            let mut it = s.split([',', ']']);
-            Some([it.next()?.trim().parse::<f64>().ok()?, it.next()?.trim().parse::<f64>().ok()?])
-        });
-        if !first.is_some_and(|p| g.in_geo(p)) {
-            continue;
-        }
-        let Ok(f) = serde_json::from_str::<Value>(&line) else { continue };
+    let mut take = |f: &Value| {
         for r in outer_rings(&f["geometry"]) {
             if let Some((pts, geo)) = g.ring(&r) {
                 let wall = ms_wall(signed_area(&pts), geo);
                 v.push(Footprint { pts, geo, height: None, levels: 0, roof: Roof::Flat, wall, source: SOURCE_MS });
             }
+        }
+    };
+    if !file.to_string_lossy().ends_with(".csv.gz") {
+        for f in cut::read(file)? {
+            take(&f?);
+        }
+        return Ok(v);
+    }
+    for line in ms_lines(file)? {
+        let line = line?;
+        // A cheap look at the first point before parsing the line.
+        let first = line.split("[[[").nth(1).and_then(|s| {
+            let mut it = s.split([',', ']']);
+            Some([it.next()?.trim().parse::<f64>().ok()?, it.next()?.trim().parse::<f64>().ok()?])
+        });
+        if first.is_some_and(|p| g.in_geo(p))
+            && let Ok(f) = serde_json::from_str::<Value>(&line)
+        {
+            take(&f);
         }
     }
     Ok(v)
@@ -1451,11 +1491,15 @@ impl Kinds {
         SCENERY.iter().filter(|d| self.needs(d.file)).copied().collect()
     }
 
-    /// Those downloads in `dir`, or an error naming the first missing one; building heights not there are left out
+    /// Those downloads in `src`, or an error naming the first missing one; building heights not there are left out
     /// (`thirdparty::is_heights`).
-    fn inputs(self, dir: &Path) -> Result<Vec<PathBuf>> {
-        let there = |d: &Download| !thirdparty::is_heights(d.file) || thirdparty::file_done(dir, d);
-        self.downloads().iter().filter(|d| there(d)).map(|d| input(dir, d)).collect()
+    fn inputs(self, src: &OnDisk) -> Result<Vec<PathBuf>> {
+        let missing = |d: &Download| format!("{} is not downloaded (setup step scenery-fetch)", d.file);
+        self.downloads()
+            .iter()
+            .filter(|d| !thirdparty::is_heights(d.file) || src.get(d).is_some())
+            .map(|d| src.get(d).with_context(|| missing(d)))
+            .collect()
     }
 
     /// The downloads of `SCENERY_THEATRE` the kinds need (the rest of the theatre, `build_theatre`; each optional).
@@ -1579,8 +1623,8 @@ fn made_from(r: &Run, keys: &[(u32, u32)], all: bool, added: Added) -> String {
     let mut h = Sha256::new();
     h.update(release(r.kinds).as_bytes());
     // Building heights still missing: with them there the cells are made again.
-    let src = a.join("source/scenery");
-    let gone = |d: &&Download| !all && thirdparty::is_heights(d.file) && !thirdparty::file_done(&src, d);
+    let src = OnDisk::open(a);
+    let gone = |d: &&Download| !all && thirdparty::is_heights(d.file) && src.get(d).is_none();
     for d in r.kinds.downloads().iter().filter(gone) {
         h.update(format!("without {}\n", d.file).as_bytes());
     }
@@ -1659,20 +1703,12 @@ pub(crate) fn clears_near(all: &[Clear], rect: [f64; 4]) -> Vec<Clear> {
         .collect()
 }
 
-/// The downloaded inputs of the list, or an error naming the first missing one.
-pub(crate) fn input(dir: &Path, d: &Download) -> Result<PathBuf> {
-    if !thirdparty::file_done(dir, d) {
-        bail!("{} is not downloaded (setup step scenery-fetch)", d.file);
-    }
-    Ok(dir.join(d.file))
-}
-
 /// The scenery cells (module doc) into `assets/converted/scenery`: up to date when its manifest says it was made from
 /// the same inputs.
 pub fn build(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary> {
     let started = std::time::Instant::now();
     let a = &r.assets;
-    let src = a.join("source/scenery");
+    let src = OnDisk::open(a);
     let out = a.join("converted/scenery");
     let work = out.join(".work");
     let mut keys = coverage(&a.join("converted/imagery"))?;
@@ -1681,9 +1717,8 @@ pub fn build(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary>
     // logged and the step goes on.
     let places_p = a.join("converted/terrain/theatre/places.json");
     let osm: Vec<Download> = r.kinds.downloads().into_iter().filter(|d| d.file.ends_with(".osm.pbf")).collect();
-    if !places_p.is_file() && !keys.is_empty() && !osm.is_empty() && osm.iter().all(|d| thirdparty::file_done(&src, d))
-    {
-        let pbfs: Vec<PathBuf> = osm.iter().map(|d| src.join(d.file)).collect();
+    let pbfs: Vec<PathBuf> = osm.iter().filter_map(|d| src.get(d)).collect();
+    if !places_p.is_file() && !keys.is_empty() && !osm.is_empty() && pbfs.len() == osm.len() {
         let written = Georef::load().and_then(|georef| {
             let geo = keys
                 .iter()
@@ -1829,8 +1864,7 @@ pub fn build(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Summary>
         s.trees += nt;
         s.bytes += bytes;
     }
-    let downloaded: BTreeSet<String> =
-        kinds.downloads().iter().filter_map(|d| thirdparty::file_date(&src, d)).collect();
+    let downloaded: BTreeSet<String> = kinds.downloads().iter().filter_map(|d| src.date(d)).collect();
     let downloaded = match (downloaded.first(), downloaded.last()) {
         (Some(a), Some(b)) if a != b => format!("{a}..{b}"),
         (Some(a), _) => a.clone(),
@@ -1938,7 +1972,7 @@ pub(crate) fn sources(
         };
         // Israel and Palestine's extract; with the other countries' (the theatre's cells), each in a work folder of
         // its own (an extract's cut files replace the earlier ones in their folder).
-        let pbfs: Vec<PathBuf> = files.iter().filter(|p| p.to_string_lossy().ends_with(".osm.pbf")).cloned().collect();
+        let pbfs: Vec<PathBuf> = files.iter().filter(|p| cut::is_osm(p)).cloned().collect();
         for pbf in &pbfs {
             let dir = if pbfs.len() == 1 {
                 work.to_path_buf()
@@ -2025,7 +2059,7 @@ pub fn build_lights(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<S
         });
     }
     let kinds = Kinds { buildings: true, trees: false };
-    let src = a.join("source/scenery");
+    let src = OnDisk::open(a);
     let files: Vec<PathBuf> = kinds.inputs(&src)?;
     let work = a.join("converted/scenery/.work");
     std::fs::create_dir_all(&work)?;
@@ -2131,14 +2165,12 @@ pub fn build_theatre(r: &Run, pr: &dyn Progress, cancel: &AtomicBool) -> Result<
         .filter(|_| r.kinds.buildings)
         .or_else(|| made_of("manifest.json"))
         .context("the scenery is not made (iaf-scenery build)")?;
-    let src = a.join("source/scenery");
+    let src = OnDisk::open(a);
     let mut files: Vec<PathBuf> = r.kinds.inputs(&src)?;
-    let extra: Vec<Download> =
-        r.kinds.theatre_downloads().into_iter().filter(|d| thirdparty::file_done(&src, d)).collect();
-    files.extend(extra.iter().map(|d| src.join(d.file)));
-    let roads: Vec<&Download> =
-        thirdparty::ROADS.iter().filter(|d| thirdparty::file_done(&a.join("source/roads"), d)).collect();
-    files.extend(roads.iter().map(|d| a.join("source/roads").join(d.file)));
+    let extra: Vec<Download> = r.kinds.theatre_downloads().into_iter().filter(|d| src.get(d).is_some()).collect();
+    files.extend(extra.iter().filter_map(|d| src.get(d)));
+    let roads: Vec<&Download> = thirdparty::ROADS.iter().filter(|d| src.get(d).is_some()).collect();
+    files.extend(roads.iter().filter_map(|d| src.get(d)));
     let s2 = |l: &str| -> BTreeSet<(u32, u32)> {
         let m: Value = std::fs::read(a.join(format!("converted/imagery/{l}/manifest.json")))
             .ok()
@@ -2543,14 +2575,14 @@ mod tests {
         };
         let r = Run { assets: a.clone(), near: None, kinds: Kinds::BOTH };
         SCENERY.iter().filter(|d| !thirdparty::is_heights(d.file)).for_each(keep);
-        assert_eq!(Kinds::BOTH.inputs(&src).unwrap().len(), SCENERY.len() - 2);
+        assert_eq!(Kinds::BOTH.inputs(&OnDisk::open(&a)).unwrap().len(), SCENERY.len() - 2);
         let without = made_from(&r, &[], false, ADDED[0]);
         SCENERY.iter().for_each(keep);
-        assert_eq!(Kinds::BOTH.inputs(&src).unwrap().len(), SCENERY.len());
+        assert_eq!(Kinds::BOTH.inputs(&OnDisk::open(&a)).unwrap().len(), SCENERY.len());
         assert_ne!(made_from(&r, &[], false, ADDED[0]), without);
         assert_eq!(made_from(&r, &[], false, ADDED[0]), made_from(&r, &[], true, ADDED[0]));
         std::fs::remove_file(src.join("eth-N30E033.tif")).unwrap();
-        assert!(Kinds::BOTH.inputs(&src).is_err());
+        assert!(Kinds::BOTH.inputs(&OnDisk::open(&a)).is_err());
         std::fs::remove_dir_all(&a).unwrap();
     }
 

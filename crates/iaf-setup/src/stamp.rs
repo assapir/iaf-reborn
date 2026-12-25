@@ -180,12 +180,14 @@ const SIM: &[&str] = &[
     "modern-iaf/data/missions/f15c_threats_check.json",
     "crates/iaf-tools/src/roads.rs",
     "crates/iaf-tools/src/scenery.rs",
+    "crates/iaf-tools/src/scenery/cut.rs",
 ];
 /// Modern IAF's terrain (`iaf_tools::sim_terrain`) and every module it reaches.
 const SIM_TERRAIN: &[&str] = &[
     "crates/iaf-tools/src/roads.rs",
     "crates/iaf-tools/src/sim_files.rs",
     "crates/iaf-tools/src/scenery.rs",
+    "crates/iaf-tools/src/scenery/cut.rs",
     "crates/iaf-tools/src/sim_bases.rs",
     "crates/iaf-tools/src/sim_coast.rs",
     "crates/iaf-tools/src/itm.rs",
@@ -792,6 +794,7 @@ mod tests {
                 "sim-scenery" => &[
                     "crates/iaf-tools/src/sim_scenery.rs",
                     "crates/iaf-tools/src/scenery.rs",
+    "crates/iaf-tools/src/scenery/cut.rs",
                     "crates/iaf-tools/src/roads.rs",
                 ],
                 _ => &["crates/iaf-tools/src/convert.rs"],
@@ -900,6 +903,7 @@ mod tests {
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",
+                "crates/iaf-tools/src/scenery/cut.rs",
                 "crates/iaf-tools/src/roads.rs",
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",

@@ -12,6 +12,7 @@ use iaf_tools::ground::{self, Kind, Pin};
 use iaf_tools::imagery_run::{self, MAPI2015, Run, SENTINEL2};
 use iaf_tools::imagery_tiles::{self, Tiles};
 use iaf_tools::progress::{Progress, check, par_map, threads};
+use iaf_tools::scenery::cut::OnDisk;
 use iaf_tools::{f15, foliage, mapi2015_fetch, terrain, thirdparty};
 
 use crate::bodies::{self, Quiet, remove_dir};
@@ -208,6 +209,9 @@ pub(crate) fn run(step: &Step, ctx: &Ctx, pr: &dyn Progress, cancel: &AtomicBool
         "textures" => return textures_into(a, pr, cancel),
         "scenery-fetch" => {
             let list = ctx.inputs.scenery_kinds.downloads();
+            if let Some(o) = ready_sources(a, ctx.inputs.scenery_kinds, pr, cancel)? {
+                return Ok(o);
+            }
             if copies(a, &list, ctx.inputs.scenery_kinds, pr, cancel)? {
                 return Ok(Outcome::Done);
             }
@@ -484,9 +488,8 @@ fn scenery(a: &Path, kinds: iaf_tools::scenery::Kinds, pr: &dyn Progress, cancel
     if !crate::tools().gdal {
         return Ok(Outcome::Skipped(SCENERY_GDAL.into()));
     }
-    let there = |d: &thirdparty::Download| {
-        thirdparty::is_heights(d.file) || thirdparty::file_done(&a.join("source/scenery"), d)
-    };
+    let src = OnDisk::open(a);
+    let there = |d: &thirdparty::Download| thirdparty::is_heights(d.file) || src.get(d).is_some();
     if !kinds.downloads().iter().all(there) {
         return Ok(Outcome::Skipped(NO_SOURCES.into()));
     }
@@ -500,6 +503,34 @@ fn scenery(a: &Path, kinds: iaf_tools::scenery::Kinds, pr: &dyn Progress, cancel
     // The rest of the theatre: its cells and its city lights' buildings (docs/scenery.md §1.7).
     let theatre = iaf_tools::scenery::build_theatre(&r, pr, cancel)?.up_to_date;
     Ok(if cells && lights && theatre { Outcome::UpToDate } else { Outcome::Done })
+}
+
+/// Every source the scenery step reads for `kinds`: the scenery's, the rest of the theatre's, the roads'.
+fn all_sources(kinds: iaf_tools::scenery::Kinds) -> impl Iterator<Item = thirdparty::Download> {
+    kinds.downloads().into_iter().chain(kinds.theatre_downloads()).chain(thirdparty::ROADS.iter().copied())
+}
+
+/// The scenery's sources ready-made (docs/imagery-package.md §2.1): up to date when every source is on this disk in one
+/// form or the other; the package when it is the smaller download of what is missing. None: the sources themselves.
+fn ready_sources(
+    a: &Path,
+    kinds: iaf_tools::scenery::Kinds,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<Option<Outcome>> {
+    let src = OnDisk::open(a);
+    let missing: u64 = all_sources(kinds).filter(|d| src.get(d).is_none()).map(|d| d.bytes).sum();
+    if missing == 0 {
+        return Ok(Some(Outcome::UpToDate));
+    }
+    let Some(p) = Pin::of(Kind::ScenerySources).filter(|p| p.bytes < missing && p.current(a)) else { return Ok(None) };
+    Ok(crate::sim::ready_made(&p, None, a, pr, cancel)?.then_some(Outcome::Done))
+}
+
+/// The bytes the scenery's sources for `kinds` download on a disk without them: the smaller of the two forms.
+pub fn scenery_download(kinds: iaf_tools::scenery::Kinds) -> u64 {
+    let own = all_sources(kinds).map(|d| d.bytes).sum();
+    Pin::of(Kind::ScenerySources).filter(|p| p.current(Path::new(""))).map_or(own, |p| p.bytes.min(own))
 }
 
 /// The scenery's sources not on this disk, from our copies of them (`ground::copies`): true when that brought all of

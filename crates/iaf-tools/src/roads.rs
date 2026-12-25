@@ -17,8 +17,9 @@ use sha2::{Digest, Sha256};
 use crate::georef::Georef;
 use crate::imagery::{Rules, Theatre};
 use crate::progress::{Progress, check, par_map, par_map_all};
+use crate::scenery::cut::{Cut, OnDisk, is_cut};
 use crate::scenery::{
-    ADDED, Added, Warp, base_moves, converted_inputs, geojsonl, ogr_cut, other_tags, run, tag_number,
+    ADDED, Added, Warp, base_moves, converted_inputs, features, ogr_cut, other_tags, run, tag_number,
 };
 use crate::{airbases, log, thirdparty};
 
@@ -294,17 +295,24 @@ pub struct Summary {
 }
 
 /// The extracts to read, in order: Israel and Palestine (the scenery's, required), then each other country
-/// downloaded (`thirdparty::ROADS`, optional).
+/// downloaded (`thirdparty::ROADS`, optional); each the download or its ready-made cuts.
 pub fn inputs(assets: &Path) -> Result<Vec<(&'static thirdparty::Download, PathBuf)>> {
     let osm = thirdparty::SCENERY.iter().find(|d| d.file.starts_with("israel-and-palestine")).context("no OSM")?;
-    let src = assets.join("source/scenery");
-    if !thirdparty::file_done(&src, osm) {
+    let src = OnDisk::open(assets);
+    if src.get(osm).is_none() {
         bail!("{} is not downloaded (setup step scenery-fetch)", osm.file);
     }
-    let roads = assets.join("source/roads");
-    let mut out = vec![(osm, src.join(osm.file))];
-    out.extend(thirdparty::ROADS.iter().filter(|d| thirdparty::file_done(&roads, d)).map(|d| (d, roads.join(d.file))));
-    Ok(out)
+    Ok(std::iter::once(osm).chain(thirdparty::ROADS).filter_map(|d| Some((d, src.get(d)?))).collect())
+}
+
+/// What the roads read of an extract; without `blocks` only the main roads' classes (motorway to secondary, HIGHWAYS'
+/// first four), no railways.
+pub(crate) fn cut(blocks: bool) -> Cut {
+    let highways = if blocks { &HIGHWAYS[..] } else { &HIGHWAYS[..=usize::from(MAIN_CLASS)] };
+    let list = highways.iter().flat_map(|h| [format!("'{h}'"), format!("'{h}_link'")]).collect::<Vec<_>>().join(",");
+    let filter =
+        if blocks { format!("highway IN ({list}) OR railway = 'rail'") } else { format!("highway IN ({list})") };
+    Cut { name: "roads", layer: "lines", filter, fields: "osm_id,highway,railway,other_tags" }
 }
 
 /// Downloads the other countries' extracts (`thirdparty::ROADS`) into `assets/source/roads`, one by one: a country
@@ -429,24 +437,33 @@ pub(crate) fn make(
     let out = &t.out;
     let box_geo = t.box_geo;
     std::fs::create_dir_all(out)?;
-    // Without the blocks only the main roads' classes (motorway to secondary, HIGHWAYS' first four), no railways.
-    let highways = if t.blocks { &HIGHWAYS[..] } else { &HIGHWAYS[..=usize::from(MAIN_CLASS)] };
-    let list = highways.iter().flat_map(|h| [format!("'{h}'"), format!("'{h}_link'")]).collect::<Vec<_>>().join(",");
-    let filter =
-        if t.blocks { format!("highway IN ({list}) OR railway = 'rail'") } else { format!("highway IN ({list})") };
+    let cut = cut(t.blocks);
     // Every extract cut and read at once: ogr2ogr uses one core.
     let read = AtomicUsize::new(0);
     let cuts: Vec<Vec<RawWay>> = par_map(inputs, cancel, |(d, file)| {
         let t0 = std::time::Instant::now();
-        let lines = out.join(format!("osm-lines-{}.geojsonl", country(d.file)));
-        let _ = std::fs::remove_file(&lines);
-        let mut cmd = ogr_cut(file, "lines", &filter, "osm_id,highway,railway,other_tags", box_geo, &lines);
-        cmd.env("CPL_TMPDIR", out);
-        run(cmd)?;
+        let made = is_cut(file);
+        let lines = if made {
+            file.join("roads.gz")
+        } else {
+            let lines = out.join(format!("osm-lines-{}.geojsonl", country(d.file)));
+            let _ = std::fs::remove_file(&lines);
+            let mut cmd = ogr_cut(file, cut.layer, &cut.filter, cut.fields, box_geo, &lines);
+            cmd.env("CPL_TMPDIR", out);
+            run(cmd)?;
+            lines
+        };
         check(cancel)?;
-        let mut ways: Vec<RawWay> = geojsonl(&lines)?.filter_map(|v| parse(&v)).collect();
-        ways.iter_mut().for_each(|w| clip(w, box_geo));
-        std::fs::remove_file(&lines)?;
+        let mut ways = Vec::new();
+        for v in features(&lines)? {
+            ways.extend(parse(&v?).map(|mut w| {
+                clip(&mut w, box_geo);
+                w
+            }));
+        }
+        if !made {
+            std::fs::remove_file(&lines)?;
+        }
         log!(pr, "roads: {}: {} ways in {}", d.file, ways.len(), crate::progress::duration(t0.elapsed()));
         pr.fraction(0.6 * (read.fetch_add(1, Ordering::Relaxed) + 1) as f32 / inputs.len() as f32);
         Ok(ways)

@@ -1,4 +1,4 @@
-# The ready-made photos and our copies of the scenery's sources
+# The ready-made photos and scenery sources
 
 The 1998 game's setup downloads its optional satellite and aerial photos ready-made. The original downloads are large
 and slow, and the Survey of Israel's site needs a browser. The scenery's sources come from our own server
@@ -28,14 +28,15 @@ terrain files. So no layer is shared. What is shared is the step before: the ope
 | `t/<row>_<column>.png` in all three | the same photo | the same | marks where the photo has no data and, for Sentinel-2, where its near-infrared shows open water |
 | `meta.json` in all three | the names, places and download days of the sheets | the same | written by `iaf-imagery tiles` |
 | `LICENCE.txt`, `manifest.json` in all three | our own text and list | — | — |
+| `ground/scenery-sources/…`: `osm/`, `ms/`, `ghs/`, `eth/` | the scenery's four sources below, cut to what the game reads (§2.1) | each source's own, as below | §2.1 |
 | `sources/<hash>/*.osm.pbf` (6 files) | Geofabrik's extracts of OpenStreetMap, 1 January 2026 | ODbL 1.0 | unchanged |
 | `sources/<hash>/ms-*.csv.gz` | Microsoft Global ML Building Footprints, release of 3 February 2026 | CDLA-Permissive-2.0 | unchanged |
 | `sources/<hash>/GHS_*.zip` (4 files) | GHS-BUILT-H R2023A, European Commission, JRC | © European Union, 2023; re-use authorised with the source named (Decision 2011/833/EU) | unchanged |
 | `sources/<hash>/eth-*.tif` (10 files) | Global Canopy Height 2020, ETH Zürich | CC BY 4.0 | unchanged |
 | `sources/LICENCE.txt` | our own text, with the CDLA's | — | — |
 
-The full terms and credits are in `crates/iaf-tools/data/ground/LICENCE_survey.txt`, `LICENCE_sentinel2.txt` and
-`LICENCE_sources.txt`; [credits.md](credits.md) lists the sources.
+The full terms and credits are in `crates/iaf-tools/data/ground/LICENCE_survey.txt`, `LICENCE_sentinel2.txt`,
+`LICENCE_scenery-sources.txt` and `LICENCE_sources.txt`; [credits.md](credits.md) lists the sources.
 
 **Not on the server**, and why:
 
@@ -97,6 +98,33 @@ mean PSNR (a measure of likeness, higher is closer) of 40 dB, the lowest 32 dB; 
 lowest 39 dB. Side by side at full size they look the same. Quality 90 would save 18 % of the download and costs about
 1 dB; quality 95 would add 26 % and gains about 1 dB.
 
+### 2.1 The scenery's sources
+
+The finished scenery holds data of the 1998 game, so it is made on the player's computer. What each part takes in:
+
+| part | from the 1998 game |
+|---|---|
+| every place in the cells, the roads and the city lights | the georeference, measured on the 1998 terrain ([georef.md](georef.md)) |
+| which buildings and trees stand | the coverage and the photo test against the 1998 art; the sea (`terraintype.dat`), the kept insets (`map.ptt`), the airbases, the missions' units ([scenery.md](scenery.md) §1.3) |
+| the roofs' colours | the built imagery layers, mixed with the 1998 art; in the Israel region beyond the photo, the art itself |
+| the roads' cuts at the airbases and the sea | the same terrain files |
+
+The last step free of all of it is the sources cut to the features and tags that the scenery reads, still in longitude
+and latitude. The first step after it, the warp, takes in the georeference. `iaf-scenery cut <assets>` makes the cut in
+`assets/source/scenery/ready/` from the pinned downloads and a plain box, 29–39° E and 26.5–37° N. It reads no game
+folder.
+
+| folder | what is kept | difference |
+|---|---|---|
+| `osm/<extract>/` | buildings, land use, trees, lines, roads and towns, with the tags the scenery reads; the outer outlines | none: every coordinate is a whole number of 0.0000001° |
+| `ms/` | the outlines | rounded to 0.0000001°, at most 6 mm |
+| `ghs/` | the zips | none |
+| `eth/` | the canopy heights; those under 2 m, from which no tree is made, are 0 | none in the cells |
+
+`meta.json` is written last and holds the cut's rules (`scenery::cut::VERSION` and the sources' pins). A tree of other
+rules is not read. Each source stays in files of its own, so each keeps its own licence: the OpenStreetMap cuts are a
+derived database under the ODbL, and Microsoft's outlines are not merged into them.
+
 ## 3. In setup
 
 `mapi2015-fetch` brings the Survey's photo, `sentinel2` its own, `scenery-fetch` the scenery's sources. Each asks
@@ -110,6 +138,8 @@ for no more than is missing:
 - **The server fails:** the step's log says "ready-made data unavailable" and setup reads the original source. For the
   Survey it first checks the free space for the sheets. Without GDAL it does not download them: the step is skipped.
 - **A damaged tile** stops the step, and the next run checks the package's files and brings the damaged ones again.
+- **The scenery's sources**: when the ready-made cut (§2.1) is a smaller download than what is missing, setup takes the
+  cut; otherwise the missing files. A file on the disk is read before its cut, and both give the same scenery.
 - The scenery's sources stay on the disk: the scenery is built and checked from them, and those that were deleted are
   downloaded again.
 - The scenery's files keep their pins and marks: setup checks the same SHA-256 whoever sends a file. A file that our
@@ -161,6 +191,8 @@ Publish the tiles again when `imagery_tiles::VERSION` changes, and the sources w
    iaf-ground pack survey-bases <out> modern-iaf/data <packages>
    iaf-ground pack survey       <out> modern-iaf/data <packages>
    iaf-ground pack sentinel2    <out> modern-iaf/data <packages>
+   iaf-scenery cut <assets with the scenery's sources>
+   iaf-ground pack scenery-sources <the same assets> modern-iaf/data <packages>
    iaf-ground sources <assets with the scenery's sources> <packages>
    ```
 

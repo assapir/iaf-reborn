@@ -174,9 +174,10 @@ same files.
 | Step | Waits for | Does |
 |---|---|---|
 | `scenery-fetch` | | downloads the sources the kinds need, the other countries' OpenStreetMap extracts and the rest of the theatre's files (`iaf-scenery fetch`; a country or file that fails is logged and left out); skipped when download.geofabrik.de cannot be reached |
-| `scenery` | mapi2015, sentinel2, scenery-fetch, missions, objects, airbases | makes the road layer (§6; needs only the OSM extracts), then the cells of the kinds (`iaf-scenery build`), then the city lights' cells where the scenery stops (rendering.md §5.1; with buildings only), then the rest of the theatre's cells (§1.7); skipped without GDAL or the sources; the cells also without the `mapi2015` layer |
+| `roads` | scenery-fetch, missions, airbases | makes the road layer (§6), beside the photos |
+| `scenery` | mapi2015, sentinel2, scenery-fetch, missions, objects, airbases | makes the cells of the kinds (`iaf-scenery build`), then the city lights' cells where the scenery stops (rendering.md §5.1; with buildings only), then the rest of the theatre's cells (§1.7); skipped without GDAL or the sources; the cells also without the `mapi2015` layer |
 
-Both are optional (setup's `--scenery`, `tools/setup-cli.sh --scenery`). Setup makes one of three kinds:
+All three are optional (setup's `--scenery`, `tools/setup-cli.sh --scenery`). Setup makes one of three kinds:
 
 | Kinds | Wizard choice, setup.json `scenery_kinds`, CLI | Downloads |
 |---|---|---|
@@ -798,7 +799,7 @@ there on the next run, and the layer is made again with that country's roads.
 
 ### 6.1 How it is made
 
-`iaf_tools::roads::build` (`iaf-scenery roads assets`; `iaf-scenery build` and setup's `scenery` step make it too):
+`iaf_tools::roads::build` (`iaf-scenery roads assets`; `iaf-scenery build` and setup's `roads` step make it too):
 
 1. **Extracts**: Israel and Palestine (required), then each other country downloaded (§1.1), in that order. ogr2ogr
    takes each extract's `lines` layer within the theatre's box. A way in two extracts (they overlap at the borders)

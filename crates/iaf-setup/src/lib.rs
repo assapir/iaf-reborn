@@ -30,7 +30,9 @@ pub use sim::{
     sim_expected, sim_ground, sim_optional, sim_plan, sim_preview, sim_remove, sim_run, sim_terrain_fetch,
     survey_sheets,
 };
-pub use steps::{COCKPITS, KEPT, OUTPUTS, SIM_CONVERTED, disk_bytes, imagery_stale, photo_size, uninstall};
+pub use steps::{
+    COCKPITS, KEPT, OUTPUTS, SIM_CONVERTED, disk_bytes, imagery_stale, photo_size, scenery_download, uninstall,
+};
 
 /// The Hebrew content: the Hebrew retail CD (everything translated), or the preflight.us packs.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

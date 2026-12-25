@@ -287,7 +287,8 @@ carries its sources' credits and licence texts (`crates/iaf-tools/data/ground/LI
 1.0.
 
 The 1998 game's setup downloads more of our copies ([imagery-package.md](imagery-package.md)): the Survey's photo and the Sentinel-2 composite
-cut into tiles (`LICENCE_survey.txt`, `LICENCE_sentinel2.txt`), and the scenery's sources as their makers publish them
+cut into tiles (`LICENCE_survey.txt`, `LICENCE_sentinel2.txt`), the scenery's sources cut to what the game reads
+(`LICENCE_scenery-sources.txt`), and the scenery's sources as their makers publish them
 (OpenStreetMap, Microsoft, JRC, ETH; `LICENCE_sources.txt`). Nothing of the 1998 game is in any of them. The Survey's
 own sheets are not shared.
 
