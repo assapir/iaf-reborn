@@ -5,8 +5,7 @@
 //!
 //! A shot whose picture is up to date (its stamp, `<name>.stamp` beside it) is skipped. The stamp covers the shot's
 //! entry in <jet>.shots.json, the shot script (in a checkout), Godot's version, the frame size and the data
-//! (assets/install and assets/converted, every file's path and size; the guides' own output, hidden work folders and
-//! what no shot draws left out: the scenery, roads and detailed models are off in every shot's settings). Other game
+//! (assets/install and assets/converted, the path and size of every file a shot can show: `shown`). Other game
 //! code changes do not re-render (so setup runs again without rendering): `force` does.
 
 use anyhow::{Context, Result, bail};
@@ -75,39 +74,91 @@ pub fn make(
     iaf_tools::guide_pdf::make(&docs, assets, &jets, o.force, pr)
 }
 
-/// The stamp's common part: the shot script, Godot's version, the frame size and the data's file list.
-fn build_hash(repo_script: &Path, game: &Game, size: &str, assets: &Path) -> String {
-    let mut h = Sha256::new();
-    if let Ok(b) = std::fs::read(repo_script) {
-        h.update(&b);
-    }
+/// What the pictures are made with besides the data: the shot script, Godot's version and the frame size.
+fn renderer(repo_script: &Path, game: &Game, size: &str) -> Vec<u8> {
+    let mut v = std::fs::read(repo_script).unwrap_or_default();
     if let Ok(o) = Command::new(&game.exe).arg("--version").stderr(Stdio::null()).output() {
-        h.update(&o.stdout);
+        v.extend(o.stdout);
     }
-    h.update(size.as_bytes());
-    let skip = ["guides", "scenery", "roads", "models"].map(|x| assets.join("converted").join(x));
-    fn walk(d: &Path, rel: &str, skip: &[PathBuf], h: &mut Sha256) {
+    v.extend(size.as_bytes());
+    v
+}
+
+/// Every file of the data the pictures are made from, (path from `assets`, size) in a fixed order.
+// ponytail: path and size, not the time, so identical regenerated data keeps the pictures; a same-size change goes
+// unseen (force).
+fn data_files(assets: &Path) -> Vec<(String, u64)> {
+    fn walk(d: &Path, rel: &str, v: &mut Vec<(String, u64)>) {
         let Ok(rd) = std::fs::read_dir(d) else { return };
         let mut es: Vec<_> = rd.flatten().collect();
         es.sort_by_key(|e| e.file_name());
         for e in es {
             let name = e.file_name().to_string_lossy().into_owned();
-            let p = e.path();
+            let rel = format!("{rel}/{name}");
             // std's metadata follows links, as the data's folders may be.
-            let Ok(m) = std::fs::metadata(&p) else { continue };
+            let Ok(m) = std::fs::metadata(e.path()) else { continue };
             if m.is_dir() {
-                if !name.starts_with('.') && !skip.contains(&p) {
-                    walk(&p, &format!("{rel}/{name}"), skip, h);
+                if !name.starts_with('.') && !UNSEEN.contains(&rel.as_str()) {
+                    walk(&e.path(), &rel, v);
                 }
+            // A step's .secs (its last run's seconds) changes every run.
             } else if !name.ends_with(".secs") {
-                // ponytail: path and size, not the time, so identical regenerated data keeps the pictures; a same-size
-                // change goes unseen (force). A step's .secs (its last run's seconds) changes every run: left out.
-                h.update(format!("{rel}/{name} {}\n", m.len()).as_bytes());
+                v.push((rel, m.len()));
             }
         }
     }
+    let mut v = Vec::new();
     for top in ["install", "converted"] {
-        walk(&assets.join(top), top, &skip, &mut h);
+        walk(&assets.join(top), top, &mut v);
+    }
+    v
+}
+
+/// The guides' own output and what every shot's settings leave out.
+const UNSEEN: &[&str] = &["converted/guides", "converted/scenery", "converted/roads", "converted/models"];
+/// The towns' names (the scenery step writes them): no shot shows them.
+const PLACES: &str = "converted/terrain/theatre/places.json";
+
+/// Whether a shot can show the file `rel` of [`data_files`]. Not what is added later and changes no picture: the
+/// compressed copies of the tiles (`bc1`), the towns' names, the steps' marks, World scale Real's tiles (the game writes
+/// them) and Modern IAF's data.
+fn shown(rel: &str) -> bool {
+    let Some(r) = rel.strip_prefix("converted/") else { return true };
+    let marks = [".dds", ".dds.tmp", ".stamp", ".unfinished"];
+    rel == OBJECTS
+        || !(rel == PLACES
+            || r.starts_with("terrain/moved_insets/")
+            || marks.iter().any(|m| r.ends_with(m))
+            || crate::SIM_CONVERTED.iter().any(|p| Path::new(r).starts_with(p)))
+}
+
+/// The object models' list, which Modern IAF adds its own key to: its size counts without it.
+const OBJECTS: &str = "converted/objects/objects.json";
+
+/// The stamps' common part: the renderer and the data a shot can show.
+fn build_hash(renderer: &[u8], files: &[(String, u64)], assets: &Path) -> String {
+    let objects = std::fs::read(assets.join(OBJECTS)).map(iaf_tools::scenery::without_sim);
+    hash(renderer, files.iter().filter(|f| shown(&f.0)), objects.map_or(0, |b| b.len() as u64))
+}
+
+/// The forms it had before 25 December 2026, which held every file there was at that moment: with and without the
+/// compressed tiles and the towns' names, written later in setup's first run. A picture made under one of them is
+/// current and stays.
+fn old_hashes(renderer: &[u8], files: &[(String, u64)]) -> [String; 4] {
+    let objects = files.iter().find(|f| f.0 == OBJECTS).map_or(0, |f| f.1);
+    [[false, false], [true, true], [true, false], [false, true]].map(|[dds, places]| {
+        let there = |f: &&(String, u64)| (dds || !f.0.ends_with(".dds")) && (places || f.0 != PLACES);
+        hash(renderer, files.iter().filter(there), objects)
+    })
+}
+
+/// `objects`: the size [`OBJECTS`] counts with.
+fn hash<'a>(renderer: &[u8], files: impl Iterator<Item = &'a (String, u64)>, objects: u64) -> String {
+    let mut h = Sha256::new();
+    h.update(renderer);
+    for (rel, len) in files {
+        let len = if rel == OBJECTS { objects } else { *len };
+        h.update(format!("{rel} {len}\n").as_bytes());
     }
     format!("{:x}", h.finalize())
 }
@@ -131,7 +182,10 @@ type Job = (String, Vec<String>);
 fn shots(docs: &Path, assets: &Path, game: &Game, o: &Options, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     let size = std::env::var("GUIDE_SIZE").unwrap_or_else(|_| SIZE.into());
     let repo_script = docs.join("../../iaf-reborn/setup/guide_shots.gd");
-    let build = build_hash(&repo_script, game, &size, assets);
+    let renderer = renderer(&repo_script, game, &size);
+    let files = data_files(assets);
+    let build = build_hash(&renderer, &files, assets);
+    let old = std::cell::LazyCell::new(|| old_hashes(&renderer, &files));
     let out = assets.join("converted/guides/shots");
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let logs = assets.join(format!("logs/guide-shots-{secs}-{}", std::process::id()));
@@ -147,11 +201,16 @@ fn shots(docs: &Path, assets: &Path, game: &Game, o: &Options, pr: &dyn Progress
             if !o.only.is_empty() && !o.only.contains(&name) {
                 continue;
             }
-            let stamp = format!("{:x}", Sha256::digest(format!("{build}{e}").as_bytes()));
+            let of = |build: &str| format!("{:x}", Sha256::digest(format!("{build}{e}").as_bytes()));
+            let stamp = of(&build);
             let pic = out.join(jet).join(&name);
-            let fresh = pic.with_extension("png").is_file()
-                && std::fs::read_to_string(pic.with_extension("stamp")).is_ok_and(|s| s == stamp);
-            if fresh && !o.force {
+            let mark = pic.with_extension("stamp");
+            let was = std::fs::read_to_string(&mark).ok().filter(|_| !o.force && pic.with_extension("png").is_file());
+            let current = was.as_ref() == Some(&stamp);
+            if current || was.is_some_and(|w| old.iter().any(|b| of(b) == w)) {
+                if !current {
+                    std::fs::write(&mark, &stamp).with_context(|| format!("{}", mark.display()))?;
+                }
                 pr.log(&format!("up to date: {jet}/{name}"));
                 continue;
             }
@@ -410,4 +469,47 @@ fn run_one(r: &Shots, jet: &str, names: &[String], log: &Path) -> Vec<String> {
         lines.push(format!("FAIL {jet} {}: Godot ended without a RESULT line", names.join(",")));
     }
     lines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What other steps add later, a play or Modern IAF's setup writes leaves the pictures' stamp as it is; a tile
+    /// another size does not. The stamps of the form before are known.
+    #[test]
+    fn stamps_follow_what_the_shots_show() {
+        let a = std::env::temp_dir().join(format!("iaf-guide-stamps-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&a);
+        let put = |p: &str, text: &str| {
+            let p = a.join(p);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        };
+        put("install/iaf.ibx", "x");
+        put("converted/terrain/theatre/L0/c_1_2.jpg", "tile");
+        put("converted/imagery/mapi2015/L1/c_1_2.jpg", "photo");
+        let objects = serde_json::json!({"default6_1.bdb": {"1": "a/b.gltf"}});
+        put("converted/objects/objects.json", &serde_json::to_string_pretty(&objects).unwrap());
+        let now = || build_hash(b"godot", &data_files(&a), &a);
+        let first = now();
+        let before = old_hashes(b"godot", &data_files(&a));
+        put("converted/terrain/theatre/L0/c_1_2.dds", "dds");
+        put("converted/imagery/mapi2015/L1/c_1_2.dds", "dds");
+        put(PLACES, "[]");
+        assert!(old_hashes(b"godot", &data_files(&a)).contains(&before[1]), "made before the .dds and the places");
+        for p in ["guides/f16.pdf", "scenery/manifest.json", "launcher.stamp", "terrain/moved_insets/L0/c_1_2.jpg"] {
+            put(&format!("converted/{p}"), "x");
+        }
+        for p in ["own/planes/f16i/f16i.glb", "terrain/israel/meta.json", "missions/sim.bdb.json"] {
+            put(&format!("converted/{p}"), "x");
+        }
+        let mut with = objects.clone();
+        with["sim.bdb"] = serde_json::json!({"3": "f16i.gltf"});
+        put("converted/objects/objects.json", &serde_json::to_string_pretty(&with).unwrap());
+        assert_eq!(now(), first, "nothing a shot shows");
+        put("converted/imagery/mapi2015/L1/c_1_2.jpg", "another photo");
+        assert_ne!(now(), first, "a tile");
+        std::fs::remove_dir_all(&a).unwrap();
+    }
 }

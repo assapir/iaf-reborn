@@ -95,8 +95,10 @@ are never committed. From the checkout, by hand: `target/release/iaf-setup guide
      says "about". A symbol not found fails the shot.
    - Each Godot process takes up to 4 shots, each from the default settings and a fresh mission; `GUIDE_JOBS` processes run at once (default half the cores, at most one per 2 GB of free memory). Thirteen
      shots take about 2.5 minutes on an 8-core laptop.
-   - A picture whose stamp (`<name>.stamp`: its entry, the shot script, Godot's version, the frame size, the data's
-     paths and sizes, without the scenery, roads and detailed models that no shot draws) still matches is kept;
+   - A picture whose stamp (`<name>.stamp`: its entry, the shot script, Godot's version, the frame size, the paths and
+     sizes of the data a shot can show: `guides.rs` `shown`) still matches is kept. Left out are the scenery, roads and
+     detailed models, and what other steps, a flight or Modern IAF's setup add later (compressed tiles, towns' names,
+     marks). A stamp of the form before 25 December 2026 counts too and is rewritten;
      `--force` renders every one. Other game code is not in the stamp, so a game update keeps the pictures (in a
      release bundle the shot script is inside the game too); the wizard's redo on the Pilot guides step renders them
      again, in a release bundle as in a checkout (`IafSetup.start`: the step's redo sets `force`). A FAIL

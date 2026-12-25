@@ -854,7 +854,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0xb6202cd40415884b,
+            0x9e5dc92558258cd0,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",
@@ -868,7 +868,7 @@ mod tests {
         ),
         (
             "sim-terrain-iran",
-            0x019345549c325035,
+            0xe11c772205e027ce,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -884,7 +884,7 @@ mod tests {
         ),
         (
             "sim-airbases",
-            0xc9ba73ffe9ae6845,
+            0x8a2190790b29bf68,
             &[
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",
@@ -896,7 +896,7 @@ mod tests {
         ),
         (
             "sim-scenery",
-            0x23467bd1f2f04204,
+            0x520a4460f1527443,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",
