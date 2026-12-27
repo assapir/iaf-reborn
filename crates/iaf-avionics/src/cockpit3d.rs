@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 104] = [
+pub const INPUTS: [&str; 111] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -114,6 +114,14 @@ pub const INPUTS: [&str; 104] = [
     "pitch_ratio",   // the F-15's pitch ratio, 0.05 to 1 (IafFlight.f15_systems)
     "gear_warning",  // the F-15C's: the gear handle's red light
     "jfs_run",       // the F-15's JFS runs (its READY light), -1 on another jet: its JFS switch and engine tell
+    // Each engine's own (IafFlight.instruments), left and right; `ftit_c`, `nozzle` and `oil_psi` are the left's.
+    "rpm_l", // 0..1
+    "rpm_r",
+    "ftit_r_c",
+    "nozzle_r", // %
+    "oil_r_psi",
+    "fuel_flow_l_pph",
+    "fuel_flow_r_pph",
 ];
 
 fn slot(name: &str) -> usize {
@@ -164,7 +172,7 @@ const AVTR: &str = "controls/test/avtr-test";
 const HOOK: &str = "f16/cockpit/tailhook-handle";
 
 /// The pilot fault list's lines by the damage flags (docs/damage.md §5.2), warnings first: the flags that raise it (the
-/// damage flags 0..24, the autopilot's 32 A/P FAIL, 33 A/P DEGR, a lesson's failures 34..40: cockpit.gd pfl_flags),
+/// damage flags 0..24, the autopilot's 32 A/P FAIL, 33 A/P DEGR, a lesson's failures from 34: cockpit.gd pfl_flags),
 /// its class (0 FLCS warning, 1 FLCS, 2 ENG, 3 AV), its text. The texts are FlightGear's fault list's (failures.nas,
 /// from GR1F-F16CJ-34-1 p. 1-475); the AB, gun and ECM lines are ours (inferred). ISA ALL FAIL for a hydraulic system
 /// lost (T.O. GR1F-16CJ-1 p. 3-123), FLCS ADC FAIL and STBY GAIN for the dual air data failure (p. 3-108).
@@ -405,7 +413,8 @@ enum Lamp {
     FlapTransit,
     FlapDown,
     EmisLmt,
-    FireTest,
+    BurnThruL,
+    BurnThruR,
     AmadFire,
     RwrAi,
     RwrSam,
@@ -427,7 +436,7 @@ enum Lamp {
 /// The F-15s' caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
 /// pp. 1-37 to 1-38: ENGINE, FLT CONTR and HYD the major category lights; from XFER PUMP on, the F-15C panel's own
 /// lights, TO 1F-15A-1 FO-1): (lamp key, legend in iaf-flight `SixDof::cautions15`); a key of two rows lights on either.
-pub const JET_LAMPS: [(&str, &str); 24] = [
+pub const JET_LAMPS: [(&str, &str); 30] = [
     ("jet_engine", "ENGINE"),
     ("jet_flt_contr", "FLT CONTR"),
     ("jet_hyd", "HYD"),
@@ -452,6 +461,12 @@ pub const JET_LAMPS: [(&str, &str); 24] = [
     ("jet_oil_press", "R OIL PRESS"),
     ("jet_mode4", "IFF MODE 4"),
     ("jet_auto_plt", "AUTO PLT"),
+    ("jet_l_bst_pump", "L BST PUMP"),
+    ("jet_r_bst_pump", "R BST PUMP"),
+    ("jet_l_bleed_air", "L BLEED AIR"),
+    ("jet_r_bleed_air", "R BLEED AIR"),
+    ("jet_ecs", "ECS"),
+    ("jet_jfs_low", "JFS LOW"),
 ];
 
 fn lamp_of(key: &str) -> Option<Lamp> {
@@ -529,7 +544,8 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "flap_down" => FlapDown,
         "emis_lmt" => EmisLmt,
         "amad_fire" => AmadFire,
-        "burn_thru_l" | "burn_thru_r" => FireTest,
+        "burn_thru_l" => BurnThruL,
+        "burn_thru_r" => BurnThruR,
         "rwr_ai" => RwrAi,
         "rwr_sam" => RwrSam,
         "cm_program" => CmProgram,
@@ -681,10 +697,16 @@ impl Cockpit3d {
             "f15c/accel-g" => return s("normal_g"), // the F-15C's accelerometer
             "f15c/pitch-ratio" => return s("pitch_ratio"),
             "f16/avionics/vvi-indicated-speed-fps" => return Src::Div(slot("vs_fpm"), 60.0),
-            "engines/engine[0]/n2" => return Src::Mul(slot("rpm"), 100.0),
+            "engines/engine[0]/n2" => return Src::Mul(slot("rpm_l"), 100.0),
             "engines/engine[0]/ftit-degc" => return s("ftit_c"),
             "engines/engine[0]/nozzle-pos-norm-lag" => return Src::Div(slot("nozzle"), 100.0),
             "engines/engine[0]/oil-pressure-psi" => return s("oil_psi"),
+            "engines/engine[0]/fuel-flow-pph" => return s("fuel_flow_l_pph"),
+            "engines/engine[1]/n2" => return Src::Mul(slot("rpm_r"), 100.0),
+            "engines/engine[1]/ftit-degc" => return s("ftit_r_c"),
+            "engines/engine[1]/nozzle-pos-norm-lag" => return Src::Div(slot("nozzle_r"), 100.0),
+            "engines/engine[1]/oil-pressure-psi" => return s("oil_r_psi"),
+            "engines/engine[1]/fuel-flow-pph" => return s("fuel_flow_r_pph"),
             "orientation/roll-deg" | "instrumentation/attitude-indicator[2]/indicated-roll-deg" => return s("roll"),
             "orientation/pitch-deg" | "instrumentation/attitude-indicator[2]/indicated-pitch-deg" => return s("pitch"),
             "instrumentation/magnetic-compass/indicated-heading-deg" => return s("heading"),
@@ -1118,9 +1140,10 @@ impl Cockpit3d {
             FlapDown => i("flaps") >= 1.0 - FLAP_END,
             // EMIS LMT (TO 1F-15E-1, the UFC's EMIS LMT key): on while it is selected.
             EmisLmt => b("emis_lmt"),
-            // AMAD FIRE PUSH and the L / R BURN THRU lights (p. 1-8B): FIRE EXT at TEST; the sim's failures have no
-            // AMAD fire and no afterburner burn-through.
-            FireTest | AmadFire => self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            // AMAD FIRE PUSH and the L / R BURN THRU lights (p. 1-8B): the lesson's fires, all with FIRE EXT at TEST.
+            AmadFire => fail(7) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            BurnThruL => fail(8) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
+            BurnThruR => fail(9) || self.sw_or(f, FIRE_EXT, 0.0) < -0.5,
             // AI and SAM (p. 3-44): the RWR's air intercept and SAM threat lights.
             RwrAi => b("ind_ai"),
             RwrSam => b("ind_sam"),
@@ -1214,6 +1237,19 @@ mod tests {
         assert_eq!(c.prop("consumables/fuel/total-fuel-lbs-1", &v, &none), 4.5);
         assert_eq!(c.prop("f16/avionics/vvi-indicated-speed-fps", &v, &none), 10.0);
         assert_eq!(c.prop("fdm/jsbsim/systems/hydraulics/sysa-psi", &v, &none), 3000.0);
+        // Each engine's dials read their own engine: the left at idle, the right off.
+        let own = [("rpm_l", 0.7), ("ftit_c", 500.0), ("nozzle", 80.0), ("oil_psi", 40.0), ("fuel_flow_l_pph", 900.0)];
+        own.iter().for_each(|(n, x)| v[slot(n)] = *x);
+        for (p, l) in [
+            ("n2", 70.0),
+            ("ftit-degc", 500.0),
+            ("nozzle-pos-norm-lag", 0.8),
+            ("oil-pressure-psi", 40.0),
+            ("fuel-flow-pph", 900.0),
+        ] {
+            let read = [0, 1].map(|e| c.prop(&format!("engines/engine[{e}]/{p}"), &v, &none));
+            assert!((read[0] - l).abs() < 1e-9 && read[1] == 0.0, "{p}: {read:?}");
+        }
         v[slot("hyd_utl")] = 0.5;
         assert_eq!(c.prop("f15i/hydraulics/utl-psi", &v, &none), 1500.0);
         assert!(c.prop("sw/a", &v, &none).is_nan());
@@ -1355,6 +1391,19 @@ mod tests {
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![true, true, false]);
         v[slot("jfs_run")] = 0.0;
         assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![false; 3]);
+    }
+
+    #[test]
+    fn a_burn_through_and_an_amad_fire_light_their_own_lamps() {
+        let mut c = cockpit(&["amad_fire", "burn_thru_l", "burn_thru_r", "eng_fire_r"]);
+        let v = frame_inputs();
+        let s = sw(&c, &[]);
+        for k in 0..3 {
+            let mut flags = vec![false; 44];
+            flags[34 + 7 + k] = true;
+            let lit = c.lamps(&Frame { inputs: &v, switches: &s, flags: &flags }, true);
+            assert_eq!(lit, (0..4).map(|n| n == k).collect::<Vec<_>>());
+        }
     }
 
     #[test]

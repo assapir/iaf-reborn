@@ -174,6 +174,11 @@ func _nothing_through(tv: Node) -> void:
 	await frames(2)
 	check(before.all(func(l): return l.visible), "the flight's layers back after the front end closes")
 	check(not paused, "the flight runs again")
+	tv._quit_key()
+	await frames(2)
+	check(tv._msgbox == null and tv.fe_overlay != null, "Leave mission (Ctrl + Q) opens the pause menu")
+	tv.close_front_end()
+	await frames(2)
 
 
 ## No key hint over the flight: no text naming Esc or the pause menu in the flight's own overlay (flight_ui.gd and the

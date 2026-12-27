@@ -29,7 +29,7 @@ on its keys of §1, its replies on the A/A radar format, and the data link on th
 modern F-16s' rules: every aspect, radars only, the new-threat tone played by the threat display. Its MAW (the Elisra
 suite's, a PAWS inferred: [research/missile-warning.md](research/missile-warning.md) §6) warns of every missile at the
 jet as §3, so an infrared launch, silent on the RWR, is warned of. The threat display and the MAW's warnings are on the
-TEWS format, with the CMDS's mode, program and counts at its foot; PB20 PRI / OPEN, PB18 UNKNOWN. The CMDS runs as the
+TEWS format, with the CMDS's mode, program and counts at its foot; PB20 PRI / OPEN, PB18 UNKNOWN, PB16 the CMDS's programs page (seen and set there). The CMDS runs as the
 F-16s' on its keys of §1 (STBY at the start): the F-15E's dispenser and TEWS control panels are the rear cockpit's, so
 the front seat has the throttle's CMD switch (the CMS keys) and the intercom panel's TEWS knob (the THREAT knob's
 tones). The

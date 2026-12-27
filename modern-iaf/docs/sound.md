@@ -217,8 +217,8 @@ engine spools. Now:
   1648 Hz tone). It plays while the JFS runs, from the first start until both engines run or its switch goes OFF (`IafFlightSounds.jfs_twin`): its
   pitch dips 12 % over 0.8 s as the clutch takes each engine, stays 8 % higher while it turns an engine, and returns
   to its free pitch between the two starts (inferred). Each engine has its own loop by its own RPM (the flight's
-  `twin_rpm`), each 3 dB down so the pair at the same RPM is as loud as one loop, and its own light-off thump; the
-  burner's cut tail is the right loop's (one burner stage for both).
+  `twin_rpm`) and afterburner stage (`twin_ab`), each 3 dB down so the pair at the same RPM is as loud as one loop, and
+  its own light-off thump; the burner's own light-off and cut tail are the right loop's.
 
 ### 1.5 The gun
 `player_weapons.gd` loops `SFX_AIRCRAFT_FIRED_WEAPON` / `OST_GUNBULLET` from the first round to the trigger's

@@ -3857,6 +3857,19 @@
     "offset": 0.0
    }
   ],
+  "lamp_amad_fire": [
+   {
+    "type": "translate",
+    "prop": "f15i/amad-push",
+    "axis": [
+     -0.01091,
+     -0.08382,
+     -0.99642
+    ],
+    "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
   "EJECT_HANDLE": [
    {
     "type": "translate",
@@ -5491,6 +5504,13 @@
   },
   "lamp_eng_fire_1": {
    "prop": "f15i/fire-push-r",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "lamp_amad_fire": {
+   "prop": "f15i/amad-push",
    "mode": "push",
    "press": 1.0,
    "rest": 0.0,

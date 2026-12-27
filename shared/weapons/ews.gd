@@ -95,6 +95,11 @@ func cmds_set_program(p: int) -> void:
 		_e.cmds_next_program()
 
 
+## A push button of the F-15I's TEWS format; false when it is not the programs page's.
+func cmds_page_press(pb: int) -> bool:
+	return _e.cmds_page_press(pb)
+
+
 func cmds_state() -> Dictionary:
 	return _e.cmds_state()
 

@@ -69,7 +69,6 @@ func run() -> void:
 	var p: Dictionary = load("res://shared/util/pref_choices.gd").preset("everything")
 	for k in p:
 		s.set(k, p[k])
-	Baz.register(s)
 	var id := sim_mission(MISSION[group])
 	check(load("res://flight/fly.gd").prepare(id), "%s prepared" % MISSION[group])
 	s.set_jet("f15c")

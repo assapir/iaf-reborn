@@ -74,7 +74,7 @@ The jet fuel starter (#term("JFS")) is a small turbine. It runs on the jet's fue
     engine: [In the real jet the finger lift on the throttle couples the JFS to its engine; the engine turns, and the throttle goes to IDLE at 18~% RPM. The right engine is started first, so that the utility hydraulic pressure is checked on the right pump alone#to[section II, "Starting engines" and "Engine start", page 2-7]. The finger lifts are drawn on the throttles and do not move.],
     engine_gauges: [Abort the start if no oil pressure shows within one minute#to[section II, "Engine start", the caution, page 2-7].],
     jfs_off: [After the first engine the JFS uncouples by itself and is ready for the second; after the second it shuts down by itself#to[section II, "Starting engines", page 2-7].],
-    fire_test: [In the real jet every fire light comes on and the voice warning sounds#to[section II, "Engine start", item 3, page 2-7]. In the sim the #term("AMAD") fire light and the burn-through lights come on at this test only.],
+    fire_test: [In the real jet every fire light comes on and the voice warning sounds#to[section II, "Engine start", item 3, page 2-7].],
   ),
 )
 

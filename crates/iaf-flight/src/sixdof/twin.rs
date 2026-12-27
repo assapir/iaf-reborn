@@ -72,6 +72,10 @@ pub struct TwinSystems {
     /// off and the extinguisher armed for its bay; pressed again they restore it (TO section I, "Fire Warning /
     /// Extinguishing System").
     pub fire_push: [bool; 2],
+    /// The AMAD FIRE PUSH light pressed (armed: the extinguisher for the gearbox bay), and the FIRE EXT switch held at
+    /// DISCHARGE (TO pp. 1-8B, 1-9).
+    pub amad_push: bool,
+    pub discharge: bool,
     /// The ENG CONTR switches: ON the primary mode (the IDEEC), OFF the secondary mode (TO section I, "Engine").
     pub contr: [bool; 2],
     /// GEN L / GEN R (index [`RIGHT`], [`LEFT`]): ON brings the generator on line once its engine is at speed.
@@ -116,6 +120,8 @@ impl Default for TwinSystems {
         TwinSystems {
             master: [true; 2],
             fire_push: [false; 2],
+            amad_push: false,
+            discharge: false,
             contr: [true; 2],
             gens: [true; 2],
             emer_gen: 0,
@@ -195,6 +201,10 @@ pub struct Inputs {
     /// The lesson's failure of the emergency generator's automatic start: AUTO does not bring it on line, MAN and
     /// ISOLATE do (TO 1F-15E-1 p. 3-23, "Double generator failure", step 1).
     pub emer_auto_failed: bool,
+    /// A main fuel boost pump failed: AUTO brings the emergency generator and its boost pump on (TO 1F-15A-1 p. 1-12),
+    /// and that pump failed (BST SYS MAL in place of EMER BST ON, p. 3-20).
+    pub pump_failed: bool,
+    pub emer_pump_failed: bool,
     /// The JFS turns an engine.
     pub jfs: bool,
     /// The flight's dynamic pressure, Pa, and whether an engine runs in afterburner while the other has lost its
@@ -216,7 +226,8 @@ impl TwinSystems {
         !self.contr[i] || self.sec_locked[i] || self.atdps || self.test_sec
     }
 
-    /// A switch by name: "eng_master_r" / "_l", "fire_push_r" / "_l" (0 out, 1 pressed), "eng_contr_r" / "_l", "gen_r" /
+    /// A switch by name: "eng_master_r" / "_l", "fire_push_r" / "_l", "amad_push" (0 out, 1 pressed),
+    /// "discharge" (1 held), "eng_contr_r" / "_l", "gen_r" /
     /// "_l" (0 OFF, 1 ON), "emer_gen" ([`EMER_GEN`]), "ext_pwr" ([`EXT_PWR`]: RESET establishes the power and springs to
     /// NORM; `pos` -1 RESET, or OFF with the power on the line), "jfs_switch" (0 OFF, 1 ON), "ext_connected" (the ground
     /// power unit plugged in), the ground power panel's [`GND_PWR`]. `pos` -1: the next position, round to the first.
@@ -235,6 +246,10 @@ impl TwinSystems {
         } else if let Some(s) = name.strip_prefix("fire_push_") {
             let i = side(s)?;
             self.fire_push[i] = flip(self.fire_push[i]);
+        } else if name == "amad_push" {
+            self.amad_push = flip(self.amad_push);
+        } else if name == "discharge" {
+            self.discharge = flip(self.discharge);
         } else if let Some(s) = name.strip_prefix("eng_contr_") {
             let i = side(s)?;
             self.contr[i] = flip(self.contr[i]);
@@ -275,6 +290,10 @@ impl TwinSystems {
             i8::from(self.master[side(s)?])
         } else if let Some(s) = name.strip_prefix("fire_push_") {
             i8::from(self.fire_push[side(s)?])
+        } else if name == "amad_push" {
+            i8::from(self.amad_push)
+        } else if name == "discharge" {
+            i8::from(self.discharge)
         } else if let Some(s) = name.strip_prefix("eng_contr_") {
             i8::from(self.contr[side(s)?])
         } else if let Some(s) = name.strip_prefix("gen_") {
@@ -332,7 +351,7 @@ impl TwinSystems {
         let isolate = self.emer_gen == 2;
         let emer_gen = turns
             && match self.emer_gen {
-                0 => !i.emer_auto_failed && gens < 2 && !(ext_on || i.on_ground && ground_off),
+                0 => !i.emer_auto_failed && (gens < 2 || i.pump_failed) && !(ext_on || i.on_ground && ground_off),
                 _ => true,
             };
         // The JFS shuts down by itself after both engines have started (TO 1F-15A-1 p. 1-9).
@@ -356,8 +375,8 @@ impl TwinSystems {
             rear: essential && !isolate,
             ext_displays: ext_on && self.gnd_pwr[MPDP] == 1,
             gen_caution: [0, 1].map(|e| !gen_on[e] && essential),
-            emer_bst_on: emer_gen || abnormal,
-            bst_sys_mal: abnormal,
+            emer_bst_on: (emer_gen || abnormal) && !i.emer_pump_failed,
+            bst_sys_mal: abnormal || i.emer_pump_failed,
         };
         // The SEC lock: in the air below 12 %.
         for e in 0..2 {

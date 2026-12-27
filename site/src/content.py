@@ -4,11 +4,11 @@
 # Each language's page: its <title> and its search / share description (he.html is the Hebrew page).
 META = {
     "en": ("Modern IAF: a flight sim of today's Israeli Air Force",
-           "Fly the Israeli Air Force's fighter jets, the F-16D Barak, F-16I Sufa, F-15I Ra'am and F-35I Adir, in 3D "
+           "Fly the Israeli Air Force's fighter jets, the F-16D Barak, F-16I Sufa, F-15I Ra'am, F-15C Baz and F-35I Adir, in 3D "
            "cockpits over a full-scale Israel built from open data. Free and open source (GPL-3.0-or-later), for "
            "Linux, macOS and Windows."),
     "he": ("הזרוע הארוכה: סימולטור טיסה של חיל האוויר של היום",
-           "טסים במטוסי הקרב של חיל האוויר, ברק (F-16D), סופה (F-16I), רעם (F-15I) ואדיר (F-35I), בתאי טייס "
+           "טסים במטוסי הקרב של חיל האוויר, ברק (F-16D), סופה (F-16I), רעם (F-15I), בז (F-15C) ואדיר (F-35I), בתאי טייס "
            "תלת־ממדיים מעל ישראל בקנה מידה מלא. "
            "חינמי ובקוד פתוח (\u2066GPL-3.0-or-later\u2069), ל־Linux, ל־macOS ול־Windows."),
 }
@@ -19,9 +19,9 @@ HERO = {
     "text": [
         (
             "Fly all of the Israeli Air Force's fighter jets: the F-16D Barak, the F-16I Sufa, the F-15I Ra'am, the "
-            "F-35I Adir and, soon, the F-15C Baz. Take off from their home bases, in 3D cockpits, over Israel built at "
+            "F-35I Adir and the F-15C Baz. Take off from their home bases, in 3D cockpits, over Israel built at "
             "full scale from open data: train, then scramble against a live enemy. In English and in Hebrew.",
-            "טסים בכל מטוסי הקרב של חיל האוויר: ברק (F-\u206016D), סופה (F-\u206016I), רעם (F-\u206015I), אדיר (F-\u206035I), ובקרוב גם בז "
+            "טסים בכל מטוסי הקרב של חיל האוויר: ברק (F-\u206016D), סופה (F-\u206016I), רעם (F-\u206015I), אדיר (F-\u206035I) ובז "
             "(F-\u206015C). ממריאים מבסיסי הבית שלהם, בתאי טייס תלת־ממדיים, מעל ישראל הבנויה בקנה מידה מלא מנתונים "
             "פתוחים: מתאמנים, ואז יוצאים להזנקה מול אויב חי. בעברית ובאנגלית.",
         ),
@@ -287,12 +287,12 @@ MANUALS = {
     "id": "manuals", "nav_en": "Manuals", "nav_he": "מדריכים", "en": "Manuals", "he": "מדריכים",
     "text": [
         (
-            "Full flight manuals for the F-16I Sufa, the F-16D Barak, the F-15I Ra'am and the F-35I Adir, in the "
+            "Full flight manuals for the F-16I Sufa, the F-16D Barak, the F-15I Ra'am, the F-15C Baz and the F-35I Adir, in the "
             "order of a real aircraft manual: description and systems, normal procedures, emergency procedures, "
             "limits, flight characteristics, weapons and avionics. A game manual covers the rest. The flight manuals "
             "are in English, the game manual in English and Hebrew; the PDFs are rebuilt automatically whenever the "
             "game changes.",
-            "ספרי טיסה מלאים לסופה (F-16I), לברק (F-16D), לרעם (F-15I) ולאדיר (F-35I), בסדר של ספר מטוס אמיתי: תיאור "
+            "ספרי טיסה מלאים לסופה (F-16I), לברק (F-16D), לרעם (F-15I), לבז (F-15C) ולאדיר (F-35I), בסדר של ספר מטוס אמיתי: תיאור "
             "ומערכות, נהלים רגילים, נהלי חירום, מגבלות, תכונות טיסה, חימוש ואוויוניקה. מדריך המשחק מכסה את השאר. ספרי "
             "הטיסה באנגלית, ומדריך המשחק באנגלית ובעברית; קובצי ה־PDF נבנים מחדש אוטומטית בכל שינוי במשחק.",
         ),
@@ -301,6 +301,7 @@ MANUALS = {
         (_PDF + "f16i-sufa-flight-manual.pdf", "F-16I Sufa", "סופה (F-16I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_sufa"),
         (_PDF + "f16d-barak-flight-manual.pdf", "F-16D Barak", "ברק (F-16D)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_barak"),
         (_PDF + "f15i-raam-flight-manual.pdf", "F-15I Ra'am", "רעם (F-15I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_raam"),
+        (_PDF + "f15c-baz-flight-manual.pdf", "F-15C Baz", "בז (F-15C)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_baz"),
         (_PDF + "f35i-adir-flight-manual.pdf", "F-35I Adir", "אדיר (F-35I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_adir"),
         ((_PDF + "game-manual.pdf", _PDF + "game-manual-he.pdf"), "Modern IAF", "הזרוע הארוכה", "Game manual, PDF", "מדריך המשחק, PDF", ("cover_game", "cover_game_he")),
     ],

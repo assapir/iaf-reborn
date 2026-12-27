@@ -21,7 +21,7 @@ Each engine drives its own generator and hydraulic pumps through its own gearbox
 A fault shows on the red warning lights, on the amber caution lights with MASTER CAUTION, and by the voice warnings and the tones (@warnings).
 
 #in-sim[
-  - *Where a fault comes from.* From damage (a hit, the gear down at too high a speed, a hard touchdown), from the pilot's own actions (an empty tank, a throttle at OFF), or from a simulated emergency (an engine fire, a flame-out, a hydraulic, electrical, flight control or landing gear failure). Systems do not fail by chance.
+  - *Where a fault comes from.* From damage (a hit, the gear down at too high a speed, a hard touchdown), from the pilot's own actions (an empty tank, a throttle at OFF), or from a simulated emergency (an engine fire, a flame-out, a hydraulic, electrical, flight control or landing gear failure, a gearbox fire, an oil, overtemperature, compressor stall, bleed air, cooling, fuel pump, anti-skid or flap failure). Systems do not fail by chance.
   - *Damage* #then[lights #row("lamp_master_caution_0").] It can take either engine, either afterburner, the fuel (a leak), the hydraulics, the flight controls, the generators, the flaps, the speed brake, the gear, the instruments, the #term("HUD") and the weapons.
   - *#term("Not modelled").* The failures that this chapter marks so.
 ]

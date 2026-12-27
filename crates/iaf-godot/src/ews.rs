@@ -249,6 +249,12 @@ impl IafEws {
         if flare { p.flare = x } else { p.chaff = x }
     }
 
+    /// Push button `pb` of the F-15I's TEWS format (`Cmds::page_press`); false: not the programs page's.
+    #[func]
+    fn cmds_page_press(&mut self, pb: i64) -> bool {
+        self.cmds.page_press(pb)
+    }
+
     /// The EWS page's BINGO quantities (chaff, flares).
     #[func]
     fn cmds_bingo(&mut self, chaff: i64, flares: i64) {
@@ -264,7 +270,7 @@ impl IafEws {
 
     /// {mode (index), mode_name, program (1–4), ch, fl, o1, o2, rwr, jmr, mws, jett, auto_on, pending, running,
     /// programs [[chaff bq, bi, sq, si, flare bq, bi, sq, si] × 4], bingo [chaff, flares], opts [REQCTR, BINGO, FDBK,
-    /// REQJAM]}.
+    /// REQJAM], page (the F-15I's programs page: on, flare, field)}.
     #[func]
     fn cmds_state(&self) -> VarDictionary {
         let c = &self.cmds;
@@ -285,6 +291,7 @@ impl IafEws {
             "ch" => c.chaff_on, "fl" => c.flare_on, "o1" => c.other[0], "o2" => c.other[1], "rwr" => c.rwr_in,
             "jmr" => c.jmr_in, "mws" => c.mws_in, "jett" => c.jett, "auto_on" => c.auto_on, "pending" => c.pending,
             "running" => c.running(),
+            "page" => &vdict! { "on" => c.page.on, "flare" => c.page.flare, "field" => c.page.field as i64 },
         }
     }
 

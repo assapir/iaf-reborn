@@ -53,6 +53,38 @@ pub struct Dispense {
     pub si: f64,
 }
 
+/// The intervals the F-15I's programs page steps through, s: BI and SI (inferred, inside the F-16's DED ranges).
+const BI_STEPS: [f64; 8] = [0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 1.0];
+const SI_STEPS: [f64; 8] = [0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0];
+/// The most bursts and salvos it sets (inferred).
+const MOST: u32 = 9;
+
+impl Dispense {
+    /// Value `field` (BQ, BI, SQ, SI) one step up or down, held at its ends.
+    pub fn nudge(&mut self, field: usize, up: bool) {
+        let count = |v: u32| if up { (v + 1).min(MOST) } else { v.saturating_sub(1) };
+        let time = |v: f64, steps: &[f64; 8]| {
+            let next = if up { steps.iter().find(|s| **s > v + 1e-6) } else { steps.iter().rfind(|s| **s < v - 1e-6) };
+            next.copied().unwrap_or(v)
+        };
+        match field {
+            0 => self.bq = count(self.bq),
+            1 => self.bi = time(self.bi, &BI_STEPS),
+            2 => self.sq = count(self.sq),
+            _ => self.si = time(self.si, &SI_STEPS),
+        }
+    }
+}
+
+/// The programs page of the F-15I's TEWS format (inferred: the jet's dispenser panel is the rear cockpit's, TO
+/// 1F-15E-1 p. 2-12): shown, its flares' part (else the chaff's), the value picked (BQ, BI, SQ, SI).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Page {
+    pub on: bool,
+    pub flare: bool,
+    pub field: usize,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Program {
     pub chaff: Dispense,
@@ -111,6 +143,8 @@ pub struct Cmds {
     pub program: usize,
     /// The programs as the DED's EWS page set them (from [`PROGRAMS`]).
     pub programs: [Program; 4],
+    /// The F-15I's programs page.
+    pub page: Page,
     /// The BINGO quantities: chaff, flares.
     pub bingo: [u32; 2],
     /// The EWS page's options (DCS guide "EWS"): REQCTR the "Counter" request, BINGO the low / out calls, FDBK
@@ -172,6 +206,31 @@ impl Cmds {
     /// The next manual program (1–4, round).
     pub fn next_program(&mut self) {
         self.program = (self.program + 1) % self.programs.len();
+    }
+
+    /// Push button `pb` of the F-15I's TEWS format: PB16 the programs page on or off; on it PB20 the next program (the
+    /// one the CMS runs), PB19 its chaff's or its flares' part, PB1 to PB4 the value (BQ, BI, SQ, SI), PB18 / PB17 a
+    /// step up / down. False: not this page's.
+    pub fn page_press(&mut self, pb: i64) -> bool {
+        if pb == 16 {
+            self.page.on = !self.page.on;
+            return true;
+        }
+        if !self.page.on {
+            return false;
+        }
+        match pb {
+            20 => self.next_program(),
+            19 => self.page.flare = !self.page.flare,
+            1..=4 => self.page.field = pb as usize - 1,
+            17 | 18 => {
+                let p = &mut self.programs[self.program];
+                let d = if self.page.flare { &mut p.flare } else { &mut p.chaff };
+                d.nudge(self.page.field, pb == 18);
+            }
+            _ => return false,
+        }
+        true
     }
 
     /// Program `p`'s releases from `now`, its switches' expendables only; FDBK says "Chaff flare".
@@ -307,6 +366,29 @@ mod tests {
             t += 0.01;
         }
         out
+    }
+
+    #[test]
+    fn the_tews_formats_page_sets_the_program_the_cms_runs() {
+        let mut c = Cmds::hot();
+        c.set_mode(Mode::Man);
+        assert!(!c.page_press(18) && c.programs == PROGRAMS, "the page is off");
+        for pb in [16, 20, 19, 3, 18, 2, 17] {
+            assert!(c.page_press(pb), "PB{pb}");
+        }
+        // Program 2's flares: a third salvo, the burst's interval a step shorter; its chaff as it was.
+        assert_eq!(c.program, 1);
+        assert_eq!(c.programs[1].flare, Dispense { bq: 2, bi: 0.05, sq: 3, si: 1.0 });
+        assert_eq!(c.programs[1].chaff, PROGRAMS[1].chaff);
+        let (mut ch, mut fl) = (60, 60);
+        c.cms(Cms::Forward, 0.0);
+        run(&mut c, 0.0, 5.0, &mut ch, &mut fl);
+        assert_eq!((ch, fl), (56, 54));
+        let mut d = Dispense::default();
+        (0..20).for_each(|_| (0..4).for_each(|f| d.nudge(f, true)));
+        assert_eq!(d, Dispense { bq: 9, bi: 1.0, sq: 9, si: 10.0 });
+        (0..20).for_each(|_| (0..4).for_each(|f| d.nudge(f, false)));
+        assert_eq!(d, Dispense { bq: 0, bi: 0.02, sq: 0, si: 0.5 });
     }
 
     #[test]

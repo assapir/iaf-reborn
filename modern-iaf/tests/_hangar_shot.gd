@@ -2,7 +2,7 @@
 # turntable's frame cost:
 #   tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- --log-file <log> --path modern-iaf \
 #     -s ../modern-iaf/tests/_hangar_shot.gd
-# Writes SHOT_DIR/build_hangar_<unit>_<lang>_<width>.png for the four jets, build_briefing_* and build_prefs_*, at
+# Writes SHOT_DIR/build_hangar_<unit>_<lang>_<width>.png for the five jets, build_briefing_* and build_prefs_*, at
 # 1920 × 1080 and 2560 × 1440 (the front end in a viewport of that size laid out on its 1080-high canvas), with the
 # sample pilot log of test_front_end.gd. STILLS=1 also writes SHOT_DIR/still_<unit>.png, the jet alone on a clear
 # ground at 1920 × 1080 (the Hangar's still when a model does not load: data/hangar/<unit>.webp). Prints the
@@ -40,7 +40,7 @@ func run() -> void:
 		for lang in ["en", "he"]:
 			s.language = lang
 			s.pilot_name = "נועה גולן" if lang == "he" else "Noa Golan"
-			for unit in ["f16i", "f16d", "f35i", "f15i"]:
+			for unit in ["f16i", "f16d", "f35i", "f15i", "f15c"]:
 				s.sim_jet = unit
 				# Its nose toward the list, the inline start (the mock-ups').
 				turntable.yaw = _yaw(lang)

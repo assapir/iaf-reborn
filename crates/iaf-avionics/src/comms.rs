@@ -2,12 +2,13 @@
 //! speech system and Have Quick; docs/f15i.md §4.5): who is on which frequency, what each UHF radio makes of a line
 //! (heard in the clear, as the cipher's noise, garbled, or not at all), whether the player's call reaches the one it
 //! is meant for, and the volumes of the UFC's and the intercom panel's knobs. The UFC's pages set this state
-//! (`ufc/f15.rs`); `radio.gd` asks it for every line (`IafUfc.hear` / `IafUfc.reach`). Only the Ra'am: every other jet
+//! (`ufc/f15.rs`); `radio.gd` asks it for every line (`IafUfc.hear` / `IafUfc.reach`). Both F-15s; every other jet
 //! hears every call.
 //!
 //! What is ours (inferred: the IAF's frequencies and nets are not public): the presets' owners ([`Agency::preset`]),
-//! which nets are secure and hop ([`Agency::secure`]), the nets' key variable ([`NET_FILL`]), that a guard broadcast
-//! is also said on the caller's own frequency, and that the towers and the Eitam monitor guard.
+//! which nets are secure and hop ([`Agency::secure`]), that the Eitam's also works in the clear
+//! ([`Agency::takes_clear`]), the nets' key variable ([`NET_FILL`]), that a guard broadcast is also said on the
+//! caller's own frequency, and that the towers and the Eitam monitor guard.
 
 use crate::ufc::{Radio, STATIONS, UHF_PRESETS};
 
@@ -64,6 +65,12 @@ impl Agency {
     /// (ours, inferred: the tactical nets); the towers speak in the clear.
     pub fn secure(self) -> bool {
         matches!(self, Agency::Eitam | Agency::Tanker | Agency::Flight)
+    }
+
+    /// A secure net that also works in the clear: the Eitam answers in the mode of the radio that calls it or is tuned
+    /// to it, clear on a clear radio, ciphered on a ciphered one (ours, inferred: a control agency's net).
+    pub fn takes_clear(self) -> bool {
+        self == Agency::Eitam
     }
 
     /// Monitors guard: hears a call made on guard (ours, inferred: the controllers).
@@ -171,6 +178,8 @@ pub enum Refusal {
     Tune(usize, u8),
     /// Ciphered, to a net in the clear.
     Plain(usize),
+    /// In the clear, to a net that is only ciphered.
+    Secure(usize),
     /// Garbled: anti-jam without a valid time or word of the day or on a net that does not hop, or jammed.
     Garbled(usize),
     /// On another fill than the net's.
@@ -250,6 +259,7 @@ impl Comms {
         }
         match (a.secure(), self.ciphered(k)) {
             (true, true) if self.ky.fill == NET_FILL => Some(Sound::Clear),
+            (true, false) if a.takes_clear() => Some(Sound::Clear),
             (true, _) => Some(Sound::Cipher),
             // TO p. 1-119: ONLY, a ciphered radio receives no clear text.
             (false, true) if self.ky.only => None,
@@ -335,6 +345,7 @@ impl Comms {
         match (self.ciphered(k), secure) {
             (true, false) => Err(Refusal::Plain(k)),
             (true, true) if self.ky.fill != NET_FILL => Err(Refusal::Fill(k)),
+            (false, true) if !a.takes_clear() => Err(Refusal::Secure(k)),
             _ => Ok(k),
         }
     }
@@ -405,9 +416,22 @@ mod tests {
     #[test]
     fn the_cipher_and_the_clear() {
         let mut c = Comms::default();
-        // The Eitam on UHF 1, in the clear: its ciphered lines are noise.
+        // The Eitam on UHF 1, in the clear as the briefings set it: it answers in the clear.
         let khz = tuned(Agency::Eitam, Agency::Tower(0));
-        assert_eq!(c.hear(khz, Agency::Eitam, false).unwrap().sound, Sound::Cipher);
+        assert_eq!(c.reach(khz, Agency::Eitam), Ok(0));
+        assert_eq!(c.hear(khz, Agency::Eitam, false), Some(Heard { radio: 0, sound: Sound::Clear }));
+        // The tanker and the flight only ciphered: noise on a radio in the clear, and a call there refused.
+        for a in [Agency::Tanker, Agency::Flight] {
+            let khz = tuned(a, Agency::Tower(0));
+            assert_eq!(c.hear(khz, a, false).unwrap().sound, Sound::Cipher, "{a:?}");
+            assert_eq!(c.reach(khz, a), Err(Refusal::Secure(0)), "{a:?}");
+            // On UHF 2, the KY-58's radio at the start, as the briefings set them: both ways.
+            let khz = tuned(Agency::Tower(0), a);
+            c.tx = 1;
+            assert_eq!(c.reach(khz, a), Ok(1), "{a:?}");
+            assert_eq!(c.hear(khz, a, false), Some(Heard { radio: 1, sound: Sound::Clear }), "{a:?}");
+            c.tx = 0;
+        }
         c.ky.radio = 0;
         assert_eq!(c.hear(khz, Agency::Eitam, false).unwrap().sound, Sound::Clear);
         c.ky.fill = 2;

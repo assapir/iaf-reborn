@@ -98,6 +98,10 @@ func setup(model: Node3D, table: Dictionary, generic := {}) -> void:
 	var cold: bool = tv != null and "start_engine_on" in tv and not (tv.start_engine_on or tv.start_airborne)
 	for name in all:
 		var r: Dictionary = all[name]
+		if r.has("system") and not r.has("prop"):
+			# Taken, it would fail in every sync, and the flight's loading would wait for the cockpit for ever.
+			push_error('cockpit: %s has a system but no record in the model\'s "controls": left out' % name)
+			continue
 		if r.has("cold") and cold and not sw.has(r.prop):
 			sw[r.prop] = float(r.cold)
 		if r.has("modelled") and not r.has("on") and not sw.has(r.prop):

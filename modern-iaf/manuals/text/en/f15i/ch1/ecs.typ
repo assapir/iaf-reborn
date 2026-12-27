@@ -36,5 +36,5 @@ The engine anti-ice is described with the engines (@engine). The windshield anti
   - *Fog and vent.* The windshield fogs when the air is much warmer than the glass and no hot air reaches it; #row("ANTI_FOG") at HOT clears it fast. #row("EMER_VENT") pulled dumps the cabin's pressure, shuts off the cockpit's ECS air and sends hot air to the windshield.
   - *Icing.* The sim has none: #row("ANTI_ICE_WSHLD") and #row("ANTI_ICE_PITOT") move only.
   - *Caution.* OXY LOW shows on the displays with MASTER CAUTION when the gauge reads under 4 litres, in the test too (@warnings).
-  - #term("Not modelled"): the avionics' cooling, the ECS, bleed air and display flow cautions.
+  - #term("Not modelled"): the display flow caution. The bleed air and cooling failures are in @emergency-ecs.
 ]

@@ -1,7 +1,5 @@
-# The F-15C Baz's missions behind its switch (modern-iaf/docs/research/f15baz.md §8.2), headless: offered to the player
-# in this process only (_f15c_jet.gd offer).
-# - as the player has it: the Hangar's Baz row is greyed, and no campaign flight is a Baz's;
-# - offered, in English and Hebrew: the Hangar picks it (133 Squadron, Tel Nof), Scramble opens with Fly on;
+# The F-15C Baz's missions (modern-iaf/docs/research/f15baz.md §8.1), headless:
+# - in English and Hebrew: the Hangar picks it (133 Squadron, Tel Nof), Scramble opens with Fly on;
 # - a load it cannot carry is refused where it is made (the Loadout screen: Save and Fly off, the line), from a stored
 #   load (Scramble: Fly off) and by the flight call; the conformal tanks are off by default;
 # - Scramble flies in the Baz in the air, on Tel Nof's runway and cold in its shelter;
@@ -30,12 +28,6 @@ func run() -> void:
 	load("res://tests/test_front_end.gd").fixture(s)
 	s.pilot_name = "Kidon 1"
 	s.sim_jet = "f16i"
-	await _front_end()
-	var row: Button = fe.find_child("baz", true, false)
-	check(row != null and row.disabled, "the player's Hangar: the Baz greyed")
-	fe.queue_free()
-	await frames(3)
-	Baz.offer(s)
 	await _front_end()
 	for lang in ["en", "he"]:
 		s.language = lang

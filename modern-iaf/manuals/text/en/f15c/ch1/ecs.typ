@@ -30,5 +30,5 @@ The windshield's anti-ice switch, #row("ANTI_ICE_WSHLD"), blows hot air over the
   - *Temperature.* AUTO holds 15 to 30~°C by the knob. At MANUAL the outside air pulls on it, and at OFF the cockpit drifts to the outside temperature.
   - *Fog.* The windshield fogs when the cockpit's air is much warmer than the glass and no hot air reaches it. #row("ANTI_FOG") at HOT clears it fast.
   - *Vent.* #row("EMER_VENT") pulled dumps the cabin's pressure, shuts off the conditioned air and sends hot air to the windshield.
-  - *#term("Not modelled").* Icing: the three anti-ice switches move only. The avionics' cooling, the bleed air's leaks and the caution lights above.
+  - *#term("Not modelled").* Icing: the three anti-ice switches move only. The bleed air and cooling failures are in @emergency-ecs.
 ]

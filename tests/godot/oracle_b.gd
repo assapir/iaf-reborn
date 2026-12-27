@@ -644,7 +644,7 @@ class OldKneeboard:
 					return s("nb_hint_throttle_off")
 			"avionics":
 				var off: Array = flight.AVIONIC_POWER.filter(func(n): return not f.start_on(n))
-				if off.size() < flight.AVIONIC_POWER.size():
+				if off.size() < flight.AVIONIC_POWER.size() and it.get("check", {}).get("step") == "avionics":
 					return (
 						s("nb_hint_avionics")
 						% ", ".join(off.map(func(n): return String(n).to_upper().replace("_", " ")))

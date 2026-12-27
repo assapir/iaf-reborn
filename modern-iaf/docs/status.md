@@ -22,15 +22,17 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The pilot's body off in every jet (2026-12-24, the user: "turn the pilot body off in all jets";
   [cockpit.md](cockpit.md) §5.3):** no 3D cockpit loads the legs, arms and hands; the pilot seen from outside stays. The Pilot screen's Gender sets the radio voice, the Hebrew address and the
   cast. `sim_settings.gd` `pilot_body` brings the body back.
-- **The F-15C Baz's flight manual, a draft (2026-12-25; [manuals.md](manuals.md) §2 "The F-15C"):**
-  `f15c-baz-flight-manual.pdf`, chapters 1 to 6 and the appendices in the order of TO 1F-15A-1, in English, with pictures of the
-  cockpit, the displays and the jet. It is in no download and in no list until the jet is released. The checklist
-  card's speed brake steps point at the speed brake switch.
+- **The F-15C Baz, flyable (2026-12-27; [research/f15baz.md](research/f15baz.md) §8):** the Hangar's fifth jet, 133
+  Squadron at Tel Nof: Scramble, 45 lessons of the course, CAP four-ships in the campaign, its own cockpit, displays
+  and checklist. `test_hangar.gd`, `test_sim_baz_missions.gd`.
+- **The F-15C Baz's flight manual (2026-12-27; [manuals.md](manuals.md) §2 "The F-15C"):**
+  `f15c-baz-flight-manual.pdf`, chapters 1 to 6 and the appendices in the order of TO 1F-15A-1, in English, with
+  pictures of the cockpit, the displays and the jet; in the Manuals screen and on the site.
 - **The F-15C Baz from outside (2026-12-23; [research/f15baz.md](research/f15baz.md) §6):** `iaf-sim models` makes its
   model from the FlightGear F-15 as 802 of 133 Squadron: one seat, our paint after photos, launchers on the
   wing pylons, every ready-made load on its rails and pylons, the conformal tanks shown when the load has them, its own
-  exterior round its seat, each jet in its squadron's art. The AI's Baz jets wear it; the Hangar's row stays
-  SOON. `modern-iaf/tests/test_baz_model.gd`.
+  exterior round its seat, each jet in its squadron's art. The AI's Baz jets wear it.
+  `modern-iaf/tests/test_baz_model.gd`.
 - **The F-15I's front cockpit from outside, and its gear's doors shut (2026-12-23; [../../docs/f15i.md](../../docs/f15i.md)
   §7.1):** the tub, glare shield, HUD and ejection seat show through the canopy; with the gear up the doors close its
   wells; each seat leaves with its crew member. Setup stops on a model with a piece in no part, and
@@ -110,6 +112,19 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   contact (a raid inside one beam cell shows as one return with its count; RAM resolves it) and SS / BST in ACM; the
   HUD's window 5 shows `P` for the Python 5. The factor, the cell and the letter are inferred (the TO names no
   numbers).
+- **The F-15s' emergencies (2026-12-25, the user, 21 Dec: "FINISH THE F15I. there should be NO GAPS";
+  [flight-model.md](flight-model.md) §9.29, [training.md](training.md) §15):** a gearbox fire, an afterburner burn-through (the
+  Ra'am), oil, overtemperature, a compressor stall, a bleed air leak, lost cooling, fuel boost pumps, one leg up, the
+  anti-skid, the brakes on their accumulator and a split flap come in the systems lesson and the check rides, each with its
+  sign, its steps in the notebook and what happens without them. The AMAD FIRE light can be pressed, X or FIRE EXT fires the
+  bottle, and the Baz's caution panel lights BST PMP, BLEED AIR, ECS and JFS LOW. Open: how they feel by hand (flown by tests only).
+- **The F-15s at high angle of attack, their flight control failures and the Ra'am's displays (2026-12-25, the user, 25 Dec:
+  "everything is partially modeled - why not the same level of the f16s?"; [flight-model.md](flight-model.md) §9.28,
+  [training.md](training.md) §15, [docs/f15i.md](../../docs/f15i.md) §4.6):** both F-15s buffet, rock, depart, spin and
+  recover by section VI of their flight manuals, and full aft stick stalls them (no limiter by hand); a CAS axis or a
+  ratio fails with its caution, its steps in the notebook and in the systems lesson; the notebook has the out-of-control
+  steps. The Ra'am's TGT IR steps WHOT, BHOT and TV with the track word; its TEWS format shows and sets the
+  countermeasures programs. Open: how they feel by hand (flown by tests only).
 - **The F-15I Ra'am's fuel, flight control, brake, ECS and compass systems (2026-12-21, the user, 21 Dec: "FINISH THE
   F15I. there should be NO GAPS"; [docs/f15i.md](../../docs/f15i.md) §4.1, [flight-model.md](flight-model.md) §9.26):**
   the F-15E's tanks with their transfer order, the fuel control panel (CONF TANK / WING / CTR, EXT TRANS, CFT emergency
@@ -203,8 +218,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15I Ra'am's radios (2026-12-21, the user, 21 Dec: "FINISH THE F15I. there should be NO GAPS"):** UHF 1 and
   UHF 2 with their channels per agency, the guard receiver, the microphone switch and BOTH TX, the KY-58 (MENU 2's
   submenu) and Have Quick (AJ, TOD, WOD) in `crates/iaf-avionics/src/comms.rs`
-  ([../../docs/f15i.md](../../docs/f15i.md) §4.5): the Ra'am hears a radio line only on a radio tuned to its speaker, a
-  secure line on a radio in the clear as the cipher's noise; the radio menu's call to an agency not on the
+  ([../../docs/f15i.md](../../docs/f15i.md) §4.5): the Ra'am hears a radio line only on a radio tuned to its speaker, the
+  Eitam in the clear or ciphered as the radio is, the tanker's or the flight's line on a radio in the clear as the
+  cipher's noise; the radio menu's call to an agency not on the
   transmitting radio gets no answer and the page says why. The UFC's VOL and BRT knobs, the intercom panel's levels
   and VW silence (logic entries for its 3D nodes), keys for the UFC's in-flight buttons. Every other jet hears every
   call as before. Owed: the cipher, garbled and TOD clips (`iaf-sim voices --only cipher,garbled,tod`); the enemy's
@@ -1776,30 +1792,24 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   the round warning scope, the colour display's menu, the up-front control display with its keys, the HUD, the radar
   panel, IFF and interrogator, data link, the EL/L-8222's jammer, INS / GPS, TACAN, ILS and the F-15C's voice set, on
   the Ra'am's code with the Baz's data. The HUD's scales, rows and ladder fit the Baz's own combiner glass in every
-  mode. `test_f15c_cockpit.gd` and `test_f15c_avionics.gd` fly it; the Jet list keeps it
-  SOON. Open, for want of a source: the display rockers, two keys under the up-front display, the navigation keypad's
+  mode. `test_f15c_cockpit.gd` and `test_f15c_avionics.gd` fly it. Open, for want of a source: the display rockers, two keys under the up-front display, the navigation keypad's
   and the built-in test panel's legends, the radar panel's SPL and CONTR, the WPN page, the overload warning system, and
   the NCTR and EWWS.
-- **The F-15C Baz's flight manual, a draft (2026-12-24; [manuals.md](manuals.md) §2 "The F-15C"):** Description and
-  systems, Limits, Flight characteristics, and Weapons and avionics, in English, built with `tools/manuals.py f15c`. It
-  is published nowhere until the jet is released. Open: the normal and emergency procedures, the pictures and the course.
 - **The F-15C Baz's own switches (2026-12-24, [research/f15baz.md](research/f15baz.md) §10):** ATT HOLD and ALT HOLD
   (Ctrl + Shift + H / L) under the F-15C's disengage rules with AUTO PLT, the landing gear warning (the handle's red light
   and a tone, silenced with Ctrl + Shift + W) and the right console's and instruments' light knobs.
   `test_f15c_switches.gd`.
 - **The F-15C Baz's course, card and notebook (2026-12-24, [training.md](training.md) §16.14):** the Ra'am's lessons
   flown by the Baz from Tel Nof with TO 1F-15A-1's steps, speeds and limits (all but low level by night and
-  the dive bombs), its checklist card, its notebook pages and the instructor in a second Baz. The front end does not
-  offer it while the jet is SOON.
+  the dive bombs), its checklist card, its notebook pages and the instructor in a second Baz.
 - **The F-15s' systems by their TOs (2026-12-25; [flight-model.md](flight-model.md) §9.25, §9.27):** the GEN switches give
   no power by themselves (a cold jet is dark until the first engine turns, or on EXT PWR RESET), the JFS switch stays ON
   and the handle starts it, the JFS runs in the air up to 450 kt (TO fig. 3-1), a failed generator can come back when its
   switch is cycled, the emergency gear handle has its RESET, and the radar goes to STBY after landing. The Baz alone: 80 %
   thrust in the secondary engine mode, its INS's 3 and 9½ minutes, and MASTER CAUTION putting out the HYDRAULIC light.
-- **The F-15C Baz's missions and campaign, behind the switch (2026-12-24, [research/f15baz.md](research/f15baz.md) §8.1,
-  §8.2):** Scramble from Tel Nof (in the air, on 33L, cold in a shelter), 133 and 106 Squadrons' CAP four-ships on the
-  campaign's defensive days, and the calls to the Tel Nof tower. The player sees none of it until the Baz leaves SOON,
-  except the tower's calls and Hebrew name for any jet at Tel Nof. `test_sim_baz_missions.gd`,
+- **The F-15C Baz's missions and campaign (2026-12-24, [research/f15baz.md](research/f15baz.md) §8.1):** Scramble from Tel Nof (in the air, on 33L, cold in a shelter), 133 and 106 Squadrons' CAP four-ships on the
+  campaign's defensive days, and the calls to the Tel Nof tower.
+  `test_sim_baz_missions.gd`,
   `cargo test -p iaf-campaign`.
 - **Compact JSON (2026-11-09, [plan.md](plan.md#rules-the-user-3-november-2026) rules):** every JSON file the
   sim writes is on one line ([data-formats.md](data-formats.md) §7).
@@ -2367,11 +2377,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [../../docs/release.md](../../docs/release.md) "Baked shaders"). Open: the Mac's numbers with one material at a time
   and a timed front-end start of the baked macOS bundle; both need the Mac's screen unlocked (locked, a hidden Godot
   window draws no frame).
-- **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz is not flyable:** it has its own flight model and definition ([flight-model.md](flight-model.md) §9.27,
-  [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts) and its 3D cockpit's model (§3.3 there; the
-  cockpit's layout file waits in `tools/f15c/cockpit.json`), its displays and avionics (§11 there) and its exterior (§6
-  there), its course, Scramble start and campaign flights (§8.1 there); the Jet list shows it as SOON until the switch
-  of §8.2 there is on; an AI-flown Baz flies the F-15I's entry. Its stations,
+- **[D3](plan.md#d3-f-15c-baz-at-tel-nof), the Baz:** it has its own flight model and definition ([flight-model.md](flight-model.md) §9.27,
+  [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts) and its 3D cockpit (§3.3 there), its displays and avionics (§11 there) and its exterior (§6
+  there), its course, Scramble start and campaign flights (§8.1 there); an AI-flown Baz flies the F-15I's entry. Its stations,
   loads and ready loads are in ([research/f15baz.md](research/f15baz.md) §2.3; `test_sim_baz_stores.gd`,
   `loadout::tests::baz_*`). The Python 4 is drawn as the Python 5 and the EL/L-8222 as an ALQ-131. Open: the take-off
   run with the conformal tanks is 20 % short of the TO's ([flight-model.md](flight-model.md) §9.27);

@@ -1,5 +1,5 @@
-# Dev helper (not run by tools/test.sh): the front end with the F-15C Baz offered (_f15c_jet.gd offer; the switch of
-# modern-iaf/docs/research/f15baz.md §8.2), in English and Hebrew at 1920 × 1080: the Hangar, Scramble, the Loadout
+# Dev helper (not run by tools/test.sh): the front end with the F-15C Baz picked, in English and
+# Hebrew at 1920 × 1080: the Hangar, Scramble, the Loadout
 # screen (the default load, then one refused), a campaign day with 133 Squadron's CAP four-ship, its briefing and its
 # debrief.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- \
@@ -17,7 +17,6 @@ var fe: Control
 func run() -> void:
 	var s := settings()
 	load("res://tests/test_front_end.gd").fixture(s)
-	Baz.offer(s)
 	var db: String = s.records_db()
 	var page: GDScript = load("res://menu/campaign_page.gd")
 	s.sim_jet = "f15c"

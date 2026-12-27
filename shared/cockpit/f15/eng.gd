@@ -30,7 +30,7 @@ func draw(d) -> void:
 		PackedFloat32Array(st.get("engines_better", PackedFloat32Array())),
 		PackedFloat32Array(st.get("engine_temp_c", PackedFloat32Array())),
 		PackedFloat32Array(st.get("nozzle_oil", PackedFloat32Array())),
-		float(st.get("fuel_flow_pph", 0.0))
+		PackedFloat32Array(st.get("engine_ff_pph", PackedFloat32Array()))
 	)
 	var y := TOP + ROW
 	for r in rows:

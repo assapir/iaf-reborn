@@ -3,7 +3,7 @@
 One engine flies the jet. The first aim is to keep one engine giving normal power, and with it the electricity and the hydraulics.
 
 === Engine stall and stagnation <emergency-stall>
-#state("none")
+#state("full")
 
 #idx("Engine stall")A stall is a break of the airflow in the engine. Most stalls come with the afterburner; flight high and slow and hard manoeuvres make one more likely. It sounds as a pop, a bang or a thud, or makes no sound. The #term("RPM") falls, the #term("FTIT") rises and the nozzle opens#to[pages 3-10 and 3-11].
 
@@ -13,7 +13,11 @@ A stall that does not clear can become a *stagnation*: the RPM stays below 60~% 
 + If the FTIT goes on rising: throttle OFF, and restart (@emergency-restart).
 + If the FTIT passed 1,000~°C: leave the engine at IDLE if practical#to[page 3-11].
 
-#in-sim[#term("Not modelled"): stalls and stagnations.]
+#in-sim[
+  - *A simulated compressor stall* of either engine #then[bangs, and no thrust from that engine.] Chop its throttle to IDLE: after 1.5 seconds it is clear. Left for 8 seconds it stagnates: the RPM falls to 40~%, its generator drops off and the FTIT climbs to 1,150~°C.
+  - *A simulated stagnation or overtemperature.* Throttle to OFF, then the restart; for an overtemperature alone IDLE brings the FTIT back. Left for 90 seconds, the engine is lost.
+  - The times, the RPM and the FTIT of a stagnated engine are inferred. A stall comes as a simulated failure only: no manoeuvre or throttle movement causes one.
+]
 
 === Flight on one engine <emergency-single-engine>
 #state("full")
@@ -41,7 +45,7 @@ If the emergency generator drops to its ISOLATE functions, gain speed and cycle 
 #in-sim[
   - *Both engines lost*, or every tank dry #then[no thrust:] the jet glides.
   - *The hydraulics* fall with the RPM. The windmilling engines keep the emergency generator running from 12~% RPM.
-  - *#term("Not modelled").* Stagnations; the loss of control as the hydraulics fall.
+  - *#term("Not modelled").* The loss of control as the hydraulics fall.
 ]
 
 === Restart <emergency-restart>
@@ -130,7 +134,7 @@ Do not press the light again unless the engine must be restarted: it opens the f
 ]
 
 === AMAD fire in flight <emergency-amad-flight>
-#state("none")
+#state("full")
 
 The likeliest cause of the #term("AMAD") FIRE light is a generator#to[page 3-17].
 
@@ -140,14 +144,17 @@ The likeliest cause of the #term("AMAD") FIRE light is a generator#to[page 3-17]
 + If the fire goes on: eject.
 + If the light goes out: test the fire warning system and watch for other signs#to[page 3-17].
 
-#in-sim[#term("Not modelled"): the gearbox bay's fire.]
+#in-sim[
+  - *A simulated AMAD fire* #then[#row("lamp_amad_fire") and the voice.] Press the light, then #row("FIRE_EXT") at DISCH or #key("Extinguish engine fire"): the one bottle puts it out in 3 seconds. A fire that the left generator feeds comes back after 10 seconds, until its switch is OFF.
+  - Left alone, it takes the left generator and the gearbox's hydraulic pumps after 90 seconds and the left engine after 240. The times, and that the fire is on the left side, are inferred.
+]
 
 === Oil system malfunction <emergency-oil>
-#state("none")
+#state("full")
 
 + Oil pressure out of its range (@limits-engine): throttle IDLE.
 + Below 8~psi, or fixed at 100~psi: throttle OFF#to[page 3-19].
 
 At 0 to 8~psi consider a shutdown; at 0~psi or above 100~psi shut the engine down#to[page 3-19].
 
-#in-sim[#term("Not modelled"): faults of the oil system. An oil pressure at 8~psi or less lights OIL PRESS (@engine).]
+#in-sim[*A simulated oil failure* of either engine #then[its pressure falls by 1.5~psi a second to 4~psi.] Above 65~% RPM without oil pressure the engine seizes after 150 seconds (inferred); at IDLE it lasts four times as long. An oil pressure at 8~psi or less lights OIL PRESS (@engine).]

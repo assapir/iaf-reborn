@@ -24,8 +24,8 @@ The #term("notebook") tells you when a switch stands one click short (@notebook-
 === What takes no mouse <clicking-not>
 
 - *The throttle and the stick.* Use the keyboard, a joystick or a throttle lever (@keys-joystick).
-- *The ejection.* It takes three presses of its key within a second each, so that a stray press never fires the seat (@time-pause-eject). In the Adir and the Ra'am three clicks on the ejection handle the same way fire the seat too; in the Adir the seat's lever must be at ARMED: the #other("f35i", "canopy-seat") and the #other("f15i", "canopy-seat").
+- *The ejection.* It takes three presses of its key within a second each, so that a stray press never fires the seat (@time-pause-eject). In the Adir, the Ra'am and the Baz three clicks on the ejection handle the same way fire the seat too; in the Adir the seat's lever must be at ARMED: the #other("f35i", "canopy-seat"), the #other("f15i", "canopy-seat") and the #other("f15c", "canopy-seat").
 
 === Controls with no system behind them <clicking-moves>
 
-Every control of the cockpit moves and keeps its position. Many of them work a system the sim has. The others move with no effect. Each jet's manual says of every control which it is, in its chapter "Description and systems": the #other("f16i", "cockpit"), the #other("f16d", "cockpit"), the #other("f35i", "cockpit") and the #other("f15i", "cockpit").
+Every control of the cockpit moves and keeps its position. Many of them work a system the sim has. The others move with no effect. Each jet's manual says of every control which it is, in its chapter "Description and systems": the #other("f16i", "cockpit"), the #other("f16d", "cockpit"), the #other("f35i", "cockpit"), the #other("f15i", "cockpit") and the #other("f15c", "cockpit").

@@ -919,7 +919,7 @@ func _store(at: Vector2, t: int, k: float) -> void:
 ## larger diamond, a lock in a square, a launch in a flashing circle; and the DAS's missile warnings (ews.rs Maw: an
 ## "M" at the missile's bearing, its class and the seconds to impact under it, "AAM 12").
 ## The 1998 game's F-35I: every RWR entry at its bearing and distance (37 km at the rim), its code.
-func twd(r: Rect2) -> void:
+func twd(r: Rect2, count_maw := false) -> void:
 	var c := Vector2(r.get_center().x, r.position.y + r.size.y * 0.48)
 	var rad := minf(r.size.x * 0.44, r.size.y * 0.40)
 	circle(c, rad, GREY, THIN)
@@ -983,7 +983,9 @@ func twd(r: Rect2) -> void:
 		if blink:
 			text(p + Vector2(-text_width("M", 6.0) / 2.0, 2.0), "M", 6.0, RED)
 		text(p + Vector2(-text_width(label, 4.6) / 2.0, 8.0), label, 4.6, RED)
-	shown.twd = {"labels": labels, "maw": maw}
+	if count_maw:
+		n += maw.size()
+	shown.twd = {"labels": labels, "maw": maw, "count": n}
 	text(
 		Vector2(r.position.x, r.end.y - 4.0),
 		"%d THREATS" % n if n > 0 else "NO THREATS",

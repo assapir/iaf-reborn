@@ -253,9 +253,12 @@ func update(st: Dictionary, inp: Dictionary) -> void:
 		return
 	var twin: PackedStringArray = st.get("twin_phase", PackedStringArray())
 	var twin_rpm: PackedFloat32Array = st.get("twin_rpm", PackedFloat32Array())
-	_update_engine(int(st.afterburner), twin_rpm[1] if twin.size() == 2 else float(st.rpm), inside, twin.size() == 2)
 	if twin.size() == 2:
-		_update_engine2(int(st.afterburner), twin_rpm[0], inside)
+		var ab: PackedInt32Array = st.twin_ab
+		_update_engine(ab[1], twin_rpm[1], inside, true)
+		_update_engine2(ab[0], twin_rpm[0], inside)
+	else:
+		_update_engine(int(st.afterburner), float(st.rpm), inside)
 	if Settings.core_sound_real():
 		if twin.size() == 2:
 			_jfs_twin(twin)
@@ -385,9 +388,8 @@ func _call(rule: String, args: Array, stateless := false) -> Variant:
 	return got
 
 
-## A twin's left engine: the engine rules' code, pitch and gain by its own RPM; the burner's light-off thump and the
-## burner cut's tail stay the main loop's (one burner stage for both, st.afterburner); at its fuel cut the loop follows
-## its RPM's run-down.
+## A twin's left engine: the engine rules' code, pitch and gain by its own RPM and burner stage; the burner's light-off
+## thump and the burner cut's tail stay the right engine's loop's; at its fuel cut the loop follows its RPM's run-down.
 func _update_engine2(stage: int, rpm: float, inside: bool) -> void:
 	if _rules2 == null:
 		_rules2 = ClassDB.instantiate("IafFlightSounds")
@@ -922,12 +924,12 @@ func phrase_busy() -> bool:
 	return not c.queue.is_empty() or (c.cur != null and is_instance_valid(c.cur) and c.cur.playing)
 
 
-## Ours (Modern IAF): `f` runs when the phrase channel reaches it, at once on an idle one: a radio line's subtitle
-## shown as its voice starts (radio.gd cue_subtitle).
+## Ours (Modern IAF): `f` runs when the phrase channel reaches it, after the lines that wait, at once on an idle one: a
+## radio line's subtitle shown as its voice starts (radio.gd cue_subtitle).
 func phrase_cue(f: Callable) -> void:
 	var c: Dictionary = _channels.get(101, {"cur": null, "queue": []})
 	_channels[101] = c
-	if c.cur != null and is_instance_valid(c.cur) and c.cur.playing:
+	if phrase_busy():
 		c.queue.append(f)
 	else:
 		f.call()
@@ -972,31 +974,44 @@ func _channel_play(ch: int, p: Node) -> void:
 		return
 	var c: Dictionary = _channels.get(ch, {"cur": null, "queue": []})
 	_channels[ch] = c
-	if c.cur != null and is_instance_valid(c.cur) and c.cur.playing:
-		if ch == 101 and _group > 0 and _urgent_at >= 0:
-			c.queue.insert(mini(_urgent_at, c.queue.size()), p)
-			_urgent_at += 1
-		else:
-			c.queue.append(p)
-	else:
+	var playing: bool = c.cur != null and is_instance_valid(c.cur) and c.cur.playing
+	if not playing and c.queue.is_empty():
 		c.cur = p
 		_start(p)
+		return
+	if ch == 101 and _group > 0 and _urgent_at >= 0:
+		c.queue.insert(mini(_urgent_at, c.queue.size()), p)
+		_urgent_at += 1
+	else:
+		c.queue.append(p)
+	if not playing:
+		# The current sound has ended and its `finished` is still to come (a key click shorter than a frame): the sound
+		# that waited is next, not `p`.
+		var n: int = c.queue.size()
+		_next(c)
+		if _urgent_at > 0:
+			_urgent_at = maxi(_urgent_at - (n - c.queue.size()), 0)
+
+
+## Channel `c`'s next waiting sound starts; the cues before it are called.
+func _next(c: Dictionary) -> void:
+	c.cur = null
+	while not c.queue.is_empty():
+		var n: Variant = c.queue.pop_front()
+		if n is Callable:  # phrase_cue's
+			if n.is_valid():
+				n.call()
+		elif is_instance_valid(n):
+			c.cur = n
+			_start(n)
+			break
 
 
 func _on_finished(p: Node) -> void:
 	for ch in _channels:
 		var c: Dictionary = _channels[ch]
 		if c.cur == p:
-			c.cur = null
-			while not c.queue.is_empty():
-				var n: Variant = c.queue.pop_front()
-				if n is Callable:  # phrase_cue's
-					if n.is_valid():
-						n.call()
-				elif is_instance_valid(n):
-					c.cur = n
-					_start(n)
-					break
+			_next(c)
 	_players3d = _players3d.filter(func(e): return e[0] != p)
 	p.queue_free()
 

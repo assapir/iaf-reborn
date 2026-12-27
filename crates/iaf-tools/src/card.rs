@@ -8,6 +8,9 @@ use std::path::Path;
 
 /// The approach: airborne and descending below this height above the ground, ft.
 const APPROACH_FT: f64 = 3000.0;
+/// It descends once this far below the highest point since the take-off, ft (inferred: more than a dip in the climb-out,
+/// less than the turn to base from a circuit).
+const DESCENT_FT: f64 = 200.0;
 /// A ground lesson's spot: stopped below this, kt.
 const STOPPED_KT: f64 = 1.0;
 /// The speed brakes open past this, deg.
@@ -136,6 +139,8 @@ pub struct Card {
     spot_m: f64,
     brakes_out: bool,
     approach: bool,
+    /// The highest `Facts::y` since the jet left the ground (None on it).
+    top: Option<f64>,
 }
 
 impl Card {
@@ -240,7 +245,9 @@ impl Card {
         self.flown |= air;
         self.brakes_out |= f.speed_brake_deg > SPEED_BRAKE_OPEN_DEG;
         let low = f.ground.is_some_and(|g| (f.y - g) / 0.3048 < APPROACH_FT);
-        self.approach = air && low && (self.approach || f.num("vs_fpm") < 0.0);
+        self.top = air.then(|| self.top.map_or(f.y, |t| t.max(f.y)));
+        let descends = f.num("vs_fpm") < 0.0 && self.top.is_some_and(|t| (t - f.y) / 0.3048 > DESCENT_FT);
+        self.approach = air && low && (self.approach || descends);
         let mut changed = false;
         let n = self.sections.len() as i64;
         let was = self.section;
@@ -325,6 +332,41 @@ mod tests {
         let (s, ground) = sections(&card(), "sections", &["p".into(), "t".into()]);
         assert_eq!(s.len(), 2);
         assert!(ground);
+    }
+
+    /// The approach opens on a descent, not on a dip in the climb-out; a circuit that never tops 3,000 ft has one too.
+    #[test]
+    fn a_dip_after_the_take_off_is_no_approach() {
+        let secs = json!([{"id": "air", "when": "air", "items": [{"id": "g", "check": {"gear": "up"}}]},
+            {"id": "land", "when": "approach", "items": [{"id": "l", "check": {"lights": "on"}}]}]);
+        let mut c = Card::new(secs.as_array().unwrap().clone(), false, false, 30.0);
+        let mut at = |on_ground: bool, ft: f64, vs: f64| {
+            let state = |k: &str| match k {
+                "on_ground" => Some(json!(on_ground)),
+                "vs_fpm" => Some(json!(vs)),
+                _ => None,
+            };
+            let f = Facts {
+                state: &state,
+                steps: &[],
+                throttle: 1.0,
+                throttle_off: 0.0,
+                speed_brake_deg: 0.0,
+                pos: [0.0; 3],
+                y: ft * 0.3048,
+                ground: Some(0.0),
+                start: "",
+            };
+            c.update(&f, &mut |k, _| k == "gear");
+            c.section == 1 && c.phase_ok(&f)
+        };
+        assert!(!at(true, 0.0, 0.0));
+        assert!(!at(false, 400.0, 2000.0) && !at(false, 380.0, -300.0), "a dip in the climb-out");
+        assert!(!at(false, 1500.0, 0.0) && !at(false, 1450.0, -200.0), "the circuit's height held");
+        assert!(at(false, 1200.0, -900.0), "the turn to base");
+        assert!(at(false, 1400.0, 800.0), "on until it lands or climbs above 3,000 ft");
+        assert!(!at(true, 0.0, 0.0) && !at(false, 300.0, 1500.0) && !at(false, 290.0, -100.0), "a touch-and-go");
+        assert!(!at(false, 5000.0, 0.0) && !at(false, 3100.0, -2000.0) && at(false, 2900.0, -2000.0));
     }
 
     #[test]

@@ -273,9 +273,9 @@ How to read the table:
 | # | Function (keys.trx) | Default key | Joy | Press (id, p1, p2) | Release | Listed | iaf-reborn |
 |---|---|---|---|---|---|---|---|
 | 0 | TSD and cockpit toggle | Esc |  | (122, 0, 0) |  | yes | unpause / close the menu / FlyTSD and back (views.md §1) |
-| 1 | Quit mission | Ctrl + Q |  | (134, 3, 0) |  | yes | quit-mission box (msg 8) |
+| 1 | Quit mission | Ctrl + Q |  | (134, 3, 0) |  | yes | quit-mission box (msg 8); in Modern IAF the pause menu |
 | 2 | Pause mission | Ctrl + P |  | (132, 0, 0) |  | yes | pause (views.md §1) |
-| 3 | On-The-Fly menu | Ctrl + O |  | (133, 0, 0) |  | yes | On-The-Fly menu (views.md §1) |
+| 3 | On-The-Fly menu | Ctrl + O |  | (133, 0, 0) |  | yes | On-The-Fly menu (views.md §1); in Modern IAF an empty slot (its pause menu on Esc) |
 | 4 | Mute sound toggle | Ctrl + M |  | (135, 0, 0) |  | yes | Mute on / off |
 | 5 | Time compress toggle x2 x4 x1 | C |  | (119, 0, 0) |  | yes | time rate 1 → 2 → 4 → 1 (views.md §2) |
 | 6 | Normal time | Ctrl + C |  | (120, 0, 0) |  | yes | time rate 1 |

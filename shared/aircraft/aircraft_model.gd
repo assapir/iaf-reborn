@@ -640,7 +640,8 @@ func lights_off() -> void:
 ## Drives the parts. `input` (all optional, like the flight state dictionary):
 ##   stick_x (+right), stick_y (+pull), rudder (−1..1), flaps (lever 0..1), gear_down, brakes (speed brake),
 ##   hook, chute (0 off, 1 armed, 2 deployed, 3 gone), on_ground, gear (the flight model's gear ramp, rad),
-##   afterburner (stage 0..2), rpm (0..1.14), ab_damage ([left, right] afterburner damage flags 8 / 9),
+##   afterburner (stage 0..2), twin_ab (ours: [left, right] stages of a twin's own engines), rpm (0..1.14),
+##   ab_damage ([left, right] afterburner damage flags 8 / 9),
 ##   bay_open (ours: the weapon bay doors), tef (ours: the 6-DoF's trailing-edge flaps, deg down: every jet's
 ##   flaperons droop with them, in place of the flap lever), ground_pitch (ours: the 6-DoF's pitch over the ground,
 ##   rad; it turns the jet on its struts itself, so the sitting angle gives way as it pitches up, _apply_sit).
@@ -674,11 +675,15 @@ func update(input: Dictionary, delta: float, ai := false) -> void:
 		sn.visible = _lit and panel.get("strobe", true) and NightLights.strobe_on(_time, _strobe_phase)
 	# Afterburner level (FUN_005abc90 left / FUN_005abdc0 right): 75 + 12.5·stage when lit and that side's
 	# afterburner damage flag (8 / 9) is clear, else RPM·100·0.74 (never drawn).
-	var stage: int = input.get("afterburner", 0)
+	# A twin's engines each their own stage (`twin_ab`).
+	var both: int = input.get("afterburner", 0)
+	var stages: PackedInt32Array = ext.get("twin_ab", PackedInt32Array([both, both]))
 	var dry := int(clampf(float(input.get("rpm", 0.0)), 0.0, 1.0) * 100.0 * 0.74)
 	var ab_damage: Array = ext.get("ab_damage", [false, false])
 	for fl in flames:
-		var dmg: bool = ab_damage[0 if str(fl.name).ends_with("left") else 1]
+		var side := 0 if str(fl.name).ends_with("left") else 1
+		var dmg: bool = ab_damage[side]
+		var stage := stages[side]
 		fl.level = int(75.0 + 12.5 * stage) if stage > 0 and not dmg else dry
 	_apply()
 

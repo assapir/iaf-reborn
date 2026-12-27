@@ -64,14 +64,17 @@ pub fn eng_cell(row: usize, v: f64) -> (String, bool) {
 
 /// The two engines' values for the rows (`[row][engine]`) from the flight model's instruments: `better` the Better
 /// engine needles (three an engine: THROTTLE, RPM 0..1.1, TEMP / 1000 °C), `temp_c` the FTIT, `noz_oil` [nozzle %,
-/// oil psi] an engine, `ff_pph` the jet's fuel flow, shared by the engines turning (the 6-DoF has one engine; each
-/// engine's own flow comes with C1's two engines).
-pub fn eng_values(better: &[f32], temp_c: &[f32], noz_oil: &[f32], ff_pph: f64) -> [[f64; 2]; 5] {
+/// oil psi] an engine, `ff_pph` the engine's own fuel flow.
+pub fn eng_values(better: &[f32], temp_c: &[f32], noz_oil: &[f32], ff_pph: &[f32]) -> [[f64; 2]; 5] {
     let g = |s: &[f32], i: usize| s.get(i).map_or(f64::NAN, |v| f64::from(*v));
     let rpm = [g(better, 1), g(better, 4)].map(|r| r * 100.0);
-    let turning = rpm.iter().filter(|r| **r > 1.0).count().max(1) as f64;
-    let ff = rpm.map(|r| if r > 1.0 { ff_pph / turning } else { 0.0 });
-    [rpm, [g(temp_c, 0), g(temp_c, 1)], ff, [g(noz_oil, 0), g(noz_oil, 2)], [g(noz_oil, 1), g(noz_oil, 3)]]
+    [
+        rpm,
+        [g(temp_c, 0), g(temp_c, 1)],
+        [g(ff_pph, 0), g(ff_pph, 1)],
+        [g(noz_oil, 0), g(noz_oil, 2)],
+        [g(noz_oil, 1), g(noz_oil, 3)],
+    ]
 }
 
 /// ATDP TEST is offered in low-speed ground operation only (TO p. 1-8A): on the ground below this ground speed (kt;
@@ -583,8 +586,8 @@ mod tests {
         assert_eq!(eng_cell(1, 50.0), ("100".into(), true), "under the range: the lowest, boxed");
         assert_eq!(eng_cell(2, 9087.0), ("9090".into(), false), "10 pph steps");
         assert_eq!(eng_cell(4, f64::NAN), ("OFF".into(), false));
-        let v = eng_values(&[1.0, 0.75, 0.8, 1.0, 0.0, 0.0], &[900.0, 300.0], &[5.0, 45.0, 0.0, 0.0], 8000.0);
-        assert_eq!((v[0], v[2], v[4]), ([75.0, 0.0], [8000.0, 0.0], [45.0, 0.0]), "the flow on the engine turning");
+        let v = eng_values(&[1.0, 0.75, 0.8, 1.0, 0.0, 0.0], &[900.0, 300.0], &[5.0, 45.0, 0.0, 0.0], &[7800.0, 0.0]);
+        assert_eq!((v[0], v[2], v[4]), ([75.0, 0.0], [7800.0, 0.0], [45.0, 0.0]), "each engine's own");
     }
 
     #[test]

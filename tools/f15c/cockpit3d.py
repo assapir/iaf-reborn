@@ -210,13 +210,13 @@ GAUGES = {
                  [600, 271], [700, 293], [800, 311], [900, 326], [1000, 341]]),
     "SBY_ALT": (0.95, (131, 3623), 95, "instrumentation/altimeter/indicated-altitude-ft", (0.36, 0.0)),
 }
-for _s in "LR":  # (one engine record: the sim's instruments read the engines together)
+for _e, _s in enumerate("LR"):  # each engine its own dials: engine[0] the left, engine[1] the right
     GAUGES.update({
-        "RPM_" + _s: (0.95, (2467.5, 1639), 100, "engines/engine[0]/n2", (2.19, 59.0)),
-        "FTIT_" + _s: (0.95, (2490, 1847.5), 101, "engines/engine[0]/ftit-degc", (0.1963, 22.7)),
-        "FF_" + _s: (0.95, (2262, 1641), 100, None, (2.414, 58.6)),
-        "NOZ_" + _s: (0.95, (2223.5, 1803), 55, "engines/engine[0]/nozzle-pos-norm-lag", (237.0, 61.0)),
-        "OIL_" + _s: (0.95, (2330, 1911), 56, "engines/engine[0]/oil-pressure-psi", (3.18, 105.7))})
+        "RPM_" + _s: (0.95, (2467.5, 1639), 100, f"engines/engine[{_e}]/n2", (2.19, 59.0)),
+        "FTIT_" + _s: (0.95, (2490, 1847.5), 101, f"engines/engine[{_e}]/ftit-degc", (0.1963, 22.7)),
+        "FF_" + _s: (0.95, (2262, 1641), 100, f"engines/engine[{_e}]/fuel-flow-pph", (0.002414, 58.6)),
+        "NOZ_" + _s: (0.95, (2223.5, 1803), 55, f"engines/engine[{_e}]/nozzle-pos-norm-lag", (237.0, 61.0)),
+        "OIL_" + _s: (0.95, (2330, 1911), 56, f"engines/engine[{_e}]/oil-pressure-psi", (3.18, 105.7))})
 for _n, _p in (("PC1", "fdm/jsbsim/systems/hydraulics/sysa-psi"), ("PC2", "fdm/jsbsim/systems/hydraulics/sysb-psi"),
                ("UTL", "f15i/hydraulics/utl-psi")):
     GAUGES["HYD_" + _n] = (0.95, (2339.5, 1781), 56, _p, PSI)
@@ -305,10 +305,7 @@ def instruments(mats):
                                                  rot=(0, 0, 0), verts=40))
         photo("dial_" + name, m, rad, at, half)
         rim("rim_" + name, m, rad, mats)
-        if prop is None:  # the fuel flow, 1,000 lb/h: the sum of its digits' records
-            recs = [{"prop": f"f16/cockpit/fuel-flow-digit-{d}", "factor": scale[0] * 10.0 ** (d - 4),
-                     "offset": scale[1] if d == 4 else 0.0} for d in (3, 4, 5)]
-        elif isinstance(scale, tuple):
+        if isinstance(scale, tuple):
             recs = [{"prop": prop, "factor": scale[0], "offset": scale[1]}]
         else:
             recs = [{"prop": prop, "table": scale}]
@@ -777,12 +774,12 @@ def low_left(mats):
 # The caution panel's words, three columns (TO 1F-15A-1 PDF p. 397): the sim's lamp of a light, None where it has none.
 CAUTIONS = (
     ((1058, "SPD BK OUT", None), (1070.1, "RUD LMTR", None), (1082.2, "BST SYS MAL", "jet_bst_sys_mal"), (1094.3, "TOT TEMP HI", None),
-     (1106.4, "L BST PMP", None), (1118.5, "L INLET", None), (1130.6, "IFF MODE 4", "jet_mode4"), (1142.7, "L GEN OUT", "jet_l_gen"),
+     (1106.4, "L BST PMP", "jet_l_bst_pump"), (1118.5, "L INLET", None), (1130.6, "IFF MODE 4", "jet_mode4"), (1142.7, "L GEN OUT", "jet_l_gen"),
      (1154.8, "HYDRAULIC", "jet_hyd"), (1166.9, "PITCH RATIO", "jet_pitch_ratio"), (1179, "L ENG CONTR", "jet_l_eng_contr"),
-     (1191.1, "CAS YAW", "jet_cas_yaw"), (1203.2, "L BLEED AIR", None), (1215.3, "FUEL LOW", "jet_fuel_low"), (1227.4, "ECS", None)),
-    ((1082.2, "ATTITUDE", None), (1094.3, "JFS LOW", None), (1106.4, "R BST PMP", None), (1118.5, "R INLET", None),
+     (1191.1, "CAS YAW", "jet_cas_yaw"), (1203.2, "L BLEED AIR", "jet_l_bleed_air"), (1215.3, "FUEL LOW", "jet_fuel_low"), (1227.4, "ECS", "jet_ecs")),
+    ((1082.2, "ATTITUDE", None), (1094.3, "JFS LOW", "jet_jfs_low"), (1106.4, "R BST PMP", "jet_r_bst_pump"), (1118.5, "R INLET", None),
      (1130.6, "AV BIT", "av_bit"), (1142.7, "R GEN OUT", "jet_r_gen"), (1154.8, "OIL PRESS", "jet_oil_press"), (1166.9, "ROLL RATIO", "jet_roll_ratio"),
-     (1179, "R ENG CONTR", "jet_r_eng_contr"), (1191.1, "CAS ROLL", "jet_cas_roll"), (1203.2, "R BLEED AIR", None),
+     (1179, "R ENG CONTR", "jet_r_eng_contr"), (1191.1, "CAS ROLL", "jet_cas_roll"), (1203.2, "R BLEED AIR", "jet_r_bleed_air"),
      (1215.3, "BINGO FUEL", "jet_bingo"), (1227.4, "HOOK", "jet_hook")),
     ((1130.6, "EMER BST ON", "jet_emer_bst_on"), (1142.7, "INLET ICE", None), (1154.8, "ANTI-SKID", "jet_anti_skid"),
      (1166.9, "XFER PUMP", "jet_xfer_pump"), (1179, "AUTO PLT", "jet_auto_plt"), (1191.1, "CAS PITCH", "jet_cas_pitch"), (1203.2, "WNDSHLD HOT", None),
@@ -1259,15 +1256,9 @@ def stick(mats):
 
 
 def tub(mats):
-    """The seat's cushion; its ejection handles: yellow arches with dark webs at the cushion's front corners, as the photos show them,
-    over the plainer ones of the shell's seat."""
+    """The seat's cushion and its ejection handles, the Ra'am's."""
     r.cushion(mats)
-    for s in (-1, 1):
-        arch = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.pi, 17)]
-        kit.sweep(f"ejectm_handle{s}", mats.yellow, kit.rounded_rect(0.026, 0.013, 0.004),
-                  [(s * 0.2375, 0.4765 + 0.080 * u, -0.752 + 0.102 * v) for u, v in arch], ref=(1, 0, 0))
-        kit.sweep(f"ejectm_web{s}", mats.knob, [(0.076 * u, 0.098 * v) for u, v in arch],
-                  [(s * 0.2375 - 0.0095, 0.4765, -0.752), (s * 0.2375 + 0.0095, 0.4765, -0.752)], ref=(0, 1, 0))
+    r.tub(mats)
 
 
 def hidden_labels():

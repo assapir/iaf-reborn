@@ -37,8 +37,6 @@ func run() -> void:
 	for unit in UNITS:
 		if only != "" and unit != only:
 			continue
-		if unit == "f15c":
-			Baz.register(settings())
 		if runs > 0:
 			for _r in runs:
 				await _countermeasure(unit)

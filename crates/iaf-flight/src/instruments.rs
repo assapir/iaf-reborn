@@ -122,6 +122,8 @@ pub fn nozzle_and_oil(rpm: f32, ab_stage: u8, gear_down: bool, d: EngineDamage) 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct EngineTemps {
     c: [f32; 2],
+    /// The temperature an emergency drives each engine to (`sixdof::emergencies`); None: its own.
+    pub forced: [Option<f32>; 2],
     /// The FM time of the last update; None before the first (the temperature then starts at its target).
     t: Option<f64>,
 }
@@ -166,8 +168,11 @@ impl EngineTemps {
             _ => f32::INFINITY,
         };
         self.t = Some(time);
-        for ((c, d), (rpm, ab_stage)) in self.c.iter_mut().zip(d).zip(rpm.into_iter().zip(ab_stage)) {
-            let target = Self::target(rpm, ab_stage, d);
+        let forced = self.forced;
+        for (((c, d), (rpm, ab_stage)), forced) in
+            self.c.iter_mut().zip(d).zip(rpm.into_iter().zip(ab_stage)).zip(forced)
+        {
+            let target = forced.unwrap_or_else(|| Self::target(rpm, ab_stage, d));
             let tau = if target > *c { Self::TAU_HEAT } else { Self::TAU_COOL };
             *c += (target - *c) * (1.0 - (-dt / tau).exp());
         }

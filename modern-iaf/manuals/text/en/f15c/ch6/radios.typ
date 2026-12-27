@@ -48,7 +48,7 @@ The interrogator asks the contacts ahead. Turn #row("BAZ_AAI_MASTER") on, then p
 #in-sim[
   - *Who is where.* The preset channels are the sim's own: 1 to 5 the air bases (#other("game", "tower") names them), 6 the Eitam, 7 the tanker, 8 the flight. A call is heard only on a radio tuned to the one who speaks.
   - *Calling.* #key("Microphone switch forward: transmit on UHF 1 and call") and #key("Microphone switch aft: transmit on UHF 2 and call") open the list of calls and choose the radio.
-  - *Secure calls.* The Eitam, the tanker and the flight speak ciphered, the air bases in the clear (inferred). A ciphered call on a radio in the clear is heard as noise.
+  - *Secure calls.* The tanker and the flight speak ciphered, the air bases in the clear, and the Eitam in the mode of your radio, clear or ciphered (inferred). A ciphered call on a radio in the clear is heard as noise.
   - *Identification.* #key("IFF IDENT") marks the jet for the ground. #key("AIFF: line-of-sight interrogation (TMS left held)") asks only the contact at the cursor.
   - *Volumes.* #row("TEWS_LAUNCH_VOL"), #row("TEWS_VOL"), #row("RIC_WPN") and #row("RIC_ICS") set the tones and the intercom. #row("RIC_VW_SILENCE") silences the voice and the tones for a minute.
   - *#term("Not modelled").* An interrogator that asks for mode 4, so #row("IFF_M4_LIGHT") has nothing to show; #row("IFF_MASTER") at LOW; the antenna switch; the second data link switch.

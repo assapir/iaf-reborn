@@ -6,8 +6,9 @@
 # - Each item with a "check" is ticked from the cockpit's state every frame; an item without one (its system is not
 #   modelled) is ticked as its section opens (and in its phase): shown, never the current item.
 # - The sections run in order. The first with an item still open is the current section; the sections before it stay
-#   done. A section with "when" waits for its phase ("air": airborne; "approach": descending below 3,000 ft above the
-#   ground, until the jet lands or climbs above it; "landed": on the ground after flying). Once airborne (or landed)
+#   done. A section with "when" waits for its phase ("air": airborne; "approach": below 3,000 ft above the ground,
+#   descending, 200 ft under the flight's highest point, until the jet lands or climbs above 3,000 ft; "landed": on the
+#   ground after flying). Once airborne (or landed)
 #   the card goes on at that phase's first section even with an earlier item left open. In a lesson on the ground the
 #   last section opens again when one of its items is undone.
 # - A hot start (the engine running on the ground) begins at the first section with "starts": "hot", an airborne start

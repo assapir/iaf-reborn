@@ -555,6 +555,7 @@
 	"fl_radio_off": "UHF %d כבוי: יש להפעיל אותו (UFC, תפריט המשנה שלו, PB1)",
 	"fl_radio_tune": "UHF %d אינו על התדר של %s: יש לבחור ערוץ %d",
 	"fl_radio_plain": "UHF %d מוצפן ו%s משדר בגלוי: יש לבחור PLAIN ב-KY-58",
+	"fl_radio_secure": "UHF %d בגלוי ו%s משדר מוצפן: יש להעביר אליו את ה-KY-58",
 	"fl_radio_garbled": "UHF %d אינו מגיע אל %s: נוגד שיבוש דורש TOD ו-WOD",
 	"fl_radio_fill": "ה-KY-58 של UHF %d על FILL אחר: יש להזין FILL 1",
 	"fl_radio_eitam": "עיטם",

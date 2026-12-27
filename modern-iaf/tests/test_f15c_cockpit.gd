@@ -1,7 +1,6 @@
-# The F-15C Baz's 3D cockpit (docs/research/f15baz.md §3.3, §11), headless, in the Baz itself (_f15c_jet.gd). Every
+# The F-15C Baz's 3D cockpit (docs/research/f15baz.md §3.3, §11), headless, in the Baz itself. Every
 # node of its control table and every control is in the model and in the status file, every control answers, the
-# instruments turn, a click on its own displays' keys works the format or the page, and no jet a player can pick has
-# this cockpit yet.
+# instruments turn, a click on its own displays' keys works the format or the page.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_f15c_cockpit.gd --log-file <temp>
 extends "res://tests/test_mvp.gd"
@@ -14,8 +13,6 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-f15c-cockpit-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(out)
-	check(not settings()._planes().has("f15c"), "the Baz is not a plane to pick yet")
-	Baz.register(settings())
 	var tv := await _start_baz("f15i_ground_check")
 	tv.addon.rules = {}
 	await fly(tv, 1.0)
@@ -187,3 +184,22 @@ func _instruments(tv: Node) -> void:
 	await fly(tv, 3.0)
 	for n in at:
 		check(not tv.cockpit_3d.find_child(n, true, false).transform.basis.is_equal_approx(at[n]), "%s turns" % n)
+	# The left engine off, the right in full afterburner: each dial, burner and flame its own engine's.
+	tv.throttle = 1.0
+	await fly(tv, 6.0)
+	var dials := ["RPM", "FTIT", "FF", "NOZ", "OIL"]
+	var pose := func(n: String) -> Basis: return tv.cockpit_3d.find_child(n, true, false).transform.basis
+	var left := dials.map(func(n): return pose.call(n + "_L"))
+	var right := dials.map(func(n): return pose.call(n + "_R"))
+	tv.flight.set_switch("throttle_l", -1)
+	await fly(tv, 8.0)
+	for i in dials.size():
+		check(not pose.call(dials[i] + "_L").is_equal_approx(left[i]), "left engine off: %s_L falls" % dials[i])
+		var moved: float = pose.call(dials[i] + "_R").get_rotation_quaternion().angle_to(
+			right[i].get_rotation_quaternion()
+		)
+		check(moved < 0.2, "left engine off: %s_R stays (%.2f rad)" % [dials[i], moved])
+	var st: Dictionary = tv.flight.state()
+	check(Array(st.twin_ab) == [0, 2], "left engine off: the right's burner alone (%s)" % st.twin_ab)
+	var ff: PackedFloat32Array = tv.cockpit.state.engine_ff_pph
+	check(ff[0] < 1.0 and ff[1] > 10000.0, "left engine off: no flow to it (%s)" % ff)

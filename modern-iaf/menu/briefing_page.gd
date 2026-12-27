@@ -188,7 +188,7 @@ static func _flight_line(fe: Control, m: Dictionary, f: Dictionary) -> String:
 	var unit := str(m.get("start", {}).get("unit", f.unit)) if bool(f.player) else str(f.unit)
 	var name := unit.to_upper()
 	var script: GDScript = fe.get_script()
-	for j in script.JETS + script.SOON:
+	for j in script.JETS:
 		if j.unit == unit:
 			name = fe.full_name(j)
 	parts.append(_unbroken("%d × %s" % [int(f.count), name]))

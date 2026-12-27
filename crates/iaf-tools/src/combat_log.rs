@@ -19,6 +19,12 @@ use serde_json::{Map, Value, json};
 /// A loss's causes, in the order the screens list them.
 pub const CAUSES: [&str; 4] = ["sam", "aaa", "fighter", "crashed"];
 
+/// A whole number of a record. Godot's JSON writes every number it has read as a float (1 as 1.0), so the records it has
+/// passed on, the saved ones among them, hold floats.
+pub fn whole(v: &Value) -> i64 {
+    v.as_i64().or_else(|| v.as_f64().map(|f| f.round() as i64)).unwrap_or(0)
+}
+
 fn add(m: &mut Value, path: &[&str], n: i64) {
     let mut v = m;
     for k in path {
@@ -27,7 +33,7 @@ fn add(m: &mut Value, path: &[&str], n: i64) {
         }
         v = v.as_object_mut().expect("object").entry(k.to_string()).or_insert(json!(0));
     }
-    *v = json!(v.as_i64().unwrap_or(0) + n);
+    *v = json!(whole(v) + n);
 }
 
 /// The combat record of one flight from its events (above). The player's own jet counts once however it went: shot
@@ -52,7 +58,7 @@ pub fn count(events: &[Value]) -> Value {
             }
             Some(k @ ("fire" | "impact")) => {
                 let w = s(e, "weapon");
-                let n = e["n"].as_i64().unwrap_or(1);
+                let n = if e["n"].is_null() { 1 } else { whole(&e["n"]) };
                 add(&mut r, &["weapons", w.as_str(), if k == "fire" { "fired" } else { "hits" }], n);
                 if e["gun"].as_bool().unwrap_or(false) {
                     r["weapons"][w.as_str()]["gun"] = json!(true);
@@ -105,18 +111,18 @@ pub fn sum<'a>(records: impl IntoIterator<Item = &'a Value>) -> Value {
     for r in records {
         for (k, v) in r.as_object().into_iter().flatten() {
             match v {
-                Value::Number(n) => add(&mut out, &[k.as_str()], n.as_i64().unwrap_or(0)),
+                Value::Number(_) => add(&mut out, &[k.as_str()], whole(v)),
                 Value::Object(m) => {
                     for (id, x) in m {
                         if let Some(o) = x.as_object() {
                             for (f, n) in o {
                                 match n {
                                     Value::Bool(b) => out[k][id][f] = json!(*b),
-                                    _ => add(&mut out, &[k.as_str(), id.as_str(), f.as_str()], n.as_i64().unwrap_or(0)),
+                                    _ => add(&mut out, &[k.as_str(), id.as_str(), f.as_str()], whole(n)),
                                 }
                             }
                         } else {
-                            add(&mut out, &[k.as_str(), id.as_str()], x.as_i64().unwrap_or(0));
+                            add(&mut out, &[k.as_str(), id.as_str()], whole(x));
                         }
                     }
                 }
@@ -128,7 +134,7 @@ pub fn sum<'a>(records: impl IntoIterator<Item = &'a Value>) -> Value {
 }
 
 fn total(r: &Value, k: &str) -> i64 {
-    r[k].as_object().map_or(0, |m| m.values().filter_map(Value::as_i64).sum())
+    r[k].as_object().map_or(0, |m| m.values().map(whole).sum())
 }
 
 /// The four totals the logbook and the debrief show: `air_kills` (with `shared`), `ground`, `hits` of `fired` (the
@@ -137,11 +143,11 @@ pub fn totals(r: &Value) -> Value {
     let (mut fired, mut hits) = (0, 0);
     for w in r["weapons"].as_object().into_iter().flat_map(Map::values) {
         if !w["gun"].as_bool().unwrap_or(false) {
-            fired += w["fired"].as_i64().unwrap_or(0);
-            hits += w["hits"].as_i64().unwrap_or(0);
+            fired += whole(&w["fired"]);
+            hits += whole(&w["hits"]);
         }
     }
-    let crashed = r["lost"]["crashed"].as_i64().unwrap_or(0);
+    let crashed = whole(&r["lost"]["crashed"]);
     json!({
         "air_kills": total(r, "kills"),
         "shared": total(r, "shared"),
@@ -160,32 +166,32 @@ pub fn totals(r: &Value) -> Value {
 pub fn lists(r: &Value) -> Value {
     let by_count = |k: &str| -> Vec<(String, i64)> {
         let mut v: Vec<(String, i64)> =
-            r[k].as_object().into_iter().flatten().map(|(id, n)| (id.clone(), n.as_i64().unwrap_or(0))).collect();
+            r[k].as_object().into_iter().flatten().map(|(id, n)| (id.clone(), whole(n))).collect();
         v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
         v
     };
     let kills: Vec<Value> =
-        by_count("kills").into_iter().map(|(u, n)| json!([u, n, r["shared"][&u].as_i64().unwrap_or(0)])).collect();
+        by_count("kills").into_iter().map(|(u, n)| json!([u, n, whole(&r["shared"][&u])])).collect();
     let ground: Vec<Value> = by_count("ground").into_iter().map(|(u, n)| json!([u, n])).collect();
     let mut weapons: Vec<(String, i64, i64, bool)> = r["weapons"]
         .as_object()
         .into_iter()
         .flatten()
         .map(|(id, w)| {
-            let n = |k: &str| w[k].as_i64().unwrap_or(0);
+            let n = |k: &str| whole(&w[k]);
             (id.clone(), n("fired"), n("hits"), w["gun"].as_bool().unwrap_or(false))
         })
         .collect();
     weapons.sort_by(|a, b| a.3.cmp(&b.3).then(b.1.cmp(&a.1)).then(a.0.cmp(&b.0)));
     let lost: Vec<Value> =
-        CAUSES.iter().filter_map(|c| r["lost"][*c].as_i64().filter(|n| *n > 0).map(|n| json!([c, n]))).collect();
+        CAUSES.iter().map(|c| (c, whole(&r["lost"][*c]))).filter(|l| l.1 > 0).map(|(c, n)| json!([c, n])).collect();
     json!({
         "kills": kills,
         "ground": ground,
         "weapons": weapons.into_iter().map(|(id, f, h, g)| json!([id, f, h, g])).collect::<Vec<_>>(),
         "lost": lost,
-        "ejected": r["ejected"].as_i64().unwrap_or(0),
-        "wingmen_lost": r["wingmen_lost"].as_i64().unwrap_or(0),
+        "ejected": whole(&r["ejected"]),
+        "wingmen_lost": whole(&r["wingmen_lost"]),
     })
 }
 
@@ -277,5 +283,30 @@ mod tests {
         assert_eq!(s["weapons"]["20 MM"], json!({"fired": 50, "hits": 0, "gun": true}));
         assert_eq!(s["weapons"]["AIM-120"], json!({"fired": 1, "hits": 0}));
         assert_eq!((s["lost"]["sam"].as_i64(), s["wingmen_lost"].as_i64()), (Some(1), Some(1)));
+    }
+
+    /// A record as Godot's JSON hands it on: every number a float. It counts as it did.
+    #[test]
+    fn a_record_through_godots_json_counts() {
+        fn floats(v: &Value) -> Value {
+            match v {
+                Value::Number(n) => json!(n.as_f64()),
+                Value::Object(m) => m.iter().map(|(k, v)| (k.clone(), floats(v))).collect(),
+                v => v.clone(),
+            }
+        }
+        let r = ev(&[
+            json!({"event": "kill", "record": "mig29a", "air": true, "shared": true}),
+            json!({"event": "kill", "record": "5P85TE2", "air": false}),
+            json!({"event": "fire", "weapon": "AIM-120", "n": 2.0}),
+            json!({"event": "impact", "weapon": "AIM-120"}),
+            json!({"event": "eject"}),
+            json!({"event": "lost", "by": "sam"}),
+        ]);
+        let f = floats(&r);
+        assert_eq!(f["kills"]["mig29a"].to_string(), "1.0");
+        assert_eq!(r["weapons"]["AIM-120"], json!({"fired": 2, "hits": 1}));
+        assert_eq!((totals(&f), lists(&f)), (totals(&r), lists(&r)));
+        assert_eq!(sum([&f, &f]), sum([&r, &r]));
     }
 }

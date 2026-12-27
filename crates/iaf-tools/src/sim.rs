@@ -978,7 +978,8 @@ fn mission_failures(f: &File, unit: &File) -> Result<()> {
             f.name
         );
         let systems = jet.map_or(iaf_flight::sixdof::jets::Systems::F16, |j| j.systems);
-        if let Err(e) = fail.allowed(systems) {
+        let burn = jet.is_some_and(|j| j.burn_through());
+        if let Err(e) = fail.allowed(systems, burn) {
             anyhow::bail!("{}: failures[{k}]: {id} on the {label}: {e}", f.name);
         }
     }
@@ -2965,6 +2966,7 @@ mod tests {
             .filter(|r| !listed.iter().any(|o| o["press"] == r["press"] && on_mac(o)))
             .map(|r| &r["label"]["en"])
             .collect();
+        assert!(!listed.iter().any(|r| r["press"][0] == 133), "the 1998 On-The-Fly menu has no items here");
         assert!(lost.is_empty(), "no key on a Mac laptop (give the record a \"laptop\" key): {lost:?}");
     }
 

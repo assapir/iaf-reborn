@@ -5,6 +5,7 @@
 # wheel), and each switch reaches the position the card asks for. The taxi, take-off and landing items are checked on
 # the ground: their switches, not the flight (the gear handle and the throttle to OFF are the lessons' own). Then the
 # start's sounds: the canopy's own clip, the F-15's JFS and both engines' loops.
+# Before it, every control and lamp of the cockpit's tables has its record and its part in the model.
 # The clicks act once a frame: run it with `--fixed-fps 60` (test_checklist_card.gd).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_raam_card_switches.gd --log-file <temp> [-- --jet f15c]
@@ -23,13 +24,32 @@ func run() -> void:
 			await _card(jet)
 
 
+## Every control of the cockpit's table that works a system has its record and its part in the model (one without a
+## record is left out with an error, cockpit3d_controls.gd setup), every lamp its part; the AMAD FIRE light presses.
+func _records(tv: Node, jet: String) -> void:
+	var c3d = tv.cockpit_3d
+	var bound := {}
+	for e in c3d.clickable._controls:
+		bound[String(e[0].name)] = e[1]
+	var rows: Dictionary = c3d._rows
+	var systems := rows.keys().filter(func(k): return rows[k] is Dictionary and rows[k].has("system"))
+	var missing := systems.filter(func(k): return not bound.has(k) or not bound[k].has("prop"))
+	check(systems.size() > 40 and missing.is_empty(), "%s: every control has its record (missing %s)" % [jet, missing])
+	var dark: Array = c3d.meta.lamps.keys().filter(func(k): return c3d._cabin.find_child(k, true, false) == null)
+	check(dark.is_empty(), "%s: every lamp has its part (missing %s)" % [jet, dark])
+	for on in [1, 0]:
+		c3d.clickable.press(bound.get("lamp_amad_fire", {}))
+		c3d.clickable.release()
+		await fly(tv, 0.2)
+		check(tv.flight.switch("amad_push") == on, "%s: the AMAD FIRE light pressed (%d)" % [jet, on])
+
+
 func _card(jet: String) -> void:
-	if jet == "f15c":
-		Baz.register(settings())
 	var tv := await _start(jet + "_ground_check", true)
 	tv.addon.rules = {}  # unscored: the items are worked out of the flight's order
 	Engine.time_scale = 1.0
 	await fly(tv, 1.0)
+	await _records(tv, jet)
 	var card = tv.addon.card
 	var d: Dictionary = settings().load_json("res://data/checklists/%s.json" % jet)
 	var n := 0
@@ -44,6 +64,9 @@ func _card(jet: String) -> void:
 				check(await _until(tv, lit, 120.0), "JFS READY out")
 			if it.id == "avionics":  # the displays' rockers and the HUD's knob need the generators (start.rs)
 				check(await _until(tv, func(): return tv.cockpit.power == 2, 120.0), "the generators on line")
+				var h := String(tv.addon.kneeboard.hint())  # the F-16's AVIONIC POWER switches are not this jet's
+				var now := String(card.current().get("id", ""))
+				check(now == "avionics" and h == "", 'the displays\' step names no F-16 switch (%s: "%s")' % [now, h])
 			await _do_item(tv, it, false)
 			jfs_heard = jfs_heard or tv.sounds._jfs != null
 			if it.id == "starter":  # the JFS turning: the engine monitor shows RPM and TEMP (TO p. 1-13)

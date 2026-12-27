@@ -159,9 +159,12 @@ fn import_json(tx: &Transaction, db: &Path) -> Result<()> {
     let dir = folder(db);
     let Ok(files) = fs::read_dir(dir.join("pilots")) else { return Ok(()) };
     if let Some(list) = read_json(&dir.join("pilots/pilots.json")) {
-        let selected = list["selected"].as_i64().unwrap_or(0);
+        let selected = combat_log::whole(&list["selected"]);
         for (i, p) in list["pilots"].as_array().into_iter().flatten().enumerate() {
-            let Some(id) = p["id"].as_i64() else { continue };
+            if !p["id"].is_number() {
+                continue;
+            }
+            let id = combat_log::whole(&p["id"]);
             tx.execute(
                 "INSERT OR REPLACE INTO pilots (id, place, name, nickname, photo, selected) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
                 params![
@@ -169,7 +172,7 @@ fn import_json(tx: &Transaction, db: &Path) -> Result<()> {
                     i as i64,
                     p["name"].as_str().unwrap_or(""),
                     p["callsign"].as_str().unwrap_or(""),
-                    p["photo"].as_i64().unwrap_or(0),
+                    combat_log::whole(&p["photo"]),
                     i as i64 == selected
                 ],
             )?;
@@ -188,13 +191,16 @@ fn import_json(tx: &Transaction, db: &Path) -> Result<()> {
         }
         let (Some(pilot), Some(log)) = (pilot, read_json(&p)) else { continue };
         for m in log["missions"].as_array().into_iter().flatten().rev() {
-            let Some(mission_id) = m["id"].as_i64() else { continue };
+            if !m["id"].is_number() {
+                continue;
+            }
+            let mission_id = combat_log::whole(&m["id"]);
             for a in m["attempts"].as_array().into_iter().flatten() {
                 let name = a["debrief"].as_str().and_then(|s| s.rsplit('/').next()).unwrap_or("");
                 let d = (!name.is_empty()).then(|| read_json(&dir.join("debriefs").join(name))).flatten();
                 let d = d.or_else(|| a.get("debrief").is_none().then(|| a.clone()));
                 let date = a["date"].as_str().or(d.as_ref().and_then(|d| d["date"].as_str())).unwrap_or("");
-                rows.push((date.to_string(), pilot, mission_id, a["result"].as_i64().unwrap_or(0), d));
+                rows.push((date.to_string(), pilot, mission_id, combat_log::whole(&a["result"]), d));
             }
         }
     }
@@ -223,7 +229,10 @@ fn insert(c: &Connection, pilot: i64, mission_id: i64, date: &str, result: i64, 
 /// `elapsed_s` and `plane`, the jet's unit id; `pass` gives the result, or a 1998-game attempt's `result`). Its id.
 pub fn log_sortie(c: &Connection, pilot: i64, mission_id: i64, debrief: &Value) -> Result<i64> {
     let date = debrief["date"].as_str().unwrap_or("");
-    let result = debrief["result"].as_i64().unwrap_or(i64::from(debrief["pass"].as_bool().unwrap_or(false)));
+    let result = match &debrief["result"] {
+        r @ Value::Number(_) => combat_log::whole(r),
+        _ => i64::from(debrief["pass"].as_bool().unwrap_or(false)),
+    };
     insert(c, pilot, mission_id, date, result, Some(debrief))
 }
 
@@ -975,10 +984,11 @@ mod tests {
         let d = temp("reborn");
         fs::create_dir_all(d.join("pilots")).unwrap();
         // Not in id order: the original gives a new pilot the lowest unused id.
-        let list = json!({"selected": 2, "pilots": [
-            {"name": "Gal", "callsign": "default", "id": 14, "photo": 3},
+        // Whole numbers as Godot's JSON writes them again after a read.
+        let list = json!({"selected": 2.0, "pilots": [
+            {"name": "Gal", "callsign": "default", "id": 14.0, "photo": 3.0},
             {"name": "", "callsign": "ghost", "id": 16, "photo": 0},
-            {"name": " Dana", "callsign": "viper", "id": 15, "photo": 15},
+            {"name": " Dana", "callsign": "viper", "id": 15.0, "photo": 15.0},
         ]});
         fs::write(d.join("pilots/pilots.json"), list.to_string()).unwrap();
         let mut old = attempt(1, 500, "");

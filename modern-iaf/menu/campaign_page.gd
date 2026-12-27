@@ -78,9 +78,9 @@ static func pct(x: float) -> String:
 	return "%d%%" % roundi(x * 100.0)
 
 
-## A jet's name on the day ("F-16I Sufa"): the Hangar's and its coming jets' names, else the record's code.
+## A jet's name on the day ("F-16I Sufa"): the Hangar's name, else the record's code.
 static func jet_name(fe: Control, unit: String, code: String) -> String:
-	for j in fe.JETS + fe.SOON:
+	for j in fe.JETS:
 		if j.unit == unit:
 			return fe.full_name(j)
 	return code

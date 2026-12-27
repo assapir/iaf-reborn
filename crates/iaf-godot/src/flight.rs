@@ -10,6 +10,11 @@ use iaf_flight::fm::Fm;
 use iaf_flight::player_ap::{self, PlayerAp, Stick};
 use iaf_flight::{Aircraft, Controls, Start, Vec3};
 
+/// A 6-DoF engine's afterburner stage from its power level, 0..2.
+fn ab_stage(power: f64) -> i32 {
+    if power > 75.0 { 2 } else { i32::from(power > 50.0) }
+}
+
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
 pub struct IafFlight {
@@ -237,7 +242,7 @@ impl IafFlight {
         w: Option<iaf_flight::sixdof::failures::When>,
     ) -> GString {
         let Some(Fm::SixDof(s)) = self.aircraft.as_mut() else { return "original_model".into() };
-        if let Err(e) = f.allowed(s.jet.systems) {
+        if let Err(e) = f.allowed(s.jet.systems, s.jet.burn_through()) {
             return e.into();
         }
         match w {
@@ -306,8 +311,23 @@ impl IafFlight {
         d.set("active", &ids(false));
         // Of them, the ones that light a warning light (the voice's "Warning"; the rest "Caution").
         d.set("warnings", &ids(true));
+        // Of them, the ones without a sign of their own when they come.
+        let quiet = iaf_flight::sixdof::failures::Failure::ALL.iter().filter(|x| f.on(**x) && x.quiet());
+        d.set("quiet", &quiet.map(|x| GString::from(x.id())).collect::<PackedStringArray>());
+        // Of them, the ones whose sign shows now: their steps are still to do.
+        let now = iaf_flight::sixdof::failures::Failure::ALL.iter().filter(|x| f.now(**x));
+        d.set("now", &now.map(|x| GString::from(x.id())).collect::<PackedStringArray>());
         d.set("fire", f.fire());
         d.set("seized", f.seized());
+        // The F-15s' own emergencies (sixdof/emergencies.rs): the AMAD FIRE and the L, R BURN THRU lights, the leg jammed
+        // up (0 nose, 1 left, 2 right, -1 none), the radar failed by its heat, the compressor's bangs so far.
+        let em = &f.em;
+        let [burn_r, burn_l] = em.burn_through();
+        d.set("amad_fire", em.amad_fire());
+        d.set("burn_through", &varray![burn_l, burn_r]);
+        d.set("leg_up", em.leg_up().map_or(-1, |n| n as i64));
+        d.set("radar_hot", em.radar_hot());
+        d.set("bangs", em.bangs());
         let ([ha, hb], [gm, gs]) = (f.hyd_ok(), f.gens_ok());
         d.set("hyd", &varray![ha, hb]);
         d.set("gens", &varray![gm, gs]);
@@ -1385,7 +1405,8 @@ impl IafFlight {
     /// Better cockpit (ours): `engines_better` (the same 6 floats from the FM's own values,
     /// `better_engine_needles`), `engine_temp_c` (2 floats, °C), `fuel_fill_total` (fuel / capacity with tanks),
     /// `nozzle_oil` (left nozzle %, left oil psi, then right; `nozzle_and_oil`), `fuel_flow_pph` (the FM's fuel
-    /// flow, lb/h: the 3D cockpit's fuel flow indicator). The F-16 3D cockpit's (`TurnSlip`, docs/cockpit.md
+    /// flow, lb/h: the 3D cockpit's fuel flow indicator), `engine_rpm` (0..1) and `engine_ff_pph` (lb/h), each engine's
+    /// own, left then right. The F-16 3D cockpit's (`TurnSlip`, docs/cockpit.md
     /// "3D cockpit"): `yaw_rate_dps` (the body yaw rate, °/s, right +), `lateral_g` / `normal_g` (the specific force
     /// along the right wing / the body's up axis, g), `cabin_alt_ft` (`cabin_altitude_ft`), `failures` (the 6-DoF's), `hyd_ab` (systems A, B:
     /// pressure / normal, `hydraulic_systems`).
@@ -1419,18 +1440,28 @@ impl IafFlight {
             Some(Fm::SixDof(f)) => f.engines(),
             _ => Vec::new(),
         };
-        let ab_of = |p: f64| if p > 75.0 { 2 } else { u8::from(p > 50.0) };
         let (rpms, abs) = match twin.as_slice() {
-            [l, r] => ([l.rpm as f32 * 0.01, r.rpm as f32 * 0.01], [ab_of(l.power), ab_of(r.power)]),
+            [l, r] => {
+                ([l.rpm as f32 * 0.01, r.rpm as f32 * 0.01], [ab_stage(l.power), ab_stage(r.power)].map(|a| a as u8))
+            }
             _ => ([rpm; 2], [s.afterburner; 2]),
         };
+        // The F-15s' emergencies drive an engine's temperature and oil pressure (`engines()`'s order: left, right).
+        let six = match self.aircraft.as_ref() {
+            Some(Fm::SixDof(f)) if f.twin_split() => Some(f),
+            _ => None,
+        };
+        self.temps.forced = [1, 0].map(|k| six.and_then(|f| f.forced_ftit_c(k)));
         let temps = self.temps.update_each(s.time, rpms, abs, dmg);
         let better: Vec<f32> =
             (0..2).flat_map(|e| instruments::better_engine_needles(rpms[e], abs[e], temps[e], dmg[e])).collect();
         d.set("engines_better", &PackedFloat32Array::from(better.as_slice()));
         d.set("engine_temp_c", &PackedFloat32Array::from(temps.as_slice()));
         let no: Vec<f32> = (0..2)
-            .flat_map(|e| instruments::nozzle_and_oil(better[3 * e + 1], abs[e], s.gear <= 0.0, dmg[e]))
+            .flat_map(|e| {
+                let [noz, oil] = instruments::nozzle_and_oil(better[3 * e + 1], abs[e], s.gear <= 0.0, dmg[e]);
+                [noz, six.map_or(oil, |f| f.oil_psi(1 - e, oil))]
+            })
             .collect();
         // In SEC the nozzle closes to its minimum (sixdof twin.rs `SEC_NOZZLE`).
         let sec = |e: usize| twin.get(e).is_some_and(|v| v.sec);
@@ -1438,7 +1469,15 @@ impl IafFlight {
         let noz = self.nozzle.update(s.time, target);
         d.set("nozzle_oil", &PackedFloat32Array::from(&[noz[0], no[1], noz[1], no[3]][..]));
         d.set("fuel_fill_total", i.fuel_fill_total);
-        d.set("fuel_flow_pph", ac.fuel_flow() * 3600.0 / 0.45359);
+        let flow = ac.fuel_flow() * 3600.0 / 0.45359;
+        d.set("fuel_flow_pph", flow);
+        // Each engine's own RPM (0..1) and fuel flow, left then right; both the one engine's on a jet not a twin.
+        let flows = match twin.as_slice() {
+            [l, r] => [l.fuel_flow_pph as f32, r.fuel_flow_pph as f32],
+            _ => [flow; 2],
+        };
+        d.set("engine_rpm", &PackedFloat32Array::from(&rpms[..]));
+        d.set("engine_ff_pph", &PackedFloat32Array::from(&flows[..]));
         let v = Vec3::new(s.velocity[0] as f64, s.velocity[1] as f64, s.velocity[2] as f64);
         self.turn_slip.update(s.time, v, s.forward, s.right, s.up);
         d.set("yaw_rate_dps", self.turn_slip.yaw_rate_dps);
@@ -1466,26 +1505,8 @@ impl IafFlight {
             _ => hyd.to_vec(),
         };
         d.set("hyd_ab", &PackedFloat32Array::from(hyd.as_slice()));
-        // A twin's engine monitor display's values, left then right ("engines": `engines`).
-        if let [l, r] = twin.as_slice() {
-            let engines: VarArray = [l, r]
-                .iter()
-                .enumerate()
-                .map(|(e, v)| {
-                    let mut x = VarDictionary::new();
-                    x.set("rpm", v.rpm);
-                    x.set("ftit_c", temps[e]);
-                    x.set("fuel_flow_pph", v.fuel_flow_pph);
-                    x.set("nozzle_pct", noz[e]);
-                    x.set("oil_psi", no[2 * e + 1]);
-                    x.set("running", v.running);
-                    x.set("sec", v.sec);
-                    x.set("phase", &GString::from(v.phase));
-                    x.to_variant()
-                })
-                .collect();
-            d.set("engines", &engines);
-            // Each engine's FTIT for the F-15I's voice warnings (OVERTEMP; `engines` is the needles' array above).
+        if twin.len() == 2 {
+            // Each engine's FTIT for the F-15I's voice warnings (OVERTEMP).
             d.set("ftit_c", &PackedFloat32Array::from(&temps[..]));
             // The engine monitor display's readouts (iaf_avionics::emd), left then right: [[RPM, TEMP, FF, OIL] text,
             // the nozzle 0-1 or -1 blank]; [] without its power (the ground power switch 1 bus, or the JFS generator
@@ -1609,6 +1630,8 @@ impl IafFlight {
         d.set("internal_fuel_kg", ac.internal_fuel_kg());
         d.set("stalled", s.stalled);
         d.set("buffet", s.buffet);
+        // The F-15s' buffet at high angle of attack, 0…1 (the stores' over it), which shakes the cockpit's view.
+        d.set("buffet_level", ac.buffet_level());
         d.set("drag_x", s.drag_x);
         d.set("over_g", s.over_g);
         d.set("on_ground", s.on_ground);
@@ -1671,6 +1694,8 @@ impl IafFlight {
             {
                 d.set("twin_phase", &PackedStringArray::from(&[GString::from(l.phase), GString::from(r.phase)][..]));
                 d.set("twin_rpm", &PackedFloat32Array::from(&[(l.rpm / 100.0) as f32, (r.rpm / 100.0) as f32][..]));
+                // Each one's afterburner stage, 0..2.
+                d.set("twin_ab", &PackedInt32Array::from(&[ab_stage(l.power), ab_stage(r.power)][..]));
             }
             // The RPM the throttle goes to idle at in the start (0..1): the F-15I's 18 %, the F-16s' 20 %.
             d.set("lightoff_rpm", ac.lightoff_rpm() / 100.0);

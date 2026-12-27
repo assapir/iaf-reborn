@@ -29,7 +29,6 @@ func run() -> void:
 		["museum", 0.0, 6.5, 98.0, Vector3(0.0, -0.31, 0.03) * 0.5],  # the camera of USAF photo 150817-F-IO108-010
 		["jan2024", 0.0, 0.0, 0.0],
 	]
-	Baz.register(settings())
 	unit = Baz.UNIT
 	await super()
 

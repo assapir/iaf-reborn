@@ -694,19 +694,16 @@ func walk(fe: Control, ids: Dictionary, lang: String) -> void:
 		var card: Control = fe.find_child("JetCard", true, false)
 		check(_has(card, subs[i][0]) and _has(card, subs[i][1]), "%s: hangar: %s" % [lang, subs[i]])
 		check(not _has_part(fe, "כנף" if he else "Wing"), "%s: hangar: no wing" % lang)
-	# The Baz: listed with its squadron and base, disabled (no pick, no focus, dimmed), no text on why; the Ra'am flies.
+	# The Ra'am and the Baz: listed with their squadrons and bases; a press picks the Baz and its card.
 	for t in ["טייסת 69 · חצרים", "טייסת 133 · תל נוף"] if he else ["69 Squadron · Hatzerim", "133 Squadron · Tel Nof"]:
 		check(_has(fe, t), "%s: hangar: %s" % [lang, t])
-	var off: Button = fe.find_child("baz", true, false)
-	check(
-		off.disabled and off.focus_mode == Control.FOCUS_NONE and off.modulate.a < 1.0 and not off.button_pressed,
-		"%s: the baz row greyed and not pickable" % lang
-	)
-	check(not (fe.find_child("raam", true, false) as Button).disabled, "%s: the Ra'am row flyable" % lang)
-	var picked: String = s.sim_jet
-	fe.find_child("baz", true, false).pressed.emit()  # no handler: a press picks nothing
+	for n in ["raam", "baz"]:
+		var b: Button = fe.find_child(n, true, false)
+		check(not b.disabled and b.focus_mode == Control.FOCUS_ALL, "%s: the %s row flyable" % [lang, n])
+	fe.find_child("baz", true, false).pressed.emit()
 	await frames(2)
-	check(s.sim_jet == picked, "%s: the Baz row picks nothing" % lang)
+	check(s.sim_jet == "f15c", "%s: the Baz picked (%s)" % [lang, s.sim_jet])
+	check(_has(fe.find_child("JetCard", true, false), "F-15C בז" if he else "F-15C Baz"), "%s: the Baz's card" % lang)
 	fe.find_child("barak", true, false).pressed.emit()
 	await frames(2)
 	check(s.sim_jet == "f16d" and s.f16_variant == "barak", "%s: the Barak picked" % lang)
@@ -781,7 +778,7 @@ func walk(fe: Control, ids: Dictionary, lang: String) -> void:
 	fe.show_page("manuals")
 	await frames(2)
 	var pdfs: Array = fe.manuals()
-	check(pdfs.size() == 5, "%s: manuals: five listed (%s)" % [lang, pdfs.size()])
+	check(pdfs.size() == 6, "%s: manuals: six listed (%s)" % [lang, pdfs.size()])
 	for m in pdfs:
 		var row: Button = fe.find_child("Manual_" + str(m[0]), true, false)
 		check(FileAccess.file_exists(m[1]), "%s: manuals: %s is on the disk" % [lang, m[1].get_file()])

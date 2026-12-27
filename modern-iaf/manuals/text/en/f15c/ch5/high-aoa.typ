@@ -48,8 +48,11 @@ An autoroll is a rolling and yawing motion that goes on by itself, at 20 to 25 u
 A violent out-of-control manoeuvre can stall an engine so that it must be shut down and started again. At very low speed and high angle of attack the afterburner can blow out and the engine stall. No engine fault has come from a stall or a tail slide at military power or idle#to[page 6-7].
 
 #in-sim[
-  - *The limiter.* The control system holds the angle of attack below 25.2° with the stick fully back. At 45,000 lb, power off and flaps up, the jet then flies at 135 kt.
-  - *Past it.* The flight model uses the F-16's high angle-of-attack data on the F-15's lift (inferred), so a departure in the sim is not the F-15's.
+  - *The stall.* No limiter holds the jet when you fly by hand. With the stick fully back the angle of attack settles near 45 units. The buffet shakes the view from 18 units, up to 23; stores bring it on earlier and make it stronger. Above 30 units the wings rock and the stick rolls the jet less.
+  - *Departures* start as described above: a sideslip between 40 and 44 units at Mach 0.50 to 0.76, a heavy wing, or full sideways stick after a departure with the stick not fully back.
+  - *Spins.* The oscillatory, flat and inverted spins fly and recover as in the table. A flat spin takes full stick into the spin: about 2½ turns, 11 seconds and 3,700 ft. The spin recovery mode gives full aileron at any fore and aft position above 60° a second of yaw, until it is below 30°.
+  - *The autopilot* keeps the angle of attack below 25.2° (inferred). In 1~g flight at that angle, power off and flaps up, the jet flies at 135 kt at 45,000 lb.
   - *Warning tones.* With the gear down a high tone beeps from 30 units, faster as the angle grows. With the gear up a lower tone beeps from 30° a second of yaw, at its fastest at 60°.
-  - #term("Not modelled"): the F-15's spin modes, the spin recovery mode, autorolls, an engine stall in a departure.
+  - *Inferred.* The moments that produce the spins, the strength of the buffet, and the gauge's units in degrees.
+  - #term("Not modelled"): autorolls, the low-rate spin, an engine stall in a departure.
 ]

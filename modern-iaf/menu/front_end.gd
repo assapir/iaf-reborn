@@ -79,9 +79,6 @@ const JETS := [
 	{"unit": "f16d", "airframe": "f16", "name": "barak", "code": "F-16D", "base": "ramat_david", "icao": "llrd"},
 	{"unit": "f35i", "airframe": "f35i", "name": "adir", "code": "F-35I", "base": "nevatim", "icao": "llnv"},
 	{"unit": "f15i", "airframe": "f15i", "name": "raam", "code": "F-15I", "base": "hatzerim", "icao": "llhb"},
-]
-## The jets shown after them in the Hangar, greyed and not pickable until the sim flies them (the user, 2026-11-10).
-const SOON := [
 	{"unit": "f15c", "airframe": "f15c", "name": "baz", "code": "F-15C", "base": "tel_nof", "icao": "llek"},
 ]
 ## The Settings: [group, [[setting, control, choices]]]. Controls: "segments" (segmented buttons, [[label key, value]];
@@ -790,8 +787,7 @@ func _place(c: Control, start: int, end: int, top: int, h: int) -> void:
 	c.grow_horizontal = Control.GROW_DIRECTION_BOTH if start >= 0 and end >= 0 else Control.GROW_DIRECTION_END
 
 
-## The jets: the flyable ones, then the ones the sim does not fly yet, greyed, out of reach and without a word on why.
-## A click (or Enter) picks a jet; the arrows move between them, then on to the card.
+## The jets the sim flies. A click (or Enter) picks a jet; the arrows move between them, then on to the card.
 func _rail(j: Dictionary) -> void:
 	var rail := _vbox(self, 10)
 	rail.name = "Jets"
@@ -802,8 +798,7 @@ func _rail(j: Dictionary) -> void:
 	h3.add_theme_font_size_override("font_size", 19)
 	_spacer_px(rail, 2)
 	var group := ButtonGroup.new()
-	for row in JETS + SOON:
-		var soon: bool = row in SOON
+	for row in JETS:
 		var b := Button.new()
 		b.name = row.name
 		b.theme_type_variation = "JetRow"
@@ -811,10 +806,6 @@ func _rail(j: Dictionary) -> void:
 		b.button_group = group
 		b.button_pressed = row.unit == j.unit
 		b.custom_minimum_size.y = 90
-		b.disabled = soon
-		if soon:
-			b.focus_mode = Control.FOCUS_NONE
-			b.modulate = Color(1, 1, 1, 0.42)
 		rail.add_child(b)
 		var v := _vbox(_margin(b, 20, 12), 0)
 		v.get_parent().set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -822,8 +813,7 @@ func _rail(j: Dictionary) -> void:
 		_label(v, "%s · %s" % [s("squadron_n") % int(squadron(row).get("number", 0)), s("base_" + row.base)], "Small")
 		for c in b.find_children("*", "Control", true, false):
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if not soon:
-			b.pressed.connect(_hangar_pick.bind(row))
+		b.pressed.connect(_hangar_pick.bind(row))
 
 
 ## A jet picked in the Hangar: stored (the F-16 switch too) and the screen shown again with it, the focus kept on it.
@@ -1026,7 +1016,7 @@ func _page_missions() -> void:
 		b.custom_minimum_size.y = 320
 		var cv: VBoxContainer = b.get_child(0).get_child(0)
 		if list.is_empty() and not live:
-			# Not built yet: greyed, "Coming later", no click and no focus (as the Hangar's coming jets).
+			# Not built yet: greyed, "Coming later", no click and no focus.
 			var soon := _hbox(cv, 0)
 			_chip(soon, s("coming_later"), false).name = "ComingLater"
 			b.disabled = true

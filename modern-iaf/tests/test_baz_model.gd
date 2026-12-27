@@ -3,7 +3,7 @@
 # node that is off until asked for, the stores' places with and without them, its seat's shell, each jet wearing its own
 # squadron's art on the right face and its own name on its left side; an AI Baz takes this model beside a player in any
 # F-15, and so do the parked ones.
-# The Hangar's SOON row: test_hangar.gd.
+# The Hangar's row: test_hangar.gd.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_baz_model.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"

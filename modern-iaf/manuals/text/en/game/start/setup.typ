@@ -90,7 +90,7 @@ Setup downloads the Survey of Israel 2015 sheet files that are not on the disk y
   [#stp("step_sim-db")], [The aircraft, the ground units and the weapons. Required.], [Nothing. Seconds.],
   [#stp("step_sim-fm")], [The jets' flight models. Required.], [Nothing. Seconds.],
   [#stp("step_sim-own")], [The sounds, the radio voices and the key table. Required.], [Nothing. Seconds.],
-  [#stp("step_sim-models")], [The F-15I #scr-text("raam") and its cockpit, made from the FlightGear F-15. Required. Without an internet connection the step is skipped, and neither is built; run setup again online.], [The FlightGear F-15, about 18 MB, once.],
+  [#stp("step_sim-models")], [The F-15I #scr-text("raam") and the F-15C #scr-text("baz") with their cockpits, made from the FlightGear F-15. Required. Without an internet connection the step is skipped, and none is built; run setup again online.], [The FlightGear F-15, about 18 MB, once.],
   [#stp("step_sim-airbases")], [The air bases on the terrain, with the coast and the inland water. Required. It waits for the terrain step.], [Nothing. Seconds.],
   [#stp("step_sim-missions")], [The missions on the bases. Required. It waits for the air bases and for the units and weapons.], [Nothing. Seconds.],
   [#stp("step_sim-scenery")], [The buildings, the trees, the roads and the city lights at night. Without it the game flies over the photo ground alone, and the setting #scr("scenery") is greyed (@settings-graphics). It waits for the air bases. When the download server does not answer, setup builds it on your computer from the sources.], [Ready-made: 0.52 GB, about 1.2 GB on the disk, once. The row shows the sizes under the step's name.],

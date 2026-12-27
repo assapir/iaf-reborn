@@ -39,6 +39,13 @@ func run() -> void:
 	check(
 		kb.marks.any(func(m): return m.text == rpm_label), "cranking: the RPM gauge ringed, or pointed at out of view"
 	)
+	tv.views.snap = null
+	tv._view_command(6)
+	await frames(2)
+	check(kb.marks.is_empty(), "the outside view rings no switch (%d)" % kb.marks.size())
+	tv._view_command(1)
+	await frames(2)
+	check(not kb.marks.is_empty(), "back in the cockpit the ring is there again")
 	await _fly_card(tv, func(it): return it.id != "ins")
 	check(now.call() == "ins", "the card at INS NAV (%s)" % now.call())
 	var aligning := not bool(tv.flight.ins_status()[2])

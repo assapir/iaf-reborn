@@ -2211,6 +2211,9 @@ func _inputs() -> PackedFloat64Array:
 	var ar: Dictionary = s.get("ar", {})
 	var ab: PackedFloat32Array = s.get("hyd_ab", PackedFloat32Array([0.0, 0.0]))
 	var nozzle: Array = s.get("nozzle_oil", [0.0, 0.0])
+	var temps: Array = s.get("engine_temp_c", [0.0])
+	var engine_rpm: Array = s.get("engine_rpm", [s.get("rpm", 0.0), s.get("rpm", 0.0)])
+	var engine_ff: Array = s.get("engine_ff_pph", [s.get("fuel_flow_pph", 0.0), s.get("fuel_flow_pph", 0.0)])
 	var pnp: Vector2 = better.get("pnp_bars", Vector2.ZERO)
 	var q := _fuel_qty()
 	var legs: Array = cockpit.gear_legs
@@ -2290,7 +2293,7 @@ func _inputs() -> PackedFloat64Array:
 			float(s.get("mach", 0.0)),
 			float(s.get("vs_fpm", 0.0)),
 			float(s.get("rpm", 0.0)),
-			float(s.get("engine_temp_c", [0.0])[0]),
+			float(temps[0]),
 			float(nozzle[0]),
 			float(nozzle[1]),
 			float(s.get("roll", 0.0)),
@@ -2390,6 +2393,13 @@ func _inputs() -> PackedFloat64Array:
 			pitch_ratio,
 			float(gear_warning),
 			jfs_run,
+			engine_rpm[0],
+			engine_rpm[1],
+			float(temps[-1]),
+			float(nozzle[-2]),
+			float(nozzle[-1]),
+			engine_ff[0],
+			engine_ff[1],
 		]
 	)
 

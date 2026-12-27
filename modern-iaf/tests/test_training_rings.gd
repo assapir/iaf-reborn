@@ -21,8 +21,6 @@ func run() -> void:
 	var s := settings()
 	s.cockpit_3d = "3d"
 	s.language = "en"
-	if "f15c" in jets:
-		load("res://tests/_f15c_jet.gd").register(s)
 	for jet in jets:
 		s.set_jet(jet)
 		s.pilot_body = true  # _lesson_ring's covered switch: the body switched on

@@ -1,4 +1,4 @@
-# The light through the canopy (docs/cockpit.md §5.5), headless, in the F-15C Baz (_f15c_jet.gd): it shines on the
+# The light through the canopy (docs/cockpit.md §5.5), headless, in the F-15C Baz: it shines on the
 # cockpit's parts and not on the panel, whose fill is baked with its shade; the parts' flat fill is less by its share;
 # it is out at the cockpit's night; the round instruments' glasses add only what they reflect; the
 # lamps' lenses are dark while off.
@@ -12,7 +12,6 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-canopy-light-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(out)
-	Baz.register(settings())
 	var tv := await _start_baz("f15i_ground_check")
 	tv.addon.rules = {}
 	await fly(tv, 1.0)

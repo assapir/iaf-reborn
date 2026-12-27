@@ -8,7 +8,9 @@
 #     column cleared, is graded by the lesson's items (IafTraining.score): each flown, the steerpoints not
 #     Unsatisfactory (the autopilot sinks about 300 ft in its turns and flies the route a minute late, so those two are
 #     only printed).
-#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
+# Flown at a fixed frame time: the flight model takes at most 0.25 s a frame, and at TIME_SCALE on a busy machine the
+# clock would run ahead of the jet.
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_lessons_navigation.gd --log-file <temp>
 extends "res://../modern-iaf/tests/instructor_base.gd"
 
@@ -82,8 +84,6 @@ func _weather() -> void:
 ## Lesson 3.1 in `jet`, its route flown by the NAV autopilot and graded.
 func _route(jet: String) -> void:
 	var s := settings()
-	if jet == "f15c":
-		load("res://tests/_f15c_jet.gd").register(s)
 	var id := sim_mission("%s_navigation_steerpoints" % jet)
 	s.language = "en"
 	load("res://flight/fly.gd").start(id)

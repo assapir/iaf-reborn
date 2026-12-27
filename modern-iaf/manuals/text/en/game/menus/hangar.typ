@@ -1,6 +1,6 @@
 #import "/modern-iaf/manuals/layout/manual.typ": *
 
-#idx("Jets")#idx("Squadrons")The game flies four jets. Each belongs to a squadron and flies from that squadron's home base, so choosing a jet also chooses the base its missions start from. The air bases are described in @airbases.
+#idx("Jets")#idx("Squadrons")The game flies five jets. Each belongs to a squadron and flies from that squadron's home base, so choosing a jet also chooses the base its missions start from. The air bases are described in @airbases.
 
 === The jets <hangar-jets>
 
@@ -11,14 +11,7 @@
   [F-16D #scr("barak")#idx("Barak")], [109 Squadron, "The Valley"], [#scr("base_ramat_david")], [#other("f16d", "description")],
   [F-35I #scr("adir")#idx("Adir")], [116 Squadron, "Lions of the South"], [#scr("base_nevatim")], [#other("f35i", "description")],
   [F-15I #scr("raam")#idx("Ra'am")], [69 Squadron, "The Hammers"], [#scr("base_hatzerim")], [#other("f15i", "description")],
-)
-
-One more jet stands in the list, greyed. It comes in a later version; until then it cannot be picked.
-
-#grid-table(
-  (auto, auto, 1fr),
-  ([Jet], [Squadron], [Base]),
-  [F-15C #scr("baz")], [133 Squadron], [#scr("base_tel_nof")],
+  [F-15C #scr("baz")#idx("Baz")], [133 Squadron, "Knights of the Twin Tail"], [#scr("base_tel_nof")], [#other("f15c", "description")],
 )
 
 === Choosing a jet <hangar-choose>
@@ -39,4 +32,4 @@ The game remembers the jet. The next start opens the Hangar with it.
 - *The loadout.* The stores under the jet in the Hangar are the loadout you last set for it, or the missions' own when you set none (@loadout).
 - *The cockpit and the procedures.* Each jet has its own cockpit and its own checklist. They are in the jet's flight manual (@manuals).
 
-The F-16I and the F-16D share most of their cockpit and procedures; the F-35I and the F-15I differ throughout.
+The F-16I and the F-16D share most of their cockpit and procedures; the F-35I and the two F-15s differ throughout.

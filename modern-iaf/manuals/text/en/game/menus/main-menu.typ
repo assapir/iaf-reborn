@@ -13,12 +13,12 @@
   ("CrumbOn", [#scr("hangar")], [The first breadcrumb on every screen. It opens the Hangar.]),
   ("Settings", [#scr("preferences")], [Opens the settings: graphics, monitors, sound, devices, language, updates and privacy (@settings).]),
   ("PilotBlock", [The pilot], [Your nickname, your name and your picture, as one button. It opens the #scr("pilot") screen, and from there the #scr("pilot_log") (@pilots).]),
-  ("Jets", [#scr("aircraft")], [The jets. Selecting one picks it for every later screen (@hangar). The jets that come in a later version are greyed.]),
+  ("Jets", [#scr("aircraft")], [The jets. Selecting one picks it for every later screen (@hangar).]),
   ("Turntable", [The jet], [The picked jet, with the stores of its #term("loadout"). You can look at it from any side (@main-menu-jet).]),
   ("JetCard", [The card], [The picked jet's #scr("squadron_l"), #scr("base_l") and #scr("tail_number").]),
   ("Fly", [#scr("fly")], [Opens the #scr("missions") screen for the picked jet: Training and the other sections (@mission-list). It is picked when the Hangar opens, so #keycap("Enter") goes straight on.]),
   ("credits", [#scr("credits")], [Opens the list of the game's sources and their licences, with the game's version under the title. The arrow keys scroll it. The same list is in @attributions.]),
-  ("manuals", [#scr("manuals")], [Opens the list of the five manuals (@manuals-screen).]),
+  ("manuals", [#scr("manuals")], [Opens the list of the six manuals (@manuals-screen).]),
   ("quit", [#scr("quit")], [Asks #scr("quit_q"), then closes the game (@start-game-quit).]),
 )
 

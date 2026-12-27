@@ -399,6 +399,7 @@ impl IafUfc {
                     Refusal::Off(k) => ("off", k, 0),
                     Refusal::Tune(k, p) => ("tune", k, p),
                     Refusal::Plain(k) => ("plain", k, 0),
+                    Refusal::Secure(k) => ("secure", k, 0),
                     Refusal::Garbled(k) => ("garbled", k, 0),
                     Refusal::Fill(k) => ("fill", k, 0),
                 };

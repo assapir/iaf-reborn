@@ -23,7 +23,7 @@
 + להתנתק בכל רגע במקש #key("A/R DISC: disconnect from the boom").
   #then[כשהמכלים מלאים, הבום משתחרר מעצמו.]
 
-ב-F-15I יש לכוון את ערוץ 7 למטוס התדלוק (@tower-radio). הטיסה עצמה היא נוהל של המטוס, עם העמדות, הנורות והמגבלות: #other("f16i", "air-refuelling"), #other("f16d", "air-refuelling"), #other("f35i", "air-refuelling") וכן #other("f15i", "air-refuelling").
+ב-F-15I וב-F-15C יש לכוון את ערוץ 7 למטוס התדלוק (@tower-radio). הטיסה עצמה היא נוהל של המטוס, עם העמדות, הנורות והמגבלות: #other("f16i", "air-refuelling"), #other("f16d", "air-refuelling"), #other("f35i", "air-refuelling"), #other("f15i", "air-refuelling") וכן #other("f15c", "air-refuelling").
 
 === הקריאות של מטוס התדלוק <tanker-calls>
 

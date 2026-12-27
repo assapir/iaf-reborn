@@ -1,6 +1,7 @@
 # Modern IAF's radio net (shared/settings.gd real_radio_net, flight_sounds.gd phrase_group and radio_stop;
 # docs/radio.md §5), headless on the Sufa's weapons range. A radio line is radio.gd say's key clicks and words:
 # - three wingman calls queued at the normal clock: every line is said whole;
+# - a line whose click has just ended is not overtaken by a new line, nor by a cue (phrase_cue);
 # - three queued, then the flight's clock 30 s ahead of the radio (as on the fast clock): every line is still said;
 # - three queued, then a wingman's "break": it is said right after the line being said, whole;
 # - three queued on the fast clock: the radio speaks at the clock's rate (x4), followed mid-line (x2);
@@ -85,6 +86,22 @@ func run() -> void:
 	var q := _three()
 	var said := await _said()
 	check(q.size() == 3 and said == q, "the normal clock: every line said whole (%s of %s)" % [said, q])
+	# The key click over, its `finished` still to come, as another line comes: the first line's words are said first.
+	tv.radio.flight_call(2, "in_position")
+	var one: int = _queued().keys()[0]
+	_ch().cur.stop()  # a stopped player sends no `finished`
+	tv.radio.flight_call(3, "in_position")
+	await _said()
+	check(order.size() == 2 and order[0] == one, "a line that waits is not overtaken (%s, first %d)" % [order, one])
+	# The same with a cue: it runs after the line that waits.
+	tv.radio.flight_call(2, "in_position")
+	_ch().cur.stop()
+	var cued := [false]
+	tv.sounds.phrase_cue(func(): cued[0] = true)
+	check(not cued[0], "a cue waits for the line before it")
+	tv.radio.flight_call(3, "in_position")  # moves the channel on
+	await _said()
+	check(cued[0], "then the cue runs")
 	# The flight's clock 30 s ahead: no line dropped.
 	q = _three()
 	tv._sim_time += 30.0

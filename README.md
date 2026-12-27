@@ -37,8 +37,8 @@ open: [docs/status.md](docs/status.md).
   <img src="modern-iaf/branding/lockup_en_light.svg" alt="Modern IAF, הזרוע הארוכה: four F-35s over the two names" height="120">
 </picture>
 
-Modern IAF (in Hebrew: הזרוע הארוכה) is a flight sim of today's Israeli Air Force: four jets (F-16I Sufa, F-16D
-Barak, F-35I Adir, F-15I Ra'am), 3D cockpits, Israel at full scale, a training course, in Hebrew and English. Pictures from the sim: the
+Modern IAF (in Hebrew: הזרוע הארוכה) is a flight sim of today's Israeli Air Force: five jets (F-16I Sufa, F-16D
+Barak, F-35I Adir, F-15I Ra'am, F-15C Baz), 3D cockpits, Israel at full scale, a training course, in Hebrew and English. Pictures from the sim: the
 [showcase page](https://moderniaf.fly/) (its source: `site/`, built by `python3 site/src/build.py`).
 
 **It needs no data from the original game.** Setup downloads open data once: the ready-made ground (3.7 GB of

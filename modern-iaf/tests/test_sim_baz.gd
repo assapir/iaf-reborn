@@ -1,7 +1,7 @@
 # Modern IAF's F-15C Baz (modern-iaf/docs/flight-model.md §9.27, research/f15baz.md), headless: with the player's jet
 # set to f15c, type 110 flies the definition f15c and its own 6-DoF entry, without the conformal tanks and with them
-# (the start flag "cft"); with any other jet it flies the Ra'am, as every AI-flown Baz does. The Jet list does not
-# offer it.
+# (the start flag "cft"); with any other jet it flies the Ra'am, as every AI-flown Baz does. It
+# is a plane to pick.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_sim_baz.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -17,7 +17,7 @@ func run() -> void:
 	check(s.airframe_id(110) == "f15c", "the player's Baz is the definition f15c (%s)" % s.airframe_id(110))
 	var d: Dictionary = s.airframe(110)
 	check(d.get("plane", "") == "f15c" and d.has("exterior_lights"), "its own plane folder and exterior lights")
-	check(not s._planes().has("f15c"), "no jet to pick yet: it has no cockpit (%s)" % [s._planes().keys()])
+	check(s._planes().has("f15c"), "a plane to pick: it has a cockpit (%s)" % [s._planes().keys()])
 	if not FileAccess.file_exists(s.own_dir().path_join("resource/md/bd.ibx")):
 		print("NEEDS DATA: the own flight data is made by setup (iaf-sim own)")
 		return

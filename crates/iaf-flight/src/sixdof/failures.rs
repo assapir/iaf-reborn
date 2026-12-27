@@ -7,6 +7,7 @@
 //! These are not the game's systems damage (docs/damage.md §5.2, a hit's random pick): that stays as it is, and both
 //! act at once when both are set.
 
+use super::emergencies::Emergencies;
 use super::jets::Systems;
 
 /// One failure.
@@ -39,7 +40,8 @@ pub enum Failure {
     /// The F-15I: both generators, and the emergency generator does not come on in AUTO: EMER GEN through ISOLATE to
     /// MAN brings it (TO 1F-15E-1 p. 3-23, step 1).
     GenEpu,
-    /// A dual air data failure: the FLCS on its standby gains (STBY GAINS, the FLCS warning light).
+    /// A dual air data failure: the FLCS on its standby gains (STBY GAINS, the FLCS warning light). The F-15s have
+    /// [`Failure::Cas`] and [`Failure::Ratio`] instead.
     StandbyGains,
     /// The landing gear stays where it is (GEAR FAIL): in the F-35A crash at Eielson on 28 January 2025 the gear did
     /// not retract after take-off (modern-iaf/docs/research/training.md §3.4).
@@ -53,10 +55,45 @@ pub enum Failure {
     /// The F-15E's hydraulic leak in a circuit of its reservoir level sensing ([`super::twin::Hydraulics::rls_off`]:
     /// PC1 A, PC1 B, PC2 A, PC2 B, UTL B; UTL A's is [`Failure::HydB`]).
     Leak(u8),
+    /// The F-15s: a CAS axis (pitch, roll, yaw) fails a second time and drops off line: CAS PITCH / ROLL / YAW; pitch
+    /// or yaw takes roll with it (TO 1F-15E-1 pp. 1-28A, 3-24; TO 1F-15A-1 p. 3-25, two channels). Its RESET holds
+    /// once the fault is over ([`CAS_FAULT_S`]).
+    Cas(u8),
+    /// The F-15s: the pitch (0) or the roll ratio (1) fails: PITCH RATIO or ROLL RATIO; its switch at EMERG locks it
+    /// mid-range (TO 1F-15E-1 pp. 3-9, 3-24).
+    Ratio(u8),
+    /// The F-15s' own emergencies ([`super::emergencies`]; engines and sides 0 right, 1 left). A fire in the gearbox
+    /// bay (AMAD FIRE; TO 1F-15E-1 p. 3-19): 0 the extinguisher puts it out, 1 the left generator feeds it.
+    AmadFire(u8),
+    /// The afterburner burns through its liner (L / R BURN THRU; p. 3-19). The F-15I only.
+    BurnThrough(u8),
+    /// The oil pressure falls (L / R OIL PRESS; p. 3-20B).
+    Oil(u8),
+    /// The turbine overheats at high RPM (the OVERTEMP voice; pp. 1-9, 3-11).
+    Overtemp(u8),
+    /// The compressor stalls, or stagnates at once (pp. 3-11, 3-12).
+    Stall(u8),
+    Stagnation(u8),
+    /// A bleed air leak (L / R BLEED AIR; p. 3-20A).
+    BleedLeak(u8),
+    /// The avionics' cooling air lost (ECS; p. 3-20A).
+    Cooling,
+    /// A fuel boost pump fails (R / L BST PUMP; p. 3-20C); 2: all three.
+    BoostPump(u8),
+    /// Tank 1's transfer pump fails: its fuel comes by gravity (p. 3-20C).
+    Tank1Pump,
+    /// A landing gear leg jams up (0 nose, 1 left, 2 right; pp. 3-32 to 3-36).
+    GearLeg(u8),
+    /// The anti-skid fails (ANTI-SKID with the gear down; pp. 3-31, 3-32).
+    AntiSkid,
+    /// Both circuits of the utility system lost: the brakes on what the JFS accumulators hold (pp. 1-22, 3-32).
+    Utility,
+    /// Utility circuit A and PC1 circuit B lost, which splits the flaps (p. 3-31).
+    SplitFlap,
 }
 
 impl Failure {
-    pub const ALL: [Failure; 16] = [
+    pub const ALL: [Failure; 46] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -73,6 +110,36 @@ impl Failure {
         Failure::Leak(2),
         Failure::Leak(3),
         Failure::Leak(5),
+        Failure::Cas(0),
+        Failure::Cas(1),
+        Failure::Cas(2),
+        Failure::Ratio(0),
+        Failure::Ratio(1),
+        Failure::AmadFire(0),
+        Failure::AmadFire(1),
+        Failure::BurnThrough(0),
+        Failure::BurnThrough(1),
+        Failure::Oil(0),
+        Failure::Oil(1),
+        Failure::Overtemp(0),
+        Failure::Overtemp(1),
+        Failure::Stall(0),
+        Failure::Stall(1),
+        Failure::Stagnation(0),
+        Failure::Stagnation(1),
+        Failure::BleedLeak(0),
+        Failure::BleedLeak(1),
+        Failure::Cooling,
+        Failure::BoostPump(0),
+        Failure::BoostPump(1),
+        Failure::BoostPump(2),
+        Failure::Tank1Pump,
+        Failure::GearLeg(0),
+        Failure::GearLeg(1),
+        Failure::GearLeg(2),
+        Failure::AntiSkid,
+        Failure::Utility,
+        Failure::SplitFlap,
     ];
 
     /// The failure's name in a mission and in the recording.
@@ -94,6 +161,36 @@ impl Failure {
             Failure::Leak(2) => "leak_pc2_a",
             Failure::Leak(3) => "leak_pc2_b",
             Failure::Leak(_) => "leak_utl_b",
+            Failure::Cas(0) => "cas_pitch",
+            Failure::Cas(1) => "cas_roll",
+            Failure::Cas(_) => "cas_yaw",
+            Failure::Ratio(0) => "pitch_ratio",
+            Failure::Ratio(_) => "roll_ratio",
+            Failure::AmadFire(0) => "amad_fire",
+            Failure::AmadFire(_) => "amad_fire_gen",
+            Failure::BurnThrough(0) => "burn_through_r",
+            Failure::BurnThrough(_) => "burn_through_l",
+            Failure::Oil(0) => "oil_r",
+            Failure::Oil(_) => "oil_l",
+            Failure::Overtemp(0) => "overtemp_r",
+            Failure::Overtemp(_) => "overtemp_l",
+            Failure::Stall(0) => "stall_r",
+            Failure::Stall(_) => "stall_l",
+            Failure::Stagnation(0) => "stagnation_r",
+            Failure::Stagnation(_) => "stagnation_l",
+            Failure::BleedLeak(0) => "bleed_air_r",
+            Failure::BleedLeak(_) => "bleed_air_l",
+            Failure::Cooling => "cooling",
+            Failure::BoostPump(0) => "boost_pump_r",
+            Failure::BoostPump(1) => "boost_pump_l",
+            Failure::BoostPump(_) => "boost_pumps",
+            Failure::Tank1Pump => "tank1_pump",
+            Failure::GearLeg(0) => "leg_nose",
+            Failure::GearLeg(1) => "leg_left",
+            Failure::GearLeg(_) => "leg_right",
+            Failure::AntiSkid => "anti_skid",
+            Failure::Utility => "utility",
+            Failure::SplitFlap => "split_flap",
         }
     }
 
@@ -101,8 +198,23 @@ impl Failure {
         Failure::ALL.into_iter().find(|f| f.id() == id)
     }
 
-    pub fn bit(self) -> u32 {
-        1 << Failure::ALL.iter().position(|f| *f == self).unwrap_or(0)
+    pub fn bit(self) -> u64 {
+        Failure::ALL.iter().position(|f| *f == self).map_or(0, |k| 1 << k)
+    }
+
+    /// One of the F-15s' own emergencies ([`super::emergencies`]).
+    pub fn emergency(self) -> bool {
+        self.bit() >= Failure::AmadFire(0).bit()
+    }
+
+    /// The pilot's steps can end it in the air ([`Emergencies::now`]).
+    pub fn has_end(self) -> bool {
+        Emergencies::default().now(self).is_some()
+    }
+
+    /// Has no sign of its own when it comes: its caution light, gauge or leg shows it later.
+    pub fn quiet(self) -> bool {
+        matches!(self, Failure::Oil(_) | Failure::Tank1Pump | Failure::GearLeg(_) | Failure::AntiSkid)
     }
 
     /// Lights a warning light (the voice says "Warning"); else a caution ("Caution"). The F-15's hydraulic failures
@@ -110,7 +222,9 @@ impl Failure {
     pub fn warning(self, systems: Systems) -> bool {
         match self {
             Failure::HydA | Failure::HydB => systems != Systems::F15,
-            Failure::Leak(_) => false,
+            Failure::Leak(_) | Failure::Cas(_) | Failure::Ratio(_) => false,
+            Failure::AmadFire(_) | Failure::BurnThrough(_) | Failure::Overtemp(_) => true,
+            _ if self.emergency() => false,
             _ => !matches!(
                 self,
                 Failure::GenMain
@@ -125,14 +239,19 @@ impl Failure {
 
     /// The one rule every screen, mission and the flight take: whether the jet has this failure. The F-16s (the EPU,
     /// hydraulic systems A and B) and the F-15I (the emergency generator, PC1, PC2 and the utility system) have them
-    /// all; the F-35I (IPP, its surfaces on their own electric actuators) has the fire, the flameout, its generator
-    /// and its control system's degraded mode. Err: why not.
-    pub fn allowed(self, systems: Systems) -> Result<(), &'static str> {
+    /// but the CAS and its ratios (the F-15s alone) and the standby gains (the others); the F-35I (IPP, its surfaces on their own electric actuators) has the fire, the flameout, its generator
+    /// and its control system's degraded mode. The burn-through's warning lights are the F-15I's alone
+    /// (`burn_through`: the jet's [`super::emergencies::Spec::burn_through`]; TO 1F-15A-1 has none). Err: why not.
+    pub fn allowed(self, systems: Systems, burn_through: bool) -> Result<(), &'static str> {
         match self {
             Failure::HydA | Failure::HydB if systems == Systems::None => Err("no_hydraulic_systems"),
             Failure::GenBoth | Failure::GenEpu if systems == Systems::None => Err("no_epu"),
             Failure::XferPump if systems != Systems::F15 => Err("no_transfer_pump_caution"),
             Failure::Leak(_) if systems != Systems::F15 => Err("no_hydraulic_systems"),
+            Failure::Cas(_) | Failure::Ratio(_) if systems != Systems::F15 => Err("no_cas"),
+            Failure::StandbyGains if systems == Systems::F15 => Err("no_standby_gains"),
+            Failure::BurnThrough(_) if !burn_through => Err("no_burn_through_light"),
+            _ if self.emergency() && systems != Systems::F15 => Err("no_f15_emergencies"),
             _ => Ok(()),
         }
     }
@@ -171,7 +290,7 @@ pub const ROLL_START_KT: f64 = 40.0;
 /// A course's emergency (`modern-iaf/data/training/course.json` `emergencies`, the check ride's pick
 /// `course::Course::check_ride_emergency`: its id, its moment `at` "roll" or "airborne", the time after it s) as the
 /// failure the flight starts. `seed` picks between the failures one emergency stands for (hydraulic system A or B; the
-/// EPU or the F-15's emergency generator starting by itself or not; the F-15's leaking circuit). None: an unknown
+/// EPU or the F-15's emergency generator starting by itself or not; the F-15's leaking circuit, its CAS axis or ratio). None: an unknown
 /// emergency.
 pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failure, When)> {
     let either = |a, b| if seed.is_multiple_of(2) { a } else { b };
@@ -182,10 +301,27 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
         "epu" | "emer_gen" => either(Failure::GenBoth, Failure::GenEpu),
         "electrical" => Failure::GenMain,
         "flight_controls" => Failure::StandbyGains,
+        "cas" => [Failure::Cas(0), Failure::Cas(1), Failure::Cas(2), Failure::Ratio(0), Failure::Ratio(1)]
+            [(seed % 5) as usize],
         "gear_fault" => Failure::GearFault,
         "trim_runaway" => Failure::TrimRunaway,
         "xfer_pump" => Failure::XferPump,
         // Utility A's loss is "hydraulic"'s: the other five circuits.
+        "amad_fire" => either(Failure::AmadFire(0), Failure::AmadFire(1)),
+        "burn_through" => either(Failure::BurnThrough(0), Failure::BurnThrough(1)),
+        "oil" => either(Failure::Oil(0), Failure::Oil(1)),
+        "overtemp" => either(Failure::Overtemp(0), Failure::Overtemp(1)),
+        "compressor" => {
+            [Failure::Stall(0), Failure::Stall(1), Failure::Stagnation(0), Failure::Stagnation(1)][(seed % 4) as usize]
+        }
+        "bleed_air" => either(Failure::BleedLeak(0), Failure::BleedLeak(1)),
+        "cooling" => Failure::Cooling,
+        "boost_pump" => Failure::BoostPump((seed % 3) as u8),
+        "tank1_pump" => Failure::Tank1Pump,
+        "gear_leg" => Failure::GearLeg((seed % 3) as u8),
+        "anti_skid" => Failure::AntiSkid,
+        "utility" => Failure::Utility,
+        "split_flap" => Failure::SplitFlap,
         "hydraulic_leak" => Failure::Leak([0, 1, 2, 3, 5][(seed % 5) as usize]),
         _ => return None,
     };
@@ -218,6 +354,10 @@ pub const RLS_B_S: f64 = 5.0;
 /// switch resets the generator; TO 1F-15E-1 p. 3-23 the same).
 pub const GEN_FAULT_S: f64 = 30.0;
 
+/// A failed CAS axis' fault lasts this long, s (inferred, as [`GEN_FAULT_S`]): a RESET sooner drops off again ("it may
+/// not be possible to reengage", TO 1F-15E-1 p. 3-24).
+pub const CAS_FAULT_S: f64 = 30.0;
+
 /// What the failures read from the flight each frame.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Inputs {
@@ -234,9 +374,9 @@ pub struct Inputs {
 #[derive(Clone, Debug, Default)]
 pub struct Failures {
     plan: Vec<(Failure, When)>,
-    active: u32,
+    active: u64,
     /// Started since [`Failures::take_started`] (the 6-DoF's one-shot effects).
-    started: u32,
+    started: u64,
     t: f64,
     airborne_at: Option<f64>,
     /// When this take-off roll began (s of flight time).
@@ -254,6 +394,10 @@ pub struct Failures {
     leak_at: [Option<f64>; 6],
     /// When the main and the standby generator (the F-15's left and right) failed; None: up.
     gen_fault: [Option<f64>; 2],
+    /// When the CAS's pitch, roll and yaw axes failed.
+    cas_at: [Option<f64>; 3],
+    /// The F-15s' own emergencies.
+    pub em: Emergencies,
 }
 
 impl Failures {
@@ -276,7 +420,10 @@ impl Failures {
             Failure::GenMain => self.gen_fault[0] = self.gen_fault[0].or(Some(self.t)),
             Failure::GenBoth | Failure::GenEpu => self.gen_fault = self.gen_fault.map(|g| g.or(Some(self.t))),
             Failure::Leak(c) => self.leak_at[usize::from(c)] = Some(self.t),
-            _ => {}
+            Failure::Cas(k) => self.cas_at[usize::from(k)] = Some(self.t),
+            Failure::Utility => self.leak_at[5] = Some(self.t),
+            Failure::SplitFlap => self.leak_at[1] = Some(self.t),
+            _ => self.em.start(f),
         }
     }
 
@@ -328,13 +475,23 @@ impl Failures {
     }
 
     /// The failures started since the last call (bits of [`Failure::bit`]).
-    pub fn take_started(&mut self) -> u32 {
+    pub fn take_started(&mut self) -> u64 {
         std::mem::take(&mut self.started)
     }
 
     /// `f` has started (it may be over: a fire out, an engine relit).
     pub fn on(&self, f: Failure) -> bool {
         self.active & f.bit() != 0
+    }
+
+    /// `f`'s sign shows now, so its steps are still to do; one that has no end in the air stays on.
+    pub fn now(&self, f: Failure) -> bool {
+        self.on(f) && self.em.now(f).unwrap_or(f != Failure::EngineFire || self.fire)
+    }
+
+    /// The fire put out by the extinguisher.
+    pub fn put_out(&mut self) {
+        self.fire = false;
     }
 
     /// The fire burns (ENG FIRE lit).
@@ -353,12 +510,17 @@ impl Failures {
         [!self.on(Failure::HydA) && !self.burnt_hyd, !self.rls_off()[4]]
     }
 
+    /// System B, the F-15's utility circuit A, lost.
+    fn utl_a_lost(&self) -> bool {
+        self.on(Failure::HydB) || self.on(Failure::Utility) || self.on(Failure::SplitFlap)
+    }
+
     /// The circuits the reservoir level sensing has shut (PC1 A, PC1 B, PC2 A, PC2 B, UTL A, UTL B; TO 1F-15E-1
     /// p. 1-20): a leak in circuit A shuts it; one in circuit B shuts A first, then, the level still dropping,
     /// restores it and shuts B.
     pub fn rls_off(&self) -> [bool; 6] {
         let mut off = [false; 6];
-        off[4] = self.on(Failure::HydB);
+        off[4] = self.utl_a_lost();
         for (c, at) in self.leak_at.iter().enumerate() {
             if let Some(at) = at {
                 off[if c % 2 == 1 && self.t - at < RLS_B_S { c - 1 } else { c }] = true;
@@ -386,7 +548,17 @@ impl Failures {
     /// The gear held where it is by a failure: hydraulic system B lost (unless `alt_gear` lowers it), or the gear
     /// fault (nothing moves it).
     pub fn gear_held(&self, alt_gear: bool) -> bool {
-        self.on(Failure::GearFault) || (self.on(Failure::HydB) && !alt_gear)
+        self.on(Failure::GearFault) || (self.utl_a_lost() && !alt_gear)
+    }
+
+    /// The F-15s' CAS axes (pitch, roll, yaw) with their fault now.
+    pub fn cas_faults(&self) -> [bool; 3] {
+        self.cas_at.map(|at| at.is_some_and(|at| self.t - at < CAS_FAULT_S))
+    }
+
+    /// The F-15s' pitch and roll ratios failed.
+    pub fn ratios_failed(&self) -> [bool; 2] {
+        [self.on(Failure::Ratio(0)), self.on(Failure::Ratio(1))]
     }
 
     /// The FLCS on its standby gains.
@@ -426,16 +598,23 @@ mod tests {
             let f16 = match f {
                 Failure::Leak(_) => Err("no_hydraulic_systems"),
                 Failure::XferPump => Err("no_transfer_pump_caution"),
+                Failure::Cas(_) | Failure::Ratio(_) => Err("no_cas"),
+                Failure::BurnThrough(_) => Err("no_burn_through_light"),
+                _ if f.emergency() => Err("no_f15_emergencies"),
                 _ => Ok(()),
             };
-            assert_eq!(f.allowed(Systems::F16), f16, "the Ra'am's own, {f:?}");
-            assert_eq!(f.allowed(Systems::F15), Ok(()), "the Ra'am's in its own terms");
+            assert!(!f.emergency() || f.allowed(Systems::None, false).is_err(), "the F-35I, {f:?}");
+            let f15 = if f == Failure::StandbyGains { Err("no_standby_gains") } else { Ok(()) };
+            assert_eq!(f.allowed(Systems::F16, false), f16, "the Ra'am's own, {f:?}");
+            assert_eq!(f.allowed(Systems::F15, true), f15, "the Ra'am's in its own terms, {f:?}");
         }
-        assert_eq!(Failure::HydB.allowed(Systems::None), Err("no_hydraulic_systems"));
-        assert_eq!(Failure::GenEpu.allowed(Systems::None), Err("no_epu"));
+        assert_eq!(Failure::HydB.allowed(Systems::None, false), Err("no_hydraulic_systems"));
+        assert_eq!(Failure::GenEpu.allowed(Systems::None, false), Err("no_epu"));
         for f in [Failure::EngineFire, Failure::Flameout, Failure::GenMain, Failure::StandbyGains] {
-            assert_eq!(f.allowed(Systems::None), Ok(()), "{f:?}");
+            assert_eq!(f.allowed(Systems::None, false), Ok(()), "{f:?}");
         }
+        assert!(Failure::BurnThrough(0).allowed(Systems::F15, false).is_err(), "the Baz has no such light");
+        assert!(Failure::AmadFire(0).warning(Systems::F15) && !Failure::Oil(0).warning(Systems::F15));
         assert!(Failure::HydB.warning(Systems::F16) && !Failure::HydB.warning(Systems::F15));
         assert_eq!(from_course("emer_gen", "airborne", 300.0, 1), Some((Failure::GenEpu, When::Airborne(300.0))));
         assert_eq!(When::parse("takeoff_roll", 100.0), Some(When::Roll(100.0)));
@@ -448,10 +627,23 @@ mod tests {
             from_course("trim_runaway", "airborne", 60.0, 0),
             Some((Failure::TrimRunaway, When::Airborne(60.0)))
         );
-        assert_eq!(Failure::XferPump.allowed(Systems::F15), Ok(()));
-        assert!(Failure::XferPump.allowed(Systems::F16).is_err());
+        assert_eq!(Failure::XferPump.allowed(Systems::F15, true), Ok(()));
+        assert!(Failure::XferPump.allowed(Systems::F16, false).is_err());
         f.start(Failure::GearFault);
         assert!(f.gear_held(true) && !Failure::GearFault.warning(Systems::F16));
+    }
+
+    #[test]
+    fn a_cas_axis_resets_once_its_fault_is_over() {
+        for (seed, f) in [(0, Failure::Cas(0)), (2, Failure::Cas(2)), (3, Failure::Ratio(0)), (9, Failure::Ratio(1))] {
+            assert_eq!(from_course("cas", "airborne", 1.0, seed), Some((f, When::Airborne(1.0))));
+            assert!(!f.warning(Systems::F15), "a caution");
+        }
+        let mut f = Failures::default();
+        f.start(Failure::Cas(2));
+        assert_eq!(f.cas_faults(), [false, false, true]);
+        f.step(&air(0.5), CAS_FAULT_S + 0.1);
+        assert_eq!(f.cas_faults(), [false; 3]);
     }
 
     #[test]
@@ -574,6 +766,6 @@ mod tests {
         utl.step(&i, RLS_B_S + 0.1);
         assert_eq!(utl.hyd_ok(), [true, true], "a circuit B leak gives A back");
         assert_eq!(Failure::from_id("leak_utl_b"), Some(Failure::Leak(5)));
-        assert!(Failure::Leak(0).allowed(Systems::F16).is_err() && !Failure::Leak(0).warning(Systems::F15));
+        assert!(Failure::Leak(0).allowed(Systems::F16, false).is_err() && !Failure::Leak(0).warning(Systems::F15));
     }
 }

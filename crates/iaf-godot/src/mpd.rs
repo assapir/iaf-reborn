@@ -177,15 +177,15 @@ impl IafMpd {
     }
 
     /// ENG (fig. 1-4): the rows [{name, l, lb, r, rb}] (each engine's text and boxed) from the instruments
-    /// (`fm::eng_values`: `better` engines_better, `temp_c` engine_temp_c, `noz_oil` nozzle_oil, `ff_pph` the flow).
+    /// (`fm::eng_values`: `better` engines_better, `temp_c` engine_temp_c, `noz_oil` nozzle_oil, `ff_pph` engine_ff_pph).
     #[func]
     fn eng(
         better: PackedFloat32Array,
         temp_c: PackedFloat32Array,
         noz_oil: PackedFloat32Array,
-        ff_pph: f64,
+        ff_pph: PackedFloat32Array,
     ) -> VarArray {
-        let v = fm::eng_values(better.as_slice(), temp_c.as_slice(), noz_oil.as_slice(), ff_pph);
+        let v = fm::eng_values(better.as_slice(), temp_c.as_slice(), noz_oil.as_slice(), ff_pph.as_slice());
         (0..fm::ENG_ROWS.len())
             .map(|r| {
                 let (l, lb) = fm::eng_cell(r, v[r][0]);

@@ -72,7 +72,7 @@ To go on: climb to a safe height and follow the engine fire procedure (@emergenc
 
 With the #term("CAS") on, a pitch ratio failure is unlikely to make the jet hard to control, and the take-off can go on; the PITCH RATIO caution may be its only sign. With the CAS off, the stick forces can be much higher than normal and the nose wheel lifts late: abort if conditions permit. A take-off continued with the CAS off is flown gently, because the aileron-rudder interconnect (#term("ARI")) does not work#to[section III, "Pitch ratio failure", page 3-9].
 
-#in-sim[The pitch ratio and the CAS work as in @flight-controls; a failure of the pitch ratio itself is #term("not modelled").]
+#in-sim[The pitch ratio and the CAS work as in @flight-controls; a simulated failure of the ratio is in @emergency-flight-controls.]
 
 === Tyre failure on take-off <emergency-tyre-takeoff>
 #state("part")

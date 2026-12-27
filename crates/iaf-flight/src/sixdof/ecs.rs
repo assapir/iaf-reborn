@@ -210,7 +210,7 @@ impl Ecs {
     }
 
     /// The engines the air source's position takes bleed air from, none with the IPP shut down.
-    fn source(&self) -> [bool; 2] {
+    pub fn source(&self) -> [bool; 2] {
         if self.ipp_cut { [false; 2] } else { self.spec.air_source[self.air_source as usize].engines }
     }
 
@@ -218,6 +218,12 @@ impl Ecs {
     pub fn air(&self, engines: [bool; 2]) -> bool {
         let from = self.source();
         (from[0] && engines[0]) || (from[1] && engines[1])
+    }
+
+    /// Ram air cools the avionics: the air source or the cockpit temperature switch at OFF, or the vent handle pulled
+    /// (TO 1F-15E-1 p. 1-140; TO 1F-15A-1 p. 3-19).
+    pub fn ram_air(&self) -> bool {
+        self.source() == [false; 2] || self.temp_mode == 2 || self.emer_vent
     }
 
     /// Oxygen reaches the mask: the supply on with LOX left; a generator's backup supply holds it when it stops.

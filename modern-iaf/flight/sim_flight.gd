@@ -263,6 +263,8 @@ var kneeboard: Node
 ## failures already announced (master caution and the voice once each).
 var _failures_plan: Array = []
 var _failures_seen: Array = []
+var _failures_now := PackedStringArray()  # those whose sign showed at the last check (`failure_over` once it ends)
+var _bangs := 0  # the compressor stall's bangs heard
 var _fire_cut := false  # an engine fire came and its shutdown on the ground is not made yet (throttle_off)
 var _fire_was := false  # the engine fire burnt at the last check
 const STEP_IDS := ["main_power", "starter", "engine", "avionics", "ins", "canopy"]
@@ -577,7 +579,8 @@ func _addressee() -> Array:
 
 
 ## The one line that says why a call on this page reaches no one (the transmitting radio off, on another frequency,
-## ciphered to a net in the clear, garbled, on another fill), "" when it reaches them or on another jet.
+## ciphered to a net in the clear, in the clear to a ciphered one, garbled, on another fill), "" when it reaches them or
+## on another jet.
 func _notice(to: Array = []) -> String:
 	var a: Array = to if not to.is_empty() else _addressee()
 	var u = host.radio.radios() if host.get("radio") != null else null
@@ -604,6 +607,8 @@ func _notice(to: Array = []) -> String:
 			return ui.s("fl_radio_tune") % [n, who, int(r.preset)]
 		"plain":
 			return ui.s("fl_radio_plain") % [n, who]
+		"secure":
+			return ui.s("fl_radio_secure") % [n, who]
 		"garbled":
 			return ui.s("fl_radio_garbled") % [n, who]
 	return ui.s("fl_radio_fill") % n
@@ -975,8 +980,10 @@ func pick(id: String) -> String:
 	var r: Node = host.radio
 	var cs: String = r.formation_name(r._player_ent())
 	var said_cs: String = r.kidon(cs)
-	# The tower called: the one in range on the ground (request's), the radio's base in the air (contact_tower's).
-	var at: int = r.base if id == "landing" else r.base_at(r._pos())  # a pattern call: its tower within range
+	# The tower called: the one in range now. contact_tower takes the radio's base, up to 4 s old (its timer).
+	var at: int = r.base_at(r._pos())
+	if id == "landing":
+		r.base = at
 	var has_tower: bool = at >= 0 and at < r.tower_count
 	var lines := ["%s, %s" % [said_cs, CALLS[id][0]], "%s, %s" % [said_cs.replace("Kidon", "כידון"), CALLS[id][1]]]
 	if has_tower:
@@ -1163,9 +1170,22 @@ func _failures() -> void:
 		if _failures_seen.has(id):
 			continue
 		_failures_seen.append(id)
-		host.damage_light(0, true)
-		host.damage_sound("VOC_BBETTY", "BTY_FIRE" if warnings.has(id) else "BTY_CAUTION")
-		host._log_event(host.get("_log_st") if host.get("_log_st") != null else {}, {"event": "failure", "failure": id})
+		if not d.get("quiet", PackedStringArray()).has(id):
+			host.damage_light(0, true)
+			host.damage_sound("VOC_BBETTY", "BTY_FIRE" if warnings.has(id) else "BTY_CAUTION")
+		_log_failure("failure", id)
+	var now: PackedStringArray = d.get("now", PackedStringArray())
+	for id in _failures_now:
+		if not now.has(id):
+			_log_failure("failure_over", id)  # the pilot's steps ended it (training.rs emergency_checklist)
+	_failures_now = now
+	if int(d.get("bangs", 0)) > _bangs:
+		host.damage_sound("SFX_AIRCRAFT_DAMAGED", "DAMAGED_INSIDE")
+	_bangs = int(d.get("bangs", 0))
+
+
+func _log_failure(event: String, id: String) -> void:
+	host._log_event(host.get("_log_st") if host.get("_log_st") != null else {}, {"event": event, "failure": id})
 
 
 ## A check ride's unannounced emergency (training.md §13.4): one the phase and the earlier ones teach, at a random

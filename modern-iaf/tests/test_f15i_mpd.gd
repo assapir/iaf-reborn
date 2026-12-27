@@ -165,6 +165,8 @@ func _formats(c: Control) -> void:
 	f.press(_osb(f, 2))
 	f.press(_osb(f, 8))
 	await frames(2)
+	var titles: float = (await _drawn(c, 1)).vtrs.titles_y
+	check(titles < f.pb_centre(1).y - 5.0, "VTRS: the titles clear of PB1's legend (%.1f)" % titles)
 	var v: Dictionary = c.mpd.vtrs()
 	check(int(v.mode) == 2 and bool(v.programmed[0]), "VTRS: LEFT MPD picked, RUN records it")
 	f.press(_osb(f, 6))

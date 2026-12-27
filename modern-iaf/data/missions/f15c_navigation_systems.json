@@ -46,7 +46,7 @@
     "training.time_budget_s": "the start-up, the taxi and the lesson's flight with time to spare (inferred)",
     "training.end_hold_s": "a fail shows its reason 5 s before the debrief: time to see the result",
     "training.end": "the lesson ends with the jet back on its spot and the engine off (training.md §16.3)",
-    "failures": "the systems lesson's failures (training.md §15) as the Ra'am's: the gear fault on the take-off roll, a generator, the CAS (standby_gains), one after the other on the way out (inferred times)"
+    "failures": "the systems lesson's failures (training.md §15) as the Ra'am's: the gear fault on the take-off roll, a generator, the CAS (cas_pitch), one after the other on the way out (inferred times)"
   },
   "footnotes": {
     "oa": "OurAirports, airports.csv (public domain; LLEK elevation 194 ft), https://davidmegginson.github.io/ourairports-data/airports.csv"
@@ -95,7 +95,7 @@
       "value": 180
     },
     {
-      "id": "standby_gains",
+      "id": "cas_pitch",
       "on": "airborne",
       "value": 330
     }

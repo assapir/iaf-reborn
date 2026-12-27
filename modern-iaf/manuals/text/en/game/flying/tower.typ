@@ -2,7 +2,7 @@
 
 #idx("Tower")#idx("Radio calls")On the ground every phase of a cold start waits for the #term("tower"): the engine start, the taxi, entering the runway and the take-off. You ask, the tower answers, and its answer is your #term("clearance"). This section gives the calls in order.
 
-Each jet's manual gives the procedure between the calls: the #other("f16i", "cold-start"), the #other("f16d", "cold-start"), the #other("f35i", "cold-start") and the #other("f15i", "cold-start") for the start and the take-off; the #other("f16i", "landing"), the #other("f16d", "landing"), the #other("f35i", "landing") and the #other("f15i", "landing") for the landing.
+Each jet's manual gives the procedure between the calls: the #other("f16i", "cold-start"), the #other("f16d", "cold-start"), the #other("f35i", "cold-start"), the #other("f15i", "cold-start") and the #other("f15c", "cold-start") for the start and the take-off; the #other("f16i", "landing"), the #other("f16d", "landing"), the #other("f35i", "landing"), the #other("f15i", "landing") and the #other("f15c", "landing") for the landing.
 
 === The Call the tower key and its menu <tower-menu>
 
@@ -38,7 +38,7 @@ The list holds the calls of the moment:
 
 The tower that answers is the base nearest to you, within about 18 km.
 
-The F-15I hears and calls only on the channel its radio is tuned to. Channels 1 to 5 are the towers of Ramon, Nevatim, Hatzerim, Ramat David and Tel Nof, 6 is the Eitam, 7 the tanker and 8 your flight. When the one you call is on another channel, the menu names the channel to select.
+The F-15I and the F-15C hear and call only on the channel their radio is tuned to. Channels 1 to 5 are the towers of Ramon, Nevatim, Hatzerim, Ramat David and Tel Nof, 6 is the Eitam, 7 the tanker and 8 your flight. When the one you call is on another channel, the menu names the channel to select.
 
 === The calls on the ground, in order <tower-ground>
 
@@ -137,11 +137,11 @@ To go around on your own, fly the go-around, then press #key("Call the tower"), 
 
 The page puts the start-up and taxi calls on GND and the line-up, take-off and landing calls on TWR. Ramon's and Nevatim's APP and Ramat David's TWR and APP are the published frequencies. The others are the sim's own.
 
-#note[In the sim, on every jet but the F-15I, the #key("Call the tower") key reaches the tower whatever frequency the jet's radio is set to, and one controller's voice answers all the calls. Setting the radios is a procedure of the jet: the #other("f16i", "radios"), the #other("f16d", "radios"), the #other("f35i", "radios") and the #other("f15i", "radios").]
+#note[In the sim, on every jet but the F-15I and the F-15C, the #key("Call the tower") key reaches the tower whatever frequency the jet's radio is set to, and one controller's voice answers all the calls. Setting the radios is a procedure of the jet: the #other("f16i", "radios"), the #other("f16d", "radios"), the #other("f35i", "radios"), the #other("f15i", "radios") and the #other("f15c", "radios").]
 
 #screen("notebook_radio", [The RADIO tab at Ramon.])
 
-On the F-15I a call is heard only on a radio tuned to the one who speaks, on these channels, the sim's own (#other("f15i", "radios")):
+On the F-15I and the F-15C a call is heard only on a radio tuned to the one who speaks, on these channels, the sim's own (#other("f15i", "radios"), #other("f15c", "radios")):
 
 #grid-table(
   (auto, auto),

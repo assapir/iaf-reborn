@@ -482,6 +482,7 @@ impl Start {
             Phase::Crank => {
                 self.rpm = (self.rpm + s.crank_rate * dt).min(s.lightoff_rpm);
                 if self.rpm >= s.lightoff_rpm && (!self.manual || self.fuel_on) {
+                    self.fuel_on = true; // the whole sequence brings the throttle to idle itself
                     self.next(Phase::LightOff);
                 }
             }
@@ -1063,6 +1064,14 @@ mod tests {
     fn f16_start_reaches_idle_with_the_displays_on_the_generator() {
         let (idle, disp, av) = run(&JFS);
         assert!((idle - 35.0).abs() < 0.2, "idle at {idle}");
+        // The start engine command leaves the throttle at idle, the fuel on, in every jet.
+        for s in [&JFS, &IPP] {
+            let mut st = Start::default();
+            st.begin(s);
+            assert!(!st.fuel_on());
+            (0..90 * 30).for_each(|_| _ = st.step(s, 1.0 / 30.0));
+            assert!(st.fuel_on(), "{}", s.starter);
+        }
         // The generator at 52 %: 15 + 5 + 12 s, plus the 3 s warm-up.
         assert!((disp - 35.0).abs() < 0.2, "displays at {disp}");
         assert_eq!(disp, av);

@@ -3943,7 +3943,9 @@ func _update(t: float) -> void:
 	_update_decoys()
 	# Radar damage (15; generator failures 19 / 21 set it too): FUN_004adb20 switches it off for good. Ours, Modern
 	# IAF: the F-16's FCR switch off (cockpit.up) holds it off the same way, back at OFF once powered (cockpit.md §5.2).
-	var dead: bool = _flag(15) or not _up("fcr")
+	# An F-15's avionics left without cooling lose it too (IafFlight.failures `radar_hot`).
+	var hot: bool = host.cockpit != null and bool(host.cockpit.state.get("failures", {}).get("radar_hot", false))
+	var dead: bool = _flag(15) or hot or not _up("fcr")
 	if dead != radar.damaged:
 		radar.set_damaged(dead)
 	# Ours, the real FCR's AGR: a visual A-G delivery (the CCIP pipper, the A-G gun's) ranges along its aim line.

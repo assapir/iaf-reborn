@@ -8,6 +8,7 @@
 #   the jet's model draws them as they are (a ground start's open ones closed in the air);
 # - Alt + Right held moves the roll trim; Alt + M held is MPO; Alt + S flips STORES CONFIG;
 # - a key bound to one of them on the Keys screen works it, and its old key no longer does;
+# - the 1998 game's On-The-Fly menu opens nothing;
 # - no command of the table is the drag chute's; chaff, flares and the weapon view are on keys a Mac laptop has.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_switch_keys.gd --log-file <temp>
@@ -54,6 +55,9 @@ func run() -> void:
 	tv.throttle = 0.7
 	tv.brakes = false
 	await frames(10)
+	# The 1998 game's On-The-Fly menu (command 133): no items here, so it neither opens nor stops the flight.
+	tv._command([133, 0, 0])
+	check(not tv.menu_open, "command 133 opens no empty menu")
 	# The take-off's ground start draws the speedbrakes open (the model's start ramp); in the air with the switch
 	# centred they close in the picture too (until 4 Dec 2026 they stayed drawn open until the switch was worked).
 	await fly(tv, 3.0)

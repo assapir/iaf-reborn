@@ -231,8 +231,6 @@ func run() -> void:
 	for jet in spec.jets:
 		if not only.is_empty() and not jet in only:
 			continue
-		if jet == "f15c":  # the Jet list keeps the Baz from the player: registered for this process
-			load("res://tests/_f15c_jet.gd").register(settings())
 		load("res://flight/fly.gd").start(int(spec.jets[jet].mission))
 		var tv: Node = null
 		await process_frame

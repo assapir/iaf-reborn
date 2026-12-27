@@ -44,6 +44,8 @@ var _pilot := {}  # the recording's score, the autopilot's samples counted as th
 var _around := 0  # a touch-and-go lesson's passes flown: the touch-and-go, the go-around (_go_around)
 var _pilot_alpha := 5.0  # the hand pilot's angle of attack, smoothed, and its throttle (_hand)
 var _pilot_thr := 0.5
+var _pilot_pull := 0.0  # its trim with the pitch CAS off
+var _climbing := false  # _roll runs: the roll and the climb after it
 var _home := false  # an emergency worked in flight: home at once, the route's rest left out (_air)
 
 
@@ -61,8 +63,6 @@ func run() -> void:
 	settings().scenery = "off"
 	settings().ground_roads = "original"
 	settings().night_lights = "original"
-	if jet == "f15c":
-		Baz.register(settings())
 	var course = JSON.parse_string(IafTraining.course(jet))
 	process_frame.connect(_guard)
 	for key in OS.get_environment("SWEEP_LESSONS").split(" ", false):
@@ -242,6 +242,10 @@ func _guard() -> void:
 	Engine.time_scale = minf(Engine.time_scale, MAX_TIME_SCALE)
 	if _tv == null or not is_instance_valid(_tv) or _tv.get("addon") == null:
 		return
+	if _climbing and _tv.addon._failures_seen.has("gear_fault"):  # the gear stuck down: the climb held under its limit
+		var st: Dictionary = _tv.flight.state()
+		if not st.on_ground:
+			_tv.throttle = 0.3 if float(st.cas_kt) > 235.0 else 0.74
 	var r: Dictionary = _tv.addon.result
 	if _live.is_empty() and not r.is_empty():
 		_note_live(_tv)
@@ -395,6 +399,12 @@ func _ground(tv: Node, airframe: String, ground: bool) -> Array:
 	return back
 
 
+func _roll(tv: Node, id: String, lineup: Vector2, hdg: float) -> void:
+	_climbing = true
+	await super(tv, id, lineup, hdg)
+	_climbing = false
+
+
 ## The roll's steering; a fire on it aborts the take-off: the throttle to idle and the brakes until _roll's 120 s end.
 func _drive_roll(tv: Node, err: float) -> void:
 	super(tv, err)
@@ -433,7 +443,7 @@ func _taxi_back(tv: Node, lineup: Vector2, hdg: float) -> void:
 ## The gear stuck down or the flight controls on fixed gains: the jet flown by hand, slow (the emergency tab's limits:
 ## the autopilot's NAV flies 350 kt true at the least, and its laws know neither).
 func _slow(tv: Node) -> bool:
-	return ["gear_fault", "standby_gains"].any(func(f): return tv.addon._failures_seen.has(f))
+	return ["gear_fault", "standby_gains", "cas_pitch"].any(func(f): return tv.addon._failures_seen.has(f))
 
 
 ## The hand pilot's stick and throttle for this frame: heading `hdg`, a vertical speed `vs` (m/s), `kt`
@@ -447,9 +457,12 @@ func _hand(tv: Node, hdg: float, vs: float, kt: float, bank := 30.0) -> void:
 	var path := rad_to_deg(asin(clampf(vs / maxf(float(st.speed), 40.0), -0.3, 0.3)))
 	var lift := (vs - float(st.vs_fpm) * 0.00508) * 0.3
 	var pitch := clampf(path + _pilot_alpha * cos(deg_to_rad(float(st.roll))) + lift, -15.0, 25.0)
+	if tv.addon._failures_seen.has("cas_pitch"):  # the stick alone holds the nose: the pull kept until it is there
+		_pilot_pull = clampf(_pilot_pull + (pitch - float(st.pitch)) * 0.05 * dt, -0.2, 0.4)
 	var roll := clampf(wrapf(hdg - float(st.heading), -180.0, 180.0) * 5.0, -bank, bank)
 	tv.scripted_stick = Vector2(
-		clampf((roll - float(st.roll)) * 0.03, -0.5, 0.5), clampf((pitch - float(st.pitch)) * 0.1, -0.4, 0.6)
+		clampf((roll - float(st.roll)) * 0.03, -0.5, 0.5),
+		clampf((pitch - float(st.pitch)) * 0.1 + _pilot_pull, -0.4, 0.6)
 	)
 	tv.scripted_rudder = 0.0
 	var err := kt - float(st.cas_kt)
@@ -463,6 +476,7 @@ func _take(tv: Node) -> void:
 	tv.flight.ap_engage(0, 0)
 	_pilot_thr = clampf(float(tv.throttle), 0.1, 0.74)
 	_pilot_alpha = rad_to_deg(float(tv.flight.state().alpha))
+	_pilot_pull = 0.0
 	Engine.time_scale = 2.0
 
 

@@ -29,8 +29,6 @@ func run() -> void:
 	for unit in UNITS:
 		if only != "" and unit != only:
 			continue
-		if unit == "f15c":
-			Baz.register(settings())
 		var course = JSON.parse_string(IafTraining.course(unit))
 		var lessons: Array = course.phases[0].lessons
 		var ids := _card_ids(unit)

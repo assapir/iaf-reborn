@@ -418,7 +418,7 @@ mod tests {
 
     /// The Baz's glass from the seat (tools/f15c/cockpit3d.py hud) in HUD px, the camera's box before its lower right
     /// corner (its lens on top), the ground edges of its lower pane that cross it (top and bottom), and its layout
-    /// (tools/f15c/cockpit.json).
+    /// (modern-iaf/data/planes/f15c/cockpit/cockpit.json).
     const GLASS: [P; 4] = [(28.5, -78.4), (86.1, -48.5), (71.1, 66.8), (0.0, 66.8)];
     const CAMERA: P = (37.5, 48.8);
     const BARS: [P; 2] = [(9.2, 11.2), (39.4, 41.2)];

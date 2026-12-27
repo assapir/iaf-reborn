@@ -390,7 +390,8 @@ Each entry names the switch and where it lives, then the difference: "Original: 
     "Weapons" switch: the AIM-9X on its outboard wing pylons (stations 1 / 11), the GBU-31, GBU-32 and GBU-39 in its
     bays (a GBU-31 in each by default) and the GBU-31 / GBU-32 on its heavy pylons (weapons.md §13).
   - The F-35I's radar has no switch: it comes up in STBY, does not radiate with weight on wheels and searches by itself
-    once airborne (radar.md §9.1). Original: every radar starts OFF until Q or R.
+    once airborne (radar.md §9.1). Original: every radar starts OFF until Q or R. Return / Shift + Return take a single
+    contact too; original: the walk needs two (`FUN_004aefd0`).
   - The F-35I's helmet (HUD Real) draws the F-16's break X and pull-up cue (real-hud.md "Pull-up and break marks").
 - **"F-16 version" (Barak (F-16D) / Sufa (F-16I))** (ours, Extras; [f16i.md](f16i.md)). Original: the game's F-16D
   Barak. Ours, with Sufa: every F-16 (type 100: the player's, the AI's and the parked ones) is the IAF's F-16I Block
@@ -743,6 +744,8 @@ Original and ours behave the same in each of these.
   "second1".."second5") and stands still while it fires. The exe keys and follows the entries the same way
   (`FUN_004c3a10` → `FUN_004a5250`, the end timer `FUN_004a58a0`; docs/mission-runtime.md §3.4).
 - **F-16 / Lavi spin:** they never spin in the original (the deep stall is a Physics option).
+- **The F-15s on the 6-DoF flight model** (Physics option) buffet, depart, spin and recover by their flight manuals
+  (modern-iaf/docs/flight-model.md §9.28).
 - **Flight model:** everything listed as "not changed by better physics" in flight-model.md §10.
 - **Weapons** (weapons.md):
   - Shift+[ / Shift+] cycle forward like [ / ];

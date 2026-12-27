@@ -11,7 +11,7 @@ The engines are started one at a time: the #term("JFS") turns the central gearbo
 + Fire extinguisher: discharge.
 + Throttles: OFF#to[page 3-2].
 
-#in-sim[#term("Not modelled"): the gearbox bay and its fire. #row("lamp_amad_fire") lights at the tests only.]
+#in-sim[#term("Not modelled"): an AMAD fire in the start. One in flight is in @emergency-amad-flight.]
 
 === JFS faults <emergency-jfs>
 #state("none")
@@ -80,7 +80,7 @@ The #term("ECS") light on the ground means that the avionics may lack cooling ai
 
 The jet then shuts its avionics down by itself, and OFF flags show on the airspeed indicator, the altimeter and the vertical speed indicator. If they do not, shut down the other engine too#to[page 3-5].
 
-#in-sim[#term("Not modelled"): the avionics' cooling. The ECS legend on the caution panel has no light.]
+#in-sim[#term("Not modelled"): a cooling failure on the ground. One in flight is in @emergency-ecs.]
 
 === Loss of brakes <emergency-brakes>
 #state("full")
@@ -100,7 +100,8 @@ The accumulator holds enough pressure to stop the jet. One steady pressure uses 
 #in-sim[
   - *Brakes damaged* by a hit #then[the wheel brakes do nothing.] With circuit A lost #then[the brakes and the steering work only with #row("EMER_BRAKE") pulled.]
   - *#row("ANTI_SKID")* at PULSER brakes less; at OFF a hard pedal locks the wheels.
-  - *#term("Not modelled").* The anti-skid's own failure, the accumulator's running down, the paddle switch's part.
+  - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with four left (the number is inferred).
+  - *#term("Not modelled").* The paddle switch's part.
 ]
 
 === Loss of directional control <emergency-directional>

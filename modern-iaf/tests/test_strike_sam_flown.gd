@@ -22,8 +22,6 @@ func run() -> void:
 	var only := args[args.find("--jet") + 1] if args.has("--jet") else ""
 	for unit in UNITS:
 		if only == "" or unit == only:
-			if unit == "f15c":
-				Baz.register(settings())
 			await _strike(unit)
 	Engine.time_scale = 1.0
 

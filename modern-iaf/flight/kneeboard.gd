@@ -74,7 +74,9 @@ func hint() -> String:
 		"ins_norm": flight.INS_NORM,
 		"ins_nav": flight.INS_NAV,
 	}
-	if facts.id == "avionics":
+	if facts.id == "avionics" and it.get("check", {}).get("step") != "avionics":
+		facts.avionics_all = 0  # the F-15s' displays have their own switches, named by the step itself: no hint
+	elif facts.id == "avionics":
 		var off: Array = flight.AVIONIC_POWER.filter(func(n): return not f.start_on(n))
 		facts.avionics_off = off.map(func(n): return String(n).to_upper().replace("_", " "))
 	if facts.id == "ins":
@@ -491,6 +493,8 @@ func _marks() -> Array:
 		return out
 	if flight.rules.is_empty() or i >= list.size() or not is_instance_valid(c3d) or waits or not flight.card.phase_ok():
 		return out  # no switch ringed before the tower's clearance
+	if not flight.host.views.cockpit_drawn():
+		return out  # an outside view, or the HUD alone: no switch to ring
 	if c3d.camera == null or not c3d.camera.current or c3d.clickable == null:
 		return out
 	var it: Dictionary = list[i]

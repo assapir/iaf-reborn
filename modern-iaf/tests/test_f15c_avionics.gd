@@ -1,5 +1,5 @@
 # The F-15C Baz's displays and avionics in flight (modern-iaf/docs/research/f15baz.md §11), headless, in the Baz itself
-# (_f15c_jet.gd), on hatzerim_free put in the air:
+# on hatzerim_free put in the air:
 # - the radar scope and the round warning scope draw their own formats, inside the glass; the armament page names the
 #   Baz's stations;
 # - the radar panel's knobs and the steering knob work the radar, the HUD and the mechanical HSI; VI hides the g;
@@ -30,7 +30,6 @@ func run() -> void:
 	await require_data()
 	var s := settings()
 	s.language = "en"
-	Baz.register(s)
 	var id := sim_mission("hatzerim_free")
 	check(load("res://flight/fly.gd").prepare(id), "hatzerim_free prepared as the front end's Fly")
 	var m: Dictionary = s.mission_files_override[0].data
@@ -71,7 +70,7 @@ func run() -> void:
 	await frames(5)
 
 
-## The Real HUD on its combiner (tools/f15c/cockpit.json [HUD]) at the wide view and zoomed in: every scale and row at
+## The Real HUD on its combiner (its cockpit.json [HUD]) at the wide view and zoomed in: every scale and row at
 ## its widest inside the glass seen from the seat, in NAV, ILS with the gear down, the radar missile, the Python, the
 ## gun, a GPS bomb and the gun on the ground. The field's corners and the world-fixed symbols may leave the glass.
 func _hud_on_glass(tv: Node) -> void:

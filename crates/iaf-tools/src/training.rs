@@ -25,6 +25,7 @@ use crate::combat_log;
 use crate::course::{self, Grade, LessonGrade, Limit, Standard};
 use crate::sim;
 use crate::sim_bases::{self, Base};
+use iaf_flight::sixdof::failures::Failure;
 
 /// The flight model's ground start: the RPM winds up from 0 at 15 %/s to the 60 % idle (docs/flight-model.md
 /// §10.2), so idle comes 4 s after the engine starts. Used while the recorder has no RPM column.
@@ -2104,6 +2105,10 @@ pub const APPROACH_KT: f64 = 300.0;
 /// The standby gains' limits (training.md §15): an angle of attack of 12° at most, 240 to 650 kt with the gear up.
 const STBY_AOA_DEG: f64 = 12.0;
 const STBY_KT: [f64; 2] = [240.0, 650.0];
+/// The F-15s' flight control failure: below this, kt (TO 1F-15E-1 p. 3-24), from this long after it, s (inferred: the
+/// lesson's cruise with the throttles brought back).
+const CAS_KT: f64 = 250.0;
+const CAS_SLOW_S: f64 = 120.0;
 
 /// A steerpoint of the mission's route: its place in the engine frame, its altitude (m), its planned speed (km/h),
 /// on a low-level leg the height above the ground it is flown at (`agl_ft`, ft), and whether it is the route's target
@@ -2501,6 +2506,13 @@ fn flown(
                             touchdowns().any(|(_, k, _)| k > i),
                         ]
                     }
+                    // The F-15s' CAS axes and ratios: slowed below 250 kt (TO 1F-15E-1 p. 3-24), and a landing.
+                    l if l.starts_with("cas_") || l.ends_with("_ratio") => vec![
+                        rest.iter()
+                            .filter(|x| own(x) && !x.on_ground && x.t >= s[i].t + CAS_SLOW_S)
+                            .all(|x| kcas(x) <= CAS_KT + 10.0),
+                        touchdowns().any(|(_, k, _)| k > i),
+                    ],
                     "gear_fault" => vec![
                         rest.iter()
                             .filter(|x| own(x) && !x.on_ground)
@@ -2509,6 +2521,20 @@ fn flown(
                     ],
                     "hyd_a" | "hyd_b" | "gen_main" | "gen_both" | "trim_runaway" | "xfer_pump" => {
                         vec![touchdowns().any(|(_, k, _)| k > i)]
+                    }
+                    // The F-15s' emergencies (TO 1F-15E-1 section III): the steps that end one ended it (the
+                    // recording's `failure_over`), and a landing.
+                    l if Failure::from_id(l).is_some_and(Failure::emergency) => {
+                        let landed = touchdowns().any(|(_, k, _)| k > i);
+                        let over = f
+                            .events
+                            .iter()
+                            .any(|e| e["event"] == "failure_over" && e["failure"] == l && sample_of(s, e) >= i);
+                        if Failure::from_id(l).is_some_and(Failure::has_end) {
+                            vec![over, landed]
+                        } else {
+                            vec![landed]
+                        }
                     }
                     l if l.starts_with("leak_") => vec![touchdowns().any(|(_, k, _)| k > i)],
                     _ => vec![],
@@ -3528,6 +3554,15 @@ mod tests {
             f4.events.push(json!({"t": f4.samples[5].t, "event": "failure", "failure": id}));
             assert_eq!(flown(&f4, "emergency_checklist", &field, None).0, Some(100.0), "{id}");
         }
+        // An F-15's emergency with steps that end it: half without them.
+        let mut f5 = Flight { samples: f2.samples.clone(), ..Default::default() };
+        f5.events.push(f2.events[0].clone());
+        f5.events.push(json!({"t": f5.samples[5].t, "event": "failure", "failure": "amad_fire"}));
+        assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(50.0));
+        f5.events.push(json!({"t": f5.samples[9].t, "event": "failure_over", "failure": "amad_fire"}));
+        assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(100.0));
+        f5.events[1]["failure"] = json!("split_flap");
+        assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(100.0));
         // A twin's flameout: the other engine keeps the throttles up; the failed one's own throttle (not recorded)
         // cut and relit counts its OFF step. No relight: neither step, no air start.
         let mut f3 = Flight { samples: f.samples.clone(), ..Default::default() };

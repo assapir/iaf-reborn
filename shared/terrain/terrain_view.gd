@@ -87,6 +87,7 @@ const JET_SWITCHES := [
 	["alt_hold", "ALT HOLD ", ["OFF", "ON"]],
 	["tone_sil", "", []],  # its gear warning tone silence
 	["alt_gear", "Emergency landing gear handle ", ["reset", "pulled"]],  # the F-15s'
+	["amad_push", "AMAD FIRE push-light ", ["out", "pressed: the extinguisher armed"]],
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -438,6 +439,8 @@ var jet_gone := false
 var fm_stopped := false
 ## Camera shake of a hit (FM motion 0xd): amplitude, decays (ours: the FM shake is not traced).
 var _shake := 0.0
+## The full buffet's shake of the view, deg (inferred).
+const BUFFET_DEG := 0.12
 ## The player's autopilot and waypoint sequencing (shared/controls/autopilot.gd, docs/autopilot.md).
 var autopilot: RefCounted
 ## Pause (Ctrl+P, DAT_0083afdc), the On-The-Fly menu (Ctrl+O, menu object 0x833808 +0) and the FlyTSD /
@@ -3170,6 +3173,10 @@ func _apply_view() -> void:
 	if _shake > 0.0:
 		_shake = maxf(_shake - dt * 2.0, 0.0)
 		camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * deg_to_rad(2.0) * _shake
+	# The F-15s' buffet at high angle of attack (iaf-flight high_alpha.rs), in the cockpit's view.
+	var buffet := float(flight_state().get("buffet_level", 0.0))
+	if buffet > 0.0:
+		camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * deg_to_rad(BUFFET_DEG) * buffet
 	# External views look at their target with roll 0.
 	if not pose.is_empty():
 		chase.position = pose[0]  # the pose is in the scene frame (views.gd), look_at takes a global point
@@ -3238,6 +3245,11 @@ func _gear_way() -> bool:
 	return gear_down or (flight != null and flight.has_method("gear_kept_down") and flight.gear_kept_down())
 
 
+## The leg jammed up (IafFlight.failures `leg_up`: 0 nose, 1 left, 2 right; the F-15s' one leg up), -1 none.
+func _leg_up() -> int:
+	return int(flight.failures().get("leg_up", -1)) if flight != null and flight.has_method("failures") else -1
+
+
 ## Gear legs / flaps lamps and the panel indicators the cockpit shows.
 func _update_indicators(delta: float) -> void:
 	var held := _gear_held()
@@ -3245,7 +3257,13 @@ func _update_indicators(delta: float) -> void:
 	var released := not held and (_gear_was_held or down != _gear_was_down)
 	_gear_was_held = held
 	_gear_was_down = down
+	var jammed := _leg_up()
 	for i in 3:
+		if i == jammed:
+			if down and gear_legs[i] == 0:
+				gear_legs[i] = 1  # in transit: its light out, the handle's lit
+				leg_timers[i] = GEAR_LEG_TIME
+			continue
 		# A gear held at the handle's move (hydraulic system B lost) starts once released (ALT GEAR pulled), one the
 		# F-15's emergency handle turns at its pull or RESET.
 		if released and gear_legs[i] == (0 if down else 2):
@@ -3844,6 +3862,9 @@ func _command(cmd: Array) -> bool:
 				brakes = p1 > 0 or not brakes
 		73:
 			player_damage.extinguish()  # GEV 0x49, fire extinguisher (X)
+			if flight != null and flight.has_method("set_switch") and flight.set_switch("discharge", 1):
+				# The F-15s' FIRE EXT at DISCHARGE, springing back: their bottle (sixdof/emergencies.rs)
+				get_tree().create_timer(0.5).timeout.connect(func(): flight.set_switch("discharge", 0))
 		31:
 			_full_screen_key()
 		70:
@@ -4445,8 +4466,15 @@ func _cheat_refuel() -> void:
 
 
 ## Ctrl+Q: "Are you sure you want to quit the mission?" with DEBRIEF / CONTINUE / EXIT; outside a mission: the menus.
+## Modern IAF has none of the original's box labels (its `msgs()` is empty): its pause menu opens, which ends the
+## flight.
 func _quit_key() -> void:
-	if runtime != null:
+	if runtime != null and Settings.msgs().is_empty():
+		if fe_overlay == null and _msgbox == null:
+			if paused:
+				_pause_key()
+			_esc_key()
+	elif runtime != null:
 		_on_mission_box(8, ["deb", "fly", "exit"])  # FUN_004e2fa0: msg 8, type 0x20000
 	else:
 		get_tree().change_scene_to_file(Settings.front_end_scene())
@@ -4915,9 +4943,10 @@ func _pause_key() -> void:
 
 
 ## Ctrl+O (0x4dc479): only when not paused; opens (FUN_004dbff0: held keys released, event 0x75(0)) or
-## closes (FUN_004dc070: event 0x76) the On-The-Fly menu.
+## closes (FUN_004dc070: event 0x76) the On-The-Fly menu. Its items are the install's own texts: none in Modern IAF,
+## whose pause menu (Esc) has them.
 func _menu_key() -> void:
-	if paused:
+	if paused or Settings.msgs().is_empty():
 		return
 	if menu_open:
 		menu_open = false
@@ -5671,6 +5700,8 @@ func _process(delta: float) -> void:
 			# The stick as the flight model took it (hydraulics / flight control damage scale it, 59f3d0).
 			for k in ["gear", "on_ground", "afterburner", "rpm", "stick_x", "stick_y"]:
 				parts_in[k] = fs[k]
+			if fs.has("twin_ab"):
+				parts_in["twin_ab"] = fs.twin_ab
 			parts_in["stick_x"] = fs.roll_stick  # ours: the ailerons show the roll trim too
 			if _sixdof:
 				parts_in["ground_pitch"] = _ground_pitch(fs)

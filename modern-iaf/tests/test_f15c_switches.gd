@@ -11,7 +11,6 @@ func run() -> void:
 	fly_gd = load("res://flight/fly.gd")
 	out = OS.get_temp_dir().path_join("modern-iaf-f15c-switches-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(out)
-	Baz.register(settings())
 	var tv := await _start_baz("f15i_ground_check")
 	tv.addon.rules = {}
 	await fly(tv, 1.0)

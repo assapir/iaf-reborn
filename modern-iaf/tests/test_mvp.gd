@@ -534,7 +534,7 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 	var ctl: Array = it.get("control", [])
 	var step := String(c.get("step", ""))
 	var lesson: bool = not tv.addon.rules.is_empty()
-	if lesson and step != "":
+	if lesson and step != "" and tv.addon.kneeboard.is_startup():  # the others' notebook opens on another page
 		_card_shows(tv, String(it.id))
 	var open := ctl.filter(func(n): return not (c.get("set", {}).has(n) and card.at(n, c.set[n])))
 	if lesson and not open.is_empty() and step != "avionics" and not (step == "engine" and keys):
@@ -689,8 +689,10 @@ func _target(tv: Node, node: String, done := "") -> void:
 	await frames(2)
 	var m: Array = on.call()
 	var view := Rect2(Vector2.ZERO, kb.flight.ui.size)
+	# A step of several switches has a ring round each: this one's.
+	var ring = m[0].polys[m[0].parts.find(node)] if m.size() == 1 and m[0].rect != null else null
 	check(
-		m.size() == 1 and m[0].rect != null and view.encloses(m[0].rect),
+		ring != null and Array(ring).all(func(p): return view.has_point(p)),
 		"%s outlined on the screen with the head on it (%s)" % [node, m[0].rect if not m.is_empty() else null]
 	)
 	tv.views.snap = was

@@ -27,7 +27,7 @@ one() {
 	[[ $n == *test_setup_wizard ]] && env=(IAF_ASSETS_DIR="$out/$n-assets") && mkdir -p "$out/$n-assets"
 	# The tests flown at a fixed frame time (each one's header; tools/test.sh the same).
 	local fixed=()
-	case $n in sim_test_card_landing | sim_test_checklist_card | sim_test_radar_cold | sim_test_formation_lessons) fixed=(--fixed-fps 60) ;; sim_test_big_fight) fixed=(--fixed-fps 30) ;; esac
+	case $n in sim_test_card_landing | sim_test_checklist_card | sim_test_radar_cold | sim_test_formation_lessons | sim_test_lessons_navigation) fixed=(--fixed-fps 60) ;; sim_test_big_fight) fixed=(--fixed-fps 30) ;; esac
 	env ${env[@]+"${env[@]}"} IAF_DEFAULT_SETTINGS=1 "$to" -k 5 60 godot --log-file "$out/$n.log" --headless \
 		--audio-driver Dummy ${fixed[@]+"${fixed[@]}"} --path "$proj" -s "../$t" >"$out/$n.out" 2>&1
 	local rc=$? f="$out/$n.out"

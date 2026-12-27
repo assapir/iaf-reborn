@@ -14,7 +14,7 @@ and the voice "Warning, AMAD fire", or a call from the ground crew. The extingui
 
 If the fire goes on, the ground crew's extinguishers are needed.
 
-#in-sim[#term("Not modelled"): the AMAD bay and its fire.]
+#in-sim[#term("Not modelled"): an AMAD fire in the start. One in flight is in @emergency-amad-flight.]
 
 === JFS faults <emergency-jfs>
 #state("none")
@@ -74,7 +74,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 
 An #term("ECS") caution on the ground with both engines running means the cooling of the avionics has failed, and the avionics can be damaged by heat. Set the cockpit temperature control switch to AUTO and the air source knob to BOTH. If the caution stays on for 2 minutes, shut down either engine: the jet then shuts down its avionics by itself to protect them. If it does not, turn off every avionics set but the UHF radio and shut down the other engine as soon as practical#to[section III, "ECS malfunctions", page 3-4]. On one engine the cooling air can also run short; the jet's avionics then shut down, and the only sign is blank displays. Raise that engine to 73~% RPM: normal operation resumes within two minutes#to[section III, "Single engine operation (automatic avionics shutdown)", page 3-4].
 
-#in-sim[#term("Not modelled"): the avionics' cooling and the ECS cautions.]
+#in-sim[#term("Not modelled"): a cooling failure on the ground. One in flight is in @emergency-ecs.]
 
 === Brake overheat <emergency-brake-overheat>
 #state("part")
@@ -106,7 +106,7 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 
 #in-sim[
   - The wheel brakes go with damage to the brakes. #row("ANTI_SKID") at PULSER brakes less, at OFF a hard pedal locks the wheels; #row("EMER_BRAKE") keeps the brakes and the steering on the #term("JFS") accumulator without the utility pressure.
-  - #term("Not modelled"): the anti-skid's own failure, the accumulator's limited number of applications.
+  - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with four left (the number is inferred).
 ]
 
 === Loss of directional control <emergency-directional>

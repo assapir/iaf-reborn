@@ -1865,13 +1865,14 @@ impl Radar {
             return;
         }
         let n = self.contacts.len();
-        if n >= 2 {
+        // The original's walk needs two contacts; Modern IAF's takes a single one too.
+        if n >= 2 || (self.ours && n == 1) {
             let at = self.selection.as_ref().and_then(|s| self.contacts.iter().rposition(|c| c.key == s.key));
             let next = match (at, forward) {
                 (Some(i), true) => (i + 1) % n,
                 (Some(i), false) => (i + n - 1) % n,
                 (None, true) => 0,
-                (None, false) => n - 2,
+                (None, false) => n.saturating_sub(2),
             };
             let key = self.contacts[next].key.clone();
             if self.selection.as_ref().is_none_or(|s| s.key != key) {
@@ -3293,6 +3294,19 @@ mod tests {
         r.next_target(false);
         assert_eq!(r.selection().map(|s| (s.key.as_str(), s.locked)), Some(("t0", true)));
         assert!(r.has_lock());
+    }
+
+    /// A single contact: Modern IAF's next / previous target takes it; the original's walk needs two.
+    #[test]
+    fn next_target_takes_a_single_contact_in_modern_iaf_only() {
+        let units = vec![jet("t", 0.0, 20000.0)];
+        for (ours, forward) in [(true, true), (true, false), (false, true), (false, false)] {
+            let mut r = Radar::new(1, None, None, ours);
+            r.toggle_aa_ag(0.0, &scene(&units));
+            assert_eq!((r.mode(), keys(&r).len()), (Mode::Lrs, 1));
+            r.next_target(forward);
+            assert_eq!(r.has_lock(), ours, "forward {forward}");
+        }
     }
 
     #[test]

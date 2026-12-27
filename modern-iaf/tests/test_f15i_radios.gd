@@ -62,12 +62,22 @@ func run() -> void:
 	tv._command([306, 1, 0])
 	check(int(c.ufc.comms_state().tx) == 1 and a._notice() == "", "the microphone switch aft: UHF 2 reaches the Eitam")
 	a.page = ""
-	# The KY-58 off (MENU 2, PB10, PB1): the Eitam's ciphered line is the cipher's noise; ONLY keeps out the clear.
+	# The KY-58 off (MENU 2, PB10, PB1): the Eitam answers in the clear, the tanker's line is the cipher's noise;
+	# ONLY keeps out the clear.
 	for k in [12, 12, 40, 31]:
 		tv._command([250, k, 0])
 	h = r.hearing("AWX_TASK", ["ALPHA"])
-	check(bool(h.heard) and h.sound == "cipher", "KY-58 off: the Eitam's line is cipher noise: %s" % h)
-	check(not bool(r.say("AWX_TASK", ["ALPHA"]).heard), "a cipher line said: no words")
+	check(bool(h.heard) and h.sound == "clear", "KY-58 off: the Eitam in the clear: %s" % h)
+	a.page = "awacs"
+	check(a._notice() == "", "KY-58 off: the Eitam takes a call in the clear: %s" % a._notice())
+	tv._command([254, 0, 0])
+	h = r.hearing("TNK_CLEARED", ["ALPHA"])
+	check(bool(h.heard) and h.sound == "cipher", "KY-58 off: the tanker's line is cipher noise: %s" % h)
+	check(not bool(r.say("TNK_CLEARED", ["ALPHA"]).heard), "a cipher line said: no words")
+	a.page = "tanker"
+	check(a._notice().contains("KY-58"), "KY-58 off: the tanker's page says why: %s" % a._notice())
+	a.page = ""
+	tv._command([254, -1, 0])
 	# The volume knobs (F15Key::Vol, 51 R1 up, 52 down) and the TOD's tones (UHF 2's submenu, PB8).
 	tv._command([250, 52, 0])
 	check(is_equal_approx(float(c.ufc.comms_state().uhf1), 0.9), "R1 down: UHF 1 at 0.9")

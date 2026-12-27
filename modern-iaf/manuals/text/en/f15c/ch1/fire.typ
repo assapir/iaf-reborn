@@ -25,5 +25,6 @@ The voice says "Warning, engine fire left" or "right" and "Warning, AMAD fire" w
   - *The light's push.* It shuts off that engine's fuel and bleed air. #then[The engine winds down at once, and the #term("JFS") does not turn it.] Pressed again, the light gives the engine its fuel back.
   - *The extinguisher.* #key("Extinguish engine fire") puts the fire out, once a flight; #row("FIRE_EXT") at DISCH does the same. #then[The fire goes out and the engine's thrust comes back; its afterburner stays lost.]
   - *The test.* #row("FIRE_EXT") held at TEST. #then[The three fire lights come on and the voice calls the fires.]
-  - *#term("Not modelled").* An overtemperature (the sim's engines stay below it); an AMAD fire (its light comes on at the tests only, and cannot be pressed); the flashing light of an overheat; the stripes of an armed light; the 30 seconds an engine runs on after its light is pressed.
+  - *An AMAD fire* comes as a simulated failure (@emergency-amad-flight). The AMAD light can be pressed: it arms the bottle for that bay. *An overtemperature* does too (@emergency-stall).
+  - *#term("Not modelled").* The flashing light of an overheat; the stripes of an armed light; the 30 seconds an engine runs on after its light is pressed.
 ]

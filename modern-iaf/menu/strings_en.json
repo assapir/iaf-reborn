@@ -553,6 +553,7 @@
 	"fl_radio_off": "UHF %d is off: turn it on (UFC, its submenu, PB1)",
 	"fl_radio_tune": "UHF %d is not on %s: select channel %d",
 	"fl_radio_plain": "UHF %d is ciphered and %s talks in the clear: select PLAIN on the KY-58",
+	"fl_radio_secure": "UHF %d is in the clear and %s talks ciphered: put the KY-58 on it",
 	"fl_radio_garbled": "UHF %d cannot reach %s: anti-jam needs TOD and WOD",
 	"fl_radio_fill": "UHF %d's KY-58 is on another fill: enter FILL 1",
 	"fl_radio_eitam": "the Eitam",
