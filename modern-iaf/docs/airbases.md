@@ -250,6 +250,10 @@ code reads ([data-formats.md](data-formats.md) §12):
   `modern-iaf/tests/test_taxi_signs.gd` reads the boards as the sim stands them: on each spot's taxi to the take-off
   end, every board naming that end on a sign beside the taxi and facing the jet is readable from it (15–150 m ahead,
   within 45° of the nose, its face toward the jet, no shelter wall between) and its arrow points along the taxi.
+  Open: one sign at Hatzerim fails that check for the Ra'am's third spot (S14), whose taxi joins beside it: the 28L sign
+  at 659184 E, 3457132 N serves the taxi from the north, and from this spot's taxi its face is 60.7° off at 147 m (the
+  check's limit is 60°) and more nearer by. The spot's other 28L boards read. `place()` in `sim_bases.rs` has to weigh
+  it.
   OpenStreetMap joins none of the base's taxiways to Hatzerim's 10/28, so no board names 10 or 28 (the test says so).
   Junctions within 12 m of each other count as one (`JOIN_M`: Hatzerim's fillets, and two taxiways' points on a
   runway, as Nevatim's crossing of 08R/26L, whose sides join it 11 m apart). The parking spots' ways out

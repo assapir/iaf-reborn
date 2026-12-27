@@ -108,7 +108,7 @@ void fragment() {
 
 static var _jet_meshes := {}
 static var _jet_frames := {}  # kind -> the flying model's frame in its parked mesh's (_jet)
-static var _shelter_meshes := {}  # Vector2(length, width) -> [shell, inside] (_shelter)
+static var _shelter_meshes := {}  # _shelter_kind() -> [shell, inside] (_shelter)
 static var _shelter_mat: ShaderMaterial
 
 
@@ -149,6 +149,10 @@ static func cable_pieces(ends: Array, o: Vector2, terrain: Object) -> Variant:
 ## at once took 1.3 s of one frame on the Iris Xe laptop (docs/rendering.md §1.6); the node has the meta DONE once all
 ## are in.
 static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Node3D = null) -> Node3D:
+	var tails: Array = root.get_meta(TAILS, []) if root != null else []
+	if not tails.is_empty():
+		_tail_number.callv(tails.pop_front())
+		return root
 	var placed := {}
 	for f: Dictionary in items:
 		if f.has("line"):
@@ -172,7 +176,7 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 		match kind:
 			"shelter":
 				# Built at its size in metres (_shelter), one mesh per size: the doors, lamps and markings unstretched.
-				kind = "shelter %d %d" % [roundi(size.z), roundi(size.x)]
+				kind = _shelter_kind(s)
 				size = Vector3.ONE
 			"hangar", "building", "tower", "sunshade":
 				pass
@@ -196,6 +200,9 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 		if _is_jet(kind) and not _jet_ready(kind):
 			later = true  # built in a later call
 			continue
+		if kind.begins_with("shelter ") and not _shelter_ready(kind):
+			later = true
+			continue
 		built[kind] = true
 		if kind.begins_with("shelter "):
 			_shelters(root, kind, placed[kind])
@@ -216,7 +223,7 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 		mmi.visibility_range_end = NEAR if _is_jet(kind) or kind in SMALL else FAR
 		if _is_jet(kind):
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # in the shelters' shade
-			_tail_numbers(mmi, kind, placed[kind], o, base)
+			root.set_meta(TAILS, placed[kind].map(func(xf): return [mmi, kind, xf, o, base]))
 		root.add_child(mmi)
 		return root
 	if not later:
@@ -226,10 +233,20 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 
 const DONE := "done"
 const BUILT := "built"  # the kinds in
+const TAILS := "tails"  # the parked jets still without their tail number, one a call (_tail_number's arguments)
 
 
-## The fence along `line` (a furniture row's engine points), or null while the ground under any point is loading.
+## The fence along `line` (a furniture row's engine points), or null while the ground under any point is loading and
+## while a worker thread makes its mesh (0.25 s for Ramon's 5,000 posts; headless at once: Gltf.ahead says why).
 static func fence(line: Array, o: Vector2, terrain: Node) -> MeshInstance3D:
+	if _fence_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_fence_task):
+			return null
+		_finish_fence()
+		var mesh := _fence_made
+		_fence_made = null
+		if _fence_for == [line, o]:
+			return _fence_node(mesh)
 	var pts := PackedVector3Array()
 	for p in line:
 		var q := _scene(p, o)
@@ -237,23 +254,40 @@ static func fence(line: Array, o: Vector2, terrain: Node) -> MeshInstance3D:
 		if h == null:
 			return null
 		pts.append(Vector3(q.x, float(h), q.z))
-	return _fence(pts) if pts.size() >= 2 else null
+	if pts.size() < 2:
+		return null
+	if not Gltf.ahead:
+		return _fence_node(_fence(pts))
+	_fence_for = [line, o]
+	_fence_task = WorkerThreadPool.add_task(func(): _fence_made = _fence(pts), false, "fence")
+	return null
 
 
-## Each parked jet's own tail number (TailNumber, docs/aircraft-models.md §1.6): the next of the flight's (or of the
+## fence()'s task (-1: none), the line and origin it is for, and its mesh.
+static var _fence_task := -1
+static var _fence_for := []
+static var _fence_made: ArrayMesh
+
+
+static func _finish_fence() -> void:
+	if _fence_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_fence_task)
+		_fence_task = -1
+
+
+## A parked jet's own tail number (TailNumber, docs/aircraft-models.md §1.6): the next of the flight's (or of the
 ## base's own list), so no two on the base and none of the flying jets show the same; kept by its place (`o` the world
 ## origin) when the base's furniture is built again.
-static func _tail_numbers(parent: Node3D, kind: String, at: Array, o: Vector2, base: String) -> void:
+static func _tail_number(parent: Node3D, kind: String, xf: Transform3D, o: Vector2, base: String) -> void:
 	var model := jet_model(kind)
-	for xf: Transform3D in at:
-		var jet := Node3D.new()
-		jet.transform = xf * _jet_frames[kind]
-		var id := "%.0f %.0f" % [xf.origin.x + o.x, o.y - xf.origin.z]
-		TailNumber.mark(jet, model, TailNumber.next(model, id, base))
-		if jet.get_child_count() > 0:
-			parent.add_child(jet)
-		else:
-			jet.free()
+	var jet := Node3D.new()
+	jet.transform = xf * _jet_frames[kind]
+	var id := "%.0f %.0f" % [xf.origin.x + o.x, o.y - xf.origin.z]
+	TailNumber.mark(jet, model, TailNumber.next(model, id, base))
+	if jet.get_child_count() > 0:
+		parent.add_child(jet)
+	else:
+		jet.free()
 
 
 static func _is_jet(kind: String) -> bool:
@@ -265,12 +299,45 @@ static func _is_jet(kind: String) -> bool:
 static var _jets := {}  # kind -> whether it is a jet (_is_jet)
 
 
-## Starts making the parked jets among `items` (a base's furniture) on worker threads: the flight's start, chosen in
-## the mission screens (terrain_preload.gd), so the build finds them made.
+## Starts making the parked jets and the shelters among `items` (a base's furniture) on worker threads: the flight's
+## start, chosen in the mission screens (terrain_preload.gd), so the build finds them made.
 static func make_ahead(items: Array) -> void:
 	for f: Dictionary in items:
 		if f.has("kind") and _is_jet(String(f.kind)):
 			_jet_ready(String(f.kind))
+		elif f.get("kind") == "shelter":
+			_shelter_ready(_shelter_kind(f.size))
+
+
+## The furniture kind of a shelter of `size` [length, width] (m): one mesh per size.
+static func _shelter_kind(size: Array) -> String:
+	return "shelter %d %d" % [roundi(float(size[0])), roundi(float(size[1]))]
+
+
+## Whether the meshes of shelter `kind` (_shelter_kind()) are made; starts making them on a worker thread the first time
+## (50 ms of a frame each on the Iris Xe laptop; headless at once: Gltf.ahead says why).
+static func _shelter_ready(kind: String) -> bool:
+	if _shelter_meshes.has(kind):
+		return true
+	if not _shelter_jobs.has(kind):
+		var lw := kind.split(" ")
+		var out := []
+		var task := func(): out.append_array(_shelter(float(lw[1]), float(lw[2])))
+		if not Gltf.ahead:
+			task.call()
+			_shelter_meshes[kind] = out
+			return true
+		_shelter_jobs[kind] = [WorkerThreadPool.add_task(task, false, "shelter"), out]
+	var job: Array = _shelter_jobs[kind]
+	if not WorkerThreadPool.is_task_completed(job[0]):
+		return false
+	WorkerThreadPool.wait_for_task_completion(job[0])
+	_shelter_meshes[kind] = job[1]
+	_shelter_jobs.erase(kind)
+	return true
+
+
+static var _shelter_jobs := {}  # _shelter_kind() -> [task id, its meshes once done]
 
 
 ## The night lights the furniture carries (airbase_lights.gd): [engine point, metres above the ground, colour]. A
@@ -305,7 +372,7 @@ static func _shelters(root: Node3D, key: String, at: Array) -> void:
 		group = Node3D.new()
 		group.name = "shelter"
 		root.add_child(group)
-	var meshes := _shelter(l, w)
+	var meshes: Array = _shelter_meshes[key]
 	for k in 2:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -414,11 +481,8 @@ static func _mesh(kind: String) -> Mesh:
 ## the sides on their rails under a track beam, a lamp over the door, and a back wall with an exhaust opening to one
 ## side (Ramon's and Uvda's shelters: modern-iaf/docs/base-furniture.md section 5); the inside (seen near) is the
 ## ribbed steel liner on its straight side walls, its hanging lamps, the floor, its markings and the ground equipment
-## by the walls. Kept per size.
+## by the walls. On a worker thread (_shelter_ready).
 static func _shelter(l: float, w: float) -> Array:
-	var key := Vector2(l, w)
-	if _shelter_meshes.has(key):
-		return _shelter_meshes[key]
 	var h := w * ARCH_RISE
 	var ai := w / 2 - SHELL
 	var hi := h - SHELL
@@ -631,8 +695,7 @@ static func _shelter(l: float, w: float) -> Array:
 		z += LAMP_EVERY
 	_kit(ins, ai, hi, wi, zb, zw, ow)
 	var inside := ins.commit()
-	_shelter_meshes[key] = [shell, inside]
-	return _shelter_meshes[key]
+	return [shell, inside]
 
 
 ## The earth's height at `x` over a shelter of half width `a`, its crown `h`: from a metre under the ground at the
@@ -765,7 +828,7 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3
 
 
 ## The fence along the base's outline: posts every FENCE_POST m and a grey mesh between them, as one mesh.
-static func _fence(line: PackedVector3Array) -> MeshInstance3D:
+static func _fence(line: PackedVector3Array) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in line.size() - 1:
@@ -778,9 +841,13 @@ static func _fence(line: PackedVector3Array) -> MeshInstance3D:
 		var steps := maxi(1, int(a.distance_to(b) / FENCE_POST))
 		for k in steps:
 			_box(st, a.lerp(b, float(k) / steps) + Vector3(0, FENCE_H / 2, 0), Vector3(0.1, FENCE_H, 0.1), SHADOW)
+	return st.commit()
+
+
+static func _fence_node(mesh: ArrayMesh) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "fence"
-	mi.mesh = st.commit()
+	mi.mesh = mesh
 	var m := _material()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	m.albedo_color = Color(1, 1, 1, 0.45)
@@ -859,8 +926,12 @@ static func _jet_ready(kind: String) -> bool:
 	return true
 
 
-## Waits for the parked jets still being made (at exit, see Gltf.finish_ahead).
+## Waits for the parked jets, the shelters and the fence still being made (at exit, see Gltf.finish_ahead).
 static func finish_jets() -> void:
+	_finish_fence()
+	for kind in _shelter_jobs:
+		WorkerThreadPool.wait_for_task_completion(_shelter_jobs[kind][0])
+	_shelter_jobs.clear()
 	for kind in _jet_tasks:
 		if _jet_tasks[kind] >= 0:
 			WorkerThreadPool.wait_for_task_completion(_jet_tasks[kind])

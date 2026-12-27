@@ -3,6 +3,9 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **A steady frame on the Iris Xe (2026-12-27):** no freeze when another base becomes the nearest one (longest frame of
+  a minute's flight 558 → 64 ms), the GPU's frame 47 → 34 ms in the F-16I, 44 → 26 in the F-15I, 42 → 26 in the F-35I
+  at 1920 × 1080 with the same picture ([rendering.md](../../docs/rendering.md) §1.10).
 - **The F-35I's cockpit at the F-15s' level (2026-12-27, the user: "can we add a task to try to make the Adir cockpit
   into F15I/F16 level?"; [../../docs/f35i.md](../../docs/f35i.md) §4.6):** grey structure with black inserts in worn
   paint, daylight shaded by the hood and the sills, a cloth seat with straps, new grips, pedestal foot, bow handles and
@@ -2427,3 +2430,5 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The airbases' open points** ([airbases.md](airbases.md) §9): the towers of Ramon, Hatzerim and Ramat David (their
   reference points stand in), one taxi hub per base. The temp-root run of item F finds any read of the
   original's data still left.
+- **The frame on the Iris Xe** ([rendering.md](../../docs/rendering.md) §1.10): the scripts' 15–25 ms a frame (the
+  HUD's arcs, the tactical display's lines, the switches' states) and the options that would change the look.

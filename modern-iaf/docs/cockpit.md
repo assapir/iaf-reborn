@@ -1483,6 +1483,9 @@ model (with the 3D cockpit, the HUD glass, the stores and the lights on it) in i
   run-to-run noise (32–42 fps either way on the Iris Xe); the 2D layers (the HUD symbology,
   the night vision goggles) lie over both as before; the quad is on the clouds' layer, which the EO sensor's camera
   leaves out, so the TV picture on the MFD shows no cockpit;
+- a second quad hides the flight's world where that picture is opaque (`cockpit_mask.gdshader`), so the ground behind
+  the panel is not shaded: 6–8 ms of the Iris Xe's frame, the picture the same
+  ([rendering.md](../../docs/rendering.md) §1.10);
 - the HUD's clip and the screens' clicks project through that world's camera (`cockpit3d.gd` `camera`), the wingtip
   vapour takes the cockpit's place in the flight's world (`terrain_view.gd` `vapour_state`).
 

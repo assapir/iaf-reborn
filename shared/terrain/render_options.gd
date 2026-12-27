@@ -340,6 +340,15 @@ static func haze_factor(alt: float) -> float:
 	return (1.0 - exp(-x)) / x
 
 
+## The haze's density changes by this share at once (under 0.2 % of a pixel's colour, half an 8-bit step).
+const FOG_STEP := 0.005
+
+
+## Whether `to` is more than `step` (an 8-bit one) from `was` in a channel.
+static func colour_step(was: Color, to: Color, step := 1.0 / 255.0) -> bool:
+	return maxf(maxf(absf(was.r - to.r), absf(was.g - to.g)), absf(was.b - to.b)) > step
+
+
 ## Per frame with the camera's position: the atmospheric sky's altitude, its overcast in the rain (Weather.grey()), the
 ## haze's density by altitude when dry, and the surface types for the close up and the water.
 static func update_view(env: Environment, cam: Vector3, terrain: Node) -> void:
@@ -353,7 +362,10 @@ static func update_view(env: Environment, cam: Vector3, terrain: Node) -> void:
 		if mat.get_shader_parameter("overcast") != overcast:
 			mat.set_shader_parameter("overcast", overcast)
 		if Weather.level().is_empty():
-			env.fog_density = float(env.get_meta("original_sky").fog_density) * haze_factor(cam.y)
+			# In steps of FOG_STEP: each write re-renders the sky's radiance (Godot 4.8).
+			var density := float(env.get_meta("original_sky").fog_density) * haze_factor(cam.y)
+			if absf(density - env.fog_density) > FOG_STEP * env.fog_density:
+				env.fog_density = density
 	if (terrain_detail > 0.0 or terrain_water > 0.0 or ground_tex > 0.0) and terrain != null:
 		_update_surface(Vector2(cam.x, cam.z), terrain)
 	if ir_drawn and terrain != null:

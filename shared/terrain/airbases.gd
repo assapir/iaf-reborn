@@ -26,6 +26,8 @@ static var _loaded_moved := false
 static var _current := -1
 static var _origin := Vector2(INF, INF)
 static var _on := false
+## Whether the next base is made at once (a flight's loading: apply()), not over the next frames.
+static var _at_once := false
 ## The nearest base's taxiway signs (Modern IAF's airbases.json `signs`, sign_boards.gd board()): their node under the
 ## terrain, the base and origin they were placed for, and the signs still waiting for the ground's height.
 static var _signs: Node3D
@@ -35,6 +37,11 @@ static var _signs_waiting := []
 static var _furniture: Node3D
 static var _furniture_waiting := []
 static var _fence_waiting := []
+## The mask being made on a worker thread (_mask): its file and task, [] = none; then the file's texture.
+static var _mask_job := []
+static var _mask_made := {}
+## The signs of a base met in flight are stood up in about this long a frame (ms).
+const SIGNS_MS := 1.0
 
 
 ## The bases (airbases.json's list; [] when it was not converted).
@@ -95,6 +102,7 @@ static func apply() -> void:
 	_on = Settings.airbases == "detailed" or Settings.sync_bases()
 	RenderingServer.global_shader_parameter_set("terrain_airbases", 1.0 if _on else 0.0)
 	_current = -1
+	_at_once = true
 	if not _on:
 		RenderingServer.global_shader_parameter_set("airbase_info", Vector4.ZERO)
 
@@ -113,11 +121,15 @@ static func update_view(cam: Vector3, terrain: Node) -> void:
 		if d < best_d:
 			best_d = d
 			best = i
-	_update_signs(best, terrain.world_origin, terrain)
+	var at_once := _at_once
+	_at_once = false
+	_update_signs(best, terrain.world_origin, terrain, at_once)
 	if not _on:
 		return
 	if best == _current and o == _origin:
 		return
+	if best >= 0 and not _mask_ready(_bases[best], at_once):
+		return  # the last base's paint stays until then: the next one is as far away
 	_current = best
 	_origin = o
 	if best < 0:
@@ -129,18 +141,12 @@ static func update_view(cam: Vector3, terrain: Node) -> void:
 ## The base's mask and data textures (Godot X east, Z south, relative to the flight's world origin).
 static func _select(b: Dictionary, o: Vector2) -> void:
 	var m: Dictionary = b.mask
-	var img := Img.load_image(_mask_file(b), true)
-	# World scale Real: the 1998 runways' paved part beyond the real width is ground (as for the flight model).
-	var cut := IafBases.moved_mask(String(b.name)) if b.has("mask_affine") else PackedByteArray()
-	if img != null and not img.is_empty() and cut.size() == 3 * img.get_width() * img.get_height():
-		img = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGB8, cut)
-	if img == null or img.is_empty():
+	var mask: ImageTexture = _mask_made.get(_mask_file(b))
+	_mask_made.clear()
+	if mask == null:
 		RenderingServer.global_shader_parameter_set("airbase_info", Vector4.ZERO)
 		return
-	img.convert(Image.FORMAT_RGB8)
-	if not img.has_mipmaps():
-		img.generate_mipmaps()
-	RenderingServer.global_shader_parameter_set("airbase_mask", ImageTexture.create_from_image(img))
+	RenderingServer.global_shader_parameter_set("airbase_mask", mask)
 	var w_m: float = float(m.w) * float(m.px_m)
 	var h_m: float = float(m.h) * float(m.px_m)
 	# The mask's uv = M · (x, z) + offset (Godot x, z from the world origin): the game point G of a scene point is
@@ -176,6 +182,51 @@ static func _select(b: Dictionary, o: Vector2) -> void:
 	RenderingServer.global_shader_parameter_set("airbase_info", Vector4(b.runways.size(), taxi, float(m.px_m), 0))
 
 
+## Whether base `b`'s mask texture is made. A worker thread makes it (about 0.25 s: Ramon's is 3159 × 4004); `wait` for
+## it (the flight's loading), as headless does (Gltf.ahead says why).
+static func _mask_ready(b: Dictionary, wait: bool) -> bool:
+	var file := _mask_file(b)
+	# While the task runs, _mask_made is its own.
+	if _mask_job.is_empty() and _mask_made.has(file):
+		return true
+	if _mask_job.is_empty():
+		# World scale Real: the 1998 runways' paved part beyond the real width is ground (as for the flight model).
+		var cut := IafBases.moved_mask(String(b.name)) if b.has("mask_affine") else PackedByteArray()
+		var task := _mask_task.bind(file, Img.take(file, true), cut)
+		_mask_made.clear()
+		if not BaseFurniture.Gltf.ahead:
+			task.call()
+			return true
+		_mask_job = [file, WorkerThreadPool.add_task(task, false, "base mask")]
+	if not wait and not WorkerThreadPool.is_task_completed(_mask_job[1]):
+		return false
+	finish_mask()
+	return _mask_made.has(file) or _mask_ready(b, wait)  # another base's: its own is started
+
+
+## Waits for the mask being made (at exit, see Gltf.finish_ahead).
+static func finish_mask() -> void:
+	if not _mask_job.is_empty():
+		WorkerThreadPool.wait_for_task_completion(_mask_job[1])
+		_mask_job = []
+
+
+## The mask `file` (`img`: decoded ahead, or null) as a texture with its mipmaps, `cut` in place of its pixels where it
+## holds as many. RGBA8, which the GPU has: from RGB8 the upload converts it on the main thread.
+static func _mask_task(file: String, img: Image, cut: PackedByteArray) -> void:
+	if img == null:
+		img = Img.load_image(file, true)
+	if img != null and not img.is_empty() and cut.size() == 3 * img.get_width() * img.get_height():
+		img = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGB8, cut)
+	var tex: ImageTexture = null
+	if img != null and not img.is_empty():
+		img.convert(Image.FORMAT_RGBA8)
+		if not img.has_mipmaps():
+			img.generate_mipmaps()
+		tex = ImageTexture.create_from_image(img)
+	_mask_made[file] = tex  # read once the task is waited for
+
+
 ## Base `b`'s mask image file.
 static func _mask_file(b: Dictionary) -> String:
 	return Settings.converted("terrain".path_join(String(b.mask.file)))
@@ -191,8 +242,8 @@ static func _has_signs() -> bool:
 
 
 ## The signs of base `best` (−1: none) under `terrain`, placed again when the base or the world origin changes; each
-## stands on the ground once its height is loaded.
-static func _update_signs(best: int, o: Vector2, terrain: Node) -> void:
+## stands on the ground once its height is loaded, `at_once` or SIGNS_MS of them a frame.
+static func _update_signs(best: int, o: Vector2, terrain: Node, at_once: bool) -> void:
 	var key := "%d %s %s" % [best, terrain.shader_origin(), terrain.get_instance_id()]
 	if key != _signs_key:
 		_signs_key = key
@@ -228,7 +279,11 @@ static func _update_signs(best: int, o: Vector2, terrain: Node) -> void:
 	if _signs_waiting.is_empty() or not is_instance_valid(_signs):
 		return
 	var left := []
+	var until := Time.get_ticks_usec() + int(SIGNS_MS * 1000.0)
 	for s: Dictionary in _signs_waiting:
+		if not at_once and Time.get_ticks_usec() > until:
+			left.append(s)
+			continue
 		var p := _godot(s.at, o)
 		var h = terrain.height_at(Vector3(p.x, 0, p.y))
 		if h == null:

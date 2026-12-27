@@ -136,7 +136,8 @@ func run() -> void:
 	var fur: Node3D = null
 	for _k in 300:
 		fur = bases._furniture
-		if is_instance_valid(fur) and fur.get_node_or_null("fence") != null:
+		# All in (base_furniture.gd DONE: the parked jets' numbers come one a frame) and the fence.
+		if is_instance_valid(fur) and fur.has_meta("done") and fur.get_node_or_null("fence") != null:
 			break
 		await process_frame
 	check(is_instance_valid(fur), "Ramon: its furniture stands on the ground")

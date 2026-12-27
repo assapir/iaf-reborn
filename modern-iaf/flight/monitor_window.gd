@@ -42,6 +42,7 @@ var _vclouds: Node
 var _ck_vp: SubViewport
 var _ck_cam: Camera3D
 var _ck_quad: MeshInstance3D
+var _ck_mask: MeshInstance3D  # hides this view's world under the cockpit (cockpit_origin.gd mask())
 
 
 ## The monitors' desktop rectangles, in the system's order.
@@ -292,9 +293,12 @@ func _cockpit(near: float, far: float, v: PackedFloat64Array) -> void:
 		_ck_cam.current = true
 		_ck_quad = co.overlay(_ck_vp.get_texture(), _cloud_bit)
 		cam.add_child(_ck_quad)
+		_ck_mask = co.mask(_ck_vp.get_texture(), _cloud_bit)
+		cam.add_child(_ck_mask)
 	if _ck_vp == null:
 		return
 	_ck_quad.visible = on
+	_ck_mask.visible = on and co.masks(cam.get_viewport())
 	_ck_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	if not on:
 		return

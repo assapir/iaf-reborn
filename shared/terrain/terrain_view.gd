@@ -946,12 +946,13 @@ func _update_time_of_day(cam: Camera3D) -> void:
 		var sun := $Sun as DirectionalLight3D
 		var d: Vector3 = _tod_sun.dir
 		var sd := Vector3(d.x, d.z, -d.y)
-		sun.basis = Basis.looking_at(sd, Vector3.UP if absf(sd.y) < 0.99 else Vector3.FORWARD)
+		if _sun_moved(sun, sd, _tod_sun.color):
+			sun.basis = Basis.looking_at(sd, Vector3.UP if absf(sd.y) < 0.99 else Vector3.FORWARD)
+			sun.light_color = _tod_sun.color
 		# The scenery's walls away from the sun darker (scenery_palette.gdshaderinc wall_shade): toward the sun, level.
 		RenderingServer.global_shader_parameter_set(
 			"scenery_sun", Vector3.ZERO if _tod_sun.night else Vector3(-sd.x, 0.0, -sd.z)
 		)
-		sun.light_color = _tod_sun.color
 		sun.sky_mode = (
 			DirectionalLight3D.SKY_MODE_LIGHT_ONLY if _tod_sun.night else DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 		)
@@ -986,18 +987,25 @@ func _update_time_of_day(cam: Camera3D) -> void:
 	if fog.a == 0.0:
 		fog = TimeOfDay.fog(_tod_colors, rad_to_deg(atan2(f.x, -f.z)), float(_tod_sun.sun_az))
 	fog = Weather.fog_tint(fog)
-	env.fog_light_color = fog
+	if RenderOptions.colour_step(env.fog_light_color, fog):  # each write re-renders the sky's radiance too (Godot 4.8)
+		env.fog_light_color = fog
 	# Writing the sky material re-renders the sky's radiance (the ambient light) that frame: ≈ 1–4 ms on an Iris Xe,
 	# so only when the colour changed by more than an 8-bit step (turning), not every frame.
 	var mat2 = env.sky.sky_material if env.sky != null else null
-	var was: Color = mat2.sky_horizon_color if mat2 is ProceduralSkyMaterial else Color()
-	if (
-		mat2 is ProceduralSkyMaterial
-		and maxf(maxf(absf(was.r - fog.r), absf(was.g - fog.g)), absf(was.b - fog.b)) > 1.0 / 255.0
-	):
+	if mat2 is ProceduralSkyMaterial and RenderOptions.colour_step(mat2.sky_horizon_color, fog):
 		mat2.sky_horizon_color = fog
 		mat2.ground_horizon_color = fog
 		mat2.ground_bottom_color = fog
+
+
+## Whether the sun goes to direction `dir` in `color`: each move re-renders the radiance of the flight's and the
+## cockpit's sky over the next frames (2 × 2–3 ms of the GPU on an Iris Xe; docs/rendering.md §1.10), so in steps too
+## small to see: SUN_STEP (12 s of the real sun) or a step of its colour.
+const SUN_STEP := deg_to_rad(0.05)
+
+
+func _sun_moved(sun: DirectionalLight3D, dir: Vector3, color: Color) -> bool:
+	return (-sun.basis.z).angle_to(dir) > SUN_STEP or RenderOptions.colour_step(sun.light_color, color, 0.5 / 255.0)
 
 
 ## Detailed night lights at night: the moon lights the ground from its spot in the sky, the stars and the moon show,

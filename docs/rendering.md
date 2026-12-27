@@ -516,6 +516,8 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   | `shared/terrain/airbase_lights.gd` | an airbase's mast search, one per base | `AirbaseLights._exit_tree` |
   | `shared/terrain/terrain.gd` | the terrain's decode tasks, up to `max_jobs` | `Terrain._exit_tree` → `_stop_jobs` |
   | `shared/terrain/scenery.gd` | the scenery's cell reads, up to `MAX_JOBS` | `Scenery._exit_tree` → `_stop_jobs` |
+  | `shared/terrain/base_furniture.gd` | a parked jet, a size of shelter, the fence | `BaseFurniture.finish_jets` from `Settings`' quit path |
+  | `shared/terrain/airbases.gd` | the nearest base's mask, one at a time | `Airbases.finish_mask` from `Settings`' quit path |
   | `modern-iaf/menu/briefing_map.gd` | the briefing map's tile decodes, up to `TILE_JOBS` | its `_exit_tree` |
 
   Two gaps were closed on 2026-11-09. The preload terrain's `prepare()` had no waiter: a quit from the mission
@@ -752,8 +754,8 @@ the loading screen (the bench marks each frame "loading" or "first flying"); wha
   and RWR art (the default cockpit had taken the prefetched copy), parsed the F-16 model for the borrowed pilot (its
   file has the F-16D as detailed stand-in, so the list skipped it) and its two store models, and every start read the
   cloud, trail, flare, chaff and afterburner art (the afterburner once per flame and AI jet). All now decode on worker
-  threads on the mission screens (§1.5 table); the afterburner art is read once. Left: the airbase mask (Airbases
-  Detailed, the nearest base, also chosen in flight) and two small menu images.
+  threads on the mission screens (§1.5 table); the afterburner art is read once. The airbase mask (Airbases
+  Detailed, the nearest base) is made on a worker in flight too (§1.10). Left: two small menu images.
 
 | | F-16D before | F-16D after | F-35I before | F-35I after |
 |---|---|---|---|---|
@@ -1285,6 +1287,90 @@ Tried and dropped (2026-11-09 to 2026-11-13): the photo's detail gain (the globa
 in Modern IAF): the luminance of the band between the photo's ≈ 4 m and ≈ 32 m means raised by that factor, for the
 sim's Survey photo flattened by its colour match to Sentinel-2. It turned the Judean hills' scrub into a gold-black
 speckle; the user's verdict and the pictures in modern-iaf/docs/terrain.md §15.
+
+### 1.10 A frame's cost on the Iris Xe (Modern IAF)
+
+Measured 2026-12-27 on the laptop (Intel Iris Xe) at 1920 × 1080 with the default graphics, vsync off, no other render
+running (load 1–3), with `modern-iaf/tests/_jet_cost_bench.gd`: a jet put in the air by the bench, then on autopilot at
+15,000 ft for up to a minute. Combat and the floating origin's move (§11) are not measured.
+`BENCH_SPIKES=<ms>` names the long frames (`DEBUGINFOD_URLS=` empty keeps a crash's backtrace from downloading 1.4 GB of
+symbols); `BENCH_PROF=1` or `gpu` with `tools/gd_profile.py` names their functions or the GPU's passes. An empty project
+in the same hidden window has no long frame.
+
+**The freeze.** A base that becomes the nearest one within 32 km comes in (§7), in the bench as on any route past a
+base. Built in one frame it took 558 ms: its paved mask read, mipmapped and uploaded (237 ms), the fence of 5,021 posts
+(about 200 ms) and 92 signs (30 ms). Then came frames of 60–130 ms for each size of shelter and for the parked jets'
+tail numbers. Now worker threads make the mask (`airbases.gd` `_mask_task`), the fence and the shelters
+(`base_furniture.gd`), the signs take `SIGNS_MS` of a frame, and one parked jet a frame gets its number. While the
+flight loads, the mask is waited for. Test: `modern-iaf/tests/test_base_arrival.gd`.
+
+| flight | median | longest frame |
+|---|---|---|
+| F-16I, before (40 s) | 38.9 ms | 558 ms |
+| F-16I, after (60 s) | 30.1 ms | 64 ms |
+| F-15I, after (60 s) | 29.4 ms | 69 ms |
+| F-16I at 500 ft and 600 kt, Nevatim to Hatzerim (34 km), before | 40.1 ms | 604 ms |
+| the same, after | 34.7 ms | 109 ms |
+
+Low down the GPU takes 32.1 ms a frame in place of 38.0 (medians). Hatzerim becomes the nearest base 17.3 km out; its
+fence, mask, furniture and signs are all in 450 m later, at 16.8 km.
+
+**The GPU by pass** (ms a frame, F-16I in flight; the visual profiler):
+
+| pass | before | after |
+|---|---|---|
+| flight: opaque | 29.69 | 20.45 |
+| flight: sky's radiance ("Setup Sky") | 2.39 | under 0.01 |
+| flight: depth pre-pass | 1.32 | 2.48 |
+| flight: shadows | 0.76 | 0.72 |
+| flight: sky, transparent | 1.27 | 1.14 |
+| flight: MSAA resolve, exposure, tonemap | 1.70 | 2.37 |
+| cockpit: sky's radiance | 2.38 | 0.05 |
+| cockpit: depth, opaque, transparent | 4.41 | 4.18 |
+| cockpit: shadows | 1.12 | 1.06 |
+| cockpit: resolve, tonemap | 0.60 | 0.58 |
+| displays, final canvas, the rest | 1.0 | 0.9 |
+| **all** | **46.7** | **34.0** |
+
+The whole GPU time in the other jets went from 43.7 to 26.1 ms (F-15I) and from 42.2 to about 26 ms (F-35I).
+
+- **The cockpit's mask** (`cockpit_mask.gdshader`, `cockpit_origin.gd` `mask()`). The cockpit is a picture laid over the
+  flight's view, so the ground behind the panel was shaded and then covered. A quad at the near plane now covers the
+  pixels where that picture is opaque, a margin of 0.4 % of the view (8 pixels at least) inside its edges, because the
+  heat haze and the half-size clouds read there. Off with TAA, FSR 2 and MetalFX temporal, which read the depth and the
+  motion under the cockpit, and with the volumetric clouds, whose history goes by the depth. Checked with the flight
+  paused, mask on and off, byte for byte the same: F-15I, F-15C and F-35I ahead, down and at night, the F-35I's helmet
+  video, the F-15I upscaled. The goggles have noise of their own: on and off differ about as much as two pictures with
+  it on.
+- **The sky's radiance.** Godot 4.8 renders it again after any write to the fog's colour or density, or a turn of the
+  sun. Both were written every frame, and once a second to the cockpit's own environment, whose fog is off. They are
+  written in steps too small to see: an 8-bit step of the fog's colour, 0.5 % of its density, 0.05° of the sun (12 s of
+  its real path). Measured in the F-16I with the clock run at a second or two a frame, the sun from 16° up to 2° down
+  at dawn and dusk, and in a climb through the haze: the picture's mean changes by at most 0.4 of 255 levels from one
+  frame to the next, but for the change to the night's sky, which is the same without the steps.
+- **The ground's shader** is the rest: without the terrain the opaque pass is 0.9 ms. No single part stands out: each of
+  far detail, ground textures, roads, airbases, terrain close up, warm tone and water, switched off alone, gives 1.4 ms
+  or less. MSAA 4× about doubles it, also with a shader that only reads the photo (5.5 → 11.8 ms). The view draws
+  294,000 triangles, so the likely cause is triangles near a pixel in size, each shaded at its edges (inferred; open).
+  The scenery costs nothing measurable from 15,000 ft.
+
+**Would change the look, not built** (F-16I, flight frozen, of 33–34 ms; two runs):
+
+| option | GPU gain |
+|---|---|
+| MSAA 2× in place of 4× | 4–7 ms |
+| no MSAA, FXAA | 12 ms |
+| no MSAA | 13 ms |
+| Upscaling Quality (0.77) | 1.5–3.5 ms |
+| Upscaling Balanced (0.67) | 5–7 ms |
+| no shadows | 1–2 ms |
+
+**Left.** The scripts take 15–25 ms a frame. The largest single costs are the HUD's arcs (56 calls of Godot's
+anti-aliased arc, about 2.5 ms under the profiler), the tactical display's clipped lines, and the switches' states (100
+controls, 2.5 ms). Each needs a batched call in Rust, and fewer points in the arcs would change their look. The
+terrain's image reading and texture compression run on worker threads, not in the frame; while four of them run,
+frames are longer (not measured apart). Compressing Modern IAF's 11,000 tiles at setup would end that, for about 7.7 GB
+of disk.
 
 ## 2. Cloud layer (Graphics TEXTURED SKY, docs/front-end.md §12.4)
 

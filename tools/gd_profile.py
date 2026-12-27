@@ -6,6 +6,10 @@
 #   python3 -I tools/gd_profile.py PORT OUT &   then the game, which turns the profilers on itself:
 #   EngineDebugger.profiler_enable("servers", true, [1000, true]); EngineDebugger.profiler_enable("scripts", true, [1000, true])
 # (modern-iaf/tests/_big_fight_profile.gd).
+# profiler_enable("visual", true) adds the passes the renderer draws (each viewport's shadows, sky, opaque …), their
+# CPU and GPU time a frame by Godot's own timestamps; EngineDebugger.send_message("bench:mark", [name]) starts a new
+# table of them.
+# A third argument, ms, lists every frame longer than that with its ten longest functions by self time (a freeze).
 import socket, struct, sys, collections
 def rd(b, o):
     h = struct.unpack_from('<I', b, o)[0]; o += 4
@@ -60,9 +64,12 @@ def rd(b, o):
     raise ValueError('type %d' % t)
 port = int(sys.argv[1])
 out = sys.argv[2]
+long_ms = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+longs = []
 s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(('127.0.0.1', port)); s.listen(1)
 c, _ = s.accept(); buf = b''
 sig = {}; agg = collections.defaultdict(lambda: [0, 0.0, 0.0]); frames = 0; ftime = collections.defaultdict(float); kinds = collections.Counter()
+tables = [['', 0, collections.defaultdict(lambda: [0.0, 0.0, 0])]]
 srv = collections.defaultdict(float)
 while True:
     d = c.recv(1 << 20)
@@ -77,6 +84,20 @@ while True:
         name = v[0]; kinds[name] += 1; data = v[2] if len(v) > 2 else None
         if name == 'servers:function_signature':
             for i in range(0, len(data), 2): sig[data[i + 1]] = data[i]
+        elif name == 'bench:mark':
+            tables.append([str(data[0]), 0, collections.defaultdict(lambda: [0.0, 0.0, 0])])
+        elif name == 'visual:profile_frame':
+            # (name, cpu ms, gpu ms) stamps since the frame's start: "> x" opens a group, "< x" ends it; a pass lasts
+            # from its stamp to the next. Its n-th repeat in a frame is its own row (each viewport draws the same).
+            tables[-1][1] += 1; path = []; seen = collections.Counter(); st = [data[i:i + 3] for i in range(2, len(data) - 2, 3)]
+            for i in range(len(st) - 1):
+                nm = st[i][0]
+                if nm.startswith('> '): path.append(nm[2:])
+                k = ' / '.join(path + ([] if nm[:2] in ('> ', '< ') else [nm]))
+                if nm.startswith('< ') and path: path.pop()
+                seen[(k, nm)] += 1
+                e = tables[-1][2]['%s #%d' % (k, seen[(k, nm)]) + (' (after)' if nm.startswith('< ') else '')]
+                e[0] += st[i + 1][1] - st[i][1]; e[1] += st[i + 1][2] - st[i][2]; e[2] += 1
         elif name == 'servers:profile_frame':
             a = data; frames += 1
             for i, k in enumerate(['frame_time', 'process_time', 'physics_time', 'physics_frame_time', 'script_time']):
@@ -88,13 +109,25 @@ while True:
                 i += nf
             nfun = a[i]; i += 1
             step = 5
+            if long_ms and max(a[1:6]) * 1000 >= long_ms:
+                fs = sorted(((a[i + j + 2] * 1000, a[i + j + 3] * 1000, a[i + j + 1], a[i + j]) for j in range(0, nfun, step)), reverse=True)
+                longs.append((a[0], [x * 1000 for x in a[1:6]], fs[:10]))
             for j in range(0, nfun, step):
                 sid, calls, self_t, tot = a[i + j:i + j + 4]
                 e = agg[sid]; e[0] += calls; e[1] += self_t; e[2] += tot
+frames = max(frames, 1)
 with open(out, 'w') as f:
     f.write('frames %d kinds %s\n' % (frames, dict(kinds)))
     for k, v in ftime.items(): f.write('%s %.3f ms/frame\n' % (k, v / max(frames, 1) * 1000))
     for k, v in sorted(srv.items(), key=lambda x: -x[1])[:30]: f.write('server %s %.3f ms/frame\n' % (k, v / max(frames, 1) * 1000))
+    for what, nf, vis in tables:
+        if nf == 0: continue
+        f.write('gpu_ms/frame cpu_ms/frame frames pass: %s (%d frames, gpu sum %.2f ms)\n' % (what, nf, sum(e[1] for e in vis.values()) / nf))
+        for k, e in vis.items():
+            if e[1] / nf >= 0.02 or e[0] / nf >= 0.1: f.write('%8.2f %8.2f %6d %s\n' % (e[1] / nf, e[0] / nf, e[2], k))
+    for n, t, fs in longs:
+        f.write('LONG frame %d: frame %.0f process %.0f physics %.0f physics frame %.0f script %.0f ms\n' % (n, *t))
+        for st, tt, calls, sid in fs: f.write('    self %.1f total %.1f calls %d %s\n' % (st, tt, calls, sig.get(sid, sid)))
     f.write('self_ms/frame total_ms/frame calls/frame function\n')
     for sid, (calls, st, tt) in sorted(agg.items(), key=lambda x: -x[1][1]):
         f.write('%8.3f %8.3f %8.1f %s\n' % (st / frames * 1000, tt / frames * 1000, calls / frames, sig.get(sid, sid)))

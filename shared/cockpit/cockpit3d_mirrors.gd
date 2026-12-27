@@ -26,8 +26,9 @@ var _tv: Node3D
 var _glass: MeshInstance3D
 var _mat := ShaderMaterial.new()
 var _middle := Vector3.ZERO  # the middle mirror's centre, in the mesh
-var _view := SubViewport.new()
-var _camera := Camera3D.new()
+## Made in _ready: a model without the mirrors' glass is given up before it (setup), and would leave them orphans.
+var _view: SubViewport
+var _camera: Camera3D
 var _t := 0.0
 var _sun_at := Vector3.ZERO  # the sun's direction in the jet's frame in the picture
 var _photo := []  # [the terrain tree, the node] in the shader
@@ -69,6 +70,8 @@ static func _centre(pts: PackedVector3Array) -> Vector3:
 
 func _ready() -> void:
 	process_priority = 11  # after cockpit3d.gd (10): the jet and its parts are placed
+	_view = SubViewport.new()
+	_camera = Camera3D.new()
 	_view.size = JET_PX
 	_view.world_3d = (get_parent() as Node3D).get_world_3d()
 	_view.transparent_bg = true

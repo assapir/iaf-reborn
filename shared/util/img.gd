@@ -46,7 +46,7 @@ static func compress_s3tc(img: Image, normal := false) -> void:
 
 ## An image file as a texture (with mipmaps when asked); null when the file is missing.
 static func load_texture(path: String, mipmaps := false) -> ImageTexture:
-	var img := _take(path, mipmaps)
+	var img := take(path, mipmaps)
 	if img == null:
 		img = _decode(path, mipmaps)
 	return ImageTexture.create_from_image(img) if img != null else null
@@ -54,7 +54,7 @@ static func load_texture(path: String, mipmaps := false) -> ImageTexture:
 
 ## An image file as an Image (prefetch()'s when asked for); null when the file is missing.
 static func load_image(path: String, mipmaps := false) -> Image:
-	var img := _take(path, mipmaps)
+	var img := take(path, mipmaps)
 	return img if img != null else _decode(path, mipmaps)
 
 
@@ -109,7 +109,7 @@ static func _decode(path: String, mipmaps: bool) -> Image:
 
 
 ## prefetch()'s Image (waiting for it if still decoding), null when none was asked for.
-static func _take(path: String, mipmaps: bool) -> Image:
+static func take(path: String, mipmaps: bool) -> Image:
 	var key := "%s|%s" % [path, mipmaps]
 	if not _tasks.has(key):
 		return null

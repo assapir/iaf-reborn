@@ -53,6 +53,7 @@ var _cockpit_env := Environment.new()
 var _sky := Sky.new()
 var _sync_t := INF
 var _quad: MeshInstance3D
+var _mask: MeshInstance3D
 var _probe := MeshInstance3D.new()  # the sharp layer's exposure grey (cockpit_probe.gdshader)
 var _shown: Node3D  # the node whose visibility switches the cockpit world on (own_bc)
 ## While the 3D view is upscaled: the cockpit's picture again at the window's resolution (cockpit_sharp.gdshader), on a
@@ -97,6 +98,9 @@ func setup(world_camera: Camera3D, world_rig: Node3D, sun: DirectionalLight3D, e
 	_quad = overlay(viewport.get_texture(), preload("res://shared/terrain/volumetric_clouds.gd").LAYER)
 	_quad.visible = false
 	world_camera.add_child(_quad)
+	_mask = mask(viewport.get_texture(), _quad.layers)
+	_mask.visible = false
+	world_camera.add_child(_mask)
 	var probe_mat := ShaderMaterial.new()
 	probe_mat.shader = load("res://shared/cockpit/cockpit_probe.gdshader")
 	_probe.mesh = _quad.mesh
@@ -165,6 +169,35 @@ static func overlay(tex: Texture2D, layers: int) -> MeshInstance3D:
 	return q
 
 
+## A full-screen quad on visual layer `layers` that hides the view's world where the cockpit's picture `tex` covers it
+## (cockpit_mask.gdshader): overlay()'s, whose place in the view it shares.
+static func mask(tex: Texture2D, layers: int) -> MeshInstance3D:
+	var q := overlay(tex, layers)
+	q.name = "Mask"
+	q.material_override = ShaderMaterial.new()
+	q.material_override.shader = load("res://shared/cockpit/cockpit_mask.gdshader")
+	q.material_override.set_shader_parameter("cockpit", tex)
+	return q
+
+
+## Whether `vp` may take the mask: not with TAA or a temporal upscaler, whose history of a pixel goes by the depth and
+## the motion under the cockpit, nor with the volumetric clouds, whose history goes by the depth (a head turn would
+## uncover pixels without one). A spatial upscaler works on the finished picture.
+static func masks(vp: Viewport) -> bool:
+	return (
+		not vp.use_taa
+		and Settings.clouds != "volumetric"
+		and (
+			vp.scaling_3d_mode
+			in [
+				Viewport.SCALING_3D_MODE_BILINEAR,
+				Viewport.SCALING_3D_MODE_FSR,
+				Viewport.SCALING_3D_MODE_METALFX_SPATIAL
+			]
+		)
+	)
+
+
 ## The cockpit world is drawn while `node` (own_bc, a child of `rig`) is visible.
 func show_with(node: Node3D) -> void:
 	_shown = node
@@ -187,6 +220,7 @@ func _process(delta: float) -> void:
 	_quad.visible = on
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	var main := get_viewport()
+	_mask.visible = on and masks(main)
 	var sharp: bool = SHARP and on and main.scaling_3d_scale < 1.0
 	if sharp != _probe.visible:
 		_probe.visible = sharp
@@ -253,7 +287,8 @@ func _sync_env(env: Environment) -> void:
 		viewport.world_3d.environment = _cockpit_env
 	for prop in env.get_property_list():
 		var n: String = prop.name
-		if not (prop.usage & PROPERTY_USAGE_STORAGE) or n == "sky" or ENV_OFF.has(n):
+		# The fog's own values too: it is off here, and each change would render the sky's radiance again (Godot 4.8).
+		if not (prop.usage & PROPERTY_USAGE_STORAGE) or n == "sky" or ENV_OFF.has(n) or n.begins_with("fog_"):
 			continue
 		var v = env.get(n)
 		if _cockpit_env.get(n) != v:

@@ -1913,6 +1913,7 @@ func _exit_tree() -> void:
 		["res://shared/terrain/volumetric_clouds.gd", "finish_prepare"],
 		["res://shared/terrain/ground_roads.gd", "finish_open"],
 		["res://shared/terrain/base_furniture.gd", "finish_jets"],
+		["res://shared/terrain/airbases.gd", "finish_mask"],
 	]:
 		load(f[0]).call(f[1])
 	for p in _ahead:
