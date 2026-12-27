@@ -887,7 +887,7 @@ func _draw_fab(g: Rect2) -> void:
 	var rpm := float(st.get("rpm", 0.0))
 	var ab := float(st.get("afterburner", 0.0)) > 0.0
 	var ec := Vector2(8, 7.5)
-	draw_arc(ec, 5.5, deg_to_rad(135), deg_to_rad(405), 24, F.GREEN, F.THIN, true)
+	fmt.arc(ec, 5.5, deg_to_rad(135), deg_to_rad(405), 24, F.GREEN, F.THIN)
 	var a := deg_to_rad(135.0 + 270.0 * clampf(rpm / 1.1, 0.0, 1.0))
 	fmt.line(ec, ec + Vector2(cos(a), sin(a)) * 5.0, F.YELLOW if ab else F.GREEN, F.LINE)
 	fmt.text(Vector2(15, r1), "%d" % int(round(rpm * 100.0)), fs, F.WHITE)

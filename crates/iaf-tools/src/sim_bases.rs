@@ -867,6 +867,62 @@ impl Sign {
     }
 }
 
+/// The way a pilot leaving a parking spot reads a sign (m ahead; degrees off the nose, off the board's face; inferred).
+const READ_OFF_DEG: f64 = 45.0;
+const READ_FACE_DEG: f64 = 60.0;
+/// A sign this near a taxi seems to stand beside it (m; SIGN_EDGE_M to 18 m past it, the taxiway's half width).
+const BESIDE_M: f64 = 45.0;
+
+/// The taxis from the parking spots to the take-off end, `end`, as the jets roll them (`routes`, the spot first).
+struct Taxis {
+    end: String,
+    ways: Vec<Vec<[f64; 2]>>,
+}
+
+impl Taxis {
+    /// Whether `s` names the end beside one of the taxis, facing its jet, where that jet cannot read it from any point
+    /// of its way: another way's sign, just behind the turn onto the leg it faces (Hatzerim's S14, whose jets turned
+    /// onto the long taxiway to 28L past the board of the jets from the north, over 60° off its face).
+    fn strays(&self, s: &Sign) -> bool {
+        s.panels.iter().any(|p| p.style == "direction" && p.text == self.end)
+            && self.ways.iter().any(|w| faces(w, s) && !reads(w, s))
+    }
+}
+
+/// The unit vector a sign faces along.
+fn face(s: &Sign) -> [f64; 2] {
+    let f = s.facing.to_radians();
+    [f.sin(), f.cos()]
+}
+
+fn dot(a: [f64; 2], b: [f64; 2]) -> f64 {
+    a[0] * b[0] + a[1] * b[1]
+}
+
+/// Whether `s` stands beside a leg of the taxi `way`, facing the jet on it (not behind the spot: another spot's sign).
+fn faces(way: &[[f64; 2]], s: &Sign) -> bool {
+    way.windows(2).enumerate().any(|(k, l)| {
+        let t = unit(l[0], l[1]);
+        let behind = k == 0 && dot([s.at[0] - l[0][0], s.at[1] - l[0][1]], t) < -10.0;
+        !behind && seg_dist(s.at, l[0], l[1]) < BESIDE_M && -dot(face(s), t) > READ_OFF_DEG.to_radians().cos()
+    })
+}
+
+/// Whether a jet on the taxi `way` reads `s` from some point of it (every 5 m).
+fn reads(way: &[[f64; 2]], s: &Sign) -> bool {
+    way.windows(2).any(|l| {
+        let t = unit(l[0], l[1]);
+        (0..=(dist(l[0], l[1]) / 5.0) as usize).any(|m| {
+            let m = m as f64 * 5.0;
+            let v = [s.at[0] - l[0][0] - t[0] * m, s.at[1] - l[0][1] - t[1] * m];
+            let (ahead, off) = (dot(v, t), v[0].hypot(v[1]));
+            (READ_FROM_M[0]..=READ_FROM_M[1]).contains(&ahead)
+                && ahead > off * READ_OFF_DEG.to_radians().cos()
+                && -dot(face(s), v) > off * READ_FACE_DEG.to_radians().cos()
+        })
+    })
+}
+
 /// Adds a sign at the first of `spots` (its place, and the centreline point beside it, `Sign::road`) for a jet taxiing
 /// along `d`, or folds it into
 /// one already there. A sign that crowds a sign facing the same way joins it as one array where one of the two is a
@@ -874,8 +930,15 @@ impl Sign {
 /// marking in line with the sign), its direction boards left to right by their turn ("arranged clockwise starting from
 /// the first taxiway on the pilot's left", AIM 2-3-10), the mandatory board inboard, on the taxiway's side (as a
 /// location sign collocated with a holding sign stands outboard of it, AIM 2-3-9; inferred for direction boards).
-/// Otherwise it takes the first of `spots` that crowds none, else it is left out.
-fn place(out: &mut Vec<Sign>, d: [f64; 2], spots: Vec<([f64; 2], [f64; 2], f64)>, panels: Vec<Panel>) -> bool {
+/// Otherwise it takes the first of `spots` that crowds none and strays beside none of the `taxis`, else the first that
+/// crowds none, else it is left out.
+fn place(
+    out: &mut Vec<Sign>,
+    taxis: &Taxis,
+    d: [f64; 2],
+    spots: Vec<([f64; 2], [f64; 2], f64)>,
+    panels: Vec<Panel>,
+) -> bool {
     let facing = grid_deg([-d[0], -d[1]]);
     let Some(&(at, road, read)) = spots.first() else { return false };
     let new = Sign { at, facing, panels, road, read };
@@ -904,12 +967,14 @@ fn place(out: &mut Vec<Sign>, d: [f64; 2], spots: Vec<([f64; 2], [f64; 2], f64)>
             return true;
         }
     }
-    for &(at, road, read) in &spots {
-        let s = Sign { at, road, read, ..new.clone() };
-        if !out.iter().any(|o| o.crowds(&s)) {
-            out.push(s);
-            return true;
-        }
+    let free: Vec<Sign> = spots
+        .iter()
+        .map(|&(at, road, read)| Sign { at, road, read, ..new.clone() })
+        .filter(|s| !out.iter().any(|o| o.crowds(s)))
+        .collect();
+    if let Some(s) = free.iter().find(|s| !taxis.strays(s)).or(free.first()) {
+        out.push(s.clone());
+        return true;
     }
     // Where junctions crowd (Hatzerim's sunshade rows), the first place SIGN_APART_M from every sign: a sign that may
     // stand in another's line of sight beats a junction without one, but never hides a holding sign or stands hidden
@@ -987,6 +1052,7 @@ pub fn signs(b: &Base) -> Vec<Sign> {
             .fold(TAXIWAY_WIDTH_M / 2.0, f64::max)
     };
     let on_runway = |p: [f64; 2]| b.runways.iter().position(|r| r.dist(p) <= r.width / 2.0 + 5.0);
+    let taxis = taxis(b);
     let mut out: Vec<Sign> = Vec::new();
     // Holding: walking each taxiway toward a runway, the point where it comes within HOLD_M of the centreline.
     for (l, w) in &b.taxiways {
@@ -1013,7 +1079,7 @@ pub fn signs(b: &Base) -> Vec<Sign> {
                     continue;
                 }
                 let spots = sign_spots(p, d, w / 2.0, &paved).into_iter().map(|q| (q, p, READ_FROM_M[1])).collect();
-                place(&mut out, d, spots, vec![Panel { style: "mandatory", text, arrow: None }]);
+                place(&mut out, &taxis, d, spots, vec![Panel { style: "mandatory", text, arrow: None }]);
             }
         }
     }
@@ -1167,7 +1233,7 @@ pub fn signs(b: &Base) -> Vec<Sign> {
                 // On the taxi still (no bend between): else the holding sign's array.
                 let on = approach.iter().any(|t| seg_dist(p, t[0], t[1]) < 1.0);
                 let spots = sign_spots(p, dh, half(p), &paved).into_iter().map(|q| (q, p, READ_FROM_M[1])).collect();
-                if on && place(&mut out, dh, spots, boards(dh)) {
+                if on && place(&mut out, &taxis, dh, spots, boards(dh)) {
                     continue;
                 }
             }
@@ -1180,9 +1246,9 @@ pub fn signs(b: &Base) -> Vec<Sign> {
                     spots.extend(sign_spots(p, dh, half(p), &paved).into_iter().map(|q| (q, p, READ_FROM_M[1])));
                 }
             }
-            place(&mut out, dh, spots, boards(dh));
+            place(&mut out, &taxis, dh, spots, boards(dh));
         }
-        place(&mut out, d, spots, boards(d));
+        place(&mut out, &taxis, d, spots, boards(d));
     }
     // A way out that meets its lane at the lane's end (a stub, no choice there): no junction sign is the jet's first,
     // and the next one may stand beside or behind the turn (Hatzerim's spot 4: the holding sign 17 m on, 51° right).
@@ -1219,9 +1285,19 @@ pub fn signs(b: &Base) -> Vec<Sign> {
             .filter(|q| [-2.0, 0.0, 2.0].iter().all(|w| !paved([q[0] + d[1] * w, q[1] - d[0] * w])))
             .map(|q| (q, k0, dist(routed.pts[n], k0)))
             .collect();
-        place(&mut out, d, spots, panels);
+        place(&mut out, &taxis, d, spots, panels);
     }
     out
+}
+
+/// The parking spots' taxis to the take-off end (none where the taxiways do not join them).
+fn taxis(b: &Base) -> Taxis {
+    let (ri, k) = b.main;
+    let ways = routes(b).map_or_else(
+        |_| Vec::new(),
+        |r| b.parking.iter().zip(r.out).map(|(p, w)| std::iter::once(p.at).chain(w).collect()).collect(),
+    );
+    Taxis { end: b.runways[ri].designators[k].clone(), ways }
 }
 
 /// The turn (degrees, positive to the right) of a jet taxiing along the unit `d` onto the unit `o`.
@@ -2460,6 +2536,19 @@ mod tests {
                 passed.iter().any(|s| s.panels.iter().any(|p| p.style == "direction")),
                 "Ramon: no direction sign to 25R: {passed:?}"
             );
+        }
+    }
+
+    /// Every board naming the take-off end that stands beside a parking spot's taxi and faces its jet is readable from
+    /// that taxi (modern-iaf/tests/test_taxi_signs.gd checks the drawn signs, the shelters' walls too).
+    #[test]
+    fn signs_beside_a_taxi_read_from_it() {
+        for b in load(&data()).unwrap() {
+            let taxis = taxis(&b);
+            assert_eq!(taxis.ways.len(), b.parking.len(), "{}", b.icao);
+            for s in signs(&b) {
+                assert!(!taxis.strays(&s), "{} {:?} {:?}: unreadable", b.icao, s.at, s.panels);
+            }
         }
     }
 

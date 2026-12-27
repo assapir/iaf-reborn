@@ -443,7 +443,9 @@ tracker; Modern IAF's F-16s draw the bullseye, the AIFF's replies and the CNTL p
 - `RDY` next to the weapon and above OSB 13 (p. 1-109).
 - A-G gun: `GUN STRF INV`, `51GUN`.
 
-**Master modes:** NAV (shows INV), A-A (MSL; DGFT and MSL override from the throttle), A-G (pp. 1-86, 1-119).
+**Master modes:** NAV (shows INV), A-A (MSL; DGFT and MSL override from the throttle), A-G (pp. 1-86, 1-119). "A second
+depression of the current master mode push-button returns the master mode to NAV" (the MLU guide, p. 29[^mlu1]; built,
+`Modes::icp_button`).
 
 **Driven by** (inferred):
 - The game's 9 stations (0x1c-byte records {type, count, name} at `state+0x3a8`) → stations 1..9; the two text lines

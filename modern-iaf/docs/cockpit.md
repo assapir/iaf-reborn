@@ -550,9 +550,9 @@ The controls of a system the game has work it (2026-11-16; `f16_controls.json` `
 | MASTER ARM (SIMULATE / OFF / MASTER ARM) | MASTER ARM arms; OFF and SIMULATE are safe (SIMULATE's training mode is not modelled) | Shift+A |
 | LASER ARM (OFF / ARM) | ARM lets the targeting pod's laser fire; it starts OFF ([../../docs/mfd.md](../../docs/mfd.md) §9 "Modern MFDs") | Shift+L |
 | EMER JETT | the emergency jettison (`player_weapons.gd` `jettison`) | Shift+C |
-| ICP A-A / A-G | the next air-to-air / air-to-ground store | `]` / `[` |
+| ICP A-A / A-G | the air-to-air / air-to-ground master mode; the button of the mode in use returns to NAV ([../../docs/real-mfd.md](../../docs/real-mfd.md) "Master modes") | - (`]` / `[` step the stores, N is NAV) |
 | MFD BRT (each MFD) | the displays' brightness, at least 10 %: one setting, so the two rockers move together | - |
-| ALT FLAPS (NORM / EXTEND) | the flaps lever | F |
+| ALT FLAPS (NORM / EXTEND) | EXTEND lowers the trailing-edge flaps with the gear handle up, on the same speed schedule ([flight-model.md](flight-model.md) §9.16); it starts at NORM | F |
 | STORES CONFIG (CAT I / CAT III) | the 6-DoF's CAT III limits (flight-model.md §9.11) | Alt+S (record 205) |
 | MANUAL PITCH (MPO, held) | the 6-DoF's manual pitch override | Alt+M held (record 204) |
 | HMCS SYM INT | at OFF the helmet display (looking off the HUD) is dark | - |

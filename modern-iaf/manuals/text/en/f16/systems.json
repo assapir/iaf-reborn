@@ -1937,14 +1937,14 @@
      "node": "a-a",
      "label": "A-A",
      "name": "Air-to-air master mode",
-     "does": "Puts the avionics in the air-to-air master mode; pressed again, back to navigation (inferred).",
+     "does": "Puts the avionics in the air-to-air master mode; pressed again, back to navigation.",
      "sim": "Selects the air-to-air mode; pressed again, it returns to navigation. The key steps the air-to-air weapons."
     },
     {
      "node": "a-g",
      "label": "A-G",
      "name": "Air-to-ground master mode",
-     "does": "Puts the avionics in the air-to-ground master mode; pressed again, back to navigation (inferred).",
+     "does": "Puts the avionics in the air-to-ground master mode; pressed again, back to navigation.",
      "sim": "Selects the air-to-ground mode; pressed again, it returns to navigation. The key steps the air-to-ground weapons."
     },
     {

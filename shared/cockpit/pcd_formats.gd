@@ -48,9 +48,19 @@ const THREAT_CODE := {
 	140: "L"
 }
 
-var ci: CanvasItem
+## The canvas everything is drawn on. The strokes waiting (line, poly, circle …) go down first whenever it is read, so
+## the drawing's order holds; end() leaves none waiting.
+var ci: CanvasItem:
+	get:
+		if _waiting:
+			_waiting = false
+			_strokes.flush(ci.get_canvas_item())
+		return ci
 var cockpit: Control
 var font: Font
+## The antialiased strokes since the last other drawing, one triangle array (crates/iaf-avionics/src/strokes.rs).
+var _strokes := IafStrokes.new()
+var _waiting := false
 ## What the last draw of each format showed (tests): srch {mode, kinds, cursor, no_rad}, asr {name, fov, picture,
 ## kinds}, tsd {link, tracks}, twd {labels, maw}.
 var shown := {}
@@ -104,24 +114,42 @@ func end() -> void:
 
 
 func line(a: Vector2, b: Vector2, col: Color, w := LINE) -> void:
-	ci.draw_line(a, b, col if mono == null else mono, w, true)
+	_waiting = true
+	_strokes.line(a, b, col if mono == null else mono, w)
 
 
 func poly(pts: PackedVector2Array, col: Color, w := LINE, closed := false) -> void:
 	if closed and pts.size() > 0:
 		pts = pts.duplicate()
 		pts.append(pts[0])
-	ci.draw_polyline(pts, col if mono == null else mono, w, true)
+	_waiting = true
+	_strokes.poly(pts, col if mono == null else mono, w)
+
+
+## The runs of `pts` inside `r`, each a poly (the cut itself not drawn).
+func poly_in(r: Rect2, pts: PackedVector2Array, col: Color, w := LINE) -> void:
+	_waiting = true
+	_strokes.clipped(pts, r, col if mono == null else mono, w)
+
+
+## The runs of a circle inside `r`.
+func circle_in(r: Rect2, c: Vector2, rad: float, col: Color, w := LINE) -> void:
+	_waiting = true
+	_strokes.circle_clipped(c, rad, r, col if mono == null else mono, w)
+
+
+func arc(c: Vector2, r: float, from: float, to: float, n: int, col: Color, w := LINE) -> void:
+	_waiting = true
+	_strokes.arc(c, r, Vector2(from, to), n, col if mono == null else mono, w)
 
 
 func circle(c: Vector2, r: float, col: Color, w := LINE) -> void:
-	ci.draw_arc(c, r, 0.0, TAU, maxi(24, int(r * 2.0)), col if mono == null else mono, w, true)
+	arc(c, r, 0.0, TAU, maxi(24, int(r * 2.0)), col, w)
 
 
 func dashed_circle(c: Vector2, r: float, col: Color, w := LINE, dashes := 36) -> void:
-	for i in dashes:
-		var a0 := TAU * i / dashes
-		ci.draw_arc(c, r, a0, a0 + TAU / dashes * 0.55, 4, col if mono == null else mono, w, true)
+	_waiting = true
+	_strokes.dashed_circle(c, r, col if mono == null else mono, w, dashes)
 
 
 func dashed_line(a: Vector2, b: Vector2, col: Color, w := LINE, dash := 3.0) -> void:
@@ -255,27 +283,27 @@ func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
 	var c: Vector2 = place[0]
 	var rad: float = place[1]
 	var mpp: float = place[2]
-	var clip := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 	if show_map and layer == 0:
 		# The map's outlines (grey), cut at the portal's edge (the cut itself not drawn).
-		# Moved and culled in Rust (IafMapClip.rings: the OpenStreetMap map holds some 10,000 points), cut by Godot's line
-		# clip (map_clip.rs says why).
-		for ring in cockpit.map_clip.rings(scope_xform(c, mpp), r):
-			for seg in Geometry2D.intersect_polyline_with_polygon(ring, clip):
-				poly(seg, DARK_GREY, THIN)
+		# In one call: the OpenStreetMap map holds some 10,000 points.
+		_waiting = true
+		_strokes.outline(cockpit.map_clip, scope_xform(c, mpp), r, DARK_GREY if mono == null else mono, THIN)
 	# The rose: ticks every 10°, longer every 30°, numbers every 30° (N E S W letters), rotating with the heading.
 	circle(c, rad, GREY, THIN)
 	dashed_circle(c, rad * 0.5, DARK_GREY, THIN, 48)
 	var h := heading_rad()
+	var labels := []
 	for deg in range(0, 360, 10):
 		var a := deg_to_rad(deg - float(cockpit.state.get("north", 0.0))) - h  # true `deg` as a grid bearing
 		var d := Vector2(sin(a), -cos(a))
 		var long := deg % 30 == 0
 		line(c + d * rad, c + d * (rad - (3.0 if long else 1.6)), GREY, THIN)
-		if long:
+		if long:  # after the ticks: a text ends the strokes' run
 			var lab: String = {0: "N", 90: "E", 180: "S", 270: "W"}.get(deg, "%d" % (deg / 10))
 			var q := c + d * (rad - 6.5)
-			text(q + Vector2(-text_width(lab, 4.2) / 2.0, 1.6), lab, 4.2, GREY)
+			labels.append([q + Vector2(-text_width(lab, 4.2) / 2.0, 1.6), lab])
+	for l in labels:
+		text(l[0], l[1], 4.2, GREY)
 	text(c + Vector2(rad * 0.72, -rad * 0.72), "%d" % int(range_nm), 4.5, CYAN)
 	text(c + Vector2(rad * 0.37, -rad * 0.37), "%d" % int(range_nm / 2.0), 4.0, DARK_GREY.lightened(0.4))
 	# The FLC's layer setting (pcd.rs layers): 1 without the map and the route, 2 the tracks only.
@@ -287,8 +315,7 @@ func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
 	for i in wps.size():
 		var p := to_scope(wps[i].world, c, mpp)
 		if prev != null:
-			for seg in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([prev, p]), clip):
-				poly(seg, WHITE, THIN)
+			poly_in(r, PackedVector2Array([prev, p]), WHITE, THIN)
 		prev = p
 		if r.has_point(p):
 			if i == cockpit.current_waypoint:
@@ -304,16 +331,14 @@ func tsd(r: Rect2, range_nm: float, show_map := true, layer := 0) -> void:
 			continue
 		var rr := float(site.r) / mpp
 		if rr > 0.5:
-			for seg in _arc_clipped(p, rr, clip):
-				poly(seg, RED, THIN)
+			circle_in(r, p, rr, RED, THIN)
 		if r.has_point(p):
 			track(p, "hostile", null, true, 2.2)
 	# Ours, a raid's interception zone the jet is in (cockpit.raid_zone): its ring as a SAM site's (campaign-plan.md
 	# §16.7).
 	var zone: Dictionary = cockpit.raid_zone if layer < 2 else {}
 	if not zone.is_empty():
-		for seg in _arc_clipped(to_scope(zone.pos, c, mpp), float(zone.r) / mpp, clip):
-			poly(seg, RED, THIN)
+		circle_in(r, to_scope(zone.pos, c, mpp), float(zone.r) / mpp, RED, THIN)
 	# The data link's tracks (Modern IAF, ews.gd: the flight's jets with their number, the AWACS's picture by its combat
 	# ID; datalink.rs), under the radar's own.
 	# One symbol per unit: a unit the radar tracks shows as the radar's track (fused; inferred).
@@ -351,15 +376,6 @@ func tsd_place(r: Rect2, range_nm: float) -> Array:
 	var c := Vector2(r.get_center().x, r.position.y + r.size.y * 0.54)
 	var rad := minf(r.size.x * 0.46, minf(c.y - r.position.y, r.end.y - c.y) * 0.95)  # inside a wide portal too
 	return [c, rad, range_nm * 1852.0 / rad]
-
-
-## The arcs of a circle inside the clip polygon.
-func _arc_clipped(c: Vector2, rad: float, clip: PackedVector2Array) -> Array:
-	var pts := PackedVector2Array()
-	for i in 73:
-		var a := TAU * i / 72.0
-		pts.append(c + Vector2(cos(a), sin(a)) * rad)
-	return Geometry2D.intersect_polyline_with_polygon(pts, clip)
 
 
 # --- SRCH / ASR: the radar ---------------------------------------------------------------------------------------
@@ -400,7 +416,7 @@ func radar(r: Rect2) -> void:
 	var ground := mode >= 7
 	var col := GREY if ground else DARK_GREEN.lightened(0.25)
 	for k in [0.25, 0.5, 0.75, 1.0]:
-		ci.draw_arc(apex, rad * k, -PI / 2.0 - half, -PI / 2.0 + half, 32, col, THIN, true)
+		arc(apex, rad * k, -PI / 2.0 - half, -PI / 2.0 + half, 32, col, THIN)
 	for a in [-half, half]:
 		line(apex, apex + Vector2(sin(a), -cos(a)) * rad, col, THIN)
 	dashed_line(apex, apex + Vector2(0, -rad), DARK_GREY.lightened(0.2), THIN)
@@ -577,25 +593,18 @@ func _asr(r: Rect2, rd: Dictionary, ag: Dictionary, nm: float) -> void:
 	box(sq, GREY, THIN)
 	var kinds := []
 	if not fr.is_empty():
-		var clip := PackedVector2Array(
-			[sq.position, Vector2(sq.end.x, sq.position.y), sq.end, Vector2(sq.position.x, sq.end.y)]
-		)
 		if Vector2(fr.sym) == Vector2(66, 109):
 			# NORM: the fan's edges at ±60° and its range arcs (f16_mfd.gd _fan).
 			var apex: Vector2 = xf * Vector2(66, 109)
 			var fan := 94.0 * k
 			for a in [-PI / 3.0, PI / 3.0]:
-				for seg in Geometry2D.intersect_polyline_with_polygon(
-					PackedVector2Array([apex, apex + Vector2(sin(a), -cos(a)) * fan]), clip
-				):
-					poly(seg, GREY, THIN)
+				poly_in(sq, PackedVector2Array([apex, apex + Vector2(sin(a), -cos(a)) * fan]), GREY, THIN)
 			for f in [0.5] if nm <= 10 else [0.25, 0.5, 0.75]:
 				var pts := PackedVector2Array()
 				for i in 25:
 					var a := -PI / 3.0 + 2.0 * PI / 3.0 * i / 24.0
 					pts.append(apex + Vector2(sin(a), -cos(a)) * fan * f)
-				for seg in Geometry2D.intersect_polyline_with_polygon(pts, clip):
-					poly(seg, GREY, THIN)
+				poly_in(sq, pts, GREY, THIN)
 		var any_lock := false
 		for ct in rd.get("contacts", []):
 			var p: Vector2 = xf * Mfd.ag_px(fr, ct.pos)
@@ -701,19 +710,15 @@ func ag_symbols(r: Dictionary, ag: Dictionary, nm: float, ink: Callable, size: f
 ## 5; else three a quarter apart), from (66, 109), cut at the A-G window.
 func ag_fan(nm: float, sc: Color) -> void:
 	var apex := Vector2(66, 109)
-	var rect := PackedVector2Array([Vector2(12, 12), Vector2(120, 12), Vector2(120, 118), Vector2(12, 118)])
+	var rect := Rect2(12, 12, 108, 106)
 	for a in [-PI / 3.0, PI / 3.0]:
-		for seg in Geometry2D.intersect_polyline_with_polygon(
-			PackedVector2Array([apex, apex + Vector2(sin(a), -cos(a)) * 94.0]), rect
-		):
-			poly(seg, sc, THIN)
+		poly_in(rect, PackedVector2Array([apex, apex + Vector2(sin(a), -cos(a)) * 94.0]), sc, THIN)
 	for f in [0.5] if nm <= 10 else [0.25, 0.5, 0.75]:
 		var pts := PackedVector2Array()
 		for i in 25:
 			var a := -PI / 3.0 + 2.0 * PI / 3.0 * i / 24.0
 			pts.append(apex + Vector2(sin(a), -cos(a)) * 94.0 * f)
-		for seg in Geometry2D.intersect_polyline_with_polygon(pts, rect):
-			poly(seg, sc, THIN)
+		poly_in(rect, pts, sc, THIN)
 
 
 func _diamond(p: Vector2, col: Color) -> void:
@@ -1064,7 +1069,7 @@ func efi(r: Rect2, tacan := {}) -> void:
 	var hc := Vector2(c.x, r.end.y + r.size.y * 0.10)
 	var hr := r.size.y * 0.34
 	var hdg: float = cockpit.true_deg(float(st.get("heading", 0.0)))
-	ci.draw_arc(hc, hr, -PI / 2.0 - deg_to_rad(42), -PI / 2.0 + deg_to_rad(42), 32, GREY, THIN, true)
+	arc(hc, hr, -PI / 2.0 - deg_to_rad(42), -PI / 2.0 + deg_to_rad(42), 32, GREY, THIN)
 	for deg in range(int(hdg) - 40, int(hdg) + 41):
 		if posmod(deg, 5) != 0:
 			continue
@@ -1227,8 +1232,8 @@ func engine(r: Rect2) -> void:
 func gauge(c: Vector2, rad: float, f: float, value: String, label: String, col: Color) -> void:
 	var a0 := deg_to_rad(135.0)
 	var span := deg_to_rad(270.0)
-	ci.draw_arc(c, rad, a0, a0 + span, 40, GREY, THIN, true)
-	ci.draw_arc(c, rad - 0.8, a0, a0 + span * clampf(f, 0.0, 1.0), 40, col, BOLD, true)
+	arc(c, rad, a0, a0 + span, 40, GREY, THIN)
+	arc(c, rad - 0.8, a0, a0 + span * clampf(f, 0.0, 1.0), 40, col, BOLD)
 	var a := a0 + span * clampf(f, 0.0, 1.0)
 	line(c, c + Vector2(cos(a), sin(a)) * (rad - 1.5), WHITE, LINE)
 	text(Vector2(c.x - rad, c.y + rad * 0.62), value, 6.5, WHITE, HORIZONTAL_ALIGNMENT_CENTER, 2.0 * rad)

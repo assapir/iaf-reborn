@@ -5,10 +5,10 @@
 # UTM frame (modern-iaf/docs/terrain.md), so the flight streams the sim's theatre (IAF_THEATRE=israel, set by the test;
 # NEEDS DATA without it); the M0 probe (modern-iaf/tests/test_m0_boot.gd) flies it on the sim's own bases.
 # It compiles the data first with the release binary target/release/iaf-sim (tools/test.sh builds it; NEEDS DATA
-# without it). That writes only Modern IAF's own output into the shared assets/ (modern-iaf/docs/data-formats.md):
-# converted/missions/sim.bdb.json, the "sim.bdb" key of converted/objects/objects.json, the own weapons.ibx under
-# converted/own/, converted/modern-iaf/missions/, and (iaf-sim own) about 6 MB of sound clips with their tables in
-# converted/own/resource/soundfiles/ and the key table converted/own/keys.json.
+# without it): its db, own and missions steps, nothing when they are up to date. They write only Modern IAF's own output
+# into the shared assets/ (modern-iaf/docs/data-formats.md): converted/missions/sim.bdb.json, the "sim.bdb" key of
+# converted/objects/objects.json, the own weapons.ibx under converted/own/, converted/modern-iaf/missions/, and about
+# 6 MB of sound clips with their tables in converted/own/resource/soundfiles/ and the key table converted/own/keys.json.
 extends "res://../tests/godot/base.gd"
 
 const MISSIONS := "converted/modern-iaf/missions"
@@ -27,10 +27,19 @@ func run() -> void:
 		await _quit(2)
 		return
 	var out := []
-	var code := OS.execute(bin, ["all", repo.path_join("modern-iaf/data"), a], out, true)
-	check(code == 0, "iaf-sim all compiles the data: %s" % "".join(out).strip_edges())
+	# iaf-sim runs from the repo root; Godot's own folder is the project's.
+	var windows := OS.get_name() == "Windows"
+	for step in ["db", "own", "missions"]:
+		out.clear()
+		var code: int
+		if windows:
+			code = OS.execute("cmd.exe", ["/c", "cd", "/d", repo, "&&", bin, step, a], out, true)
+		else:
+			code = OS.execute("sh", ["-c", "cd '%s' && '%s' %s '%s'" % [repo, bin, step, a]], out, true)
+		check(code == 0, "iaf-sim %s compiles the data: %s" % [step, "".join(out).strip_edges()])
 	var list: Dictionary = settings().load_json(a.path_join(MISSIONS).path_join("missionlist.json"))
-	var sources := Array(DirAccess.get_files_at(repo.path_join("modern-iaf/data/missions"))).filter(
+	var data := repo.path_join("modern-iaf/data")
+	var sources := Array(DirAccess.get_files_at(data.path_join("missions"))).filter(
 		func(f): return f.ends_with(".json")
 	)
 	check(list.size() == sources.size() and list.size() > 0, "a compiled mission per data file: %d" % list.size())
@@ -46,7 +55,8 @@ func run() -> void:
 		var pf: Dictionary = MR.player_flight(m, 1)
 		var obj: Dictionary = MR.bdb_objects(bdb).get(int(pf.get("entity", {}).get("0x2c6", -1)), {})
 		check(int(obj.get("0x5aa", -1)) == 0x1c, "%s: the player's unit %s is a jet" % [name, obj.get("0x514", "?")])
-		var want: String = {"ramon": "f16i", "ramat": "f16", "nevatim": "f35i"}[name.get_slice("_", 0)]
+		var unit: String = settings().load_json(data.path_join("missions/%s.json" % name)).start.unit
+		var want: String = settings().load_json(data.path_join("db/units/%s.json" % unit)).airframe
 		check(
 			String(obj.get("airframe", "")) == want and not settings().airframe_def(want).is_empty(),
 			"%s: the jet's aircraft definition %s" % [name, want]
@@ -56,7 +66,7 @@ func run() -> void:
 		if first.is_empty() or name == FLY:
 			first = {"name": name, "id": int(id), "data": m, "bdb": bdb}
 	var db = Db.create(first.bdb, false)
-	for w in [[25, "20 MM"], [33, "Chaff"], [34, "Flare"], [1001, "AIM-9X"], [1003, "GBU-31"]]:
+	for w in [[25, "20 MM"], [59, "25 MM"], [33, "Chaff"], [34, "Flare"], [1001, "AIM-9X"], [1003, "GBU-31"]]:
 		check(String(db.weapons.get(w[0], {}).get("name", "")) == w[1], "weapon %d = %s" % w)
 	# The compiled weapons.ibx through weapon_db.gd's own reader (the game reads it there once A1's install_dir()
 	# switch lands): every weapon of the bdb has its motion section.

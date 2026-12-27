@@ -127,7 +127,7 @@ pub struct Jet {
     pub tef_deg: f64,
     /// The flaps follow the pilot's flap switch, not the gear handle: down while the switch is down and the calibrated
     /// airspeed is under the first figure, kt; once blown up they come back below the second (the F-15E's 250 / 240
-    /// kt, TO 1F-15E-1). None: [`tef_schedule`] with the gear handle (the F-16s).
+    /// kt, TO 1F-15E-1). None: [`tef_schedule`] with the gear handle, the switch the F-16s' ALT FLAPS.
     pub flap_switch: Option<(f64, f64)>,
     /// The autopilot's flare pulls to at most this pitch, deg; None: the shared ceiling under the 15° tail strike
     /// (`autopilot::FLARE_PITCH_MAX`). The Ra'am's 13°: the F-15E's attitude for aerodynamic braking after the touch
@@ -964,11 +964,11 @@ pub fn by_type(name: &str) -> Option<Jet> {
     }
 }
 
-/// The trailing-edge flaps' command, deg (T.O. GR1F-16CJ-1 p. 1-120): with the gear handle down, `max` (20°) at
-/// all calibrated airspeeds below 240 kt, less above, "nearly/fully retracted at 370 knots" (linear between:
-/// inferred); with the handle up, 0 (the manual's up-and-away schedule by Mach is not public: inferred streamlined).
-pub fn tef_schedule(handle_down: bool, cas_kt: f64, max: f64) -> f64 {
-    if handle_down { max * ((370.0 - cas_kt) / 130.0).clamp(0.0, 1.0) } else { 0.0 }
+/// The trailing-edge flaps' command, deg (T.O. GR1F-16CJ-1 p. 1-120): `down`, the gear handle at DN or ALT FLAPS at
+/// EXTEND, `max` (20°) at all calibrated airspeeds below 240 kt, less above, "nearly/fully retracted at 370 knots" (linear between:
+/// inferred); with neither, 0 (the manual's up-and-away schedule by Mach is not public: inferred streamlined).
+pub fn tef_schedule(down: bool, cas_kt: f64, max: f64) -> f64 {
+    if down { max * ((370.0 - cas_kt) / 130.0).clamp(0.0, 1.0) } else { 0.0 }
 }
 
 /// A twin's engines apart ([`Jet::forces_split`]): each one (index `twin::RIGHT`, `twin::LEFT`) running, and in the

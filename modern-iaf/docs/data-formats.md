@@ -296,6 +296,7 @@ The AIM-120 (`aim-120.json`, number 3, kind `radar_missile`) is the AIM-120C-7: 
 its range). Its name is `"AIM-120"`, so `real_weapons.gd`'s figures for the original's `"AMRAAM"` leave it alone.
 
 Names and numbers the shared code relies on:
+- `"25 MM"` (number 59, the F-35I's GAU-22/A): `real_weapons.gd` keys the gun's rate and speed on the name.
 - `"20 MM"` (number 25), `"Chaff"` (33) and `"Flare"` (34): `player_aircraft.gd` `f35i_object` loads these numbers,
   and `real_weapons.gd` keys the M61A1 on the name.
 - `"AIM-9M"` and `"MK-84"`: `modern_weapons.gd` builds the AIM-9X on the first and the GBU-31, BLU109, GBU-39 and
@@ -611,7 +612,7 @@ shelter 1.0); a penetrator on it that reaches that depth counts 2 × its power, 
   number names; a figure without a source is refused.
 - `sim::tests::drafts_are_skipped_and_compile_once_approved`: the drafts stay out of the compile and compile cleanly
   once approved (§11).
-- `tests/godot/test_sim_data.gd`: runs `target/release/iaf-sim all` itself (`tools/test.sh` builds it; NEEDS DATA
+- `tests/godot/test_sim_data.gd`: runs `target/release/iaf-sim`'s `db`, `own` and `missions` itself (`tools/test.sh` builds it; NEEDS DATA
   without it), which writes only the sim's own output into the shared `assets/`; then every compiled mission and sim.bdb through `MissionRuntime`, `PlayerAircraft.object_for` and
   `weapon_db.gd` (with the AIM-9X and GBU-31 built on our bases), each jet's `"airframe"`, every weapon's motion
   section through `weapon_db.gd`'s ibx reader, and the Ramat David start-up loaded into a flight (flown on the

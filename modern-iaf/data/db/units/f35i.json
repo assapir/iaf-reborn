@@ -13,7 +13,7 @@
   "tail": "937",
   "max_takeoff_kg": 31751,
   "loadout": {
-    "20mm": 180,
+    "25mm": 180,
     "chaff": 60,
     "flare": 60
   },
@@ -52,7 +52,7 @@
     "scale": "inferred",
     "radius_m": "w-f35",
     "strength": "inferred",
-    "loadout.20mm": "w-f35",
+    "loadout.25mm": "w-f35, twz-gau22",
     "loadout.chaff": "open",
     "loadout.flare": "open",
     "stations": "w1-f35, lm-f35a-pdf, inferred",
@@ -72,7 +72,7 @@
     "scale": "1: our models are built true size",
     "radius_m": "half the span, 35 ft (10.67 m)",
     "strength": "our damage scale's fighter (modern-iaf/docs/data-formats.md, damage scale)",
-    "loadout.20mm": "GAU-22/A 25 mm, 180 rounds; the 20 mm record stands in for it, as in the airframe definition",
+    "loadout.25mm": "the internal GAU-22/A 25 mm of the F-35A, 180 rounds; the F-35I's own count is not published (inferred the same)",
     "loadout.chaff": "no public count found; 60 held until one is",
     "loadout.flare": "no public count found; 60 held until one is",
     "stations": "the F-35A's eleven stations, numbered from the left wing tip: 1 / 11 the outboard wing pylons (the AIM-9X's), 2 / 10 the middle and 3 / 9 the inboard wing pylons, 4 / 8 the bays' outboard (air-to-ground, up to 2,500 lb) and 5 / 7 their inboard stations (air-to-air), 6 the centreline (a gun pod on the F-35B / C only, left out); each mapped to the engine's pylon letter (A..I: the armament holds nine), as player_aircraft.gd f35i_object and docs/f35i.md §3.1 do; 2 and 10 have none (empty: ''), so they carry nothing in the sim",
@@ -90,6 +90,7 @@
     "isradecal-921": "IsraDecal, F-35I Adir decal sheet notes (the Golden Eagle squadron's tail art from summer 2021, \"here seen aircraft 916 and 921\"), https://isradecal.com/_files/ugd/ddb4b4_ba84724c1add4daa9882e4818bb8d8e2.pdf",
     "twz-spice": "The War Zone, \"Israel is bringing SPICE 1000 standoff weapon to the F-35\", 16 September 2026 (Rafael's announcement of 15 September; quoting The Jerusalem Post, \"the SPICE weapon is expected to be carried internally by F-35Is\"; no stations named), https://www.twz.com/air/israel-is-bringing-spice-1000-standoff-weapon-to-the-f-35",
     "w-f35": "Wikipedia, \"Lockheed Martin F-35 Lightning II\" (F-35A: span 35 ft; 1 × 25 mm GAU-22/A with 180 rounds), https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II",
+    "twz-gau22": "The War Zone, \"F-35A's Beleaguered 25mm Cannon Is Finally 'Effective'\" (a magazine of at most 180 rounds in the F-35A), https://www.twz.com/air/f-35as-beleaguered-25mm-cannon-is-finally-effective",
     "w-f35-bays": "Wikipedia, \"Lockheed Martin F-35 Lightning II\", Armament (two internal bays of two stations each; the outboard stations carry air-to-surface weapons up to 2,500 lb, among them the JDAM; the inboard stations the AIM-120; six external stations) (read 2026-11-10), https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II",
     "w1-f35": "Wikipedia, \"Lockheed Martin F-35 Lightning II\", specifications (4 internal and 6 external stations), https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II",
     "lm-f35a-pdf": "Lockheed Martin, \"F-35A Conventional Takeoff and Landing Variant\" (the station diagram, numbered from the left wing tip), https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/F-35/f35A.pdf"

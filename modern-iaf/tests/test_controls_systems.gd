@@ -135,12 +135,19 @@ func _ground(tv: Node, id: String) -> void:
 	tv.mpo_on = true
 	check(_shown("SW_MPO") == 1.0, "%s: Alt+M held shows MPO" % id)
 	tv.mpo_on = false
-	# ALT FLAPS: EXTEND lowers the flaps; the flaps key back up shows NORM.
-	var f0: bool = float(tv.flaps) > 0.0
-	_ctl.put(_r("SW_ALT_FLAPS_50"), 0.0 if f0 else 1.0)
-	check((float(tv.flaps) > 0.0) != f0, "%s: ALT FLAPS moves the flaps" % id)
+	# ALT FLAPS: NORM at a ground start; EXTEND, and back to NORM by the flaps key.
+	check(float(tv.flaps) == 0.0 and _shown("SW_ALT_FLAPS_50") == 0.0, "%s: ALT FLAPS starts at NORM" % id)
+	_ctl.put(_r("SW_ALT_FLAPS_50"), 1.0)
+	check(float(tv.flaps) > 0.0, "%s: ALT FLAPS at EXTEND" % id)
 	tv._press([12, 0, 0])
-	check(_shown("SW_ALT_FLAPS_50") == (1.0 if f0 else 0.0), "%s: the flaps key moves ALT FLAPS" % id)
+	check(_shown("SW_ALT_FLAPS_50") == 0.0, "%s: the flaps key moves ALT FLAPS" % id)
+	# The ICP's A-A and A-G: the master mode, the same button again NAV.
+	for b: String in ["a-a", "a-g"]:
+		_click(b)
+		var store: int = w.stores.cur
+		check(w.hud_mode != 0, "%s: ICP %s selects the master mode" % [id, b])
+		_click(b)
+		check(w.hud_mode == 0 and w.stores.cur == store, "%s: ICP %s again: NAV, the store kept" % [id, b])
 	# MFD BRT: a step down on the left rocker dims both displays; the right one shows it.
 	var b: float = settings().mfd_brightness
 	_ctl._turn(_r("MFD1_MFDButtonBrightness"), -1.0)

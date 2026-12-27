@@ -18,11 +18,21 @@ table (`real_weapons.gd` `GUN_ROUNDS`) is the original game's; the sim keeps the
 |---|---|---|---|
 | Sufa (`f16i`) | M61A1 20 mm | 511 | the F-16's[^gdots]; the two-seat Sufa's count is not published (inferred the same) |
 | Barak (`f16d`) | M61A1 20 mm | 511 | as the Sufa |
-| F-35I (`f35i`) | GAU-22/A 25 mm (the 20 mm record's damage stands in) | 180 | the F-35A's[^w-f35] |
+| F-35I (`f35i`) | GAU-22/A 25 mm | 180 | the F-35A's[^w-f35][^twz-gau22]; the F-35I's count is not published (inferred the same) |
 
 The M61A1 fires 6,000 rounds a minute[^w-m61]: 20 rounds a tick, so 511 rounds last 5.1 s. The F-35I fires its
-GAU-22/A's 3,300 rounds a minute at 1,040 m/s (its definition's `gun`, the shared `real_weapons.gd` `jet_gun` the
-MiGs' guns use; [../../docs/f35i.md](../../docs/f35i.md) §3): 11 rounds a tick, so 180 rounds last 3.3 s.
+own record, `25mm` ("25 MM" on the displays), at the GAU-22/A's 3,300 rounds a minute[^gdots-gau22][^twz-gau22]
+(`real_weapons.gd` `GUNS`): 11 rounds a tick, so 180 rounds last 3.3 s.
+
+A 2015 video of an F-35A's gun shows 181 rounds fired[^mil-181]; the sources above give 180.
+
+The Adir's round is the PGU-48/B, the F-35A's standard one[^twz-gau22]: Rheinmetall's frangible armour-piercing
+round[^rwm-pgu48], a 243 g projectile with a tungsten core that leaves at 908 m/s[^rwm-fap] (the brochure's name is
+PMB352; that it is the PGU-48/B is inferred). Which round the Israeli Air Force loads is open (inferred the same). For
+comparison, the PGU-47/U APEX leaves at 970 m/s with 223 g[^nammo-apex], and General Dynamics gives the gun 1,085 m/s
+with training and high-explosive rounds[^gdots-gau22]. A 25 mm hit does 190 on our damage scale, the 20 mm's 100
+scaled by the muzzle energy (inferred): 100 kJ against 53 kJ for the M61A1's 99 g at 1,030 m/s[^w-m61]. Two hits
+destroy a fighter, the 20 mm needs three.
 
 `iaf-sim db` refuses a unit that has an `airframe` (a flyable jet) and no gun count, so no jet flies with an empty or
 endless gun.
@@ -646,7 +656,21 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
     OSB 2): https://falcon.blu3wolf.com/Docs/MLU_M1.pdf
 [^gdots]: General Dynamics OTS, "F-16 20mm Gatling gun system" (511 rounds), https://www.gd-ots.com/wp-content/uploads/2017/11/F-16.pdf
 [^w-f35]: Wikipedia, "Lockheed Martin F-35 Lightning II" (GAU-22/A, 180 rounds in the F-35A), https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II
-[^w-m61]: Wikipedia, "M61 Vulcan" (6,000 rounds per minute), https://en.wikipedia.org/wiki/M61_Vulcan
+[^twz-gau22]: The War Zone, "F-35A's Beleaguered 25mm Cannon Is Finally 'Effective'" (the PGU-48/B is the standard
+    operational round; 3,300 rounds a minute; at most 180 rounds in the F-35A):
+    https://www.twz.com/air/f-35as-beleaguered-25mm-cannon-is-finally-effective
+[^mil-181]: Military.com, "Video: F-35A Gun Spits 181 Rounds in Seconds", 20 August 2015 (the title, from a search
+    result): https://www.military.com/defensetech/2015/08/20/video-f-35a-spits-181-rounds-in-seconds
+[^gdots-gau22]: General Dynamics OTS, "GAU-22/A 25mm Gatling Gun", August 2024 (four barrels, up to 3,300 shots a
+    minute, 1,085 m/s with TP and HEI rounds, 1,036 m/s with API):
+    https://www.gdots.com/wp-content/uploads/2024/09/400001948-GAU-22-A-2024-09-V04.pdf
+[^rwm-pgu48]: Stephan Kerk, Rheinmetall, NDIA Joint Armaments 2014 (the 25 mm FAP is the PGU-48/B, the first round
+    qualified for the F-35A's GAU-22/A): https://ndia.dtic.mil/wp-content/uploads/2014/armaments/Wed16503Kerk.pdf
+[^rwm-fap]: Rheinmetall (RWM Schweiz), "FAP 25mm x137 Ammunition / PMB352" (designed for the GAU-22/A; 243 g, 908 m/s):
+    https://www.rheinmetall.com/Rheinmetall%20Group/brochure-download/Weapon-Ammmunition/D211e0721-FAP-25x137-PMB352-RWMS.pdf
+[^nammo-apex]: Eva Friis and Vegard Sande, Nammo, NDIA Joint Armaments 2014 (PGU-47/U APEX: 970 m/s, 223 g):
+    https://ndia.dtic.mil/wp-content/uploads/2014/armaments/Wed15439Sande.pdf
+[^w-m61]: Wikipedia, "M61 Vulcan" (6,000 rounds per minute; a 3.5 oz, 99 g, projectile at 3,380 ft/s, 1,030 m/s), https://en.wikipedia.org/wiki/M61_Vulcan
 [^sufa-at]: Airforce Technology, "F-16I Soufa Multirole Fighter, Israel" (GBU-10 / 12 / 16 carried, the Litening II
     pod): https://www.airforce-technology.com/projects/f-16i-soufa/
 [^w-litening]: Wikipedia, "LITENING" (208 kg; the F-16I Sufa's Litening C4): https://en.wikipedia.org/wiki/LITENING

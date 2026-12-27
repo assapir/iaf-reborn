@@ -2014,7 +2014,7 @@ mod tests {
         assert_eq!(baz["armament"]["hardpoints"][2 * 9 + 1], 940);
         // The names the modern weapons base on (modern_weapons.gd RECORDS "base").
         let names: Vec<String> = rows("weapons").iter().map(|w| w["0x708"].as_str().unwrap().to_string()).collect();
-        for n in ["AIM-9M", "MK-84", "20 MM"] {
+        for n in ["AIM-9M", "MK-84", "20 MM", "25 MM"] {
             assert!(names.iter().any(|x| x == n), "{n}");
         }
         let list = read(&format!("{MISSIONS_DIR}/missionlist.json"));
@@ -2416,6 +2416,14 @@ mod tests {
             row["armament"]["hardpoints"][19].as_i64().unwrap()
         };
         assert_eq!((rounds("f16i"), rounds("f16d"), rounds("f35i")), (511, 511, 180));
+        // The Adir's gun is its own 25 mm record, the others' the 20 mm.
+        let gun = |id: &str| {
+            let rows = bdb["objects"]["items"].as_array().unwrap();
+            let n = &rows.iter().find(|r| r[hex("unit", "id")] == id).unwrap()["armament"]["hardpoints"][18];
+            let w = bdb["weapons"]["items"].as_array().unwrap().iter().find(|w| w["0x1e"] == *n);
+            w.unwrap()["0x708"].as_str().unwrap().to_string()
+        };
+        assert_eq!((gun("f35i"), gun("f16i")), ("25 MM".into(), "20 MM".into()));
         db.units.iter_mut().find(|u| u.v["id"] == "f16i").unwrap().v["loadout"] = json!({"chaff": 60, "flare": 60});
         assert!(compile_db(&db).unwrap_err().to_string().contains("gun rounds"));
     }

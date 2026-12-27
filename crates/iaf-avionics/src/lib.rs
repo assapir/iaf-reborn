@@ -54,6 +54,7 @@ pub mod sky;
 pub mod smoke;
 pub mod snow;
 pub mod stores;
+pub mod strokes;
 pub mod ufc;
 
 pub use iaf_flight::vec3::{self, Vec3};

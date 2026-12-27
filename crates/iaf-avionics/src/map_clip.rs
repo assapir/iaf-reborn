@@ -1,13 +1,15 @@
-//! The moving map (the 1998 TSD, the F-16's HSD, the F-35I's TSD): the map's polygons, moved to the display, cut to
-//! its window and triangulated in one call a frame. Clipping by `i_overlay`, triangulation by `earcut` (the georust
-//! port of mapbox/earcut).
+//! The moving map (the 1998 TSD, the F-16's HSD, the F-35I's TSD): the map's polygons, moved to the display and cut to
+//! its window in one call a frame.
 //!
-//! The cut matches Godot's `Geometry2D.intersect_polygons` that the displays used before: even-odd fill, and every
-//! contour of the result filled on its own (Godot returned the pieces flat, holes included, and each was filled).
-//! The F-35I's outlines are only moved and culled here (`rings`): Godot's own line clip cuts them, because
-//! `i_overlay` joins and splits the runs elsewhere, and an antialiased line drawn as other runs lands on other pixels
-//! (up to 15 / 255 on 270 pixels of a TSD, measured 7 Dec 2026).
+//! The fill is triangulated once, when a polygon is added (`i_overlay` for its contours, `earcut`, the georust port of
+//! mapbox/earcut, for the triangles); a frame moves the triangles and cuts those on the window's edge. It matches Godot's
+//! `Geometry2D.intersect_polygons` that the displays used before: even-odd fill, and every contour of the result
+//! filled on its own (Godot returned the pieces flat, holes included, and each was filled).
+//! The outlines (`outline`) are cut as Godot's own line clip does (`strokes::clip`): `i_overlay` joins and splits the
+//! runs elsewhere, and an antialiased line drawn as other runs lands on other pixels (up to 15 / 255 on 270 pixels of
+//! a TSD, measured 7 Dec 2026).
 
+use crate::strokes::{Rgba, Strokes};
 use earcut::Earcut;
 use i_overlay::core::fill_rule::FillRule;
 use i_overlay::core::overlay_rule::OverlayRule;
@@ -23,6 +25,9 @@ struct Poly {
     /// min x, min y, max x, max y.
     bbox: [f32; 4],
     color: [f32; 4],
+    /// The fill's corners (world metres) and triangles.
+    fill: Vec<[f32; 2]>,
+    tris: Vec<[u32; 3]>,
 }
 
 /// The map's polygons (world metres) and their colours.
@@ -59,7 +64,8 @@ impl MapClip {
         for p in &pts {
             bbox = [bbox[0].min(p[0]), bbox[1].min(p[1]), bbox[2].max(p[0]), bbox[3].max(p[1])];
         }
-        self.polys.push(Poly { pts, bbox, color });
+        let (fill, tris) = triangles(&pts, &bbox);
+        self.polys.push(Poly { pts, bbox, color, fill, tris });
     }
 
     pub fn is_empty(&self) -> bool {
@@ -67,51 +73,110 @@ impl MapClip {
     }
 
     /// The polygons whose moved bounding box overlaps the window (borders excluded, as Godot's `Rect2.intersects`),
-    /// as display points.
-    fn moved<'a>(&'a self, xf: &'a Xform, win: &'a Win) -> impl Iterator<Item = (&'a Poly, Vec<[f32; 2]>)> + 'a {
+    /// each with whether the box lies whole inside it.
+    fn near<'a>(&'a self, xf: &'a Xform, win: &'a Win) -> impl Iterator<Item = (&'a Poly, bool)> + 'a {
+        let (x1, y1) = (win[0] + win[2], win[1] + win[3]);
         self.polys.iter().filter_map(move |p| {
             let b = p.bbox;
             let c = [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(|q| apply(xf, q));
             let lo = c.iter().fold([f32::MAX; 2], |m, q| [m[0].min(q[0]), m[1].min(q[1])]);
             let hi = c.iter().fold([f32::MIN; 2], |m, q| [m[0].max(q[0]), m[1].max(q[1])]);
-            let off = lo[0] >= win[0] + win[2] || hi[0] <= win[0] || lo[1] >= win[1] + win[3] || hi[1] <= win[1];
-            (!off).then(|| (p, p.pts.iter().map(|&q| apply(xf, q)).collect()))
+            let off = lo[0] >= x1 || hi[0] <= win[0] || lo[1] >= y1 || hi[1] <= win[1];
+            (!off).then_some((p, lo[0] >= win[0] && hi[0] <= x1 && lo[1] >= win[1] && hi[1] <= y1))
         })
     }
 
     /// The map's fill inside `win`, moved by `xf`, each colour darkened by `dim` (Godot's `Color.darkened`).
     pub fn fill(&self, xf: &Xform, win: &Win, dim: f32) -> Fill {
-        let clip = corners(win);
         let mut out = Fill::default();
-        let mut ear = Earcut::new();
-        let mut tris: Vec<u32> = Vec::new();
-        for (p, pts) in self.moved(xf, win) {
-            let pts: Vec<[f64; 2]> = pts.iter().map(|q| [q[0] as f64, q[1] as f64]).collect();
+        for (p, whole) in self.near(xf, win) {
             let c = p.color;
             let col = [c[0] * (1.0 - dim), c[1] * (1.0 - dim), c[2] * (1.0 - dim), c[3]];
-            for contour in pts.overlay(&clip, OverlayRule::Intersect, FillRule::EvenOdd).into_iter().flatten() {
-                ear.earcut(contour.iter().copied(), &[], &mut tris);
-                if tris.is_empty() {
+            let pts: Vec<[f32; 2]> = p.fill.iter().map(|&q| apply(xf, q)).collect();
+            let side: Vec<u8> = if whole { vec![0; pts.len()] } else { pts.iter().map(|q| outside(q, win)).collect() };
+            // Each corner once in the result, when a triangle first uses it.
+            let mut at = vec![u32::MAX; pts.len()];
+            for t in &p.tris {
+                let t = t.map(|i| i as usize);
+                let s = t.map(|i| side[i]);
+                if s[0] & s[1] & s[2] != 0 {
                     continue;
                 }
+                if s == [0; 3] {
+                    for i in t {
+                        if at[i] == u32::MAX {
+                            at[i] = out.points.len() as u32;
+                            out.points.push(pts[i]);
+                        }
+                        out.indices.push(at[i]);
+                    }
+                    continue;
+                }
+                let cut = cut(t.map(|i| pts[i]), win);
                 let base = out.points.len() as u32;
-                out.indices.extend(tris.iter().map(|i| base + i));
-                out.points.extend(contour.iter().map(|q| [q[0] as f32, q[1] as f32]));
-                out.colors.extend(std::iter::repeat_n(col, contour.len()));
+                out.indices.extend((2..cut.len() as u32).flat_map(|k| [base, base + k - 1, base + k]));
+                out.points.extend(cut);
             }
+            out.colors.resize(out.points.len(), col);
         }
         out
     }
 
-    /// The rings (each closed) whose bounds overlap `win`, moved by `xf`, uncut.
-    pub fn rings(&self, xf: &Xform, win: &Win) -> Vec<Vec<[f32; 2]>> {
-        self.moved(xf, win)
-            .map(|(_, mut pts)| {
-                pts.push(pts[0]);
-                pts
-            })
-            .collect()
+    /// The polygons' outlines (each closed) inside `win`, moved by `xf`, as strokes; the cut itself is not drawn.
+    pub fn outline(&self, xf: &Xform, win: &Win, col: Rgba, w: f32, to: &mut Strokes) {
+        for (p, _) in self.near(xf, win) {
+            let pts: Vec<[f32; 2]> = p.pts.iter().chain(&p.pts[..1]).map(|&q| apply(xf, q)).collect();
+            to.clipped(&pts, win, col, w);
+        }
     }
+}
+
+/// A polygon's fill as triangles: its even-odd contours, each filled on its own.
+fn triangles(pts: &[[f32; 2]], b: &[f32; 4]) -> (Vec<[f32; 2]>, Vec<[u32; 3]>) {
+    let pts: Vec<[f64; 2]> = pts.iter().map(|q| [q[0] as f64, q[1] as f64]).collect();
+    let all = corners(&[b[0] - 1.0, b[1] - 1.0, b[2] - b[0] + 2.0, b[3] - b[1] + 2.0]);
+    let mut ear = Earcut::new();
+    let mut ix: Vec<u32> = Vec::new();
+    let (mut points, mut tris) = (Vec::new(), Vec::new());
+    for contour in pts.overlay(&all, OverlayRule::Intersect, FillRule::EvenOdd).into_iter().flatten() {
+        ear.earcut(contour.iter().copied(), &[], &mut ix);
+        let base = points.len() as u32;
+        tris.extend(ix.as_chunks::<3>().0.iter().map(|t| [base + t[0], base + t[1], base + t[2]]));
+        points.extend(contour.iter().map(|q| [q[0] as f32, q[1] as f32]));
+    }
+    (points, tris)
+}
+
+/// The window's sides `p` lies outside of, as bits.
+fn outside(p: &[f32; 2], win: &Win) -> u8 {
+    (p[0] < win[0]) as u8
+        | ((p[0] > win[0] + win[2]) as u8) << 1
+        | ((p[1] < win[1]) as u8) << 2
+        | ((p[1] > win[1] + win[3]) as u8) << 3
+}
+
+/// A triangle cut to the window (Sutherland-Hodgman): a convex polygon, or nothing.
+fn cut(t: [[f32; 2]; 3], win: &Win) -> Vec<[f32; 2]> {
+    let mut poly = t.to_vec();
+    for (k, limit, sign) in [(0, win[0], 1.0), (0, win[0] + win[2], -1.0), (1, win[1], 1.0), (1, win[1] + win[3], -1.0)]
+    {
+        let inside = |p: &[f32; 2]| (p[k] - limit) * sign >= 0.0;
+        let mut kept = Vec::with_capacity(poly.len() + 1);
+        for (i, b) in poly.iter().enumerate() {
+            let a = &poly[(i + poly.len() - 1) % poly.len()];
+            if inside(a) != inside(b) {
+                let mut q = [0.0; 2];
+                q[k] = limit;
+                q[1 - k] = a[1 - k] + (b[1 - k] - a[1 - k]) * ((limit - a[k]) / (b[k] - a[k]));
+                kept.push(q);
+            }
+            if inside(b) {
+                kept.push(*b);
+            }
+        }
+        poly = kept;
+    }
+    poly
 }
 
 #[cfg(test)]
@@ -145,11 +210,12 @@ mod tests {
         // Moved by xf: shifted 30 left, 50 x 100 more of it comes in.
         let f = m.fill(&[1.0, 0.0, 0.0, 1.0, -30.0, 0.0], &WIN, 0.0);
         assert!((area(&f) - 8000.0).abs() < 0.01, "{}", area(&f));
-        // Its ring, closed; the one outside the window culled.
-        assert_eq!(
-            m.rings(&ID, &WIN),
-            vec![vec![[60.0, 0.0], [200.0, 0.0], [200.0, 200.0], [60.0, 200.0], [60.0, 0.0]]]
-        );
+        // Its outline: the one side inside, as a stroke; the cut not drawn.
+        let mut s = Strokes::default();
+        m.outline(&ID, &WIN, [1.0; 4], 1.0, &mut s);
+        let mut side = Strokes::default();
+        side.poly(&[[60.0, 110.0], [60.0, 10.0]], [1.0; 4], 1.0);
+        assert_eq!(s.points, side.points);
     }
 
     #[test]

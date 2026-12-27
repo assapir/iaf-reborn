@@ -1,0 +1,44 @@
+{
+  "id": "25mm",
+  "number": 59,
+  "name": "25 MM",
+  "kind": "gun",
+  "generation": 3,
+  "model": "",
+  "kg": 0,
+  "power": 190,
+  "blast_m": 5,
+  "drag": 0,
+  "motion": {
+    "_velocityJump": 908.0,
+    "_limitVel": 908.0,
+    "_absAcceleration": 0.0
+  },
+  "sources": {
+    "kg": "inferred",
+    "power": "rwm-fap, w-m61, inferred",
+    "blast_m": "inferred",
+    "drag": "inferred",
+    "motion._velocityJump": "rwm-fap, rwm-pgu48, twz-gau22",
+    "motion._limitVel": "rwm-fap, rwm-pgu48, twz-gau22",
+    "motion._absAcceleration": "inferred"
+  },
+  "notes": {
+    "name": "the GAU-22/A's round; real_weapons.gd GUNS keys the gun's rate and speed on the name",
+    "generation": "3: ours, so the round has its own weapons.ibx section (the 20 mm 0, the 23 mm 1, the 30 mm 2); a gun's generation keys nothing else",
+    "kg": "the rounds' weight is the jet's (none in the record)",
+    "power": "the 20 mm's 100 scaled by the muzzle energy: 243 g at 908 m/s is 100 kJ, the M61A1's 99 g at 1,030 m/s 53 kJ, so 1.9 times (two hits destroy a fighter of strength 300, the 20 mm three; that damage follows the energy is inferred)",
+    "blast_m": "as the 20 mm; the PGU-48/B holds no explosive: its core breaks up inside the target",
+    "motion._velocityJump": "the muzzle velocity of Rheinmetall's 25 mm FAP for the GAU-22/A, a 243 g projectile with a tungsten core: the PGU-48/B, the F-35A's standard round (the brochure names it PMB352; the same round inferred). Which round the F-35I loads is open (inferred the same). The PGU-47/U APEX leaves at 970 m/s; General Dynamics gives the gun 1,085 m/s with TP and HEI rounds, 1,036 m/s with API",
+    "motion._limitVel": "as _velocityJump",
+    "motion._absAcceleration": "the round's drag is open: it flies the 20 mm's (inferred)"
+  },
+  "footnotes": {
+    "rwm-fap": "Rheinmetall (RWM Schweiz), \"FAP 25mm x137 Ammunition / PMB352\" (designed for the GAU-22/A; projectile 243 g, muzzle velocity 908 m/s), https://www.rheinmetall.com/Rheinmetall%20Group/brochure-download/Weapon-Ammmunition/D211e0721-FAP-25x137-PMB352-RWMS.pdf",
+    "rwm-pgu48": "Stephan Kerk, Rheinmetall, NDIA Joint Armaments 2014 (the 25 mm FAP is the PGU-48/B, the first round qualified for the F-35A's GAU-22/A), https://ndia.dtic.mil/wp-content/uploads/2014/armaments/Wed16503Kerk.pdf",
+    "w-m61": "Wikipedia, \"M61 Vulcan\" (a 3.5 oz, 99 g, projectile at about 3,380 ft/s, 1,030 m/s), https://en.wikipedia.org/wiki/M61_Vulcan",
+    "twz-gau22": "The War Zone, \"F-35A's Beleaguered 25mm Cannon Is Finally 'Effective'\" (the PGU-48/B is the GAU-22/A's standard operational round; 3,300 rounds a minute; at most 180 rounds in the F-35A), https://www.twz.com/air/f-35as-beleaguered-25mm-cannon-is-finally-effective",
+    "nammo-apex": "Eva Friis and Vegard Sande, Nammo, NDIA Joint Armaments 2014 (PGU-47/U APEX: 970 m/s, 223 g), https://ndia.dtic.mil/wp-content/uploads/2014/armaments/Wed15439Sande.pdf",
+    "gdots-gau22": "General Dynamics OTS, \"GAU-22/A 25mm Gatling Gun\", August 2024 (four barrels, up to 3,300 shots a minute, 1,085 m/s TP and HEI, 1,036 m/s API), https://www.gdots.com/wp-content/uploads/2024/09/400001948-GAU-22-A-2024-09-V04.pdf"
+  }
+}

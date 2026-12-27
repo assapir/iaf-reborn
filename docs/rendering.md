@@ -1365,10 +1365,44 @@ The whole GPU time in the other jets went from 43.7 to 26.1 ms (F-15I) and from 
 | Upscaling Balanced (0.67) | 5–7 ms |
 | no shadows | 1–2 ms |
 
-**Left.** The scripts take 15–25 ms a frame. The largest single costs are the HUD's arcs (56 calls of Godot's
-anti-aliased arc, about 2.5 ms under the profiler), the tactical display's clipped lines, and the switches' states (100
-controls, 2.5 ms). Each needs a batched call in Rust, and fewer points in the arcs would change their look. The
-terrain's image reading and texture compression run on worker threads, not in the frame; while four of them run,
+**The displays' strokes.** Every anti-aliased polyline or arc is three polygons in Godot, each with GPU buffers of its
+own: about 27 µs a call on the main thread, and the displays made up to 230 such calls a frame (F-35I). `IafStrokes`
+(`crates/iaf-avionics/src/strokes.rs`) collects them and draws one triangle array, with the vertices Godot's own code
+makes, so the pixels are the same. The Real HUD's lines, circles and arcs (`hud.gd` `_draw_prims`), the panoramic
+display's and the tactical display's strokes (`pcd_formats.gd`), the F-16's HSD and the warning displays' rings go
+through it. Lines and circles that leave their window are cut in Rust in the same call, the map's fill and outlines
+too (`map_clip.rs`: its polygons are split into triangles once, when the map is loaded).
+`tests/godot/_strokes_shot.gd` draws random shapes with Godot and with `IafStrokes`: lines, polylines, arcs, dots and
+dashed circles are the same byte for byte, all mixed within 1 level of 255 at a few pixels, clipped ones within 2
+where a track crosses itself (the runs are drawn in another order).
+
+**The switches' states** (`cockpit3d_controls.gd` `sync()`). The jet systems' switches are read in one call
+(`IafFlight.switches`), each other system has its own function in a dictionary in place of a chain of 60 names, and a
+switch without a state is not asked.
+
+The scripts' time in the cockpit (`_jet_cost_bench.gd`, 12 s a run, 1920 × 1080, the Iris Xe, 27 December 2026; the
+mean ms a frame, before and after in turn, on a machine with other work: single runs lie up to 4 ms off the mean):
+
+| jet | runs each | scripts before | after | the process's CPU before | after | GPU before | after |
+|---|---|---|---|---|---|---|---|
+| F-15I | 2 | 22.4 | 17.6 | 35.9 | 30.4 | 27.3 | 28.0 |
+| F-15C | 5 | 22.1 | 17.6 | 37.0 | 31.8 | 30.5 | 31.5 |
+| F-35I | 2 | 22.4 | 14.0 | 35.3 | 24.5 | 27.6 | 27.7 |
+| F-16I | 2 | 18.6 | 13.6 | 34.8 | 29.1 | 33.2 | 34.2 |
+| F-16D | 4 | 18.3 | 15.7 | 34.8 | 31.6 | 33.6 | 34.1 |
+
+The GPU sets the length of the frame (29 to 35 ms), so the mean frame stays as long; the saved time is the CPU's. The
+same flight frozen, drawn before and after in all five jets (nine to twenty-one views each, their displays and the HUD):
+every pixel is within 2 levels of 255, the F-35I's gun count apart, which is another number, and what two runs of the
+same build differ in too (the subtitle, the frame rate and 22 pixels of one F-15C display).
+
+**Tried and dropped.**
+- A plain Godot line (`draw_line`) costs about 0.5 µs, so a run of lines alone stays Godot's lines.
+- The `i_overlay` crate as the map outlines' clip changed pixels: it moves the points to a grid of its own. The cut
+  against an upright rectangle needs no crate.
+- Fewer points in the arcs would change their look.
+
+**Left.** The terrain's image reading and texture compression run on worker threads, not in the frame; while four of them run,
 frames are longer (not measured apart). Compressing Modern IAF's 11,000 tiles at setup would end that, for about 7.7 GB
 of disk.
 

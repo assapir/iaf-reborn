@@ -221,6 +221,12 @@ impl IafModes {
         self.modes.mode_keys_free()
     }
 
+    /// The F-16's ICP A-A (`aa`) or A-G button: true, back in NAV; false, the store key's work ([`Modes::icp_button`]).
+    #[func]
+    fn icp_button(&mut self, aa: bool) -> bool {
+        self.modes.icp_button(aa)
+    }
+
     /// `FUN_0044ec80`: [master, hud] of a store type, [] when the mode stays.
     #[func]
     fn for_store(type_code: i64, aa_key: bool, flir_pod: bool) -> VarArray {

@@ -840,7 +840,13 @@ fn flaps_with_the_gear_handle() {
     assert!(d > 4.0 && d < 9.0, "after 1 s: {d}");
     fly_for(&mut f, 3.0, |_| down);
     assert_eq!(f.surfaces().dtef, 20.0);
-    fly_for(&mut f, 4.0, |_| iaf_flight::Controls { gear_down: false, ..down });
+    let up = iaf_flight::Controls { gear_down: false, ..down };
+    fly_for(&mut f, 4.0, |_| up);
+    assert_eq!(f.surfaces().dtef, 0.0);
+    // ALT FLAPS at EXTEND lowers them with the handle up, at NORM they come up again.
+    fly_for(&mut f, 4.0, |_| iaf_flight::Controls { flaps: 1.0, ..up });
+    assert_eq!(f.surfaces().dtef, 20.0);
+    fly_for(&mut f, 4.0, |_| up);
     assert_eq!(f.surfaces().dtef, 0.0);
 }
 

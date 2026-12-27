@@ -3,7 +3,8 @@
 # - The flight starts with the master arm safe: the trigger fires nothing (even with the gear-down safety off) until
 #   the Master arm key (Shift+A, command 202) arms it.
 # - The own art: the muzzle flash's gunfire.tga and a tracer streak per round slot (converted/own).
-# - The F-35I's gun record at the GAU-22/A's rate; the bomb fixes and the wind on falling stores on.
+# - The F-35I's own gun: its 25 MM record, 180 rounds at the GAU-22/A's rate and speed;
+#   the bomb fixes and the wind on falling stores on.
 # - The decoys: a flare sinks away beside the jet and burns 4 s; chaff stops in the air behind it.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_sim_gun.gd --log-file <temp>
@@ -32,10 +33,15 @@ func run() -> void:
 	var gun: Dictionary = w.stores.station(9)
 	check(float(gun.get("initial", 0)) == 511.0, "Sufa gun: %s rounds (the unit record's)" % gun.get("initial"))
 	check(not w.master_arm, "the flight starts with the master arm safe")
-	# The F-35I (type 1000) fires the same record at its GAU-22/A's rate and speed (definition `gun`, jet_gun).
-	var adir: Dictionary = load("res://shared/weapons/real_weapons.gd").jet_gun(gun.w, 1000)
+	# The F-35I (type 1000) fires its own record, the GAU-22/A's.
+	var pobj: Dictionary = load("res://shared/aircraft/player_aircraft.gd").object_for(
+		1000, s.load_json(s.converted("missions/sim.bdb.json"))
+	)
+	var hard: Array = pobj.armament.hardpoints
+	var adir: Dictionary = load("res://shared/weapons/real_weapons.gd").jet_gun(w.db.by_id(int(hard[18])), 1000)
+	check(adir.name == "25 MM" and int(hard[19]) == 180, "F-35I gun: %s, %d rounds" % [adir.name, int(hard[19])])
 	check(
-		is_equal_approx(float(adir.rounds_per_tick), 11.0) and float(adir.motion._velocityJump) == 1040.0,
+		is_equal_approx(float(adir.rounds_per_tick), 11.0) and float(adir.motion._velocityJump) == 908.0,
 		"F-35I gun: %s rounds a tick (3,300 rpm: 180 rounds in 3.3 s)" % adir.rounds_per_tick
 	)
 	# Real behaviour on (sim_settings.gd): the bomb fixes, and the mission's wind on the falling stores.

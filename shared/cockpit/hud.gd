@@ -64,6 +64,7 @@ var _real_hud = null
 var _real_old = null
 var _real := {}
 var _real_frame := -1
+var _batch := IafStrokes.new()
 ## The input of this frame's Real HUD (its named points: fpm, gun_cross, target.at, weapons.pipper …; the guide shots'
 ## annotations, iaf-reborn/setup/guide_shots.gd).
 var _real_in := {}
@@ -1006,67 +1007,24 @@ func _hud_point(world: Vector3, far: bool) -> Variant:
 
 
 ## Draws Real HUD primitives (one packed layer of IafRealHud.frame_packed, HUD pixels from the HUD centre) on `ci`, in
-## `colour` (null: the HUD's).
+## `colour` (null: the HUD's): the lines, circles and arcs as one triangle array over their halo (hud_daylight; the
+## texts get theirs in _gdi), then the texts. One ink throughout, so the order between the two does not show.
 func _draw_prims(ci: CanvasItem, prims: Array, w: float, colour = null) -> void:
 	var col: Color = colour if colour != null else _hc()
 	if real_reticle(cockpit.real_hud_key()):
 		w *= RETICLE_PEN
-	if _glow:
-		_draw_halo(ci, prims, w, col)
-	var n: PackedFloat64Array = prims[1]
+	var halo := _halo(col) if _glow else Color.TRANSPARENT
+	var place := Vector3(_c.x, _c.y, _s)
+	var n := _batch.hud(prims[0], prims[1], place, col, halo, Vector2(w, _halo_side()))
+	_batch.flush(ci.get_canvas_item())
 	var texts: PackedStringArray = prims[2]
-	var i := 0
-	var t := 0
-	for k in prims[0] as PackedByteArray:
-		match k:
-			0:
-				ci.draw_line(_pt(Vector2(n[i], n[i + 1])), _pt(Vector2(n[i + 2], n[i + 3])), col, w, true)
-				i += 4
-			1:
-				ci.draw_arc(_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, 0, TAU, 32, col, w, true)
-				i += 3
-			2:
-				ci.draw_circle(_pt(Vector2(n[i], n[i + 1])), maxf(n[i + 2] * _s, w), col, true, -1.0, true)
-				i += 3
-			3:
-				var a0: float = n[i + 3] - PI / 2.0
-				ci.draw_arc(_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, a0, a0 + n[i + 4], 24, col, w * 1.6, true)
-				i += 5
-			4:
-				var at := Vector2(n[i], n[i + 1])
-				var size: float = n[i + 3]
-				var align := int(n[i + 2])
-				if align == 1:
-					at.x += 2.5 * size * texts[t].length()
-				_gdi(ci, at, texts[t], align != 0, col, size)
-				t += 1
-				i += 4
-
-
-## The halo under the Real HUD's lines, circles and arcs (hud_daylight; its texts get theirs in _gdi).
-func _draw_halo(ci: CanvasItem, prims: Array, w: float, col: Color) -> void:
-	var h := _halo(col)
-	var hw := _halo_w(w)
-	var n: PackedFloat64Array = prims[1]
-	var i := 0
-	for k in prims[0] as PackedByteArray:
-		match k:
-			0:
-				ci.draw_line(_pt(Vector2(n[i], n[i + 1])), _pt(Vector2(n[i + 2], n[i + 3])), h, hw, true)
-				i += 4
-			1:
-				ci.draw_arc(_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, 0, TAU, 32, h, hw, true)
-				i += 3
-			2:
-				i += 3
-			3:
-				var a0: float = n[i + 3] - PI / 2.0
-				ci.draw_arc(
-					_pt(Vector2(n[i], n[i + 1])), n[i + 2] * _s, a0, a0 + n[i + 4], 24, h, _halo_w(w * 1.6), true
-				)
-				i += 5
-			4:
-				i += 4
+	for t in texts.size():
+		var at := Vector2(n[4 * t], n[4 * t + 1])
+		var align := int(n[4 * t + 2])
+		var size: float = n[4 * t + 3]
+		if align == 1:
+			at.x += 2.5 * size * texts[t].length()
+		_gdi(ci, at, texts[t], align != 0, col, size)
 
 
 # --- traced values (original pixels; tests/godot/test_hud.gd) -----------------------------------------

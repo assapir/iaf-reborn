@@ -500,22 +500,49 @@ const SEAT_ARM := "f35i/seat/safe-arm"
 # a move sends the system's own command through the key path (or sets its state), and each frame the switch shows the
 # system's state, so a key moves the switch too. A system the game lacks leaves its switch a moving part only.
 
+## The controls sync() shows (rows with a system that has a state) and the jet systems' switches among them ("sys:":
+## rows, their flight model switches' names, their scales and offsets); made at the first sync.
+var _shown_rows := []
+var _switch_rows := []
+var _switch_names := PackedStringArray()
+
+
+func _sort_rows() -> void:
+	if _states.is_empty():
+		_states = _system_states()
+	for e in _controls:
+		var name := String(e[1].get("system", ""))
+		if name.begins_with("sys:"):  # a "!" row is a push that toggles the flight model's latch, shown at rest
+			if not name.ends_with("!"):
+				var f := _sys(name)
+				_switch_rows.append([e[1], f[1], f[2]])
+				_switch_names.append(f[0])
+		elif _states.has(name) or (name.begins_with("f15c_") and not name.begins_with("f15c_key_")):
+			_shown_rows.append(e[1])
+
 
 ## Each frame: every switch with a "system" not held shown at that system's state (_system_state).
 func sync() -> void:
 	var tv: Object = get_parent().command.get_object() if get_parent().command.is_valid() else null
 	if tv == null or tv.get("weapons") == null:
 		return
+	if _shown_rows.is_empty() and _switch_rows.is_empty():
+		_sort_rows()
 	var sw: Dictionary = get_parent().switches
-	# The F-15I's bingo index is the sim's one bingo setting (Settings.bingo_lbs, also the F-16's DED BINGO).
-	if tv.flight != null and int(tv.flight.switch("bingo")) >= 0:
-		if int(tv.flight.switch("bingo")) != int(Settings.bingo_lbs / 100.0):
+	if tv.flight != null:
+		# The F-15I's bingo index is the sim's one bingo setting (Settings.bingo_lbs, also the F-16's DED BINGO).
+		var bingo := int(tv.flight.switch("bingo"))
+		if bingo >= 0 and bingo != int(Settings.bingo_lbs / 100.0):
 			tv.flight.set_switch("bingo", int(Settings.bingo_lbs / 100.0))
+		var at: PackedInt64Array = tv.flight.switches(_switch_names)
+		for i in at.size():
+			var row: Array = _switch_rows[i]
+			if at[i] >= 0 and _held != row[0]:
+				sw[row[0].prop] = (float(at[i]) - float(row[2])) / float(row[1])
 	var memo := {}  # the systems' state dictionaries, read once a sync
-	for e in _controls:
-		var r: Dictionary = e[1]
-		if r.has("system") and _held != r:
-			var v := _system_state(tv, r.system, value(r), memo)
+	for r: Dictionary in _shown_rows:
+		if _held != r:
+			var v := _system_state(tv, r.system, float(sw.get(r.prop, r.get("modelled", 0.0))), memo)
 			if not is_nan(v):
 				sw[r.prop] = v
 
@@ -525,174 +552,241 @@ const IFF_TOP_FIRST := ["iff_crypto", "iff_master", "iff_antenna"]
 
 
 ## System `name`'s state as its switch's position (`now` the switch's own); NAN: the switch keeps its own. `memo` keeps
-## the state dictionaries read (the autopilot's, the TWD's, the CMDS's) for the other switches of the same sync.
+## the state dictionaries read (the autopilot's, the TWD's, the CMDS's) for the other switches of the same sync. The
+## jet system's switches ("sys:") are read together (sync).
 static func _system_state(tv: Object, name: String, now: float, memo := {}) -> float:
 	if name.begins_with("f15c_"):
 		return F15C_PANELS.state(tv, name, now)
-	match name:
-		"master_arm":  # SIMULATE / OFF / MASTER ARM (SIMULATE: player_weapons.gd master_sim)
-			if not tv.weapons.modern_f16:  # the others keep SIMULATE as a position only
-				return 1.0 if tv.weapons.master_arm else minf(now, 0.0)
-			return 1.0 if tv.weapons.master_arm else (-1.0 if tv.weapons.master_sim else 0.0)
-		"laser_arm":  # OFF / ARM (the modern MFDs' LASER ARM, player_weapons.gd laser_arm)
-			return 1.0 if tv.weapons.laser_arm else 0.0
-		"mfd_brt":
-			return Settings.mfd_brightness
-		"hud_drift":  # the ICP's DRIFT C/O switch (cockpit.gd hud_panel drift: 1 NORM, 2 DRIFT C/O)
-			if tv.cockpit.ufc != null:
-				return float(tv.cockpit.hud_panel.drift)
-		"hud_scales", "hud_fpm", "hud_alt", "hud_ded", "hud_depr":  # the HUD control panel (cockpit.gd hud_panel): the top
-			# position is the first
-			return 2.0 - float(tv.cockpit.hud_panel[name.trim_prefix("hud_")])
-		"hud_velocity":
-			return 1.0 - float(tv.cockpit.hud_panel.velocity)
-		"depr_ret":  # the RET DEPR wheel: 0 to DEPR_MAX_MR
-			return float(tv.cockpit.depr_mr) / DEPR_MAX_MR
-		"alt_flaps":
-			return 1.0 if float(tv.flaps) > 0.0 else 0.0
-		"air_refuel":  # the AIR REFUEL switch: the door (terrain_view.gd refuel_door, command 296)
-			return 1.0 if tv.refuel_door else 0.0
-		"stores_config":
-			return 1.0 if tv.cat3 else 0.0
-		"ap_disc":  # the MANUAL TRIM panel's TRIM/AP DISC: 1 DISC (terrain_view.gd ap_disc)
-			return 1.0 if tv.get("ap_disc") else 0.0
-		"mpo":
-			return 1.0 if tv.mpo or tv.mpo_on else 0.0
-		"ap_pitch", "ap_roll":  # the F-16's autopilot switches (IafFlight.ap_state; none on the original model)
-			if tv.flight != null and tv.has_method("set_ap_switch"):
-				if not memo.has("ap"):
-					memo.ap = tv.flight.ap_state()
-				var ap: Dictionary = memo.ap
-				if ap.has("pitch"):
-					return float(ap[name.trim_prefix("ap_")])
-		"nav_flir":  # the F-15I's NAV FLIR, OFF / STBY / ON: OFF without the pod's power (start.rs l_hdpt), else as the
-			# pod's FLIR is (nav_pod.gd flir_stby)
-			if tv.flight != null:
-				if not tv.flight.start_on("l_hdpt"):
-					return 0.0
-				return 1.0 if tv.weapons.nav == null or tv.weapons.nav.flir_stby else 2.0
-		"jett_knob":  # the F-15I's SELECT JETT knob: OFF, COMBAT, A/A, A/G (IafMpd, jettison.rs)
-			if tv.cockpit.mpd != null:
-				return float(tv.cockpit.mpd.jett_position())
-		"hud_sym":  # the F-15I's HUD control panel (IafMpd hud_ctl; docs/f15i.md): SYM at NORM (2), REJ 1 or REJ 2 (one
-			# function: the position kept where it was put)
-			if tv.cockpit.mpd != null:
-				return minf(now, 1.0) if tv.cockpit.mpd.hud_ctl().rej else 2.0
-		"hud_vid_brt", "hud_vid_cont":  # its VID BRT and VID CONT knobs' steps
-			if tv.cockpit.mpd != null:
-				return float(tv.cockpit.mpd.hud_ctl()[name.trim_prefix("hud_vid_") + "_at"])
-		"rdr_alt15":  # the F-15I's RDR ALT: ON while the radar altimeter's switch is on (start.rs Start::position, as
-			# "rdr_alt": it follows the click at once); off, OVERRIDE if the switch was put there
-			if tv.flight != null:
-				if float(tv.flight.start_position("rdr_alt")) > 0.5:
-					return 1.0
-				var c3 = tv.get("cockpit_3d")
-				return 2.0 if c3 != null and float(c3.switches.get("f15i/sensor/rdr_alt", 0.0)) > 1.5 else 0.0
-		"main_power", "starter", "rdr_alt":  # the flight model's (start.rs Start::position)
-			return float(tv.flight.start_position(name)) if tv.flight != null else NAN
-		"batt":  # the F-35I's BATT RESET (-1) / OFF / ON: off keeps RESET or OFF
-			if tv.flight != null:
-				return 1.0 if tv.flight.start_on("main_power") else minf(now, 0.0)
-		"radar15":  # the F-15s' radar power knob: OFF 0, STBY 0.5, OPR (ON) 1 (start.rs Start::position "fcr")
-			if tv.flight != null:
-				return float(tv.flight.start_position("fcr")) * 0.5
-		"mpd":  # the F-15I's display power rockers, one system (MFD): OFF without it; with it, as set, or all ON when it
-			# came by the avionics key or a hot start
-			if tv.flight != null:
-				if not tv.flight.start_on("mfd"):
-					return 0.0
-				if not memo.has(name):  # counted once a sync, before any of its switches is shown
-					memo[name] = tv.cockpit_3d.clickable.gens_on(name)
-				return NAN if memo[name] > 0 else 1.0
-		"twd_open", "twd_unknowns", "twd_sep":  # the threat warning prime panel's MODE, UNKNOWN, TGT SEP (ews.gd)
-			if tv.weapons.ews != null:
-				return 1.0 if bool(_ews(tv, memo, "twd")[name.trim_prefix("twd_")]) else 0.0
-		"cmds_mode":  # OFF … BYP (tools/f16d/cmds_knobs.py)
-			if tv.weapons.ews != null:
-				return float(_ews(tv, memo, "cmds").mode)
-		"cmds_prgm":  # the PRGM knob: the program, 1-4
-			if tv.weapons.ews != null:
-				return float(_ews(tv, memo, "cmds").program)
-		"cmds_ch", "cmds_fl", "cmds_o1", "cmds_o2", "cmds_rwr", "cmds_jmr", "cmds_mws", "cmds_jett":
-			if tv.weapons.ews != null:
-				return 1.0 if bool(_ews(tv, memo, "cmds")[name.trim_prefix("cmds_")]) else 0.0
-		"dl":
-			if tv.weapons.ews != null:
-				return 1.0 if tv.weapons.ews.link_on() else 0.0
-		"jtids":  # the F-15I's JTIDS knob (OFF, POLL, NORM, SIL, HOLD): the data link on at any but OFF (inferred); the
-			# knob kept where it is set, NORM when the DL key turned the link on with the knob at OFF
-			if tv.weapons.ews != null:
-				return (NAN if now > 0.5 else 2.0) if tv.weapons.ews.link_on() else 0.0
-		"ics_vol", "wpn_vol", "tacan_vol", "ils_vol", "uhf1_vol", "uhf2_vol":  # the F-15I's intercom panel's volumes
-			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:  # (IafUfc.comms_state; docs/f15i.md §4.5)
-				return float(tv.cockpit.ufc.comms_state()[name.trim_suffix("_vol")])
-		"cipher_text":  # the F-15I's KY-58 cipher text selector: 0 NORM, 1 ONLY (TO 1F-15E-1 p. 1-120)
-			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
-				return 1.0 if tv.cockpit.ufc.comms_state().only else 0.0
-		"iff_m4", "iff_crypto", "iff_master", "iff_reply", "iff_antenna":
-			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
-				var at := int(tv.cockpit.ufc.f15_iff_state(name.trim_prefix("iff_")))
-				return float(2 - at if name in IFF_TOP_FIRST else at)
-		"slipway":  # the F-15I's slipway switch: 0 CLOSE, 1 OPEN, 2 ORIDE (TO 1F-15E-1 p. 1-16)
-			if tv.flight != null and int(tv.flight.switch("ar_oride")) >= 0:
-				return 2.0 if int(tv.flight.switch("ar_oride")) == 1 else float(bool(tv.refuel_door))
-		"vtrs_enable":  # the F-15I's VTRS record switch: 0 UNTHREAD, 1 ENABLE
-			if tv.cockpit.mpd != null:
-				return 1.0 if tv.cockpit.mpd.vtrs_enabled() else 0.0
-		"threat_vol", "msl_vol":  # the RWR's tones (rwr.gd), on the modern F-16s
-			if tv.weapons.ews != null:
-				return tv.weapons.rwr.threat_volume if name == "threat_vol" else tv.weapons.rwr.launch_volume
-		"parking_brake", "master_fuel", "eng_feed", "fuel_qty_sel":  # the flight model's (IafFlight.switch; -1: none)
-			if tv.flight != null and tv.get("_own_keys_in_table") and int(tv.flight.switch(name)) >= 0:
-				return float(tv.flight.switch(name))
-		"eng_master_l", "eng_master_r", "eng_contr_l", "eng_contr_r", "emer_gen", "ext_pwr", "gen_l", "gen_r", "jfs_switch":
-			# the F-15s'
-			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
-				return float(tv.flight.switch(name))
-		"gnd_pwr_1", "gnd_pwr_2", "gnd_pwr_3", "gnd_pwr_4", "gnd_pwr_cc", "gnd_pwr_pacs", "gnd_pwr_mpdp":
-			if tv.flight != null and int(tv.flight.switch(name)) >= 0:
-				var p := int(tv.flight.switch(name))
-				return float(GND_PWR_NODE[p] if name in GND_PWR_THREE else p)
-		_ when name.begins_with("sys:"):  # a jet system's switch (IafFlight.switch; -1 none); a "!" row is a push
-			# that toggles the flight model's latch, shown at rest
-			if tv.flight != null and not name.ends_with("!"):
-				var f := _sys(name)
-				var p := int(tv.flight.switch(f[0]))
-				if p >= 0:
-					return (float(p) - float(f[2])) / float(f[1])
-		"canopy_lock":  # the F-16's lock lever: 0 down, the canopy closed and locked (the flight model's step); 1 up
-			if tv.flight != null:
-				return 0.0 if tv.flight.start_on("canopy") else 1.0
-		"eng":  # the F-35I's ENGINE OFF / MOTOR / NORM: not running keeps MOTOR or OFF
-			if tv.flight != null:
-				return 2.0 if tv.flight.start_on("engine") else (1.0 if is_equal_approx(now, 1.0) else 0.0)
-		"man_flyup":  # the F-15I's flyup enable switch: the TF's manual flyup (nav_pod.gd man_flyup, command 242 p1 1)
-			if tv.weapons.nav != null:
-				return 1.0 if tv.weapons.nav.man_flyup else 0.0
-		"nctr_enable":  # the F-15I's NCTR enable switch (radar.rs nctr_enable)
-			return 1.0 if bool(tv.weapons.radar.real.get("apg70", {}).get("nctr_enable", false)) else 0.0
-		"ewws_enable":  # its EWWS enable switch, under its guard (ews.rs Ewws)
-			if tv.weapons.ews != null:
-				return 1.0 if bool(tv.weapons.ews.ewws_state().enable) else 0.0
-		"armt_oride":  # the F-15I's armament safety switch: OVERRIDE is the gear handle's interlock bypassed
-			# (player_weapons.gd safety_off, Shift + S), solenoid held only with the gear handle down and power on
-			var powered: bool = tv.flight == null or tv.cockpit.power >= 1
-			var held: bool = ClassDB.class_call_static(
-				"IafRelease", "armt_override_held", tv.weapons.safety_off, tv.gear_down, powered
-			)
-			tv.weapons.safety_off = held
-			return 1.0 if held else 0.0
-		# The F-35I's controls whose system reads the switch (modern-iaf/docs/cockpit.md §5.12): the switch's own position
-		# handed to the system each frame (its start the model's), the switch kept as it is.
-		"jett_sel":  # JETTISON: ALL / EXT / SEL, what EMER JETT drops (player_weapons.gd jett_select)
-			tv.weapons.jett_select = roundi(now)
-		"com_a":  # COM A: the radio calls' volume, the game's level at the model's position (0.5)
-			if tv.get("sounds") != null:
-				tv.sounds.radio_gain = now / COM_A_REST
-		"auto_recovery":  # AUTO RECOVERY off: no "Pull up" (flight_sounds.gd gcas_off)
-			if tv.get("sounds") != null:
-				tv.sounds.gcas_off = now < 0.5
-	return NAN
+	if _states.is_empty():
+		_states = _system_states()
+	if not _states.has(name):
+		return NAN
+	var v = _states[name].call(tv, name, now, memo)
+	return NAN if v == null else float(v)
+
+
+## The systems whose state a switch shows: name -> func(tv, name, now, memo), its position or null (the switch keeps
+## its own). By name in a dictionary: a hundred switches a frame.
+static var _states := {}
+
+
+static func _system_states() -> Dictionary:
+	var d := {}
+	# SIMULATE / OFF / MASTER ARM (SIMULATE: player_weapons.gd master_sim)
+	d["master_arm"] = func(tv, name, now, memo):
+		if not tv.weapons.modern_f16:  # the others keep SIMULATE as a position only
+			return 1.0 if tv.weapons.master_arm else minf(now, 0.0)
+		return 1.0 if tv.weapons.master_arm else (-1.0 if tv.weapons.master_sim else 0.0)
+	# OFF / ARM (the modern MFDs' LASER ARM, player_weapons.gd laser_arm)
+	d["laser_arm"] = func(tv, name, now, memo): return 1.0 if tv.weapons.laser_arm else 0.0
+	d["mfd_brt"] = func(tv, name, now, memo): return Settings.mfd_brightness
+	# the ICP's DRIFT C/O switch (cockpit.gd hud_panel drift: 1 NORM, 2 DRIFT C/O)
+	d["hud_drift"] = func(tv, name, now, memo):
+		if tv.cockpit.ufc != null:
+			return float(tv.cockpit.hud_panel.drift)
+	# the HUD control panel (cockpit.gd hud_panel): the top
+	# position is the first
+	var f_hud_scales := func(tv, name, now, memo): return 2.0 - float(tv.cockpit.hud_panel[name.trim_prefix("hud_")])
+	for n: String in ["hud_scales", "hud_fpm", "hud_alt", "hud_ded", "hud_depr"]:
+		d[n] = f_hud_scales
+	d["hud_velocity"] = func(tv, name, now, memo): return 1.0 - float(tv.cockpit.hud_panel.velocity)
+	# the RET DEPR wheel: 0 to DEPR_MAX_MR
+	d["depr_ret"] = func(tv, name, now, memo): return float(tv.cockpit.depr_mr) / DEPR_MAX_MR
+	d["alt_flaps"] = func(tv, name, now, memo): return 1.0 if float(tv.flaps) > 0.0 else 0.0
+	# the AIR REFUEL switch: the door (terrain_view.gd refuel_door, command 296)
+	d["air_refuel"] = func(tv, name, now, memo): return 1.0 if tv.refuel_door else 0.0
+	d["stores_config"] = func(tv, name, now, memo): return 1.0 if tv.cat3 else 0.0
+	# the MANUAL TRIM panel's TRIM/AP DISC: 1 DISC (terrain_view.gd ap_disc)
+	d["ap_disc"] = func(tv, name, now, memo): return 1.0 if tv.get("ap_disc") else 0.0
+	d["mpo"] = func(tv, name, now, memo): return 1.0 if tv.mpo or tv.mpo_on else 0.0
+	# the F-16's autopilot switches (IafFlight.ap_state; none on the original model)
+	var f_ap_pitch := func(tv, name, now, memo):
+		if tv.flight != null and tv.has_method("set_ap_switch"):
+			if not memo.has("ap"):
+				memo.ap = tv.flight.ap_state()
+			var ap: Dictionary = memo.ap
+			if ap.has("pitch"):
+				return float(ap[name.trim_prefix("ap_")])
+	for n: String in ["ap_pitch", "ap_roll"]:
+		d[n] = f_ap_pitch
+	# the F-15I's NAV FLIR, OFF / STBY / ON: OFF without the pod's power (start.rs l_hdpt), else as the
+	# pod's FLIR is (nav_pod.gd flir_stby)
+	d["nav_flir"] = func(tv, name, now, memo):
+		if tv.flight != null:
+			if not tv.flight.start_on("l_hdpt"):
+				return 0.0
+			return 1.0 if tv.weapons.nav == null or tv.weapons.nav.flir_stby else 2.0
+	# the F-15I's SELECT JETT knob: OFF, COMBAT, A/A, A/G (IafMpd, jettison.rs)
+	d["jett_knob"] = func(tv, name, now, memo):
+		if tv.cockpit.mpd != null:
+			return float(tv.cockpit.mpd.jett_position())
+	# the F-15I's HUD control panel (IafMpd hud_ctl; docs/f15i.md): SYM at NORM (2), REJ 1 or REJ 2 (one
+	# function: the position kept where it was put)
+	d["hud_sym"] = func(tv, name, now, memo):
+		if tv.cockpit.mpd != null:
+			return minf(now, 1.0) if tv.cockpit.mpd.hud_ctl().rej else 2.0
+	# its VID BRT and VID CONT knobs' steps
+	var f_hud_vid_brt := func(tv, name, now, memo):
+		if tv.cockpit.mpd != null:
+			return float(tv.cockpit.mpd.hud_ctl()[name.trim_prefix("hud_vid_") + "_at"])
+	for n: String in ["hud_vid_brt", "hud_vid_cont"]:
+		d[n] = f_hud_vid_brt
+	# the F-15I's RDR ALT: ON while the radar altimeter's switch is on (start.rs Start::position, as
+	# "rdr_alt": it follows the click at once); off, OVERRIDE if the switch was put there
+	d["rdr_alt15"] = func(tv, name, now, memo):
+		if tv.flight != null:
+			if float(tv.flight.start_position("rdr_alt")) > 0.5:
+				return 1.0
+			var c3 = tv.get("cockpit_3d")
+			return 2.0 if c3 != null and float(c3.switches.get("f15i/sensor/rdr_alt", 0.0)) > 1.5 else 0.0
+	# the flight model's (start.rs Start::position)
+	var f_main_power := func(tv, name, now, memo):
+		return float(tv.flight.start_position(name)) if tv.flight != null else NAN
+	for n: String in ["main_power", "starter", "rdr_alt"]:
+		d[n] = f_main_power
+	# the F-35I's BATT RESET (-1) / OFF / ON: off keeps RESET or OFF
+	d["batt"] = func(tv, name, now, memo):
+		if tv.flight != null:
+			return 1.0 if tv.flight.start_on("main_power") else minf(now, 0.0)
+	# the F-15s' radar power knob: OFF 0, STBY 0.5, OPR (ON) 1 (start.rs Start::position "fcr")
+	d["radar15"] = func(tv, name, now, memo):
+		if tv.flight != null:
+			return float(tv.flight.start_position("fcr")) * 0.5
+	# the F-15I's display power rockers, one system (MFD): OFF without it; with it, as set, or all ON when it
+	# came by the avionics key or a hot start
+	d["mpd"] = func(tv, name, now, memo):
+		if tv.flight != null:
+			if not tv.flight.start_on("mfd"):
+				return 0.0
+			if not memo.has(name):  # counted once a sync, before any of its switches is shown
+				memo[name] = tv.cockpit_3d.clickable.gens_on(name)
+			return NAN if memo[name] > 0 else 1.0
+	# the threat warning prime panel's MODE, UNKNOWN, TGT SEP (ews.gd)
+	var f_twd_open := func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return 1.0 if bool(_ews(tv, memo, "twd")[name.trim_prefix("twd_")]) else 0.0
+	for n: String in ["twd_open", "twd_unknowns", "twd_sep"]:
+		d[n] = f_twd_open
+	# OFF … BYP (tools/f16d/cmds_knobs.py)
+	d["cmds_mode"] = func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return float(_ews(tv, memo, "cmds").mode)
+	# the PRGM knob: the program, 1-4
+	d["cmds_prgm"] = func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return float(_ews(tv, memo, "cmds").program)
+	var f_cmds_ch := func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return 1.0 if bool(_ews(tv, memo, "cmds")[name.trim_prefix("cmds_")]) else 0.0
+	for n: String in ["cmds_ch", "cmds_fl", "cmds_o1", "cmds_o2", "cmds_rwr", "cmds_jmr", "cmds_mws", "cmds_jett"]:
+		d[n] = f_cmds_ch
+	d["dl"] = func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return 1.0 if tv.weapons.ews.link_on() else 0.0
+	# the F-15I's JTIDS knob (OFF, POLL, NORM, SIL, HOLD): the data link on at any but OFF (inferred); the
+	# knob kept where it is set, NORM when the DL key turned the link on with the knob at OFF
+	d["jtids"] = func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return (NAN if now > 0.5 else 2.0) if tv.weapons.ews.link_on() else 0.0
+	# the F-15I's intercom panel's volumes
+	var f_ics_vol := func(tv, name, now, memo):
+		if tv.cockpit.ufc != null and tv.cockpit.mpd != null:  # (IafUfc.comms_state; docs/f15i.md §4.5)
+			return float(tv.cockpit.ufc.comms_state()[name.trim_suffix("_vol")])
+	for n: String in ["ics_vol", "wpn_vol", "tacan_vol", "ils_vol", "uhf1_vol", "uhf2_vol"]:
+		d[n] = f_ics_vol
+	# the F-15I's KY-58 cipher text selector: 0 NORM, 1 ONLY (TO 1F-15E-1 p. 1-120)
+	d["cipher_text"] = func(tv, name, now, memo):
+		if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
+			return 1.0 if tv.cockpit.ufc.comms_state().only else 0.0
+	var f_iff_m4 := func(tv, name, now, memo):
+		if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
+			var at := int(tv.cockpit.ufc.f15_iff_state(name.trim_prefix("iff_")))
+			return float(2 - at if name in IFF_TOP_FIRST else at)
+	for n: String in ["iff_m4", "iff_crypto", "iff_master", "iff_reply", "iff_antenna"]:
+		d[n] = f_iff_m4
+	# the F-15I's slipway switch: 0 CLOSE, 1 OPEN, 2 ORIDE (TO 1F-15E-1 p. 1-16)
+	d["slipway"] = func(tv, name, now, memo):
+		if tv.flight != null and int(tv.flight.switch("ar_oride")) >= 0:
+			return 2.0 if int(tv.flight.switch("ar_oride")) == 1 else float(bool(tv.refuel_door))
+	# the F-15I's VTRS record switch: 0 UNTHREAD, 1 ENABLE
+	d["vtrs_enable"] = func(tv, name, now, memo):
+		if tv.cockpit.mpd != null:
+			return 1.0 if tv.cockpit.mpd.vtrs_enabled() else 0.0
+	# the RWR's tones (rwr.gd), on the modern F-16s
+	var f_threat_vol := func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return tv.weapons.rwr.threat_volume if name == "threat_vol" else tv.weapons.rwr.launch_volume
+	for n: String in ["threat_vol", "msl_vol"]:
+		d[n] = f_threat_vol
+	# the flight model's (IafFlight.switch; -1: none)
+	var f_parking_brake := func(tv, name, now, memo):
+		if tv.flight != null and tv.get("_own_keys_in_table") and int(tv.flight.switch(name)) >= 0:
+			return float(tv.flight.switch(name))
+	for n: String in ["parking_brake", "master_fuel", "eng_feed", "fuel_qty_sel"]:
+		d[n] = f_parking_brake
+	# the F-15s'
+	var f_eng_master_l := func(tv, name, now, memo):
+		if tv.flight != null and int(tv.flight.switch(name)) >= 0:
+			return float(tv.flight.switch(name))
+	for n: String in [
+		"eng_master_l",
+		"eng_master_r",
+		"eng_contr_l",
+		"eng_contr_r",
+		"emer_gen",
+		"ext_pwr",
+		"gen_l",
+		"gen_r",
+		"jfs_switch"
+	]:
+		d[n] = f_eng_master_l
+	var f_gnd_pwr_1 := func(tv, name, now, memo):
+		if tv.flight != null and int(tv.flight.switch(name)) >= 0:
+			var p := int(tv.flight.switch(name))
+			return float(GND_PWR_NODE[p] if name in GND_PWR_THREE else p)
+	for n: String in ["gnd_pwr_1", "gnd_pwr_2", "gnd_pwr_3", "gnd_pwr_4", "gnd_pwr_cc", "gnd_pwr_pacs", "gnd_pwr_mpdp"]:
+		d[n] = f_gnd_pwr_1
+	# the F-16's lock lever: 0 down, the canopy closed and locked (the flight model's step); 1 up
+	d["canopy_lock"] = func(tv, name, now, memo):
+		if tv.flight != null:
+			return 0.0 if tv.flight.start_on("canopy") else 1.0
+	# the F-35I's ENGINE OFF / MOTOR / NORM: not running keeps MOTOR or OFF
+	d["eng"] = func(tv, name, now, memo):
+		if tv.flight != null:
+			return 2.0 if tv.flight.start_on("engine") else (1.0 if is_equal_approx(now, 1.0) else 0.0)
+	# the F-15I's flyup enable switch: the TF's manual flyup (nav_pod.gd man_flyup, command 242 p1 1)
+	d["man_flyup"] = func(tv, name, now, memo):
+		if tv.weapons.nav != null:
+			return 1.0 if tv.weapons.nav.man_flyup else 0.0
+	# the F-15I's NCTR enable switch (radar.rs nctr_enable)
+	d["nctr_enable"] = func(tv, name, now, memo):
+		return 1.0 if bool(tv.weapons.radar.real.get("apg70", {}).get("nctr_enable", false)) else 0.0
+	# its EWWS enable switch, under its guard (ews.rs Ewws)
+	d["ewws_enable"] = func(tv, name, now, memo):
+		if tv.weapons.ews != null:
+			return 1.0 if bool(tv.weapons.ews.ewws_state().enable) else 0.0
+	# the F-15I's armament safety switch: OVERRIDE is the gear handle's interlock bypassed
+	# (player_weapons.gd safety_off, Shift + S), solenoid held only with the gear handle down and power on
+	d["armt_oride"] = func(tv, name, now, memo):
+		var powered: bool = tv.flight == null or tv.cockpit.power >= 1
+		var held: bool = ClassDB.class_call_static(
+			"IafRelease", "armt_override_held", tv.weapons.safety_off, tv.gear_down, powered
+		)
+		tv.weapons.safety_off = held
+		return 1.0 if held else 0.0
+	# The F-35I's controls whose system reads the switch (modern-iaf/docs/cockpit.md §5.12): the switch's own position
+	# handed to the system each frame (its start the model's), the switch kept as it is.
+	# JETTISON: ALL / EXT / SEL, what EMER JETT drops (player_weapons.gd jett_select)
+	d["jett_sel"] = func(tv, name, now, memo): tv.weapons.jett_select = roundi(now)
+	# COM A: the radio calls' volume, the game's level at the model's position (0.5)
+	d["com_a"] = func(tv, name, now, memo):
+		if tv.get("sounds") != null:
+			tv.sounds.radio_gain = now / COM_A_REST
+	# AUTO RECOVERY off: no "Pull up" (flight_sounds.gd gcas_off)
+	d["auto_recovery"] = func(tv, name, now, memo):
+		if tv.get("sounds") != null:
+			tv.sounds.gcas_off = now < 0.5
+	return d
 
 
 ## The EWS's "twd" or "cmds" state (ews.gd twd_state / cmds_state), read once into `memo`.
@@ -854,9 +948,9 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"ehsi_mode":  # the EHSI's M button: command 253
 			if on:
 				tv._press([253, 0, 0])
-		"a_a", "a_g":  # the ICP's A-A / A-G: commands 62 / 60
+		"a_a", "a_g":  # the ICP's A-A / A-G: the master mode, pressed again NAV
 			if on:
-				tv._press([62 if name == "a_a" else 60, 0, 0])
+				tv.weapons.icp_master(name == "a_a")
 		"dcs_ud", "dcs_rs":  # the ICP's DCS rocker: up / down (16 / 17), RTN / SEQ (18 / 19) on one property each
 			if absf(v) > 0.5:
 				tv._press([250, (16 if v > 0.0 else 17) if name == "dcs_ud" else (19 if v > 0.0 else 18), 0])

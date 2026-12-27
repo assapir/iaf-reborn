@@ -75,6 +75,7 @@ const RADAR_NM_M := 1854.0
 const GUNS := {
 	"20 MM": {"rpm": 6000.0, "muzzle": 1030.0, "guns": 1},  # M61A1, M56 round
 	"DEFA": {"rpm": 1300.0, "muzzle": 815.0, "guns": 2},  # DEFA 552 / 553, two per jet
+	"25 MM": {"rpm": 3300.0, "muzzle": 908.0, "guns": 1},  # Modern IAF's: GAU-22/A, PGU-48/B round
 }
 ## Jets whose real gun is not the bdb record they fire (the MiGs carry the "20 MM"): their own gun by type code, with
 ## rpm, muzzle m/s and rounds (docs/real-weapons.md §1.5). The 20 MM record's blast and damage stay (no published
@@ -161,10 +162,11 @@ static func gun_rounds(type_code: int) -> int:
 
 
 ## The gun record `w` (already real, apply) as jet `type_code` fires it: a MiG's own gun (JET_GUNS), a modern jet's
-## (its definition's `gun`, the F-35I's GAU-22/A), else `w`.
+## (its definition's `gun`, the F-35I's GAU-22/A where the 1998 game's "20 MM" stands in), else `w` (Modern IAF's
+## F-35I has the gun's own record, "25 MM").
 static func jet_gun(w: Dictionary, type_code: int) -> Dictionary:
 	var g: Dictionary = JET_GUNS.get(type_code, Settings.airframe(type_code).get("gun", {}))
-	if g.is_empty():
+	if g.is_empty() or w.get("name") == "25 MM":
 		return w
 	var out := w.duplicate()
 	out["motion"] = {"_velocityJump": g.muzzle, "_limitVel": g.muzzle}

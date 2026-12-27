@@ -62,6 +62,7 @@ mod sight;
 mod sky;
 mod smoke;
 mod stores;
+mod strokes;
 mod surface;
 mod tanker;
 mod telemetry;

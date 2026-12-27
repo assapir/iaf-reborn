@@ -1206,13 +1206,17 @@ speeds (§9.13): within 1 % of the fit.
 
 The F-16's flaperons are its trailing-edge flaps (TEFs): with the gear handle down they droop together, and the roll
 command rides on top. The 6-DoF flies them on every F-16 (Barak, Sufa, TP-1538's) and the Adir; the Ra'am's flaps follow its flap switch
-with the F-15E's speeds (§9.24). On the F-16s and the Adir the game's flap key does nothing: the real jets have no flap lever.
+with the F-15E's speeds (§9.24). On the F-16s the game's flap key is the ALT FLAPS switch;
+in Modern IAF it does nothing on the Adir (no flap switch), in the 1998 game's 6-DoF option it is the lever on every jet.
 
 **The schedule** (`jets::tef_schedule`), from the F-16 flight manual[^to-f16cj]:
 * gear handle down: 20° down "at all airspeeds below 240 knots"; above 240 kt less, "nearly/fully retracted at 370
   knots" (p. 1-120). Linear between 240 and 370 kt (inferred: the manual gives no shape). The airspeed is the
   equivalent airspeed from q̄ (inferred: calibrated airspeed at the approach heights);
-* gear handle up: 0°. The manual says the TEFs are also scheduled by Mach with the handle up (p. 1-120), but gives no
+* ALT FLAPS at EXTEND lowers them on the same schedule with the handle up ("Placing the switch to EXTEND lowers the
+  TEF's only, depending on airspeed", p. 1-120). Every start has it at NORM, and the autopilot never moves it
+  (`Host::flap_lever`);
+* gear handle up and ALT FLAPS at NORM: 0°. The manual says the TEFs are also scheduled by Mach with the handle up (p. 1-120), but gives no
   values: streamlined (inferred). "TEF's retract when the LG handle is raised" (p. 2-21);
 * the rate: 20° in 3.1 s, the gear's travel time, since the manual says "LG and TEF retraction occurs simultaneously"
   (p. 2-21; the rate itself inferred). A ground start sets them at 20° (the handle is down; the TO/LDG CONFIG light

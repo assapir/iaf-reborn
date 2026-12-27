@@ -35,7 +35,8 @@ static func jet_type(id: int) -> int:
 
 
 ## The bdb jet object (class 0x1c) of `type`: the mission's object database first, then default6_1 (`fallback`); the
-## F-35I (in no bdb) is built from the F-16's. {} when none.
+## F-35I is built from the F-16's (f35i_object), with its own row's gun where the database has one (Modern IAF's 25 MM,
+## data/db/units/f35i.json). {} when none.
 static func object_for(type: int, bdb: Dictionary, fallback := true) -> Dictionary:
 	var dbs := [bdb]
 	if fallback:
@@ -44,11 +45,22 @@ static func object_for(type: int, bdb: Dictionary, fallback := true) -> Dictiona
 		for db in dbs:
 			for o in db.get("objects", {}).get("items", []):
 				if int(o.get("0x5b4", -1)) == want and int(o.get("0x5aa", -1)) == 0x1c:
-					return o if type != F35I else f35i_object(o)
+					return o if type != F35I else _own_gun(f35i_object(o), db)
 	return {}
 
 
-## The F-35I's object (weapons, stores; no bdb has one): the F-16's with the F-35I's type and loads. Stations
+## `o`, the F-35I's object, with the gun and rounds (station 9) of the F-35I's row in `db`, if it has an armed one.
+static func _own_gun(o: Dictionary, db: Dictionary) -> Dictionary:
+	for row in db.get("objects", {}).get("items", []):
+		var hard: Array = row.get("armament", {}).get("hardpoints", []) if int(row.get("0x5b4", -1)) == F35I else []
+		if hard.size() > 19 and int(hard[19]) > 0:
+			o.armament.hardpoints[18] = hard[18]
+			o.armament.hardpoints[19] = hard[19]
+			break
+	return o
+
+
+## The F-35I's object (weapons, stores; no original bdb has one): the F-16's with the F-35I's type and loads. Stations
 ## (descriptor; the real F-35A's numbers, docs/f35i.md §3): A / I the outboard wing pylons (1 / 11: the AIM-9X's),
 ## B / H the inboard heavy pylons (3 / 9), C / G the bays' air-to-ground (4 / 8) and D / F their air-to-air stations
 ## (5 / 7; hidden behind their doors, descriptor internal_stations), E the centreline (6: no store on the F-35A). The

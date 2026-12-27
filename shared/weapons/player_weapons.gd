@@ -1261,6 +1261,20 @@ func select_ag() -> void:
 	_mfd_page()
 
 
+## Ours, the F-16's ICP A-A (`aa`) or A-G button: that master mode, or from it back to NAV (IafModes.icp_button);
+## nothing while the DGFT / MSL OVRD switch is thrown.
+func icp_master(aa: bool) -> void:
+	if releasing or not _modes.mode_keys_free():
+		return
+	if _modes.icp_button(aa):
+		_set_hud_mode(0)
+		_mfd_page()
+	elif aa:
+		select_aa()
+	else:
+		select_ag()
+
+
 ## Ours, the DGFT / MSL OVRD switch thrown toward `to` (1 DGFT, 2 MSL OVRD; again: centred): DGFT selects the SRM
 ## (else an A-A missile) and the radar's ACM, MSL OVRD a radar missile and CRM; centred, the station and radar mode
 ## before come back (IafModes.override_throw, modern-iaf/docs/ufc.md). Returns the new position.
@@ -1773,7 +1787,9 @@ func gun_trigger() -> bool:
 		return false  # quirk: firing stays set without a timer until the release
 	_gun_next = now + GUN_PERIOD
 	if _gun_sound == null:
-		var code := "SFX_AIRCRAFT_FIRED_WEAPON" if "20 MM" in stores.name_of(9) else "SFX_ENTITY_FIRED_WEAPON"
+		var code := (
+			"SFX_AIRCRAFT_FIRED_WEAPON" if stores.name_of(9) in ["20 MM", "25 MM"] else "SFX_ENTITY_FIRED_WEAPON"
+		)
 		_gun_sound = host.sounds.play(code, "OST_GUNBULLET")
 		_place_sound(_gun_sound, body_to_world(_gun_offset()))
 	return true

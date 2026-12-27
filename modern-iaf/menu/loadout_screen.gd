@@ -500,7 +500,7 @@ func _weight() -> void:
 	var rows := []
 	if a.get("fuel_kg") != null:
 		rows.append(["fuel", "%s %s" % [fe.kg_text(float(a.fuel_kg) + float(a.get("tank_fuel_kg", 0.0))), s("kg")]])
-	rows.append(["rounds", str(int(lf.get("20mm", 0)))])
+	rows.append(["rounds", str(int(lf.get("20mm", lf.get("25mm", 0))))])
 	rows.append(["lo_chaff_flares", "%d / %d" % [int(lf.get("chaff", 0)), int(lf.get("flare", 0))]])
 	for r in rows:
 		var k: Label = fe._label(grid, s(r[0]), "Muted")

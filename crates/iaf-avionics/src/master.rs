@@ -115,6 +115,18 @@ impl Modes {
         self.master != Master::Nav || !ag || type_code == SHELL
     }
 
+    /// Ours: the F-16's ICP A-A (`aa`) or A-G button. In that master mode already it returns to NAV, true (the MLU
+    /// pilot's guide, "Master Mode Control": "A second depression of the current master mode push-button returns the
+    /// master mode to NAV"); else false, the store key's work. The HARM's mode is an A-G one.
+    pub fn icp_button(&mut self, aa: bool) -> bool {
+        let in_aa = self.master == Master::AaGun || (self.master == Master::Missiles && self.hud != Hud::Harm);
+        let back = self.master != Master::Nav && in_aa == aa;
+        if back {
+            self.nav_key(Master::Nav);
+        }
+        back
+    }
+
     /// Ours: the DGFT / MSL OVRD switch thrown toward `to` over `stations` ([type, count] each): its new position, the
     /// station and the radar mode it selects ([`Override`]).
     pub fn throw_override(&mut self, to: Override, stations: &[(i64, i64)]) -> (Override, Option<usize>, Option<i64>) {
@@ -362,6 +374,23 @@ mod tests {
         assert_eq!(m.master_key(), MasterKey::Nav);
         assert_eq!((m.master, m.prev), (Master::Nav, Master::Missiles));
         assert_eq!(m.mfd_page(570, false), Some(0));
+    }
+
+    #[test]
+    fn a_second_press_of_the_icp_button_returns_to_nav() {
+        let mut m = Modes::default();
+        for (store, aa) in
+            [(570, true), (600, true), (GUN, true), (GUN, false), (500, false), (590, false), (650, false)]
+        {
+            assert!(!m.icp_button(aa), "{store}: from NAV into the mode");
+            let (master, hud) = Modes::for_store(store, aa, false).unwrap();
+            m.set_master(master);
+            m.hud = hud;
+            assert!(!m.icp_button(!aa), "{store}: the other button changes the mode");
+            assert_eq!(m.master, master);
+            assert!(m.icp_button(aa), "{store}: its own again");
+            assert_eq!(m.master, Master::Nav);
+        }
     }
 
     #[test]

@@ -25,6 +25,10 @@ pub trait Host {
     fn replace_on_ground(&mut self, x: f64, y: f64, heading: f32);
     fn set_pivot(&mut self, target: Option<f32>);
     fn engine_off(&mut self);
+    /// The jet has a flap lever for the autopilot to move (false: its flaps follow the gear handle, the F-16's).
+    fn flap_lever(&self) -> bool {
+        true
+    }
 }
 
 impl Host for Aircraft {
@@ -2990,7 +2994,10 @@ impl Autopilot {
         if lead.1 < f32::MAX {
             l.out.thr = l.out.thr.map(|t| t.min(crate::aircraft::MILITARY));
         }
-        let out = l.out;
+        let mut out = l.out;
+        if !ac.flap_lever() {
+            out.flaps = None;
+        }
         let real = l.real.is_some();
         if !matches!(self.lp, Loop::None) {
             // A loop was replaced from inside (not used).

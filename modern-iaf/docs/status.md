@@ -2438,5 +2438,5 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The airbases' open points** ([airbases.md](airbases.md) §9): the towers of Ramon, Hatzerim and Ramat David (their
   reference points stand in), one taxi hub per base. The temp-root run of item F finds any read of the
   original's data still left.
-- **The frame on the Iris Xe** ([rendering.md](../../docs/rendering.md) §1.10): the scripts' 15–25 ms a frame (the
-  HUD's arcs, the tactical display's lines, the switches' states) and the options that would change the look.
+- **The frame on the Iris Xe** ([rendering.md](../../docs/rendering.md) §1.10): the terrain tiles' texture
+  compression in flight and the options that would change the look.

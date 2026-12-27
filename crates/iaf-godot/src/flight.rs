@@ -807,6 +807,13 @@ impl IafFlight {
         self.aircraft.as_ref().map_or(-1, |ac| i64::from(ac.switch(&name.to_string())))
     }
 
+    /// The positions of `names`, as `switch` (the 3D cockpit's controls, once a frame).
+    #[func]
+    fn switches(&self, names: PackedStringArray) -> PackedInt64Array {
+        let at = |n: &GString| self.aircraft.as_ref().map_or(-1, |ac| i64::from(ac.switch(&n.to_string())));
+        names.as_slice().iter().map(at).collect()
+    }
+
     /// The cabin's air and the oxygen (iaf-flight `sixdof::ecs::Ecs`; modern-iaf/docs/cockpit.md §5.14): `cabin_alt_ft`,
     /// `cabin_c`, `cabin_felt` ("hot", "cold", ""), `hypoxia` (0…1), `oxygen` (reaching the mask), `lox_l`, `lox_shown`
     /// (the gauge), `oxy_psi`, `oxy_low`, `ecs_air`, `suit` (0…1), `bleed`, `fog` (the glass's, 0…1), `canopy_off`

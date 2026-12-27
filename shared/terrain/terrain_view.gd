@@ -2682,6 +2682,9 @@ func _start_flight() -> void:
 		flight = null
 		return
 	_sixdof = flight.state().get("model", "") == "6dof"
+	if _sixdof and not start_airborne:
+		flaps = float(flight.state().flaps)  # the F-16's ALT FLAPS at NORM, the F-15s' flap switch down
+		flaps_state = 2 if flaps > 0.0 else 0
 	# Ours, Modern IAF: a ground start is held by the parking brake (IafFlight.set_switch), the wheel brakes' key free
 	# (modern-iaf/docs/cockpit.md §5.7); the 1998 game's keeps its brakes on until the key.
 	if _sixdof and _own_keys_in_table and not start_airborne and flight.set_switch("parking_brake", 1):

@@ -19,7 +19,7 @@ The real jet has two weapon bays with two stations each, and six stations under 
   [2, 10, 6], [Middle wing pylons, centre line], [Nothing.],
 )
 
-The gun is inside the jet, over the left intake, with 180 rounds#wiki[Specifications (F-35A)]. It is a 25 mm GAU-22/A; the sim fires it with its 20 mm round, and the displays name it 20 MM.
+The gun is inside the jet, over the left intake, with 180 rounds#wiki[Specifications (F-35A)]. It is a four-barrel 25 mm GAU-22/A that fires up to 3,300 rounds a minute#gau22: all 180 rounds in a little over three seconds. The displays name it 25 MM.
 
 === The SMS format <stores-sms>
 

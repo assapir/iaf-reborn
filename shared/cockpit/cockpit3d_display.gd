@@ -30,6 +30,7 @@ var kind := Kind.RWR
 ## What the last draw showed (tests): the RWR symbols' count, the DED's lines, the EHSI's range (NM, -1 none), heading
 ## bug and course (°, -1 none).
 var shown := {}
+var _strokes := IafStrokes.new()
 ## The 3D cockpit's switches (cockpit3d.gd `switches`): the EHSI's HDG and CRS knobs' settings.
 var switches := {}
 const HDG_BUG := "instrumentation/heading-indicator/heading-bug-deg"
@@ -69,14 +70,16 @@ func _rwr() -> void:
 	var c := size / 2.0
 	var r := size.x * 0.45
 	for k in [0.5, 1.0]:
-		draw_arc(c, r * k, 0.0, TAU, 64, RING, 2.0, true)
+		_strokes.arc(c, r * k, Vector2(0.0, TAU), 64, RING, 2.0)
 	var flags: Array = cockpit.damage_flags
 	var n := 0
 	if flags.size() > 14 and flags[14]:
+		_strokes.flush(get_canvas_item())
 		shown = {"symbols": 0}
 	elif not cockpit.ews.is_empty():
 		_threats(c, r)
 	else:
+		_strokes.flush(get_canvas_item())
 		cockpit.draw_rwr_symbols(self, c, RWR_RADIUS, r / RWR_RADIUS)
 		n = cockpit.rwr.filter(func(e): return e.active).size()
 		shown = {"symbols": n}
@@ -91,10 +94,11 @@ func _threats(c: Vector2, r: float) -> void:
 	var col := DED_GREEN
 	for i in 12:
 		var d := Vector2.from_angle(i * TAU / 12.0)
-		draw_line(c + d * r, c + d * r * 0.93, RING, 2.0, true)
+		_strokes.line(c + d * r, c + d * r * 0.93, RING, 2.0)
 	var k := r * 0.06
-	draw_line(c - Vector2(k, 0), c + Vector2(k, 0), col, 2.0, true)
-	draw_line(c - Vector2(0, k), c + Vector2(0, k), col, 2.0, true)
+	_strokes.line(c - Vector2(k, 0), c + Vector2(k, 0), col, 2.0)
+	_strokes.line(c - Vector2(0, k), c + Vector2(0, k), col, 2.0)
+	_strokes.flush(get_canvas_item())
 	var blink := int(Time.get_ticks_msec() / 167) % 2 == 0  # 3 Hz (the MLU's launch light)
 	# The symbols' size: the diamond 0.43 of the scope's radius wide, a lock's square 0.3, inside ews.rs's SEP (0.45).
 	var fs := int(size.x * 0.06)

@@ -588,6 +588,8 @@ func _offboard(place: Callable, area: Rect2, up: float) -> void:
 # --- HSD ------------------------------------------------------------------------------------------------------------
 
 const HSD_OWN := Vector2(66, 99)  # the depressed view: the ownship a quarter up from the bottom (fig. 1-45)
+## The HSD's window (MFD px): its map, rings, route and threats are cut there.
+const HSD_MAP := Rect2(1, 12, 130, 109)
 const HSD_R := 88.0  # px from the ownship to the outer ring (= the range scale)
 
 
@@ -634,7 +636,7 @@ func hsd() -> void:
 	if m.real_look == "colour":
 		# At night darker: the 3D screens by MAP_NIGHT (cockpit3d.gd sets map_dim), the 2D panel's by MAP_NIGHT_2D.
 		var dim := maxf(0.62, MfdNode.MAP_NIGHT_2D if cockpit.night and m.screen_px == 0.0 else m.map_dim)
-		var t: Dictionary = cockpit.map_clip.fill(xf, Rect2(1, 12, 130, 109), dim)
+		var t: Dictionary = cockpit.map_clip.fill(xf, HSD_MAP, dim)
 		if not (t.indices as PackedInt32Array).is_empty():
 			RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), t.indices, t.points, t.colors)
 	var show: Array = v.show
@@ -643,8 +645,7 @@ func hsd() -> void:
 	var rc := c("ring")
 	if show[3]:
 		for i in [1, 2, 3]:
-			for seg in _arc_clipped(ring_c, rr * i / 3.0, clip):
-				poly(seg, rc, THIN)
+			circle_in(HSD_MAP, ring_c, rr * i / 3.0, rc, THIN)
 		# The north tic at true north: the grid's north turned back by the grid's turn there.
 		var tn := -h0 - deg_to_rad(Settings.north(origin))
 		var nd := Vector2(sin(tn), -cos(tn))
@@ -665,8 +666,7 @@ func hsd() -> void:
 			var a := mid - half + 2.0 * half * i / 12.0
 			pts.append(own_p + Vector2(sin(a), -cos(a)) * fr)
 		pts.append(own_p)
-		for seg in Geometry2D.intersect_polyline_with_polygon(pts, clip):
-			poly(seg, c("own"), THIN)
+		poly_in(HSD_MAP, pts, c("own"), THIN)
 	# The route: the past, current and next two steerpoints.
 	var wps: Array = cockpit.waypoints
 	var cur: int = cockpit.current_waypoint
@@ -674,8 +674,7 @@ func hsd() -> void:
 	for i in range(maxi(cur - 1, 0), mini(cur + 3, wps.size()) if show[2] else 0):
 		var p: Vector2 = xf * (wps[i].world as Vector2)
 		if prev != null:
-			for seg in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([prev, p]), clip):
-				poly(seg, c("route"), THIN)
+			poly_in(HSD_MAP, PackedVector2Array([prev, p]), c("route"), THIN)
 		prev = p
 		if Geometry2D.is_point_in_polygon(p, clip):
 			if i == cur:
@@ -699,16 +698,14 @@ func hsd() -> void:
 		var col := c("inside" if inside else "threat")
 		var rad := float(site.r) / mpp * k
 		if rad > 0.5:
-			for seg in _arc_clipped(p, rad, clip):
-				poly(seg, col, THIN)
+			circle_in(HSD_MAP, p, rad, col, THIN)
 		if Geometry2D.is_point_in_polygon(p, clip):
 			box(Rect2(p - Vector2(1.5, 1.5), Vector2(3, 3)), col, THIN)
 	# Ours, a raid's interception zone the jet is in (cockpit.raid_zone): its ring as a preplanned threat's with the
 	# jet inside (campaign-plan.md §16.7).
 	var zone: Dictionary = cockpit.raid_zone if show[1] else {}
 	if not zone.is_empty():
-		for seg in _arc_clipped(xf * (zone.pos as Vector2), float(zone.r) / mpp * k, clip):
-			poly(seg, c("inside"), THIN)
+		circle_in(HSD_MAP, xf * (zone.pos as Vector2), float(zone.r) / mpp * k, c("inside"), THIN)
 	if modern and show[4]:
 		_bullseye(xf, clip)
 	if modern and (cockpit.soi == m.index or bool(v.cursor_set)):
@@ -716,7 +713,7 @@ func hsd() -> void:
 		for d in [Vector2(1, 0), Vector2(0, 1)]:
 			line(q - d * 4.0, q - d * 1.5, c("cursor"), LINE)
 			line(q + d * 1.5, q + d * 4.0, c("cursor"), LINE)
-	_offboard(func(pos: Vector3) -> Vector2: return xf * Vector2(pos.x, pos.y), Rect2(1, 12, 130, 109), h0)
+	_offboard(func(pos: Vector3) -> Vector2: return xf * Vector2(pos.x, pos.y), HSD_MAP, h0)
 	if Geometry2D.is_point_in_polygon(own_p, clip):
 		_ownship(own_p, dh)
 

@@ -423,7 +423,9 @@ impl SixDof {
             s.trim_level(h.max(60.0), st.roll as f64, heading);
             s.aoa_ind = s.body.alpha().to_degrees();
         } else {
-            s.controls = Controls { throttle: 0.0, gear_down: true, brakes: true, flaps: 1.0, ..Controls::default() };
+            // The Ra'am's flap switch down; the F-16's ALT FLAPS at NORM, its flaps on the gear handle.
+            let flaps = if s.jet.flap_switch.is_some() { 1.0 } else { 0.0 };
+            s.controls = Controls { throttle: 0.0, gear_down: true, brakes: true, flaps, ..Controls::default() };
             // A cold jet: the shelter's ground power unit plugged in, its power off the line until EXT PWR at RESET (the
             // TO's "AS REQUIRED", p. 2-6); the interior check sets the GEN and JFS switches ON.
             if s.twin_split() && !st.engine_on {
@@ -1889,7 +1891,8 @@ impl SixDof {
                 }
                 if c.flaps > 0.0 && !self.flaps_blown { self.jet.tef_deg } else { 0.0 }
             }
-            None => jets::tef_schedule(c.gear_down, cas_kt, self.jet.tef_deg),
+            // ALT FLAPS at EXTEND (`flaps`) lowers them as the gear handle does (T.O. GR1F-16CJ-1 p. 1-120).
+            None => jets::tef_schedule(c.gear_down || c.flaps > 0.0, cas_kt, self.jet.tef_deg),
         };
         // A split flap: the side whose two circuits are lost stays where it is (TO 1F-15E-1 p. 3-31: UTL A with PC1 B,
         // the left's, UTL B with PC2 B, the right's; which side is whose is inferred).

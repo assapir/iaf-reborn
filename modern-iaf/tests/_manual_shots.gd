@@ -190,6 +190,7 @@ const NOSE_UP := ["f16/p_elec", "f16/p_epu", "f16/p_avtr"]
 ## The part of a square picture its marks fill, and its own: a panel whose legends stand far outside its controls.
 const FILL := 0.8
 const FILL_OF := {
+	"f16/flt_control": 0.72,  # ALT FLAPS' words above its switch
 	"f16/gear": 0.5,
 	"f15i/p_cas": 0.5,
 	"f15i/p_misc": 0.45,

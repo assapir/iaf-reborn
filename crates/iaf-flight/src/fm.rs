@@ -419,6 +419,12 @@ impl Fm {
 }
 
 impl Host for Fm {
+    fn flap_lever(&self) -> bool {
+        match self {
+            Fm::Original(_) => true,
+            Fm::SixDof(s) => s.jet.flap_switch.is_some(),
+        }
+    }
     fn ap_view(&self) -> ApView {
         match self {
             Fm::Original(a) => a.ap_view(),
