@@ -1,7 +1,8 @@
 # The 3D cockpit's controls of the systems the game has (finish list C2; modern-iaf/docs/cockpit.md "Every control"):
 # in each F-16's cold start-up flight each control with a `system` (f16_controls.json) works its system, and the
 # system's own key moves the control: MASTER ARM, STORES CONFIG, MPO (held), ALT FLAPS, the MFD BRT rockers, HMCS SYM
-# INT, MAL & IND LTS (held), MASTER CAUTION, the ICP's A-A / A-G; then in the air EMER JETT. First the switches of
+# INT, MAL & IND LTS (held), MASTER CAUTION, the ICP's A-A / A-G, the threat warning panel's HANDOFF and SYS TEST,
+# MANUAL TF FLYUP and ENG CONT under its guard; then in the air EMER JETT. First the switches of
 # three positions (C3): MAIN PWR, the JFS, RDR ALT.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_controls_systems.gd --log-file <temp>
@@ -78,6 +79,26 @@ func _three(tv: Node, id: String) -> void:
 	check(_shown("MAIN_PWR") == 2.0, "%s: and MAIN PWR" % id)
 
 
+## The threat warning prime panel's HANDOFF (the diamond to the next threat) and SYS TEST (the pattern, its lamp lit).
+func _threat_panel(tv: Node, id: String) -> void:
+	var ews = tv.weapons.ews
+	var own: Vector3 = tv.weapons.own().pos
+	var heard := []
+	for i in 2:  # two radars locked on, the nearer the first in priority
+		var at := Vector2(own.x, own.y + 9000.0 + 5000.0 * i)
+		heard.append({"id": 900 + i, "type": 100, "pos": at, "launch": false, "active": true, "search": false})
+	var shown := func() -> Array:
+		var syms: Array = ews._e.threats(heard, Vector2(own.x, own.y), 0.0, tv.weapons.now, false)
+		return syms.filter(func(e): return e.diamond).map(func(e): return int(e.id))
+	ews.set_unknowns(true)
+	check(shown.call() == [900], "%s: the diamond on the nearer threat" % id)
+	_click("lamp_twd_handoff_0")
+	check(shown.call() == [901], "%s: HANDOFF moves the diamond to the next" % id)
+	ews.set_unknowns(false)
+	_click("lamp_twd_test_0")
+	check(bool(ews.twd_state().testing), "%s: SYS TEST runs the test" % id)
+
+
 func _ground(tv: Node, id: String) -> void:
 	var w = tv.weapons
 	# MASTER ARM: safe at the start, OFF; a click to MASTER ARM arms; the key back to safe shows OFF; SIMULATE is safe.
@@ -93,6 +114,19 @@ func _ground(tv: Node, id: String) -> void:
 	check(tv.cat3 and _shown("SW_STORES_CONFIG") == 1.0, "%s: STORES CONFIG CAT III" % id)
 	tv.cat3 = false
 	check(_shown("SW_STORES_CONFIG") == 0.0, "%s: Alt+S's CAT I shown" % id)
+	_threat_panel(tv, id)
+	# MANUAL TF FLYUP: DISABLE at the start, ENABLE by a click (with the pod aboard: test_sim_nav_pod.gd).
+	check(_shown("SW_MAN_TF_FLYUP") == 0.0, "%s: MANUAL TF FLYUP at DISABLE" % id)
+	_click("SW_MAN_TF_FLYUP")
+	check(_shown("SW_MAN_TF_FLYUP") == 1.0, "%s: MANUAL TF FLYUP to ENABLE" % id)
+	# ENG CONT: PRI, guarded out of SEC: the first press lifts the guard, the next moves it; the guard shut: PRI.
+	check(_shown("SW_ENG_CONT") == 0.0 and _shown("SW_ENG_CONT_COVER") == 0.0, "%s: ENG CONT at PRI" % id)
+	_click("SW_ENG_CONT")
+	check(_shown("SW_ENG_CONT") == 0.0 and _shown("SW_ENG_CONT_COVER") == 1.0, "%s: its guard lifts first" % id)
+	_click("SW_ENG_CONT")
+	check(_shown("SW_ENG_CONT") == 1.0, "%s: ENG CONT to SEC" % id)
+	_click("SW_ENG_CONT_COVER")
+	check(_shown("SW_ENG_CONT") == 0.0, "%s: the guard shut puts it to PRI" % id)
 	# MPO: held, the override; let go, none; Alt+M held shows it.
 	_ctl.press(_r("SW_MPO"))
 	check(tv.mpo and _shown("SW_MPO") == 1.0, "%s: MPO held overrides" % id)

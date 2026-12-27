@@ -22,6 +22,28 @@
 #       -0.4523,0.1238,-2.8403,-0.4427,0.1427,-2.8334 f16/fcs/flcs-reset 40 -20 0,0,1
 # (cockpit3d.py writes no `controls` record for these: add theirs to <model>.json `controls` again after a build,
 # as w_vah-switch's with "modelled": 1.0, so the original game, which loads no control table, shows them at the middle.)
+# The FLT CONTROL panel's MANUAL TF FLYUP switch (0 DISABLE, 1 ENABLE: the panel sheet's sides) and the ENG & JET START
+# panel's ENG CONT switch with its guard (0 PRI forward, 1 SEC aft, guarded out of SEC: T.O. GR1F-16CJ-1 p. 1-37;
+# FlightGear's eec-switch and eec-cover, the guard's hinge its own). Their last argument is a JSON record: "material"
+# (only that material's triangles, where two parts' boxes overlap), "centre" (the turn's, else the base's) and
+# "control" (the `controls` record, written too). All stand as modelled until the control table sets them:
+#   python3 -I tools/f16d/split_control.py shared/extra/models/cockpit3d/f16.glb SW_MAN_TF_FLYUP \
+#       -0.4907,0.1310,-2.8315,-0.4824,0.1493,-2.8247 f16/fcs/man-tf-flyup 40 -20 0,0,-1 '{"control": {"mode": "cycle",
+#       "min": 0, "max": 1, "step": 1, "wrap": true}}'
+#   python3 -I tools/f16d/split_control.py shared/extra/models/cockpit3d/f16.glb SW_ENG_CONT \
+#       -0.4510,0.1407,-3.2761,-0.4398,0.1622,-3.2673 f16/engine/eng-cont -40 20 -0.98481,0.17365,0
+#       '{"material": "ac_panels-MLU-left_console.png_9", "control": {"mode": "cycle", "min": 0, "max": 1, "step": 1,
+#       "wrap": true, "guard": "f16/engine/eng-cont-cover", "safe": 0}}'
+#   python3 -I tools/f16d/split_control.py shared/extra/models/cockpit3d/f16.glb SW_ENG_CONT_COVER \
+#       -0.4553,0.1402,-3.2851,-0.4371,0.1524,-3.2562 f16/engine/eng-cont-cover 40 0 0.98481,-0.17365,0
+#       '{"material": "ac_panels-MLU-left_console.png_9_2s", "centre": [-0.4465, 0.1427, -3.2594], "control": {"mode":
+#       "cycle", "min": 0, "max": 1, "step": 1, "wrap": true, "modelled": 0}}'
+# The dark eyebrow legends, two parts that stand still (property "-"), so tools/f16d/legends.py's sharp sheet goes on
+# them alone:
+#   python3 -I tools/f16d/split_control.py shared/extra/models/cockpit3d/f16.glb EYEBROW_UNLIT_RIGHT \
+#       0.1965,0.5835,-3.6170,0.2622,0.6545,-3.5930 - 0 0 1,0,0 '{"material": "ac_instruments.png_0"}'
+#   python3 -I tools/f16d/split_control.py shared/extra/models/cockpit3d/f16.glb EYEBROW_UNLIT_LEFT \
+#       -0.2455,0.6005,-3.6080,-0.2125,0.6365,-3.5930 - 0 0 1,0,0 '{"material": "ac_instruments.png_0"}'
 # Needs numpy.
 import json
 import struct
@@ -31,6 +53,7 @@ import numpy as np
 
 GLB, NAME, BOX, PROP, FACTOR, OFFSET = sys.argv[1:7]
 AXIS = sys.argv[7] if len(sys.argv) > 7 else ""  # x,y,z: FlightGear's own axis in the body's frame, if it has one
+MORE = json.loads(sys.argv[8]) if len(sys.argv) > 8 else {}
 lo, hi = np.array(BOX.split(","), float).reshape(2, 3)
 data = open(GLB, "rb").read()
 jn = struct.unpack("<I", data[12:16])[0]
@@ -67,6 +90,8 @@ def append(arr, target, like=None):
 body = next(n for n in gl["nodes"] if n.get("name") == "f16_cockpit3d_body")
 prims = []
 for p in gl["meshes"][body["mesh"]]["primitives"]:
+    if gl["materials"][p["material"]]["name"] != MORE.get("material", gl["materials"][p["material"]]["name"]):
+        continue
     pos = read(p["attributes"]["POSITION"])
     idx = read(p["indices"]).reshape(-1, 3)
     inside = np.all((pos >= lo) & (pos <= hi), axis=1)[idx].all(axis=1)
@@ -95,13 +120,17 @@ gl["buffers"][0]["byteLength"] = len(binc)
 # positive angle swings the tip aft (+z).
 lever = lever.astype(float)
 base = lever[lever[:, 1] <= lever[:, 1].min() + 0.1 * np.ptp(lever[:, 1])].mean(0)
+base = np.array(MORE.get("centre", base), float)
 shaft = lever.mean(0) - base
 axis = np.array(AXIS.split(","), float) if AXIS else np.cross(shaft, [0.0, 0.0, 1.0])
 axis /= np.linalg.norm(axis)
 meta_path = GLB[:-4] + ".json"
 meta = json.load(open(meta_path))
-meta["animations"][NAME] = [{"prop": PROP, "factor": float(FACTOR), "offset": float(OFFSET),
-                             "centre": base.round(5).tolist(), "axis": axis.round(5).tolist()}]
+if PROP != "-":
+    meta["animations"][NAME] = [{"prop": PROP, "factor": float(FACTOR), "offset": float(OFFSET),
+                                 "centre": base.round(5).tolist(), "axis": axis.round(5).tolist()}]
+if "control" in MORE:
+    meta["controls"][NAME] = {"prop": PROP, **MORE["control"]}
 js = json.dumps(gl, separators=(",", ":")).encode()
 js += b" " * (-len(js) % 4)
 binc.extend(b"\0" * (-len(binc) % 4))

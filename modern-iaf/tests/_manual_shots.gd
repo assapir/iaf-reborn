@@ -10,7 +10,7 @@
 # ([x0, y0, x1, y1], parts of the picture's width and height). The Typst build draws the numbers and arrows from the
 # boxes. Chapter 1's pictures come from the cockpit's systems.json: p_<panel> with a box for every row, overview_<area>
 # with a box for every panel. SHOT_JETS: only these jets (comma-separated). SHOT_ONLY: only the shots whose name
-# starts so (p_, overview). SHOT_OUT: another folder than modern-iaf/manuals/pictures.
+# starts with one of these (p_,overview). SHOT_OUT: another folder than modern-iaf/manuals/pictures.
 # SHOT_NO_EXTERIOR=1 (the F-16's pictures): the own jet's exterior model (the cut model seen past the cockpit,
 # `own_bc`) hidden, so a picture holds only our 3D cockpit, the sky and the terrain.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <t> \
@@ -376,7 +376,7 @@ func run() -> void:
 		var order: Array = shots.keys().filter(func(k): return not cockpit + "/" + k in RUNNING)
 		order.append_array(shots.keys().filter(func(k): return cockpit + "/" + k in RUNNING))
 		for shot in order:
-			if only_shots != "" and not String(shot).begins_with(only_shots):
+			if only_shots != "" and not Array(only_shots.split(",")).any(func(o): return String(shot).begins_with(o)):
 				continue
 			if spec.jets[jet].has("only") and not shot in spec.jets[jet].only:
 				continue
@@ -445,6 +445,9 @@ func run() -> void:
 			# held: no lean key pulls it back to the seat (views.gd)
 			tv.views.lean_to = LEAN.get(cockpit + "/" + shot, LEAN.get(shot, Vector3.ZERO))
 			_fov = ALL_FOV if shot == "overview_all" else 0.0
+			if not panel and not overview:  # a procedure's picture shows the lamps as the jet has them
+				c3d.lamp_test = false
+				await frames(10)
 			if panel and not c3d.lamp_test:  # the panels' pictures: the battery on, every lamp lit
 				tv._command([210, 1, 0])
 				if cockpit in ["f15c", "f15i"]:

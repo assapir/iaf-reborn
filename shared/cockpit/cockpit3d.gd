@@ -274,6 +274,8 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 	else:
 		mirrors.free()
 	_materials(n, path, Settings.airframe_id(type_code) == "f16")
+	if Settings.cockpit_controls():
+		_sharp_legends(n, path.get_basename() + "_legends")
 	var anims: Dictionary = meta.get("animations", {})
 	# The model's controls' properties (<model>.json `controls`): unset, a control shows as modelled.
 	meta.controls_props = {}
@@ -529,7 +531,12 @@ const Controls := preload("res://shared/cockpit/cockpit3d_controls.gd")
 func _materials(model: Node3D, path: String, barak_jet: bool) -> void:
 	var barak: Texture2D = null
 	if barak_jet:  # the Barak (the F-16 base itself)
-		barak = Img.load_texture(path.get_base_dir().path_join("barak_panels.webp"), true)
+		var sheet := Img.load_image(path.get_base_dir().path_join("barak_panels.webp"), true)
+		if Settings.cockpit_controls():
+			# The model's own sheets hold linear values where a texture's are sRGB, so they draw darker than painted; this
+			# sheet the same, or its panels stand pale among the others. The 1998 game keeps it as it is.
+			sheet.srgb_to_linear()
+		barak = ImageTexture.create_from_image(sheet)
 	var done := {}
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
@@ -544,6 +551,34 @@ func _materials(model: Node3D, path: String, barak_jet: bool) -> void:
 			mat.metallic_specular = 0.25
 			if barak != null and mat.resource_name.contains(BLOCK_SHEET):
 				mat.albedo_texture = barak
+
+
+## Modern IAF's F-16s: the lamps' legends from a sheet of their own, 10 px a millimetre (tools/f16d/legends.py:
+## <model>_legends.webp, and <model>_legends.json with each part's UV scale and move onto it); the 1998 game keeps the
+## model's own, 2.5 px a millimetre. The UVs themselves move, so every pass over the part finds its place.
+func _sharp_legends(model: Node3D, base: String) -> void:
+	if not FileAccess.file_exists(Settings.readable(base + ".json")):
+		return
+	_legends = Settings.load_json(base + ".json")
+	var sheet := Img.load_texture(base + ".webp", true)
+	var own := {}  # a material -> the same on the new sheet
+	for name: String in _legends:
+		var mi := model.find_child(name, true, false) as MeshInstance3D
+		if mi == null:
+			continue
+		var at: Array = _legends[name]
+		var to_sheet := Transform2D(Vector2(at[0], 0.0), Vector2(0.0, at[1]), Vector2(at[2], at[3]))
+		var mesh := ArrayMesh.new()
+		for s in mi.mesh.get_surface_count():
+			var a := mi.mesh.surface_get_arrays(s)
+			a[Mesh.ARRAY_TEX_UV] = to_sheet * (a[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if not own.has(mat):
+				own[mat] = mat.duplicate()
+				own[mat].albedo_texture = sheet
+			mesh.surface_set_material(s, own[mat])
+		mi.mesh = mesh
 
 
 ## Ours, the cockpit's own light. FlightGear's ALS shades its interior with its own lights; ours took only the scene's
@@ -2568,6 +2603,7 @@ static func uv_extent(mesh: Mesh) -> Vector2:
 ## and glows by it, unlit it stays as drawn under the cockpit's fill. [its own materials, key, the UV offset, their
 ## light passes].
 var _legend_lamps := []
+var _legends := {}  # _sharp_legends' table: a part with a lit legend has the way to it last
 
 
 func _setup_legend_lamps(model: Node3D, rows: Dictionary) -> void:
@@ -2577,6 +2613,8 @@ func _setup_legend_lamps(model: Node3D, rows: Dictionary) -> void:
 		if r.has("lamp") and mi != null:
 			var mats := _own_materials(mi)
 			var at: Array = r.get("lit_uv", [0.0, 0.0])
+			if _legends.get(name, []).size() > 4:
+				at = _legends[name].slice(4)
 			var uv := Vector3(float(at[0]), float(at[1]), 0.0)
 			_legend_lamps.append([mats, r.lamp, uv, mats.map(func(m): return m.next_pass)])
 

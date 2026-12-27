@@ -2240,7 +2240,8 @@ brightness (`NIGHT_FLOOR`: the moon, the stars and the towns' light on it).
 
 **Night glow** (Modern IAF, Detailed effects, at night; `render_options.gd night_glow`): only what is brighter than
 1.5 (the motors, the flashes and fireballs) blooms, added over glow levels 2, 4 and 6 (weights 0.5, 0.8, 1.0) at
-intensity 0.9. It is off by day, with Original effects and in the 1998 game. Its cost is measured in the prologue's
+intensity 0.9. It is off by day, through the goggles or the F-35I's night camera (§8), with Original effects and in
+the 1998 game. Its cost is measured in the prologue's
 peak bench at night, with the bigger intercepts ([../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.6: with the bigger bursts, +0.3 ms GPU on the
 build PC and about +1.8 ms on the Iris Xe). The sensors' pictures of the lit scene (a pod's television, a
 weapon's video) draw without it (`terrain_view.gd _sensor_env`): the city lights, at their least size in pixels,
@@ -2663,6 +2664,12 @@ own view only (`IafGoggles.drawn`). The shader:
 4. **Halos.** Where a light is much brighter than the scene, mips 2–5 brighter than 0.9 after the gain add a disc
    around it, scaled by the tube's halo strength. Gen III tubes, with their ion-barrier film, show larger halos than
    Gen II ones[^nvd], and the halo shrank over the 1990s contracts (1.47 mm → 0.70 mm on the tube)[^omni].
+   In Modern IAF (`lux` ≥ 0) the halo has the tube's own size and strength, whatever the gain: a disc 1.25 mm across on
+   the tube (Omnibus IV[^omni]), which is 2.8° of the view with 18 mm showing 40° (`HALO_RAD`), over which each light
+   spreads a fifth of itself times the tube's halo strength (`HALO_SHARE`, inferred). Only light above the scene's mean
+   spreads, so the sky lays no veil over the HUD's posts. On final by night the runway shows between its lamps, with
+   the moon and without. The night glow (§6) is off through the goggles and the F-35I's night camera: it spreads a base's
+   lamps over the runway, and the gain lifts it up to eight times.
 5. **Grain.** Noise per pixel, new every frame, grows with the square root of the gain: the darker the scene, the
    more sparkle[^rash]. Its strength follows the tube's signal-to-noise ratio (§8.1): about 4:1 for a Gen II, 16 to
    21 for a Gen III[^gen2][^omni]. Modern IAF (since 25 Nov 2026) takes the grain from the night's real light

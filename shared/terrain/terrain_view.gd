@@ -960,7 +960,13 @@ func _update_time_of_day(cam: Camera3D) -> void:
 		var atmo: bool = Settings.sky != "original" and not _tod_sun.night
 		# Atmospheric: the ambient from that sky and the ground's bounce (render_options.gd); else the original's factor.
 		env.ambient_light_energy = RenderOptions.SKY_AMBIENT if atmo else float(_tod_sun.ambient) / 0.6
-		RenderOptions.night_glow(env, _tod_sun.night and Settings.particle_effects and not Settings.original_art())
+		# Not through the goggles or the helmet's night camera: the glow spreads a base's lamps far wider than a tube's
+		# halo, and the gain lifts it over the runway (the sensors' pictures have none either, _sensor_env). An outside
+		# view with the goggles down is the naked eye's (_goggles_frame).
+		var bare_eye: bool = _goggles == null or not _goggles.visible or not _goggles.get_child(0).visible
+		RenderOptions.night_glow(
+			env, bare_eye and _tod_sun.night and Settings.particle_effects and not Settings.original_art()
+		)
 		if NightLights.detailed():
 			_night_detailed(sun, env, _tod_sun.night)
 		elif _city_lights != null:
@@ -5218,6 +5224,7 @@ func _toggle_goggles() -> void:
 		_goggles.add_child(rect)
 		add_child(_goggles)
 	_goggles.visible = not _goggles.visible
+	_tod_t = -INF  # the night glow with them (_update_time_of_day)
 	if _goggles.visible:
 		_goggles.get_child(0).material.set_shader_parameter("lux", scene_lux)  # now, not at the next second's tick
 		_helmet_mode = 1
@@ -5257,17 +5264,22 @@ func _goggles_key() -> void:
 ## upper part; below it the pilot sees the panel with the naked eye. Drawn in the pilot's own view only
 ## (IafGoggles.drawn).
 func _goggles_frame() -> void:
-	if cockpit.goggles == null or _goggles == null or not _goggles.visible:
+	if _goggles == null or not _goggles.visible:
 		return
 	var rect: ColorRect = _goggles.get_child(0)
-	rect.visible = cockpit.goggles.drawn(views.cockpit_like())
 	var mat: ShaderMaterial = rect.material
+	mat.set_shader_parameter("field_focal", cockpit.focal_length() / cockpit.size.y)  # the halo's size, the helmet's too
+	if cockpit.goggles == null:
+		return
+	var drawn: bool = cockpit.goggles.drawn(views.cockpit_like())
+	if rect.visible != drawn:
+		rect.visible = drawn
+		_tod_t = -INF  # the night glow with them, as _toggle_goggles
 	mat.set_shader_parameter("glare", cockpit.goggles.glare(cockpit_3d != null and cockpit_3d.goggle_light()))
 	var up := deg_to_rad(cockpit.VIEW_3D_LOOK_DOWN_DEG)
 	mat.set_shader_parameter("field", deg_to_rad(cockpit.goggles.field_deg() / 2.0))
 	mat.set_shader_parameter("field_axis", Vector3(0.0, sin(up), -cos(up)))
 	mat.set_shader_parameter("field_centre", cockpit.projection_centre() / cockpit.size)
-	mat.set_shader_parameter("field_focal", cockpit.focal_length() / cockpit.size.y)
 
 
 ## A full-view rect drawing the screen through the night-vision shader with `params` (its uniforms).

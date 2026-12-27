@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-16s' last still switches, sharp lamp legends, and the runway through the goggles (2026-12-27;
+  [cockpit.md](cockpit.md) §5.12.1, [rendering.md](../../docs/rendering.md) §8 step 4):** HANDOFF, SYS TEST, MANUAL TF
+  FLYUP and the guarded ENG CONT take clicks. The warning lamps' words are drawn as type. The Barak's gear, CMDS,
+  threat warning and MISC panels have the tone of the panels around them. On final by night the runway
+  shows between its lamps in the goggles, with and without a moon. Open: ENG CONT at SEC has no effect on the engine
+  yet; when HANDOFF's light comes on in flight.
 - **A steady frame on the Iris Xe (2026-12-27):** no freeze when another base becomes the nearest one (longest frame of
   a minute's flight 558 → 64 ms), the GPU's frame 47 → 34 ms in the F-16I, 44 → 26 in the F-15I, 42 → 26 in the F-35I
   at 1920 × 1080 with the same picture ([rendering.md](../../docs/rendering.md) §1.10).

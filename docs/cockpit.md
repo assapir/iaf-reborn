@@ -846,7 +846,7 @@ occlusion, 2.0 MB; built by
   opt-in of its own). The lights audit (2026-11-17) made every other lamp of the model its own node (`tools/f16d/cockpit3d.py`
   `LAMPS`; the caution panel's unlit legends too, shown while their lamp is dark), so MAL & IND LTS lights them all.
   These light only in that test: they show a system the game does not model. The blank caution and eyebrow lamps,
-  the marker beacon, the FLCS FAIL lamps, the ECM panel's lamps, HANDOFF, the left eyebrow's IFF, and the cautions AFT
+  the marker beacon, the FLCS FAIL lamps, the ECM panel's lamps, HANDOFF (Modern IAF's takes a click), the left eyebrow's IFF, and the cautions AFT
   NOT ENGAGED, BUC, EEC, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, RADAR ALT, SEAT NOT ARMED (the seat's
   safety lever does not move) and SEC. Every other lamp lights by the jet's state (`crates/iaf-avionics/src/cockpit3d.rs`
   `raw`): among them ANTI SKID (damage 5), ADC, C ADC and STBY GAINS (damage 11), FLT CONT SYS (damage 24 or a flight

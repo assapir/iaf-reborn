@@ -104,7 +104,7 @@ Terms used on this page:
   - **Shift + Alt: the up-front controls, the displays and the radios** (the UFC's and ICP's buttons and knobs, the
     displays' rockers, the radio panels). The letter follows the F-16's ICP keys where the function is the same.
   - **Ctrl + Alt: the consoles' and panels' switches** used in flight (fuel, electrical, lights, the EW panels).
-    Start-up-only and rare switches stay click-only in the 3D cockpit.
+    Start-up-only and rare switches stay click-only in the 3D cockpit (the F-16's guarded ENG CONT among them).
   - The same function on two jets takes the same key, with the jet in the label ("(F-15I: …)"), as the DMS keys
     are the F-15I's castle switch. Each new key goes in the laptop check (`every_listed_command_has_a_key_on_a_mac_laptop`):
     no Insert, Delete, Home, End, Page Up / Down or numpad.

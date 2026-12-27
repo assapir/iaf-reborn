@@ -1194,6 +1194,8 @@
           ui.kinds.switch.replace("{}", str(int((c.max - c.min) / c.step) + 1))
         } else if row.at("positions", default: ()) == ("Handle",) {
           ui.kinds.hit  // a handle pulled by a click: systems.json names it, as its panel table does
+        } else if row.at("positions", default: ()) == ("Push button",) {
+          ui.kinds.push  // a lit button, whose lamp takes the click
         } else { ui.kinds.at(mode, default: ui.kinds.push) }
         let seen-keys = ()
         let ks = ()

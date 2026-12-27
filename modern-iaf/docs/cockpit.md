@@ -924,7 +924,8 @@ ejection with goggles on (O5, O6, O8).
 
 Test: `modern-iaf/tests/test_cockpit_lights.gd` (both jets: the field, NVIS green). Pictures:
 `modern-iaf/tests/_lights_shot.gd`; the goggles `modern-iaf/tests/_nvg_shot.gd` (up, down ahead, down at the panel at
-NVIS and NORMAL, a lit runway's halos; with the GPU time).
+NVIS and NORMAL, a lit runway's halos; with the GPU time) and
+`modern-iaf/tests/_nvg_final_shot.gd` (final by night at 3 nm, 1 nm and over the threshold).
 
 #### Light through the canopy
 
@@ -1279,6 +1280,28 @@ These stay as they are, each with its reason in the status data:
   as the stick, and PARKING BRAKE is a click on both jets.
 
 Test: `modern-iaf/tests/test_gap_controls.gd`.
+
+### 5.12.1 ENG CONT, MANUAL TF FLYUP, HANDOFF, SYS TEST and the lamps' legends (2026-12-27)
+
+FlightGear draws these four in its panels' bodies or as lamps. `tools/f16d/split_control.py` cuts the two switches and
+the guard out as parts of their own; the two buttons take the click on their lamps' faces.
+
+| control | the real jet | in the sim |
+|---|---|---|
+| MANUAL TF FLYUP (FLT CONTROL panel) | DISABLE: no fly-up protection in manual terrain following; ENABLE: protection, for a detected failure too[^to-flyup] | the Sufa: the navigation pod's manual fly-up (`nav_pod.gd` `man_flyup`), as Shift + F9; the Barak's pod has no TFR, so the switch moves only |
+| ENG CONT (ENG & JET START panel, guarded) | PRI; SEC: the secondary engine control, the SEC caution on, the afterburner inhibited, 70 to 80 % of military thrust, the nozzle closed[^to-sec] | the guard and the switch move; the secondary control is open (it needs the engine model, `iaf-flight`, and the SEC lamp's rule) |
+| HANDOFF (threat warning) | open; the function is inferred ([ews.md](ews.md) §1): the dash-34's panel has no HANDOFF[^d34-rwr] | a click moves the diamond to the next threat, as Alt + Y; when its light comes on in flight is open (the F-16 MLU pilot's guides, tapes M1 to M3, do not say[^mlu-ho]) |
+| SYS TEST (threat warning) | open; the receiver's self test is inferred ([ews.md](ews.md) §1) from the dash-34's panel, whose button is BIT[^d34-rwr] | a click shows the test pattern, as Ctrl + I; lit meanwhile |
+
+**The legends.** The words on the warning, caution and indicator lamps are drawn as type at 10 px a millimetre
+(`f16_legends.webp`, made by `tools/f16d/legends.py`), in the places, words and colours of FlightGear's sheets.
+`cockpit3d.gd` `_sharp_legends` lays them on the lamps in Modern IAF; the 1998 game's 3D cockpit keeps FlightGear's.
+
+**The Barak's panel sheet** (`barak_panels.webp`: the gear, CMDS, threat warning, MISC, FUEL QTY SEL and INSTR MODE
+panels) is turned to linear values at load in Modern IAF (`_materials`), as the model's other sheets hold them, so
+these panels have the tone of the ones around them, as in the Sufa.
+
+Tests: `modern-iaf/tests/test_controls_systems.gd`, `test_sim_nav_pod.gd`.
 
 ### 5.13 The CMDS panel's PRGM knob (2026-11-25)
 
@@ -1948,3 +1971,7 @@ the side view beside it;
 [^bms-multi]: Falcon BMS forum, "Support for multiple monitors, maskable fields of view, etc. questions": "you will always get one fov for all projectors at the same time which results in a fisheye effect for the side projectors"; "i didn't find a way to "simulate" multi frustum rendering in bms", https://forum.falcon-bms.com/topic/9405/support-for-multiple-monitors-maskable-fields-of-view-etc-questions/17 (checked 13 December 2026).
 [^ms-displays]: Microsoft Support, "How to use multiple monitors in Windows": "Each display will be numbered to help you identify them more easily"; "In Display settings, select and drag the display to where you want", https://support.microsoft.com/en-us/windows/how-to-use-multiple-monitors-in-windows-329c6962-5a4d-b481-7baa-bec9671f728a (checked 13 December 2026).
 [^bms-rtt]: Invictus Cockpits, "Cockpit Displays in BMS" (AIM Cockpit Manager wiki): "configure BMS to send your MFD, DED, RWR, EHSI, and HUD views to secondary monitors on the same PC using RTTClient", each in its own window placed by `RTTClient.ini`, https://github.com/invictuscockpits/aim-cockpit-manager-releases/wiki/Cockpit-Displays-in-BMS (checked 13 December 2026).
+[^to-flyup]: T.O. GR1F-16CJ-1 (F-16C/D Block 50/52+ flight manual), figure 1-51, page 1-133.
+[^to-sec]: T.O. GR1F-16CJ-1, pages 1-37 (F100-PW-229), 1-42 (SEC operation) and 1-51 (F110-GE-129).
+[^d34-rwr]: T.O. GR1F-16CJ-34-1-1 (1997), "RWR Primary Control Panel" and figure 1-130, pages 1-197 and 1-198 (the ALR-66(VH)I: PRIORITY, BIT and LIB SET buttons), https://falcon.blu3wolf.com/Docs/HAF-F16-34.pdf.
+[^mlu-ho]: Lockheed Martin, F-16 MLU pilot's guides: tape M1 (1998), https://falcon.blu3wolf.com/Docs/MLU_M1.pdf; tape M2, https://falcon.blu3wolf.com/Docs/MLU_M2.pdf; tape M3 (2004), https://falcon.blu3wolf.com/Docs/MLU_M3.pdf. Searched for "handoff" 27 December 2026.

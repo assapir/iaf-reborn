@@ -22,6 +22,10 @@ uniform float glare = 0.0;
 // game): the noise by the gain alone.
 uniform float lux = -1.0;
 const float GRAIN_LUX = 0.01;
+// The halo's width: 1.25 mm on the 18 mm tube that shows 40 degrees (Omnibus IV, rendering.md §8), in the view 2.8
+// degrees; the light it takes at halo_k 1 (inferred).
+const float HALO_RAD = 0.0485;
+const float HALO_SHARE = 0.2;
 
 // The picture's colour: the tubes' P43 phosphor green.
 uniform vec3 tint = vec3(0.42, 1.0, 0.36);
@@ -77,10 +81,21 @@ void fragment() {
 		float l = pow(dot(textureLod(screen, SCREEN_UV, blur).rgb, cathode), curve) * gain;
 		// Halos: a light far brighter than the scene blooms into a disc around itself.
 		float halo = 0.0;
-		for (float lod = 2.0; lod <= 5.0; lod += 1.0) {
-			halo += max(pow(dot(textureLod(screen, SCREEN_UV, lod).rgb, cathode), curve) * gain - 0.9, 0.0);
+		if (lux < 0.0) {
+			for (float lod = 2.0; lod <= 5.0; lod += 1.0) {
+				halo += max(pow(dot(textureLod(screen, SCREEN_UV, lod).rgb, cathode), curve) * gain - 0.9, 0.0);
+			}
+			l += halo_k * halo;
+		} else {
+			// Modern IAF: a tube spreads a set share of each light over a disc of a set size (HALO_RAD), so a lamp's
+			// halo keeps its own strength at any gain and the ground between the lamps stays in sight.
+			float top = log2(0.5 * HALO_RAD * field_focal / SCREEN_PIXEL_SIZE.y);  // a texel half the disc across
+			for (float i = 0.0; i < 3.0; i += 1.0) {
+				halo += dot(textureLod(screen, SCREEN_UV, top - i).rgb, cathode) / 3.0;
+			}
+			halo = max(halo - light, 0.0);  // the lamps' light, not the sky's
+			l = pow(pow(l / gain, 1.0 / curve) + HALO_SHARE * halo_k * halo, curve) * gain;
 		}
-		l += halo_k * halo;
 		// Scintillation: the more gain, the more grain (photon noise), changing every frame.
 		float grain = hash(floor(FRAGCOORD.xy) + fract(TIME * 61.0) * 917.0) - 0.5;
 		float noise = lux < 0.0 ? sqrt(gain / 2.0) : clamp(sqrt(GRAIN_LUX / max(lux, 1e-4)), 0.3, 3.0);

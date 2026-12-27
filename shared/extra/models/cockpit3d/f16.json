@@ -4276,6 +4276,57 @@
      0.0
     ]
    }
+  ],
+  "SW_MAN_TF_FLYUP": [
+   {
+    "prop": "f16/fcs/man-tf-flyup",
+    "factor": 40.0,
+    "offset": -20.0,
+    "centre": [
+     -0.48833,
+     0.13184,
+     -2.82827
+    ],
+    "axis": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  ],
+  "SW_ENG_CONT": [
+   {
+    "prop": "f16/engine/eng-cont",
+    "factor": -40.0,
+    "offset": 20.0,
+    "centre": [
+     -0.44762,
+     0.14176,
+     -3.27306
+    ],
+    "axis": [
+     -0.98481,
+     0.17365,
+     0.0
+    ]
+   }
+  ],
+  "SW_ENG_CONT_COVER": [
+   {
+    "prop": "f16/engine/eng-cont-cover",
+    "factor": 40.0,
+    "offset": 0.0,
+    "centre": [
+     -0.4465,
+     0.1427,
+     -3.2594
+    ],
+    "axis": [
+     0.98481,
+     -0.17365,
+     0.0
+    ]
+   }
   ]
  },
  "buttons": {
@@ -7094,6 +7145,33 @@
    "mode": "push",
    "press": 1.0,
    "rest": 0.0,
+   "modelled": 0.0
+  },
+  "SW_MAN_TF_FLYUP": {
+   "prop": "f16/fcs/man-tf-flyup",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true
+  },
+  "SW_ENG_CONT": {
+   "prop": "f16/engine/eng-cont",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "guard": "f16/engine/eng-cont-cover",
+   "safe": 0.0
+  },
+  "SW_ENG_CONT_COVER": {
+   "prop": "f16/engine/eng-cont-cover",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
    "modelled": 0.0
   }
  }

@@ -72,9 +72,9 @@ func _shoot(tv: Node, node: String) -> void:
 	check(mi.material_overlay != null, "%s: the pointer over it lights it" % node)
 	await _save(node + "_hover")
 	var rest := mi.transform
-	# A guarded switch (its guard <node>_GUARD): the first click lifts the guard (SHOT_OUT/<node>_guard.png), the second
-	# moves the switch.
-	var guarded: bool = c3d.find_child(node + "_GUARD", true, false) != null
+	# A guarded switch (its guard <node>_GUARD or _COVER): the first click lifts the guard (SHOT_OUT/<node>_guard.png),
+	# the second moves the switch.
+	var guarded: bool = ["_GUARD", "_COVER"].any(func(e): return c3d.find_child(node + e, true, false) != null)
 	for n in 2 if guarded else 1:
 		if n == 1:
 			await frames(10)

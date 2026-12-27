@@ -4,10 +4,11 @@
 # day none moves the sun's fill; DATA ENTRY DISPLAY dims the DED and the fault list, the ICP's BRT wheel the HUD; MAL &
 # IND LTS sets the lamps dim and bright (the level stays when it springs back), NVIS holds them dim (and lights the
 # cockpit NVIS green at night), INDV LTG CONT dims the indexers; LE FLAPS at LOCK lights its caution. The night-vision
-# goggles: their key flips them down (their 40° round field; NVIS keeps the cockpit's glare out of the tubes, NORMAL
-# lets it in; the helmet display goes dark) and up. Outside: the exterior lights panel shows each light on the jet's
-# model (none without MASTER or the generators), WING / TAIL bright and dim and flashing, the strobe by ANTI-COLL, and
-# the gear panel's LANDING / TAXI light a spot light ahead of the jet.
+# goggles: their key flips them down (their 40° round field; the night glow off through them, on in an outside view;
+# NVIS keeps the cockpit's glare out of the tubes, NORMAL lets it in; the helmet display goes dark) and up. Outside: the
+# exterior lights panel shows each light on the jet's model (none without MASTER or the generators), WING / TAIL bright
+# and dim and flashing, the strobe by ANTI-COLL, and the gear panel's LANDING / TAXI light a spot light ahead of the
+# jet.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_cockpit_lights.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -202,6 +203,20 @@ func _goggles(tv: Node) -> void:
 	var field := float(mat.get_shader_parameter("field"))
 	check(is_equal_approx(field, deg_to_rad(20.0)), "%s: the tubes' round field, 40° across (%.3f rad)" % [_id, field])
 	check(tv._goggles.get_child(0).visible, "%s: the field drawn in the pilot's own view" % _id)
+	var env: Environment = tv.get_node("WorldEnvironment").environment
+	var clock: Variant = tv.runtime.misc.get("0x460")
+	tv.runtime.misc["0x460"] = 22.0 * 3600.0
+	tv._tod_t = -INF
+	tv._update_time_of_day(null)
+	check(tv._tod_sun.night and not env.glow_enabled, "%s: no night glow through the tubes" % _id)
+	var view: int = tv.views.type
+	tv.views.type = tv.views.CHASE
+	tv._goggles_frame()
+	tv._update_time_of_day(null)
+	check(env.glow_enabled, "%s: the goggles down, an outside view keeps the night glow" % _id)
+	tv.views.type = view
+	tv._goggles_frame()
+	tv.runtime.misc["0x460"] = clock
 	_light()
 	var panel := _mat(false)
 	var nvis_glow: float = _c3d.NVIS_BACKLIGHT.g * _c3d.BACKLIGHT_ENERGY

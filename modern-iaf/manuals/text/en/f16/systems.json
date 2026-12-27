@@ -505,7 +505,8 @@
   "SHOOT",
   "SLAVE",
   "SPOT",
-  "UNCAGE"
+  "UNCAGE",
+  "DISABLE"
  ],
  "panels": [
   {
@@ -640,6 +641,23 @@
      ],
      "does": "NORM: the trailing-edge flaps come down with the landing gear handle. EXTEND lowers them whatever the handle's position.",
      "sim": "EXTEND lowers the flaps on the speed schedule of the gear handle. At EXTEND the autopilot does not engage below 400 kt."
+    },
+    {
+     "node": "SW_MAN_TF_FLYUP",
+     "label": "MANUAL TF FLYUP",
+     "name": "Manual terrain-following fly-up",
+     "positions": [
+      "DISABLE",
+      "ENABLE"
+     ],
+     "does": "ENABLE: the jet pulls up by itself when it goes too low in terrain following flown by hand. DISABLE: no fly-up protection in manual terrain following.",
+     "sim": "The switch moves. This jet's navigation pod has no terrain-following radar.",
+     "f16i": {
+      "sim": "ENABLE arms the fly-up of manual terrain following; at DISABLE the TFR page shows MAN FLYUP OFF."
+     },
+     "f16d": {
+      "status": "moves"
+     }
     },
     {
      "node": "SW_FLCS_BIT",
@@ -1148,6 +1166,27 @@
       "ENG DATA"
      ],
      "does": "AB RESET tries to clear the engine control's faults; ENG DATA records the engine's data."
+    },
+    {
+     "node": "SW_ENG_CONT",
+     "label": "ENG CONT",
+     "name": "Engine control",
+     "positions": [
+      "PRI",
+      "SEC"
+     ],
+     "does": "PRI: the engine's digital computer controls the engine. SEC: the hydromechanical secondary control takes over, with the afterburner inhibited and the SEC caution light on. A guard holds the switch at PRI.",
+     "sim": "The switch moves behind its guard. The secondary engine control is not modelled."
+    },
+    {
+     "node": "SW_ENG_CONT_COVER",
+     "label": "Guard",
+     "name": "ENG CONT switch guard",
+     "positions": [
+      "closed",
+      "open"
+     ],
+     "does": "Holds the ENG CONT switch at PRI; lifted, it lets the switch go to SEC."
     },
     {
      "node": "SW_MPO",
@@ -1737,10 +1776,10 @@
      "label": "HANDOFF",
      "name": "Handoff",
      "positions": [
-      "Light"
+      "Push button"
      ],
-     "does": "A lit button: chooses which threat's tone the headset plays (inferred).",
-     "sim": "The HANDOFF key moves the diamond to the next threat."
+     "does": "Chooses which threat's tone the headset plays (inferred).",
+     "sim": "Each push moves the diamond to the next threat. Its light comes on in the lamp test only."
     },
     {
      "node": "lamp_rwr_launch_0",
@@ -1783,10 +1822,10 @@
      "label": "SYS TEST",
      "name": "System test",
      "positions": [
-      "Light"
+      "Push button"
      ],
-     "does": "A lit button: runs the receiver's self test (inferred).",
-     "sim": "On during the display's test."
+     "does": "Runs the receiver's self test (inferred).",
+     "sim": "Shows a test pattern on the threat warning display for 3 seconds; the button is lit meanwhile."
     }
    ]
   },

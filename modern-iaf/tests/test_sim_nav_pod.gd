@@ -142,8 +142,13 @@ func jet(unit: String, pod: String, kind: int) -> void:
 	_key(tv, KEY_F9, false)
 	await frames(5)
 	check(nav.man_flyup and String(nav.out.get("fly_up", "")) == "FLY UP", "Shift + F9 ENABLE: FLY UP (%s)" % [nav.out])
-	_key(tv, KEY_F9)
-	_key(tv, KEY_F9, false)
+	# The 3D cockpit's lever follows the key, and a click puts it back to DISABLE.
+	var ctl: Node = tv.cockpit_3d.clickable
+	var lever: Dictionary = ctl._controls.filter(func(e): return e[0].name == "SW_MAN_TF_FLYUP")[0][1]
+	check(ctl.value(lever) == 1.0, "the MANUAL TF FLYUP lever shows ENABLE")
+	ctl.press(lever)
+	ctl.release()
+	check(not nav.man_flyup, "a click on it: DISABLE")
 	_fly(tv, 1500.0)
 	await frames(5)
 	# The TFR: ADV MODE from 1,500 m flies the jet down toward the SCP.

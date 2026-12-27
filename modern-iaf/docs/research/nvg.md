@@ -121,7 +121,7 @@ Every row is the US practice; the IAF's own procedure is open.
 | Field of view | 40° round[^ads-f4949][^rash] | open |
 | Colour | green (P43, the US military standard)[^phosphor]; some newer goggles white phosphor (secondary)[^migflug] | open |
 | Grain | grows as the light falls; sparkles in the dark[^rash] | open |
-| Halo and bloom | halos around lights; a town or a burning target can bloom and wash out the picture[^rash][^migflug] | open |
+| Halo and bloom | halos around lights; a town or a burning target can bloom and wash out the picture[^rash][^migflug] | 1.25 mm on the tube, 2.8° of the view (rendering.md §8 step 4) |
 | Acuity | about 20/20 at best (late Gen III)[^f35] | close to 20/20 with ISIE-11[^f35] |
 | Weight | on the front of the helmet: one vendor's AN/AVS-9-class binocular 500 g, its mount 150 g (secondary)[^agm-a9] | built into the helmet; the helmet's own weight open (seat and helmet under 136 lb)[^d1-helmet] |
 | Other limits | less depth perception; less reliable in high humidity or thick cloud[^sp-nvg] | the canopy bow in the camera's view[^ain-gen3] |
@@ -182,7 +182,8 @@ Not started: O5 (later, with the AI wingmen), O6 and O8.
 The user's "fix", 19 November 2026 (the goggles' picture covered the whole screen, the 3D cockpit included): built the
 same day. The picture is a round field 40° across, fixed to the head in the upper part of the view; the cockpit below
 it keeps its own night lighting, and where the field overlaps the panel the panel shows through the tubes, with the
-NVIS / NORMAL glare. The shader's gain, halos, grain and P43 green are unchanged; the 1998 game's goggles and the
+NVIS / NORMAL glare. The shader's gain, grain and P43 green are unchanged, and since 27 December 2026 its halos have
+the tube's own size (rendering.md §8 step 4); the 1998 game's goggles and the
 Adir's helmet are unchanged. At NVIS the F-16s' cockpit is lit NVIS green (§3). O3 stays as built (the user, 19
 November 2026: "no keep as is"): the helmet's symbols are off while the goggles are down; the Digital Eyepiece (§2.2)
 is the known alternative.

@@ -665,7 +665,7 @@ stay the original's (`terrain_view.gd _on_subtitle` hands each line to the fligh
   | "PITCH …" / "ROLL …" (the autopilot switches, 292) | removed | the switches' positions |
   | "A/P OFF: …" (a PITCH switch that will not stay engaged) | removed (2026-11-25) | the switch springs back; the manual lists the conditions |
   | "TRIM/AP DISC …" (294), "FLCS RESET" (295) | removed (2026-11-25) | the MANUAL TRIM panel's TRIM/AP DISC switch; the FLT CONTROL panel's FLCS RESET switch and the fault list ([cockpit.md](cockpit.md) §5.10) |
-  | "Manual TF fly-up …" (242 p1 1) | removed (2026-11-25) | the TFR page's MAN FLYUP OFF (`f16_mfd.gd`); the switch itself is not in the cockpit model |
+  | "Manual TF fly-up …" (242 p1 1) | removed (2026-11-25) | the FLT CONTROL panel's MANUAL TF FLYUP switch and the TFR page's MAN FLYUP OFF (`f16_mfd.gd`) |
   | "CMDS …" mode (262) | removed (2026-11-25) | the MODE knob (every mode) and the DED's EWS CONTROLS page |
   | "CMDS program …" (263) | removed (2026-11-25) | the CMDS panel's PRGM knob ([cockpit.md](cockpit.md) §5.13) |
   | "Seeker uncaged" / "caged" (280 p1 0) | removed (2026-11-25) | the HUD's diamond grows with a track |
