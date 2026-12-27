@@ -16,12 +16,12 @@ The targeting pod is a camera with a laser, hung under the right side of the int
 The two pictures of the format are in @fig-d-mfd_formats.
 
 #table(columns: (21%, 19%, 1fr, 15%), table.header[*Button*][*Legend*][*What it does*][*Key*],
-  [#osb(1)], [STBY / A-G], [Standby: the picture, no track, no laser. A-G: the working mode.], [],
-  [#osb(2)], [WIDE / NARO], [The field of view.], [],
+  [#osb(1)], [STBY / A-G], [Standby: the picture, no track, no laser. A-G: the working mode.], [the pointer],
+  [#osb(2)], [WIDE / NARO], [The field of view.], [the pointer],
   [#osb(3)], [LASR], [Fires the laser; inverse while it fires.], [#key("Laser designator")],
-  [#osb(6)], [WHOT / BHOT / TV], [The picture, a step at each press: the infrared picture with hot white, with hot black, or the television camera's.], [],
-  [#osb(7)], [CZ], [Cursor zero: the pod back on the designated point.], [],
-  [#osb(20), #osb(19)], [the zoom arrows], [The zoom: 1, 2, 4, 8.], [],
+  [#osb(6)], [WHOT / BHOT / TV], [The picture, a step at each press: the infrared picture with hot white, with hot black, or the television camera's.], [the pointer],
+  [#osb(7)], [CZ], [Cursor zero: the pod back on the designated point.], [the pointer],
+  [#osb(20), #osb(19)], [the zoom arrows], [The zoom: 1, 2, 4, 8.], [the pointer],
 )
 
 Read on the picture: the track's name at the top; the laser code at the lower left with ARM under it when the laser is armed; at the lower right the slant range, or a released bomb's time to impact.
@@ -32,7 +32,7 @@ Make the TGP the SOI (@mfd). Then:
 
 #table(columns: (27%, 1fr, 22%), table.header[*Action*][*Result*][*Key*],
   [TMS down], [The pod is slaved to the radar's designated point (@radar-ag), else to the steerpoint, and follows it. No track name shows.], [#key("Radar: drop bug / lock (TMS down)")],
-  [The cursor keys], [The pod slews; the name reads INR. On release it holds the ground point: AREA.], [#key("Slew EO sensor / radar cursor up")],
+  [The cursor keys], [The pod slews; the name reads INR. On release it holds the ground point: AREA.], [#key("Slew EO sensor / radar cursor up") #key("Slew EO sensor / radar cursor down") #key("Slew EO sensor / radar cursor left") #key("Slew EO sensor / radar cursor right")],
   [TMS up], [POINT: the pod follows the vehicle under the cross. With none there: AREA.], [#key("Radar: bug / lock (TMS up)")],
   [TMS right], [AREA: the pod holds the ground point under the cross.], [#key("Radar: next submode, ACM 10 x 60 (TMS right)")],
   [TMS left], [The infrared picture's polarity: hot white or hot black. From TV: hot white.], [#key("Radar: ACM slew (TMS left)")],

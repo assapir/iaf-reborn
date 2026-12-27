@@ -50,7 +50,7 @@ The #jet.short has no missile approach warning: a heat-seeking missile fired at 
 
 The #term("CMDS") releases chaff and flares.
 
-#picture("cmds", if sufa { ("CH_50_switch": "1", "FL_50_switch": "1", "MODE_50_knob": "2", "RWR_50_switch": "3", "MWS_50_switch": "3", "PRGM_50_knob": "4") } else { ("CH_50_switch": "1", "FL_50_switch": "1", "MODE_50_knob": "2", "RWR_50_switch": "3", "PRGM_50_knob": "4") }, width: 70%)
+#figure(kind: image, caption: [The CMDS panel, left auxiliary console, with the steps below.], stepped("cmds", if sufa { ("CH_50_switch": "1", "FL_50_switch": "1", "MODE_50_knob": "2", "RWR_50_switch": "3", "MWS_50_switch": "3", "PRGM_50_knob": "4") } else { ("CH_50_switch": "1", "FL_50_switch": "1", "MODE_50_knob": "2", "RWR_50_switch": "3", "PRGM_50_knob": "4") }))
 
 + #row("CH_50_switch") and #row("FL_50_switch") on: each powers its dispenser.
 + #row("MODE_50_knob") to the mode: #key("CMDS mode knob") steps it.

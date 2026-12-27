@@ -27,6 +27,7 @@ func run() -> void:
 		IafPilotLog.log_sortie(s.records_db(), s.pilot(), 0, JSON.stringify(r))
 	var id := _log_debrief(s) if jet == "f16i" else -1
 	s.sim_jet = jet
+	s.show_info = false
 	vp = SubViewport.new()
 	vp.size = Vector2i(1920, 1080)
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS

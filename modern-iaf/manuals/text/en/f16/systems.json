@@ -1,5 +1,5 @@
 {
- "about": "A jet's cockpit as chapter 1 describes it (modern-iaf/docs/manuals.md §2): per panel its controls, each by its node in the cockpit's control table (shared/extra/models/cockpit3d/<cockpit>.json): label as on the panel, name (the words behind the initials), positions (optional; their count is checked against the control table, which gives the count when they are left out), does (the real jet, from the panel's source), sim (what the sim does with it and what stops working while it is off; modern-iaf/docs/cockpit.md §5.2; none: the layout says whether the control works a system, from the control table). abbreviations: every abbreviation the manual uses, with its full name: the Abbreviations appendix, and the brackets at an abbreviation's first use in a chapter's steps. short: everyday shortenings, listed in the appendix only. words: plain words the panels write in capitals. tools/manuals.py stops the build on a capital token that is in none of the three.",
+ "about": "A jet's cockpit as chapter 1 describes it (modern-iaf/docs/manuals.md §2): per panel its controls, each by its node in the cockpit's control table (shared/extra/models/cockpit3d/<cockpit>.json): label as on the panel, name (the words behind the initials), positions (optional; their count is checked against the control table, which gives the count when they are left out), does (the real jet, from the panel's source), sim (what the sim does with it and what stops working while it is off; modern-iaf/docs/cockpit.md §5.2; none: the layout says whether the control works a system, from the control table). A row may carry a jet's id (f16i, f16d) with the keys that differ in that jet's manual: does, sim, positions, status (over the cockpit's status file). abbreviations: every abbreviation the manual uses, with its full name: the Abbreviations appendix, and the brackets at an abbreviation's first use in a chapter's steps. short: everyday shortenings, listed in the appendix only. words: plain words the panels write in capitals. tools/manuals.py stops the build on a capital token that is in none of the three.",
  "source": "haf",
  "abbreviations": {
   "AIM": "Air intercept missile",
@@ -8,7 +8,90 @@
   "PT": "Point: a target picked on the map",
   "STPT": "Steerpoint",
   "TGT": "Target",
-"TV": "Television", "LANTIRN": "Low-altitude navigation and targeting infrared for night", "LPI": "Low probability of intercept", "SCP": "Set clearance plane", "VLC": "Very low clearance", "AN": "Army-Navy (the designation prefix)", "AAQ": "Airborne infrared equipment (a designation group)", "FLYUP": "Fly-up", "TER": "Terrain", "SMTH": "Smooth", "OPER": "Operate", "NSTL": "Nose and tail: both fuzes", "AD": "Arming delay", "MPO": "Manual pitch override", "BA": "Burst altitude", "ACM": "Air combat mode: the radar's dogfight patterns", "AGR": "Air-to-ground ranging", "CCIP": "Continuously computed impact point", "CCRP": "Continuously computed release point", "CMS": "Countermeasures management switch", "CNI": "Communication, navigation, identification: the DED's main page", "CRM": "Combined radar mode", "DBS": "Doppler beam sharpening: a sharper ground map patch", "DLNK": "Data link", "DMS": "Display management switch", "DTE": "Data transfer equipment: the data cartridge", "DTOS": "Dive toss", "EEGS": "Enhanced envelope gun sight", "EWS": "Electronic warfare system", "EXP": "Expand", "GM": "Ground map", "GMT": "Ground moving target", "HSD": "Horizontal situation display", "LADD": "Low-altitude drogue delivery", "RWS": "Range while search", "SMS": "Stores management system", "SOI": "Sensor of interest", "STRF": "Strafe", "TGP": "Targeting pod", "TMS": "Target management switch", "TOS": "Time over steerpoint", "TWS": "Track while scan", "VSR": "Velocity search with ranging", "WPN": "Weapon", "MSMD": "Master mode", "SBC": "Symbology, brightness and contrast (the MFD's levels)", "DFLT": "Default", "DCLT": "Declutter", "INV": "Inventory", "FZ": "Freeze", "SP": "Snowplow", "CZ": "Cursor zero", "STP": "Steerpoint", "LASR": "Laser", "BNGO": "Bingo", "PRE": "Pre-planned", "VIS": "Visual", "SGL": "Single", "NARO": "Narrow", "INR": "Inertial rates: the pod holds its direction", "WHOT": "White hot", "BHOT": "Black hot", "MAGV": "Magnetic variation", "BULL": "Bullseye", "INTG": "Interrogation", "EDR": "Endurance", "RNG": "Range", "DEST": "Destination", "VIP": "Visual initial point", "VRP": "Visual reference point", "MTR": "Moving target rejection", "TGT HIS": "Target history", "FRZ": "Freeze", "DEP": "Depressed", "CEN": "Centred", "CPL": "Coupled", "DCPL": "Decoupled", "CNTL": "Control", "HAD": "HARM attack display", "RCCE": "Reconnaissance", "TFR": "Terrain-following radar", "SEMI": "Semi-automatic", "BYP": "Bypass", "REC": "Receive", 
+  "TV": "Television",
+  "LANTIRN": "Low-altitude navigation and targeting infrared for night",
+  "LPI": "Low probability of intercept",
+  "SCP": "Set clearance plane",
+  "VLC": "Very low clearance",
+  "AN": "Army-Navy (the designation prefix)",
+  "AAQ": "Airborne infrared equipment (a designation group)",
+  "FLYUP": "Fly-up",
+  "TER": "Terrain",
+  "SMTH": "Smooth",
+  "OPER": "Operate",
+  "NSTL": "Nose and tail: both fuzes",
+  "AD": "Arming delay",
+  "MPO": "Manual pitch override",
+  "BA": "Burst altitude",
+  "ACM": "Air combat mode: the radar's dogfight patterns",
+  "AGR": "Air-to-ground ranging",
+  "CCIP": "Continuously computed impact point",
+  "CCRP": "Continuously computed release point",
+  "CMS": "Countermeasures management switch",
+  "CNI": "Communication, navigation, identification: the DED's main page",
+  "CRM": "Combined radar mode",
+  "DBS": "Doppler beam sharpening: a sharper ground map patch",
+  "DLNK": "Data link",
+  "DMS": "Display management switch",
+  "DTE": "Data transfer equipment: the data cartridge",
+  "DTOS": "Dive toss",
+  "EEGS": "Enhanced envelope gun sight",
+  "EWS": "Electronic warfare system",
+  "EXP": "Expand",
+  "GM": "Ground map",
+  "GMT": "Ground moving target",
+  "HSD": "Horizontal situation display",
+  "LADD": "Low-altitude drogue delivery",
+  "RWS": "Range while search",
+  "SMS": "Stores management system",
+  "SOI": "Sensor of interest",
+  "STRF": "Strafe",
+  "TGP": "Targeting pod",
+  "TMS": "Target management switch",
+  "TOS": "Time over steerpoint",
+  "TWS": "Track while scan",
+  "VSR": "Velocity search with ranging",
+  "WPN": "Weapon",
+  "MSMD": "Master mode",
+  "SBC": "Symbology, brightness and contrast (the MFD's levels)",
+  "DFLT": "Default",
+  "DCLT": "Declutter",
+  "INV": "Inventory",
+  "FZ": "Freeze",
+  "SP": "Snowplow",
+  "CZ": "Cursor zero",
+  "STP": "Steerpoint",
+  "LASR": "Laser",
+  "BNGO": "Bingo",
+  "PRE": "Pre-planned",
+  "VIS": "Visual",
+  "SGL": "Single",
+  "NARO": "Narrow",
+  "INR": "Inertial rates: the pod holds its direction",
+  "WHOT": "White hot",
+  "BHOT": "Black hot",
+  "MAGV": "Magnetic variation",
+  "BULL": "Bullseye",
+  "INTG": "Interrogation",
+  "EDR": "Endurance",
+  "RNG": "Range",
+  "DEST": "Destination",
+  "VIP": "Visual initial point",
+  "VRP": "Visual reference point",
+  "MTR": "Moving target rejection",
+  "TGT HIS": "Target history",
+  "FRZ": "Freeze",
+  "DEP": "Depressed",
+  "CEN": "Centred",
+  "CPL": "Coupled",
+  "DCPL": "Decoupled",
+  "CNTL": "Control",
+  "HAD": "HARM attack display",
+  "RCCE": "Reconnaissance",
+  "TFR": "Terrain-following radar",
+  "SEMI": "Semi-automatic",
+  "BYP": "Bypass",
+  "REC": "Receive",
   "TRP": "Trapped (fuel)",
   "TMR": "Timer (the time to the bomb's release)",
   "BIT": "Built-in test",
@@ -191,8 +274,64 @@
  },
  "words": [
   "MIN",
-  "DEFOG","MENU", "SET", "FLY", "HARD", "HI", "LIMIT", "LO", "OBSTACLE", "SOFT", "NOSE", "A3", "A6", "AREA", "B1", "B2", "B4", "BAND", "BINGO", "BLANK", "BORE", "COMPLETE", "CONTROLS", "DBS1", "DBS2", "DEGR", "EXP1", "EXP2", "FAULTS", "HOME", "LOAD", "LVL", "M1", "MK", "NAV1", "NM", "NO", "OK", "PAIR", "PASS", "PM", "POD", "PROF1", "PROF2", "PROG", "RAD", "RINGS", "SEA", "SIM", "SLEW", "SWAP", "TR", "TRK", "WIDE", 
-  "VI", "JP", "NATO", "A1",
+  "DEFOG",
+  "MENU",
+  "SET",
+  "FLY",
+  "HARD",
+  "HI",
+  "LIMIT",
+  "LO",
+  "OBSTACLE",
+  "SOFT",
+  "NOSE",
+  "A3",
+  "A6",
+  "AREA",
+  "B1",
+  "B2",
+  "B4",
+  "BAND",
+  "BINGO",
+  "BLANK",
+  "BORE",
+  "COMPLETE",
+  "CONTROLS",
+  "DBS1",
+  "DBS2",
+  "DEGR",
+  "EXP1",
+  "EXP2",
+  "FAULTS",
+  "HOME",
+  "LOAD",
+  "LVL",
+  "M1",
+  "MK",
+  "NAV1",
+  "NM",
+  "NO",
+  "OK",
+  "PAIR",
+  "PASS",
+  "PM",
+  "POD",
+  "PROF1",
+  "PROF2",
+  "PROG",
+  "RAD",
+  "RINGS",
+  "SEA",
+  "SIM",
+  "SLEW",
+  "SWAP",
+  "TR",
+  "TRK",
+  "WIDE",
+  "VI",
+  "JP",
+  "NATO",
+  "A1",
   "ACTIVE",
   "EJECT",
   "PULL",
@@ -379,6 +518,10 @@
      "node": "MAL_IND_LTS",
      "label": "MAL & IND LTS",
      "name": "Malfunction and indicator lights test",
+     "positions": [
+      "released",
+      "pressed"
+     ],
      "does": "Pressed, lights every malfunction and indicator light of the cockpit, to find a failed lamp.",
      "sim": "Every lamp lights while it is held."
     },
@@ -386,6 +529,10 @@
      "node": "FIRE_OHEAT_DETECT",
      "label": "FIRE & OHEAT DETECT",
      "name": "Fire and overheat detection test",
+     "positions": [
+      "released",
+      "pressed"
+     ],
      "does": "Pressed, tests the engine's fire and overheat detection loops: the ENG FIRE and OVERHEAT lights come on.",
      "sim": "The ENG FIRE and OVERHEAT lights come on while it is pressed."
     },
@@ -403,6 +550,10 @@
      "node": "SW_TEST_EPU",
      "label": "EPU/GEN",
      "name": "Emergency power unit and generator test",
+     "positions": [
+      "OFF",
+      "EPU/GEN"
+     ],
      "does": "Held on the ground, tests the EPU's generator and its power to the flight control system without using hydrazine.",
      "sim": "Lights the FLCS PWR lights while held."
     },
@@ -422,6 +573,10 @@
      "node": "SW_FLCS_TEST",
      "label": "FLCS PWR TEST",
      "name": "Flight control system power test",
+     "positions": [
+      "TEST",
+      "NORM"
+     ],
      "does": "Held at TEST on the ground, checks the power sources of the flight control system; the FLCS PWR lights show them.",
      "sim": "The FLCS PWR lights are on while the switch is held. No power source is tested."
     },
@@ -484,7 +639,7 @@
       "EXTEND"
      ],
      "does": "NORM: the trailing-edge flaps come down with the landing gear handle. EXTEND lowers them whatever the handle's position.",
-     "sim": "EXTEND lowers the trailing-edge flaps with the gear handle up."
+     "sim": "EXTEND lowers the flaps on the speed schedule of the gear handle. At EXTEND the autopilot does not engage below 400 kt."
     },
     {
      "node": "SW_FLCS_BIT",
@@ -535,12 +690,12 @@
       "lamp_stby_gains_2",
       "lamp_stby_gains_3"
      ],
-     "label": "Status lights",
+     "label": "P, R, Y and the light at TRIM/AP DISC",
      "name": "Flight control status lights",
      "positions": [
       "Light"
      ],
-     "does": "A block of four status lights on the cockpit model's panel (inferred: the model draws them, the Block 50 flight manual's figure has none here).",
+     "does": "The three letters under FLCS RESET and the light beside TRIM/AP DISC (P, R and Y: pitch, roll and yaw; inferred: the cockpit model draws them, the Block 50 flight manual's figure has none here).",
      "sim": "On when both air data sources have failed (STBY GAIN in the fault list)."
     },
     {
@@ -550,12 +705,12 @@
       "lamp_ecm_panel_0",
       "lamp_ecm_panel_10"
      ],
-     "label": "Panel lights",
-     "name": "Panel legend lights",
+     "label": "ADV, MAL and a blank light",
+     "name": "Legend lights at LE FLAPS",
      "positions": [
       "Light"
      ],
-     "does": "Three legend lights of the cockpit model beside the LE FLAPS switch (inferred)."
+     "does": "ADV and MAL above the LE FLAPS switch and a blank plate under it (inferred: the cockpit model draws them, the flight manual's figure has none here)."
     }
    ]
   },
@@ -588,6 +743,10 @@
      "node": "SW_MASTER_FUEL",
      "label": "MASTER",
      "name": "Master fuel switch",
+     "positions": [
+      "MASTER",
+      "OFF"
+     ],
      "does": "Opens the main fuel shut-off valve; OFF cuts the fuel to the engine. A guard holds it at MASTER."
     },
     {
@@ -636,6 +795,10 @@
      "node": "SW_MASTER_50",
      "label": "MASTER",
      "name": "Exterior lights master",
+     "positions": [
+      "MASTER",
+      "OFF"
+     ],
      "does": "Lets every exterior light but the landing and taxi lights come on; off, they are dark.",
      "sim": "The exterior lights need it on, and the generator on line."
     },
@@ -643,6 +806,10 @@
      "node": "SW_ANTI_COLLISION_50",
      "label": "ANTI COLLISION",
      "name": "Anti-collision light",
+     "positions": [
+      "ANTI COLLISION",
+      "OFF"
+     ],
      "does": "Turns on the flashing white light on the fin.",
      "sim": "The strobe follows the switch."
     },
@@ -1098,19 +1265,38 @@
      "node": "RWR_50_switch",
      "label": "RWR",
      "name": "Radar warning receiver source",
+     "positions": [
+      "ON",
+      "OFF"
+     ],
      "does": "Lets the dispenser act on the radar warning receiver's threats (inferred)."
     },
     {
      "node": "JMR_50_switch",
      "label": "JMR",
      "name": "Jammer source",
+     "positions": [
+      "ON",
+      "OFF"
+     ],
      "does": "Lets the dispenser work together with the jammer (inferred)."
     },
     {
      "node": "MWS_50_switch",
      "label": "MWS",
      "name": "Missile warning system source",
-     "does": "Lets the dispenser act on the missile warning system's alarms (inferred)."
+     "positions": [
+      "ON",
+      "OFF"
+     ],
+     "does": "Lets the dispenser act on the missile warning system's alarms (inferred).",
+     "f16i": {
+      "sim": "Passes the missile warning's alarms to the dispenser."
+     },
+     "f16d": {
+      "sim": "It has no effect: the jet has no missile warning system.",
+      "status": "moves"
+     }
     },
     {
      "node": "JETT_50_switch",
@@ -1127,30 +1313,54 @@
      "node": "01_50_switch",
      "label": "O1",
      "name": "Other 1",
+     "positions": [
+      "ON",
+      "OFF"
+     ],
      "does": "Arms the first spare expendable type (inferred)."
     },
     {
      "node": "02_50_switch",
      "label": "O2",
      "name": "Other 2",
+     "positions": [
+      "ON",
+      "OFF"
+     ],
      "does": "Arms the second spare expendable type (inferred)."
     },
     {
      "node": "CH_50_switch",
      "label": "CH",
      "name": "Chaff",
+     "positions": [
+      "ON",
+      "OFF"
+     ],
      "does": "Arms the chaff (inferred)."
     },
     {
      "node": "FL_50_switch",
      "label": "FL",
      "name": "Flare",
+     "positions": [
+      "ON",
+      "OFF"
+     ],
      "does": "Arms the flares (inferred)."
     },
     {
      "node": "MODE_50_knob",
      "label": "MODE",
      "name": "Dispenser mode",
+     "positions": [
+      "OFF",
+      "STBY",
+      "MAN",
+      "SEMI",
+      "AUTO",
+      "BYP"
+     ],
      "does": "Sets how the dispenser releases: held ready (STBY), by the pilot's switch (MAN), or with the sensors' consent or by itself (inferred)."
     },
     {
@@ -1174,7 +1384,7 @@
       "Knob"
      ],
      "does": "Turns the helmet display on and sets its brightness (inferred).",
-     "sim": "Only the OFF position takes effect: it turns the helmet display off."
+     "sim": "OFF turns the helmet display off. Every other position leaves its brightness as it is."
     },
     {
      "node": "alt-gear",
@@ -1198,6 +1408,10 @@
      "node": "GEAR_LEVER",
      "label": "Landing gear handle",
      "name": "Landing gear handle",
+     "positions": [
+      "UP",
+      "DN"
+     ],
      "does": "DN lowers the landing gear, UP raises it."
     },
     {
@@ -1255,8 +1469,8 @@
      "label": "PARKING BRAKE / ANTI-SKID",
      "name": "Parking brake and anti-skid",
      "positions": [
-      "ANTI-SKID",
-      "PARKING BRAKE"
+      "PARKING BRAKE",
+      "ANTI-SKID"
      ],
      "does": "Holds the wheel brakes on while parked; ANTI-SKID keeps the wheels from locking."
     },
@@ -1356,7 +1570,14 @@
       "QUIET",
       "SILENT"
      ],
-     "does": "QUIET lowers the jet's radio emissions, SILENT stops them (inferred)."
+     "does": "QUIET lowers the jet's radio emissions, SILENT stops them (inferred).",
+     "f16i": {
+      "sim": "QUIET keeps the navigation pod's terrain-following radar in its LPI mode, SILENT stops it."
+     },
+     "f16d": {
+      "sim": "The switch moves and changes nothing: the navigation pod has no terrain-following radar.",
+      "status": "moves"
+     }
     },
     {
      "node": "lamp_ecm_enbl_0",
@@ -1366,7 +1587,13 @@
       "Light"
      ],
      "does": "The self-protection jammer is allowed to transmit (inferred).",
-     "sim": "On while the jammer key is active (the Sufa carries an internal jammer in its dorsal spine; on the Barak the key lights this lamp only)."
+     "sim": "On while the jammer key is active.",
+     "f16i": {
+      "sim": "On while the jammer is on. The jammer is inside the dorsal spine."
+     },
+     "f16d": {
+      "sim": "The jammer key lights it. The jammer itself is not modelled."
+     }
     },
     {
      "node": "pitch-hold-switch",
@@ -1405,7 +1632,14 @@
       "off",
       "on"
      ],
-     "does": "Engages terrain following; its two halves light ACTIVE and STBY."
+     "does": "Engages terrain following; its two halves light ACTIVE and STBY.",
+     "f16i": {
+      "sim": "Automatic terrain following with the LANTIRN navigation pod: STBY, then ACTIVE while the pod's radar flies the pitch."
+     },
+     "f16d": {
+      "sim": "It does nothing: the navigation pod has no terrain-following radar.",
+      "status": "moves"
+     }
     }
    ]
   },
@@ -1432,7 +1666,14 @@
      "positions": [
       "Light"
      ],
-     "does": "The terrain following system has failed (inferred)."
+     "does": "The terrain following system has failed (inferred).",
+     "f16i": {
+      "sim": "Lights when the navigation pod's radar fails under automatic terrain following."
+     },
+     "f16d": {
+      "sim": "It stays dark: the navigation pod has no terrain-following radar.",
+      "status": "none"
+     }
     },
     {
      "node": "lamp_eyebrow_blank_1",
@@ -1476,7 +1717,10 @@
       "Display"
      ],
      "does": "Shows each radar that looks at the jet as a symbol at its bearing (inferred).",
-     "sim": "Each radar by type at its bearing, a radar-guided missile's launch in a circle; on the Sufa also each missile warning as an M with the missile's class and seconds (AAM 12)."
+     "sim": "Each radar by type at its bearing, a radar-guided missile's launch in a circle.",
+     "f16i": {
+      "sim": "Each radar by type at its bearing, a radar-guided missile's launch in a circle, each missile warning as an M with the missile's class and seconds (AAM 12)."
+     }
     },
     {
      "node": "IFF_button",
@@ -1496,7 +1740,7 @@
       "Light"
      ],
      "does": "A lit button: chooses which threat's tone the headset plays (inferred).",
-     "sim": "The 3D button and lamp are not modelled; the HANDOFF command works."
+     "sim": "The HANDOFF key moves the diamond to the next threat."
     },
     {
      "node": "lamp_rwr_launch_0",
@@ -1654,13 +1898,15 @@
      "node": "a-a",
      "label": "A-A",
      "name": "Air-to-air master mode",
-     "does": "Puts the avionics in the air-to-air master mode; pressed again, back to navigation (inferred)."
+     "does": "Puts the avionics in the air-to-air master mode; pressed again, back to navigation (inferred).",
+     "sim": "Selects the air-to-air mode; pressed again, it returns to navigation. The key steps the air-to-air weapons."
     },
     {
      "node": "a-g",
      "label": "A-G",
      "name": "Air-to-ground master mode",
-     "does": "Puts the avionics in the air-to-ground master mode; pressed again, back to navigation (inferred)."
+     "does": "Puts the avionics in the air-to-ground master mode; pressed again, back to navigation (inferred).",
+     "sim": "Selects the air-to-ground mode; pressed again, it returns to navigation. The key steps the air-to-ground weapons."
     },
     {
      "node": "1",
@@ -1676,7 +1922,7 @@
     },
     {
      "node": "3",
-     "label": "3",
+     "label": "3 F-ACK",
      "name": "Key 3",
      "does": "Enters 3 (inferred)."
     },
@@ -1738,12 +1984,17 @@
      "node": "wx",
      "label": "WX",
      "name": "Weather",
-     "does": "Chooses the weather mode of the forward-looking infrared's picture (inferred)."
+     "does": "Chooses the weather setting of the forward-looking infrared's picture (inferred).",
+     "sim": "Not modelled: the infrared picture has one setting."
     },
     {
      "node": "flir_ud",
      "label": "FLIR rocker",
      "name": "Forward-looking infrared rocker",
+     "positions": [
+      "up",
+      "down"
+     ],
      "does": "Steps the infrared picture's level or gain up and down (inferred)."
     },
     {
@@ -1754,6 +2005,10 @@
      ],
      "label": "Increment / decrement rocker",
      "name": "Increment and decrement",
+     "positions": [
+      "up",
+      "down"
+     ],
      "does": "Steps the value under the DED's arrows up or down: the steerpoint on the main page (inferred)."
     },
     {
@@ -1791,7 +2046,10 @@
      "label": "SYM",
      "name": "HUD symbology brightness",
      "does": "A wheel that sets the brightness of the HUD's symbols; fully down, the HUD is off (inferred).",
-     "sim": "Works as on the jet: at its lowest the HUD is dark."
+     "sim": "Works as on the jet: at its lowest the HUD is dark.",
+     "positions": [
+      "Wheel"
+     ]
     },
     {
      "node": "brt",
@@ -2530,7 +2788,8 @@
      "positions": [
       "Light"
      ],
-     "does": "The flight control system reports a fault; the pilot fault list names it."
+     "does": "The flight control system reports a fault; the pilot fault list names it.",
+     "sim": "On with a flight control fault in the pilot fault list. The light reads FLT CONT SYS."
     },
     {
      "node": "lamp_caution_engine_fault_0",
@@ -2550,7 +2809,7 @@
       "Light"
      ],
      "does": "An avionics system reports a fault; the pilot fault list names it (inferred).",
-     "sim": "On with an avionics fault in the pilot fault list."
+     "sim": "On with an avionics fault in the pilot fault list. The light reads AVIONICS."
     },
     {
      "node": "lamp_caution_seat_not_armed_0",
@@ -2748,7 +3007,7 @@
      "positions": [
       "Light"
      ],
-     "does": "The forward reservoir holds less than 250 lb (400 lb in the single-seat jet).",
+     "does": "The forward reservoir holds less than 250 lb.",
      "sim": "On below 250 lb in the forward reservoir, and with FUEL QTY SEL at TEST."
     },
     {
@@ -2767,7 +3026,7 @@
      "positions": [
       "Light"
      ],
-     "does": "The aft reservoir holds less than 400 lb (250 lb in the single-seat jet).",
+     "does": "The aft reservoir holds less than 400 lb.",
      "sim": "On below 400 lb in the aft reservoir, and with FUEL QTY SEL at TEST."
     },
     {
@@ -2942,6 +3201,10 @@
    "controls": [
     {
      "node": "anim000",
+     "nodes": [
+      "anim000",
+      "anim006"
+     ],
      "label": "Stick",
      "name": "Side stick",
      "positions": [
@@ -3075,7 +3338,8 @@
       "BARO",
       "AUTO"
      ],
-     "does": "Chooses the altitude the HUD shows: by radar, by pressure, or radar below 1,500 ft (inferred)."
+     "does": "Chooses the altitude the HUD shows: by radar, by pressure, or by radar when low (inferred).",
+     "sim": "AUTO shows the radar altitude below 1,200 ft."
     },
     {
      "node": "HUD_MODE",
@@ -3112,12 +3376,21 @@
      "node": "nuke-consent-cover",
      "label": "Guard",
      "name": "Nuclear consent guard",
+     "positions": [
+      "closed",
+      "open"
+     ],
      "does": "Covers the NUCLEAR CONSENT switch (inferred)."
     },
     {
      "node": "nuke-consent-switch",
      "label": "NUCLEAR CONSENT",
      "name": "Nuclear consent",
+     "positions": [
+      "ARM/REL",
+      "OFF",
+      "REL ONLY"
+     ],
      "does": "The pilot's consent to arm or release a nuclear store: ARM/REL, OFF, REL ONLY (inferred)."
     },
     {

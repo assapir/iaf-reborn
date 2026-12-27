@@ -36,6 +36,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15C Baz, flyable (2026-12-27; [research/f15baz.md](research/f15baz.md) §8):** the Hangar's fifth jet, 133
   Squadron at Tel Nof: Scramble, 45 lessons of the course, CAP four-ships in the campaign, its own cockpit, displays
   and checklist. `test_hangar.gd`, `test_sim_baz_missions.gd`.
+- **The F-16I Sufa's and the F-16D Barak's flight manuals (2026-12-27; [manuals.md](manuals.md) §4):** their pictures
+  show the cockpits of 27 December 2026 with the displays lit, and each key card holds its own jet's keys only.
 - **The F-35I Adir's flight manual (2026-12-27; [manuals.md](manuals.md) §4):** its pictures show the cockpit of 27
   December 2026, its key card holds the Adir's keys only. Its display shows the flaps where the
   flight control system holds them. `modern-iaf/tests/test_sim_adir_pcd.gd`.

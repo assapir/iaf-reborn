@@ -59,10 +59,12 @@ func run() -> void:
 	_cockpit(tv, Vector2.ZERO)
 	await fly(tv, 2.0)
 	_press(tv, KEY_T, true)
+	tv.addon.choose(1)  # the tower's calls
 	await fly(tv, 0.5)
 	await _shot("radio_menu_en")
 	settings().language = "he"
 	tv.addon.set_open(true)
+	tv.addon.choose(1)  # the tower's calls
 	await fly(tv, 0.5)
 	await _shot("radio_menu_he")
 	settings().language = "en"

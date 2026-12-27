@@ -238,13 +238,13 @@ func run() -> void:
 	await frames(5)
 
 
-## The HUD's part of the frame, scaled to 1920 wide (the combiner from the default eye).
+## The HUD's part of a 16:9 frame, scaled to 1920 wide (the combiner from the default eye).
 func hud_crop(name: String) -> void:
 	await fly(tv, 0.4)
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_texture().get_image()
 	var s := img.get_width() / 1920.0
-	var r := Rect2i(Vector2i(Vector2(760, 210) * s), Vector2i(Vector2(400, 280) * s))
+	var r := Rect2i(Vector2i(Vector2(760, 253) * s), Vector2i(Vector2(400, 280) * s))
 	var c := img.get_region(r)
 	c.resize(1920, 1344, Image.INTERPOLATE_LANCZOS)
 	c.save_png(dir.path_join(name + "_crop.png"))

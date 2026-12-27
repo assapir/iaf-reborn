@@ -109,7 +109,7 @@ With the generator on line, test the warning systems, power the avionics and sta
   ),
   figs: ("test", "avionic_power", "snsr_pwr", "sym", "master_caution", "flt_control", "mpo", "elec"),
   notes: (
-    avionics: [The key turns on all four, and the #term("FCR") and RDR ALT switches of the SNSR PWR panel with them.],
+    avionics: [#key("Avionics power") turns on all four, and with them the four switches of the SNSR PWR panel (LEFT #term("HDPT"), RIGHT HDPT, #term("FCR"), RDR ALT). Pressed with all eight on, it turns the four of this step off.],
     ins_align: [Go on with the next steps; the INS needs 90 seconds.],
     hdpt: [The targeting pod has power only with RIGHT #term("HDPT") on.],
     gps_dl: [GPS moves only; DL powers the data link.],

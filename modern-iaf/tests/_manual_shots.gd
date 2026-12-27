@@ -10,9 +10,9 @@
 # ([x0, y0, x1, y1], parts of the picture's width and height). The Typst build draws the numbers and arrows from the
 # boxes. Chapter 1's pictures come from the cockpit's systems.json: p_<panel> with a box for every row, overview_<area>
 # with a box for every panel. SHOT_JETS: only these jets (comma-separated). SHOT_ONLY: only the shots whose name
-# starts so (p_, overview). SHOT_OUT: another folder than modern-iaf/manuals/pictures. SHOT_NO_EXTERIOR=1: the own
-# jet's exterior model (the cut model seen past the cockpit, `own_bc`) hidden, so a picture holds only our 3D cockpit,
-# the sky and the terrain.
+# starts so (p_, overview). SHOT_OUT: another folder than modern-iaf/manuals/pictures.
+# SHOT_NO_EXTERIOR=1 (the F-16's pictures): the own jet's exterior model (the cut model seen past the cockpit,
+# `own_bc`) hidden, so a picture holds only our 3D cockpit, the sky and the terrain.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <t> \
 #     --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_manual_shots.gd
 extends "res://tests/_switch_shot.gd"
@@ -25,7 +25,13 @@ const SPAN := 0.6
 const WIDTH := 1600
 ## Its own: a picture the build prints a small part of (run with a window as wide: --resolution 1500x1760 for the
 ## F-15C's and the F-35I's, 2560x1440 for the F-15I's).
-const WIDTH_OF := {"f15c/overview_all": 1500, "f15i/overview_all": 2560, "f35i/overview_all": 1500}
+const WIDTH_OF := {
+	"f16/overview_all": 2560,
+	"f16/p_hud": 2560,
+	"f15c/overview_all": 1500,
+	"f15i/overview_all": 2560,
+	"f35i/overview_all": 1500
+}
 ## A shot's head off the seat's eye (views.gd lean: m, x right, y up, z aft; "<cockpit>/<shot>": one cockpit's): the
 ## stick from its side, the whole cockpit from as high and far back as the head goes.
 const LEAN := {
@@ -67,12 +73,28 @@ const EYE := [
 ## grips.
 const SQUARE := ["f15i/p_throttle"]
 ## The jets whose procedures' pictures are square too, their marks made as the F-15I's (_clear_legends, MARK_ON).
-const SQUARE_JETS := ["f15i", "f35i"]
+const SQUARE_JETS := ["f15i", "f35i", "f16"]
 ## Rows of several parts pointed at on their first part: the middle of them all is bare panel.
 const FIRST_PART := ["AERP_1", "HUD_AA"]
 ## The pictures taken with the jet running (the developer's start), so its displays and gauges show what they show in
 ## flight; the others show the cold jet of the procedures.
 const RUNNING := [
+	"f16/overview_all",
+	"f16/p_twp",
+	"f16/p_ded",
+	"f16/p_mfd_left",
+	"f16/p_mfd_right",
+	"f16/p_flight_inst",
+	"f16/p_engine_inst",
+	"f16/p_right_aux",
+	"f16/p_misc",
+	"f16/p_hud",
+	"f16/p_icp",
+	"f16/p_eyebrow_left",
+	"f16/p_eyebrow_right",
+	"f16/master_arm",
+	"f16/master_caution",
+	"f16/sym",
 	"f15c/overview_all",
 	"f15c/p_radar_scope",
 	"f15c/p_warning_scope",
@@ -91,6 +113,7 @@ const RUNNING := [
 ## (degrees), how near it draws (model units)]. The whole F-15 cockpit from over the seat's back, which is cut away, so
 ## the canopy bow and the consoles' aft ends are in it too.
 const PLACE := {
+	"f16/overview_all": [Vector3(0.0, 1.45, -2.9), -70.0, 66.0, 0.45],
 	"f15c/overview_all": [Vector3(0.0, 1.39, -5.16), -48.0, 73.0, 0.45],
 	"f15i/overview_all": [Vector3(0.0, 1.47, -4.98), -45.0, 60.0, 0.47],
 	"f35i/overview_all": [Vector3(0.0, 1.3, -4.93), -52.0, 62.0, 0.35],
@@ -105,6 +128,11 @@ const PLACE := {
 }
 ## The control an overview's arrow points at, where the one nearest to the panel's middle is not the plainest to see.
 const TIP := {
+	"f16/lamp_stby_gains_0": "lamp_stby_gains_2",
+	"f16/lamp_ecm_panel_9": "lamp_ecm_panel_9",
+	"f16/lamp_eyebrow_blank_1": "lamp_eyebrow_blank_1",
+	"f16/lamp_avtr_0": "lamp_avtr_1",
+	"f16/ASI_bug-left": "ASI_bug-left",
 	"f15c/warning_scope": "MPD_R",
 	"f15c/flight_instruments": "HSI_CARD",
 	"f15c/caution": "caution_1_6",
@@ -123,7 +151,7 @@ const CLEAR := 0.04
 ## Its own: a panel with another part of the cockpit close over it.
 const CLEAR_OF := {"f15c/p_caution": 0.008, "f15i/master_arm": 0.12}
 ## The panels taken from the eye with their surroundings: a display fills the picture any closer.
-const WIDE := ["f15c/p_radar_scope", "f15c/p_warning_scope", "f15i/p_canopy", "f15i/p_canopy_jett"]
+const WIDE := ["f16/p_canopy", "f15c/p_radar_scope", "f15c/p_warning_scope", "f15i/p_canopy", "f15i/p_canopy_jett"]
 ## The least half height (m) a square picture shows: a panel of one switch keeps its surroundings.
 const LEAST := 0.07
 ## Its own least half height: a panel of small controls close together, taken nearer. A jet's name: all its panels.
@@ -135,9 +163,34 @@ const LEAST_OF := {
 	"f15i/p_seat": 0.12,
 	"f15i/hud_brt": 0.03
 }
+## The panel whose plane a square picture is taken on: its own marks are one control or one row, which gives none.
+const PLANE_OF := {
+	"f16/jfs": "p_audio",
+	"f16/mpo": "p_audio",
+	"f16/p_jfs": "p_audio",
+	"f16/p_manual_trim": "p_flt_control",
+	"f16/snsr_pwr": "p_hud_remote",
+	"f16/p_snsr_pwr": "p_hud_remote",
+	"f16/air_source": "p_lighting",
+	"f16/p_air_cond": "p_lighting",
+	"f16/p_nuclear": "p_lighting",
+	"f16/p_ant_sel": "p_avionic_power",
+	"f16/master_arm": "p_misc",
+	"f16/gear": "p_gear",
+	"f16/p_gear": "p_gear",
+	"f16/p_test": "p_flt_control",
+	"f16/p_flt_control": "p_flt_control",
+	"f16/p_fuel": "p_flt_control",
+	"f16/p_ext_lights": "p_flt_control",
+	"f16/sym": "p_icp",
+	"f16/p_right_aux": "p_caution",
+}
+## The consoles' panels whose legends read toward the nose: their picture's top is the nose.
+const NOSE_UP := ["f16/p_elec", "f16/p_epu", "f16/p_avtr"]
 ## The part of a square picture its marks fill, and its own: a panel whose legends stand far outside its controls.
 const FILL := 0.8
 const FILL_OF := {
+	"f16/gear": 0.5,
 	"f15i/p_cas": 0.5,
 	"f15i/p_misc": 0.45,
 	"f15i/p_fuel": 0.5,
@@ -145,7 +198,7 @@ const FILL_OF := {
 	"f15i/p_sensor": 0.5,
 }
 ## The most a picture is brightened, where 2 whitens the lit legends. A jet's name: its
-## procedures' pictures.
+## procedures' pictures; "<jet>/p_": its panels'.
 const GAIN := {
 	"f35i": 2.0,
 	"f35i/canopy": 2.5,
@@ -155,6 +208,9 @@ const GAIN := {
 	"f35i/p_gear_panel": 2.8,
 	"f35i/p_lights": 1.0,
 	"f35i/p_mdc": 2.5,
+	"f16": 1.3,
+	"f16/p_": 1.3,
+	"f16/p_canopy": 2.5,
 	"f15i": 3.0,
 	"f15i/avionics": 1.2,
 	"f15i/lower_right": 1.8,
@@ -178,6 +234,11 @@ const MEAN_OF := {"f15i": 0.4, "f35i": 0.36}
 ## The part of its box ([left, top, right, bottom], parts of it) a control is marked on in its panel's picture, where a
 ## pointer to its middle would lie over a word or over its neighbour.
 const MARK_ON := {
+	"f16/p_icp": {"com1": [0.0, 0.0, 1.0, 1.0, 0.05, 0.5], "a-g": [0.9, 0.3, 1.0, 0.7], "4": [0.0, 0.3, 0.1, 0.7]},
+	"f16/cmds": {"CH_50_switch": [0.0, 0.55, 1.0, 1.0]},
+	"f16/p_eyebrow_left": {"master_reset": [0.76, 0.36, 0.86, 0.46]},
+	"f16/p_canopy": {"CANOPY_SPIDER": [0.6, 0.4, 0.95, 0.75]},
+	"f16/p_side_panel": {"CANOPY_JETT": [0.8, 0.2, 1.0, 0.8]},
 	"f35i/p_lights": {"lamp_eng_fire_0": [-1.4, 0.0, -0.4, 1.0]},
 	"f35i/p_canopy": {"DEFOG": [0.0, 0.0, 1.6, 1.0]},  # and its scale's MAX, and AUTO REC's name, whole in the picture
 	"f35i/p_right_strips": {"AUTO_RECOVERY": [0.0, -0.6, 1.0, 1.0]},
@@ -187,6 +248,11 @@ const MARK_ON := {
 	"f15i/p_jfs_panel": {"JFS_HANDLE": [0.0, 0.0, 0.4, 0.3]},
 	"f15i/p_pedestal": {"EMER_BRAKE": [0.0, 0.0, 0.2, 1.0], "PEDAL_ADJ": [0.8, 0.0, 1.0, 1.0]},
 	"f15i/p_sensor": {"NAV_FLIR_GAIN": [0.2, 0.0, 0.8, 0.44]},
+}
+## The panels whose lights stand slanted in the picture: the part of a light's box its mark is on, the light's end.
+const SLANT := {
+	"f16/p_eyebrow_left": [0.18, 0.72, 0.32, 0.86],
+	"f16/p_eyebrow_right": [0.18, 0.14, 0.32, 0.28],
 }
 ## The front panels that lean back so far that they would count as a console: their picture's top is the jet's up.
 const FRONT := ["p_hud_panel", "p_bow", "f15i/p_pedestal"]
@@ -213,6 +279,8 @@ const TILT := {"f15c/p_caution": -11.0, "f15i/p_caution": 13.0}
 ## switch): the camera turns about the picture's top by these degrees, to look past it.
 const TURN := {
 	"f15c/p_fuel": 0.0,
+	"f16/p_fuel": 0.0,
+	"f16/p_gear": 0.0,
 	"f15c/p_ext_lights": 30.0,
 	"f15c/p_iff": 25.0,
 	"f15c/p_right_blank": -55.0,
@@ -229,6 +297,7 @@ var _front := false  # the next square picture's top is the jet's up (FRONT)
 var _fill := FILL  # the part of the next square picture its marks fill (FILL_OF)
 var _least := LEAST  # the next square picture's least half height (LEAST_OF)
 var _clear := CLEAR  # what the next square picture cuts away before its marks (CLEAR_OF)
+var _nose_up := false  # the next square picture's top is the nose (NOSE_UP)
 var _tilt := 0.0  # and this much more (TILT, rad)
 var _grid := false  # the next square picture's top follows its marks' grid (GRID)
 var _pose = null  # a square picture's camera, [Transform3D, the near plane (m)]; null the game's
@@ -309,6 +378,8 @@ func run() -> void:
 		for shot in order:
 			if only_shots != "" and not String(shot).begins_with(only_shots):
 				continue
+			if spec.jets[jet].has("only") and not shot in spec.jets[jet].only:
+				continue
 			var overview: bool = shots[shot] is Dictionary
 			var parts := []
 			var names := []
@@ -340,13 +411,16 @@ func run() -> void:
 					if tv.cockpit.up("mfd"):
 						break
 					await fly(tv, 1.0)
-				for n in [tv.cockpit.hud, tv.cockpit.hud.outer]:  # the HUD's symbols would lie over the panels
-					RenderingServer.canvas_item_set_visible(n.get_canvas_item(), false)
 				if cockpit == "f15i":
 					tv.cockpit.mpd.show(0, "ARMT")
 					tv.cockpit.mpd.show(1, "ADI")
 					tv.cockpit.mpd.show(2, "TSD")
 				await fly(tv, 3.0)
+			for n in [tv.cockpit.hud, tv.cockpit.hud.outer]:  # the HUD's symbols would lie over the other panels
+				RenderingServer.canvas_item_set_visible(n.get_canvas_item(), shot == "p_hud")
+			if cockpit + "/" + shot == "f16/p_right_aux":
+				tv.addon.start_failure("hyd_a")  # the pilot fault list has a fault to show
+				await fly(tv, 1.0)
 			var canopy: float = tv.aircraft.canopy_open
 			# Part of its marks hang on the canopy's frame: closed.
 			if shot == "p_bow" or cockpit + "/" + shot in PLACE:
@@ -402,7 +476,12 @@ func run() -> void:
 				)
 				_fill = FILL_OF.get(cockpit + "/" + shot, FILL)
 				_clear = CLEAR_OF.get(cockpit + "/" + shot, CLEAR)
-				_pose = _square(parts)
+				_nose_up = cockpit + "/" + shot in NOSE_UP
+				var plane := []
+				for row in shots.get(PLANE_OF.get(cockpit + "/" + shot), []):
+					for node in row:
+						plane.append(_parts(kneeboard, c3d, buttons, String(node)))
+				_pose = _square(parts, plane)
 			_width = WIDTH_OF.get(cockpit + "/" + shot, WIDTH)
 			_pose_fov = SQUARE_FOV
 			if cockpit + "/" + shot in PLACE:
@@ -416,7 +495,7 @@ func run() -> void:
 			if cockpit + "/" + shot in SHELL_CUT:
 				c3d._cut_shell(shell, shell.transform, SHELL_CUT[cockpit + "/" + shot])
 			_far = cockpit + "/" + shot in WIDE
-			_gain = GAIN.get(cockpit + "/" + shot, 2.0 if panel else GAIN.get(cockpit, 2.0))
+			_gain = GAIN.get(cockpit + "/" + shot, GAIN.get(cockpit + ("/p_" if panel else ""), 2.0))
 			_want = 0.3 if panel and cockpit != "f35i" else MEAN_OF.get(cockpit, 0.3)
 			marks[shot] = await _shot(tv, parts, names, file, overview or panel)
 			for item in list:
@@ -426,17 +505,27 @@ func run() -> void:
 				for row in shots[shot][item] if overview else [item]:
 					each.append_array(row if row is Array else [row])
 				var name := String(item if overview or not item is Array else item[0])
-				if not cockpit in SQUARE_JETS and (overview or panel and each.size() > 1) and name in marks[shot]:
+				if (
+					(not cockpit in SQUARE_JETS or cockpit + "/" + name in TIP)
+					and (overview or panel and each.size() > 1)
+					and name in marks[shot]
+				):
 					var rows := each.map(func(node): return _parts(kneeboard, c3d, buttons, String(node)))
 					var n := each.find(TIP.get(cockpit + "/" + name))
 					marks[shot][name].append_array(_tip(marks[shot][name], rows, n))
 			if panel and cockpit in SQUARE_JETS:
-				_clear_legends(marks[shot])
-			var on: Dictionary = MARK_ON.get(cockpit + "/" + shot, {})
+				if not cockpit + "/" + shot in SLANT:
+					_clear_legends(marks[shot])
+			var on: Dictionary = MARK_ON.get(cockpit + "/" + shot, {}).duplicate()
+			if cockpit + "/" + shot in SLANT:
+				for n: String in marks[shot]:
+					if n.begins_with("lamp_"):
+						on[n] = SLANT[cockpit + "/" + shot]
 			for n: String in on:
 				var b: Array = marks[shot][n].duplicate()
-				for k in 4:
-					marks[shot][n][k] = snappedf(lerpf(b[k % 2], b[k % 2 + 2], on[n][k]), 0.0001)
+				marks[shot][n] = range(on[n].size()).map(
+					func(k: int) -> float: return snappedf(lerpf(b[k % 2], b[k % 2 + 2], on[n][k]), 0.0001)
+				)
 			_pose = null
 			if shell != null:
 				shell.mesh = whole
@@ -501,15 +590,16 @@ func _box(part) -> AABB:
 ## The camera square in front of `parts` (per mark its parts): on the normal of the plane through the parts' middles,
 ## on the pilot's side, as far as shows them all in _fill of the picture; [its transform, its near plane]. The near
 ## plane is CLEAR before the nearest part, so the stick, a neighbour panel's edge or the sill is not drawn over them.
-func _square(parts: Array) -> Array:
+## `plane`: the parts that give the plane, where not the marks' own (PLANE_OF).
+func _square(parts: Array, plane := []) -> Array:
 	var mids := PackedVector3Array()
 	var corners := PackedVector3Array()
 	for mark in parts:
 		for part in mark:
-			var b := _box(part)
-			mids.append(b.get_center())
-			for k in 8:
-				corners.append(b.get_endpoint(k))
+			corners.append_array(_points(part))
+	for mark in parts if plane.is_empty() else plane:
+		for part in mark:
+			mids.append(_box(part).get_center())
 	var c := Vector3.ZERO
 	for m in mids:
 		c += m / mids.size()
@@ -553,6 +643,13 @@ func _square(parts: Array) -> Array:
 				top = axis
 	if _side_up:
 		top = _up.cross(_fwd)
+	if _nose_up:
+		top = _fwd
+	if not plane.is_empty():  # the marks' own middle on that plane's normal
+		var span := AABB(corners[0], Vector3.ZERO)
+		for p in corners:
+			span = span.expand(p)
+		c = span.get_center()
 	n = n.rotated(top, deg_to_rad(_turn))  # the jet's own structure hides a panel's far rows from the square view (TURN)
 	var basis := Basis.looking_at(-n, top)
 	if _grid:
@@ -694,11 +791,17 @@ func _shot(tv: Node, parts: Array, names: Array, file: String, wide := false) ->
 
 
 ## `img` as a JPEG with its colours at full size (4:4:4, ImageMagick): Godot's own halves them, which smears thin
-## coloured lines and legends.
+## coloured lines and legends. Quality 92, but the F-16s' (whose figures are printed whole, `wide_figures`) are no
+## bigger than their print shows: quality 82 but for the HUD's thin lines, a step's picture (no `p_`) 1120 px wide.
 func _jpeg(img: Image, file: String) -> bool:
 	var png := OS.get_temp_dir().path_join("manual_shot_%d.png" % OS.get_process_id())
 	img.save_png(png)
-	var args := [png, "-strip", "-sampling-factor", "4:4:4", "-quality", "92", file]
+	var shot := file.get_file().get_basename()
+	var small := file.get_base_dir().get_file() in ["f16", "f16d"] and shot != "p_hud"
+	var args := [png, "-strip", "-sampling-factor", "4:4:4", "-quality", "82" if small else "92"]
+	if small and not shot.begins_with("p_") and not shot.begins_with("overview"):
+		args += ["-resize", "1120x>"]
+	args.append(file)
 	var done := OS.execute("magick", args) == 0
 	DirAccess.remove_absolute(png)
 	return done

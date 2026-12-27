@@ -51,6 +51,7 @@ Stop on the parking spot. Turn off what the generator feeds while it still runs,
   ),
   figs: ("avionic_power", "snsr_pwr"),
   notes: (
+    avionics_off: [With all eight on, #key("Avionics power") turns off #term("MMC"), ST STA, #term("MFD") and UFC; the other four take a click each.],
     ins_off: [The real unit needs power for a time after OFF to close down in order: at least 10 seconds, and 20 seconds for the newer unit with satellite navigation#fm[section II, "Prior to engine shutdown", the note at item 6, page 2-29]. The sim sets no such time.],
   ),
 )

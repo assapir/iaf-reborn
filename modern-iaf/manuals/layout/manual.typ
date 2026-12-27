@@ -39,15 +39,29 @@
   }
   all
 }
-#let marks = if not has-pictures { (:) } else { json(base + "pictures/" + me.cockpit + "/marks.json") }
+// A jet that shares its cockpit's pictures takes the ones of its own folder first (manuals.json "own_pictures").
+#let own-marks = if "own_pictures" in me { json(base + "pictures/" + me.own_pictures + "/marks.json") } else { (:) }
+#let marks = if not has-pictures { (:) } else { json(base + "pictures/" + me.cockpit + "/marks.json") + own-marks }
+#let picture-path(name) = base + "pictures/" + (if name in own-marks { me.own_pictures } else { me.cockpit }) + "/" + name + ".jpg"
 // The controls' names (text): node -> (name, where); `part: true` a part that is no control (a gauge, the throttle).
 #let labels = if is-jet { yaml(text-dir + "controls.yaml").at(me.cockpit, default: (:)) } else { (:) }
 // The cockpit as chapter 1 describes it (text): the panels' controls, the abbreviations (systems.json "about").
-#let systems = if is-jet { json(text-dir + me.cockpit + "/systems.json") }
+// A row's part under the jet's own id ("f16d": {"sim": …, "status": …}) stands over the row's: two jets, one cockpit.
+#let systems = if is-jet {
+  let s = json(text-dir + me.cockpit + "/systems.json")
+  s.panels = s.panels.map(p => p + (controls: p.controls.map(c => c + c.at(id, default: (:)))))
+  s
+}
 // Chapter 1's numbers (numbers.json: panel -> node -> the number on its arrow, kept for good) and each control's state
 // in the sim (<cockpit>_status.json beside the control table). tools/manuals.py checks both against the tables.
 #let numbers = if is-jet { json(base + "numbers.json").at(me.cockpit) }
-#let status = if is-jet { json(cockpit-dir + me.cockpit + "_status.json").controls }
+#let status = if is-jet {
+  let all = json(cockpit-dir + me.cockpit + "_status.json").controls
+  for p in systems.panels {
+    for c in p.controls.filter(c => "status" in c) { all.at(c.node).status = c.status }
+  }
+  all
+}
 // node -> (panel, no, node of its row): where chapter 1 describes it. A row of several parts answers for each.
 #let described = {
   let all = (:)
@@ -183,21 +197,84 @@
   key-of(r)
 }
 
-/// The command of a key that does what a control's `system` does (cockpit3d_controls.gd), for a control without a click.
+/// The commands of the keys that do what a control's `system` does (cockpit3d_controls.gd), for a control without a click.
 #let system-press = (
-  master_arm: (202, 0, 0),
-  parking_brake: (270, 0, -1),
-  emer_jett: (72, 0, 0),
-  master_caution: (327, 1, -1),
-  fire_push: (73, 0, 0),
-  eject: (18, 0, 0),
-  hmd_brt: (123, 0, 0),
-  eng: (9, 0, 0),
+  master_arm: ((202, 0, 0),),
+  parking_brake: ((270, 0, -1),),
+  emer_jett: ((72, 0, 0),),
+  master_caution: ((327, 1, -1),),
+  fire_push: ((73, 0, 0),),
+  eject: ((18, 0, 0),),
+  hmd_brt: ((123, 0, 0),),
+  eng: ((9, 0, 0),),
+  master_fuel: ((270, 1, -1),),
+  eng_feed: ((270, 2, -1),),
+  fuel_qty_sel: ((270, 3, -1),),
+  air_refuel: ((296, 0, 0),),
+  alt_flaps: ((12, 0, 0),),
+  stores_config: ((232, 0, 0),),
+  mpo: ((231, 1, 0),),
+  ap_disc: ((294, 0, 0),),
+  flcs_reset: ((295, 0, 0),),
+  ap_pitch: ((292, 0, 1), (292, 0, -1)),
+  ap_roll: ((292, 1, 1), (292, 1, -1)),
+  laser_arm: ((241, 0, 0),),
+  ehsi_mode: ((253, 0, 0),),
+  hud_scales: ((252, 0, -1),),
+  hud_fpm: ((252, 1, -1),),
+  hud_velocity: ((252, 2, -1),),
+  hud_alt: ((252, 3, -1),),
+  hud_ded: ((252, 4, -1),),
+  hud_depr: ((252, 5, -1),),
+  hud_drift: ((252, 6, -1), (252, 6, 0)),
+  depr_ret: ((291, 1, 0), (291, -1, 0)),
+  dcs_ud: ((250, 16, 0), (250, 17, 0)),
+  dcs_rs: ((250, 18, 0), (250, 19, 0)),
+  twd_open: ((264, 1, 0),),
+  twd_unknowns: ((264, 2, 0),),
+  twd_sep: ((264, 3, 1),),
+  cmds_mode: ((262, 0, 0),),
+  cmds_prgm: ((263, 0, 0),),
+  "sys:oxy_100/0.5/0.5": ((326, 9, -1),),
+  "sys:oxy_emerg/-1/1": ((326, 10, -1),),
+  icp_0: ((250, 0, 0),),
+  icp_1: ((250, 1, 0),),
+  icp_2: ((250, 2, 0),),
+  icp_3: ((250, 3, 0),),
+  icp_4: ((250, 4, 0),),
+  icp_5: ((250, 5, 0),),
+  icp_6: ((250, 6, 0),),
+  icp_7: ((250, 7, 0),),
+  icp_8: ((250, 8, 0),),
+  icp_9: ((250, 9, 0),),
+  icp_10: ((250, 10, 0),),
+  icp_11: ((250, 11, 0),),
+  icp_12: ((250, 12, 0),),
+  icp_13: ((250, 13, 0),),
+  icp_14: ((250, 14, 0),),
+  icp_20: ((250, 20, 0),),
+  icp_21: ((250, 21, 0),),
+  a_a: ((62, 0, 0),),
+  a_g: ((60, 0, 0),),
 )
+/// The same for the controls of a cockpit (manuals.json "cockpit") that turn a property and name no system: node ->
+/// the presses. Command 213 turns on the F-16's eight AVIONIC POWER and SNSR PWR switches.
+#let node-press = (
+  f16: (
+    SYM: ((123, 0, 0),),
+    adv-mode-button: ((242, 0, 0),),
+    cont: ((271, 0, 0),),
+    MFD1_MFDButtonCon: ((271, 1, 0),),
+    MFD2_MFDButtonCon: ((271, 2, 0),),
+    MFD1_MFDButtonGain: ((271, 3, 0),),
+    MFD2_MFDButtonGain: ((271, 4, 0),),
+    ..("AVIONICS_MMC", "AVIONICS_ST_STA", "AVIONICS_MFD", "AVIONICS_UFC", "l-hdpt-switch", "r-hdpt-switch", "FCR", "RDR_ALT").map(n => (n, ((213, 0, 0),))).to-dict(),
+  ),
+).at(me.at("cockpit", default: ""), default: (:))
 /// The keys of the key table that do what a click on control `node` does.
 #let keys-of(node) = {
   let row = controls.at(node, default: (:))
-  let presses = (row.at("click", default: none), system-press.at(row.at("system", default: ""), default: none))
+  let presses = (row.at("click", default: none), ..system-press.at(row.at("system", default: ""), default: ()), ..node-press.at(node, default: ()))
   key-records.filter(r => r.press != none and r.press in presses and r.at("group", default: none) != none and r.index not in keys-out)
 }
 
@@ -318,7 +395,7 @@
   let m = marks.at(name)
   let nodes = tags.keys()
   layout(size => {
-    let im = image(base + "pictures/" + me.cockpit + "/" + name + ".jpg", width: size.width * width)
+    let im = image(picture-path(name), width: size.width * width)
     let (w, h) = ((size.width * width).pt(), measure(im).height.pt())
     let r = 7.5
     // A number's half width: a circle, wider for the numbers of two steps.
@@ -395,11 +472,13 @@
 /// `src`: (the picture's path, its marks, the boxes where no number may stand) of a picture that is no cockpit's (a
 /// screen's): the whole picture is shown, and each number stands near its mark, outside it, with a short leader to its
 /// edge, on no mark and no box of `src` (`near`).
-#let callouts(name, tags, band: 20pt, outline: false, narrow: 1.3, src: none) = {
+/// `whole`: the whole picture is shown (a procedure's).
+#let callouts(name, tags, band: 20pt, outline: false, narrow: 1.3, src: none, whole: false) = {
   let near = src != none
+  let wide = me.at("wide_figures", default: false)
   let (path, boxes, busy-boxes) = if near { src } else {
     assert(name in marks, message: "picture " + name + ": pictures/" + me.cockpit + "/marks.json has no such shot")
-    (base + "pictures/" + me.cockpit + "/" + name + ".jpg", marks.at(name), ())
+    (picture-path(name), marks.at(name), ())
   }
   // A mark that reaches past the picture's edge is cut at the edge.
   let m = boxes.pairs().map(((k, v)) => (k, v.map(c => calc.clamp(c, 0, 1)))).to-dict()
@@ -411,21 +490,23 @@
     let ratio = shape.height / shape.width
     // The part of the picture shown: the marks with a margin, no narrower than `narrow` : 1 and no wider than 2 : 1.
     // A mark wider than 0.3 of the picture (the HUD's glass from above) does not widen the part shown: it is cut.
+    // A jet with "wide_figures" (manuals.json) shows every mark whole, with a wider margin for the legends.
     let all = nodes.map(n => m.at(n))
     let small = all.filter(b => b.at(2) - b.at(0) < 0.3)
-    let bs = if small.len() > 0 { small } else { all }
+    let bs = if small.len() > 0 and not wide { small } else { all }
     // The points the marks give for their arrows are always in it (the overview's canopy bow).
     bs += all.filter(b => b.len() > 4).map(b => (b.at(4), b.at(5), b.at(4), b.at(5)))
-    let (x0, y0) = (calc.min(..bs.map(b => b.at(0))) - 0.05, calc.min(..bs.map(b => b.at(1))) - 0.07)
-    let (x1, y1) = (calc.max(..bs.map(b => b.at(2))) + 0.05, calc.max(..bs.map(b => b.at(3))) + 0.07)
+    let (mx, my) = if wide and not outline { (0.07, 0.13) } else { (0.05, 0.07) }
+    let (x0, y0) = (calc.min(..bs.map(b => b.at(0))) - mx, calc.min(..bs.map(b => b.at(1))) - my)
+    let (x1, y1) = (calc.max(..bs.map(b => b.at(2))) + mx, calc.max(..bs.map(b => b.at(3))) + my)
     let grow(a, b, to) = {
       let (a, b) = ((a + b - to) / 2, (a + b + to) / 2)
       let shift = calc.max(0, -a) - calc.max(0, b - 1)
       (calc.max(0, a + shift), calc.min(1, b + shift))
     }
-    (x0, x1) = grow(x0, x1, calc.max(x1 - x0, (y1 - y0) * ratio * narrow))
+    (x0, x1) = grow(x0, x1, calc.min(1, calc.max(x1 - x0, (y1 - y0) * ratio * narrow, if wide { 0.4 } else { 0 })))
     (y0, y1) = grow(y0, y1, calc.max(y1 - y0, (x1 - x0) / ratio / 2))
-    if near { (x0, y0, x1, y1) = (0, 0, 1, 1) }
+    if near or whole { (x0, y0, x1, y1) = (0, 0, 1, 1) }
     let b = band.pt()
     let w = size.width.pt() - 2 * b
     let scale = w / (x1 - x0)
@@ -536,7 +617,8 @@
       if ids.len() == 0 { return spots }
       let order = ids.sorted(key: i => at.at(i))
       let mid = (calc.min(..ids.map(i => at.at(i))) + calc.max(..ids.map(i => at.at(i)))) / 2
-      let left = calc.clamp(order.filter(i => at.at(i) < mid).len(), ids.len() - room, room)
+      // One number alone stands on its control's side of the picture.
+      let left = if wide and ids.len() == 1 { int(at.first() < w * 0.55) } else { calc.clamp(order.filter(i => at.at(i) < mid).len(), ids.len() - room, room) }
       for (side, list) in ((0, order.slice(0, left)), (1, order.slice(left))) {
         let list = list.sorted(key: i => ys.at(i))
         let y = ()
@@ -629,6 +711,9 @@
   })
 }
 
+/// A procedure's picture `name`, whole, with the steps' numbers beside it: `numbers`, node -> the step on its arrow.
+#let stepped(name, numbers) = block(width: 84%, callouts(name, numbers, band: 30pt, whole: true))
+
 /// A screen's picture and its marks, taken from the game by a shot script (pictures/game/<name>.jpg; the Hebrew
 /// edition's in pictures/game-he/): <name>.json holds each numbered part's box, `parts`: {node: [left, top, right, bottom]}, and
 /// `busy`: the boxes of the screen's other texts, buttons and pictures, where no number stands.
@@ -719,7 +804,7 @@
     let nodes = it.at("control", default: ())
     // The keys of the step's controls, and the step's own key (the card's `key`: a key-table record, for a control
     // that takes no click, the throttle).
-    let own = if "key" in it { key-records.filter(r => r.index == it.key) } else { () }
+    let own = if "key" in it { key-records.filter(r => r.index in (it.key,).flatten()) } else { () }
     let ks = (nodes.map(keys-of).flatten() + own).dedup(key: r => r.index)
     (
       text(weight: 700, fill: if modelled { navy } else { muted }, str(i + 1)),
@@ -759,11 +844,10 @@
   let cuts = (0,) + pics.map(p => p.first - 1).dedup().sorted().filter(c => c > 0) + (sec.items.len(),)
   for (a, b) in cuts.slice(0, -1).zip(cuts.slice(1)) {
     for p in pics.filter(p => p.first - 1 == a) {
-      figure(kind: image, caption: captions.at(p.name), picture(
-        p.name,
-        p.tags.pairs().map(((n, at)) => (n, at.map(str).join(", "))).to-dict(),
-        width: 76%,
-      ))
+      let numbers = p.tags.pairs().map(((n, at)) => (n, at.map(str).join(", "))).to-dict()
+      figure(kind: image, caption: captions.at(p.name), if me.at("wide_figures", default: false) {
+        stepped(p.name, numbers)
+      } else { picture(p.name, numbers, width: 76%) })
     }
     table(
       // The number and the "not checked" circle each have their own column, so every number, circle and text starts

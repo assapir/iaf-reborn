@@ -16,7 +16,7 @@ In air-to-ground the #term("FCR") draws a map of the ground ahead from its own r
 === The format's buttons
 
 #table(columns: (21%, 19%, 1fr, 15%), table.header[*Button*][*Legend*][*What it does*][*Key*],
-  [#osb(2)], [MAN], [The manual range option; it changes nothing.], [],
+  [#osb(2)], [MAN], [The manual range option; it changes nothing.], [the pointer],
   [#osb(3)], [NORM / EXP / DBS1 / DBS2], [A patch about the cursor, enlarged 4, 8 or 64 times. GMT and SEA have EXP only. Near the jet's ground track the DBS steps are skipped.], [#key("Radar expand (EXP)")],
   [#osb(7)], [FZ], [Freezes the picture; the jet's symbol moves over it. A mode or range change ends it.], [#key("Radar ground map freeze (FZ)")],
   [#osb(8)], [SP], [Snowplow: holds the cursor half the scale ahead of the jet.], [#key("Radar ground cursor snowplow (SP)")],
@@ -37,5 +37,5 @@ The ground cursor is the crossing of two lines. It stays on its ground point as 
 
 #in-sim[
   - The picture is made from the terrain's heights and the towns' built-up area; single buildings and trees give no return of their own. Its shading and the DBS limit near the ground track are inferred.
-  - #term("Not modelled"): the beacon mode, and the FCR's own terrain-following mode (the navigation pod's TFR is in @nav-pod).
+  - #term("Not modelled"): the beacon mode, and the FCR's own terrain-following mode#if sufa [ (the navigation pod's TFR is in @nav-pod)].
 ]

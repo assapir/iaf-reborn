@@ -19,7 +19,7 @@ The #term("FCR") searches the air ahead and tracks targets for the weapons. Its 
   [#osb(2)], [RWS, TWS, VSR; 20, 60, SLEW, BORE], [The search submode, or the dogfight pattern.], [#key("Radar submode / ACM pattern")],
   [#osb(3)], [NORM / EXP], [Expands the scope four times about the bugged target or the cursor.], [#key("Radar expand (EXP)")],
   [#osb(4)], [OVRD], [Stops radiating.], [#key("Radar override: stop radiating")],
-  [#osb(5)], [CNTL], [The control page.], [],
+  [#osb(5)], [CNTL], [The control page.], [the pointer],
   [#osb(20), #osb(19)], [the range arrows], [The range scale, 10 to 160 NM.], [#key("Radar range up") #key("Radar range down")],
   [#osb(18)], [A6, A3, A1], [The scan's width: 60°, 30° or 10° each side.], [#key("Radar scan width (A6 / A3 / A1)")],
   [#osb(17)], [B4, B1, B2], [The number of bars: the scan's height.], [#key("Radar scan bars (B4 / B1 / B2)")],

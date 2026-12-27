@@ -17,7 +17,7 @@ The up-front controls are the #term("ICP"), the keyboard under the #term("HUD"),
   [DCS to RTN], [Back to the main page.], [#key("DED back to CNI (DCS RTN); F-15I UFC: DATA")],
   [DCS to SEQ], [The page's next sub-page or mode.], [#key("DED next sub-page (DCS SEQ)")],
   [#row("cursor-up")], [Steps the steerpoint, the channel or the preset.], [#key("ICP increment; F-15I UFC: UHF 1 channel up") #key("ICP decrement; F-15I UFC: UHF 1 channel down")],
-  [#row("a-a"), #row("a-g")], [Select the air-to-air or the air-to-ground master mode (@stores).], [#key("Cycle master mode")],
+  [#row("a-a"), #row("a-g")], [The air-to-air or air-to-ground master mode; pressed again, navigation. The keys step the weapons (@stores).], [#key("Next air-to-air weapon") #key("Next air-to-ground weapon")],
 )
 
 *Entering data.* The selected field stands between two asterisks. Type the digits #then[they replace the field's value]. Press ENTR #then[the value is taken and the asterisks move to the next field]. A value outside the field's range is refused #then[the old value stays]. A field that is a choice changes with 0 and then ENTR.

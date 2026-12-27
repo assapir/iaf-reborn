@@ -219,7 +219,7 @@
 "lamp_eyebrow_blank_2": {"status": "none", "note": "A blank legend: nothing to show. Lights in the lamp test only."},
 "lamp_eyebrow_blank_3": {"status": "none", "note": "A blank legend: nothing to show. Lights in the lamp test only."},
 "RWR_scope": {"status": "works"},
-"lamp_twd_handoff_0": {"status": "none", "note": "The 3D cockpit button and lamp are not modelled (the HANDOFF command itself works). Lights in the lamp test only."},
+"lamp_twd_handoff_0": {"status": "partly", "note": "The HANDOFF key works. The lamp lights in the lamp test only."},
 "lamp_rwr_launch_0": {"status": "works"},
 "lamp_twd_test_0": {"status": "works"},
 "HUD_std": {"status": "works"},
@@ -358,6 +358,7 @@
 "anim106": {"status": "works"},
 "anim107": {"status": "works"},
 "anim000": {"status": "works"},
-"anim149": {"status": "none", "note": "Shows a fixed value."}
+"anim006": {"status": "works"},
+"anim149": {"status": "works", "note": "The regulator's pressure: 0 with the supply's converter empty."}
 }
 }

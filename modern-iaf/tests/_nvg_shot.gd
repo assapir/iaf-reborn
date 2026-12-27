@@ -4,12 +4,14 @@
 # down with the head HEAD_DOWN_DEG down at the panel (the field over its top); the same at NORMAL (the cockpit's glare
 # in the field). Then on Hatzerim's runway 28R approach (APPROACH): down, its lights' halos in the field. It prints the
 # view's GPU time over Beersheba with the goggles up and down, three times in turn ("nvg gpu ms"). SHOT_JET f16i (the
-# Sufa, default) or f16 (the Barak). A real render: run it hidden, one at a time, at night (`--hour 22`):
+# Sufa, default) or f16 (the Barak). SHOT_DATE=YYYY-MM-DD flies on that date (the moon's phase and place: a full moon
+# lowers the tubes' gain, and the halos with it). A real render: run it hidden, one at a time, at night (`--hour 22`):
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> SHOT_JET=f16i -- \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_nvg_shot.gd --log-file <temp> \
 #     -- --hour 22
 extends "res://../tests/godot/base.gd"
 
+const TimeOfDay := preload("res://shared/terrain/time_of_day.gd")
 const JETS := {"f16i": "ramon_range", "f16": "ramat_david_range"}
 ## The pose: UTM metres east, north and the height, heading north (modern-iaf/docs/scenery.md §7's Beersheba, 6.5 km
 ## further south).
@@ -79,6 +81,11 @@ func run() -> void:
 	s.show_info = false
 	var id := sim_mission(JETS[jet])
 	load("res://flight/fly.gd").prepare(id)
+	var date := OS.get_environment("SHOT_DATE").split("-")
+	if date.size() == 3:
+		TimeOfDay.year = int(date[0])
+		TimeOfDay.day = IafFreeCombat.day_of_year(TimeOfDay.year, int(date[1]), int(date[2]))
+		TimeOfDay.utc_offset = IafFreeCombat.utc_offset(TimeOfDay.year, int(date[1]), int(date[2]))
 	tv = await start_mission(id)
 	s.mission_files_override = []
 	tv.addon.out_dir = OS.get_temp_dir().path_join("nvg-shot-%d" % OS.get_process_id())

@@ -15,7 +15,7 @@ A master mode sets the #term("HUD"), the radar and the MFDs' formats for one tas
 
 === Arming
 
-#picture("master_arm", ("master-arm-switch": "2"), width: 55%)
+#figure(kind: image, caption: [The MASTER ARM switch on the MISC panel, with its step below.], stepped("master_arm", ("master-arm-switch": "2")))
 
 + #row("AVIONICS_ST_STA") on: the stores stations have power.
 + #row("master-arm-switch") to MASTER ARM: #key("Master arm"). #then[The HUD shows ARM and the SMS format shows RDY for the selected weapon.]

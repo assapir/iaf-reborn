@@ -16,7 +16,7 @@ The #row("THROTTLE") has four marked positions: OFF, IDLE, MIL and MAX AB. Betwe
 
 === The jet fuel starter
 
-The #term("JFS") is a small gas turbine that cranks the engine for a start. Two hydraulic accumulators, shared with the brakes, spin it up: #row("JFS") at START 1 uses one accumulator, START 2 both. The switch goes back to OFF by itself, and the JFS stops, when the engine reaches 50~% #term("RPM"). The #row("lamp_jfs_run_0") light shows that the JFS runs#fm[pages 1-36 and 1-37].
+The #term("JFS") is a small gas turbine that cranks the engine for a start. Two hydraulic accumulators, shared with the brakes, spin it up: #row("JFS") at START 1 uses one accumulator, START 2 both. The switch goes back to OFF by itself, and the JFS stops, when the engine reaches about 50~% #term("RPM"). The #row("lamp_jfs_run_0") light shows that the JFS runs#fm[pages 1-36 and 1-37].
 
 A #term("hot start") is a start in which fuel reaches an engine that turns too slowly. It is explained with the start procedure, in @cold-start-start.
 
@@ -47,5 +47,5 @@ A fire in the engine bay shows as the red #row("lamp_eng_fire_0") warning light;
   - *Instruments.* All five are driven. The FTIT shows 450~°C at idle and 650~°C at military power, more in afterburner.
   - *Fire.* A fire comes from a hit, or is a set failure (@emergency-engine). After a hit #sym.arrow.r *ENG FIRE and OVERHEAT light, the voice says "Warning", and the engine loses its thrust.* #key("Extinguish engine fire") puts it out; there is one charge.
   - #row("SW_MAX_POWER") is inoperative on the real jet too#fm[pages 1-39 and 1-53].
-  - *#term("Not modelled").* The SEC and the ENG CONT switch, which the cockpit does not have; the engine anti-ice (#row("anti-ice-switch") moves and does nothing); #row("SW_STARTING_FUEL"), which moves and does nothing; temperature and oil-pressure limits; START 1 and START 2 act alike.
+  - *#term("Not modelled").* The SEC, with the ENG CONT switch of the ENG & JET START panel; the engine anti-ice (#row("anti-ice-switch") moves and does nothing); #row("SW_STARTING_FUEL"), which moves and does nothing; temperature and oil-pressure limits; START 1 and START 2 act alike.
 ]

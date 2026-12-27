@@ -77,7 +77,8 @@ func _crop(name: String, r: Rect2) -> void:
 	c.save_png(dir.path_join(name + ".png"))
 
 
-const HUD := Rect2(760, 210, 400, 280)
+## The HUD's part of a 16:9 frame.
+const HUD := Rect2(760, 253, 400, 280)
 
 
 func run() -> void:
@@ -144,7 +145,7 @@ func _ag(t1: Dictionary) -> void:
 	await _crop("hud_ccip_delayed", HUD)
 	_key(KEY_SPACE)
 	# 2. The GPS bomb.
-	_put(t1.world.x, t1.world.y - 20000.0, 0.0, 1200.0)
+	_put(t1.world.x, t1.world.y - 20000.0, 0.0, 1000.0)  # under the clouds, also over the Barak's range
 	await _select("gbu", true)
 	await fly(tv, 3.0)
 	w.radar_event(w.RADAR_GROUND, t1.world + Vector3(-4000.0, 0.0, 0.0))
@@ -206,7 +207,7 @@ func _aa() -> void:
 		await fly(tv, 0.1)
 	print("helmet lock=", w.radar.has_lock(), " dash=", tv.cockpit.dash(), " seeker=", w.hobs_cue().get("pos") != null)
 	await _crop("helmet", Rect2(600, 300, 720, 420))
-	# 4. The gun with the lock, the drone 600 m ahead and 90 m above; the jet pulls 3.4 g for 0.8 s (the funnel
+	# 4. The gun with the lock, the drone 600 m ahead and 90 m above; the stick back for 0.65 s (the funnel
 	# lengthens with the g) and the drone comes down into the funnel, under the T-symbol.
 	tv.views.set_cockpit(tv.views.COCKPIT)
 	tv._apply_view()
@@ -218,7 +219,7 @@ func _aa() -> void:
 	var gun_m := float(OS.get_environment("SHOT_GUN_M")) if OS.get_environment("SHOT_GUN_M") != "" else 600.0
 	_behind(d, gun_m, 0.0, -90.0 * gun_m / 600.0)
 	tv.scripted_stick = Vector2(0.0, 0.5)
-	await fly(tv, 0.8)
+	await fly(tv, 0.65)
 	print("gun lock=", locked and w.radar.has_lock(), " g=", tv.flight.state().get("g"))
 	await _crop("hud_gun_lock", HUD)
 	tv.scripted_stick = null

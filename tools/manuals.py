@@ -164,7 +164,7 @@ def abbreviations(manual: str, entry: dict) -> int:
         sources[entry["cockpit"] + "_status.json"] = " ".join(v.get("note", "") for v in json.load(f)["controls"].values())
     rows = [c for p in systems["panels"] for c in p["controls"]]
     sources["systems.json"] = " ".join(
-        " ".join([c["label"], c["name"], c["does"], c.get("sim", "")] + c.get("positions", [])) for c in rows
+        " ".join([c["label"], c["name"], c["does"], c.get("sim", "")] + c.get("positions", []) + [c.get(manual, {}).get(k, "") for k in ("does", "sim")]) for c in rows
     ) + " ".join(p["title"] for p in systems["panels"])
     found = 0
     for where, body in sources.items():

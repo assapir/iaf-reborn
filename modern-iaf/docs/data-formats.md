@@ -410,8 +410,9 @@ One card per cockpit, the same in every mission (training.md §12): `jets` (the 
 `f35i`), `about`, and `sections` in order, each `{"id", "en", "he", "when"?, "starts"?, "items"}`: `when` `"air"`,
 `"approach"` or `"landed"` (the section waits for that phase), `starts` `"hot"` or `"air"` (a jet that starts so opens the card there).
 An item is `{"id", "en", "he", "how"?, "where"?, "check"?, "control"?, "key"?, "lesson"?}` (`lesson`: `true` for an
-item only a lesson that asks for it shows, the night lighting, training.md §16.2) (`key`: the key table's record for
-a step whose control takes no click, the throttle; the manuals' step tables show it): `id` unique on the card (a start-up lesson's
+item only a lesson that asks for it shows, the night lighting, training.md §16.2) (`key`: the key table's record, or a list of them, for
+a step whose control has no key of its own: the throttle, the speedbrakes, the AVIONIC POWER switches' one key; the
+manuals' step tables show it): `id` unique on the card (a start-up lesson's
 `training.checklist` names it; the flight model's step ids `main_power`, `starter`, `engine`, `avionics`, `ins`,
 `canopy` keep their own debrief lines); `how` and `where` `{"en", "he"}`; `control` the 3D cockpit's node names the
 training ring outlines; `check` the state that ticks it (`step`, `set`, `test`, `lamp_off`, `state`, `gear`,

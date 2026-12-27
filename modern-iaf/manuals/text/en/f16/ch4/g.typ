@@ -41,7 +41,7 @@ The limits are the flight manual's#fm[section I, "AOA/g limiter", page 1-121, an
 - A rapid release or reversal of the rudder above 300 kt or Mach 0.6. The manual marks this for some builds of the jet only; whether it holds for the #jet.short is open.
 #if sufa [- Flight with the conformal tanks and a category III load. The manual marks this for some builds only; whether it holds for the #jet.short is open.]
 
-The list is from the flight manual's#fm[section V, "Prohibited maneuvers", page 5-3].#block-note
+The list is the flight manual's#fm[section V, "Prohibited maneuvers", page 5-3].#block-note
 
 #in-sim[
   - *Load factor.* The limiter holds +9 and −3 g; a full pull at high speed peaks near 9.3 g. Past 9.5 or −3.2 g the over-g is counted. Past 10.4 or −3.45 g #sym.arrow.r *the structure is damaged:* the master caution and more drag; from then on it fails at 11.7 or −3.9 g. Past 13.5 or −4.5 g #sym.arrow.r *the airframe fails, and the jet is lost.* The margins are inferred.

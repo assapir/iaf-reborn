@@ -408,17 +408,19 @@ workflow.
 ## 4. The pictures
 
 `modern-iaf/tests/_manual_shots.gd` (a real render; its header has the command) takes them from the game. For each
-cockpit it starts a cold start-up lesson and hides the pilot's body and the overlays. It saves
+cockpit it starts a cold start-up lesson and hides the overlays. It saves
 `pictures/<cockpit>/<shot>.jpg` (1,600 px wide) and, in `marks.json`, each part's box in its picture: the box round
 the part's own mesh as the picture shows it, so a turned lever's box ends at the lever (19 November 2026: the box of the
 mesh's turned bounding box reached the next row, and the ATT/FPM switch's number stood on another switch). A panel's
 table lists its rows in their numbers' order. The Sufa and the
-Barak share the F-16's cockpit, so both manuals draw the one set `pictures/f16/`, but for the Barak's HUD pictures:
-`manuals.json` `displays` lists them, and the F-16D manual takes them from `pictures/f16d/` (its own frame).
+Barak share the F-16's cockpit, so both manuals draw the one set `pictures/f16/`, but for what the Barak's cockpit has
+of its own (the HUD's frame, the threat warning's panel). Those pictures and their `marks.json` are in `pictures/f16d/`:
+`shots.json` names the shots to take of the Barak (`only`), `manuals.json` the folder (`own_pictures`) and its display
+pictures (`displays`).
 
 | shots | from | camera | marks |
 |---|---|---|---|
-| a procedure's (`elec`, `jfs`, …) | `shots.json` | the pilot's eye: the head turns to the parts, as close as keeps them all in the picture; the cockpit cold and dark, as the procedure finds it. The F-15I's stand square in front of a few controls of one panel, as a panel's picture (only `canopy` is from the eye), and `avionics` has the displays on | each control's box; the build draws a numbered arrow to each, the number of the step that uses it, at the nearest free spot |
+| a procedure's (`elec`, `jfs`, …) | `shots.json` | the pilot's eye: the head turns to the parts, as close as keeps them all in the picture; the cockpit cold and dark, as the procedure finds it. The F-15I's and the F-16's stand square in front of a few controls of one panel, as a panel's picture (only `canopy` is from the eye), and the F-15I's `avionics` has the displays on | each control's box; the build draws a numbered arrow to each, the number of the step that uses it, at the nearest free spot |
 | `p_<panel>` | every row of the panel in `systems.json` | square in front of the panel (below) | each row's box (a row's `nodes` together); the build crops to them and numbers them |
 | `overview_all` | every panel | the whole cockpit from above the seat | each panel's box |
 | `d_<name>` (the F-15I) | `modern-iaf/tests/_f15i_manual_shot.gd` (its header has the command) | a display's or the UFC's own drawing; for the HUD the combiner glass in the pilot's view, in flight | none: the caption names the format |
@@ -436,6 +438,17 @@ November 2026), with the battery on and the lamp test held, so every lamp and le
 - The F-35I's pictures are 2,560 px wide, its overview 1,500 × 1,760 from over the seat's back (taken last, `SHOT_ONLY=overview` with `--resolution 1500x1760`). Its panels that stand
   behind the throttle or beside the seat have a camera of their own (`PLACE`), and its small panels are cut to their
   marks by the layout. The running jet lights the display's and the front panel's (`RUNNING`).
+- The PDFs are committed, so the F-16s' pictures are no bigger than their print shows: JPEG 4:4:4, quality 82 (`p_hud`
+  92), a procedure's picture 1,120 px wide (`_jpeg`). The game manuals' cockpit pictures (`flight_*`, `notebook_*`) are
+  saved the same way, at 1,600 px (`magick <png> -sampling-factor 4:4:4 -quality 82 <jpg>`).
+- The F-16's overview and HUD pictures are 2,560 px wide (`WIDTH_OF`). All are taken with `SHOT_NO_EXTERIOR=1` (the Barak's: `SHOT_JETS=f16d`). The panels
+  with a display or a gauge have the jet running (`RUNNING`), and hydraulic system A fails for the pilot fault list's
+  picture, which then has a fault to show. A panel of one control or one row takes its plane from its neighbours
+  (`PLANE_OF`); the ELEC, EPU and AVTR legends read toward the nose (`NOSE_UP`); the marks of slanted lights are the
+  lights' ends (`SLANT`). A `MARK_ON` entry of six numbers holds the arrow's point after the box.
+- With `wide_figures` (`manuals.json`, the F-16s) a figure shows every mark whole with a wider margin, one number alone
+  stands on its control's side of the picture, and a procedure's picture is whole with its steps' numbers beside it
+  (`stepped`, `layout/manual.typ`).
 - The camera stands on the normal of the plane through the marked parts' middles, on the pilot's side, far enough to
   hold them in 0.8 of the picture at a 30° view (`FILL_OF`: less for a panel whose legends stand far outside its
   controls). Parts on one line (a row of switches) span no plane: the camera
@@ -466,8 +479,10 @@ figure has no size yet, so a digit drawn the same way is measured for it).
 real render with its command in its header, and then cut and joined with ImageMagick: `_fcr_shot.gd` (`d_fcr_modes`,
 `d_fcr_pages`, `d_hud_lock`), `_fcr_ag_shot.gd` (`d_fcr_ag`), `_mfd_s4_shot.gd` (`d_mfd_formats`, `d_mfd_menu_sms`),
 `_avionics_s5_shot.gd` (`d_ded_pages`, `d_ded_ins`, `d_hud_modes`, `d_hsd`, `d_fcr_aiff`, `d_threat`, `d_threat_radars`) and
-`_adir_s7b_shot.gd` (the Adir's), `_adir_tflir_shot.gd` (`d_tflir`), `_adir_gps_shot.gd` (`d_helmet_gps`), `_f16_weapons_shot.gd` (`d_hud_ccip_delayed`, `d_hud_gps`, `d_hud_gps_inrng`, `d_hud_gun_lock`; the HUD's part of the frame; `d_helmet`, the helmet's; 19 November 2026). The Sufa's serve both F-16 manuals, but for the six `d_hud_*`: the
-Barak's, taken with `IAF_SIM_JET=f16d`, are in `pictures/f16d/` (19 November 2026).
+`_adir_s7b_shot.gd` (the Adir's), `_adir_tflir_shot.gd` (`d_tflir`), `_adir_gps_shot.gd` (`d_helmet_gps`), `_f16_weapons_shot.gd` (`d_hud_ccip_delayed`, `d_hud_gps`, `d_hud_gps_inrng`, `d_hud_gun_lock`; the HUD's part of the frame; `d_helmet`, the helmet's). The Sufa's serve both F-16 manuals, but for the six `d_hud_*`: the
+Barak's, taken with `IAF_SIM_JET=f16d`, are in `pictures/f16d/`. The HUD's are taken at `--resolution 3840x2160`: its
+lines are thin, so a smaller frame or a JPEG with halved colour (4:2:0) smears them. They are saved as JPEG 4:4:4,
+quality 92 (`-sampling-factor 4:4:4 -quality 92`).
 
 **The F-15C's displays** are taken by `_f15c_manual_shot.gd` (its header has the command), a group of pictures a run:
 `SHOT_GROUP` is `mpcd`, `aa`, `ag`, `ils`, `ew` or `night`. The head-up display draws only with the game's own lens, so

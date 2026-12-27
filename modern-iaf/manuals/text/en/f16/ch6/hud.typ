@@ -5,7 +5,7 @@
 The #term("HUD") shows the flight data and the aiming symbols over the view ahead#d34[section I, "Head-up display (HUD)", page 1-156]. Its symbols follow the master mode (@stores).
 
 #if not sufa [
-The sim's #jet.short is a Block 40, which came with the wide-angle HUD made for the LANTIRN pods, whose combiner works by diffraction#footnote[F-16.net, "F-16 Versions: Block 40/42": "the associated holographic HUD", "a diffractive optics heads-up display"; Block 40s went to Israel. #link("https://www.f-16.net/f-16_versions_article7.html"). Checked 19 November 2026.]. The Barak 2020 upgrade fitted a new HUD#footnote[FlightGlobal, "Israel completes F-16 Barak upgrade", 5 November 2014: "a new head-up display". Paywalled: read through a search engine's quote, second-hand. #link("https://www.flightglobal.com/israel-completes-f-16-barak-upgrade/115034.article").], whose maker and field of view are not public, and the Sufa's avionics#footnote[Hamichlol (a Hebrew encyclopedia), "F-16 Fighting Falcon": by 2018 every Barak was upgraded to "Barak 2020", with the Sufa's avionic systems installed. A secondary source. #link("https://www.hamichlol.org.il/F-16_%D7%A4%D7%99%D7%99%D7%98%D7%99%D7%A0%D7%92_%D7%A4%D7%90%D7%9C%D7%A7%D7%95%D7%9F"). Checked 19 November 2026.]. The sim draws the F-16C/D's combiner, two slender posts joined by an arched bar, and on it the Sufa's symbols, in a slightly narrower field: that the #jet.short's are the same is inferred. The HUD's pictures in this chapter show the #jet.short's frame. The cockpit's panel pictures are the Sufa's: its HUD is a flat rectangular plate, and the controls are the same.
+The sim's #jet.short is a Block 40, which came with the wide-angle HUD made for the LANTIRN pods, whose combiner works by diffraction#footnote[F-16.net, "F-16 Versions: Block 40/42": "the associated holographic HUD", "a diffractive optics heads-up display"; Block 40s went to Israel. #link("https://www.f-16.net/f-16_versions_article7.html"). Checked 19 November 2026.]. The Barak 2020 upgrade fitted a new HUD#footnote[FlightGlobal, "Israel completes F-16 Barak upgrade", 5 November 2014: "a new head-up display". Paywalled: read through a search engine's quote, second-hand. #link("https://www.flightglobal.com/israel-completes-f-16-barak-upgrade/115034.article").], whose maker and field of view are not public, and the Sufa's avionics#footnote[Hamichlol (a Hebrew encyclopedia), "F-16 Fighting Falcon": by 2018 every Barak was upgraded to "Barak 2020", with the Sufa's avionic systems installed. A secondary source. #link("https://www.hamichlol.org.il/F-16_%D7%A4%D7%99%D7%99%D7%98%D7%99%D7%A0%D7%92_%D7%A4%D7%90%D7%9C%D7%A7%D7%95%D7%9F"). Checked 19 November 2026.]. The sim draws the F-16C/D's combiner, two slender posts joined by an arched bar, and on it the Sufa's symbols, in a slightly narrower field: that the #jet.short's are the same is inferred.
 ]
 
 #display("hud_modes", [The HUD with the #term("DED")'s lines repeated on it. Top: navigation, air-to-air. Bottom: air-to-ground with the bomb's impact point, dogfight.], width: 100%)
@@ -27,7 +27,7 @@ The airspeed scale on the left, the altitude scale on the right, the heading sca
 
 A large *X* flashes when the radar altitude and the dive call for an immediate pull-up, and the voice says "Pull up". The cue and both voices need #row("RDR_ALT") on: with it off they stay silent. Below the height set on the DED's ALOW page *AL* flashes and the voice says "Altitude".
 
-=== The HUD control panel
+=== The HUD's switches
 
 #table(columns: (27%, 1fr, 22%), table.header[*Switch*][*Positions*][*Key*],
   [#row("w_vah-switch")], [VV/VAH adds the vertical velocity scale beside the altitude scale. VAH: the speed, altitude and heading scales. OFF: the read-outs alone.], [#key("HUD SCALES (VV/VAH / VAH / OFF)")],
@@ -37,11 +37,12 @@ A large *X* flashes when the radar altitude and the dive call for an immediate p
   [#row("deddata-switch")], [Repeats the DED's five lines, or the fault list's, low in the HUD.], [#key("HUD DED DATA (DED / PFL / OFF)")],
   [#row("depr-ret-switch")], [STBY shows the standby reticle, a ring with its dot; PRI the manual bombing mode's reticle. #row("depr_ret") lowers either.], [#key("HUD DEPR RET (STBY / PRI / OFF)")],
   [#row("SYM")], [The symbols' brightness.], [#key("Step HUD brightness")],
+  [#row("HUD_MODE")], [DAY, AUTO BRT, NIGHT: the range of the symbols' brightness.], [#key("HUD DAY / AUTO / NIGHT switch")],
 )
 
 === The helmet display
 
-The helmet sight puts an aiming cross on the visor. Look at a target to point a short-range missile's seeker at it; a diamond shows where the seeker tracks. #row("HMCS_SYM_INT_KNOB") dims it to off. The helmet display blanks while you look through the HUD, where the HUD shows, and while you look down into the cockpit: its symbols never cover the canopy rail or the consoles. That the real helmet's symbols look the same is inferred: no figure of them is public.
+The helmet sight puts an aiming cross on the visor. Look at a target to point a short-range missile's seeker at it; a diamond shows where the seeker tracks. #row("HMCS_SYM_INT_KNOB") at OFF turns it off. The helmet display blanks while you look through the HUD, where the HUD shows, and while you look down into the cockpit: its symbols never cover the canopy rail or the consoles. That the real helmet's symbols look the same is inferred: no figure of them is public.
 
 #display("helmet", [The helmet looking 54° left at a locked target, a short-range missile selected: the aiming cross, the radar's box and the seeker's diamond on the target, the circle whose gap shows where the head looks from the nose, the head's heading above, the g and speed at the left, the altitude and steerpoint at the right.], width: 90%)
 
