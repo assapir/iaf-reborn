@@ -27,6 +27,19 @@ func run() -> void:
 		),
 		"mfd.gd's buttons as the TO's PBs"
 	)
+	# The text's cost (modern-iaf/docs/cockpit.md §5): the display fonts have the symbols, so no string asks the system
+	# for a font, and more strings than Godot's default cache holds stay shaped.
+	for style in ["mono", "narrow", "hud"]:
+		for sym in "°α▲▼↻":
+			check(s.display_font(style).has_char(sym.unicode_at(0)), "%s in the %s font" % [sym, style])
+	var font: Font = s.display_font("mono")
+	var us := []
+	for pass_no in 2:
+		var t0 := Time.get_ticks_usec()
+		for i in 1000:
+			font.get_string_size("CACHE %d" % i, HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+		us.append(Time.get_ticks_usec() - t0)
+	check(us[1] * 3 < us[0], "1,000 strings measured again without shaping them again (%s us)" % str(us))
 	var tv := await _start("f15i_ground_check")
 	tv.addon.rules = {}  # unscored: the lesson's own steps are not flown
 	var c: Control = tv.cockpit

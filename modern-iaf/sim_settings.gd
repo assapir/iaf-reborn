@@ -151,6 +151,7 @@ var telemetry_crash: String:
 ## A picture of the first-run question in a test run (tests/_telemetry_shot.gd): asked though the run is a test.
 var telemetry_force_ask := false
 var _fonts := {}  # display_font's, by style
+var _symbol_files: Array[FontFile] = []  # _symbol_fonts'
 var _keys: Array = []  # has_setting's
 ## The player's joystick axes (devices_file); a test sets its own.
 var devices_path := ""
@@ -1027,8 +1028,33 @@ func display_font(style: String) -> Font:
 			v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 400}
 		elif style != "hud":
 			v.variation_embolden = 0.4
+		if style != "ui":
+			v.fallbacks = _symbol_fonts(v.variation_embolden)
+		v.set_cache_capacity(FONT_STRINGS, 16)
 		_fonts[style] = v
 	return _fonts[style]
+
+
+## The system's fonts for the displays' symbols, which HUD_FONT has not, with its `embolden`: the fonts Godot picks
+## itself, but looked up once. Without them it asks the system each time it shapes a string with a symbol (5 to 25 ms on
+## Linux: modern-iaf/docs/cockpit.md §5). The letters' fonts first: a symbol font may have the letters too.
+func _symbol_fonts(embolden: float) -> Array[Font]:
+	if _symbol_files.is_empty():
+		for c in "°α▲▼↻":
+			if _symbol_files.any(func(f): return f.has_char(c.unicode_at(0))):
+				continue
+			for path in OS.get_system_font_path_for_text(HUD_FONT.get_file().get_basename(), c):
+				var f := FontFile.new()
+				if f.load_dynamic_font(path) == OK and f.has_char(c.unicode_at(0)):
+					_symbol_files.append(f)
+					break
+	var out: Array[Font] = []
+	for f in _symbol_files:
+		var v := FontVariation.new()
+		v.base_font = f
+		v.variation_embolden = embolden
+		out.append(v)
+	return out
 
 
 ## The absolute path of the sim's file `rel` (under modern-iaf/): its folder is res:// in its own project and

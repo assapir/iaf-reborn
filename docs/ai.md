@@ -2528,10 +2528,11 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
 - **Where the time went** (Godot's script profiler with native calls, `modern-iaf/tests/_big_fight_profile.gd` and
   `tools/gd_profile.py`; the profiler's own overhead inflates every figure by about a third):
   - **The 3D cockpit's DED: 3.9 ms a frame.** It draws each character on its own, centred by
-    `Font.get_string_size`. The font's string cache misses each time the font's glyph cache changes, which the fight's
-    many labels make happen every frame: 50 µs a character against 1 µs with our flight alone. A single character is
-    now measured and drawn as a glyph (`get_char_size`, `draw_char`), which needs no shaping. The same glyphs land in
-    the same places (`cockpit3d_display.gd _text`).
+    `Font.get_string_size`. The font's string cache held Godot's default 64 strings and the fight's many
+    labels overran it every frame: 50 µs a character against 1 µs with our flight alone (the display fonts keep 1,024:
+    [cockpit.md](../modern-iaf/docs/cockpit.md) §5). A single character is now measured and drawn as a glyph
+    (`get_char_size`, `draw_char`), which needs no shaping. The same glyphs land in the same places
+    (`cockpit3d_display.gd _text`).
   - **The aircraft definitions read from disk: about 0.5 ms.** Modern IAF's `airframe_def` read and parsed the jet's
     JSON file on every call, before it looked in its cache: 16 reads a frame from the air-defence and AI loops. The
     cache is now looked at first (`sim_settings.gd`).

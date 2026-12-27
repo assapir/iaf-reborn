@@ -214,6 +214,31 @@ The credit lines the sim's setup wizard (Attributions) and its credits roll show
 Heebo Project Authors, SIL Open Font License 1.1"; for Hershey, the two acknowledgements its terms ask for
 (`modern-iaf/data/fonts/HERSHEY.txt`, [docs/credits.md](../../docs/credits.md) "Modern IAF's font").
 
+**The text's cost.** Godot shapes a string once and keeps it in the font's cache, 64 strings by default. Two rules keep
+the displays' text cheap:
+- `display_font` keeps `Settings.FONT_STRINGS` (1,024) strings. The Ra'am's three displays draw about 100 texts a frame
+  and measure them too, more than 64 different ones: the default cache shapes each again in every frame.
+- Hershey Simplex has ASCII only. For a symbol it lacks (°, α, ▲) Godot asks the system for a font each time it shapes
+  the string: 5 to 25 ms on Linux, against 0.01 ms for a string without one, and the HUD's angle of attack is a new
+  string at each tenth of a degree. `display_font` gives the displays' and the HUD's fonts the system's fonts for these
+  symbols as fallbacks (`sim_settings.gd` `_symbol_fonts`), looked up once: the same fonts, so the same pixels.
+  The screens' font ("ui") goes without: a fallback changes a font's line height, which their layout uses.
+
+The five jets on one route (the Ra'am's lesson 3.1 on the autopilot, 1920 × 1080, the default graphics settings, vsync
+off, Iris Xe, 2026-12-27, runs of 10 s: the Ra'am twice, the others once). "Scripts" is every `_process` and `_draw`:
+
+| Jet | Scripts, ms a frame | GPU, ms | Whole frame, ms |
+|---|---|---|---|
+| F-15I Ra'am | 34.3–41.0 | 47.3–47.9 | 52.0–57.2 |
+| F-15I Ra'am, default cache, no fallbacks | 75.6–81.8 | 37.3–38.8 | 82.7–90.2 |
+| F-15C Baz | 32.6 | 46.8 | 50.8 |
+| F-35I Adir | 26.0 | 44.2 | 46.8 |
+| F-16I Sufa | 18.6 | 43.4 | 46.3 |
+| F-16D Barak | 20.6 | 43.6 | 46.8 |
+
+The GPU sets the frame time in every jet. `modern-iaf/tests/_jet_cost_bench.gd` measures it; `test_f15i_mpd.gd` checks
+both rules.
+
 ### 5.1 The HUD's light (2026-11-09)
 
 The user's approval (Approvals A10, proposal 7): "fix the green of the HUD, should be adjustable I think in real".

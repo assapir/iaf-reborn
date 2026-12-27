@@ -8,6 +8,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   paint, daylight shaded by the hood and the sills, a cloth seat with straps, new grips, pedestal foot, bow handles and
   footwell. Every control keeps its click. Open: the pedals' and side walls' real shapes (no open photo) and the
   hood's sides.
+- **The Ra'am's frame cost (2026-12-27; [cockpit.md](cockpit.md) §5 "The text's cost"):** the scripts take 34 ms a frame
+  in the Ra'am on the Iris Xe, near the Baz's 33 ms: its displays' text stays in the font's cache, and a symbol needs no
+  search for a system font.
 - **The F-15I's seat, footwell and pedals (2026-12-25, the user: "Raam should also have them, no?";
   [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The seat and the footwell"):** looking down shows a padded cushion with
   lap belts and buckles, grey heel plates, a closed floor and the stick's housing, from the same code as the Baz's.

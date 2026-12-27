@@ -1101,6 +1101,11 @@ func hud_font_path(name: String) -> String:
 	return converted("fonts/%s.fnt" % name)
 
 
+## The shaped strings a display font keeps (Font.set_cache_capacity). Godot's default of 64 is fewer than the F-15I's
+## three displays draw in one frame: past it every string is shaped again every frame (modern-iaf/docs/cockpit.md §5).
+const FONT_STRINGS := 1024
+
+
 ## The vector font of the real display formats' text: "mono" the F-16's MFD formats and its 3D cockpit's small screens
 ## (f16_mfd.gd, cockpit3d_display.gd), "narrow" the F-35I's panoramic and standby displays (pcd.gd), "hud" the Real
 ## HUD's texts (hud.gd _gdi), "ui" the lettering over the world (town_labels.gd). Here the installed system fonts,
@@ -1121,6 +1126,7 @@ func display_font(style: String) -> Font:
 		)
 	)
 	f.font_weight = 600
+	f.set_cache_capacity(FONT_STRINGS, 16)
 	return f
 
 
