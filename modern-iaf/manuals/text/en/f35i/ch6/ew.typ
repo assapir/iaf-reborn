@@ -6,7 +6,7 @@ This section covers what warns you of a threat, how you release chaff and flares
 
 The threat warning display, TWD, is a format of the #term("PCD"). It shows the radars that the jet hears. The real format's layout is open; the sim's circle is inferred, and each threat is drawn in the jet's own track shape for a hostile.
 
-#display("twd_maw", [The TWD: one fighter radar locked on the jet, in the square, and one that has launched a radar-guided missile, in the circle and the diamond; a missile warning at the upper right, "AAM" with 7 seconds.])
+#display("twd_maw", [The TWD: one fighter radar locked on the jet, in the square, and one that has launched a radar-guided missile, in the circle and the diamond; a missile warning at the upper right, "AAM" with the seconds to impact.])
 
 - *Your jet* is at the centre, its nose up.
 - *Each radar* shows at its bearing. Its ring tells what it does: the outer ring while it searches, the inner ring when it locks on you, close to the centre when it launches a radar-guided missile. A missile that homes on heat sends no radar signal, so its launch does not show here. A shoulder-fired missile team has no radar at all: nothing of it shows here.

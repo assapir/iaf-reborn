@@ -25,5 +25,5 @@ The cockpit has few lit panels: most of what the pilot reads is on the #term("PC
 #in-sim[
   - *Exterior.* #key("Lights Master: navigation lights and strobe on / off (F-35I)") (the throttle's Lights Master) #then[turns the navigation lights, the formation strips and the strobe on or off], with the generator on line; they start off. #row("LAND_TAXI") at TAXI or LAND #then[lights the ground ahead with the taxi or landing light], at night, with the gear down and the generator on line.
   - *Displays.* MFD BRT and HMD BRT change the brightness in steps of 2.5~%. HMD at OFF #then[removes the helmet's symbols.] Each push of VIDEO BRT or VIDEO CONT #then[steps the brightness or the contrast of the helmet's picture] (the night camera's and the DAS video), five steps each way (@hmd).
-  - *#term("Not modelled").* DAY / NIGHT moves and does nothing; NIGHT, AUTO and DAY of the HMD knob act alike. The exterior lights' modes on the PCD are not modelled.
+  - *#term("Not modelled").* NIGHT / DAY moves and does nothing; NIGHT, AUTO and DAY of the HMD knob act alike. The exterior lights' modes on the PCD are not modelled.
 ]

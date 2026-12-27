@@ -4,7 +4,7 @@ This section covers what the jet carries, how you arm it, how you select a weapo
 
 === The stations <stores-stations>
 
-The real jet has two weapon bays with two stations each, and six stations under the wings#wiki[Armament]. The sim numbers 11 stations from the left wing tip to the right (the numbering is inferred). Stations 4, 5, 7 and 8 are inside the two weapon bays; the others are under the wings and the body. With the bays only, the jet keeps its clean shape.
+The real jet has two weapon bays with two stations each, and six stations under the wings#wiki[Armament]. The sim numbers 11 stations from the left wing tip to the right (the numbering is inferred). Stations 4, 5, 7 and 8 are inside the two weapon bays; the others are under the wings, and station 6 under the body. With the bays only, the jet keeps its clean shape.
 
 #table(
   columns: (0.6fr, 1.4fr, 2fr),
@@ -19,7 +19,7 @@ The real jet has two weapon bays with two stations each, and six stations under 
   [2, 10, 6], [Middle wing pylons, centre line], [Nothing.],
 )
 
-The gun is inside the jet, over the left intake, with 180 rounds#wiki[Specifications (F-35A)].
+The gun is inside the jet, over the left intake, with 180 rounds#wiki[Specifications (F-35A)]. It is a 25 mm GAU-22/A; the sim fires it with its 20 mm round, and the displays name it 20 MM.
 
 === The SMS format <stores-sms>
 
@@ -29,17 +29,19 @@ The stores management system format, SMS, of the #term("PCD") shows the jet from
 - a white box round the selected station;
 - under the jet, the selected weapon's name with its total count, or NO WPN SELECTED;
 - over that line, ARM in green or SAFE in yellow: the master arm (inferred; the real format's place for it is open);
-- the counts of CHAFF and FLARE, yellow at none, and GUN with its rounds.
+- the counts of CHAFF and FLARE, yellow at none, and GUN with its rounds;
+- DOORS with the bay doors' state, CLSD, MOVING or OPEN (@stores-doors);
+- with the AIM-9X selected, SPOT or SCAN, the seeker's search (@aa-after).
 
 The counts fall with each release, and a jettison empties its stations.
 
-#display("sms", [The SMS format: the jet's outline with a missile in each bay, the selected one in a box, the weapon's name and count, the chaff and flare counts and the gun's rounds.], width: 60%)
+#display("sms", [The SMS format: the jet's outline with a missile and a bomb in each bay and a missile under each wing, the selected one in a box, the weapon's name and count, the chaff and flare counts and the gun's rounds.], width: 60%)
 
 === Master arm <stores-arm>
 
 #row("MASTER_ARM") holds every weapon at SAFE. The jet starts each flight at SAFE.
 
-#picture("front", ("MASTER_ARM": "1"), width: 70%)
+#align(center, block(width: 70%, picture("front", ("MASTER_ARM": "1"))))
 
 + *Set* #ctl("MASTER_ARM") *to ARM*, with a click or with #key("Master arm"). #then[The SMS reads ARM. The helmet shows ARM at the lower left.]
 

@@ -331,9 +331,9 @@ The Sufa at the look study's Shoham pose (HDG 100, 240 m), before and after, 16:
 The F-35I has no HUD: its helmet display carries the symbology. It follows the same rules (2026-11-09): the P43
 green at the same level, the night floor, Shift + H and the slider. No source gives the helmet display's own hue, so
 it takes the F-16's P43 ([docs/real-hud.md](../../docs/real-hud.md#modern-iafs-hud-light)). The F-35I over the Negev
-(`_cockpit3d_shot.gd`, C3D_SIM=1 C3D_JET=f35i, looking up 8°), before and after, by day and at 22:00:
+(`_cockpit3d_shot.gd`, C3D_SIM=1 C3D_JET=f35i, looking up 8°), by day and at 22:00:
 
-![The F-35I's helmet display: before (its own green) and after (P43), by day and at night](pictures/cockpit/hud_light_f35i.jpg)
+![The F-35I's helmet display in P43, by day and at night](pictures/cockpit/hud_light_f35i.jpg)
 
 `tests/godot/test_hud.gd` checks the colours (the P43 green by day, the floor at night, the original game's darkest
 green at its start); `modern-iaf/tests/test_mvp.gd` `_hud_light` checks them in the sim's cockpit with the key's steps,
@@ -1230,7 +1230,7 @@ the 3D control (no new keys); the F-35I's are rows of `f35i_controls.json` with 
 | jet | control or lamp (node) | what it does |
 |---|---|---|
 | F-35I | firing handle (`EJECT_HANDLE`) | with the seat at ARM each pull is one of the E key's three presses (within a second of the one before: a stray click never fires the seat); at SAFE or MOH it moves only[^mb-seat] (the key ejects at any position) |
-| F-35I | SAFE / ARM / MOH (`SEAT_SAFE`) | ARM lets the handle fire the seat; SAFE on a cold jet (parked, engine off: the table row's `cold`), ARM on a hot or airborne start; the card's SEAT – ARMED and SEAT – SAFE tick from it |
+| F-35I | SAFE / ARM / MOH (`SEAT_SAFE`) | ARM lets the handle fire the seat; SAFE on a cold jet (parked, engine off: the table row's `cold`), ARM on a hot or airborne start; the card's SEAT – ARM and SEAT – SAFE tick from it |
 | F-35I | LAND/TAXI LIGHTS (`LAND_TAXI`, OFF / TAXI / LAND) | the taxi or the landing light, as the F-16 panel's (`cockpit3d.gd` `ext_lights` with `land_only`: the F-16's other panel lights stay hidden on this jet): the lamp on the nose gear's strut and its cone on the ground, with the gear down at night and on the generators; the navigation lights and the strobe follow the Lights Master key (§5.5 "The F-35I's exterior lights") |
 | F-35I | JETTISON (`JETT_SEL`, ALL / EXT / SEL) | what EMER JETT drops (`player_weapons.gd` `jett_select`; the knob starts at ALL): ALL every station but the A-A missiles, EXT the external stations (the bays' stay), SEL the selected store's stations, as the F-16's selective jettison |
 | F-35I | COM A (`COM_A`) | the radio calls' volume, none at its stop, the game's level where the model shows it (0.5; inferred, as the F-16's COMM 1) |
@@ -1425,9 +1425,9 @@ its own that does not jump on the ground, so the original game is unchanged. `te
   flight 1,500 m over the Negev west of Beersheba heading 060° (ahead, left, right, down, back and more;
   `C3D_HOUR=22` the night; `C3D_JET=f35i` the F-35I).
 
-### 6.1 The pictures (retaken 2026-12-01)
+### 6.1 The pictures (taken 2026-12-01, the F-35I's 2026-12-27)
 
-Each picture: ahead, left (80° left, 30° down), right; back, down (25° down; the F-35I's 20°).
+Each picture: ahead, left (80° left, 30° down), right; back, down (25° down; the F-35I's 20°), and the F-35I's back over the left shoulder.
 
 ![The Sufa by day](pictures/cockpit/sufa_day.jpg)
 ![The Sufa at 22:00](pictures/cockpit/sufa_night.jpg)
@@ -1450,9 +1450,9 @@ What each view shows, against the cockpit photos the docs use (docs/f16i.md, doc
   stores), the canopy frame.
 - **Down (the F-16s):** the whole front panel, the gear panel left of the centre pedestal
   and the side-stick on the right console. The standby ADI ball is the model's.
-- **The F-35I:** the panoramic display's four portals (TSD, radar, stores, threat display), the helmet's symbology
+- **The F-35I:** the panoramic display (TSD, radar and TFLIR portals over four windows), the helmet's symbology
   over the whole view (its thin green over bright sand is faint, as a real helmet display by day), the side consoles
-  with the stick and throttle, the standby display. The back view's seat is a plain block (f35i.md §4.5).
+  with the stick and throttle, the standby display. The back view shows the seat's headrest and straps.
 
 The displays' maps and the RWR glyphs against their references (the RWR sheet beside the 1998 one, docs/rwr.md §4;
 the TSD map's reference picture in §8):

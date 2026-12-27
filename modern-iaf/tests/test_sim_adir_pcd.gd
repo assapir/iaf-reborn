@@ -7,6 +7,8 @@
 # - CNTL> opens the format's control page: the TFLIR's ZOOM IN, WIDE / SPOT and LSR act; SMS has no CNTL>.
 # - the FLC (command 302): turned steps the cursor portal's format, pushed the TSD's layers, nothing on SRCH;
 # - DAS: its camera renders only while the format is drawn; Alt + F7 steps the helmet's picture;
+# - the keys of the F-16's switches do nothing (MANUAL PITCH, STORES CONFIG, MASTER FUEL, RET DEPR); Z shows the
+#   TFLIR's picture over the whole screen and takes it away;
 # - the helmet's steps, the master arm switch and every other non-radio line put no line in the band
 #   (Settings.cockpit_notes).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
@@ -48,6 +50,29 @@ func _button(i: int, b: String) -> bool:
 	return await _click(i, at)
 
 
+func _other_keys() -> void:
+	var fuel: int = tv.flight.switch("master_fuel")
+	var depr: float = c.depr_mr
+	var flaps: float = tv.flaps
+	for cmd in [[231, 1, 0], [232, 0, 0], [254, 0, 0], [270, 1, -1], [270, 2, -1], [291, 1, 0], [12, 0, 0]]:
+		tv._command(cmd)
+	check(not tv._mpo_key and not tv.cat3 and c.depr_mr == depr, "the F-16's pitch, stores and reticle keys do nothing")
+	check(tv.flight.switch("master_fuel") == fuel, "nor does its MASTER FUEL key")
+	check(tv.flaps == flaps, "nor the flaps key: the jet has no flap switch")
+	var brake: int = tv.flight.switch("parking_brake")
+	tv._command([270, 0, -1])
+	check(tv.flight.switch("parking_brake") != brake, "the parking brake's key works")
+	tv._command([270, 0, brake])
+	tv._command([90, 6, 0])
+	await fly(tv, 0.5)
+	tv._command([31, 0, 0])
+	await fly(tv, 0.5)
+	check(w.full_screen and tv.fs_mfd != null, "Z: the TFLIR's picture over the whole screen")
+	tv._command([31, 0, 0])
+	await fly(tv, 0.5)
+	check(not w.full_screen and tv.fs_mfd == null, "Z again: the cockpit back")
+
+
 func run() -> void:
 	await require_data()
 	var s := settings()
@@ -71,12 +96,14 @@ func run() -> void:
 	tv.throttle = 0.85
 	await fly(tv, 2.0)
 	check(pcd.is_visible_in_tree(), "the glass is powered")
+	check(pcd.fmt.flaps_shown() < 2, "at 200 m/s, the gear up, the display shows the flaps the jet raised by itself")
 	await _tflir()
 	await _swap()
 	await _menu()
 	await _cntl()
 	await _flc()
 	await _das()
+	await _other_keys()
 	tv.queue_free()
 	await frames(5)
 

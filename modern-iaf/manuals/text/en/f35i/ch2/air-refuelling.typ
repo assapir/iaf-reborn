@@ -7,7 +7,7 @@ The #jet.short takes fuel in the air from a tanker's boom, through a receptacle 
 
 Inferred from the F-16's procedure: the weapons are made safe before the jet closes on the tanker, the door is opened before contact and closed after it, and the fuel is checked when the jet has left the boom. The steps below are these, inferred; the #term("notebook")'s air refuelling tab holds the same steps and ticks them in flight, when the flight has a tanker (#other("game", "notebook")).
 
-#let caps = (front: [Under the display: the #term("HMD") knob, MASTER ARM and the MASTER CAUTION light.])
+#let caps = (front: [Under the display: the #term("HMD") knob and MASTER ARM.])
 
 === Before you begin <ar-begin>
 

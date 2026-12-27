@@ -940,7 +940,7 @@ func _draw_fab(g: Rect2) -> void:
 			fmt.fill(Rect2(at - Vector2(0.8, 0.8), Vector2(1.6, 1.6)), F.GREEN)
 		elif v == 1:
 			fmt.fill(Rect2(at - Vector2(0.8, 0.8), Vector2(1.6, 1.6)), F.RED)
-	fmt.text(Vector2(164, r2), "FLAPS " + ["UP", "TR", "DN"][clampi(cockpit.flaps_state, 0, 2)], fs, F.GREEN)
+	fmt.text(Vector2(164, r2), "FLAPS " + ["UP", "TR", "DN"][fmt.flaps_shown()], fs, F.GREEN)
 	# ICAWS: the worst line.
 	var lines: Array = fmt.icaws_lines(cautions())
 	fmt.text(Vector2(196, r1), "ICAWS", fs, F.CYAN if lines.is_empty() else fmt.level_colour(lines[0][1]))

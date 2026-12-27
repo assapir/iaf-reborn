@@ -11,7 +11,9 @@
 # sky) and ahead zoomed in to the true size. C3D_HUD=original: the original HUD (default the Real HUD). C3D_ALL=1: every
 # graphics option at its best (_showcase_shot.gd AFTER), as a player with everything on sees it. C3D_SIM=1: Modern IAF's
 # cockpits (modern-iaf/sim_settings.gd on its own cockpit dirs, `iaf-sim own`'s), files named
-# sim; run it with --path modern-iaf (the sim's strings and fonts) and it flies over the sim's theatre (_sim_spec).
+# sim; run it with --path modern-iaf (the sim's strings and fonts) and it flies over the sim's theatre (_sim_spec;
+# the site's adir_air_cockpit from [709000, 3492000], heading 45, over the Judean Desert; C3D_ALL
+# keeps the switches it fixes and its imagery).
 # C3D_SET=key=value,…: Settings for the run (as _cockpit_show_shot.gd's SHOW_SET), e.g.
 # C3D_SET=briefing_map=modern,real_mfds=real for the Extras' OpenStreetMap map and real MFDs.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOW_OUT=$PWD/.shots/c3d -- \
@@ -42,8 +44,10 @@ func run() -> void:
 	var two_d := OS.get_environment("C3D_LOOK") == "2d"
 	look = "sim" if OS.get_environment("C3D_SIM") == "1" else ("2d" if two_d else "3d")
 	if OS.get_environment("C3D_ALL") == "1":  # every graphics option at its best (_showcase_shot.gd AFTER): as played
+		var fixed: Dictionary = settings().get_script().get_script_constant_map().get("PROFILE", {})  # Modern IAF's
 		for k in AFTER:
-			settings().set(k, AFTER[k])
+			if fixed.is_empty() or not (k in fixed or k.begins_with("imagery_")):  # its imagery is its own
+				settings().set(k, AFTER[k])
 	for kv in OS.get_environment("C3D_SET").split(",", false):  # key=value Settings (as SHOW_SET)
 		var p := kv.split("=")
 		settings().set(p[0], str_to_var(p[1]) if str_to_var(p[1]) != null else p[1])

@@ -24,11 +24,12 @@ const SPAN := 0.6
 ## The saved picture's width (px).
 const WIDTH := 1600
 ## Its own: a picture the build prints a small part of (run with a window as wide: --resolution 1500x1760 for the
-## F-15C's, 2560x1440 for the F-15I's).
-const WIDTH_OF := {"f15c/overview_all": 1500, "f15i/overview_all": 2560}
+## F-15C's and the F-35I's, 2560x1440 for the F-15I's).
+const WIDTH_OF := {"f15c/overview_all": 1500, "f15i/overview_all": 2560, "f35i/overview_all": 1500}
 ## A shot's head off the seat's eye (views.gd lean: m, x right, y up, z aft; "<cockpit>/<shot>": one cockpit's): the
 ## stick from its side, the whole cockpit from as high and far back as the head goes.
 const LEAN := {
+	"f35i/p_lights": Vector3(-0.12, 0.0, 0.0),  # past the right front panel, which hides ENG FIRE's end
 	"p_stick": Vector3(-0.15, 0.1, 0.1),
 	"overview_all": Vector3(0.0, 0.1, 0.1),
 }
@@ -55,6 +56,8 @@ const EYE := [
 	"f15c/p_canopy_jett",
 	"f15i/p_gear",
 	"f15i/canopy",
+	"f35i/canopy",
+	"f35i/p_lights",
 	"f15i/p_canopy_jett",
 	"f15i/p_emer_vent",
 	"f15i/p_left_wall",
@@ -63,6 +66,8 @@ const EYE := [
 ## Their exception, taken square from above: the F-15I's flap switch and rudder trim stand on the quadrant under the
 ## grips.
 const SQUARE := ["f15i/p_throttle"]
+## The jets whose procedures' pictures are square too, their marks made as the F-15I's (_clear_legends, MARK_ON).
+const SQUARE_JETS := ["f15i", "f35i"]
 ## Rows of several parts pointed at on their first part: the middle of them all is bare panel.
 const FIRST_PART := ["AERP_1", "HUD_AA"]
 ## The pictures taken with the jet running (the developer's start), so its displays and gauges show what they show in
@@ -78,6 +83,9 @@ const RUNNING := [
 	"f15i/p_displays",
 	"f15i/p_standby",
 	"f15i/p_right_instruments",
+	"f35i/overview_all",
+	"f35i/p_display",
+	"f35i/p_front",
 ]
 ## A picture from a place of its own, no head's: [the camera in the cockpit model (its units), its pitch, its view
 ## (degrees), how near it draws (model units)]. The whole F-15 cockpit from over the seat's back, which is cut away, so
@@ -85,6 +93,15 @@ const RUNNING := [
 const PLACE := {
 	"f15c/overview_all": [Vector3(0.0, 1.39, -5.16), -48.0, 73.0, 0.45],
 	"f15i/overview_all": [Vector3(0.0, 1.47, -4.98), -45.0, 60.0, 0.47],
+	"f35i/overview_all": [Vector3(0.0, 1.3, -4.93), -52.0, 62.0, 0.35],
+	"f35i/start_panel": [Vector3(-0.17, 1.04, -4.95), -69.0, 40.0, 0.06],
+	"f35i/p_start_panel": [Vector3(-0.17, 1.04, -4.95), -69.0, 40.0, 0.06],
+	"f35i/engine": [Vector3(-0.17, 1.02, -5.04), -68.0, 40.0, 0.04],
+	"f35i/p_engine_panel": [Vector3(-0.17, 1.04, -5.03), -66.0, 42.0, 0.04],
+	"f35i/fcs_reset": [Vector3(-0.18, 1.0, -5.23), -60.0, 40.0, 0.04],
+	"f35i/p_fcs_reset": [Vector3(-0.18, 1.0, -5.23), -60.0, 40.0, 0.04],
+	"f35i/seat": [Vector3(-0.09, 0.96, -5.14), -62.0, 40.0, 0.04],
+	"f35i/p_mdc": [Vector3(0.19, 1.04, -5.0), -64.0, 40.0, 0.04],
 }
 ## The control an overview's arrow points at, where the one nearest to the panel's middle is not the plainest to see.
 const TIP := {
@@ -130,6 +147,14 @@ const FILL_OF := {
 ## The most a picture is brightened, where 2 whitens the lit legends. A jet's name: its
 ## procedures' pictures.
 const GAIN := {
+	"f35i": 2.0,
+	"f35i/canopy": 2.5,
+	"f35i/engine": 3.0,
+	"f35i/overview_all": 1.6,
+	"f35i/p_front": 1.4,
+	"f35i/p_gear_panel": 2.8,
+	"f35i/p_lights": 1.0,
+	"f35i/p_mdc": 2.5,
 	"f15i": 3.0,
 	"f15i/avionics": 1.2,
 	"f15i/lower_right": 1.8,
@@ -148,11 +173,14 @@ const GAIN := {
 	"f15i/p_displays": 1.2,
 	"f15i/overview_all": 1.5,
 }
-## The mean brightness of a jet's procedures' pictures, where not 0.3.
-const MEAN_OF := {"f15i": 0.4}
+## The mean brightness of a jet's procedures' pictures (the F-35I's panels' too), where not 0.3.
+const MEAN_OF := {"f15i": 0.4, "f35i": 0.36}
 ## The part of its box ([left, top, right, bottom], parts of it) a control is marked on in its panel's picture, where a
 ## pointer to its middle would lie over a word or over its neighbour.
 const MARK_ON := {
+	"f35i/p_lights": {"lamp_eng_fire_0": [-1.4, 0.0, -0.4, 1.0]},
+	"f35i/p_canopy": {"DEFOG": [0.0, 0.0, 1.6, 1.0]},  # and its scale's MAX, and AUTO REC's name, whole in the picture
+	"f35i/p_right_strips": {"AUTO_RECOVERY": [0.0, -0.6, 1.0, 1.0]},
 	"f15i/p_displays": {"emis_lmt": [0.0, 0.0, 0.1, 1.0], "lamp_master_caution_0": [1.0, 0.6, 3.0, 1.0]},
 	"f15i/p_right_instruments": {"FUEL_QTY_SEL": [0.0, 0.0, 1.0, 0.6]},
 	"f15i/p_gear": {"gear_handle": [0.0, 0.0, 0.4, 0.35]},
@@ -350,7 +378,7 @@ func run() -> void:
 				c3d.lamp_test = true
 				await frames(10)
 			# The F-15I's procedures' pictures are square too: a few controls of one panel, close.
-			var square := panel or cockpit == "f15i" and not overview
+			var square := panel or cockpit in SQUARE_JETS and not overview
 			if square and (cockpit + "/" + shot in SQUARE or not (shot in EYE or cockpit + "/" + shot in EYE)):
 				# The head back at the seat's eye and at rest first: the cockpit is placed about the head.
 				tv.views.snap = Vector2.ZERO
@@ -389,7 +417,7 @@ func run() -> void:
 				c3d._cut_shell(shell, shell.transform, SHELL_CUT[cockpit + "/" + shot])
 			_far = cockpit + "/" + shot in WIDE
 			_gain = GAIN.get(cockpit + "/" + shot, 2.0 if panel else GAIN.get(cockpit, 2.0))
-			_want = 0.3 if panel else MEAN_OF.get(cockpit, 0.3)
+			_want = 0.3 if panel and cockpit != "f35i" else MEAN_OF.get(cockpit, 0.3)
 			marks[shot] = await _shot(tv, parts, names, file, overview or panel)
 			for item in list:
 				# An arrow ends on a control, not on the metal between two: one of the panel's or the row's own
@@ -398,11 +426,11 @@ func run() -> void:
 				for row in shots[shot][item] if overview else [item]:
 					each.append_array(row if row is Array else [row])
 				var name := String(item if overview or not item is Array else item[0])
-				if cockpit != "f15i" and (overview or panel and each.size() > 1) and name in marks[shot]:
+				if not cockpit in SQUARE_JETS and (overview or panel and each.size() > 1) and name in marks[shot]:
 					var rows := each.map(func(node): return _parts(kneeboard, c3d, buttons, String(node)))
 					var n := each.find(TIP.get(cockpit + "/" + name))
 					marks[shot][name].append_array(_tip(marks[shot][name], rows, n))
-			if panel and cockpit == "f15i":
+			if panel and cockpit in SQUARE_JETS:
 				_clear_legends(marks[shot])
 			var on: Dictionary = MARK_ON.get(cockpit + "/" + shot, {})
 			for n: String in on:
@@ -661,8 +689,19 @@ func _shot(tv: Node, parts: Array, names: Array, file: String, wide := false) ->
 	mean.resize(1, 1, Image.INTERPOLATE_BILINEAR)
 	img.adjust_bcs(clampf(_want / maxf(mean.get_pixel(0, 0).get_luminance(), 0.01), 1.0, _gain), 1.0, 1.0)
 	DirAccess.make_dir_recursive_absolute(file.get_base_dir())
-	check(img.save_jpg(file, 0.82) == OK, "saved " + file)
+	check(_jpeg(img, file), "saved " + file)
 	return boxes
+
+
+## `img` as a JPEG with its colours at full size (4:4:4, ImageMagick): Godot's own halves them, which smears thin
+## coloured lines and legends.
+func _jpeg(img: Image, file: String) -> bool:
+	var png := OS.get_temp_dir().path_join("manual_shot_%d.png" % OS.get_process_id())
+	img.save_png(png)
+	var args := [png, "-strip", "-sampling-factor", "4:4:4", "-quality", "92", file]
+	var done := OS.execute("magick", args) == 0
+	DirAccess.remove_absolute(png)
+	return done
 
 
 ## Where the arrow to the box `b` of `rows` ends: the middle of the row nearest to the box's middle, or of row `n`.

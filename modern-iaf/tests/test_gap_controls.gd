@@ -37,7 +37,7 @@ func _f35i() -> void:
 	var ctl = c3d.clickable
 	var seat := _rec(c3d, "SEAT_SAFE")
 	check(is_equal_approx(ctl.value(seat), 0.0), "cold jet: the seat at SAFE (%.0f)" % ctl.value(seat))
-	check(not tv.addon.card.holds({"set": {"SEAT_SAFE": 1}}, {}), "the card's SEAT – ARMED open")
+	check(not tv.addon.card.holds({"set": {"SEAT_SAFE": 1}}, {}), "the card's SEAT – ARM open")
 	# IPP EMER OFF under its guard: the IPP off.
 	tv._command([210, 1, 0])  # BATT on
 	await frames(2)

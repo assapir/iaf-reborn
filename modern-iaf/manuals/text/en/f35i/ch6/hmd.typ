@@ -5,7 +5,7 @@ The #term("HMD") draws the #jet.short's flight and weapon symbols directly in th
 === The controls <hmd-controls>
 
 - #row("HMD_MODE") turns the helmet's display on and sets it for the night or the day.
-- #row("HMD_BRT") steps its brightness. Its key is #key("Step HUD brightness").
+- #row("HMD_BRT") steps its brightness. Its key is #key("Step HUD brightness"). #key("HUD DAY / AUTO / NIGHT switch") holds the symbols at their day or night level, or lets them follow the daylight (AUTO).
 
 #in-sim[OFF: the helmet shows nothing. NIGHT, AUTO and DAY show the same picture: their difference is #term("Not modelled"). The helmet also shows a picture of the world: #key("Helmet picture: night camera / DAS / off (F-35I)") steps the night camera (green), the DAS's infrared video (grey) and off. On the real jet the pilot picks one of the two#afi[paragraph 3.19.1.1]. The DAS video shows heat, the same by night as by day, with hot white; its look and the heat values are inferred. Each push of #row("VIDEO_BRT") or #row("VIDEO_CONT") #then[steps the picture's brightness or contrast], five steps each way.]
 
@@ -40,7 +40,7 @@ Look with the pointer or the view keys (#other("game", "views")).
 - *A locked target* carries the designator: an X with the shape of its identity, a circle for a friend, a square for an unknown, a diamond for a hostile (@radios). Outside the display's field the designator waits at the field's edge. The shapes in the helmet are inferred from the display's.
 - *A missile that the jet's sensors see coming* shows as an M on a ring about the nose mark, at its bearing, with its class (AAM or SAM) and the seconds to its arrival under it (@fig-d-helmet_maw, @ew). Inferred: the real helmet's warning is not public.
 
-#display("helmet_maw", [A missile warning in the helmet: the M with "AAM 6" under it, right of the heading box. The helmet is in navigation.], width: 100%)
+#display("helmet_maw", [A missile warning in the helmet: the M, with "AAM" and the seconds to impact under it, right of the heading box. The helmet is in navigation.], width: 100%)
 
 === The ground-avoidance cues <hmd-ground>
 

@@ -19,6 +19,7 @@ func run() -> void:
 		if tv.cockpit.power >= 2:
 			break
 		await fly(tv, 1.0)
+	_no_f16_keys(tv)
 	await _holds(tv)
 	await _gear_warning(tv)
 	await _lights(tv)

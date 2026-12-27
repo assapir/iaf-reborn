@@ -26,11 +26,10 @@ The TFLIR format of the #term("PCD") shows:
 
 #in-sim[
   - The format's legends and the control page's (@pcd-cntl) work the same camera.
+  - #key("Weapon page full screen") shows the camera's picture over the whole screen while the camera runs; the key again brings the cockpit back.
   - The picture shows heat, the same by night as by day: water is colder than the land by day and warmer by night, and vehicles and aircraft show warm. With the Settings' volumetric clouds, a cloud hides what is behind it.
   - #term("Not modelled"): the polarity and a television picture.
 ]
-
-#in-sim[Open the portal's control page (@pcd-cntl) to click the TFLIR's controls.]
 
 === If the TFLIR shows no video <tflir-faults>
 

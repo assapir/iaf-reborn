@@ -119,7 +119,7 @@ display.
 |---|---|
 | `text/en/<cockpit>/systems.json` `panels` | per panel its id, title, area (left, front, right) and rows; a row is a node of the control table or of the model (`nodes`: several parts under one number, a lamp's segments or a rocker's halves), its label as the panel writes it, the full name, the positions, what it does in the real jet, and `sim`, what the sim does with it |
 | `numbers.json` | cockpit → panel → node → the number on its arrow. `python3 -I tools/manuals.py --numbers` gives a new row its panel's next number; a number given stays, so a row added later renumbers nothing and a removed row's number is not used again |
-| `shared/extra/models/cockpit3d/<cockpit>_status.json` | per control, lamp, gauge and display its state in the sim, `status` (`works`, `partly`, `moves`, `none`) and a short `note`: on 1 December 2026 the F-16's file holds 278 `works`, 12 `partly`, 29 `moves` and 36 `none`, the F-35I's 28, 4, 20 and 0 (cockpit.md §5.9), each part that only moves with its reason in the `note`, the lamps, gauges and displays traced to the reader of their state (`iaf-avionics` `cockpit3d.rs`: `Cockpit3d::raw`, `Cockpit3d::src`) |
+| `shared/extra/models/cockpit3d/<cockpit>_status.json` | per control, lamp, gauge and display its state in the sim, `status` (`works`, `partly`, `moves`, `none`) and a short `note`: on 1 December 2026 the F-16's file holds 278 `works`, 12 `partly`, 29 `moves` and 36 `none`, the F-35I's 29, 5, 18 and 0 (cockpit.md §5.9), each part that only moves with its reason in the `note`, the lamps, gauges and displays traced to the reader of their state (`iaf-avionics` `cockpit3d.rs`: `Cockpit3d::raw`, `Cockpit3d::src`) |
 | `pictures/<cockpit>/p_<panel>.jpg`, `overview_all.jpg`, `marks.json` | the panel's picture with each row's box; the whole cockpit's picture with each panel's box (§4) |
 
 The layout (`control-tables`) draws first the overview, one figure of the whole cockpit from above the seat with every
@@ -331,7 +331,7 @@ text right to left, and the checklist's lines come from the card's `he`. The gam
 | a control named in the text (`ctl("MAIN_PWR")`) with its figure and number; the numbers and arrows on a picture | the cockpit's control table, `shared/extra/models/cockpit3d/<cockpit>.json` `controls` under `<cockpit>_controls.json`; `numbers.json`; `pictures/<cockpit>/marks.json` |
 | a control's state in the sim | `shared/extra/models/cockpit3d/<cockpit>_status.json` |
 | appendix A Checklist, B Key card, C Controls | the same three |
-| the key card's keyboards (below) | the key table: the commands the Keys screen lists, each on its key's cap; and `own_keys.json`, the keys the flight scene reads by itself (`shared/terrain/terrain_view.gd` `_own_key`) that work in Modern IAF and have no record in its key table. The build stops when the scene no longer has a name of a record's `code`, and when `_own_key` reads a key that no record names (`own_keys` in `tools/manuals.py`): an own key keeps its row and its key, and a new command takes a free key |
+| the key card's keyboards (below) | the key table: the commands the Keys screen lists, each on its key's cap; and `own_keys.json`, the keys the flight scene reads by itself (`shared/terrain/terrain_view.gd` `_own_key`) that work in Modern IAF and have no record in its key table. `manuals.json` names a jet's `keys_out`, the records of switches and displays that its cockpit lacks, which its card, tables and index leave out, and its `key_names`, a key's name where the table's is another jet's display. The build stops when the scene no longer has a name of a record's `code`, and when `_own_key` reads a key that no record names (`own_keys` in `tools/manuals.py`): an own key keeps its row and its key, and a new command takes a free key |
 | the game manual's Attributions | the game's record of credits, `shared/credits.json` `sim` and `made_with` (docs/credits.md), with each use's words from the setup's strings (`modern-iaf/setup/strings_<lang>.json`) |
 | the game manual's screen, option and step names (`scr`, `stp`, `settings-table`) | the front end's and the setup's strings, `modern-iaf/menu/strings_<lang>.json`, `modern-iaf/setup/strings_<lang>.json` |
 | a link to another manual (`other("game", "tower")`) | that manual's outline: the section's number and title |
@@ -433,6 +433,9 @@ November 2026), with the battery on and the lamp test held, so every lamp and le
   (`FIRST_PART`: the AERP fittings, the HUD's mode buttons), and the mark of an F-15I light or switch guard is its
   outer end, clear of its words and of the switch (`_clear_legends`). `MARK_ON` names the part of any other control
   whose middle lies under a word or a neighbour.
+- The F-35I's pictures are 2,560 px wide, its overview 1,500 × 1,760 from over the seat's back (taken last, `SHOT_ONLY=overview` with `--resolution 1500x1760`). Its panels that stand
+  behind the throttle or beside the seat have a camera of their own (`PLACE`), and its small panels are cut to their
+  marks by the layout. The running jet lights the display's and the front panel's (`RUNNING`).
 - The camera stands on the normal of the plane through the marked parts' middles, on the pilot's side, far enough to
   hold them in 0.8 of the picture at a 30° view (`FILL_OF`: less for a panel whose legends stand far outside its
   controls). Parts on one line (a row of switches) span no plane: the camera
@@ -448,7 +451,7 @@ November 2026), with the battery on and the lamp test held, so every lamp and le
 - A panel whose far rows the model's own side wall hides from the square view (the landing gear panel's GND JETT and
   EMER JETT behind the cockpit's left wall) has its camera turned about the picture's top (`TURN`, 25° for `p_gear`).
 - The stick and the throttle are hidden in every picture but their own, the whole cockpit's and a panel's that
-  marks them (the Adir's seat panel shows its stick) (`HIDE`): from the seat they stand before the panels beside
+  marks them (`HIDE`): from the seat they stand before the panels beside
   them (the AIR SOURCE knob was behind the stick).
 - The stick, the throttle, the HUD, the DED's group and the canopy's panel are no flat panel: their pictures stay
   from the pilot's eye (`EYE` in the script; the stick's with a lamp at the eye and the head leant, `LAMP`, `LEAN`).
@@ -590,11 +593,6 @@ Parts:
   switches only move (`cmds.rs` keeps their state and nothing reads it), so their status is `moves`.
 - Found while writing chapter 1, the game's and listed, not changed here: the Manuals screen names the game manual
   "Modern IAF".
-- The Adir's `p_seat` picture is the one taken before `HIDE` (its throttle shows); it is taken again with the next
-  pictures (`SHOT_ONLY=p_seat`).
-- The Adir's displays in a start by keys: the manual and [training.md](training.md) §7 say they light 3 s after the
-  IPP is up; in `start.rs` a keyed start holds the `Starter` phase until ENG, and `displays_on_starter` powers them
-  only after that phase. To check in the game; the manual follows training.md.
 - Open in chapter 1's sources: the AOA indexer's colours, the caution panel's count and the cabin pressure schedule
   (pictures in the flight manual); for the F-35 the tank layout, the gear and brake systems, the ICAWS categories'
   definitions and the cockpit switches' functions.

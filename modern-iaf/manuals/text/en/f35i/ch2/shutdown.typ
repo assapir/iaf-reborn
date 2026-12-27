@@ -1,7 +1,8 @@
 #import "/modern-iaf/manuals/text/en/f35i/ch2/src.typ": *
 #let caps = (
   gear_panel: [The gear panel, left of the display.],
-  front: [Under the display: the #term("HMD") knob, MASTER ARM and the MASTER CAUTION light.],
+  front: [Under the display: the #term("HMD") knob and MASTER ARM.],
+  seat: [The SEAT lever on the left side of the seat.],
   start_panel: [The start panel on the left console.],
 )
 
@@ -25,7 +26,7 @@ Leave the runway to its cold side#afi[paragraph 3.21.3]: the side that the jets 
     seat_safe: [Lever at SAFE; handle disabled],
   ),
   notes: (taxi_light_in: [Exterior lights: @lighting.]),
-  figs: ("gear_panel", "front"),
+  figs: ("gear_panel", "front", "seat"),
 )
 
 Taxi back as you taxied out, at no more than 30 kt, and 10 kt in a turn#afi[paragraph 3.4.1].

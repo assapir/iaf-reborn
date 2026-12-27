@@ -14,10 +14,10 @@ extends "res://../tests/godot/base.gd"
 
 ## A node -> the checklist steps (commands) taken before it, by their keys' commands.
 const BEFORE := {
-	"JFS": [[210, 0, 0]],
-	"INS": [[210, 0, 0], [211, 0, 0], [5, 0, 0], [213, 0, 0]],
-	"AVIONICS_MMC": [[210, 0, 0], [211, 0, 0], [5, 0, 0]],
-	"ENG": [[210, 0, 0]],  # the F-35I's: the battery, then the IPP up to speed (IPP_SPOOL_S)
+	"JFS": [[210, 1, 0]],
+	"INS": [[210, 1, 0], [211, 1, 0], [5, 0, 0], [213, 1, 0]],
+	"AVIONICS_MMC": [[210, 1, 0], [211, 1, 0], [5, 0, 0]],
+	"ENG": [[210, 1, 0]],  # the F-35I's: the battery, then the IPP up to speed (IPP_SPOOL_S)
 }
 ## The F-35I's IPP before its ENG switch: on this long (sim s), as test_mvp's 11 s.
 const IPP_SPOOL_S := 11.0
@@ -51,7 +51,7 @@ func run() -> void:
 					await process_frame
 				Engine.time_scale = 1.0
 		if node == "ENG":
-			tv._command([211, 0, 0])
+			tv._command([211, 1, 0])
 			Engine.time_scale = 8.0
 			await create_timer(IPP_SPOOL_S).timeout
 			Engine.time_scale = 1.0

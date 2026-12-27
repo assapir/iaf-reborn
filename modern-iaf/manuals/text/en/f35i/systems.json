@@ -107,10 +107,16 @@
   "STP": "Steerpoint",
   "TGT": "Target",
   "VIS": "Visual",
-  "PROF": "Profile"
+  "PROF": "Profile",
+  "BUR": "Backup radio (inferred)",
+  "GAU": "Gun, aircraft unit",
+  "THR": "Throttle",
+  "CLSD": "Closed",
+  "MM": "Millimetre"
  },
  "words": [
   "MIN",
+  "ACT", "EGRESS", "LOW", "MOVING", "RUDDER", "STATUS", "STEP", "TOW",
   "CONTACT", "DISC", "DOOR", "OPEN", "POINT", "AREA",
   "BRAKES", "DEGD", "ELEC", "FAIL", "FLAPS", "GUN", "LEAK", "RADAR", "RECOVERY", "WPN",
   "DOORS", "DOWN", "IDENT", "LEFT", "LOAD", "NEXT", "PAIR", "RIGHT", "SPICE",
@@ -236,15 +242,15 @@
     },
     {
      "node": "START",
-     "label": "START",
-     "name": "Start mode",
+     "label": "IPP knob",
+     "name": "Integrated power pack mode",
      "positions": [
-      "IPP",
+      "OFF",
       "AUTO",
       "START"
      ],
      "does": "The start system's mode knob.",
-     "sim": "Turned to START (spring-loaded back to AUTO), sends the engine start command, as ENG at NORM does. The IPP position moves only."
+     "sim": "Turned to START (spring-loaded back to AUTO), sends the engine start command, as ENG at NORM does. OFF moves only."
     },
     {
      "node": "ICC1",
@@ -298,10 +304,10 @@
    ]
   },
   {
-   "id": "throttle",
+   "id": "engine_panel",
    "area": "left",
-   "title": "Throttle quadrant",
-   "where": "left console",
+   "title": "Engine panel",
+   "where": "left console, aft of the throttle",
    "controls": [
     {
      "node": "ENG_GUARD",
@@ -343,35 +349,23 @@
     },
     {
      "node": "THR_ACTIVE",
-     "label": "THROTTLE",
+     "label": "THR ACT",
      "name": "Throttle active or backup",
      "positions": [
-      "ACTIVE",
-      "BACKUP"
+      "BACKUP",
+      "ACTIVE"
      ],
      "does": "Chooses the throttle's normal or backup channel.",
      "sim": "The throttle is the keys' and the joystick's: no backup channel or active feel is modelled."
-    },
-    {
-     "node": "throttle",
-     "label": "Throttle",
-     "name": "Throttle",
-     "positions": [
-      "OFF",
-      "IDLE",
-      "MIL",
-      "MAX AB"
-     ],
-     "does": "Sets the engine's thrust.",
-     "sim": "Moves with the throttle keys and a throttle lever; the pointer does not move it."
-    },
-    {
-     "node": "FCS_RESET",
-     "label": "FCS RESET",
-     "name": "Flight control system reset",
-     "does": "Pressed, clears the flight control system's stored faults before take-off.",
-     "sim": "The button moves; neither battle damage nor a set FCS DEGD failure is cleared by a reset."
-    },
+    }
+   ]
+  },
+  {
+   "id": "canopy",
+   "area": "left",
+   "title": "Canopy lever and defog",
+   "where": "left wall, above the console",
+   "controls": [
     {
      "node": "CANOPY",
      "label": "CANOPY",
@@ -388,6 +382,42 @@
      ],
      "does": "Blows warm air onto the canopy.",
      "sim": "Near MIN the canopy can fog; from mid-range on it clears, fastest at MAX."
+    }
+   ]
+  },
+  {
+   "id": "throttle",
+   "area": "left",
+   "title": "Throttle",
+   "where": "left console",
+   "controls": [
+    {
+     "node": "throttle",
+     "label": "Throttle",
+     "name": "Throttle",
+     "positions": [
+      "OFF",
+      "IDLE",
+      "MIL",
+      "MAX AB"
+     ],
+     "does": "Sets the engine's thrust.",
+     "sim": "Moves with the throttle keys and a throttle lever; the pointer does not move it."
+    }
+   ]
+  },
+  {
+   "id": "fcs_reset",
+   "area": "left",
+   "title": "FCS RESET",
+   "where": "left console, forward of the throttle",
+   "controls": [
+    {
+     "node": "FCS_RESET",
+     "label": "FCS/ENG RESET",
+     "name": "Flight control system reset",
+     "does": "Pressed, clears the flight control system's stored faults before take-off.",
+     "sim": "The button moves; neither battle damage nor a set FCS DEGD failure is cleared by a reset."
     }
    ]
   },
@@ -443,7 +473,7 @@
     },
     {
      "node": "LAND_TAXI",
-     "label": "LAND/TAXI LIGHTS",
+     "label": "LAND/TAXI",
      "name": "Landing and taxi lights",
      "positions": [
       "OFF",
@@ -458,7 +488,12 @@
      "label": "JETTISON",
      "name": "Jettison select",
      "does": "Chooses what the jettison button drops: ALL the stores, the external ones (EXT) or the selected store (SEL).",
-     "sim": "ALL: every station but the air-to-air missiles. EXT: the external stations; the bay stores stay. SEL: the selected store's stations."
+     "sim": "ALL: every station but the air-to-air missiles. EXT: the external stations; the bay stores stay. SEL: the selected store's stations.",
+     "positions": [
+      "ALL",
+      "EXT",
+      "SEL"
+     ]
     },
     {
      "node": "EMER_JETT",
@@ -478,7 +513,7 @@
   {
    "id": "display",
    "area": "front",
-   "title": "Display and warning lights",
+   "title": "Panoramic display",
    "where": "front panel",
    "controls": [
     {
@@ -489,7 +524,15 @@
       "Display"
      ],
      "does": "One touch screen across the panel: the flight data, the sensors, the stores, the engine and the fuel, in windows."
-    },
+    }
+   ]
+  },
+  {
+   "id": "lights",
+   "area": "front",
+   "title": "Warning lights",
+   "where": "front panel, right of the standby display",
+   "controls": [
     {
      "node": "lamp_master_caution_0",
      "label": "MASTER CAUTION",
@@ -505,14 +548,22 @@
      ],
      "does": "Red with a fire in the engine bay; pushed, it arms the fire extinguisher.",
      "sim": "Pushed, it fires the extinguisher, as the key does: one charge."
-    },
+    }
+   ]
+  },
+  {
+   "id": "right_strips",
+   "area": "front",
+   "title": "Right front panel",
+   "where": "right of the display",
+   "controls": [
     {
      "node": "AUTO_RECOVERY",
      "label": "AUTO REC",
      "name": "Automatic recovery",
      "positions": [
-      "off",
-      "on"
+      "OFF",
+      "ON"
      ],
      "does": "Lets the flight control system bring the jet back to level flight by itself.",
      "sim": "OFF silences the \"Pull up\" call. The automatic recovery is not modelled."
@@ -534,7 +585,7 @@
    "id": "front",
    "area": "front",
    "title": "Under the display",
-   "where": "front panel, centre",
+   "where": "the pedestal between the knees",
    "controls": [
     {
      "node": "HMD_BRT",
@@ -553,7 +604,13 @@
      "label": "HMD",
      "name": "Helmet-mounted display",
      "does": "Turns the helmet's display on and sets it for day or night. The F-35 has no head-up display: the helmet shows the flight and weapon symbols.",
-     "sim": "OFF: the helmet shows nothing."
+     "sim": "OFF: the helmet shows nothing.",
+     "positions": [
+      "OFF",
+      "NIGHT",
+      "AUTO",
+      "DAY"
+     ]
     },
     {
      "node": "VIDEO_BRT",
@@ -581,13 +638,13 @@
     },
     {
      "node": "MFD_MODE",
-     "label": "DAY / NIGHT",
+     "label": "NIGHT / DAY",
      "name": "Display mode",
      "positions": [
-      "DAY",
-      "NIGHT"
+      "NIGHT",
+      "DAY"
      ],
-     "does": "Sets the display for day or night."
+     "does": "Sets the display for night or day."
     },
     {
      "node": "MFD_BRT",
@@ -622,12 +679,12 @@
     },
     {
      "node": "COM_C",
-     "label": "COM C",
-     "name": "Radio C volume",
+     "label": "C/BUR",
+     "name": "Third audio volume",
      "positions": [
       "Knob"
      ],
-     "does": "Sets the third audio channel's volume."
+     "does": "Sets the third audio channel's volume (inferred from its place under COM A and COM B)."
     },
     {
      "node": "MASTER_ARM",
@@ -668,14 +725,20 @@
       "Knob"
      ],
      "does": "Sets the pressure the standby altitude is measured from."
+    },
+    {
+     "node": "PEDAL_ADJ",
+     "label": "PEDAL ADJ",
+     "name": "Pedal adjust",
+     "does": "Frees the pedals to move nearer or farther."
     }
    ]
   },
   {
-   "id": "seat",
+   "id": "stick",
    "area": "right",
-   "title": "Seat, stick and right console",
-   "where": "seat and right console",
+   "title": "Stick",
+   "where": "right console",
    "controls": [
     {
      "node": "side_stick",
@@ -689,27 +752,29 @@
     },
     {
      "node": "STICK_ACTIVE",
-     "label": "STICK",
+     "label": "STICK ACTIVE",
      "name": "Stick active or backup",
      "positions": [
-      "ACTIVE",
-      "BACKUP"
+      "BACKUP",
+      "ACTIVE"
      ],
      "does": "Chooses the stick's normal or backup channel.",
      "sim": "The stick is the keys' and the joystick's: no backup channel or active feel is modelled."
-    },
-    {
-     "node": "MDC",
-     "label": "MDC",
-     "name": "Miniature detonating cord handle",
-     "does": "Shatters the canopy from inside, to leave the jet on the ground."
-    },
+    }
+   ]
+  },
+  {
+   "id": "seat",
+   "area": "right",
+   "title": "Seat",
+   "where": "the ejection seat's front edge",
+   "controls": [
     {
      "node": "EJECT_HANDLE",
      "label": "Ejection handle",
      "name": "Ejection handle",
      "does": "Pulled, fires the seat.",
-     "sim": "Three clicks, each within a second of the one before, eject with SEAT at ARMED; at SAFE or MOH it moves only."
+     "sim": "Three clicks, each within a second of the one before, eject with SEAT at ARM; at SAFE or MOH it moves only."
     },
     {
      "node": "SEAT_SAFE",
@@ -717,11 +782,11 @@
      "name": "Seat safe and arm",
      "positions": [
       "SAFE",
-      "ARMED",
+      "ARM",
       "MOH"
      ],
      "does": "SAFE keeps the seat from firing.",
-     "sim": "At ARMED the handle fires the seat; SAFE and MOH hold it. SAFE on a cold jet, ARMED on a hot or airborne start."
+     "sim": "At ARM the handle fires the seat; SAFE and MOH hold it. SAFE on a cold jet, ARM on a hot or airborne start."
     },
     {
      "node": "SEAT_HEIGHT",
@@ -733,12 +798,20 @@
       "up"
      ],
      "does": "Raises and lowers the seat."
-    },
+    }
+   ]
+  },
+  {
+   "id": "mdc",
+   "area": "right",
+   "title": "Canopy breaker handle",
+   "where": "right console, aft",
+   "controls": [
     {
-     "node": "PEDAL_ADJ",
-     "label": "PEDAL ADJ",
-     "name": "Pedal adjust",
-     "does": "Frees the pedals to move nearer or farther."
+     "node": "MDC",
+     "label": "CANOPY",
+     "name": "Miniature detonating cord handle",
+     "does": "Shatters the canopy from inside, to leave the jet on the ground."
     }
    ]
   }

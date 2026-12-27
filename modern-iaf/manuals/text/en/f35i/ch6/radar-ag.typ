@@ -20,7 +20,7 @@ When the radar looks at the ground, the SRCH portal of the #term("PCD") reads AS
 
 === The format <radar-ag-format>
 
-#display("asr_gm", [ASR in GM at 80 NM: the ground as a fan in front of the jet, the sea black at the upper left, a group of ground returns in yellow squares, and the cursor's two lines.])
+#display("asr_gm", [ASR in GM at 80 NM: the ground as a fan in front of the jet, water in black, the sea at the upper left and the Dead Sea at the right, a group of ground returns in yellow squares, and the cursor's two lines.])
 
 - *Top left:* the mode and the picture's size: NORM, EXP, DBS1 or DBS2.
 - *Top right:* STP or TGT, the point the cursor returns to; before it FZ or SP while that function is on.
@@ -32,7 +32,7 @@ When the radar looks at the ground, the SRCH portal of the #term("PCD") reads AS
 
 #key("Radar expand (EXP)") steps NORM, EXP, DBS1 and DBS2. Each step shows a smaller patch of ground about the cursor, larger (@fig-d-asr_dbs1). GMT and SEA have EXP only.
 
-#display("asr_dbs1", [ASR in DBS1: the patch about the cursor, with four ground targets apart from each other.])
+#display("asr_dbs1", [ASR in DBS1: the patch about the cursor, with the ground targets of the group apart from each other.])
 
 DBS needs the patch to be off the jet's track: within 10° of it the step is skipped (inferred). A change of the range scale returns to NORM.
 

@@ -4,7 +4,7 @@
 
 This section shows every panel of the #jet.name's cockpit and names everything on it: each control, light, gauge and display.
 
-Figures 1-1 to 1-3 show the cockpit's three sides with each panel's figure number. Each panel then has its own figure, with a number on every item, and a table under it. A number belongs to its item for good: the manual refers to a control by its figure and its number, as in #ctl("BATT"), and every such reference is a link to the control's row.
+@fig-overview shows the whole cockpit from over the seat's back, with each panel's figure number. Each panel then has its own figure, with a number on every item, and a table under it. A number belongs to its item for good: the manual refers to a control by its figure and its number, as in #ctl("BATT"), and every such reference is a link to the control's row.
 
 A row gives the item's label as the panel writes it, the words behind its initials, its positions, what it does, and after *In the sim* what the sim does with it. The last column is its state in the sim:
 
@@ -22,5 +22,7 @@ A row gives the item's label as the panel writes it, the words behind its initia
 An item marked #term("not modelled") has no system behind it in the sim.
 
 Little of the real cockpit is public: the three start switches follow the one public description of the start#src. Every other item's place, label and function is inferred.
+
+Five parts of the panels have no number, because they are only drawn: the RUDDER switch beside #ctl("FCS_RESET"), the TOW MODE STATUS lights on the gear panel, the 28V and 270V LOW BATT lights on the start panel, the two knobs at the foot of the pedestal and the EGRESS plate on the seat.
 
 #control-tables()

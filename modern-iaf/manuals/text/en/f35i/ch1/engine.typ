@@ -14,7 +14,7 @@ The #term("IPP") is a small turbine in the fuselage that does four jobs in one u
   inset: (x: 6pt, y: 3.5pt),
   fill: (_, y) => if calc.even(y) { paper },
   [#row("IPP")], [Starts the IPP.],
-  [#row("START")], [Start mode knob: IPP, AUTO, START.],
+  [#row("START")], [Start mode knob: OFF, AUTO, START.],
   [#row("ENG")], [Under its #row("ENG_GUARD"): starts the engine with the IPP's power.],
   [#row("throttle")], [OFF, IDLE, MIL (military power, full power without the afterburner) and MAX (full afterburner).],
   [#row("IPP_EMER_OFF")], [Under its #row("IPP_EMER_OFF_GUARD"): shuts the IPP down.],

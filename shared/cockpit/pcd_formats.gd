@@ -1565,6 +1565,14 @@ func _preset(p: int) -> String:
 # --- FCS, PHM, CHKLST, DIM: the low-value formats (avionics-plan.md G16) ----------------------------------------
 
 
+## The flaps, 0 up, 1 moving, 2 down: the 6-DoF's surfaces, which move by themselves, else the lever's state.
+func flaps_shown() -> int:
+	var tef = cockpit.state.get("tef")
+	if tef == null:
+		return clampi(cockpit.flaps_state, 0, 2)
+	return 0 if float(tef) < 0.5 else (2 if float(tef) > 19.5 else 1)
+
+
 ## FCS (inferred layout, a simulator manual: control surfaces and gear): the planform with the gear's three lights and
 ## the flaps; the flight control channels A–D (the F-16 FLCS's rule: failed with the FLCS fault, degraded with its
 ## degradation; damage flags 24 / 18); BIT on the ground (`bit`: IafF16Mfd.flcs_bit's RUN / PASS / FAIL). Returns BIT.
@@ -1585,7 +1593,7 @@ func fcs(r: Rect2, bit: String) -> Dictionary:
 	var flags: Array = cockpit.damage_flags
 	var fail: bool = flags.size() > 24 and flags[24]
 	var degr: bool = flags.size() > 18 and flags[18]
-	var rows := [["FLAPS " + ["UP", "TRANS", "DN"][clampi(cockpit.flaps_state, 0, 2)], GREEN]]
+	var rows := [["FLAPS " + ["UP", "TRANS", "DN"][flaps_shown()], GREEN]]
 	for i in 4:
 		var stt := "FAIL" if fail else ("DEGR" if degr and i == 3 else "OK")
 		rows.append(

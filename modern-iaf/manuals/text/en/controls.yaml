@@ -49,6 +49,7 @@ f16:
 f35i:
   BATT: {name: BATT switch, where: "start panel, left console"}
   IPP: {name: IPP switch, where: "start panel, left console"}
+  ENG_GUARD: {name: ENG guard, where: "ENGINE panel, left console, over the ENG switch"}
   ENG: {name: ENG switch, where: "ENGINE panel, left console, aft of the throttle, under its guard"}
   PARK_BRAKE: {name: PARKING BRAKE switch, where: "gear panel, left of the front panel"}
   MASTER_ARM: {name: MASTER ARM switch, where: "front panel, under the display"}
@@ -57,8 +58,9 @@ f35i:
   gear_handle: {name: Landing gear handle, where: "gear panel, left of the front panel"}
   HMD_MODE: {name: HMD knob, where: "front panel, under the display"}
   lamp_master_caution_0: {name: MASTER CAUTION light, where: "front panel, right of the standby display"}
-  FCS_RESET: {name: FCS/ENG RESET button, where: "left console, beside the throttle"}
-  CANOPY: {name: CANOPY switch, where: "left console, aft"}
+  FCS_RESET: {name: FCS/ENG RESET button, where: "left console, forward of the throttle"}
+  CANOPY: {name: CANOPY lever, where: "left wall, aft of the throttle"}
+  SEAT_SAFE: {name: SEAT lever, where: "left side of the seat"}
 f15i:
   GEN_L: {name: L GEN switch, where: "engine control panel, right console"}
   GEN_R: {name: R GEN switch, where: "engine control panel, right console"}

@@ -18,6 +18,7 @@ func run() -> void:
 	await fly(tv, 1.0)
 	tv.flight.set_switch("ext_pwr", 2)  # external power
 	await fly(tv, 3.0)
+	_no_f16_keys(tv)
 	await _vtrs(tv)
 	await _intercom(tv)
 	await _fuel(tv)

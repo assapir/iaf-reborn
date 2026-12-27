@@ -4,7 +4,7 @@ The #term("PCD") is the one large touch display across the front panel, #row("PC
 
 #in-sim[The display has the same parts (@fig-d-pcd). The pointer stands for your finger: a click is a touch. The layout of several formats is inferred, because the real ones are public only in part; each section of this chapter says which.]
 
-#display("pcd", [The panoramic display from the pilot's eye. Here the left half is one large portal with the radar's SRCH format and tabs along its foot; the right half is two portals, SRCH and TFLIR, over four windows.], width: 100%)
+#display("pcd", [The panoramic display from the pilot's eye. This is the layout it starts with: the left half is one large portal with the TSD and tabs along its foot; the right half is two portals, SRCH and TFLIR, over four windows.], width: 100%)
 
 === The function bar <pcd-bar>
 
@@ -80,7 +80,7 @@ The real pilot widens a portal over its half with its LEFT and RIGHT arrows, enl
 
 #in-sim[The five layouts are inferred from Lockheed Martin's pictures and Code One: 1 the starting layout; 2 four portals over eight windows; 3 two large portals; 4 a double-width TSD over its windows, TFLIR and SRCH enlarged on the right; 5 four portals over six windows, the first enlarged.]
 
-Three keys bring a format to a portal: #key("TSD page on MFD"), #key("FLIR page") and #key("Damage page"). Selecting a weapon brings the SMS.
+Three keys bring a format to a portal: #key("TSD page on MFD"), #key("FLIR page") and #key("Damage page"). Selecting a weapon brings the SMS. #key("RWR page on MFD") brings the TWD. #key("Full view of the left MFD") brings your eye close to the display, and the same key takes it back.
 
 #display("menu", [The MENU grid on a portal: the 20 formats, the portal's own in white.], width: 60%)
 
@@ -112,7 +112,7 @@ A portal's header has CNTL> at its right#ife. What the real CNTL opens is not pu
   [FUEL], [The fuel totals and the internal tank's bar with the JOKER and BINGO marks (#term("Bingo fuel")).], [@fuel],
   [ENG], [The RPM dial, the throttle's place, AB and the thrust.], [@engine],
   [WPN-A], [The air-to-air stores, the selected one, and the lock's range. NEXT selects the next air-to-air store. Layout inferred.], [@aa-weapons],
-  [WPN-S], [The air-to-surface store: its status, mode, release profile (PROF, SGL or PAIR, the count and the interval) and, for a GPS bomb, each bomb's target. Layout inferred.], [@ag-weapons],
+  [WPN-S], [The air-to-surface store: its status, mode, release profile (PROF, SGL or PAIR, the count and the interval) and, for a GPS bomb, each bomb's target. STEP selects the next target of a bomb in PRE. Layout inferred.], [@ag-weapons],
   [CNI], [The radios' presets and frequencies, the navigation source (RTE or TCN) and the TACAN, the transponder's modes and code, IDENT, with a keypad. Layout inferred.], [@radios],
   [DAS], [The forward camera's picture, grey (FWD), over the frame of the six cameras round the jet with the missile warnings. Which camera it shows and the picture's look are inferred.], [@ew, @hmd],
   [FCS], [The flight controls: the jet's outline, the gear and the flaps, the four channels (showing degraded or failed states with flight control faults), and a BIT button on the ground that runs for 45 seconds before reporting pass or fail. Layout inferred.], [],

@@ -3822,6 +3822,8 @@ func switch_click(cmd: Array, n: int) -> void:
 ## false for the commands not implemented yet.
 func _command(cmd: Array) -> bool:
 	var p1 := int(cmd[1])
+	if _no_such_switch(cmd):
+		return true
 	match int(cmd[0]):
 		2, 3, 10, 139, 140:
 			return true  # roll / pitch / rudder / EO pan: held keys, polled in _read_controls
@@ -5577,6 +5579,7 @@ func _process(delta: float) -> void:
 			"afterburner"
 		]:
 			cockpit.state[k] = st[k]
+		cockpit.state["tef"] = st.get("tef")  # ours, the 6-DoF's flaps (pcd_formats.gd flaps_shown)
 		# The time of day (clock+0x38 + clock+0x18, FUN_004cf8c0): the mission start time 0x460 + the mission clock.
 		cockpit.state["tod"] = (
 			float(runtime.misc.get("0x460", 0.0)) + runtime.now if runtime != null else float(st.time)
@@ -5858,11 +5861,36 @@ const SPEED_BRAKE_FULL_DEG := 60.0
 var _trim_key := 0.0
 var _mpo_key := false
 
+## Ours, Modern IAF: the cockpit control a switch key works, by its "system" (cockpit3d_controls.gd has_system), as
+## "command" or "command/p1". The key does nothing in a jet whose cockpit has none of them.
+const SWITCH_KEYS := {
+	"12": ["alt_flaps"],  # the F-16's ALT FLAPS, the F-15s' flap switch
+	"231": ["mpo"],
+	"232": ["stores_config"],
+	"270/1": ["master_fuel"],
+	"270/2": ["eng_feed"],
+	"270/3": ["fuel_qty_sel", "sys:fuel_qty15"],
+}
+
+
+## The player's cockpit has no control for the switch key `cmd` (SWITCH_KEYS). The backup UHF's channel (254) and the
+## RET DEPR wheel (291) are the F-16's panels and the F-15s' up-front controls, and the voice silence (307) works in
+## both: the F-35I's display has none of them.
+func _no_such_switch(cmd: Array) -> bool:
+	if not _own_keys_in_table or cockpit_3d == null or cockpit_3d.clickable == null:
+		return false
+	if int(cmd[0]) in [254, 291, 307]:
+		return cockpit.pcd != null
+	var systems: Array = SWITCH_KEYS.get(str(int(cmd[0])), SWITCH_KEYS.get("%d/%d" % [cmd[0], cmd[1]], []))
+	return not systems.is_empty() and not systems.any(cockpit_3d.clickable.has_system)
+
 
 ## Ours (Modern IAF's keys.json): a switch key pressed or let go, from a key (_read_controls polls it, so letting go
 ## of the modifier first lets go of the switch) or a joystick button.
 func _switch_key(cmd: Array) -> void:
 	var p1 := int(cmd[1])
+	if _no_such_switch(cmd):
+		return
 	match int(cmd[0]):
 		206:
 			if p1 != 0 or speed_brake_sw > 0:  # forward is a detent: only "aft" springs back to the centre

@@ -55,10 +55,14 @@
 "canopy": ["CANOPY"]
 },
 "f35i": {
-"start_panel": ["BATT", "IPP", "ENG"],
+"start_panel": ["BATT", "IPP"],
+"engine": ["ENG", "ENG_GUARD"],
 "gear_panel": ["PARK_BRAKE", "ALT_GEAR", "LAND_TAXI", "gear_handle"],
-"front": ["MASTER_ARM", "HMD_MODE", "lamp_master_caution_0"],
-"fcs_reset": ["FCS_RESET"]
+"front": ["MASTER_ARM", "HMD_MODE"],
+"master_caution": ["lamp_master_caution_0"],
+"fcs_reset": ["FCS_RESET"],
+"canopy": ["CANOPY"],
+"seat": ["SEAT_SAFE"]
 }
 }
 }

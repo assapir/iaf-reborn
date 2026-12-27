@@ -1128,7 +1128,7 @@ Before and after at the look study's Shoham pose (HDG 100, 240 m), 16:58 and 22:
 ![The HUD at 16:58: before (the darkest green over the scene) and after (P43, added, with the halo)](../modern-iaf/docs/pictures/cockpit/hud_light_day.jpg)
 ![The HUD at 22:00: before and after (the night floor)](../modern-iaf/docs/pictures/cockpit/hud_light_night.jpg)
 
-The F-35I's helmet display over the Negev, before and after, by day and at 22:00:
+The F-35I's helmet display over the Negev, by day and at 22:00:
 
 ![The F-35I's helmet display by day and at night, in P43](../modern-iaf/docs/pictures/cockpit/hud_light_f35i.jpg)
 

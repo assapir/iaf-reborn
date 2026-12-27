@@ -31,7 +31,7 @@ note: NOTE
 checklist: Checklist
 checklist_intro: The jet's full checklist card, as the notebook shows it in flight. An open circle marks an item the sim does not check; read it and go on.
 keys: Key card
-keys_intro: "Every key of the sim's key table: first on a drawn keyboard, one for the keys alone and one for each modifier key held, then in tables by the groups of the Keys screen. A key can be changed on that screen; this card shows the defaults."
+keys_intro: "The sim's default keys: drawn keyboards, one for each modifier key held, then tables. The Keys screen changes them."
 key_layers: {"": Keys alone, Shift: Keys with Shift held, Ctrl: Keys with Ctrl held, Alt: Keys with Alt held, Ctrl Shift: Keys with Ctrl and Shift held, Ctrl Alt: Keys with Ctrl and Alt held, Shift Alt: Keys with Shift and Alt held}
 keyboard_number: "A function too long for its cap: see the list under the keyboard."
 keyboard_note: "The sim reads a key by its place on the keyboard, so the drawing holds for every language's keyboard. The caps show the US legends on the ISO layout."

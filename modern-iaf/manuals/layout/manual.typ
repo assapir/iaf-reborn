@@ -23,6 +23,8 @@
   json("/modern-iaf/data/keys.json").records
     + json(base + "own_keys.json").records.enumerate().map(((i, r)) => r + (index: 10000 + i, press: none, label: (en: r.label.en, he: r.label.at("he", default: r.label.en))))
 )
+// The key table's records that do nothing on this jet (manuals.json "keys_out"): on no key card, in no text.
+#let keys-out = me.at("keys_out", default: ())
 // The jet's card without its lesson-only items (a night lesson's lighting, "lesson": true; training.md §16.2).
 #let card = if has-card {
   let c = json("/modern-iaf/data/checklists/" + me.checklist + ".json")
@@ -163,24 +165,40 @@
       place(bottom + center, dy: -2.5pt, under)
     },
   )
-  box(width: w, height: 6pt, place(horizon + center, cap))
+  box(width: w, height: h, baseline: (h - 6pt) / 2, cap)
 }
 
 /// The key of the key table's command `name` (its English label, the command's name in every language; a label's
 /// " (F-15I: …)" note, the F-15I's switch for the same key, is left out).
 #let key-label(l) = l.split(" (F-15I").first()
+/// The name of record `r` as this manual prints it: the jet's own (manuals.json "key_names", by the record's index),
+/// else the key table's.
+#let key-name(r) = me.at("key_names", default: (:)).at(str(r.index), default: r.label.at(lang))
 #let key(name) = {
   let found = key-records.filter(r => key-label(r.label.en) == name and r.at("group", default: none) != none)
   assert(found.len() == 1, message: "key \"" + name + "\": the key table (modern-iaf/data/keys.json) has no such command")
-  idx(key-label(found.first().label.at(lang)))
-  key-of(found.first())
+  let r = found.first()
+  assert(r.index not in keys-out, message: "key \"" + name + "\": manuals.json keys_out says the jet has no use for it")
+  idx(key-label(key-name(r)))
+  key-of(r)
 }
 
+/// The command of a key that does what a control's `system` does (cockpit3d_controls.gd), for a control without a click.
+#let system-press = (
+  master_arm: (202, 0, 0),
+  parking_brake: (270, 0, -1),
+  emer_jett: (72, 0, 0),
+  master_caution: (327, 1, -1),
+  fire_push: (73, 0, 0),
+  eject: (18, 0, 0),
+  hmd_brt: (123, 0, 0),
+  eng: (9, 0, 0),
+)
 /// The keys of the key table that do what a click on control `node` does.
 #let keys-of(node) = {
-  let click = controls.at(node, default: (:)).at("click", default: none)
-  if click == none { return () }
-  key-records.filter(r => r.press == click and r.at("group", default: none) != none)
+  let row = controls.at(node, default: (:))
+  let presses = (row.at("click", default: none), system-press.at(row.at("system", default: ""), default: none))
+  key-records.filter(r => r.press != none and r.press in presses and r.at("group", default: none) != none and r.index not in keys-out)
 }
 
 /// The number of chapter 1's figure of panel `pid`, as the captions write it ("1-4"); without pictures its section's
@@ -842,12 +860,12 @@
 
 // ---- The key card ----
 // The commands the Keys screen lists: the key card's tables and the keyboards draw exactly these.
-#let key-listed = key-records.filter(r => r.at("group", default: none) != none and r.label.en != "" and r.key != "")
+#let key-listed = key-records.filter(r => r.at("group", default: none) != none and r.label.en != "" and r.key != "" and r.index not in keys-out)
 
 #let key-tables() = {
   for (g, title) in ui.key_groups {
     let rows = key-listed.filter(r => r.group == g)
-    block(above: 12pt, below: 5pt, text(weight: 700, fill: navy, size: 10pt, title))
+    block(above: 12pt, below: 5pt, sticky: true, text(weight: 700, fill: navy, size: 10pt, title))
     set text(size: 8.5pt)
     table(
       columns: (1fr, auto),
@@ -858,8 +876,8 @@
       table.header(..ui.keys_cols.map(t => text(fill: muted, weight: 600, t))),
       ..rows
         .map(r => (
-          r.label.at(lang),
-          table.cell(inset: (x: 5pt, y: if key-mac(r) != r.key { 8pt } else { 3.5pt }), key-of(r)),
+          key-name(r),
+          key-of(r),
         ))
         .flatten(),
     )
@@ -914,7 +932,7 @@
 #let kb-no(n) = box(width: 11pt, height: 11pt, radius: 5.5pt, fill: navy, align(center + horizon, text(size: 7pt, weight: 700, fill: white, str(n))))
 #let kb-fn(r) = {
   set par(leading: 0.28em, justify: false)
-  text(size: 6pt, hyphenate: false, r.label.at(lang))
+  text(size: 6pt, hyphenate: false, key-name(r))
 }
 
 /// The keyboard of the commands whose modifier is `mods` ("" the keys alone): each cap its legend, its group's mark
@@ -936,7 +954,7 @@
       let (aw, ah) = (w - 2 * pad, h - 2 * pad - 10pt)
       let fits = (
         measure(block(width: aw, kb-fn(r))).height <= ah
-          and r.label.at(lang).split(" ").all(word => measure(text(size: 6pt, word)).width <= aw)
+          and key-name(r).split(" ").all(word => measure(text(size: 6pt, word)).width <= aw)
       )
       if fits { kb-fn(r) } else {
         notes.push((c, r))
@@ -967,21 +985,22 @@
   }
   block(width: kb-w, height: 6.25 * kb-v, caps.join())
   if notes.len() > 0 {
-    // The numbered functions, down each of four columns.
-    let rows = calc.ceil(notes.len() / 4)
+    // The numbered functions, down each of four columns; five when they are many, or the last row leaves the page.
+    let cols = if notes.len() > 16 { 5 } else { 4 }
+    let rows = calc.ceil(notes.len() / cols)
     set text(size: 6.5pt)
     v(2pt)
     grid(
-      columns: (1fr,) * 4,
+      columns: (1fr,) * cols,
       column-gutter: 10pt,
-      ..range(4).map(col => stack(spacing: 2.5pt, ..notes
+      ..range(cols).map(col => stack(spacing: 2.5pt, ..notes
         .enumerate()
         .slice(calc.min(col * rows, notes.len()), calc.min((col + 1) * rows, notes.len()))
         .map(((i, (c, r))) => grid(
           columns: (11pt, 8pt, 1fr),
           column-gutter: 3pt,
           align: horizon,
-          kb-no(i + 1), kb-mark(r.group), [#box(text(dir: ltr, strong(c.name)))#h(4pt)#r.label.at(lang)],
+          kb-no(i + 1), kb-mark(r.group), [#box(text(dir: ltr, strong(c.name)))#h(4pt)#key-name(r)],
         )))),
     )
   }
@@ -991,7 +1010,7 @@
 /// modifier that has commands, then the tables.
 #let key-card(lead) = {
   let layers = ui.key_layers.pairs().filter(((mods, _)) => key-listed.any(r => kb-split(r).first() == mods))
-  page(flipped: true, margin: (x: (297mm - kb-w) / 2, top: 24mm, bottom: 16mm), {
+  page(flipped: true, margin: (x: (297mm - kb-w) / 2, top: 24mm, bottom: 13mm), {
     // The landscape page is a new page already: the heading's own page break would leave it empty.
     {
       show pagebreak.where(weak: true): none
@@ -1107,7 +1126,7 @@
           ctl-ref(node),
           kind,
           status-chip(node),
-          table.cell(inset: (x: 5pt, y: if ks.any(r => key-mac(r) != r.key) { 8pt } else { 3.5pt }), ks.map(key-of).join(" ")),
+          ks.map(key-of).join(" "),
         )
       })
       .flatten(),

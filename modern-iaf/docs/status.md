@@ -33,6 +33,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15C Baz, flyable (2026-12-27; [research/f15baz.md](research/f15baz.md) §8):** the Hangar's fifth jet, 133
   Squadron at Tel Nof: Scramble, 45 lessons of the course, CAP four-ships in the campaign, its own cockpit, displays
   and checklist. `test_hangar.gd`, `test_sim_baz_missions.gd`.
+- **The F-35I Adir's flight manual (2026-12-27; [manuals.md](manuals.md) §4):** its pictures show the cockpit of 27
+  December 2026, its key card holds the Adir's keys only. Its display shows the flaps where the
+  flight control system holds them. `modern-iaf/tests/test_sim_adir_pcd.gd`.
+- **A switch's key works only in a jet that has the switch (2026-12-27; [docs/controls.md](../../docs/controls.md)):**
+  MANUAL PITCH, STORES CONFIG, MASTER FUEL and ENG FEED do nothing in the F-15s and the F-35I; the flaps, FUEL QTY
+  SEL, RET DEPR, the backup UHF and the voice silence nothing in the F-35I. `test_sim_adir_pcd.gd`,
+  `test_f15c_switches.gd`, `test_f15i_panels.gd`.
 - **The F-15C Baz's flight manual (2026-12-27; [manuals.md](manuals.md) §2 "The F-15C"):**
   `f15c-baz-flight-manual.pdf`, chapters 1 to 6 and the appendices in the order of TO 1F-15A-1, in English, with
   pictures of the cockpit, the displays and the jet; in the Manuals screen and on the site.

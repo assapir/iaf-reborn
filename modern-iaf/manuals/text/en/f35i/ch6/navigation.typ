@@ -46,7 +46,7 @@ With the master mode at NAV and the landing gear handle down, the helmet shows t
 
 === TACAN <nav-tacan>
 
-The CNI format (@pcd) sets the navigation source: NAV toggles between RTE (the route) and TCN (the bases' TACAN stations). With TCN selected, the EFI's caret points at the station and the function bar shows TCN with its channel. The CNI's layout is inferred.
+The CNI format (@pcd) sets the navigation source: NAV, or #key("EHSI mode NAV / TCN"), toggles between RTE (the route) and TCN (the bases' TACAN stations). With TCN selected, the EFI's caret points at the station and the function bar shows TCN with its channel. The CNI's layout is inferred.
 
 === What the sim lacks <nav-missing>
 

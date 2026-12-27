@@ -1462,3 +1462,17 @@ func _aim(tv: Node, p: Callable, up: float) -> Vector2:
 	tv.views.snap = h + Vector2(0.0, up)
 	await frames(3)
 	return cam.unproject_position(p.call())
+
+
+## An F-15: the keys of the F-16's switches do nothing (terrain_view.gd SWITCH_KEYS), its own fuel selector's key works.
+func _no_f16_keys(tv: Node) -> void:
+	var f = tv.flight
+	var was := [f.switch("master_fuel"), f.switch("eng_feed")]
+	for cmd in [[231, 1, 0], [232, 0, 0], [270, 1, -1], [270, 2, -1]]:
+		tv._command(cmd)
+	check(not tv._mpo_key and not tv.cat3, "MANUAL PITCH and STORES CONFIG do nothing")
+	check([f.switch("master_fuel"), f.switch("eng_feed")] == was, "MASTER FUEL and ENG FEED do nothing")
+	var sel: int = f.switch("fuel_qty15")
+	tv._command([270, 3, -1])
+	check(sel >= 0 and f.switch("fuel_qty15") != sel, "FUEL QTY SEL turns the F-15's selector")
+	tv._command([270, 3, sel])

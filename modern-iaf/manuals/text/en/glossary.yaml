@@ -15,7 +15,8 @@
 - {term: Hot start, means: "An engine start in which fuel reaches an engine that turns too slowly: too little air flows through it, and the turbine's temperature passes its limit.", in: [f16i, f16d, game, f15i, f15c]}
 - {term: HUD, means: "Head-up display: flight and weapon symbols on the glass in front of the pilot.", in: [f16i, f16d, f15i, f15c]}
 - {term: ICP, means: "Integrated control panel: the keypad under the HUD.", in: [f16i, f16d]}
-- {term: INS, means: "Inertial navigation system. It must be aligned on the ground before it can navigate."}
+- {term: INS, means: "Inertial navigation system. It must be aligned on the ground before it can navigate.", in: [f16i, f16d, f15i, f15c, game]}
+- {term: INS, means: "Inertial navigation system: it works out where the jet is from the jet's own motion.", in: [f35i]}
 - {term: IPP, means: "Integrated power pack: the F-35's small turbine that gives power on the ground and starts the engine.", in: [f35i]}
 - {term: JFS, means: "Jet fuel starter: the small turbine that cranks the engine for a start.", in: [f16i, f16d, f15i, f15c]}
 - {term: Joker fuel, means: "A fuel quantity above bingo: the fuel at which the pilot ends what the flight is doing and starts for home.", in: [f35i]}

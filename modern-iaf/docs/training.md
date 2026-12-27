@@ -788,7 +788,7 @@ written as plain descriptions: ערכת הישרדות (the survival kit), חל�
 altitude), בדיקה חיצונית אחרי הטיסה (the post-flight walk-around), the Hebrew wording of the radio reports.
 
 **The wording** (the user's rules for the manuals, 18 November 2026, hold for the card). An item names its control as
-the panel does (IPP – ON, DIGITAL BACKUP – BACKUP, SEAT – ARMED, in Hebrew text too), with the panel's position
+the panel does (IPP – ON, DIGITAL BACKUP – BACKUP, SEAT – ARM, in Hebrew text too), with the panel's position
 names. Where the cockpit's data holds the reaction to an action (a lamp, a readout: the `sim` notes of
 `modern-iaf/manuals/text/en/<cockpit>/systems.json`), the "how" line states it: the RUN light with the JFS, the DBU
 ON lights, the radar altitude on the HUD, the F-35I's handle light and its display 3 s after the IPP has run up (13 s after the switch). A card line
@@ -1512,6 +1512,7 @@ flight manual's (section III, pp. 3-99, 3-105); the F-35I and the F-15I fly the 
 not public). The F-15I's final is flown at its on-speed AOA, 20 to 22 units (TO 1F-15E-1, "Landing technique"), so
 its own copies of the overhead, straight-in and go-around diagrams say "21 units" for the F-16s' 13°; its abort
 diagram ends with the throttles OFF and FIRE EXT DISCH (`abort_f15`) and its corner turn at 8 G (`corner_turn_f15`).
+The F-35I has no MASTER FUEL switch: its abort ends with the throttle OFF (`abort_f35`).
 Its engine fire and flameout lessons fly the sim's one engine (§15): the throttles to IDLE for a fire, the windmill
 relight for the air start (§7.2).
 

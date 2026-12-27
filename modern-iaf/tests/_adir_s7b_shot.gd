@@ -1,10 +1,12 @@
-# The F-35I Adir's radar, sensors and helmet pictures (avionics-plan.md slice 7 part B): SRCH searching and locked, the
-# TSD with the data link's tracks, the TWD with the range's radar drones and a MAW warning, ASR's GM and DBS1 SAR
-# picture, the SMS and the MENU grid, the helmet with a lock, with the MAW and with the break X in a dive, the whole
-# display from the pilot's eye. Each portal picture is the PCD's glass cropped to portal 0, 1920 wide. A real render:
-# run it hidden, one at a time,
+# The F-35I Adir's radar, sensors and helmet pictures (avionics-plan.md slice 7 part B): the display as it starts,
+# SRCH searching and locked, the TSD with the data link's tracks, the TWD with the range's radar drones and a MAW
+# warning, ASR's GM and DBS1 SAR picture, the SMS and the MENU grid, the helmet with a lock, with the MAW and with
+# the break X in a dive, the whole display from the pilot's eye. Each portal picture is the PCD's glass cropped to
+# portal 0, 1920 wide. A real render: run it hidden, one at a time,
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_adir_s7b_shot.gd --log-file <temp>
+# The manual's (d_*.jpg) at 2560x1440: the helmet's cut 1200x600+680+190, the display's (pcd) 1200x520+680+85, a
+# portal's at 1100 wide; the site's adir_av_helmet is _adir_gps_shot.gd's helmet_gps cut 1660x830+450+195.
 extends "res://../tests/godot/base.gd"
 
 
@@ -124,6 +126,9 @@ func run() -> void:
 			_tap(KEY_Q)
 		if not _contact(d1).is_empty():
 			break
+	await _look(true)
+	await cockpit_shot("pcd")  # the layout the display starts with
+	await _look(false)
 	await portal_shot("srch_crm", "SRCH")
 	await _look(true)
 	await cockpit_shot("pcd_pilot_eye")
@@ -186,6 +191,8 @@ func run() -> void:
 	await cockpit_shot("pcd_pilot_eye_asr")
 	# The stores and the MENU grid.
 	await _look(false)
+	_tap(KEY_BRACKETRIGHT)  # a missile selected
+	await fly(tv, 0.5)
 	await portal_shot("sms", "SMS")
 	await portal_shot("menu", "MENU")
 	pcd._do(func(): pcd.lay.toggle_menu(0))

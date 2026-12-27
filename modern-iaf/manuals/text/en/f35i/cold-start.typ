@@ -3,9 +3,13 @@
 // The pictures' captions.
 #let caps = (
   gear_panel: [The gear panel, left of the display.],
-  front: [Under the display: the #term("HMD") knob, MASTER ARM and the MASTER CAUTION light.],
+  front: [Under the display: the #term("HMD") knob and MASTER ARM.],
+  master_caution: [The MASTER CAUTION light, right of the standby display.],
   start_panel: [The start panel on the left console.],
-  fcs_reset: [The FCS/ENG RESET button, left console.],
+  engine: [The ENGINE panel on the left console, aft of the throttle: the ENG switch under its red guard.],
+  canopy: [The CANOPY lever on the left wall, over the ENGINE panel.],
+  seat: [The SEAT lever on the left side of the seat.],
+  fcs_reset: [The FCS/ENG RESET button on the left console, forward of the throttle.],
 )
 #let ayton = [#footnote[Mark Ayton, "Blue Sky OPS", AIR International, 26 April 2012, quoted on F-16.net, "Engine start up procedure": three switch selections (battery, IPP, engine), and "After 90 seconds, if there are no problems, the aircraft declares itself ready for flight" (checked 18 November 2026), #link("https://www.f-16.net/forum/viewtopic.php?p=317934").]<ayton>]
 
@@ -54,7 +58,7 @@ Get the start-up clearance first.
 
 The integrated power pack (IPP) is a small turbine. It powers the jet on the ground and turns the engine. Three switches start the jet: #row("BATT"), #row("IPP") and #row("ENG").
 
-#idx("IPP")#caution[Wait 10 seconds after IPP – ON before you set the ENG switch to NORM. The IPP is what turns the engine: until it is up to speed it cannot crank it, and the start stops. Start again from the IPP.]
+#idx("IPP")#caution[Wait 10 seconds after IPP – ON before you set the ENG switch to NORM. The IPP is what turns the engine: until it is up to speed the switch goes back to MOTOR and nothing starts. Wait, then select NORM again.]
 
 #steps(
   "start",
@@ -65,10 +69,10 @@ The integrated power pack (IPP) is a small turbine. It powers the jet on the gro
     engine: [The engine cranks, lights and runs up to idle in about 35 seconds],
     selftest: [The helmet shows steering when the test is done],
   ),
-  figs: ("start_panel",),
+  figs: ("start_panel", "engine"),
   notes: (
     starter: [The display runs on the IPP's power.],
-    engine: [#key("Throttle idle") does the same as the switch.],
+    engine: [#key("Start engine") does steps 1 to 3 by itself and closes the canopy.],
     selftest: [Nothing to do but wait. When the test is done, the navigation system is ready.],
   ),
 )
@@ -83,7 +87,7 @@ The integrated power pack (IPP) is a small turbine. It powers the jet on the gro
     displays: [Brightness steps by 2.5~%],
     icaw: [MASTER CAUTION light out],
   ),
-  figs: ("front",),
+  figs: ("front", "master_caution"),
   notes: (
     hmd: [The helmet serves as the head-up display. With the knob at OFF the helmet shows nothing.],
     icaw: [The step is ticked while the MASTER CAUTION light is out.],
@@ -97,13 +101,13 @@ The integrated power pack (IPP) is a small turbine. It powers the jet on the gro
   captions: caps,
   seen: (
     canopy: [Canopy down in about 10 seconds],
-    seat_arm: [Lever at ARMED],
+    seat_arm: [Lever at ARM],
     taxi_light: [Taxi light on at night],
     park_brake_off: [Wheels free to roll],
   ),
-  figs: ("gear_panel",),
+  figs: ("canopy", "seat", "gear_panel"),
   notes: (
-    canopy: [The CANOPY lever is on the left console behind the seat's edge, out of sight from the normal head position; its key is the easy way.],
+    canopy: [The CANOPY lever is on the left wall, aft of the throttle: look left and down, or use its key.],
     taxi_light: [Exterior lights: @lighting.],
   ),
 )
@@ -135,7 +139,7 @@ Do these steps at the holding point or lined up, before the take-off clearance.
     fcs_reset: [The button moves only: battle damage and set FCS DEGD failures stay after a reset.],
     landing_light: [Exterior lights: @lighting.],
   ),
-  figs: ("fcs_reset", "front", "gear_panel"),
+  figs: ("fcs_reset", "master_caution", "gear_panel"),
 )
 
 === Take-off <cold-start-takeoff>
@@ -173,6 +177,6 @@ The take-off is flown from memory. It is not on the card.
   table.header(..([What you see], [Why], [What to do]).map(t => text(fill: white, weight: 600, size: 8.5pt, t))),
   [The IPP switch does nothing.], [No electrical power.], [Set #ctl("BATT") to ON, then #ctl("IPP").],
   [The ENG switch does not move.], [Its guard is down.], [Click #row("ENG_GUARD") once to lift the guard, then click #ctl("ENG") to MOTOR and to NORM.],
-  [The start stops at ENG – NORM.], [The IPP was not running, or not yet up to speed.], [Start again from #ctl("IPP") and wait 10 seconds.],
+  [The ENG switch goes back to MOTOR and nothing starts.], [The IPP is not running, or not yet up to speed.], [Check that #ctl("IPP") is at ON, wait until 10 seconds after it, and set #ctl("ENG") to NORM again.],
   [The helmet shows no steering.], [The self test is still running, or #ctl("HMD_MODE") is at OFF.], [Wait until 90 seconds after #ctl("IPP") – ON, and set #ctl("HMD_MODE") to AUTO or DAY.],
 )
