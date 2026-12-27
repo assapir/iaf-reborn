@@ -162,8 +162,8 @@ A route is the unit's `Path` scripts' paths and its formation's waypoints, from 
 (`scenery::GENERATOR`) and the kinds when not both (`scenery::release`; both keeps the release of before the kinds). A
 building's id is `<i>_<j>:<index>`, its place in the sorted cell; it is valid for one release. `made_from` adds the
 coverage and the converted files the scenery reads (`scenery::converted_inputs`): the missions, `airbases.json`,
-`objects.json` and the theatre's `meta.json` by content, the theatre's other files by size, but not the two kinds that other steps add
-beside them and nothing here reads (the compressed tiles, `.dds`, and `places.json`). When it matches, the step
+`objects.json` and the theatre's `meta.json` by content, the theatre's other files by size, but not what other steps add
+beside them and nothing here reads (the compressed tiles, `.dds`, also half written as `.tmp`, and `places.json`). When it matches, the step
 is up to date. Scenery and roads that setup made before 25 December 2026 carry a fingerprint with those files: setup
 knows it (`scenery::ADDED`) and keeps them. It holds the inputs' content, not the setup steps' stamps: those carry the converters' code
 fingerprint, so a pull that touched a converter would make the scenery and its lights again (about 10 min) from the
@@ -174,9 +174,10 @@ same files.
 | Step | Waits for | Does |
 |---|---|---|
 | `scenery-fetch` | | downloads the sources the kinds need, the other countries' OpenStreetMap extracts and the rest of the theatre's files (`iaf-scenery fetch`; a country or file that fails is logged and left out); skipped when download.geofabrik.de cannot be reached |
-| `scenery` | mapi2015, sentinel2, scenery-fetch, missions, objects, airbases | makes the road layer (§6; needs only the OSM extracts), then the cells of the kinds (`iaf-scenery build`), then the city lights' cells where the scenery stops (rendering.md §5.1; with buildings only), then the rest of the theatre's cells (§1.7); skipped without GDAL or the sources; the cells also without the `mapi2015` layer |
+| `roads` | scenery-fetch, missions, airbases | makes the road layer (§6), beside the photos |
+| `scenery` | mapi2015, sentinel2, scenery-fetch, missions, objects, airbases | makes the cells of the kinds (`iaf-scenery build`), then the city lights' cells where the scenery stops (rendering.md §5.1; with buildings only), then the rest of the theatre's cells (§1.7); skipped without GDAL or the sources; the cells also without the `mapi2015` layer |
 
-Both are optional (setup's `--scenery`, `tools/setup-cli.sh --scenery`). Setup makes one of three kinds:
+All three are optional (setup's `--scenery`, `tools/setup-cli.sh --scenery`). Setup makes one of three kinds:
 
 | Kinds | Wizard choice, setup.json `scenery_kinds`, CLI | Downloads |
 |---|---|---|
@@ -798,7 +799,7 @@ there on the next run, and the layer is made again with that country's roads.
 
 ### 6.1 How it is made
 
-`iaf_tools::roads::build` (`iaf-scenery roads assets`; `iaf-scenery build` and setup's `scenery` step make it too):
+`iaf_tools::roads::build` (`iaf-scenery roads assets`; `iaf-scenery build` and setup's `roads` step make it too):
 
 1. **Extracts**: Israel and Palestine (required), then each other country downloaded (§1.1), in that order. ogr2ogr
    takes each extract's `lines` layer within the theatre's box. A way in two extracts (they overlap at the borders)

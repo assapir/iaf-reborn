@@ -104,9 +104,11 @@ are never committed. From the checkout, by hand: `target/release/iaf-setup guide
      manifests. Setup makes the pictures by day in the step `guide-shots`, and those by night with the PDFs in
      `guides`, after the scenery.
      `--force` renders every one. Other game code is not in the stamp, so a game update keeps the pictures (in a
-     release bundle the shot script is inside the game too); the wizard's redo on the Pilot guides step renders them
-     again, in a release bundle as in a checkout (`IafSetup.start`: the step's redo sets `force`). A FAIL
-     line, a crash or a process stuck past `GUIDE_TIMEOUT` s per shot (default 600) fails the step.
+     release bundle the shot script is inside the game too); the wizard's redo renders them again, in a release bundle as
+     in a checkout (`IafSetup.start`: a redo sets `force`): on "pilot guides: pictures by night, PDFs" (`guides`) all of
+     them, on "pilot guides: pictures by day" (`guide-shots`) those by day. A FAIL line, a crash or a process stuck past
+     `GUIDE_TIMEOUT` s per shot (default 600) fails the step. After a failed picture by day, `guides` still makes the
+     pictures by night and the PDFs, which leave the missing picture out.
    - The Godot logs go to `assets/logs/guide-shots-<seconds>-<pid>/`, kept only when something failed. Each
      failure line ends with its process's log file, and the step's error lists the failed processes' logs.
 2. The PDFs: each guide as an A4 PDF, drawn in Rust with no browser: a title page with the Reference screen's
@@ -130,5 +132,5 @@ are never committed. From the checkout, by hand: `target/release/iaf-setup guide
      paragraph, list item or table leaves at least two of its lines or rows on each page.
    It warns when a legend's length differs from the picture's callouts. A PDF newer than its Markdown, shots list
    and pictures, and made by the current layout (its producer's version, `PRODUCER` in guide_pdf.rs: an older PDF is
-   made again), is kept unless `--force` (the wizard's "redo" on the Pilot guides step, and `iaf-setup --redo-all`,
+   made again), is kept unless `--force` (the wizard's "redo" on the step `guides`, and `iaf-setup --redo-all`,
    force the pictures and the PDFs).

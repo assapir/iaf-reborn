@@ -130,9 +130,16 @@ const SIM: &[&str] = &[
     "crates/iaf-tools/src/training.rs",
     "crates/iaf-tools/src/combat_log.rs",
     "crates/iaf-tools/src/course.rs",
+    "crates/iaf-tools/src/calls.rs",
+    "crates/iaf-tools/src/roads.rs",
+    "crates/iaf-tools/src/scenery.rs",
+    "crates/iaf-tools/src/scenery/cut.rs",
+];
+/// The training course built into iaf-tools (course.rs), for the steps that take its words: the instructor's clips
+/// (`own`), the lessons' briefings (`missions`). The other sim steps hold course.rs and read none of it.
+const COURSE: &[&str] = &[
     "modern-iaf/data/training/course.json",
     "modern-iaf/data/training/lessons/ground.json",
-    "crates/iaf-tools/src/calls.rs",
     "modern-iaf/data/training/lessons/pattern.json",
     "modern-iaf/data/training/lessons/navigation.json",
     "modern-iaf/data/training/lessons/formation.json",
@@ -140,6 +147,9 @@ const SIM: &[&str] = &[
     "modern-iaf/data/training/lessons/air_to_air.json",
     "modern-iaf/data/training/lessons/ground_attack.json",
     "modern-iaf/data/training/lessons/threats.json",
+];
+/// The check rides' missions built into course.rs: `missions` compiles them.
+const CHECKS: &[&str] = &[
     "modern-iaf/data/missions/f16d_ground_check.json",
     "modern-iaf/data/missions/f16i_ground_check.json",
     "modern-iaf/data/missions/f35i_ground_check.json",
@@ -180,8 +190,6 @@ const SIM: &[&str] = &[
     "modern-iaf/data/missions/f35i_threats_check.json",
     "modern-iaf/data/missions/f15i_threats_check.json",
     "modern-iaf/data/missions/f15c_threats_check.json",
-    "crates/iaf-tools/src/roads.rs",
-    "crates/iaf-tools/src/scenery.rs",
 ];
 /// What the sounds, keys and cockpits take besides: the map frame and the Epic Fury box of the cockpit's map, the
 /// aircraft's flight sections, `image` for the gun's flash.
@@ -211,6 +219,7 @@ const SIM_TERRAIN: &[&str] = &[
     "crates/iaf-tools/src/roads.rs",
     "crates/iaf-tools/src/sim_files.rs",
     "crates/iaf-tools/src/scenery.rs",
+    "crates/iaf-tools/src/scenery/cut.rs",
     "crates/iaf-tools/src/sim_bases.rs",
     "crates/iaf-tools/src/sim_coast.rs",
     "crates/iaf-tools/src/itm.rs",
@@ -268,9 +277,9 @@ pub(crate) const STEP_SOURCES: &[(&str, &[&[&str]])] = &[
     // The Epic Fury map: the theatre's module (its submodule reads its parts) and its own.
     ("sim-terrain-iran", &[BASE, SIM_TERRAIN, &["crates/iaf-tools/src/sim_terrain/iran.rs"]]),
     ("sim-db", &[BASE, SIM]),
-    ("sim-own", &[BASE, SIM, OWN]),
+    ("sim-own", &[BASE, SIM, COURSE, OWN]),
     ("sim-airbases", &[BASE, SIM]),
-    ("sim-missions", &[BASE, SIM, MISSIONS]),
+    ("sim-missions", &[BASE, SIM, COURSE, CHECKS, MISSIONS]),
     ("sim-scenery", &[BASE, SIM, &["crates/iaf-tools/src/sim_scenery.rs"]]),
     ("sim-fm", &[&["crates/iaf-tools/src/sim_fm0.rs"]]),
     ("sim-models", &[BASE, F15, RAAM]),
@@ -821,6 +830,7 @@ mod tests {
                 "sim-scenery" => &[
                     "crates/iaf-tools/src/sim_scenery.rs",
                     "crates/iaf-tools/src/scenery.rs",
+                    "crates/iaf-tools/src/scenery/cut.rs",
                     "crates/iaf-tools/src/roads.rs",
                 ],
                 _ => &["crates/iaf-tools/src/convert.rs"],
@@ -837,8 +847,13 @@ mod tests {
                     // The pins say which package is on the server, and decide no step's output: in the rows, each new
                     // package would make every step that holds sim_scenery.rs run again. The cut beside them gives
                     // what the extracts give, whose hashes the airbases' stamp holds.
+                    // The course's data counts for the steps that take its words (COURSE, CHECKS).
+                    let unread = dep.starts_with("modern-iaf/data/training/")
+                        && !["sim-own", "sim-missions"].contains(id)
+                        || dep.starts_with("modern-iaf/data/missions/") && *id != "sim-missions";
                     let covered = dep == "crates/iaf-tools/src/progress.rs"
                         || dep.starts_with("crates/iaf-tools/data/ground/")
+                        || unread
                         || set.iter().any(|s| dep == *s || dep.starts_with(&format!("{s}/")));
                     assert!(covered, "{id}: {f} reaches {dep}, not in its row");
                 }
@@ -871,6 +886,12 @@ mod tests {
             differs("sim-terrain-iran", iran) && differs("sim-terrain-iran", "crates/iaf-tools/src/sim_terrain.rs")
         );
         assert!(["sim-terrain", "sim-scenery", "sim-airbases", "sim-missions"].iter().all(|id| !differs(id, iran)));
+        // A lesson's words redo the instructor's clips and the missions' briefings, a check ride its missions alone.
+        let rerun = |path: &str| -> Vec<&'static str> {
+            STEP_SOURCES.iter().map(|(id, _)| *id).filter(|id| differs(id, path)).collect()
+        };
+        assert_eq!(rerun("modern-iaf/data/training/lessons/pattern.json"), ["sim-own", "sim-missions"]);
+        assert_eq!(rerun("modern-iaf/data/missions/f16d_ground_check.json"), ["sim-missions"]);
         // The voices step (`iaf-sim voices`) is the clip makers' tool: no step's code.
         let voices = "crates/iaf-tools/src/sim_voices.rs";
         assert!(SOURCES.iter().any(|(f, _)| *f == voices) && STEP_SOURCES.iter().all(|(id, _)| !differs(id, voices)));
@@ -902,7 +923,7 @@ mod tests {
     const DECIDES: &[(&str, u64, &[&str])] = &[
         (
             "sim-terrain",
-            0x5e0a81cb941c57f5,
+            0xbc3636151e8bc623,
             &[
                 "crates/iaf-tools/src/sim_terrain.rs",
                 "crates/iaf-tools/src/imagery.rs",
@@ -918,7 +939,7 @@ mod tests {
         ),
         (
             "sim-terrain-iran",
-            0x8b5d4632cb1e2d58,
+            0x0cad8efb72114363,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -939,7 +960,7 @@ mod tests {
         ),
         (
             "sim-airbases",
-            0x6b08417d921603e0,
+            0x1e6cb0c6e0f56767,
             &[
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",
@@ -954,10 +975,11 @@ mod tests {
         ),
         (
             "sim-scenery",
-            0x4167bf03f776e0cc,
+            0xe357528bfc9e7307,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",
+                "crates/iaf-tools/src/scenery/cut.rs",
                 "crates/iaf-tools/src/roads.rs",
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",

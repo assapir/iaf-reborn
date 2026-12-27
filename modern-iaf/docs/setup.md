@@ -251,7 +251,9 @@ holds steady through the step.
 
 Each step keeps a stamp, `assets/converted/modern-iaf/<step>.stamp`: the code that makes its output, the authored data it
 reads (each file's size and CRC-32) and the stamps of the steps it waits for. Paths are relative to the repo, so a stamp
-is the same in every checkout and on every system. The step runs again when the stamp would be another.
+is the same in every checkout and on every system. The training course is built into the code: a
+change to a lesson runs `sim-own` (the instructor's clips) and `sim-missions` (the briefings) again, a change to a check
+ride's mission only `sim-missions`. The step runs again when the stamp would be another.
 
 - **The code.** The short steps hold a fingerprint of their source files (`stamp::STEP_SOURCES`). The long ones (both
   terrains, the airbases, the scenery) hold a number, `rules N` (`stamp::RULES`): a code change that makes the same files

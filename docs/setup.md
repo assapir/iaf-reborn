@@ -58,16 +58,18 @@ and each step uses every core inside.
 | `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am (reborn's), and Modern IAF's Ra'am with its pictures in `assets/converted/own/planes/f15i/` (its front view is the Ra'am's Arming art: docs/f15i.md §7.1; docs/aircraft-models.md §6, §6.7) |
 | `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases (`mapi2015-fetch` nothing) | `assets/source/imagery/ready`: the photos ready-made ([imagery-package.md](imagery-package.md)), or their sources; `assets/converted/imagery` |
 | `imagery-refresh` | airbases | the imagery layers on disk that were not chosen, their units made under older rules converted again (`--refresh-imagery`, after a restore from a mirror; docs/imagery.md §2) |
-| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1). From our copies first, then the sources' own servers ([imagery-package.md](imagery-package.md)) |
-| `scenery` | mapi2015, sentinel2 (when chosen), scenery-fetch, missions, objects, airbases | `assets/converted/roads`: the theatre's road layer (docs/scenery.md §6); `assets/converted/scenery`: the chosen kinds, buildings and trees, buildings only or trees only (docs/scenery.md §1.6) |
+| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1). Ready-made when that is the smaller download, else from our copies, then the sources' own servers ([imagery-package.md](imagery-package.md) §2.1) |
+| `roads` | scenery-fetch, missions, airbases | `assets/converted/roads`: the theatre's road layer (docs/scenery.md §6) |
+| `scenery` | mapi2015, sentinel2 (when chosen), scenery-fetch, missions, objects, airbases | `assets/converted/scenery`: the chosen kinds, buildings and trees, buildings only or trees only (docs/scenery.md §1.6) |
 | `bc1` | theatre, the imagery steps | a BC1 `.dds` beside each colour tile (docs/rendering.md §1.5) |
-| `guide-shots` | the conversions and imagery | the pilot guides' pictures by day |
+| `guide-shots` | the conversions (`fonts`, `cockpits` and `extras` too) and the imagery | the pilot guides' pictures by day |
 | `guides` | guide-shots, scenery | their pictures by night, which show the city lights, and the PDFs |
 
 "The install" is `patch` when a patch is given, else `extract`. A failed required step stops the setup; the steps
 that wait for it do not run. `launcher`, `textures`, `models`, the imagery, `bc1`, the scenery and the guides are optional: their failure stops only
-the optional steps that wait for them. A required step waits for an optional one to end, not to succeed, and the guides wait for the scenery the same way: `arm` runs
-after a failed or offline `models` and leaves only the F-15I's art out.
+the optional steps that wait for them. A required step waits for an optional one to end, not to succeed, and `guides` waits for the scenery and
+`guide-shots` the same way: `arm` runs after a failed or offline `models` and leaves only the F-15I's art out, and a
+failed picture by day leaves the pictures by night and the PDFs to be made.
 
 `textures` (`iaf_tools::thirdparty`, CLI `iaf-textures`) fetches each material of `thirdparty::LISTS` with curl
 into `assets/source/ambientcg` (kept under the zip's own name), checks the zip against the pinned SHA-256 and packs
@@ -139,6 +141,37 @@ Add an extra, for example `--imagery sentinel2`, and only its steps and the step
 On each start the game offers to run the steps whose stamps no longer hold (Extras → "Updates on start"):
 [release.md](release.md) §7.2.
 
+### How long it takes
+
+Measured on 27 December 2026 on a Windows PC with nothing else running (Core i5-6600K, 4 threads): the whole setup with
+both photos, the scenery and the guides, every download already on the disk. "Before" is the setup of 25 December 2026.
+Steps run side by side, so their times add up to more than the whole.
+"Now" is this version's setup code in the game bundle of 25 December. That bundle's 3D cockpit does not fit the newer
+library, so the four F-16 and F-16I 3D cockpit pictures were not made; the second run's half minute went on trying them
+again.
+
+| step | before, minutes | now, minutes |
+|---|---|---|
+| the game's own conversions | 0.8 | 0.8 |
+| `theatre` | 1.3 | 1.4 |
+| `airbases` | 0.6 | 0.6 |
+| `models` | 0.4 | 0.4 |
+| `mapi2015` | 71.5 | 62.3 |
+| `sentinel2` | 28.4 | 44.5, beside `mapi2015` and `roads` |
+| `roads` | in `scenery` | 5.9, beside the photos |
+| `scenery` | 53.5 | 48.6 |
+| `bc1` | 33.3 | 28.9 |
+| `guide-shots` and `guides` | 33.3 | 19.8 and 2.8 |
+| **the whole setup** | **127** | **116** |
+| **setup again, nothing changed** | | **0.5** |
+
+The results are the same files: of 114 039, 113 730 are byte for byte equal. The others are the guides' pictures and
+PDFs: the clouds in the pictures are random, and the four pictures above are missing. The photos, the scenery and the compressed tiles are computing work on every core, so a
+processor with more cores shortens them.
+
+**Tested and dropped (27 December 2026)**: a faster blur in `imagery.rs` for the photos. It saved 4 % of the processor
+time, and `imagery.rs` is a source of `theatre` and `airbases`, so everyone's next setup would have made both again.
+
 ### A step's sources
 
 New code redoes only the steps whose sources changed, and the steps that wait for them. Each stamped step lists its
@@ -176,7 +209,7 @@ exists, and that a row holds everything its files name (`crate::…`, `iaf_forma
 
 The imagery steps keep their own marks per work unit instead: a run converts only the units that are missing or
 were made under older rules, and is up to date when there are none. `scenery-fetch` is up to date when every file has
-its `.ok` mark, `scenery` when its manifest's `made_from` matches (docs/scenery.md §1.5). The guides decide per
+its `.ok` mark, `roads` and `scenery` when their manifests' `made_from` matches (docs/scenery.md §1.5). The guides decide per
 picture.
 
 The downloads (`scenery-fetch`, `textures`, the Survey sheets) treat a transfer under 1 kB/s for 60 s as a stall and

@@ -282,6 +282,8 @@ Details:
     sheets + `gdal_translate` to an ENVI temp file, ≈ 0.4 GB, deleted after the unit; black where no sheet is).
   - A unit takes ≈ 2 min on one thread (≈ 1.5 s per level-1 node: warp, rules, blurs over 1536² px with the
     margins).
+  - A run works on 4 units at once (2 from the ready-made tiles) and spreads their nodes over `--threads` threads
+    (4 when not given; setup gives every core).
 - **Level 1** (2.5 m/px, the source's 2 m): the runtime draws level-1 layer nodes as they are (§5).
 - **Incremental** (§2, step 7): after downloading more sheets, re-run `tools/setup-cli.sh --imagery mapi2015` (or the
   command above); it redoes the units whose sheet set changed and rebuilds the coarser levels. Incomplete downloads

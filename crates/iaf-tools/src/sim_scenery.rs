@@ -27,6 +27,7 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 
 use crate::progress::{Progress, check};
+use crate::scenery::cut::{self, Cut};
 use crate::scenery::{self, Env, Kinds, NodeIn, Sources};
 use crate::sim_terrain::Meta;
 use crate::thirdparty::{self, Download, is_heights};
@@ -88,7 +89,7 @@ fn tile_geo(file: &str) -> Option<[f64; 4]> {
 /// JSON: `[{"kind", "en", "he", "x", "y"}]` (UTM 36N metres; `en` = `name:en`, else `name`; `he` = `name:he`, else
 /// `name`), a place in two extracts once. Answers how many.
 pub fn places(pbfs: &[PathBuf], geo: [f64; 4], out: &Path) -> Result<usize> {
-    places_in(pbfs, geo, &sim_bases::utm36n, out)
+    places_in(pbfs, geo, &sim_bases::utm36n, out, &out.with_extension("geojsonl"))
 }
 
 /// The towns' names in `out` from the road extracts `files`, whenever `out` is missing (the step's stamps leave it out)
@@ -104,27 +105,44 @@ fn places_from(files: &[(Download, &Path)], geo: [f64; 4], out: &Path, pr: &dyn 
     }
 }
 
+/// The places of an extract.
+pub(crate) fn places_cut() -> Cut {
+    let kinds = PLACE_KINDS.map(|k| format!("'{k}'")).join(",");
+    let filter = format!("place IN ({kinds})");
+    Cut { name: "places", layer: "points", filter, fields: "osm_id,name,place,other_tags" }
+}
+
 /// `places` with the position in the frame `to_engine` (lon, lat) -> (x, y) gives: the original's for its scenery step
-/// (scenery.rs `build`).
+/// (scenery.rs `build`). `work`: the extract's cut, then the list until it is whole; gone at the end.
 pub fn places_in(
     pbfs: &[PathBuf],
     geo: [f64; 4],
     to_engine: &dyn Fn(f64, f64) -> [f64; 2],
     out: &Path,
+    work: &Path,
 ) -> Result<usize> {
-    let work = out.with_extension("geojsonl");
     let mut seen = std::collections::HashSet::new();
     let mut list = vec![];
-    let kinds = PLACE_KINDS.map(|k| format!("'{k}'")).join(",");
+    let of = places_cut();
     for pbf in pbfs {
-        let _ = std::fs::remove_file(&work);
-        let filter = format!("place IN ({kinds})");
-        scenery::run(scenery::ogr_cut(pbf, "points", &filter, "osm_id,name,place,other_tags", geo, &work))?;
-        for v in scenery::geojsonl(&work)? {
+        let _ = std::fs::remove_file(work);
+        let made = pbf.join(format!("{}.gz", of.name));
+        let made = if cut::is_cut(pbf) {
+            made
+        } else {
+            scenery::run(scenery::ogr_cut(pbf, of.layer, &of.filter, of.fields, geo, work))?;
+            work.to_path_buf()
+        };
+        for v in scenery::features(&made)? {
+            let v = v?;
             let pr = &v["properties"];
             let (Some(name), Some(kind)) = (pr["name"].as_str(), pr["place"].as_str()) else { continue };
             let c = &v["geometry"]["coordinates"];
             let (Some(lon), Some(lat)) = (c[0].as_f64(), c[1].as_f64()) else { continue };
+            // A ready-made cut holds a wider box.
+            if lon < geo[0] || lon > geo[2] || lat < geo[1] || lat > geo[3] {
+                continue;
+            }
             if !seen.insert(pr["osm_id"].as_str().unwrap_or(name).to_string()) {
                 continue;
             }
@@ -136,8 +154,11 @@ pub fn places_in(
             );
         }
     }
-    let _ = std::fs::remove_file(&work);
-    std::fs::write(out, serde_json::to_string(&list)?)?;
+    // Whole or not at all: a file cut short by a full disk would stay, as only a missing one is made.
+    std::fs::write(work, serde_json::to_string(&list)?)?;
+    // Copied when a linked folder puts the two on different disks.
+    std::fs::rename(work, out).or_else(|_| std::fs::copy(work, out).map(drop))?;
+    let _ = std::fs::remove_file(work);
     Ok(list.len())
 }
 

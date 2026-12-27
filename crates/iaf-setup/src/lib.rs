@@ -30,7 +30,9 @@ pub use sim::{
     sim_expected, sim_ground, sim_optional, sim_plan, sim_preview, sim_remove, sim_run, sim_terrain_fetch,
     survey_sheets,
 };
-pub use steps::{COCKPITS, KEPT, OUTPUTS, SIM_CONVERTED, disk_bytes, imagery_stale, photo_size, uninstall};
+pub use steps::{
+    COCKPITS, KEPT, OUTPUTS, SIM_CONVERTED, disk_bytes, imagery_stale, photo_size, scenery_download, uninstall,
+};
 
 /// The Hebrew content: the Hebrew retail CD (everything translated), or the preflight.us packs.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -163,18 +165,25 @@ pub fn plan(inputs: &Inputs) -> Vec<Step> {
         let (fetch, make) = match (k.buildings, k.trees) {
             (true, false) => (
                 "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights; about 373 MB; the rest of the theatre 1522 MB; the other countries' OpenStreetMap 366 MB)",
-                "scenery: buildings over the Survey 2 m layer and the rest of the theatre; the theatre's roads",
+                "scenery: buildings over the Survey 2 m layer and the rest of the theatre",
             ),
             (false, true) => (
                 "scenery: sources (OpenStreetMap, ETH canopy; about 267 MB; the rest of the theatre 294 MB; the other countries' OpenStreetMap 366 MB)",
-                "scenery: trees over the Survey 2 m layer and the rest of the theatre; the theatre's roads",
+                "scenery: trees over the Survey 2 m layer and the rest of the theatre",
             ),
             _ => (
                 "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights, ETH canopy; about 520 MB; the rest of the theatre 1816 MB; the other countries' OpenStreetMap 366 MB)",
-                "scenery: buildings and trees over the Survey 2 m layer and the rest of the theatre; the theatre's roads",
+                "scenery: buildings and trees over the Survey 2 m layer and the rest of the theatre",
             ),
         };
         add("scenery-fetch", fetch, false, &[]);
+        // Beside the photos: the roads read none of them.
+        add(
+            "roads",
+            "roads: the theatre's roads and railways (OpenStreetMap)",
+            false,
+            &["scenery-fetch", "missions", "airbases"],
+        );
         // After Sentinel-2 when it is made: the theatre's cells stand where it shows (docs/scenery.md §1.7).
         add("scenery", make, false, &["mapi2015", "sentinel2", "scenery-fetch", "missions", "objects", "airbases"]);
     }
@@ -187,8 +196,21 @@ pub fn plan(inputs: &Inputs) -> Vec<Step> {
     after.extend(&last);
     add("bc1", "terrain: colour tiles pre-compressed (BC1 with mipmaps, docs/rendering.md §1.5)", false, &after);
     if inputs.guides {
-        let mut after =
-            vec!["briefings", "reference", "menu", "arm", "keys", "aircraft", "objects", "airbases", "icon"];
+        // Every step that writes a file the pictures' stamps list (`guides::shown`): one half written would be in them.
+        let mut after = vec![
+            "fonts",
+            "cockpits",
+            "briefings",
+            "reference",
+            "menu",
+            "arm",
+            "keys",
+            "aircraft",
+            "objects",
+            "airbases",
+            "extras",
+            "icon",
+        ];
         after.extend(last);
         add("guide-shots", "pilot guides: pictures by day", false, &after);
         // The city lights in the night pictures are the scenery's last output.
@@ -343,7 +365,8 @@ pub fn time_left(steps: &[Pace]) -> Left {
 
 /// Runs `steps` (from `plan`) as a dependency graph: a step starts once every step it waits for is done or up to date;
 /// independent steps run at once; a required step waits for an optional one to end, not to succeed (an optional
-/// step's failure stops only itself and the optional steps after it), and so do the guides for the scenery. A step whose stamp matches is up to date unless `redo(id)` (redo all: `&|_| true`). A required step's failure
+/// step's failure stops only itself and the optional steps after it), and so do the guides for the scenery and
+/// for a picture by day that failed. A step whose stamp matches is up to date unless `redo(id)` (redo all: `&|_| true`). A required step's failure
 /// sets `cancel` (the other running steps stop at their next item); setting `cancel` stops the run the same way.
 /// Returns every step's final state, in `steps`' order.
 pub fn run(
@@ -453,10 +476,14 @@ pub(crate) fn run_graph(
                     continue;
                 }
                 // Past a failure of the step: a required one past an optional one (arm past models), the guides past
-                // the scenery (night pictures without city lights).
-                let past = |a: &Step| step.required && !a.required || (step.id, a.id) == ("guides", "scenery");
-                let deps: Vec<(bool, &State)> =
-                    step.after.iter().filter_map(|a| index.get(a).map(|&i| (past(&steps[i]), &snapshot[i]))).collect();
+                // the scenery (night pictures without city lights) and past a picture by day that failed.
+                let past = |a: &Step, s: &State| {
+                    step.required && !a.required
+                        || (step.id, a.id) == ("guides", "scenery")
+                        || (step.id, a.id) == ("guides", "guide-shots") && matches!(s, State::Failed(_))
+                };
+                let dep = |&i: &usize| (past(&steps[i], &snapshot[i]), &snapshot[i]);
+                let deps: Vec<(bool, &State)> = step.after.iter().filter_map(|a| index.get(a).map(dep)).collect();
                 let ok = |&(past, d): &(bool, &State)| d.ok() || past && d.finished();
                 if cancel.load(Ordering::Relaxed) {
                     set(k, State::Cancelled);
@@ -637,8 +664,11 @@ mod tests {
         assert_eq!(get("airbases").after, ["theatre"]);
         let shots = &get("guide-shots").after;
         assert!(shots.contains(&"sentinel2") && shots.contains(&"mapi2015") && !shots.contains(&"scenery"));
+        // Every step that writes what the pictures' stamps list ends first.
+        assert!(["extras", "cockpits", "fonts"].iter().all(|s| shots.contains(s)));
         assert_eq!(get("guides").after, ["guide-shots", "scenery"]);
         assert_eq!(get("scenery").after, ["mapi2015", "sentinel2", "scenery-fetch", "missions", "objects", "airbases"]);
+        assert_eq!(get("roads").after, ["scenery-fetch", "missions", "airbases"], "beside the photos");
         assert!(get("scenery-fetch").after.is_empty());
         assert!(get("scenery").title.starts_with("scenery: buildings and trees"), "both by default");
         let trees =
@@ -730,9 +760,19 @@ mod tests {
     fn an_optional_failure_blocks_only_optional_steps() {
         let step = |id, required, after: &[&'static str]| Step { id, title: id, required, after: after.to_vec() };
         let steps = [step("models", false, &[]), step("arm", true, &["models"]), step("extra", false, &["models"])];
-        let guides = [step("scenery", false, &[]), step("guides", false, &["scenery"])];
+        let guides = [
+            step("scenery", false, &[]),
+            step("guide-shots", false, &[]),
+            step("guides", false, &["guide-shots", "scenery"]),
+        ];
+        // Without the photos there are no pictures at all.
+        let blocked = [
+            step("models", false, &[]),
+            step("guide-shots", false, &["models"]),
+            step("guides", false, &["guide-shots"]),
+        ];
         let ex = |s: &Step, _: &dyn Progress| -> Result<Outcome> {
-            if s.id == "models" || s.id == "scenery" {
+            if ["models", "scenery", "guide-shots"].contains(&s.id) {
                 anyhow::bail!("offline");
             }
             Ok(Outcome::Done)
@@ -742,7 +782,9 @@ mod tests {
         assert_eq!(states[1].1, State::Done);
         assert_eq!(states[2].1, State::Blocked);
         let states = run_graph(&guides, &|_| false, &Quiet, &AtomicBool::new(false), &|_| Ok(None), &ex);
-        assert!(matches!(states[0].1, State::Failed(_)) && states[1].1 == State::Done, "{states:?}");
+        assert!(matches!(states[1].1, State::Failed(_)) && states[2].1 == State::Done, "{states:?}");
+        let states = run_graph(&blocked, &|_| false, &Quiet, &AtomicBool::new(false), &|_| Ok(None), &ex);
+        assert_eq!((&states[1].1, &states[2].1), (&State::Blocked, &State::Blocked));
     }
 
     /// A step its own check finds up to date is stamped (the scenery's made_from: the preview then says up to date);
@@ -827,7 +869,7 @@ mod tests {
         let more = Inputs { imagery: vec![Imagery::Sentinel2], ..first.clone() };
         assert_eq!(go(&more), ["bc1", "sentinel2"]);
         let scenery = Inputs { scenery: true, ..more.clone() };
-        assert_eq!(go(&scenery), ["scenery", "scenery-fetch"]);
+        assert_eq!(go(&scenery), ["roads", "scenery", "scenery-fetch"]);
         let he = Inputs {
             hebrew: Hebrew::Packs { brief: Some("b.zip".into()), menu: Some("m.zip".into()) },
             ..more.clone()

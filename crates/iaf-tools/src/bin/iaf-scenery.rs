@@ -8,6 +8,8 @@
 //! §1.7; `build` makes them too; `fetch` downloads their sources, each optional);
 //! `iaf-scenery roads <assets>` makes the road layer (`<assets>/converted/roads/roads.bin`, docs/scenery.md §6; `build`
 //! makes it too);
+//! `iaf-scenery cut <assets>` cuts the downloads into the ready-made sources (`<assets>/source/scenery/ready`,
+//! docs/imagery-package.md §2.1), which `iaf-ground pack scenery-sources` packs;
 //! `iaf-scenery tiles <assets>` lists the zoom-9 quadkeys the Survey 2 m layer touches (the tiles the list needs).
 
 use std::path::{Path, PathBuf};
@@ -17,8 +19,7 @@ use anyhow::{Context, Result, bail};
 use iaf_tools::progress::Stdout;
 use iaf_tools::{roads, scenery, thirdparty};
 
-const USAGE: &str =
-    "usage: iaf-scenery fetch|build|lights|theatre|roads|tiles <assets> [--kinds both|buildings|trees] [--near X,Y,KM]";
+const USAGE: &str = "usage: iaf-scenery fetch|build|lights|theatre|roads|cut|tiles <assets> [--kinds both|buildings|trees] [--near X,Y,KM]";
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -72,6 +73,7 @@ fn main() -> Result<()> {
                 println!("roads: up to date");
             }
         }
+        "cut" if args.len() == 2 => scenery::cut::make(&assets, &Stdout, &cancel)?,
         "tiles" if args.len() == 2 => {
             for q in scenery::quadkeys(Path::new(&assets))? {
                 println!("{q}");

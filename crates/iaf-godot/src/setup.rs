@@ -219,17 +219,12 @@ impl IafSetup {
         }
     }
 
-    /// The bytes the scenery's sources for `kinds` ("both", "buildings", "trees") download (the pinned sizes).
+    /// The bytes the scenery's sources for `kinds` ("both", "buildings", "trees") download (the pinned sizes, or the ready-made package's).
     #[func]
     fn scenery_download_bytes(kinds: GString) -> i64 {
         let k = iaf_tools::scenery::Kinds::parse(&kinds.to_string()).unwrap_or_default();
         // With the rest of the theatre's sources and the other countries' extracts (docs/scenery.md §1.1).
-        k.downloads()
-            .iter()
-            .chain(&k.theatre_downloads())
-            .chain(iaf_tools::thirdparty::ROADS)
-            .map(|d| d.bytes as i64)
-            .sum()
+        iaf_setup::scenery_download(k) as i64
     }
 
     /// The last run's inputs (setup.json's text), or "" before the first run.

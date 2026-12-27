@@ -26,7 +26,7 @@ use sha2::{Digest, Sha256};
 
 use crate::progress::{Progress, check, download_line, par_map, par_map_all};
 use crate::thirdparty::{Download, fetch_files, fetch_into, file_done, sha256_file};
-use crate::{imagery_tiles, log, sim_scenery, sim_terrain};
+use crate::{imagery_tiles, log, scenery, sim_scenery, sim_terrain};
 
 /// Where the packages are; `IAF_GROUND_URL` names another place (a test server, a `file://` folder), "off" none: all is
 /// built here.
@@ -62,11 +62,20 @@ pub enum Kind {
     Survey,
     /// The Sentinel-2 composite.
     Sentinel2,
+    /// What the 1998 game's scenery and roads read of their sources (`scenery::cut`).
+    ScenerySources,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] =
-        [Kind::Israel, Kind::Iran, Kind::Scenery, Kind::SurveyBases, Kind::Survey, Kind::Sentinel2];
+    pub const ALL: [Kind; 7] = [
+        Kind::Israel,
+        Kind::Iran,
+        Kind::Scenery,
+        Kind::SurveyBases,
+        Kind::Survey,
+        Kind::Sentinel2,
+        Kind::ScenerySources,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -76,6 +85,7 @@ impl Kind {
             Kind::SurveyBases => "survey-bases",
             Kind::Survey => "survey",
             Kind::Sentinel2 => "sentinel2",
+            Kind::ScenerySources => "scenery-sources",
         }
     }
 
@@ -91,6 +101,7 @@ impl Kind {
             Kind::SurveyBases => "source/imagery/ready/survey-bases",
             Kind::Survey => "source/imagery/ready/survey",
             Kind::Sentinel2 => "source/imagery/ready/sentinel2",
+            Kind::ScenerySources => scenery::cut::READY,
             _ => "converted/terrain/israel",
         }
     }
@@ -115,6 +126,7 @@ impl Kind {
             }
             Kind::Scenery => ["scenery", "roads", "places.json"].map(String::from).to_vec(),
             Kind::SurveyBases | Kind::Survey | Kind::Sentinel2 => ["t", "meta.json"].map(String::from).to_vec(),
+            Kind::ScenerySources => ["osm", "ms", "ghs", "eth", "meta.json"].map(String::from).to_vec(),
         }
     }
 
@@ -130,8 +142,9 @@ impl Kind {
             Kind::Scenery => include_str!("../data/ground/LICENCE_scenery.txt"),
             Kind::SurveyBases | Kind::Survey => include_str!("../data/ground/LICENCE_survey.txt"),
             Kind::Sentinel2 => include_str!("../data/ground/LICENCE_sentinel2.txt"),
+            Kind::ScenerySources => include_str!("../data/ground/LICENCE_scenery-sources.txt"),
         };
-        format!("{own}{}", if matches!(self, Kind::Iran | Kind::Scenery) { CDLA } else { "" })
+        format!("{own}{}", if matches!(self, Kind::Iran | Kind::Scenery | Kind::ScenerySources) { CDLA } else { "" })
     }
 
     /// The licence text's name in the tree (two packages share the theatre's).
@@ -148,6 +161,7 @@ impl Kind {
                 json!({ "ground": sim_terrain::rules(airbases, zips), "scenery": sim_scenery::rules(airbases) })
             }
             Kind::SurveyBases | Kind::Survey | Kind::Sentinel2 => imagery_tiles::rules(),
+            Kind::ScenerySources => scenery::cut::rules(),
         }
     }
 }
@@ -184,6 +198,7 @@ impl Pin {
             Kind::SurveyBases => include_str!("../data/ground/survey-bases.json"),
             Kind::Survey => include_str!("../data/ground/survey.json"),
             Kind::Sentinel2 => include_str!("../data/ground/sentinel2.json"),
+            Kind::ScenerySources => include_str!("../data/ground/scenery-sources.json"),
         };
         Pin::parse(kind, text, &base()?)
     }
@@ -545,6 +560,8 @@ pub fn pack(kind: Kind, assets: &Path, data: &Path, out: &Path, on: Option<&Path
             _ => 0,
         };
         ensure!(all.len() == want, "made from {} of the {want} Survey sheets", all.len());
+    } else if kind == Kind::ScenerySources {
+        ensure!(scenery::cut::finished(&tree), "{}: not finished: run iaf-scenery cut", tree.display());
     } else if kind != Kind::Iran {
         ensure!(zips.len() == SHEETS, "the ground was built from {} of the {SHEETS} Survey sheets", zips.len());
         let ground = Kind::Israel.rules(&airbases, &zips);
@@ -649,8 +666,12 @@ fn write_package(
         let (mut list, mut bytes) = (Vec::new(), 0);
         for (rel, f) in files {
             let b = std::fs::read(f)?;
-            // The photos are JPEG: zstd took 0.2 % off them.
-            let method = if rel.ends_with(".jpg") { CompressionMethod::Stored } else { CompressionMethod::Deflated };
+            // The photos are JPEG (zstd took 0.2 % off them), the cuts gzip.
+            let method = if rel.ends_with(".jpg") || rel.ends_with(".gz") {
+                CompressionMethod::Stored
+            } else {
+                CompressionMethod::Deflated
+            };
             z.start_file(rel, SimpleFileOptions::default().compression_method(method))?;
             z.write_all(&b)?;
             list.push(json!([rel, b.len(), format!("{:x}", Sha256::digest(&b))]));
@@ -769,21 +790,17 @@ fn attribution(kind: Kind) -> Vec<&'static str> {
     const DEM90: &str = "produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved";
     const DEM90_LIABILITY: &str = "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM™-90";
     const OSM: &str = "© OpenStreetMap contributors (openstreetmap.org/copyright), ODbL 1.0";
+    const GHS: &str = "GHS-BUILT-H R2023A, European Commission, Joint Research Centre (JRC)";
+    const CANOPY: &str = "Global Canopy Height 2020, Lang et al., ETH Zürich (EcoVision Lab), CC BY 4.0";
     const MS: &str = "Microsoft Global ML Building Footprints, release 2026-02-03 (CDLA-Permissive-2.0), github.com/microsoft/GlobalMLBuildingFootprints";
     let [dem, sentinel, survey] = ATTRIBUTION;
     match kind {
         Kind::Israel => vec![dem, DEM_LIABILITY, sentinel, survey, OSM],
         Kind::Iran => vec![dem, DEM_LIABILITY, DEM90, DEM90_LIABILITY, sentinel, OSM, MS],
-        Kind::Scenery => vec![
-            OSM,
-            MS,
-            "GHS-BUILT-H R2023A, European Commission, Joint Research Centre (JRC)",
-            "Global Canopy Height 2020, Lang et al., ETH Zürich (EcoVision Lab), CC BY 4.0",
-            survey,
-            sentinel,
-        ],
+        Kind::Scenery => vec![OSM, MS, GHS, CANOPY, survey, sentinel],
         Kind::SurveyBases | Kind::Survey => vec![survey],
         Kind::Sentinel2 => vec![sentinel],
+        Kind::ScenerySources => vec![OSM, MS, GHS, CANOPY],
     }
 }
 
