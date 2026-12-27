@@ -238,6 +238,10 @@ func stores() -> void:
 	p.lay.show(0, "WPN-S")
 	p._refresh()
 	await frames(2)
+	var pre: int = w.pre_index
+	p._press("WPN-S", "STEP")
+	check(w.pre_index != pre, "the WPN-S's STEP: the next PRE target (%d to %d)" % [pre, w.pre_index])
+	w.pre_index = pre
 	_key(KEY_A, "S")
 	var t: int = w.stores.current_type()
 	var before: int = w.stores.total(t, w.stores.current_name())

@@ -10,7 +10,7 @@
 # right, with the pilot's body's cost (_body_cost). C3D_ONLY=hud: only ahead, looking up 8° (the HUD's frame against the
 # sky) and ahead zoomed in to the true size. C3D_HUD=original: the original HUD (default the Real HUD). C3D_ALL=1: every
 # graphics option at its best (_showcase_shot.gd AFTER), as a player with everything on sees it. C3D_SIM=1: Modern IAF's
-# cockpits (modern-iaf/sim_settings.gd on its own cockpit dirs, `iaf-sim own`'s, test_cockpit_no_panel.gd), files named
+# cockpits (modern-iaf/sim_settings.gd on its own cockpit dirs, `iaf-sim own`'s), files named
 # sim; run it with --path modern-iaf (the sim's strings and fonts) and it flies over the sim's theatre (_sim_spec).
 # C3D_SET=key=value,…: Settings for the run (as _cockpit_show_shot.gd's SHOW_SET), e.g.
 # C3D_SET=briefing_map=modern,real_mfds=real for the Extras' OpenStreetMap map and real MFDs.
@@ -39,11 +39,6 @@ func run() -> void:
 		return
 	out = OS.get_environment("SHOW_OUT")
 	DirAccess.make_dir_recursive_absolute(out)
-	# Under --path modern-iaf the autoload already is the sim's Settings (set_script again would drop its timed log).
-	var sim_already: bool = settings().own_dir().ends_with("converted/own")
-	if OS.get_environment("C3D_SIM") == "1" and not sim_already:  # first: the new script starts from its defaults
-		var t: GDScript = load("res://../tests/godot/test_cockpit_no_panel.gd")
-		t.use_sim_settings(settings(), settings().assets_dir().path_join("converted/own/cockpits"))
 	var two_d := OS.get_environment("C3D_LOOK") == "2d"
 	look = "sim" if OS.get_environment("C3D_SIM") == "1" else ("2d" if two_d else "3d")
 	if OS.get_environment("C3D_ALL") == "1":  # every graphics option at its best (_showcase_shot.gd AFTER): as played

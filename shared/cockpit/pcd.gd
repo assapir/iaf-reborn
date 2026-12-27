@@ -56,8 +56,8 @@ const FORMAT_OF := {
 const OLD_FORMATS := ["TSD-1", "TSD-2", "TSD-3", "SRCH", "SMS", "TFLIR", "TWD", "EFI", "ICAWS", "FUEL", "ENG"]
 ## Ours, the modern F-35I's events through the weapons (player_weapons.gd mfd_event): the SMS's DOORS, the WPN-S's PRE
 ## step; the F-16 MFD's GPS PRE / VIS and PROF (f16_mfd.gd), the TGP's CZ.
-const DOORS_EVENT := -6
-const PRE_STEP_EVENT := -7
+const DOORS_EVENT := -50
+const PRE_STEP_EVENT := -51
 
 var cockpit: Control
 var layer := 0

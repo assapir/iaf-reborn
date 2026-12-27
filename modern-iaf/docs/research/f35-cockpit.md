@@ -97,7 +97,7 @@ with that camera: [docs/f35i.md](../../../docs/f35i.md) §4.1 "Knee wells".
 | P12 | (none read) | knob | continuous | — | barometric setting (the simulator) | SFD's upper right corner | medium (kind); low (function) | [^bsda][^cf1][^ife] |
 | P13 | ALIGN | small push button | push | spring | aligns the SFD's attitude | along the SFD's bottom edge, left | medium | [^bsda][^ife] |
 | P14 | BRT | small push button | push | spring | SFD brightness | along the SFD's bottom edge, right | medium | [^bsda][^ife] |
-| P15 | PEDAL ADJ | round handle, legend on its face | pull and turn (inferred) | — | adjusts the rudder pedals fore and aft | foot of the pedestal | high | [^bsda][^cf1] |
+| P15 | PEDAL ADJ | pale oval handle, legend up its length | pull and turn (inferred) | — | adjusts the rudder pedals fore and aft | a recess on the pedestal's left edge, under the radios | high | [^bsda][^cf1] |
 
 ### 2.3 Right forward panel (right of the PCD)
 
@@ -341,6 +341,8 @@ ejection D-ring, S2 SAFE/ARM/MOH, S3 seat height, S4 canopy MDC handle.
 Since 2026-11-16 (finish list C1b) our model carries every control above at the place listed in §2, each a moving
 part with its positions; the 21 invented console switches and the standby display's eight side buttons are gone
 ([f35i.md](../../../docs/f35i.md) §4.2 "The real controls"). The table above is the state before that change.
+The 3D cockpit also carries S5, the grab handles on the bow, and has the pickle button red at the top left of the
+stick's head (f35i.md §4.6).
 
 Inferred from the count: the real cockpit has about 48 physical controls and indicators outside the HOTAS (§2),
 against our 36 of which 20 have no real counterpart.

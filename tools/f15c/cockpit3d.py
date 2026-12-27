@@ -1414,31 +1414,7 @@ def bake_atlas(objs, baked):
     r.bake_fill(objs)
 
 
-def spread(objs):
-    """More of the atlas for what the pilot faces: each island whose faces look aft or up keeps its scale, the others
-    get 0.4 of it."""
-    for o in objs:
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        uv = bm.loops.layers.uv.active
-        left = set(bm.faces)
-        while left:
-            island, todo = [], [left.pop()]
-            while todo:
-                f = todo.pop()
-                island.append(f)
-                for a in f.loops:
-                    for b in a.edge.link_loops:
-                        if b.face in left and (a[uv].uv - b.link_loop_next[uv].uv).length_squared < 1e-12:
-                            left.remove(b.face)
-                            todo.append(b.face)
-            seen = sum(f.calc_area() * (f.normal.y < -0.4 or f.normal.z > 0.6) for f in island)
-            if seen < 0.5 * sum(f.calc_area() for f in island):
-                for f in island:
-                    for a in f.loops:
-                        a[uv].uv *= 0.4
-        bm.to_mesh(o.data)
-        bm.free()
+spread = kit.spread
 
 
 f35.bake_atlas = bake_atlas
@@ -1452,23 +1428,10 @@ TWO_SIDED = ("cockpit_baked", "hood_edge", "dial", "label", "f15e_yellow")
 
 
 def one_sided(doc):
-    for m in doc["materials"]:
-        if m["name"].split(".")[0] not in TWO_SIDED:
-            m.pop("doubleSided", None)
+    kit.one_sided(doc, TWO_SIDED)
 
 
-def own_node(doc, names, end, of=""):
-    """In each mesh whose node's name ends with `of`: the faces of the materials `names` in a node of their own (its
-    name + `end`) under it."""
-    mine = [i for i, m in enumerate(doc["materials"]) if m["name"].split(".")[0] in names]
-    for node in list(doc["nodes"]):
-        prims = doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node and node["name"].endswith(of) else []
-        own = [p for p in prims if p["material"] in mine]
-        if own and len(own) < len(prims):
-            doc["meshes"][node["mesh"]]["primitives"] = [p for p in prims if p["material"] not in mine]
-            doc["meshes"].append({"name": node["name"] + end, "primitives": own})
-            doc["nodes"].append({"name": node["name"] + end, "mesh": len(doc["meshes"]) - 1})
-            node.setdefault("children", []).append(len(doc["nodes"]) - 1)
+own_node = kit.own_node
 
 
 def finish(out):

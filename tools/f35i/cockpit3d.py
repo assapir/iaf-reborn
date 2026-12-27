@@ -31,6 +31,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import glb_ktx2  # noqa: E402
 import kit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import parts3d  # noqa: E402
+
+# The 3D cockpit's own parts and paints (parts3d.py) stand in for the panel art's where the two differ (export_glb).
+REAL = False
+
 OUT_DIR = sys.argv[sys.argv.index("--") + 1]
 # The panel strip is PANEL_HEIGHT rows (the originals' 352; ours taller since the panel sits lower, PANEL_DROP, down to
 # the standby display); the forward view shows its top PANEL_HEIGHT - MAIN_OFFSET_Y rows (140; the F-16's 162).
@@ -190,6 +196,8 @@ class Mats:
         for key, rgb in (("LIGHT000", (1.0, 0.62, 0.05)), ("LIGHT001", (1.0, 0.08, 0.04)), ("gear", (1.0, 0.1, 0.05))):
             self.lens[key] = m("lens_" + key, tuple(c * 0.10 for c in rgb), roughness=0.15, coat=0.5,
                                emission=(rgb, 0.0))
+        if REAL:
+            parts3d.materials(self, flat, 1.0 if PREVIEW else PRESENT_SCALE)
 
     def night(self, on):
         self.label.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.6 if on else 0.0
@@ -298,6 +306,8 @@ def build(mats, rail_3d=False):
     face = [(-rim, FACE_BOTTOM), (rim, FACE_BOTTOM), (rim, -0.125), (-rim, -0.125)]
     prism("face", [(x, (z - fz) * FZ) for x, z in face], face_m(0, fz, 0), -FACE_BACK - 0.03, -FACE_BACK, mats.panel,
           bevel=0.006)
+    if REAL:
+        parts3d.slats(mats)
     # The PCD (round 5, 2026-11-17, after the user's simulator photo: "pay attention to the shape of the display"): one
     # wide unit standing proud of the recessed face like a slab, in a thin dark bezel (PCD_BEZEL round the glass), its
     # lower outer corners cut off (PCD_CHAMFER: across, up), the glass flush in it with a thin raised lip. Until round 5
@@ -334,6 +344,8 @@ def build(mats, rail_3d=False):
         for k in range(6):
             kit.box(f"glare_vent{s}_{k}", (s * (0.095 + 0.014 * k), (cy + fy) / 2, dz + 0.0004),
                     (0.004, 0.065, 0.0016), mats.seal, rot=(0, 0, -s * 20.0), bevel=0)
+    if REAL:
+        parts3d.hood_sensor(mats, (cy + fy) / 2 + 0.03, dz)
     # The hood's flanks (round 6; the photo's light planes falling outboard from the hood's sides to the columns):
     # from the hood's side edge down to the consoles' columns' tops and the canopy rails, set back behind the display
     # unit, so beside the unit the face's rim shows and past it the flank, no flat panel. Until round 6 the face's
@@ -342,16 +354,19 @@ def build(mats, rail_3d=False):
         flank = [(s * (HOOD_HALF - 0.004), ly + 0.004, lz + 0.002), (s * (rim + 0.002), ly + 0.012, -0.36),
                  (s * 0.46, ly + 0.012, -0.36), (s * FLANK_TOP[0], FLANK_TOP[1], FLANK_TOP[2]),
                  (s * (HOOD_FAR_HALF + 0.016), fy + 0.006, lz - 0.016)]
-        sheet(f"hood_flank{s}", flank if s > 0 else flank[::-1], mats.panel)
+        sheet(f"hood_flank{s}", flank if s > 0 else flank[::-1], mats.hood if REAL else mats.panel)
 
     # Under the display (modern-iaf/docs/research/f35-cockpit.md §2.1-2.3): the centre pedestal, the left forward panel
     # and the lamps' housing; the controls' parts and positions in controls() / REG.
     z0, z1 = PED_TOP - 0.014, -0.49
     pbox(pane(0, (z0 + z1) / 2, PED_D), "pedestal", 0, 0, PED_W, (z0 - z1) * FZ, -0.07, 0, mats.housing, bevel=0.006)
     # Its lower block between the knees, stepped back and narrower, an access plate on it.
-    pbox(pane(0, (z1 + PED_FOOT) / 2, PED_D), "pedestal_foot", 0, 0, 0.16, (z1 - PED_FOOT) * FZ, -0.08, -0.012,
-         mats.housing, bevel=0.006)
-    insert(pane(0, -0.552, PED_D), "ped_foot", 0, 0, 0.12, 0.090, -0.012, mats)
+    if REAL:
+        parts3d.pedestal_foot(mats)
+    else:
+        pbox(pane(0, (z1 + PED_FOOT) / 2, PED_D), "pedestal_foot", 0, 0, 0.16, (z1 - PED_FOOT) * FZ, -0.08, -0.012,
+             mats.housing, bevel=0.006)
+        insert(pane(0, -0.552, PED_D), "ped_foot", 0, 0, 0.12, 0.090, -0.012, mats)
     # The top strip, leant back toward the eye, its wedge filling down to the housing's front.
     sm = strip_m()
     pbox(sm, "ped_strip_back", 0, 0, PED_W, 0.040, -0.05, -0.002, mats.housing, bevel=0.004)
@@ -369,10 +384,17 @@ def build(mats, rail_3d=False):
     # gear handle's slot. The right forward panel's two strips on the right ramp (round 4; until then a blanking insert).
     lm = lfwd_m()
     h = ramp_len(-1)
-    insert(lm, "lfwd_hook", 0, h / 2 - 0.022, 0.098, 0.030, 0.0, mats)
-    insert(lm, "lfwd_panel", 0, h / 2 - 0.041 - 0.100, 0.098, 0.200, 0.0, mats, screws=6)
+    if REAL:  # two strips, the inboard one up beside the display, the outboard one's top lower (the photos)
+        for n, u, top in (("lfwd_outboard", -0.027, h / 2 - 0.054), ("lfwd_inboard", 0.027, h / 2 - 0.008)):
+            foot = -h / 2 + 0.036
+            insert(lm, n, u, (top + foot) / 2, 0.045, top - foot, 0.0, mats, screws=6)
+    else:
+        insert(lm, "lfwd_hook", 0, h / 2 - 0.022, 0.098, 0.030, 0.0, mats)
+        insert(lm, "lfwd_panel", 0, h / 2 - 0.041 - 0.100, 0.098, 0.200, 0.0, mats, screws=6)
     for i, (x, _) in enumerate(RFWD):  # the right forward panel's two strips (controls())
-        insert(ramp_m(1, x), f"rfwd_strip{i}", 0, 0, 0.056, ramp_len(1) - 0.035, 0.0, mats, screws=6)
+        h = ramp_len(1) - 0.035
+        cut = 0.034 if REAL and i else 0.0  # the outboard one's top lower (the photos)
+        insert(ramp_m(1, x), f"rfwd_strip{i}", 0, -cut / 2, 0.056, h - cut, 0.0, mats, screws=6)
     placed(gear_m(), lambda: kit.box("gear_slot", (0, 0, 0.0005), (0.010, 2 * GEAR_TRAVEL + 0.016, 0.003), mats.seal,
                                    bevel=0.001))
 
@@ -413,6 +435,8 @@ def build(mats, rail_3d=False):
                   [(x - s * 0.010, y, z + 0.024) for x, y, z in rail])
         for i, p in enumerate(rail[2:-6:3]):
             screw_head(f"rail_bolt{s}_{i}", (p[0] - s * 0.030, p[1], p[2] + 0.006), 0.003, (0, -s * 90, 0), mats.alu)
+        if REAL:
+            parts3d.drilled(mats, s, rail)
         if rail_3d:  # the rails' front ends to the canopy's front, shown with the canopy up (`canopy_tips`, export_glb)
             whole = spline([(s * x, y, z) for x, y, z in RAIL], 60)
             tip = [q for q in whole if q[1] >= rail[-1][1] - 0.02]
@@ -426,13 +450,16 @@ def build(mats, rail_3d=False):
         side = [(CONSOLE_AFT, CZ - 0.105), (CONSOLE_AFT, top), (RAMP_FOOT[s], top), (yt, zt), (0.72, zt),
                 (0.72, CZ - 0.105)]
         xi, xo = CONSOLE_X
-        kit.sweep(f"console{s}", mats.panel, [(-y, z) for y, z in side], [(x, 0, 0) for x in sorted((s * xi, s * xo))],
+        kit.sweep(f"console{s}", mats.housing if REAL else mats.panel, [(-y, z) for y, z in side],
+                  [(x, 0, 0) for x in sorted((s * xi, s * xo))],
                   bevel=0.008, smooth=False)
         # The wall under the rail: one smooth plate swept along it from beside the eye (bc.py's carries it on behind)
         # down past the consoles (until 2026-11-09 fourteen stepped boxes, their seams showing looking aside).
-        kit.sweep(f"wall{s}", mats.panel, WALL_PROFILE, [p for p in rail if p[1] > -0.16])
+        # The 3D cockpit's own runs on behind as well, painted and shaded as the rest (bc.py's hidden with its frame).
+        kit.sweep(f"wall{s}", mats.panel, WALL_PROFILE, rail if REAL else [p for p in rail if p[1] > -0.16])
     if rail_3d:  # the canopy's bow, from rail to rail (bc.py's, on the lower rails), and its control lever
-        kit.sweep("canopy_arch", mats.rubber, ARCH_BAND, arch_path(), ref=(0, 1, 0))
+        parts3d.bow(mats, arch_path())
+        parts3d.wall_plates(mats)
         canopy_lever(mats)
     consoles(mats)
     hotas(mats)
@@ -727,6 +754,15 @@ def put_rocker(node, m, mats, prop, labels=("", "")):
             lab(m, t, 0, ly, mats, size=0.0030)
 
 
+def pedal_adj(pm, mats):
+    """The panel art's PEDAL ADJ: a round handle in frame `pm`."""
+    placed(pm, lambda: (kit.cyl("c_PEDAL_ADJ", (0, 0, 0.014), 0.017, 0.012, mats.hub, rot=(0, 0, 0), verts=28),
+                        kit.cyl("c_PEDAL_ADJ_stem", (0, 0, 0.004), 0.006, 0.008, mats.alu, rot=(0, 0, 0), verts=12)))
+    put_push("PEDAL_ADJ", pm, mats, "f35i/pedals/adjust", pull=True, travel=PULL_M,
+             parts=["c_PEDAL_ADJ", "c_PEDAL_ADJ_stem"])
+    lab(pm, "PEDAL ADJ", 0, 0.030, mats, size=0.0060)
+
+
 def controls(mats):
     """The forward controls (§2.1-2.3), the consoles' (§2.5, §2.6) and the side walls'; the seat's are seat_controls."""
     # §2.2 the centre pedestal: the top strip P1-P6 (leant back), the radios P7-P9 and MASTER ARM P10 on their insert,
@@ -739,7 +775,9 @@ def controls(mats):
         lab(at(sm, u, v, up), t, 0, 0, mats, size=size)
     put_rocker("HMD_BRT", at(sm, ux[0], -0.007, up), mats, "f35i/hmd/brt")
     put_rotary("HMD_MODE", at(sm, ux[1], -0.009, up), mats, "f35i/hmd/mode", ["OFF", "NIGHT", "AUTO", "DAY"],
-               deg=48.0, modelled=3.0, r=0.0058, size=0.0042, radius=0.0190)
+               deg=48.0, modelled=3.0, r=0.0058, size=0.0042, radius=0.0190,
+               # (OFF and DAY clear of the bar below, seen from the seat)
+               label_at=[(-0.0185, 0.0110), (-0.0077, 0.0174), (0.0077, 0.0174), (0.0185, 0.0110)] if REAL else None)
     put_rocker("VIDEO_BRT", at(sm, ux[2], -0.007, up), mats, "f35i/hmd/video-brt")
     put_rocker("VIDEO_CONT", at(sm, ux[3], -0.007, up), mats, "f35i/hmd/video-cont")
     put_rotary("MFD_MODE", at(sm, ux[4], -0.009, up), mats, "f35i/mfd/mode", ["NIGHT", "DAY"], deg=70.0,
@@ -774,11 +812,10 @@ def controls(mats):
     # PEDAL ADJ (P15): a round handle on the pedestal's foot under the radios (the photos), pulled toward the pilot
     # while held (its turn: inferred); until round 2 low on the pedestal between the feet.
     pm = pane(0, -0.556, PED_D - 0.012 + up)
-    placed(pm, lambda: (kit.cyl("c_PEDAL_ADJ", (0, 0, 0.014), 0.017, 0.012, mats.hub, rot=(0, 0, 0), verts=28),
-                        kit.cyl("c_PEDAL_ADJ_stem", (0, 0, 0.004), 0.006, 0.008, mats.alu, rot=(0, 0, 0), verts=12)))
-    put_push("PEDAL_ADJ", pm, mats, "f35i/pedals/adjust", pull=True, travel=PULL_M,
-             parts=["c_PEDAL_ADJ", "c_PEDAL_ADJ_stem"])
-    lab(pm, "PEDAL ADJ", 0, 0.030, mats, size=0.0060)
+    if REAL:
+        parts3d.pedal_adj(mats)
+    else:
+        pedal_adj(pm, mats)
 
     # §2.1 the left forward panel (lfwd_m: x across, y up the left console's ramp): HOOK/STOVL at the top under the
     # display's corner, then the outboard column (JETTISON, TOW MODE STATUS, PARKING BRAKE) and the inboard one (the
@@ -788,17 +825,23 @@ def controls(mats):
 
     def ll(t, u, v, size=0.0044):
         lab(at(lm, u, v, up), t, 0, 0, mats, size=size)
-    put_push("HOOK", at(lm, -0.030, hv - 0.022, up), mats, "f35i/hook", w=0.015, mat=mats.hat)
-    ll("HOOK", -0.009, hv - 0.022, 0.0046)
-    ll("LDG GEAR", 0.026, hv - 0.022, 0.0046)
+    if REAL:  # HOOK at the inboard strip's top (the photos)
+        put_push("HOOK", at(lm, 0.018, hv - 0.024, up), mats, "f35i/hook", w=0.013, mat=mats.hat)
+        ll("HOOK", 0.037, hv - 0.024, 0.0046)
+        for ch, i in zip("LDGGEAR", (0, 1, 2, 3.6, 4.6, 5.6, 6.6)):  # LDG GEAR down the slot's side (the mock-up's photo)
+            ll(ch, 0.042, hv - 0.075 + 0.004 * (3.3 - i), 0.0046)
+    else:
+        put_push("HOOK", at(lm, -0.030, hv - 0.022, up), mats, "f35i/hook", w=0.015, mat=mats.hat)
+        ll("HOOK", -0.009, hv - 0.022, 0.0046)
+        ll("LDG GEAR", 0.026, hv - 0.022, 0.0046)
     gv = hv - 0.075  # the gear slot's centre (gear_m)
     ll("UP", 0.042, gv + GEAR_TRAVEL, 0.0044)
     ll("DN", 0.042, gv - GEAR_TRAVEL, 0.0044)
-    ju, jv = -0.022, hv - 0.106
+    ju, jv = -0.027 if REAL else -0.022, hv - 0.106
     placed(at(lm, ju, jv, up), lambda: stripes("jett_plate", 0.036, mats))
     # Its positions' labels just over the striped plate (the photos), clear of the stripes.
     put_rotary("JETT_SEL", at(lm, ju, jv, up + 0.0015), mats, "f35i/weapons/jett-select", ["ALL", "EXT", "SEL"],
-               deg=45.0, modelled=1.0, r=0.0105, h=0.013, mat=mats.hub, ribs=16, size=0.0044,
+               deg=45.0, modelled=1.0, r=0.0125 if REAL else 0.0105, h=0.013, mat=mats.hub, ribs=16, size=0.0044,
                label_at=[(-0.016, 0.0235), (0, 0.0285), (0.016, 0.0235)])
     placed(at(lm, ju, jv, up + 0.0145), lambda: stripes("jett_cap_s", 0.0075, mats))
     put_push("EMER_JETT", at(lm, ju, jv, up + 0.0143), mats, "f35i/weapons/emer-jett", w=0.0085, round_=True,
@@ -815,8 +858,8 @@ def controls(mats):
     put_toggle("PARK_BRAKE", at(lm, ju, pv, up), mats, "f35i/brakes/parking", modelled=1.0, length=0.018)
     ll("PARKING", ju, pv + 0.026, 0.0044)
     ll("BRAKE", ju, pv + 0.0185, 0.0044)
-    ll("ON", ju + 0.017, pv + 0.008, 0.0044)
-    ll("OFF", ju + 0.018, pv - 0.010, 0.0044)
+    ll("ON", ju + (0.014 if REAL else 0.017), pv + 0.008, 0.0044)
+    ll("OFF", ju + (0.0145 if REAL else 0.018), pv - 0.010, 0.0044)
     av = tv + 0.004
     put_toggle("ALT_GEAR", at(lm, 0.030, av, up), mats, "f35i/gear/alt-extension", modelled=0.0, guard=mats.red)
     ll("ALT GEAR", 0.030, av + 0.019, 0.0044)
@@ -833,7 +876,7 @@ def controls(mats):
     am = at(ramp_m(1, RFWD[0][0]), 0, RFWD[0][1], up)
     placed(am, lambda: stripes("arec_plate", 0.030, mats))
     put_toggle("AUTO_RECOVERY", at(am, 0, -0.002, 0.0015), mats, "f35i/fcs/auto-recovery", modelled=1.0,
-               bat=mats.red, length=0.014)
+               bat=mats.red, length=0.020 if REAL else 0.014, tip=0.0048 if REAL else 0.0023)
     lab(am, "AUTO", 0, 0.033, mats, size=0.0062)
     lab(am, "REC", 0, 0.024, mats, size=0.0062)
     zm = at(ramp_m(1, RFWD[1][0]), 0, RFWD[1][1], up)
@@ -851,8 +894,13 @@ def controls(mats):
     plate("trim", -0.365, ty + 0.003, 0.11, 0.056)
     toggle("trim_rudder", -0.385, ty, mats)
     for s in (-1, 1):  # its wire-loop guards either side
-        kit.box(f"trim_loop{s}", (-0.385 + s * 0.0085, ty, CZ + 0.008), (0.0010, 0.014, 0.016), mats.alu,
-                bevel=0.0004)
+        if REAL:
+            loop = [(-0.385 + s * 0.0105, ty + 0.012 * math.cos(a), CZ + 0.017 * math.sin(a))
+                    for a in np.linspace(0, math.pi, 15)]
+            kit.sweep(f"trim_loop{s}", mats.buckle, kit.rounded_rect(0.0024, 0.0024, 0.0009), loop, ref=(1, 0, 0))
+        else:
+            kit.box(f"trim_loop{s}", (-0.385 + s * 0.0085, ty, CZ + 0.008), (0.0010, 0.014, 0.016), mats.alu,
+                    bevel=0.0004)
     put_push("FCS_RESET", top_m(-0.340, ty), mats, "f35i/fcs/reset", w=0.011)
     plate("outboard", -0.4375, 0.24, 0.058, 0.28)  # round 3: clear of the trim plate
     plate("eng", -0.410, 0.000, 0.075, 0.075)
@@ -887,6 +935,11 @@ def controls(mats):
     put_rotary("START", top_m(-0.343, -0.218), mats, "f35i/engine/ipp-start", ["OFF", "AUTO", "START"], deg=55.0,
                modelled=1.0, rest=1.0, spring=[2.0], r=0.0075, h=0.012, mat=mats.hub, size=0.0040, radius=0.0185)
     plate("aft", -0.392, -0.315, 0.150, 0.090)
+    if REAL:  # the decks' screws, and a grey access cover on its hinge (the simulator photo)
+        parts3d.deck_screws(mats)
+        pbox(top_m(-0.392, -0.315), "aft_cover", 0, 0, 0.128, 0.078, 0, 0.0035, mats.housing, bevel=0.0015)
+        placed(top_m(-0.392, -0.315), lambda: kit.cyl("aft_hinge", (-0.066, 0, 0.004), 0.004, 0.070, mats.housing,
+                                                     rot=(90, 0, 0), verts=12))
 
     # RUDDER aft of its switch and L / R beside it (round 4: ahead of it, its 16 mm wire loops hid it from the seat).
     for i, (t, x, y, sz) in enumerate((("IPP", -0.448, -0.095, 0.0046), ("ICC1", -0.448, -0.147, 0.0046),
@@ -1101,28 +1154,36 @@ def hotas(mats):
     sx, sy = STICK
     # The housing: a raised black box at the console's front, bolted, with a dark metal collar and the black rubber
     # boot's rings under the grip (the mock-up's are bare metal; until the review of 2026-11-09 chrome here).
-    box("stick_base", (sx, sy, CZ + 0.012), (0.085, 0.12, 0.036), mats.bezel, bevel=0.008)
-    for i, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-        screw_head(f"stick_base_scr{i}", (sx + dx * 0.034, sy + dy * 0.050, CZ + 0.030), 0.0018, (0, 0, 0), mats.alu)
-    cyl("stick_collar", (sx, sy, CZ + 0.0315), 0.022, 0.003, mats.hatg, rot=(0, 0, 0), verts=32)
-    for i, (r, dz) in enumerate(((0.0185, 0.035), (0.0155, 0.0385), (0.0175, 0.042), (0.0145, 0.0455))):
-        cyl(f"stick_boot{i}", (sx, sy, CZ + dz), r, 0.0036, mats.boot, rot=(0, 0, 0), verts=24)
-    st = grip("stickm_grip", (sx, sy, CZ + STICK_FOOT), STICK_GRIP, mats.grip, n=24, default_power=2.3)
+    if REAL:
+        parts3d.stick_base(mats)
+    else:
+        box("stick_base", (sx, sy, CZ + 0.012), (0.085, 0.12, 0.036), mats.bezel, bevel=0.008)
+        for i, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+            screw_head(f"stick_base_scr{i}", (sx + dx * 0.034, sy + dy * 0.050, CZ + 0.030), 0.0018, (0, 0, 0), mats.alu)
+        cyl("stick_collar", (sx, sy, CZ + 0.0315), 0.022, 0.003, mats.hatg, rot=(0, 0, 0), verts=32)
+        for i, (r, dz) in enumerate(((0.0185, 0.035), (0.0155, 0.0385), (0.0175, 0.042), (0.0145, 0.0455))):
+            cyl(f"stick_boot{i}", (sx, sy, CZ + dz), r, 0.0036, mats.boot, rot=(0, 0, 0), verts=24)
+    st = grip("stickm_grip", (sx, sy, CZ + STICK_FOOT), parts3d.stick_grip() if REAL else STICK_GRIP, mats.grip, n=24,
+              default_power=2.3)
     top = len(STICK_GRIP) - 3  # the head's top section
     c, up, fwd = st[top][0], st[top][1], st[top][2]
     hat("stickm_trim", c + up * 0.0035 - fwd * 0.002, up, 0.0050, mats, four_way=True)  # the trim hat on top
-    for name, s, a, r, tilt, four in (("pickle", top - 1.0, 120, 0.0042, 0.9, False),  # weapon release, ahead left
-                                      ("tms", top - 2.0, 170, 0.0042, 0.5, True),  # the thumb's hats on the left
-                                      ("dms", top - 3.4, 185, 0.0036, 0.2, True),
-                                      ("cms", top - 1.6, 215, 0.0038, 0.5, True)):
+    buttons = (("pickle", top - 1.0, 120, 0.0042, 0.9, False),  # weapon release, ahead left
+               ("tms", top - 2.0, 170, 0.0042, 0.5, True),  # the thumb's hats on the left
+               ("dms", top - 3.4, 185, 0.0036, 0.2, True), ("cms", top - 1.6, 215, 0.0038, 0.5, True))
+    for name, s, a, r, tilt, four in parts3d.stick_buttons(top) if REAL else buttons:
         p, nrm = on_grip(st, s, a)
         hat(f"stickm_{name}", p, nrm + up * tilt, r, mats, four_way=four)
+        if REAL and name == "pickle":  # red, as the trigger (the photos)
+            for part in ("", "_dome"):
+                bpy.data.objects["stickm_pickle" + part].data.materials[0] = mats.red
     # The trigger: a curved blade under the head's front, in a lighter guard ring; the lever low behind.
     p, _ = on_grip(st, 8.6, 90)
     f8, u8 = st[8][2], st[8][1]
     blade = [tuple(p + f8 * df - u8 * du) for df, du in ((-0.006, 0.0), (0.003, 0.003), (0.006, 0.011),
                                                         (0.004, 0.019), (-0.005, 0.023))]
-    kit.sweep("stickm_trigger", mats.hatg, kit.rounded_rect(0.005, 0.013, 0.002), spline(blade, 12), ref=(1, 0, 0))
+    kit.sweep("stickm_trigger", mats.red if REAL else mats.hatg, kit.rounded_rect(0.005, 0.013, 0.002),
+              spline(blade, 12), ref=(1, 0, 0))
     p, _ = on_grip(st, 3.0, 270)
     lever = [tuple(p + st[3][2] * df - st[3][1] * du) for df, du in ((0.004, 0.0), (-0.006, 0.006),
                                                                     (-0.009, 0.016))]
@@ -1142,11 +1203,15 @@ def hotas(mats):
     for i, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
         screw_head(f"throttle_rail_scr{i}", (tx + dx * 0.026, ym + dy * (ly / 2 + 0.008), CZ + 0.006), 0.0018,
                    (0, 0, 0), mats.alu)
-    box("throttlem_carriage", (tx, ty - 0.004, CZ + 0.014), (0.030, 0.055, 0.016), mats.bezel, bevel=0.005)
-    box("throttlem_post", (tx, ty, CZ + 0.032), (0.026, 0.028, 0.026), mats.knob, bevel=0.003)  # the square post
-    cyl("throttlem_band", (tx, ty, CZ + 0.0455), 0.0165, 0.004, mats.hatg, rot=(0, 0, 0), verts=24)
-    th = grip("throttlem_grip", (tx, ty, CZ + 0.046), THROTTLE_GRIP, mats.grip, n=24, default_power=2.6)
-    top = len(THROTTLE_GRIP) - 4
+    if REAL:
+        parts3d.throttle_arm(mats)
+    else:
+        box("throttlem_carriage", (tx, ty - 0.004, CZ + 0.014), (0.030, 0.055, 0.016), mats.bezel, bevel=0.005)
+        box("throttlem_post", (tx, ty, CZ + 0.032), (0.026, 0.028, 0.026), mats.knob, bevel=0.003)  # the square post
+        cyl("throttlem_band", (tx, ty, CZ + 0.0455), 0.0165, 0.004, mats.hatg, rot=(0, 0, 0), verts=24)
+    sections = parts3d.THROTTLE_GRIP if REAL else THROTTLE_GRIP
+    th = grip("throttlem_grip", (tx, ty, CZ + 0.046), sections, mats.grip, n=24, default_power=2.6)
+    top = len(sections) - 4
     c, up, fwd = th[top][0], th[top][1], th[top][2]
     hat("throttlem_slew", c + up * 0.003, up, 0.0055, mats)  # the thumb's slew control on top
     for name, s, a, r, tilt, four in (("comm", top - 1.0, 90, 0.0042, 0.5, True),  # ahead on the head
@@ -1198,8 +1263,8 @@ def gear_handle(mats):
     parts = []
     placed(gear_m(), lambda: parts.extend((
         kit.box("gear_lever", (0, 0, 0.022), (0.008, 0.008, 0.046), mats.alu, bevel=0.002),
-        kit.cyl("gear_wheel", (0, 0, 0.046), 0.016, 0.010, mats.wheel, rot=(0, 0, 0), verts=40),
-        kit.cyl("gear_hub", (0, 0, 0.0515), 0.010, 0.002, mats.hub, rot=(0, 0, 0), verts=32),
+        kit.cyl("gear_wheel", (0, 0, 0.046), 0.018 if REAL else 0.016, 0.010, mats.wheel, rot=(0, 0, 0), verts=40),
+        kit.cyl("gear_hub", (0, 0, 0.0515), 0.010, 0.002, mats.knob if REAL else mats.hub, rot=(0, 0, 0), verts=32),
         kit.cyl("gear_lamp", (0, 0, 0.0530), 0.005, 0.0015, mats.lens["gear"], rot=(0, 0, 0), verts=24))))
     for o in parts:
         GEAR_BASE[o.name] = o.matrix_world.copy()
@@ -1368,9 +1433,6 @@ GEAR_DEG = math.degrees(math.atan2(GEAR_TRAVEL, 0.046 + GEAR_PIVOT))
 STICK_PIVOT_Z = CZ + STICK_FOOT - 0.01
 STICK_DEG = 3.0
 THROTTLE_AFT, THROTTLE_AB = 0.18, 0.04
-# By day each colour glows by itself × the sun's × DAY_FILL (cockpit3d.gd), so the panel reads as light and neutral as
-# the panel render (lit by its whole sky; the game's sky ambient alone left it dark and blue).
-DAY_FILL = 0.9
 # At night each colour glows by itself × FLOOD_RGB × NIGHT_FLOOD (cockpit3d.gd): the floodlights' white, as light
 # as the night render's panel under them, dim (until 2026-11-02 a faint blue 0.25-0.3 that left the panel nearly black;
 # × 0.75 lit it as light as by day).
@@ -1445,18 +1507,24 @@ def seat_bucket(mats):
     t = math.radians(PAN_DEG)
     # Round 3: the cushion 0.44 m wide and the bucket's sides at 0.232 m (0.40 m and 0.225 m before), so it fills the
     # leg room between the consoles as in the user's simulator photo (2026-11-17; inferred from a simulator photo).
-    box("seat_pan", (0, y0 + SEAT_DEPTH / 2, z0 - 0.03 + SEAT_DEPTH / 2 * math.sin(t)), (0.44, SEAT_DEPTH, 0.06),
-        mats.rubber, rot=(PAN_DEG, 0, 0), bevel=0.02)
+    if REAL:
+        parts3d.cushion(mats)
+        parts3d.back(mats)
+    else:
+        box("seat_pan", (0, y0 + SEAT_DEPTH / 2, z0 - 0.03 + SEAT_DEPTH / 2 * math.sin(t)), (0.44, SEAT_DEPTH, 0.06),
+            mats.rubber, rot=(PAN_DEG, 0, 0), bevel=0.02)
     zt = z0 + SEAT_DEPTH * math.sin(t)  # the cushion's front top
     h = zt - FLOOR_Z
     for s in (-1, 1):
-        box(f"seat_side{s}", (s * 0.232, y0 + SEAT_DEPTH / 2 - 0.02, FLOOR_Z + (h + 0.06) / 2),
-            (0.03, SEAT_DEPTH + 0.04, h + 0.06), mats.frame, bevel=0.01)
+        x, w = (0.240, 0.014) if REAL else (0.232, 0.03)  # (the 3D cushion fills the bucket)
+        box(f"seat_side{s}", (s * x, y0 + SEAT_DEPTH / 2 - 0.02, FLOOR_Z + (h + 0.06) / 2),
+            (w, SEAT_DEPTH + 0.04, h + 0.06), mats.frame, bevel=w / 3)
     # The bucket's front: a bevelled plate, its upper edge a rounded lip, a centre housing for the firing handle and
     # the leg restraints' snubbers either side (round 2, after the photos; until then one flat plate).
     box("seat_front", (0, yf + 0.005, FLOOR_Z + h / 2), (0.49, 0.03, h), mats.frame, bevel=0.015)
-    kit.sweep("seat_lip", mats.grip, kit.rounded_rect(0.045, 0.040, 0.016),
-              [(xx, yf - 0.005, zt - 0.012) for xx in np.linspace(-0.23, 0.23, 3)], ref=(0, 0, 1))
+    if not REAL:  # (the cushion's own front edge)
+        kit.sweep("seat_lip", mats.grip, kit.rounded_rect(0.045, 0.040, 0.016),
+                  [(xx, yf - 0.005, zt - 0.012) for xx in np.linspace(-0.23, 0.23, 3)], ref=(0, 0, 1))
     box("seat_handle_housing", (0, yf + 0.004, zt - 0.030), (0.085, 0.05, 0.075), mats.knob, bevel=0.012)
     for s in (-1, 1):
         box(f"seat_snubber{s}", (s * 0.15, yf + 0.024, zt - 0.06), (0.05, 0.022, 0.05), mats.knob, bevel=0.008)
@@ -1516,10 +1584,12 @@ def tub(mats):
         box(f"tub_wall{s}", (s * 0.47, ty, tz), (0.03, FOOTWELL_Y - FLOOR_Y0, CZ - FLOOR_Z), mats.panel,
             bevel=TUB_BEVEL)
         # The consoles' inner sides down to the floor, and the footwell's sides under the panel (the knee panels).
-        box(f"tub_console_side{s}", (s * (CONSOLE_X[0] + 0.01), 0.10, tz - 0.03), (0.02, 0.95, CZ - FLOOR_Z - 0.06), mats.panel,
+        box(f"tub_console_side{s}", (s * (CONSOLE_X[0] + (0.013 if REAL else 0.01)), 0.10, tz - 0.03),
+            (0.02, 0.95, CZ - FLOOR_Z - 0.06), mats.housing if REAL else mats.panel,
             bevel=TUB_BEVEL)
         box(f"knee_panel{s}", (s * (CONSOLE_X[0] + 0.015), (FACE_FOOT[0] + FOOTWELL_Y) / 2, (FACE_FOOT[1] + FLOOR_Z) / 2),
-            (0.03, FOOTWELL_Y - FACE_FOOT[0], FACE_FOOT[1] - FLOOR_Z), mats.panel, bevel=TUB_BEVEL)
+            (0.03, FOOTWELL_Y - FACE_FOOT[0], FACE_FOOT[1] - FLOOR_Z), mats.housing if REAL else mats.panel,
+            bevel=TUB_BEVEL)
     # The centre pedestal between the knees, from under the panel to the floor (the photos, §4.1), its rear face a
     # bolted access plate (inferred).
     py, pz = (FACE_FOOT[0] + 0.005 + FOOTWELL_Y) / 2, (FACE_FOOT[1] + 0.01 + FLOOR_Z) / 2
@@ -1530,6 +1600,8 @@ def tub(mats):
     for i, (dx, dz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
         screw_head(f"pedestal_scr{i}", (dx * 0.046, ay - 0.004, az + dz * 0.075), 0.0018, (90, 0, 0), mats.alu)
     pedals(mats)
+    if REAL:
+        parts3d.footwell(mats)
     seat_bucket(mats)
 
 
@@ -1613,10 +1685,13 @@ def export_glb(out, eye_g, hinge_g):
     side-stick `side_stick` tilting about its boot and the throttle `throttle` sliding on its rail, the clickable
     controls (REG) turning about their pivots; everything else one mesh. The large surfaces (panel, glareshield,
     bezels, canopy frame, seals, grips, the tub) carry the render's look baked into textures (bake_atlas), the rest
-    plain colours; written with KTX2 textures (tools/plane/glb_ktx2.py,
+    plain colours; written with a KTX2 roughness and a PNG atlas (tools/plane/glb_ktx2.py,
     needs `basisu`). In the cockpit-view model's frame: the eye at eye_g (glTF: +Y up, -Z nose), half size about it."""
     # The plain colours first (their names unsuffixed: cockpit3d.gd reads `label`), then the render's (its wear nodes
     # baked), the plain ones in place of the rest after the bake.
+    global REAL, ATLAS_GAIN, AO_FLOOR
+    parts3d.c = sys.modules[__name__]
+    REAL, ATLAS_GAIN, AO_FLOOR = True, 4.0, 0.6  # (the grey paint clips at 8; the fill has its own shade)
     flat = Mats(flat=True)
     mats = Mats()
     build(mats, rail_3d=True)
@@ -1641,12 +1716,15 @@ def export_glb(out, eye_g, hinge_g):
     for o in objs:
         o.matrix_world = k @ o.matrix_world
     kit.bake_transforms(objs)
-    baked = [mats.panel, mats.housing, mats.rubber, mats.hood, mats.bezel, mats.frame, mats.grip, mats.seal, mats.floor]
+    baked = [mats.panel, mats.housing, mats.rubber, mats.hood, mats.bezel, mats.frame, mats.grip, mats.seal, mats.floor
+             ] + parts3d.baked(mats)
     if not os.environ.get("NO_BAKE"):  # NO_BAKE=1: plain colours only, a quick look (about a minute)
-        bake_atlas([o for o in objs if o.data.materials and o.data.materials[0] in baked], baked)
+        parts3d.bake([o for o in objs if o.data.materials and o.data.materials[0] in baked], baked,
+                     {p for rec in REG.values() for p in rec["parts"]}, os.path.join(OUT_DIR, "..", "f35i_bc.gltf"),
+                     eye.y)
     swap = {getattr(mats, a): getattr(flat, a) for a in vars(mats) if a != "lens"}
     swap.update({mats.lens[key]: flat.lens[key] for key in mats.lens})
-    for o in objs:
+    for o in [o for o in kit.scene().objects if o.type == 'MESH']:  # (the bake joins some)
         for i, m in enumerate(o.data.materials):
             o.data.materials[i] = swap.get(m, m)
     named = {"PCD": pcd, "ESIS": esis, "lamp_master_caution_0": bpy.data.objects["LIGHT000_lens"],
@@ -1698,9 +1776,11 @@ def export_glb(out, eye_g, hinge_g):
     for m in doc["materials"]:
         if m["name"] == "cockpit_baked":
             m["pbrMetallicRoughness"]["baseColorFactor"] = [1 / ATLAS_GAIN] * 3 + [1.0]
+    if not os.environ.get("NO_BAKE"):
+        parts3d.finish(doc)
     glb_ktx2.write_glb(tmp, doc, [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]])
                                   for v in doc["bufferViews"]])
-    glb_ktx2.convert(tmp, out, uastc_all=True)  # ETC1S speckled the dark atlas green and blue
+    glb_ktx2.convert(tmp, out, uastc_all=True, keep_mats=("cockpit_baked",))  # (a dark atlas needs its sRGB texels)
     os.remove(tmp)
 
     def lens(key):
@@ -1716,7 +1796,11 @@ def export_glb(out, eye_g, hinge_g):
             # The model against the real jet about the eye (PRESENT_SCALE): tools/f16d/pilot.py scales the pilot's
             # body by it, terrain_view.gd the look-down bend.
             "scale": 1.0 / PRESENT_SCALE,
-            "day_fill": DAY_FILL, "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
+            "day_fill": 0.6, "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
+            # The day's light (cockpit3d.gd _setup_canopy_light, _setup_light): most of the plain parts' fill comes
+            # through the canopy, the painted ones' is baked with its shade (parts3d.bake).
+            "canopy_light": [0.65, 0.75], "baked_fill": "cockpit_baked", "day_fills": {"cockpit_baked": 0.65},
+            "pixel_lit": ["cockpit_baked"], "night_fills": {"cockpit_baked": 1.4},  # (at 1.0 the hood went black at night)
             "night_atlas": NIGHT_ATLAS,
             "night_glow": {"label": [0.18, 0.6, 0.25]},
             "lamps": {"lamp_master_caution_0": {"key": "master_caution", "hide": False, "colour": lens("LIGHT000")},

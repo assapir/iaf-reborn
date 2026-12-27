@@ -373,6 +373,186 @@ def material(name, colour, metallic=0.0, roughness=0.5, image=None, clip=False, 
     return m
 
 
+def painted_metal(name, colour, rough, wear, k, blotch=0.6):
+    """A cockpit's worn paint for a baked atlas: black-grey paint in patches of more and less wear, fine scratches, the edges
+    rubbed to the metal, dust on what faces up; `blotch` how
+    far the patches differ. `k` the model's scale to its real size under the baking."""
+    m = material(name, colour, roughness=rough)
+    nt = m.node_tree
+    new, link, bsdf = nt.nodes.new, nt.links.new, nt.nodes["Principled BSDF"]
+
+    def noise(scale, detail=6.0, stretch=None):
+        t = new("ShaderNodeTexNoise")
+        t.inputs["Scale"].default_value, t.inputs["Detail"].default_value = scale, detail
+        src = geo.outputs["Position"]
+        if stretch:
+            v = new("ShaderNodeVectorMath")
+            v.operation = 'MULTIPLY'
+            v.inputs[1].default_value = stretch
+            link(src, v.inputs[0])
+            src = v.outputs["Vector"]
+        link(src, t.inputs["Vector"])
+        return t.outputs["Fac"]
+
+    def ramp(x, a, b, lo=0.0, hi=1.0):
+        t = new("ShaderNodeMapRange")
+        for i, val in zip(("From Min", "From Max", "To Min", "To Max"), (a, b, lo, hi)):
+            t.inputs[i].default_value = val
+        link(x, t.inputs["Value"])
+        return t.outputs["Result"]
+
+    def op(kind, x, y):
+        t = new("ShaderNodeMath")
+        t.operation = kind
+        for i, val in enumerate((x, y)):
+            if isinstance(val, (int, float)):
+                t.inputs[i].default_value = val
+            else:
+                link(val, t.inputs[i])
+        return t.outputs["Value"]
+
+    def mix(f, a, b):
+        t = new("ShaderNodeMix")
+        t.data_type = 'RGBA'
+        link(f, t.inputs["Factor"])
+        for i, val in (("A", a), ("B", b)):
+            if isinstance(val, tuple):
+                t.inputs[i].default_value = (*val, 1.0)
+            else:
+                link(val, t.inputs[i])
+        return t.outputs["Result"]
+
+    geo, bev = new("ShaderNodeNewGeometry"), new("ShaderNodeBevel")
+    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0016 / k
+    dot = new("ShaderNodeVectorMath")
+    dot.operation = 'DOT_PRODUCT'
+    link(bev.outputs["Normal"], dot.inputs[0])
+    link(geo.outputs["Normal"], dot.inputs[1])
+    edge = op('MULTIPLY', ramp(dot.outputs["Value"], 0.985, 0.86), ramp(noise(70 * k), 0.46, 0.64))
+    patch = noise(11 * k, 8.0)
+    scratch = op('MULTIPLY', op('MULTIPLY', ramp(noise(1.0, 2.0, (900 * k, 60 * k, 130 * k)), 0.70, 0.78), ramp(patch, 0.50, 0.66)), 0.45)
+    chips = ramp(noise(160 * k, 3.0), 0.735, 0.76)
+    bare = op('MULTIPLY', op('MAXIMUM', op('MAXIMUM', edge, scratch), op('MULTIPLY', chips, 0.5)), wear)
+    paint = mix(ramp(patch, 0.32, 0.68), tuple(c * (1 - 0.35 * blotch) for c in colour), tuple(c * (1 + 0.45 * blotch) for c in colour))
+    sep = new("ShaderNodeSeparateXYZ")
+    link(geo.outputs["Normal"], sep.inputs["Vector"])
+    dust = op('MULTIPLY', op('MULTIPLY', ramp(sep.outputs["Z"], 0.2, 1.0, 0.25, 1.0), ramp(noise(26 * k), 0.45, 0.72)), 0.28 * wear * blotch)
+    link(mix(bare, mix(dust, paint, (0.085, 0.080, 0.070)), (0.170, 0.172, 0.178)), bsdf.inputs["Base Color"])
+    link(op('SUBTRACT', ramp(patch, 0.3, 0.7, rough + 0.08, rough - 0.08), op('MULTIPLY', bare, 0.22)), bsdf.inputs["Roughness"])
+    return m
+
+
+# The light a face open to the whole canopy takes, of bake_canopy_fill's sky: the fill's 1.0 in the game.
+FILL_OPEN = 0.55
+FILL_SAMPLES = 128
+FILL_SOFT = 0.8  # the shade as the eye sees it: at 1.0 half the panel falls under a seventh of the open sky's light
+
+
+def bake_canopy_fill(objs, px, k):
+    """The daylight through the canopy on `objs`' shared atlas (their one material; `px` its size, `k` the model's scale
+    to its real size), baked in Cycles with the scene's other objects as its shade: the sky's light, brighter overhead
+    than at the horizon and dim from the ground. Its product with the paint (the material's image `cockpit_colour`) is
+    the material's emission."""
+    sc, m = scene(), objs[0].data.materials[0]
+    nt = m.node_tree
+    world = bpy.data.worlds.new("canopy")
+    world.use_nodes = True
+    wn = world.node_tree
+    at, sep, ramp = (wn.nodes.new("ShaderNode" + t) for t in ("TexCoord", "SeparateXYZ", "ValToRGB"))
+    wn.links.new(at.outputs["Generated"], sep.inputs["Vector"])
+    half = wn.nodes.new("ShaderNodeMapRange")  # the direction's height -1 to 1 along the ramp
+    half.inputs["From Min"].default_value = -1.0
+    wn.links.new(sep.outputs["Z"], half.inputs["Value"])
+    wn.links.new(half.outputs["Result"], ramp.inputs["Fac"])
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0.46, (0.22, 0.22, 0.22, 1)
+    e[1].position, e[1].color = 1.0, (1.25, 1.25, 1.25, 1)
+    mid = e.new(0.54)
+    mid.color = (0.75, 0.75, 0.75, 1)
+    wn.links.new(ramp.outputs["Color"], wn.nodes["Background"].inputs["Color"])
+    world_, sc.world = sc.world, world
+    b = nt.nodes["Principled BSDF"]
+    bev = nt.nodes.new("ShaderNodeBevel")
+    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0018 / k
+    nt.links.new(bev.outputs["Normal"], b.inputs["Normal"])
+    light = bpy.data.images.new("cockpit_light", px, px, is_data=True, float_buffer=True)
+    n = nt.nodes.new("ShaderNodeTexImage")
+    n.image = light
+    nt.nodes.active = n
+    deselect()
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    sc.cycles.samples, sc.cycles.diffuse_bounces = FILL_SAMPLES, 2
+    _cycles_gpu(sc)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'})
+    irr = np.array(light.pixels[:], dtype=np.float32).reshape(px, px, 4)[:, :, :1] / FILL_OPEN
+    lit = irr[irr > 0]
+    print("FILL of open sky, p5 25 50 75 95:", np.percentile(lit, (5, 25, 50, 75, 95)).round(2), flush=True)
+    irr = np.maximum(irr, 0.0) ** FILL_SOFT
+    colour = next(x.image for x in nt.nodes if x.type == 'TEX_IMAGE' and x.image.name.startswith("cockpit_colour"))
+    c = np.array(colour.pixels[:], dtype=np.float32).reshape(px, px, 4)
+    lin = np.where(c[..., :3] <= 0.04045, c[..., :3] / 12.92, ((c[..., :3] + 0.055) / 1.055) ** 2.4) * irr
+    c[..., :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.minimum(lin, 1.0) ** (1 / 2.4) - 0.055)
+    fill = bpy.data.images.new("cockpit_fill", px, px)
+    fill.pixels.foreach_set(c.ravel())
+    fill.pack()
+    nt.links.remove(b.inputs["Normal"].links[0])
+    nt.nodes.remove(bev)
+    n.image = fill
+    nt.links.new(n.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
+    sc.world = world_
+
+
+def spread(objs):
+    """More of the atlas for what the pilot faces: each island whose faces look aft or up keeps its scale, the others
+    get 0.4 of it."""
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        uv = bm.loops.layers.uv.active
+        left = set(bm.faces)
+        while left:
+            island, todo = [], [left.pop()]
+            while todo:
+                f = todo.pop()
+                island.append(f)
+                for a in f.loops:
+                    for b in a.edge.link_loops:
+                        if b.face in left and (a[uv].uv - b.link_loop_next[uv].uv).length_squared < 1e-12:
+                            left.remove(b.face)
+                            todo.append(b.face)
+            seen = sum(f.calc_area() * (f.normal.y < -0.4 or f.normal.z > 0.6) for f in island)
+            if seen < 0.5 * sum(f.calc_area() for f in island):
+                for f in island:
+                    for a in f.loops:
+                        a[uv].uv *= 0.4
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+def own_node(doc, names, end, of=""):
+    """In each mesh whose node's name ends with `of`: the faces of the materials `names` in a node of their own (its
+    name + `end`) under it."""
+    mine = [i for i, m in enumerate(doc["materials"]) if m["name"].split(".")[0] in names]
+    for node in list(doc["nodes"]):
+        prims = doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node and node["name"].endswith(of) else []
+        own = [p for p in prims if p["material"] in mine]
+        if own and len(own) < len(prims):
+            doc["meshes"][node["mesh"]]["primitives"] = [p for p in prims if p["material"] not in mine]
+            doc["meshes"].append({"name": node["name"] + end, "primitives": own})
+            doc["nodes"].append({"name": node["name"] + end, "mesh": len(doc["meshes"]) - 1})
+            node.setdefault("children", []).append(len(doc["nodes"]) - 1)
+
+
+def one_sided(doc, two_sided):
+    """Every material of glTF `doc` but those of `two_sided` draws its front faces only."""
+    for m in doc["materials"]:
+        if m["name"].split(".")[0] not in two_sided:
+            m.pop("doubleSided", None)
+
+
 def image(name, rgba):
     """A packed image from an (h, w, 4) float array (rows top to bottom)."""
     h, w = rgba.shape[:2]

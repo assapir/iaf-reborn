@@ -873,9 +873,9 @@ func mfd_event(ev: int, arg = null) -> void:
 			set_ag_submode(String(arg))  # ours: the SMS A-G submode menu's pick (cockpit/f16_mfd.gd)
 		-31, -32:
 			delivery_key(-30 - ev)  # ours: the SMS's fuze (OSB 18) and arming delay (OSB 17)
-		-6:
+		-50:
 			bay_doors_manual = not bay_doors_manual  # ours, the F-35I's SMS DOORS (pcd.gd, command 301)
-		-7:
+		-51:
 			gps_step_key()  # ours, the F-35I's WPN-S STEP: the next PRE target (key Shift+K)
 		0x37:
 			if String(arg) != harm.selected:  # FUN_005358b0: the selected entry sends nothing

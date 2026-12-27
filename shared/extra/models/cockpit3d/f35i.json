@@ -10,12 +10,26 @@
   -0.02
  ],
  "scale": 0.5,
- "day_fill": 0.9,
+ "day_fill": 0.6,
  "night_flood": [
   0.368,
   0.384,
   0.4
  ],
+ "canopy_light": [
+  0.65,
+  0.75
+ ],
+ "baked_fill": "cockpit_baked",
+ "day_fills": {
+  "cockpit_baked": 0.65
+ },
+ "pixel_lit": [
+  "cockpit_baked"
+ ],
+ "night_fills": {
+  "cockpit_baked": 1.4
+ },
  "night_atlas": 2.6,
  "night_glow": {
   "label": [

@@ -1,59 +1,48 @@
 # Modern IAF's cockpits (modern-iaf/docs/cockpit.md): the sim's Settings profile (modern-iaf/sim_settings.gd) on its own
 # cockpit dirs (assets/converted/own/cockpits/<jet>, built by `iaf-sim own` from modern-iaf/data/planes/<jet>/cockpit):
 # its layouts (cockpit.json, no panel art) and display data, nothing of the original's. The Sufa, the Barak and the
-# F-35I fly mission 231 with no load error: no panel art loaded, every file read from the sim's dir, the 3D cockpit
-# hung in the jet's own cockpit model (never the original's `_bc`), the MFDs (the real formats: the Sufa's in colour,
-# the Barak's green) or the F-35I's panoramic and standby displays drawing into their screens, the HUD drawn, the
-# F-16's RWR scope drawn, and an F-key snap view turning the head (no panel to pan).
+# F-35I each start in the air from their own base with no load error: no panel art loaded, every file read from the
+# sim's dir, the 3D cockpit hung in the jet's own cockpit model (never the original's `_bc`), the MFDs (the real formats
+# in colour) or the F-35I's panoramic and standby displays drawing into their screens, the HUD drawn, the F-16's RWR
+# scope drawn, and an F-key snap view turning the head (no panel to pan).
+#   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
+#     -s ../modern-iaf/tests/test_cockpit_no_panel.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
 const Gltf := preload("res://shared/util/gltf.gd")
-const SIM_SETTINGS := "res://../modern-iaf/sim_settings.gd"
-## The sim's cockpit dirs (sim_settings.gd own_cockpits), absolute.
+## The sim's cockpit dirs (sim_settings.gd own_cockpits) on the disk.
 var _own := ""
 
 
 func run() -> void:
-	require_data()
-	_own = settings().assets_dir().path_join("converted/own/cockpits")
+	await require_data()
+	var s := settings()
+	_own = s.assets_dir().path_join("converted/own/cockpits")
 	for jet in ["f16i", "f16d", "f35i"]:
 		if not FileAccess.file_exists(_own.path_join(jet).path_join("cockpit.json")):
 			check(false, "%s: no own cockpit.json in %s: run `iaf-sim own`" % [jet, _own])
 			return
-	var original: Script = settings().get_script()
-	use_sim_settings(settings(), _own)
 	check(
-		[settings().cockpit_3d, settings().hud_style, settings().real_mfds] == ["3d", "real", "real"],
+		[s.cockpit_3d, s.hud_style, s.real_mfds] == ["3d", "real", "real"],
 		"the sim's profile: the 3D cockpit, the Real HUD, the real MFDs"
 	)
-	for variant in ["sufa", "barak"]:
-		settings().f16_variant = variant
-		settings().jet_id = 1
-		await _f16(variant)
-	settings().f16_variant = "barak"
-	settings().f35i_slot = 1
-	await _f35i()
-	settings().f35i_slot = -1
-	settings().jet_id = -1
-	settings().set_script(original)
+	await _f16("sufa", "ramon_free", "Ramon")
+	await _f16("barak", "ramat_david_free", "David")
+	await _f35i("nevatim_free", "Nevatim")
 
 
-## Turns the Settings node `s` into the sim's (its PROFILE and cockpit dirs under `cockpits`), but for its data roots
-## and its gate on the original's converted data (converted()): the flight runs on the original's data (the sim's own
-## is not built for mission 231), the cockpit on the sim's dirs.
-static func use_sim_settings(s: Node, cockpits: String) -> void:
-	var src := GDScript.new()
-	src.source_code = (
-		'extends "%s"\n\nfunc install_dir() -> String:\n\treturn assets_dir().path_join("install")\n\n' % SIM_SETTINGS
-		+ "func own_dir() -> String:\n\treturn install_dir()\n\nfunc keys_file() -> String:\n"
-		+ '\treturn assets_dir().path_join("converted/keys.json")\n\n'
-		+ "func converted(rel: String) -> String:\n"
-		+ '\treturn assets_dir().path_join("converted").path_join(rel.trim_prefix("converted/"))\n'
-	)
-	src.reload()
-	s.set_script(src)
-	s.own_cockpits = cockpits
-	s._apply_profile()
+## Free flight `name` from `home` (its section in iaf.ibx), started in the air, in the cockpit view.
+func _fly(name: String, home: String) -> Node:
+	var id := sim_mission(name)
+	var fc := {"flight": 1, "area": "Hatzerim", "home": home, "seed": 7, "start": "air"}
+	fc.merge({"year": 2026, "start_day": 160, "start_min": 600})
+	check(load("res://flight/fly.gd").prepare_free(id, fc), "%s prepared" % name)
+	settings().free_combat = fc
+	var tv: Node = await start_mission(id)
+	settings().mission_files_override = []
+	tv.views.set_cockpit(tv.views.COCKPIT)
+	await frames(5)
+	return tv
 
 
 ## What every jet shows: no panel art, the 3D cockpit in the jet's own cockpit model, the HUD drawn, no 2D pan; an
@@ -61,7 +50,7 @@ static func use_sim_settings(s: Node, cockpits: String) -> void:
 func _common(tv: Node, name: String) -> bool:
 	var c: Control = tv.cockpit
 	var c3 = tv.cockpit_3d
-	check(c.cockpit_dir.begins_with(_own), "%s: the sim's cockpit dir (%s)" % [name, c.cockpit_dir])
+	check(c.cockpit_dir.begins_with(settings().own_cockpits), "%s: the sim's cockpit dir (%s)" % [name, c.cockpit_dir])
 	# The art the cockpit loads (cockpit.gd _art: the MFD atlas, the RWR symbols) and its map: all the sim's own.
 	var files: Array = c._art(c.dir, c.layout).map(func(a): return a[1]) + [c._file("map.json")]
 	check(
@@ -101,18 +90,16 @@ func _common(tv: Node, name: String) -> bool:
 	return c3 != null
 
 
-func _f16(variant: String) -> void:
-	var tv = await start_mission(231)
-	tv.views.set_cockpit(tv.views.COCKPIT)
-	await frames(5)
+func _f16(variant: String, mission: String, home: String) -> void:
+	var tv := await _fly(mission, home)
+	check(settings().f16_variant == variant, "%s flies the %s" % [mission, variant])
 	var c: Control = tv.cockpit
 	if await _common(tv, variant):
 		check(
 			c.mfds.size() >= 2 and c.mfds.all(func(m): return m.get_parent() is SubViewport and m.screen_px > 0.0),
 			"%s: each MFD draws into its screen's SubViewport" % variant
 		)
-		var look := "colour" if variant == "sufa" else "green"
-		check(c.mfds.all(func(m): return m.real_look == look), "%s: the real MFD formats (%s)" % [variant, look])
+		check(c.mfds.all(func(m): return m.real_look == "colour"), "%s: the real MFD formats in colour" % variant)
 		# The flight writes the RWR's emitters each frame: the scope drawn (its count) with the symbols' art.
 		var rwr = tv.cockpit_3d.displays.get("RWR_scope")
 		check(
@@ -123,10 +110,8 @@ func _f16(variant: String) -> void:
 	await frames(2)
 
 
-func _f35i() -> void:
-	var tv = await start_mission(231)
-	tv.views.set_cockpit(tv.views.COCKPIT)
-	await frames(5)
+func _f35i(mission: String, home: String) -> void:
+	var tv := await _fly(mission, home)
 	var c: Control = tv.cockpit
 	if await _common(tv, "F-35I"):
 		check(

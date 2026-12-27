@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-35I's cockpit at the F-15s' level (2026-12-27, the user: "can we add a task to try to make the Adir cockpit
+  into F15I/F16 level?"; [../../docs/f35i.md](../../docs/f35i.md) §4.6):** grey structure with black inserts in worn
+  paint, daylight shaded by the hood and the sills, a cloth seat with straps, new grips, pedestal foot, bow handles and
+  footwell. Every control keeps its click. Open: the pedals' and side walls' real shapes (no open photo) and the
+  hood's sides.
 - **The F-15I's seat, footwell and pedals (2026-12-25, the user: "Raam should also have them, no?";
   [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The seat and the footwell"):** looking down shows a padded cushion with
   lap belts and buckles, grey heel plates, a closed floor and the stick's housing, from the same code as the Baz's.

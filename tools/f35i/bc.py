@@ -1,8 +1,8 @@
 # The F-35I's cockpit-view model (f35i_bc.gltf, docs/views.md §4.3 "Own jet in the cockpit views"): what the pilot
 # sees of the own jet when looking aside or back. Built from the rigged model (tools/f35i/rig.py's f35i.gltf): the
 # airframe aft of the eye (wings, spine, tails), without the canopy glass, pilot, gear and pylons; the canopy's rear
-# frame arch and its side rails behind the eye (the panel, tools/f35i/cockpit3d.py, has them ahead of it), their own
-# object f35i_bc_frame, which the 3D cockpit hides (it has its own, terrain_view.gd). Nothing ahead of the eye: the
+# frame arch and its side rails behind the eye (the panel, tools/f35i/cockpit3d.py, has them ahead of it) and the seat,
+# their own object f35i_bc_frame, which the 3D cockpit hides (it has its own, terrain_view.gd). Nothing ahead of the eye: the
 # nose falls away under the glareshield. Same frame as f35i.gltf, so the game
 # moves it by the descriptor's eye like the originals' *_bc.x.
 #
@@ -59,7 +59,6 @@ def seat(eye):
     for o in out:
         o.location += Vector((0, SEAT_BACK, 0))
     # The cushion from the seat pan's rear at the neutral seat height (0.79 m under the eye) back under the head box.
-    # The 3D cockpit's pan sits 4.5 cm lower (cockpit3d.py SRP); the pilot's body hides the step between them.
     out.append(kit.box("seat_back", (0, -0.55, -0.80), (0.30, 0.80, 0.08), pad, bevel=0.02))
     kit.deselect()
     for o in out:
@@ -121,8 +120,8 @@ def main():
     # panel's (cockpit3d.py RAIL); the arch is cockpit3d.py's (ARCH_*, which also draws it for the 3D cockpit).
     dark = kit.material("bc_frame", (0.055, 0.057, 0.062), roughness=0.5)
     band = kit.material("bc_arch", (0.013, 0.013, 0.015), roughness=0.9)  # the arch: matte, as the glareshield
-    # Ours too, in both cockpits (the body's): the side walls under the rails, as the 3D cockpit's (cockpit3d.py
-    # WALL_PROFILE), and the aft deck under the canopy behind the seat, rising to the spine (inferred: the photos
+    # The frame's too: the side walls under the rails (the 3D cockpit has its own, cockpit3d.py WALL_PROFILE). In both
+    # cockpits (the body's): the aft deck under the canopy behind the seat, rising to the spine (inferred: the photos
     # show a dark deck there, docs/f35i.md §4.4).
     paint = kit.material("bc_wall", (0.030, 0.032, 0.036), roughness=0.62)
     inside = []
@@ -130,13 +129,14 @@ def main():
         rail = [eye + Vector(p) for p in ((s * 0.47, -CUT + 0.05, -0.36), (s * 0.46, -0.6, -0.35),
                                           (s * 0.44, -1.1, -0.32), (s * 0.43, -DECK_END * PRESENT_SCALE, -0.30))]
         kit.sweep(f"rail{s}", dark, kit.rounded_rect(0.085, 0.060, 0.022), [tuple(p) for p in rail])
-        inside.append(kit.sweep(f"wall{s}", paint, [(u, v - 0.23) for u, v in kit.rounded_rect(0.03, 0.40, 0.004)],
-                                [tuple(p) for p in rail]))
+        kit.sweep(f"wall{s}", paint, [(u, v - 0.23) for u, v in kit.rounded_rect(0.03, 0.40, 0.004)],
+                  [tuple(p) for p in rail])
     deck = [(u, 0.09 * (1 - (u / 0.45) ** 2)) for u in np.linspace(0.45, -0.45, 13)] + [(-0.45, -0.05), (0.45, -0.05)]
     # The deck dark matte, as the sills and consoles read (the wall paint took the sun light grey there), with the
     # canopy actuator's fairing along its crown and a panel seam across it (inferred).
     matte = kit.material("bc_deck", (0.012, 0.012, 0.014), roughness=0.92)
-    inside.append(kit.sweep("deck", matte, deck, [tuple(eye + Vector(p)) for p in DECK]))
+    inside.append(kit.sweep("deck", matte, deck, [tuple(eye + Vector(p)) for p in DECK[1:]]))
+    kit.sweep("deck_fore", matte, deck, [tuple(eye + Vector(p)) for p in DECK[:2]])  # (the frame's: the 3D seat's place)
     inside.append(kit.sweep("deck_fairing", matte, [(u, v + 0.095) for u, v in kit.rounded_rect(0.11, 0.05, 0.02)],
                             [tuple(eye + Vector(p)) for p in DECK[1:]]))
     seam = kit.material("bc_seam", (0.004, 0.004, 0.005), roughness=0.9)
@@ -150,7 +150,7 @@ def main():
                                 -0.39 + (ARCH_TOP + 0.39) * math.cos(a))))
             for a in np.linspace(-math.pi / 2, math.pi / 2, 33)]
     kit.sweep("arch", band, kit.rounded_rect(0.035, 0.07, 0.012), arch, ref=(0, 1, 0))  # cockpit3d.py ARCH_BAND
-    seat_parts = seat(eye) + inside
+    seat(eye)
     # Modelled in real metres around the eye, like the panel art; the game draws the jet at the Present scale (2.0,
     # docs/adding-a-plane.md §2), so they shrink by half about the eye to come out real size.
     parts = [o for o in kit.scene().objects if o.type == 'MESH' and o is not body]
@@ -158,9 +158,9 @@ def main():
     for o in parts:
         o.matrix_world = k @ o.matrix_world
     kit.bake_transforms(parts)
-    # The seat is the body's (both cockpits show it; the 3D cockpit hides the frame for its own).
-    body = kit.join([body] + seat_parts, "f35i_bc")
-    frame = kit.join([o for o in parts if o not in seat_parts], "f35i_bc_frame")
+    # The deck is the body's (both cockpits show them; the 3D cockpit hides the frame for its own).
+    body = kit.join([body] + inside, "f35i_bc")
+    frame = kit.join([o for o in parts if o not in inside], "f35i_bc_frame")
     for o in kit.scene().objects:
         o.select_set(o in (body, frame))
     bpy.ops.export_scene.gltf(filepath=os.path.join(DIR, "f35i_bc.gltf"), export_format='GLTF_SEPARATE',

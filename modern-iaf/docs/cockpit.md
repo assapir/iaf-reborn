@@ -927,10 +927,12 @@ sun's patches barely show.
 
 The Baz sets all of them but `shell_cut` and `vertex_lit` ([research/f15baz.md](research/f15baz.md) §3.3); the F-15I sets
 `shell_cut`, and `baked_fill` and `vertex_lit` for its seat and footwell ([../../docs/f15i.md](../../docs/f15i.md) §4.1).
+The F-35I sets `canopy_light`, `baked_fill`, `pixel_lit` and the `…_flat` node, for its whole cockpit
+([../../docs/f35i.md](../../docs/f35i.md) §4.6).
 
-**Tested on the other jets, 24 December 2026:** `canopy_light` at 0.45 to 0.5 on the F-15I, the F-16I and the F-35I.
-The pictures before and after differ little: their consoles and panels are flat plates of one atlas, which the light
-does not shape without a baked fill. They keep the fill as it is.
+**Tested without a baked fill, 24 December 2026:** `canopy_light` at 0.45 to 0.5 on the F-15I, the F-16I and the F-35I.
+The pictures before and after differ little: flat plates of one atlas, which the light does not shape by itself. The
+F-15I and the F-16I keep the fill as it is.
 
 Test: `modern-iaf/tests/test_canopy_light.gd`.
 
@@ -1390,7 +1392,7 @@ its own that does not jump on the ground, so the original game is unchanged. `te
 30 kt and a moving AoA within 1° of the true one from 150 kt.
 
 ## 6. Tests and pictures
-- `tests/godot/test_cockpit_no_panel.gd`: the profile on the sim's own cockpit dirs (`iaf-sim own`'s), the Sufa, the
+- `modern-iaf/tests/test_cockpit_no_panel.gd`: the profile on the sim's own cockpit dirs (`iaf-sim own`'s), the Sufa, the
   Barak and the F-35I: no panel art loaded, every display file from the sim's dir, the 3D cockpit in the jet's own
   model, the MFDs or PCD drawing into their screens, the HUD and the RWR scope drawn, an F-key snap turning the head,
   Hershey Simplex (`HUD_FONT`) on the HUD's texts and the screens.

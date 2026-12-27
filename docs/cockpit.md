@@ -699,7 +699,7 @@ occlusion, 2.0 MB; built by
   the rudder pedals, as the 3D cockpit does. In both games the rear cockpit's footwell, which runs on under the front seat, is left out of the seat's well
   (`aircraft_model.gd` `F16_SEAT_HALF_WIDTH`), and the helmet display blanks over the footwell (real-hud.md "DASH
   helmet").
-* **A cockpit dir with no panel art** (Modern IAF; `tests/godot/test_cockpit_no_panel.gd`): a
+* **A cockpit dir with no panel art** (Modern IAF; `modern-iaf/tests/test_cockpit_no_panel.gd`): a
   `cockpit.json` without the art's `FileName` keys loads no panel bitmap, lamps, HUD glass, tapes or ADI ball, and
   with the 3D cockpit on nothing else needs them: the 3D cockpit draws the MFDs, the HUD, the RWR scope and the
   panoramic display from the layout and the displays' data (`mfds.png`, `rwrsymb.png`, `map.json`). Four hooks keep

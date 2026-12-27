@@ -1801,79 +1801,7 @@ def well(mats):
         f35.sheet(f"well_step{s}", [(x, y1, z0), (x, 1.02, z0), (x, 1.02, -0.876), (x, 0.965, -0.928), (x, 0.690, -0.932), (x, y1, -0.955)][::s], mats.heel, 0.002)
 
 
-def painted_metal(name, colour, rough, wear, k, blotch=0.6):
-    """The F-15s' worn paint for a baked atlas: black-grey paint in patches of more and less wear, fine scratches, the edges
-    rubbed to the metal, dust on what faces up; `blotch` how
-    far the patches differ. `k` the model's scale to its real size under the baking."""
-    m = kit.material(name, colour, roughness=rough)
-    nt = m.node_tree
-    new, link, bsdf = nt.nodes.new, nt.links.new, nt.nodes["Principled BSDF"]
-
-    def noise(scale, detail=6.0, stretch=None):
-        t = new("ShaderNodeTexNoise")
-        t.inputs["Scale"].default_value, t.inputs["Detail"].default_value = scale, detail
-        src = geo.outputs["Position"]
-        if stretch:
-            v = new("ShaderNodeVectorMath")
-            v.operation = 'MULTIPLY'
-            v.inputs[1].default_value = stretch
-            link(src, v.inputs[0])
-            src = v.outputs["Vector"]
-        link(src, t.inputs["Vector"])
-        return t.outputs["Fac"]
-
-    def ramp(x, a, b, lo=0.0, hi=1.0):
-        t = new("ShaderNodeMapRange")
-        for i, val in zip(("From Min", "From Max", "To Min", "To Max"), (a, b, lo, hi)):
-            t.inputs[i].default_value = val
-        link(x, t.inputs["Value"])
-        return t.outputs["Result"]
-
-    def op(kind, x, y):
-        t = new("ShaderNodeMath")
-        t.operation = kind
-        for i, val in enumerate((x, y)):
-            if isinstance(val, (int, float)):
-                t.inputs[i].default_value = val
-            else:
-                link(val, t.inputs[i])
-        return t.outputs["Value"]
-
-    def mix(f, a, b):
-        t = new("ShaderNodeMix")
-        t.data_type = 'RGBA'
-        link(f, t.inputs["Factor"])
-        for i, val in (("A", a), ("B", b)):
-            if isinstance(val, tuple):
-                t.inputs[i].default_value = (*val, 1.0)
-            else:
-                link(val, t.inputs[i])
-        return t.outputs["Result"]
-
-    geo, bev = new("ShaderNodeNewGeometry"), new("ShaderNodeBevel")
-    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0016 / k
-    dot = new("ShaderNodeVectorMath")
-    dot.operation = 'DOT_PRODUCT'
-    link(bev.outputs["Normal"], dot.inputs[0])
-    link(geo.outputs["Normal"], dot.inputs[1])
-    edge = op('MULTIPLY', ramp(dot.outputs["Value"], 0.985, 0.86), ramp(noise(70 * k), 0.46, 0.64))
-    patch = noise(11 * k, 8.0)
-    scratch = op('MULTIPLY', op('MULTIPLY', ramp(noise(1.0, 2.0, (900 * k, 60 * k, 130 * k)), 0.70, 0.78), ramp(patch, 0.50, 0.66)), 0.45)
-    chips = ramp(noise(160 * k, 3.0), 0.735, 0.76)
-    bare = op('MULTIPLY', op('MAXIMUM', op('MAXIMUM', edge, scratch), op('MULTIPLY', chips, 0.5)), wear)
-    paint = mix(ramp(patch, 0.32, 0.68), tuple(c * (1 - 0.35 * blotch) for c in colour), tuple(c * (1 + 0.45 * blotch) for c in colour))
-    sep = new("ShaderNodeSeparateXYZ")
-    link(geo.outputs["Normal"], sep.inputs["Vector"])
-    dust = op('MULTIPLY', op('MULTIPLY', ramp(sep.outputs["Z"], 0.2, 1.0, 0.25, 1.0), ramp(noise(26 * k), 0.45, 0.72)), 0.28 * wear * blotch)
-    link(mix(bare, mix(dust, paint, (0.085, 0.080, 0.070)), (0.170, 0.172, 0.178)), bsdf.inputs["Base Color"])
-    link(op('SUBTRACT', ramp(patch, 0.3, 0.7, rough + 0.08, rough - 0.08), op('MULTIPLY', bare, 0.22)), bsdf.inputs["Roughness"])
-    return m
-
-
-# The light a face open to the whole canopy takes, of the bake's sky: the fill's 1.0 in the game (bake_fill).
-FILL_OPEN = 0.55
-FILL_SAMPLES = 128
-FILL_SOFT = 0.8  # the shade as the eye sees it: at 1.0 half the panel falls under a seventh of the open sky's light
+painted_metal = kit.painted_metal
 
 
 def bake_fill(objs):
@@ -1881,8 +1809,7 @@ def bake_fill(objs):
     from the ground, on every face of `objs` inside the jet's own shell and seat, the edges' normals rounded so they
     catch it. Its product with the paint is the material's emission, the game's day fill (<out>.json `baked_fill`,
     cockpit3d.gd _setup_light): the hood's shade on the panel, the consoles' under the sills, the corners'."""
-    sc, m = kit.scene(), objs[0].data.materials[0]
-    nt = m.node_tree
+    sc = kit.scene()
     before = set(sc.objects)
     shell = next(d for d in (os.path.join(os.path.dirname(OUT_DIR.rstrip("/\\")), NAME),
                              os.path.join(HERE, "..", "..", "assets", "converted", "own", "planes", NAME))
@@ -1908,55 +1835,7 @@ def bake_fill(objs):
     glasses = [o for o in sc.objects if o.type == "MESH" and ("glass" in o.name.lower() or o.name in ("HUD_glass",))]
     for o in glasses:
         o.hide_render = True
-    world = bpy.data.worlds.new("canopy")
-    world.use_nodes = True
-    wn = world.node_tree
-    at, sep, ramp = (wn.nodes.new("ShaderNode" + t) for t in ("TexCoord", "SeparateXYZ", "ValToRGB"))
-    wn.links.new(at.outputs["Generated"], sep.inputs["Vector"])
-    half = wn.nodes.new("ShaderNodeMapRange")  # the direction's height -1 to 1 along the ramp
-    half.inputs["From Min"].default_value = -1.0
-    wn.links.new(sep.outputs["Z"], half.inputs["Value"])
-    wn.links.new(half.outputs["Result"], ramp.inputs["Fac"])
-    e = ramp.color_ramp.elements
-    e[0].position, e[0].color = 0.46, (0.22, 0.22, 0.22, 1)
-    e[1].position, e[1].color = 1.0, (1.25, 1.25, 1.25, 1)
-    mid = e.new(0.54)
-    mid.color = (0.75, 0.75, 0.75, 1)
-    wn.links.new(ramp.outputs["Color"], wn.nodes["Background"].inputs["Color"])
-    world_, sc.world = sc.world, world
-    b = nt.nodes["Principled BSDF"]
-    bev = nt.nodes.new("ShaderNodeBevel")
-    bev.samples, bev.inputs["Radius"].default_value = 8, 0.0018 / PRESENT_SCALE
-    nt.links.new(bev.outputs["Normal"], b.inputs["Normal"])
-    px = f35.ATLAS_PX
-    light = bpy.data.images.new("cockpit_light", px, px, is_data=True, float_buffer=True)
-    n = nt.nodes.new("ShaderNodeTexImage")
-    n.image = light
-    nt.nodes.active = n
-    kit.deselect()
-    for o in objs:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = objs[0]
-    sc.cycles.samples, sc.cycles.diffuse_bounces = FILL_SAMPLES, 2
-    kit._cycles_gpu(sc)
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'})
-    irr = np.array(light.pixels[:], dtype=np.float32).reshape(px, px, 4)[:, :, :1] / FILL_OPEN
-    lit = irr[irr > 0]
-    print("FILL of open sky, p5 25 50 75 95:", np.percentile(lit, (5, 25, 50, 75, 95)).round(2), flush=True)
-    irr = np.maximum(irr, 0.0) ** FILL_SOFT
-    colour = next(x.image for x in nt.nodes if x.type == 'TEX_IMAGE' and x.image.name.startswith("cockpit_colour"))
-    c = np.array(colour.pixels[:], dtype=np.float32).reshape(px, px, 4)
-    lin = np.where(c[..., :3] <= 0.04045, c[..., :3] / 12.92, ((c[..., :3] + 0.055) / 1.055) ** 2.4) * irr
-    c[..., :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.minimum(lin, 1.0) ** (1 / 2.4) - 0.055)
-    fill = bpy.data.images.new("cockpit_fill", px, px)
-    fill.pixels.foreach_set(c.ravel())
-    fill.pack()
-    nt.links.remove(b.inputs["Normal"].links[0])
-    nt.nodes.remove(bev)
-    n.image = fill
-    nt.links.new(n.outputs["Color"], b.inputs["Emission Color"])
-    b.inputs["Emission Strength"].default_value = 1.0
-    sc.world = world_
+    kit.bake_canopy_fill(objs, f35.ATLAS_PX, PRESENT_SCALE)
     for o in glasses:
         o.hide_render = False
     for o in walls_:
