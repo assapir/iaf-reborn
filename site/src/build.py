@@ -12,7 +12,7 @@ import struct
 import subprocess
 import sys
 
-from content import HERO, SECTIONS, CREDITS, AUTHOR, META, MANUALS, PUBLISH_MANUALS, RADIO, DOWNLOADS, PRIVACY
+from content import ALT, HERO, SECTIONS, CREDITS, AUTHOR, META, MANUALS, PUBLISH_MANUALS, DOWNLOADS, PRIVACY
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(HERE)
@@ -22,7 +22,7 @@ PAGES = {"en": "", "he": "he.html"}  # each language's page, under SITE
 # The privacy page's, under SITE; privacy.moderniaf.fly redirects here (modern-iaf/docs/telemetry-plan.md §7.1).
 PRIVACY_PAGES = {"en": "privacy/", "he": "privacy/he.html"}
 RAW = sys.argv[1] if len(sys.argv) > 1 else ""
-MAX_KB = {"full": 1024, "thumb": 320, "small": 120, "audio": 400}  # a file over this is re-encoded smaller before it is committed
+MAX_KB = {"full": 1024, "thumb": 320, "small": 120}  # a file over this is re-encoded smaller before it is committed
 # Served path -> the repo file it is copied from (the game's own logo and font, not a second copy).
 COPIES = {
     "logo/icon_small.svg": "modern-iaf/branding/icon_small.svg",
@@ -77,10 +77,10 @@ def both(en, he, tag="span", cls=""):
     return f'<{tag}{c} lang="en">{en}</{tag}><{tag}{c} lang="he" dir="rtl">{he}</{tag}>'
 
 
-def img(name, alt_en, alt_he, lang=None, hero=False):
+def img(name, lang=None, hero=False):
     jpg(name)
     la = f' lang="{lang}"' if lang else ""
-    alt = html.escape(alt_he if lang == "he" else alt_en, quote=True)
+    alt = html.escape(ALT[name[:-3] + "*" if lang else name][lang == "he"], quote=True)
     w, h = jpeg_size(os.path.join(HERE, "thumb", name + ".jpg"))
     # The hero is the largest paint: fetched first, full width; the rest load lazily at half width (one column on a phone).
     load = 'fetchpriority="high"' if hero else 'loading="lazy"'
@@ -95,11 +95,21 @@ def figure(f):
     wide = len(f) > 3 and f[3] == "wide"
     if name.endswith("*"):  # a screen in each language
         n = name[:-1]
-        pics = img(n + "_en", en, he, "en") + img(n + "_he", en, he, "he")
+        pics = img(n + "_en", "en") + img(n + "_he", "he")
     else:
-        pics = img(name, en, he, hero=wide)
+        pics = img(name, hero=wide)
     cls = "fig wide" if wide else "fig"
     return f'<figure class="{cls}">{pics}<figcaption>{both(en, he)}</figcaption></figure>'
+
+
+def manual(link):
+    """A jet's flight manual as a grid cell: its cover in a box as tall as the picture beside it, and its name."""
+    url, en, he, note_en, note_he, cover = link
+    USED.add(f"thumb/{cover}.jpg")
+    w, h = jpeg_size(os.path.join(HERE, "thumb", cover + ".jpg"))
+    return (f'<figure class="fig man"><a href="{url}" target="_blank" rel="noopener"><span class="box">'
+            f'<img src="thumb/{cover}.jpg" alt="" loading="lazy" width="{w}" height="{h}"></span>'
+            f'<figcaption><b>{both(en, he)}</b> · {both(note_en, note_he)}</figcaption></a></figure>')
 
 
 def section(s):
@@ -122,27 +132,16 @@ def section(s):
             for u, en, he, ne, nh, c in s["links"]) + "</div>"
     if s.get("note"):
         out += both(s["note"][0], s["note"][1], "p", "notyet")
-    if s.get("radio"):
-        out += radio()
     if s.get("systems"):
         out += downloads(s)
     if s.get("figs"):
-        out += '<div class="grid">' + "".join(figure(f) for f in s["figs"]) + "</div>"
+        cells = [figure(f) for f in s["figs"]]
+        if s.get("card"):  # the jet's manual fills the grid's last, empty cell
+            if len(cells) % 2 == 0:
+                sys.exit(s["id"] + ": the manual card needs an odd number of pictures beside it")
+            cells.append(manual(s["card"]))
+        out += '<div class="grid">' + "".join(cells) + "</div>"
     return out + "</section>"
-
-
-def radio():
-    """RADIO: a player per language (radio.py made the files) and the lines it says, speaker first."""
-    out = f'<div class="radio"><h3>{both(RADIO["en"], RADIO["he"])}</h3>{both(RADIO["intro_en"], RADIO["intro_he"], "p")}'
-    for lang, i in (("en", 0), ("he", 1)):
-        name = f"audio/radio_{lang}.mp3"
-        if os.path.getsize(os.path.join(HERE, name)) > MAX_KB["audio"] * 1024:
-            sys.exit(f"{name} is over {MAX_KB['audio']} KB")
-        USED.add(name)
-        d = ' dir="rtl"' if lang == "he" else ""
-        out += (f'<div lang="{lang}"{d}><audio controls preload="none" src="{name}"></audio><ol>'
-                + "".join(f"<li><b>{ln[3 + i]}:</b> {ln[5 + i]}</li>" for ln in RADIO["lines"]) + "</ol></div>")
-    return out + "</div>"
 
 
 def downloads(s):
@@ -209,14 +208,16 @@ table.dl{width:100%;border-collapse:separate;border-spacing:0;margin:18px 0 6px;
 .dl th{border-top:0;color:var(--dim);font-size:14px;font-weight:400}
 .dl td:first-child{font-weight:700;white-space:nowrap}.dl td:nth-child(2){white-space:nowrap}
 .dl a{color:var(--accent);font-weight:700}.dl span{color:var(--dim);font-size:14px}
-.radio{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 18px 10px;margin:18px 0}
-.radio h3{margin:10px 0 0}.radio audio{width:100%;max-width:560px}.radio ol{padding-inline-start:22px}.radio li b{color:var(--accent)}
+.man>a{display:flex;flex-direction:column;height:100%;text-decoration:none}
+.man .box{flex:1;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.man img{position:absolute;inset:0;margin:auto;height:88%;width:auto;border:1px solid var(--line)}
+.man b{color:var(--accent)}.man a:hover .box,.man a:focus-visible .box{border-color:var(--accent)}
 .doc{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--text);text-decoration:none}
 .cov{display:block;width:100px;height:auto;margin-bottom:8px;border:1px solid var(--line)}
 .doc:hover,.doc:focus-visible{border-color:var(--accent)}
 .doc b{display:block;font-size:18px;color:var(--accent)}.doc span{color:var(--dim);font-size:14px}.doc b span{color:inherit;font-size:inherit}
 html[dir=rtl] .hero h1{font-size:58px}
-@media (max-width:800px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,1fr)}.links{grid-template-columns:1fr 1fr}.dl thead{display:none}table.dl,.dl tbody,.dl tr,.dl td{display:block}.dl tr+tr{border-top:1px solid var(--line)}.dl td{border:0;padding:2px 16px}.dl td:first-child{padding-top:12px}.dl td:last-child{padding-bottom:12px;color:var(--dim);font-size:15px}nav{display:none}.hero h1{font-size:40px}}
+@media (max-width:800px){.grid{grid-template-columns:1fr}.man .box{flex:none;height:300px}.facts{grid-template-columns:repeat(2,1fr)}.links{grid-template-columns:1fr 1fr}.dl thead{display:none}table.dl,.dl tbody,.dl tr,.dl td{display:block}.dl tr+tr{border-top:1px solid var(--line)}.dl td{border:0;padding:2px 16px}.dl td:first-child{padding-top:12px}.dl td:last-child{padding-bottom:12px;color:var(--dim);font-size:15px}nav{display:none}.hero h1{font-size:40px}}
 """
 
 JS = """
@@ -264,7 +265,7 @@ def head(lang):
             f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
             f'<meta property="og:url" content="{url}"><meta property="og:image" content="{hero}">'
             f'<meta property="og:image:width" content="{w}"><meta property="og:image:height" content="{h}">'
-            f'<meta property="og:image:alt" content="{e(HERO["fig"][1 if lang == "en" else 2])}">'
+            f'<meta property="og:image:alt" content="{e(ALT[HERO["fig"][0]][lang == "he"])}">'
             f'<meta property="og:locale" content="{"en_US" if lang == "en" else "he_IL"}">'
             f'<meta property="og:locale:alternate" content="{other}">'
             '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@meijin007">'

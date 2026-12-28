@@ -28,37 +28,174 @@ HERO = {
     ],
     "asof_en": "Real renders from the sim, November and December 2026.",
     "asof_he": "צילומי מסך אמיתיים מהסימולטור, נובמבר ודצמבר 2026.",
-    "fig": ("five_jets_dusk",
-            "All five jets in a row at dusk on the ramp at Hatzerim, left to right: F-16D Barak, F-16I Sufa, F-35I "
-            "Adir, F-15I Ra'am and F-15C Baz.",
-            "חמשת המטוסים בשורה על הרחבה בחצרים בשעת דמדומים, משמאל לימין: ברק (F-16D), סופה (F-16I), אדיר (F-35I), "
-            "רעם (F-15I) ובז (F-15C).", "wide"),
+    "fig": ("five_jets_dusk", "Hatzerim", "חצרים", "wide"),
+}
+
+# Each picture's description for people who cannot see it (the img's alt); the visible caption is short.
+ALT = {
+    "five_jets_dusk": ("All five jets in a row at dusk on the ramp at Hatzerim, left to right: F-16D Barak, F-16I Sufa, F-35I Adir, F-15I Ra'am and F-15C Baz.",
+        "חמשת המטוסים בשורה על הרחבה בחצרים בשעת דמדומים, משמאל לימין: ברק (F-16D), סופה (F-16I), אדיר (F-35I), רעם (F-15I) ובז (F-15C)."),
+    "four_ship_break": ("A four-ship of Adirs breaks over the Negev.",
+        "רביעיית אדיר בשבירה מעל הנגב."),
+    "adir_galilee": ("An Adir leads a Ra'am, a Baz, a Sufa and a Barak low over the Sea of Galilee, the Golan behind.",
+        "אדיר מוביל רעם, בז, סופה וברק נמוך מעל הכנרת, והגולן ברקע."),
+    "sufa_bombs": ("The Sufa releases a pair of Mk 84 bombs over the Negev.",
+        "סופה משחררת זוג פצצות MK-84 מעל הנגב."),
+    "barak_missile": ("The Barak fires an AIM-9 missile over the Jezreel Valley.",
+        "ברק משגר טיל סיידוויינדר (AIM-9) מעל עמק יזרעאל."),
+    "pair_runway": ("A pair of Sufas lined up on Ramon's runway.",
+        "זוג סופה על המסלול ברמון."),
+    "sufa_air_cockpit": ("The view from a Sufa's cockpit over Makhtesh Ramon, another Sufa ahead to the right.",
+        "המבט מתא הטייס של סופה מעל מכתש רמון, וסופה נוספת מלפנים מימין."),
+    "nvg": ("Night-vision goggles down on the approach to Hatzerim, the cockpit lit for the goggles.",
+        "אמצעי ראיית לילה בגישה לחצרים, ותא הטייס מואר בתאורה המותאמת לראיית לילה."),
+    "barak_air_cockpit": ("The view from a Barak's cockpit over the sea, Haifa Bay and Mount Carmel ahead and another Barak to the left.",
+        "המבט מתא הטייס של ברק מעל הים, מפרץ חיפה והכרמל מלפנים וברק נוסף משמאל."),
+    "adir_air_cockpit": ("The view from an Adir's cockpit along the Tel Aviv coast, another Adir ahead, the panoramic display below.",
+        "המבט מתא הטייס של אדיר לאורך חוף תל אביב, אדיר נוסף מלפנים והתצוגה הפנורמית למטה."),
+    "av_hud_lock": ("A target drone locked on the radar.",
+        "מל\"ט מטרה נעול במכ\"ם."),
+    "adir_av_sms": ("The stores window: the weapon bays' doors, the stations, the gun and the countermeasures.",
+        "חלון החימוש: דלתות תאי החימוש, התחנות, התותח ואמצעי הנגד."),
+    "adir_av_helmet": ("Looking right through the Adir's helmet display: another Adir over the sea, the coast up to Rosh Hanikra behind.",
+        "מבט ימינה דרך תצוגת הקסדה של אדיר: אדיר נוסף מעל הים, ומאחוריו החוף עד ראש הנקרה."),
+    "adir_av_twd": ("The threat warning display: three radars that see the jet and a missile warning from the DAS cameras.",
+        "תצוגת ההתרעה מאיומים: שלושה מכ\"מים שרואים את המטוס והתרעת טיל ממצלמות ה־DAS."),
+    "mig29": ("A MiG-29 over the Negev.",
+        "מיג-29 מעל הנגב."),
+    "eitam": ("The Eitam on its station.",
+        "עיטם בעמדת הסיור שלו."),
+    "adir_refuel": ("An Adir on the boom of the KC-46A Gideon, the air force's new tanker.",
+        "אדיר בתדלוק אווירי ממטוס התדלוק החדש של חיל האוויר, גדעון (KC-46A)."),
+    "refuel_hermon": ("Two Ra'am and two Barak refuel from the Re'em over the snowy Hermon at sunset.",
+        "שני מטוסי רעם ושני מטוסי ברק בתדלוק אווירי ממטוס התדלוק ראם מעל החרמון המושלג בשקיעה."),
+    "telaviv_ext": ("Tel Aviv's coast and towers, every building in the city.",
+        "חוף תל אביב ומגדליה, כל בנייני העיר."),
+    "haifa_ext": ("Haifa and the Carmel from over the bay.",
+        "חיפה והכרמל מעל המפרץ."),
+    "jerusalem_ext": ("A jet high over Jerusalem, the city's buildings below.",
+        "מטוס מעל ירושלים, ובנייני העיר מתחתיו."),
+    "rishon": ("Rishon LeZion from above: streets, buildings and fields.",
+        "ראשון לציון מלמעלה: רחובות, בניינים ושדות."),
+    "moon_jerusalem": ("Jerusalem at night under a half moon, from the cockpit: the night is as dark as the moon's real phase on the date.",
+        "ירושלים בלילה תחת חצי ירח, מתא הטייס: חשכת הלילה לפי מופע הירח האמיתי בתאריך."),
+    "moon_dusk": ("A crescent moon at dusk over the coast.",
+        "ירח חרמש בשעת דמדומים מעל החוף."),
+    "ramatdavid_air": ("A jet flying towards Ramat David air base.",
+        "מטוס בטיסה אל בסיס רמת דוד."),
+    "bases_ramon_shelter_day": ("Inside a shelter at Ramon: the Sufa under the dark steel arch and its hanging lamps.",
+        "בתוך דת\"ק ברמון: סופה מתחת לקשת הפלדה הכהה ולמנורות התלויות."),
+    "bases_ramon_shelter_night": ("A Ramon shelter at night, its door open and lit.",
+        "דת\"ק ברמון בלילה, הדלת פתוחה ומוארת."),
+    "bases_telnof_night": ("Tel Nof air base at night from the air, its runways and lights.",
+        "בסיס תל נוף בלילה מהאוויר, המסלולים והאורות."),
+    "hangar_f16i*": ("The Hangar: pick the jet.",
+        "הדת\"ק: בחירת המטוס."),
+    "missions*": ("The Missions screen: Scramble and each jet's training missions.",
+        "מסך המשימות: הזנקה ומשימות האימון של כל מטוס."),
+    "scramble*": ("The Scramble screen: the flight, the start, the date and the time.",
+        "מסך ההזנקה: המבנה, ההתחלה, התאריך והשעה."),
+    "map*": ("The briefing: the map, what the mission teaches and how to fly it.",
+        "התדריך: המפה, מה לומדים במשימה ואיך מטיסים אותה."),
+    "rack*": ("The Loadout screen.",
+        "מסך החימוש."),
+    "notebook*": ("The pilot's notebook open at its RADIO page: the base's frequencies and the calls to make.",
+        "הבד\"ח של הטייס פתוח בדף הקשר: תדרי הבסיס והקריאות לשידור."),
+    "radio_menu*": ("The radio menu: every call to the tower.",
+        "תפריט הקשר: כל הקריאות למגדל."),
+    "debrief*": ("The debrief of a combat flight.",
+        "התחקיר של טיסת קרב."),
+    "pilot*": ("The pilot's logbook with the combat totals.",
+        "ספר הטיסות של הטייס עם סיכום הקרבות."),
+    "stats*": ("More stats: every combat flight's kills, weapons and losses.",
+        "סטטיסטיקה מפורטת: ההפלות, החימוש והמטוסים שאבדו בכל טיסות הקרב."),
+    "baz_night_climb": ("An F-15C Baz climbs on full afterburner at night over the lights of Tel Aviv.",
+        "בז מטפס במבער מלא בלילה מעל אורות תל אביב."),
+    "barak_galilee": ("An F-16D Barak with fuel tanks and air-to-air missiles, seen from the left over the hills of the Lower Galilee.",
+        "ברק עם מכלי דלק וטילי אוויר־אוויר, במבט משמאל מעל גבעות הגליל התחתון."),
+    "baz_runway": ("An F-15C Baz seen from behind, stopped on a runway in a flat, dry landscape.",
+        "בז במבט מאחור, עצור על מסלול בנוף שטוח ויבש."),
+    "baz_cockpit": ("The view from a Baz's cockpit over the Upper Galilee, the snowy Hermon ahead and another Baz to the left.",
+        "המבט מתא הטייס של בז מעל הגליל העליון, החרמון המושלג מלפנים ובז נוסף משמאל."),
+    "raam_flares": ("An F-15I Ra'am and an F-15C Baz release flares over the Mediterranean at sunset.",
+        "רעם ובז משחררים נורים מעל הים התיכון בשקיעה."),
+    "baz_hud": ("The Baz's front panel in flight: the HUD with a target box in range, the radar, the upfront controller and the stores display.",
+        "לוח המכשירים של בז בטיסה: HUD עם סמן מטרה בטווח, המכ\"ם, בקר המכשירים הקדמי ותצוגת החימוש."),
+    "adir_night_camera": ("A moonless approach to Hatzerim through the Adir's helmet night camera: the runway lights in green, the panoramic display below.",
+        "גישה לחצרים בלילה ללא ירח דרך מצלמת הלילה של הקסדה באדיר: אורות המסלול בירוק והתצוגה הפנורמית למטה."),
+    "raam_cockpit": ("The view from a Ra'am's cockpit over the southern Arava in low evening light, another Ra'am ahead to the left.",
+        "המבט מתא הטייס של רעם מעל דרום הערבה באור ערב נמוך, ורעם נוסף מלפנים משמאל."),
 }
 
 SECTIONS = [
     {
-        "id": "jets", "nav_en": "Jets", "nav_he": "מטוסים", "en": "The jets", "he": "המטוסים",
+        "id": "f16i", "nav_en": "Sufa", "nav_he": "סופה", "en": "F-16I Sufa", "he": "סופה (F-16I)",
+        "manual": "cover_sufa",
         "figs": [
-            ("four_ship_break", "A four-ship of Adirs breaks over the Negev.",
-             "רביעיית אדיר בשבירה מעל הנגב."),
-            ("adir_armed", "The F-35I Adir over the Dead Sea.", "אדיר מעל ים המלח."),
-            ("sufa_bombs", "The Sufa releases a pair of Mk 84 bombs over the Negev.",
-             "סופה משחררת זוג פצצות MK-84 מעל הנגב."),
-            ("barak_missile", "The Barak fires an AIM-9 missile over the Jezreel Valley.",
-             "ברק משגר טיל סיידוויינדר (AIM-9) מעל עמק יזרעאל."),
-            ("pair_runway", "A pair of Sufas lined up on Ramon's runway.", "זוג סופה על המסלול ברמון."),
+            ("sufa_bombs", "Mk 84 release", "שחרור MK-84"),
+            ("pair_runway", "Pair at Ramon", "זוג, רמון"),
+            ("sufa_air_cockpit", "Makhtesh Ramon", "מכתש רמון"),
         ],
     },
     {
-        "id": "cockpits", "nav_en": "Cockpits", "nav_he": "תאי טייס", "en": "3D cockpits and the HUD",
-        "he": "תאי טייס תלת־ממדיים וה־HUD",
+        "id": "f16d", "nav_en": "Barak", "nav_he": "ברק", "en": "F-16D Barak", "he": "ברק (F-16D)",
+        "manual": "cover_barak",
         "figs": [
-            ("sufa_air_cockpit", "The Sufa's cockpit over the Negev.", "תא הטייס של סופה מעל הנגב."),
-            ("nvg", "Night-vision goggles down on the approach to Hatzerim, the cockpit lit for the goggles.",
-             "אמצעי ראיית לילה בגישה לחצרים, ותא הטייס מואר בתאורה המותאמת לראיית לילה."),
-            ("barak_air_cockpit", "The Barak's cockpit over the Jezreel Valley.", "תא הטייס של ברק מעל עמק יזרעאל."),
-            ("adir_air_cockpit", "The Adir's helmet display and panoramic display over the Judean Desert.",
-             "תצוגת הקסדה והתצוגה הפנורמית של אדיר מעל מדבר יהודה."),
+            ("barak_missile", "AIM-9", "AIM-9"),
+            ("barak_air_cockpit", "Haifa Bay", "מפרץ חיפה"),
+            ("barak_galilee", "Lower Galilee", "הגליל התחתון"),
+        ],
+    },
+    {
+        "id": "f35i", "nav_en": "Adir", "nav_he": "אדיר", "en": "F-35I Adir", "he": "אדיר (F-35I)",
+        "manual": "cover_adir",
+        "figs": [
+            ("adir_galilee", "Sea of Galilee", "הכנרת"),
+            ("four_ship_break", "Four-ship, the Negev", "רביעייה, הנגב"),
+            ("adir_refuel", "KC-46A Gideon", "גדעון (KC-46A)"),
+            ("adir_air_cockpit", "Tel Aviv", "תל אביב"),
+            ("adir_av_helmet", "Rosh Hanikra", "ראש הנקרה"),
+            ("adir_av_sms", "Stores window", "חלון החימוש"),
+            ("adir_av_twd", "Threat warning", "התרעת איום"),
+        ],
+    },
+    {
+        "id": "f15i", "nav_en": "Ra'am", "nav_he": "רעם", "en": "F-15I Ra'am", "he": "רעם (F-15I)",
+        "manual": "cover_raam",
+        "figs": [
+            ("refuel_hermon", "Re'em tanker, Mount Hermon", "תדלוק מראם, החרמון"),
+            ("raam_flares", "The Mediterranean", "הים התיכון"),
+            ("raam_cockpit", "The Arava", "הערבה"),
+        ],
+    },
+    {
+        "id": "f15c", "nav_en": "Baz", "nav_he": "בז", "en": "F-15C Baz", "he": "בז (F-15C)",
+        "manual": "cover_baz",
+        "figs": [
+            ("baz_night_climb", "Night over Tel Aviv", "לילה מעל תל אביב"),
+            ("baz_cockpit", "Mount Hermon", "הר חרמון"),
+            ("baz_runway", "Tel Nof", "תל נוף"),
+        ],
+    },
+    {
+        "id": "combat", "nav_en": "Combat", "nav_he": "קרב", "en": "Scramble: a fight against a live enemy",
+        "he": "הזנקה: קרב מול אויב חי",
+        "text": [
+            (
+                "Scramble sends your flight, alone, as a pair or as a four-ship, against an enemy drawn at random: MiG-29s "
+                "on patrol or on alert at their base, attack drones, a convoy, or an S-300 battery with its radars, and "
+                "more threats at a higher enemy skill. The flight starts in the air, on the runway or cold at its "
+                "shelters, by day or at night. The Eitam, the air force's early-warning jet, gives the task by radio and "
+                "answers your calls; the wingmen fly the fight with you and call what they see.",
+                "בהזנקה המבנה, מטוס יחיד, זוג או רביעייה, יוצא מול אויב שנבחר באקראי: מטוסי מיג-29 בפטרול או בכוננות "
+                "בבסיס שלהם, מל\"טי תקיפה, שיירה או סוללת S-300 עם המכ\"מים שלה, ואיומים נוספים כשמיומנות האויב "
+                "גבוהה יותר. ההתחלה באוויר, על המסלול או בחניה במטוס קר, ביום או בלילה. עיטם, מטוס ההתרעה המוקדמת "
+                "של חיל האוויר, מוסר את המשימה בקשר ועונה לקריאות; אנשי המבנה נלחמים לצד הטייס ומדווחים מה הם רואים.",
+            ),
+        ],
+        "figs": [
+            ("mig29", "MiG-29", "מיג-29"),
+            ("eitam", "Eitam", "עיטם"),
         ],
     },
     {
@@ -103,52 +240,52 @@ SECTIONS = [
              "<b>תצוגת התרעת האיום.</b> מכ\"מים שרואים את המטוס מוצגים לפי כיוונם, עם סימון לנעילה ולשיגור."),
         ],
         "figs": [
-            ("av_hud_lock", "A target drone locked on the radar.", "מל\"ט מטרה נעול במכ\"ם."),
-            ("adir_av_sms", "The stores window: the weapon bays' doors, the stations, the gun and the countermeasures.",
-             "חלון החימוש: דלתות תאי החימוש, התחנות, התותח ואמצעי הנגד."),
-            ("adir_av_helmet", "The helmet display carries the HUD symbology, with the panoramic display below.",
-             "תצוגת הקסדה נושאת את סימבולוגיית ה־HUD, והתצוגה הפנורמית מתחתיה."),
-            ("adir_av_twd", "The threat warning display: three radars that see the jet and a missile warning from the "
-             "DAS cameras.", "תצוגת ההתרעה מאיומים: שלושה מכ\"מים שרואים את המטוס והתרעת טיל ממצלמות ה־DAS."),
+            ("av_hud_lock", "Radar lock", "נעילת מכ\"ם"),
+            ("baz_hud", "Baz displays", "תצוגות הבז"),
         ],
     },
     {
-        "id": "combat", "nav_en": "Combat", "nav_he": "קרב", "en": "Scramble: a fight against a live enemy",
-        "he": "הזנקה: קרב מול אויב חי",
+        "id": "training", "nav_en": "Training", "nav_he": "אימון", "en": "Training and the screens",
+        "he": "אימון והמסכים",
         "text": [
             (
-                "Scramble sends your flight, alone, as a pair or as a four-ship, against an enemy drawn at random: MiG-29s "
-                "on patrol or on alert at their base, attack drones, a convoy, or an S-300 battery with its radars, and "
-                "more threats at a higher enemy skill. The flight starts in the air, on the runway or cold at its "
-                "shelters, by day or at night. The Eitam, the air force's early-warning jet, gives the task by radio and "
-                "answers your calls; the wingmen fly the fight with you and call what they see.",
-                "בהזנקה המבנה, מטוס יחיד, זוג או רביעייה, יוצא מול אויב שנבחר באקראי: מטוסי מיג-29 בפטרול או בכוננות "
-                "בבסיס שלהם, מל\"טי תקיפה, שיירה או סוללת S-300 עם המכ\"מים שלה, ואיומים נוספים כשמיומנות האויב "
-                "גבוהה יותר. ההתחלה באוויר, על המסלול או בחניה במטוס קר, ביום או בלילה. עיטם, מטוס ההתרעה המוקדמת "
-                "של חיל האוויר, מוסר את המשימה בקשר ועונה לקריאות; אנשי המבנה נלחמים לצד הטייס ומדווחים מה הם רואים.",
+                "Each jet has its training missions, from the first flight to a weapons range with target drones and "
+                "ground targets. The logbook keeps every flight, and the combat flights' kills, hits and losses.",
+                "לכל מטוס משימות אימון, מהטיסה הראשונה ועד מטווח חימוש עם מל\"טי מטרה ומטרות קרקע. ספר הטיסות שומר "
+                "כל טיסה, ובטיסות הקרב גם את ההפלות, הפגיעות והמטוסים שאבדו.",
             ),
         ],
-        "radio": True,
         "figs": [
-            ("mig29", "A MiG-29 over the Negev.", "מיג-29 מעל הנגב."),
-            ("eitam", "The Eitam on its station.", "עיטם בעמדת הסיור שלו."),
-            ("adir_refuel", "An Adir on the boom of the KC-46A Gideon, the air force's new tanker.",
-             "אדיר בתדלוק אווירי ממטוס התדלוק החדש של חיל האוויר, גדעון (KC-46A)."),
-            ("refuel_hermon", "Two Ra'am and two Barak refuel from the Re'em over the snowy Hermon at sunset.",
-             "שני מטוסי רעם ושני מטוסי ברק בתדלוק אווירי ממטוס התדלוק ראם מעל החרמון המושלג בשקיעה."),
+            ("hangar_f16i*", "Hangar", "הדת\"ק"),
+            ("missions*", "Missions", "משימות"),
+            ("scramble*", "Scramble", "הזנקה"),
+            ("map*", "Briefing", "תדריך"),
+            ("rack*", "Loadout", "חימוש"),
+            ("notebook*", "Pilot's notebook", "הבד\"ח"),
+            ("radio_menu*", "Radio menu", "תפריט קשר"),
+            ("debrief*", "Debrief", "תחקיר"),
+            ("pilot*", "Logbook", "ספר הטיסות"),
+            ("stats*", "Combat stats", "סטטיסטיקת קרב"),
+        ],
+    },
+    {
+        "id": "night", "nav_en": "Night", "nav_he": "לילה", "en": "At night", "he": "בלילה",
+        "figs": [
+            ("nvg", "Night-vision goggles, Hatzerim", "אמצעי ראיית לילה, חצרים"),
+            ("moon_jerusalem", "Jerusalem, the date's real moon", "ירושלים, ירח לפי התאריך"),
+            ("moon_dusk", "Dusk on the coast", "דמדומים בחוף"),
+            ("bases_ramon_shelter_night", "Ramon by night", "רמון בלילה"),
+            ("bases_telnof_night", "Tel Nof", "תל נוף"),
+            ("adir_night_camera", "Night camera, Hatzerim", "מצלמת לילה, חצרים"),
         ],
     },
     {
         "id": "country", "nav_en": "The country", "nav_he": "הארץ", "en": "Over the country", "he": "מעל הארץ",
         "figs": [
-            ("telaviv_ext", "Tel Aviv's coast and towers, every building in the city.",
-             "חוף תל אביב ומגדליה, כל בנייני העיר."),
-            ("haifa_ext", "Haifa and the Carmel from over the bay.", "חיפה והכרמל מעל המפרץ."),
-            ("jerusalem_ext", "Jerusalem.", "ירושלים."),
-            ("rishon", "Above Rishon LeZion.", "מעל ראשון לציון."),
-            ("moon_jerusalem", "Jerusalem at night under a half moon, from the cockpit: the night is as dark as the moon's "
-             "real phase on the date.", "ירושלים בלילה תחת חצי ירח, מתא הטייס: חשכת הלילה לפי מופע הירח האמיתי בתאריך."),
-            ("moon_dusk", "A crescent moon at dusk over the coast.", "ירח חרמש בשעת דמדומים מעל החוף."),
+            ("telaviv_ext", "Tel Aviv", "תל אביב"),
+            ("haifa_ext", "Haifa", "חיפה"),
+            ("jerusalem_ext", "Jerusalem", "ירושלים"),
+            ("rishon", "Rishon LeZion", "ראשון לציון"),
         ],
     },
     {
@@ -164,41 +301,8 @@ SECTIONS = [
             ),
         ],
         "figs": [
-            ("ramatdavid_air", "Ramat David ahead.", "רמת דוד (כנף 1) לפנינו."),
-            ("bases_ramon_shelter_day", "Inside a shelter at Ramon: the Sufa under the dark steel arch and its hanging lamps.",
-             "בתוך דת\"ק ברמון: הסופה מתחת לקשת הפלדה הכהה ולמנורות התלויות."),
-            ("bases_ramon_shelter_night", "A Ramon shelter at night, its door open and lit.",
-             "דת\"ק ברמון בלילה, הדלת פתוחה ומוארת."),
-            ("bases_telnof_night", "Tel Nof at night.", "תל נוף בלילה."),
-        ],
-    },
-    {
-        "id": "training", "nav_en": "Training", "nav_he": "אימון", "en": "Training and the screens",
-        "he": "אימון והמסכים",
-        "text": [
-            (
-                "Each jet has its training missions, from the first flight to a weapons range with target drones and "
-                "ground targets. The logbook keeps every flight, and the combat flights' kills, hits and losses.",
-                "לכל מטוס משימות אימון, מהטיסה הראשונה ועד מטווח חימוש עם מל\"טי מטרה ומטרות קרקע. ספר הטיסות שומר "
-                "כל טיסה, ובטיסות הקרב גם את ההפלות, הפגיעות והמטוסים שאבדו.",
-            ),
-        ],
-        "figs": [
-            ("hangar_f16i*", "The Hangar: pick the jet.", "הדת\"ק: בחירת המטוס."),
-            ("missions*", "The Missions screen: Scramble and each jet's training missions.",
-             "מסך המשימות: הזנקה ומשימות האימון של כל מטוס."),
-            ("scramble*", "The Scramble screen: the flight, the start, the date and the time.",
-             "מסך ההזנקה: המבנה, ההתחלה, התאריך והשעה."),
-            ("map*", "The briefing: the map, what the mission teaches and how to fly it.",
-             "התדריך: המפה, מה לומדים במשימה ואיך מטיסים אותה."),
-            ("rack*", "The Loadout screen.", "מסך החימוש."),
-            ("notebook*", "The pilot's notebook open at its RADIO page: the base's frequencies and the calls to make.",
-             "הבד\"ח של הטייס פתוח בדף הקשר: תדרי הבסיס והקריאות לשידור."),
-            ("radio_menu*", "The radio menu: every call to the tower.", "תפריט הקשר: כל הקריאות למגדל."),
-            ("debrief*", "The debrief of a combat flight.", "התחקיר של טיסת קרב."),
-            ("pilot*", "The pilot's logbook with the combat totals.", "ספר הטיסות של הטייס עם סיכום הקרבות."),
-            ("stats*", "More stats: every combat flight's kills, weapons and losses.",
-             "סטטיסטיקה מפורטת: ההפלות, החימוש והמטוסים שאבדו בכל טיסות הקרב."),
+            ("ramatdavid_air", "Ramat David", "רמת דוד (כנף 1)"),
+            ("bases_ramon_shelter_day", "Shelter, Ramon", "דת\"ק, רמון"),
         ],
     },
 ]
@@ -211,34 +315,6 @@ CREDITS = (
 AUTHOR = ('Made by <a href="https://github.com/assapir">Assaf Sapir</a> · Twitter: <a href="https://twitter.com/meijin007">@meijin007</a>',
           'נוצר על ידי <a href="https://github.com/assapir">אסף ספיר</a> · Twitter: <a href="https://twitter.com/meijin007">@meijin007</a>')
 
-
-# The combat section's radio exchange: (role, template, particles, speaker_en, speaker_he, line_en, line_he), made into
-# audio/radio_<lang>.mp3 from the game's own clips by radio.py (the templates and particles of
-# modern-iaf/data/sounds/voices.json, as the sim says them); cast_he: the Hebrew voices (one of its casts).
-_K1 = ("Kidon 1", "כידון 1")
-_K12 = ("Kidon 1-2", "כידון \u20661-2\u2069")
-_EITAM = ("Eitam", "עיטם")
-_DOPE = ("PILOT_CALL", ["EITAM_P", "ALPHA_P", "REQ_AWX_BOGEY_DOPE"], "Eitam, Kidon 1, bogey dope.",
-         "עיטם, כידון 1, המגע הקרוב.")
-RADIO = {
-    "en": "On the radio", "he": "בקשר",
-    "intro_en": "A short fight on the radio, as the game plays it: you ask the Eitam for the nearest enemy, your wingman "
-                "finds it and shoots it down.",
-    "intro_he": "קרב קצר בקשר, כפי שהמשחק משמיע אותו: בקשה מעיטם על האויב הקרוב, ואיש המבנה מוצא אותו ומפיל אותו.",
-    "cast_he": {"pilot": "ariel", "awacs": "yael", "wingman": "lily"},
-    "lines": [
-        ("pilot", *_DOPE[:2], *_K1, *_DOPE[2:]),
-        ("awacs", "AWX_BRAA", ["ALPHA_R", "BEARING040", "MILES30", "AWX_ALT20", "AWX_HOT", "AWX_HOSTILE"], *_EITAM,
-         "Kidon 1, group bearing 040, 30 miles, 20 thousand, hot, hostile.",
-         "כידון 1, מבנה אזימוט 040, 30 מייל, גובה 20 אלף, מתקרב, עוין."),
-        ("wingman", "WNG_CALL", ["WNG_TWO", "WNG_CONTACT"], *_K12, "Kidon 1-2, contact.", "כידון \u20661-2\u2069, מגע."),
-        ("pilot", "FLT_CMD", ["CMD_KIDON1_2", "CMD_FREE"], *_K1, "Kidon 1-2, weapons free.", "כידון \u20661-2\u2069, אש חופשית."),
-        ("wingman", "WNG_CALL", ["WNG_TWO", "WNG_FOX3"], *_K12, "Kidon 1-2, Fox three!", "כידון \u20661-2\u2069, שיגור!"),
-        ("wingman", "WNG_CALL", ["WNG_TWO", "WNG_SPLASH"], *_K12, "Kidon 1-2, splash!", "כידון \u20661-2\u2069, המטרה נפלה!"),
-        ("pilot", *_DOPE[:2], *_K1, *_DOPE[2:]),
-        ("awacs", "AWX_CLEAN", ["ALPHA_R"], *_EITAM, "Kidon 1, clean.", "כידון 1, אין מגעים."),
-    ],
-}
 
 # The Download section, before the manuals: Modern IAF's nightly build per system (the release's assets, docs/release.md),
 # a table row per system.
@@ -287,14 +363,12 @@ MANUALS = {
     "id": "manuals", "nav_en": "Manuals", "nav_he": "מדריכים", "en": "Manuals", "he": "מדריכים",
     "text": [
         (
-            "Full flight manuals for the F-16I Sufa, the F-16D Barak, the F-15I Ra'am, the F-15C Baz and the F-35I Adir, in the "
-            "order of a real aircraft manual: description and systems, normal procedures, emergency procedures, "
-            "limits, flight characteristics, weapons and avionics. A game manual covers the rest. The flight manuals "
-            "are in English, the game manual in English and Hebrew; the PDFs are rebuilt automatically whenever the "
-            "game changes.",
-            "ספרי טיסה מלאים לסופה (F-16I), לברק (F-16D), לרעם (F-15I), לבז (F-15C) ולאדיר (F-35I), בסדר של ספר מטוס אמיתי: תיאור "
-            "ומערכות, נהלים רגילים, נהלי חירום, מגבלות, תכונות טיסה, חימוש ואוויוניקה. מדריך המשחק מכסה את השאר. ספרי "
-            "הטיסה באנגלית, ומדריך המשחק באנגלית ובעברית; קובצי ה־PDF נבנים מחדש אוטומטית בכל שינוי במשחק.",
+            "Each jet's section has its full flight manual, in English: description and systems, normal procedures, "
+            "emergency procedures, limits, flight characteristics, weapons and avionics. The game manual, in English and "
+            "Hebrew, covers the rest. The PDFs are rebuilt automatically whenever the game changes.",
+            "ספר הטיסה המלא של כל מטוס, באנגלית, נמצא בחלק של המטוס: תיאור ומערכות, נהלים רגילים, נהלי חירום, מגבלות, "
+            "תכונות טיסה, חימוש ואוויוניקה. מדריך המשחק, באנגלית ובעברית, מכסה את השאר. קובצי ה־PDF נבנים מחדש "
+            "אוטומטית בכל שינוי במשחק.",
         ),
     ],
     "links": [
@@ -306,6 +380,12 @@ MANUALS = {
         ((_PDF + "game-manual.pdf", _PDF + "game-manual-he.pdf"), "Modern IAF", "הזרוע הארוכה", "Game manual, PDF", "מדריך המשחק, PDF", ("cover_game", "cover_game_he")),
     ],
 }
+
+if PUBLISH_MANUALS:  # each jet's section carries its own manual's card; the Manuals section keeps the rest
+    for _s in SECTIONS:
+        if "manual" in _s:
+            _s["card"] = next(ln for ln in MANUALS["links"] if ln[5] == _s["manual"])
+    MANUALS["links"] = [ln for ln in MANUALS["links"] if ln[5] not in {s.get("manual") for s in SECTIONS}]
 
 # The privacy page (modern-iaf/docs/telemetry-plan.md §7.1): privacy/index.html and privacy/he.html, served at
 # privacy.moderniaf.fly. Each part: (heading_en, text_en, heading_he, text_he); the first has no heading.
