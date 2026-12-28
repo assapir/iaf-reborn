@@ -2860,7 +2860,8 @@ The tanker, its boom operator and the receivers are designed in
 part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
 
 - **The tanker** flies its racetrack as a path (`Track::at`: 480 kt true at 30,000 ft, 50 NM legs 20 NM apart, left
-  turns at 18.6° of bank eased in and out at 5° a second). It is a friendly entity of the mission runtime (key
+  turns at 18.6° of bank eased in and out at 5° a second, the path's turn following the bank). It flies a frame in the
+  jets' steps, each at most 0.25 s (`tanker::frame`), so a long frame leaves both in place. It is a friendly entity of the mission runtime (key
   `tanker`): the radar's units see it.
 - **The boom operator** (`Tanker::work`) serves the first receiver of its queue: cleared to contact after 2 s held at
   pre-contact with its receptacle ready; the boom flies to a receptacle within 1.5 m of the contact position closing at
@@ -2871,17 +2872,28 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
 - **The wingmen:** the lead's "refuel" (`Flight::command`) marks each AI jet addressed; the host asks the tanker for
   each in its number's order and hands it its station every frame (`Flight::set_refuel`, `Tanker::slot`): the left
   wing while it waits (observation), pre-contact, the contact position (moving there from pre-contact at 2.5 kt, research §4), the right
-  wing once done. The jet flies the slot loop on the tanker as its leader, close, with the station's gains
-  (`Autopilot::precise`: the along-track gain 0.3 in place of 0.08, the throttle's gain ×6, the spring across 0.4 in
-  place of 0.3, up and down the formation's 0.3; inferred: the formation's across let a receiver lag 5 m and slide
-  2.4 m in the tanker's roll, out of the envelope, and 0.4 up and down set a jet with a strike load bobbing 5 m).
+  wing once done. The jet flies the slot loop on the tanker as its leader, with the station's own gains
+  (`Autopilot::precise`, `SLOT_PRECISE`): the slot's own velocity and acceleration are flown with, and the lift answers
+  the error 0.9 s ahead, as late as the jet's g follows its command. A jet turning back to the tanker keeps the
+  tanker's speed (`Autopilot::to_tanker`).
+  A trim takes out a height error that stays, and slow frames roll more gently.
   Once every wingman sent is done, all are let go together and rejoin the flight. A jet that has come within 20 NM of the
-  tanker and flies 20 NM away again leaves its queue. On its stations a jet pulls away from another only when their
-  closest approach comes within 20 m, until 26 m or no longer closing (`TANKER_AVOID_M`, inferred): the wing stations
-  are 29 m apart, and a jet crossing the flight to the left wing's queue meets the others' paths. Test:
+  tanker and flies 20 NM away again leaves its queue.
+- **The way to a station** (`Guide`, every figure inferred): the slot is a point that starts at the jet and moves to the
+  station no faster than the jet can follow. It closes at 50 m/s at most and slows from far out, at 0.5 m/s² over the
+  last 300 m. It never leads through the tanker or the jets on its wings: a jet crosses from side to side 80 m behind
+  the tanker, and passes the wings 140 m off its line. The jets waiting join stacked, each 45 m under the one before
+  it, and climb into their places one at a time; the next ones move up once the first has left the wing. A guide 40 m
+  from its jet starts again from the jet.
+  On its stations a jet pulls away from another only when their
+  closest approach on straight lines comes within 20 m, until 26 m or no longer closing (`TANKER_AVOID_M`, inferred):
+  the wing stations are 29 m apart, and their guides keep the jets apart. Tests:
   `crates/iaf-ai/tests/refuel.rs` (a 6-DoF Sufa from 2 km behind to full, the contact held into the tanker's turn; a
-  four-ship from its fingertip, each to full, never nearer than 12 m), `modern-iaf/tests/test_air_refuel.gd` (the
-  four-ship).
+  four-ship from its fingertip, each to full, never nearer than 12 m), `crates/iaf-ai/tests/refuel_queue.rs` (the
+  four-ship from many starts round the track: the five jets, light and heavy, the game's winds, 60 to 4 frames a
+  second, uneven ones and hitches; each settles inside its 300 s turn, 99 in 100 within 270 s;
+  `REFUEL_STARTS` sets how many),
+  `modern-iaf/tests/test_air_refuel.gd` (the four-ship).
 - **The recording** (`tanker.gd _record`): the boom operator's calls to the player's jet go into the flight's recording
   as `tanker` events (`call`: `cleared_precontact`, `cleared_contact`, `contact` with the tanks' room `room_kg`,
   `disconnect` with its reason `why` and the fuel given so far `kg`, `breakaway`, `complete`), with `joined` the first

@@ -3332,6 +3332,25 @@ fn an_f16_in_sec_idles_at_twice_the_thrust_with_the_gear_down() {
 }
 
 #[test]
+fn an_f15s_engine_in_sec_idles_at_twice_the_thrust_with_the_gear_down() {
+    for n in ["F-15I", "F-15C"] {
+        let idle = |sec: [bool; 2], gear: bool, kt: f64| {
+            let mut f = flight(jets::by_type(n).unwrap(), 300.0, kt * KT, true);
+            assert!(f.set_switch("eng_contr_r", i8::from(!sec[0])) && f.set_switch("eng_contr_l", i8::from(!sec[1])));
+            fly_for(&mut f, 8.0, |f| iaf_flight::Controls { throttle: 0.0, gear_down: gear, ..f.controls() });
+            f.state().thrust_n
+        };
+        let pri = idle([false; 2], true, 160.0);
+        let (one, both) = (idle([true, false], true, 160.0), idle([true; 2], true, 160.0));
+        println!("{n}: idle at the approach {pri:.0} N, one engine in SEC {one:.0} N, both {both:.0} N");
+        assert!((1.6..2.2).contains(&(both / pri)), "{n}: {pri} {both}");
+        assert!(((one - pri) / (both - pri) - 0.5).abs() < 0.1, "{n}: each engine on its own: {pri} {one} {both}");
+        let up = idle([true; 2], false, 300.0);
+        assert!((up - idle([false; 2], false, 300.0)).abs() < 700.0, "{n}: gear up as before");
+    }
+}
+
+#[test]
 fn a_heavy_right_side_rolls_the_f15() {
     // The dump empties the right wing faster (390 against 260 lb/min): hands-off the jet rolls left, slowly; with the
     // sides level it does not. The autopilot's attitude hold carries it.

@@ -264,18 +264,60 @@ const SLOT_ROLL: (f32, f32) = (4.0, 0.3);
 /// the standard gain a wingman 30 m off the lead still swung 7.6 m along its slot half a minute after the close-up,
 /// with this one 3.5 m).
 const SLOT_CLOSE_KP: f32 = 3.0;
-/// On a tanker's station ([`Autopilot::precise`]): the along-track gain (m/s per m), the throttle's gain, this many
-/// times [`SLOT_THR`]'s, the spring's [`SLOT_W`] across, and up and down (inferred: with the formation's 0.08 a
-/// receiver lagged its station 5 m and crept 2 m past the contact position as it took fuel, and with its 0.3 across it
-/// slid 2.4 m sideways in the tanker's roll into a turn: out of the boom's envelope; 0.4 up and down set a jet with a
-/// strike load, 2,600 kg and its drag, bobbing 5 m, out of the envelope's elevation, test iaf-ai refuel, 2026-12-10).
-const SLOT_PRECISE: (f64, f32, f64, f64) = (0.3, 6.0, 0.4, 0.3);
+/// On a tanker's station ([`Autopilot::precise`]) the slot itself moves (iaf-ai's `tanker.rs`): its velocity and
+/// acceleration are flown with, so these gains only take out what is left (all inferred, swept over the five jets,
+/// light and heavy, at 60 to 4 frames a second, test iaf-ai refuel_queue).
+struct Precise {
+    /// The overtake along the track, m/s per m.
+    along: f64,
+    /// The throttle's gains, this many times [`SLOT_THR`]'s.
+    throttle: (f32, f32),
+    /// The spring across, as [`SLOT_W`].
+    across: f64,
+    /// The spring up and down and its damping, as [`SLOT_W`] and [`SLOT_ZETA`].
+    up: (f64, f64),
+    /// The lift's trim against a height error that stays (a jet taking on fuel, a bank that wanders): m/s² per m and
+    /// second, and its limit, m/s².
+    trim: (f64, f64),
+    /// The longest mean tick the roll keeps [`SLOT_ROLL`]'s gain at, s; slower ones (slow frames) lower it, or the
+    /// bank swings from tick to tick.
+    roll_tick: f64,
+    /// The lift answers the error this far ahead, s: the jet's g follows its command that late.
+    ahead: f64,
+    /// The speed leads the slot's own acceleration by this, s, as [`SLOT_ANTICIPATE_S`] the leader's.
+    anticipate: f64,
+}
+const SLOT_PRECISE: Precise = Precise {
+    along: 0.2,
+    throttle: (10.0, 2.0),
+    across: 0.4,
+    up: (0.4, 1.0),
+    trim: (0.02, 0.6),
+    roll_tick: 0.13,
+    ahead: 0.9,
+    anticipate: 0.5,
+};
 /// Close up ([`Autopilot::close`]), the slot loop rolls the leader's lift on by the leader's roll rate over this, s (the
 /// wingman's roll lag; inferred: without it, a wingman 12 m off the lead in its roll into a 45° bank turn fell 98 m
 /// out of its slot, with it 10 m).
 const SLOT_ROLL_LEAD_S: f64 = 0.5;
 /// A slot leader this far from where its last position and velocity put it is a new leader (a promotion), m.
 const LEADER_JUMP_M: f64 = 20.0;
+/// A slot moving faster than this along an axis since the last tick is a new slot, not a moving one, m/s.
+const SLOT_DRIFT_MAX: f32 = 100.0;
+/// A moving slot's own acceleration counts to this, m/s².
+const SLOT_DRIFT_ACC: f64 = 1.0;
+/// The slot loop's last tick: its time, the leader, the slot, its velocity and the lift's trim ([`Precise::trim`]) then.
+#[derive(Debug, Clone, Copy)]
+struct SlotTick {
+    t: f64,
+    ld: Leader,
+    slot: [f32; 3],
+    drift: Vec3,
+    trim: f64,
+    /// The ticks' mean length, s.
+    every: f64,
+}
 /// Ours, the flight's collision avoidance ([`Autopilot::avoid`]): the acceleration it pulls away with, m/s² (3 g;
 /// inferred).
 const AVOID_A: f64 = 3.0 * G as f64;
@@ -1298,11 +1340,11 @@ enum Loop {
     Break90(Option<Box<Break90>>),
     /// PopupRelease (0x18, Init `5ccbd0`, Run `5cc0f0`); set up on its first tick.
     Popup(Option<Box<Popup>>),
-    /// Ours, the slot ([`MODE_SLOT`]): the throttle's summed speed error (the lever it holds at no error); the
-    /// leader's time, position and velocity at the last tick (its acceleration).
+    /// Ours, the slot ([`MODE_SLOT`]): the throttle's summed speed error (the lever it holds at no error); its
+    /// last tick (the leader's acceleration).
     Slot {
         thr_i: f32,
-        prev: Option<(f64, Vec3, Vec3, f32)>,
+        prev: Option<SlotTick>,
     },
     /// Ours, the steer loop ([`MODE_STEER`]).
     Steer,
@@ -2278,6 +2320,9 @@ pub struct Autopilot {
     /// Ours (Modern IAF's air refuelling, iaf-ai tanker.rs): the slot is a station on the tanker, held to the boom's
     /// envelope: the along-track gain and the throttle's quicker ([`SLOT_PRECISE`]).
     pub precise: bool,
+    /// Ours (Modern IAF's air refuelling): the leader is a tanker, near or far: a jet turning back to it keeps the
+    /// tanker's speed (slower, it fell kilometres further behind and used up its turn).
+    pub to_tanker: bool,
     /// Ours (Modern IAF's flights): the hangar (base index in `bases`, hangar) the landing's taxi parks in when it is
     /// free; None: the original's first free hangar.
     pub home_hangar: Option<(usize, usize)>,
@@ -2420,7 +2465,7 @@ impl Autopilot {
                 }
                 less(&mut b.b.0, d);
             }
-            Loop::Slot { prev: Some(p), .. } => less(&mut p.1, d),
+            Loop::Slot { prev: Some(p), .. } => less(&mut p.ld.pos, d),
             _ => {}
         }
     }
@@ -2445,6 +2490,7 @@ impl Autopilot {
             slot: [0.0; 3],
             close: false,
             precise: false,
+            to_tanker: false,
             home_hangar: None,
             avoid: None,
             steer: None,
@@ -2969,7 +3015,7 @@ impl Autopilot {
         {
             let t = v.vel.try_normalize().unwrap_or(Vec3::NORTH);
             let lift = a * AVOID_A + Vec3::UP * G as f64;
-            let (y, x) = lift_stick(&l, lift - t * lift.dot(t), None, false);
+            let (y, x) = lift_stick(&l, lift - t * lift.dot(t), None, None);
             l.stick(y, x);
             period = period.min(0.1);
         }
@@ -3238,8 +3284,9 @@ impl Autopilot {
     /// as a bank and a load factor (with gravity's share), and along it as a speed: the slot's speed plus an overtake
     /// on the along-track error, through a PI throttle (the original's speed law leaves a standing error on the
     /// 6-DoF) and the speed brake when 10 m/s fast. The ground watch stays on. A far slot is the same law: the
-    /// rejoin.
-    fn slot_step(&self, l: &mut Laws, thr_i: &mut f32, prev: &mut Option<(f64, Vec3, Vec3, f32)>) {
+    /// rejoin. On a tanker's station ([`Autopilot::precise`]) the slot itself moves (its guide, iaf-ai tanker.rs): its velocity
+    /// in the leader's frame, from its last tick's, is part of the slot's.
+    fn slot_step(&self, l: &mut Laws, thr_i: &mut f32, prev: &mut Option<SlotTick>) {
         let v = l.v;
         let Some(ld) = self.leader else {
             l.stick(0.0, 0.0);
@@ -3247,16 +3294,26 @@ impl Autopilot {
         };
         let g = G as f64;
         let d = slot_offset(&ld, self.slot);
+        let every = prev.map_or(0.1, |p| p.every + 0.1 * ((v.t - p.t).clamp(0.0, 0.5) - p.every));
+        let slow = if self.precise { (SLOT_PRECISE.roll_tick / every).min(1.0) } else { 1.0 };
         // The leader's acceleration from its velocity at the last tick, and its turn rate (clockwise seen from above);
         // the slot moves with the leader's frame turning.
         // (A leader 20 m off where the last tick's would be is a new one, after a promotion: none.)
-        let (a_l, rate) = match *prev {
-            Some((t0, p0, v0, r0)) if v.t > t0 && ld.pos.distance(p0 + v0 * (v.t - t0)) < LEADER_JUMP_M => {
-                ((ld.vel - v0) * (1.0 / (v.t - t0)), wrap(ld.att[1] - r0) as f64 / (v.t - t0))
+        let (a_l, rate, drift, a_drift, trim) = match *prev {
+            Some(SlotTick { t: t0, ld: l0, slot, drift: s0, trim, .. })
+                if v.t > t0 && ld.pos.distance(l0.pos + l0.vel * (v.t - t0)) < LEADER_JUMP_M =>
+            {
+                let k = 1.0 / (v.t - t0);
+                let moved = [0, 1, 2].map(|i| ((self.slot[i] - slot[i]) as f64 * k) as f32);
+                // (A slot moved faster than a jet flies to it is a new one.)
+                let same = self.precise && moved.iter().all(|x| x.abs() < SLOT_DRIFT_MAX);
+                let drift = if same { slot_offset(&ld, moved) } else { Vec3::ZERO };
+                let a = (drift - s0) * k;
+                let a = a * (SLOT_DRIFT_ACC / a.length().max(SLOT_DRIFT_ACC));
+                ((ld.vel - l0.vel) * k, wrap(ld.att[1] - l0.att[1]) as f64 * k, drift, a, trim)
             }
-            _ => (Vec3::ZERO, 0.0),
+            _ => (Vec3::ZERO, 0.0, Vec3::ZERO, Vec3::ZERO, 0.0),
         };
-        *prev = Some((v.t, ld.pos, ld.vel, ld.att[1]));
         // Close up, the leader's lift rolled on by its roll rate for SLOT_ROLL_LEAD_S: the wingman rolls with the
         // leader, as a wingman in close formation watches the leader's wings, not its path ("welded wing" turns).
         let a_l = match ld.vel.try_normalize().filter(|_| self.close) {
@@ -3270,8 +3327,8 @@ impl Autopilot {
         };
         let h2 = (ld.vel[0] * ld.vel[0] + ld.vel[1] * ld.vel[1]).max(1.0);
         let w = ((a_l[0] * ld.vel[1] - a_l[1] * ld.vel[0]) / h2).clamp(-0.5, 0.5);
-        let vs = ld.vel + Vec3::new(w * d[1], -w * d[0], 0.0);
-        let a_s = a_l - Vec3::new(d[0], d[1], 0.0) * (w * w);
+        let vs = ld.vel + Vec3::new(w * d[1], -w * d[0], 0.0) + drift;
+        let a_s = a_l - Vec3::new(d[0], d[1], 0.0) * (w * w) + a_drift;
         let e = ld.pos + d - v.pos;
         let de = vs - v.vel;
         let t = v.vel.try_normalize().unwrap_or(Vec3::NORTH);
@@ -3280,27 +3337,45 @@ impl Autopilot {
         // transit's step down before paths cross).
         let eh = Vec3::new(e[0], e[1], 0.0);
         let ec = eh * (SLOT_E_MAX / eh.length().max(SLOT_E_MAX)) + Vec3::UP * e[2].clamp(-SLOT_E_MAX, SLOT_E_MAX);
-        let w = if self.precise { SLOT_PRECISE.2 } else { SLOT_W };
+        let w = if self.precise { SLOT_PRECISE.across } else { SLOT_W };
         let kd = 2.0 * SLOT_ZETA * w;
-        let wv = if self.precise { SLOT_PRECISE.3 } else { w };
-        let kdv = 2.0 * SLOT_ZETA * wv;
+        let (wv, zv) = if self.precise { SLOT_PRECISE.up } else { (w, SLOT_ZETA) };
+        let kdv = 2.0 * zv * wv;
+        let (ki, most) = SLOT_PRECISE.trim;
+        let trim = if self.precise { (trim + ki * ec[2].clamp(-3.0, 3.0) * 0.1).clamp(-most, most) } else { 0.0 };
+        *prev = Some(SlotTick { t: v.t, ld, slot: self.slot, drift, trim, every });
+        // On a tanker's station the errors as they will be when the lift answers, the jet's acceleration kept.
+        let (ec, de) = if self.precise {
+            let da = a_s - v.acc;
+            let s = SLOT_PRECISE.ahead;
+            (ec + de * s + da * (s * s / 2.0), de + da * s)
+        } else {
+            (ec, de)
+        };
         let (ech, dvh) = (Vec3::new(ec[0], ec[1], 0.0), Vec3::new(de[0], de[1], 0.0));
-        let lift = across(a_s + ech * (w * w) + dvh * kd + Vec3::UP * (ec[2] * wv * wv + de[2] * kdv + g));
-        let (mut y, mut x) = lift_stick(l, lift, None, self.close);
+        let lift = across(a_s + ech * (w * w) + dvh * kd + Vec3::UP * (ec[2] * wv * wv + de[2] * kdv + trim + g));
+        let (mut y, mut x) = lift_stick(l, lift, None, self.close.then_some(SLOT_ROLL.0 * slow as f32));
         // Along the path: the slot's speed and the overtake; the PI throttle.
         let (lo, hi) = SLOT_OVERTAKE;
-        let k_along = if self.precise { SLOT_PRECISE.0 } else { SLOT_K_ALONG };
-        let vt = (vs.dot(t) + (k_along * e.dot(t)).clamp(lo, hi) + a_s.dot(t) * SLOT_ANTICIPATE_S) as f32;
+        let k_along = if self.precise { SLOT_PRECISE.along } else { SLOT_K_ALONG };
+        let vt = (vs.dot(t)
+            + (k_along * e.dot(t)).clamp(lo, hi)
+            + (a_s - a_drift).dot(t) * SLOT_ANTICIPATE_S
+            + a_drift.dot(t) * SLOT_PRECISE.anticipate) as f32;
         // Never slower than the jet flies level at the circuit's α (a slow leader, a big-angle rejoin); toward a far
         // slot never slower than the slot's speed less the overtake's closing back while the slot flies more than 60°
         // off the jet's path (one flying the other way had its speed along the path below zero: idle and the speed
         // brake in the climb to it, a stall on the 6-DoF; one 60–90° off still idled through the turn to it).
-        let far = if e.length() > SLOT_E_MAX && vs.dot(t) < 0.5 * vs.length() { vs.length() + lo } else { 0.0 };
+        let far = if e.length() > SLOT_E_MAX && vs.dot(t) < 0.5 * vs.length() {
+            vs.length() + if self.to_tanker { 0.0 } else { lo }
+        } else {
+            0.0
+        };
         let vt = vt.max(v.circuit.map_or(0.0, |c| c.1)).max(far as f32);
         let err = vt - v.speed;
         let (kp, ki) = SLOT_THR;
         let kp = if self.precise {
-            kp * SLOT_PRECISE.1
+            kp * SLOT_PRECISE.throttle.0
         } else if self.close {
             kp * SLOT_CLOSE_KP
         } else {
@@ -3308,6 +3383,7 @@ impl Autopilot {
         };
         let mut thr = (*thr_i + kp * err).clamp(0.0, 1.0);
         if thr > 0.0 && thr < 1.0 {
+            let ki = if self.precise { ki * SLOT_PRECISE.throttle.1 } else { ki };
             *thr_i = (*thr_i + ki * err * 0.1).clamp(0.0, 1.0);
         }
         l.watch_ground(&mut x, &mut y, &mut thr);
@@ -3361,7 +3437,7 @@ impl Autopilot {
         let lift = Vec3::UP.cross(th) * a_turn + Vec3::UP * (g + a_up);
         // A fighter's lift upward: 1 g at most going down, else the height law's.
         let hold = s.fighter.then_some(if dz < -STEER_DOWN_M { g } else { g + a_up });
-        let (mut y, mut x) = lift_stick(l, lift - t * lift.dot(t), hold, false);
+        let (mut y, mut x) = lift_stick(l, lift - t * lift.dot(t), hold, None);
         let mut thr = l.thr(s.speed).min(s.thr_max);
         l.watch_ground(&mut x, &mut y, &mut thr);
         l.gear(false);
@@ -3413,7 +3489,7 @@ impl Autopilot {
         let lift = u * a.min(room.max(0.0)) + w;
         // (The bank is measured about the horizon's right, undefined straight up or down: the line to the point and the
         // path are kept within BFM_STEEP of the horizon going down, so the path stays off the vertical.)
-        let (mut y, mut x) = lift_stick_in(l, lift, std::f64::consts::PI, f64::NEG_INFINITY, n_max, None, false);
+        let (mut y, mut x) = lift_stick_in(l, lift, std::f64::consts::PI, f64::NEG_INFINITY, n_max, None, None);
         let mut thr = l.thr(s.speed).min(s.thr_max);
         l.watch_ground(&mut x, &mut y, &mut thr);
         l.gear(false);
@@ -3434,16 +3510,16 @@ fn fly_up_stick(l: &Laws, n: f32) -> (f32, f32) {
     } else {
         w * G as f64
     };
-    lift_stick_in(l, lift, std::f64::consts::PI, 0.0, n, Some(f64::INFINITY), false)
+    lift_stick_in(l, lift, std::f64::consts::PI, 0.0, n, Some(f64::INFINITY), None)
 }
 
 /// The stick (pitch, roll) that flies the lift `lift` (m/s², world, across the flight path): a bank about the flight
 /// path and a load factor on the wing's present lift axis (no pull while the jet is still rolled the wrong way; never a
-/// push), within the slot loop's bank and the jet's load factor; rolled by [`SLOT_ROLL`] with `slot` (the slot loop),
-/// else by the original's roll law. With `hold` (a [`Steer::fighter`]: its lift upward,
+/// push), within the slot loop's bank and the jet's load factor; rolled by [`SLOT_ROLL`] at the gain `slot` (the slot
+/// loop), else by the original's roll law. With `hold` (a [`Steer::fighter`]: its lift upward,
 /// m/s²) within the steer loop's bank, rolled by the fighter's roll law, and never more lift upward than `hold`: a jet
 /// still rolling into a hard turn pulls only what holds its height, so the turn's lift does not climb it.
-fn lift_stick(l: &Laws, lift: Vec3, hold: Option<f64>, slot: bool) -> (f32, f32) {
+fn lift_stick(l: &Laws, lift: Vec3, hold: Option<f64>, slot: Option<f32>) -> (f32, f32) {
     let v = l.v;
     // (A fighter's load factor: the jet's, its order's turn within it.)
     let n_max = if hold.is_some() { v.max_g } else { v.circuit.map_or(v.max_g, |c| c.0.min(v.max_g)).min(SLOT_G_MAX) };
@@ -3453,7 +3529,15 @@ fn lift_stick(l: &Laws, lift: Vec3, hold: Option<f64>, slot: bool) -> (f32, f32)
 
 /// [`lift_stick`] within the bank `lim` (rad), the lift's up share taken as at least `up_min` (m/s²) for the bank, and
 /// the load factor `n_max`; `hold` as [`lift_stick`]'s.
-fn lift_stick_in(l: &Laws, lift: Vec3, lim: f64, up_min: f64, n_max: f32, hold: Option<f64>, slot: bool) -> (f32, f32) {
+fn lift_stick_in(
+    l: &Laws,
+    lift: Vec3,
+    lim: f64,
+    up_min: f64,
+    n_max: f32,
+    hold: Option<f64>,
+    slot: Option<f32>,
+) -> (f32, f32) {
     let v = l.v;
     let t = v.vel.try_normalize().unwrap_or(Vec3::NORTH);
     let right = t.cross(Vec3::UP).try_normalize().unwrap_or(Vec3::new(1.0, 0.0, 0.0));
@@ -3469,9 +3553,9 @@ fn lift_stick_in(l: &Laws, lift: Vec3, lim: f64, up_min: f64, n_max: f32, hold: 
             }
             (wrap(bank - roll) * FIGHTER_ROLL_K / v.max_roll_rate.max(1e-3)).clamp(-1.0, 1.0)
         }
-        None if slot => {
+        None if let Some(k) = slot => {
             let rmax = v.max_roll_rate.max(1e-3);
-            ((wrap(bank - roll) * SLOT_ROLL.0 - SLOT_ROLL.1 * v.rates[1]) / rmax).clamp(-1.0, 1.0)
+            ((wrap(bank - roll) * k - SLOT_ROLL.1 * v.rates[1]) / rmax).clamp(-1.0, 1.0)
         }
         None => l.roll(bank),
     };

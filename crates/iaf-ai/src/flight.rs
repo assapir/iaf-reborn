@@ -328,6 +328,8 @@ pub struct Order {
     pub close: bool,
     /// The slot is a station on the tanker (`Autopilot::precise`).
     pub precise: bool,
+    /// The leader is the tanker (`Autopilot::to_tanker`).
+    pub to_tanker: bool,
     /// Start the engine (once).
     pub start_engine: bool,
     /// The route's waypoint to go on from (once: a promoted lead takes the lost lead's).
@@ -2077,7 +2079,9 @@ impl Flight {
                     s.to = to;
                 }
             }
-            if let Some((ld, slot)) = m.refuel.filter(|_| m.refuelling) {
+            let refuel = m.refuel.filter(|_| m.refuelling);
+            m.order.to_tanker = refuel.is_some();
+            if let Some((ld, slot)) = refuel {
                 // On the tanker's station: its leader and slot, flown close; no step down; the station's gains once
                 // near it (far off they overshoot: a jet 700 m behind swung ±500 m round its station at full throttle).
                 (m.order.leader, m.order.slot, m.order.close, m.transit, m.report) =
@@ -2326,7 +2330,10 @@ impl Flight {
             .filter(|o| o.number != me.number && o.alive && !o.v.on_ground && !pair_free(me, o) && !mine(o))
             .flat_map(|o| {
                 let (op, ov) = (o.v.pos, o.v.vel);
-                let (dp, dv, da) = (op - me.v.pos, ov - me.v.vel, o.acc - me.acc);
+                let (dp, dv) = (op - me.v.pos, ov - me.v.vel);
+                // (Side by side on a tanker's stations the turns are small and the look-ahead long: straight lines.)
+                let tanking = me.refuelling && me.refuel.is_some() && o.refuelling;
+                let da = if tanking { Vec3::ZERO } else { o.acc - me.acc };
                 // Also the straight lines' closest approach (head-on, a sample's step is 50 m).
                 let straight = (-dp.dot(dv) / dv.dot(dv).max(1e-6)).clamp(0.0, h);
                 let steps = (0..=(h / dt).round() as usize).map(move |k| k as f64 * dt);
@@ -2421,6 +2428,7 @@ pub fn apply(o: &Order, ap: &mut Autopilot, fm: &mut Fm) {
     ap.slot = o.slot;
     ap.close = o.close;
     ap.precise = o.precise;
+    ap.to_tanker = o.to_tanker;
     ap.avoid = o.avoid;
     ap.hold = o.hold;
     ap.hold_short = o.hold_short;

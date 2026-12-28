@@ -2,7 +2,7 @@
 //! for `shared/ai/tanker.gd`. Positions and velocities are the scene's (the flights' frame, as `IafAi`'s).
 
 use godot::prelude::*;
-use iaf_ai::tanker::{Boom, Event, KC46, REEM, Receiver, Station, Tanker, Track};
+use iaf_ai::tanker::{Boom, Event, KC46, REEM, Receiver, Station, Tanker, Track, frame};
 
 use crate::flight::{to_enu, to_godot};
 use crate::world::{get, num};
@@ -151,9 +151,10 @@ impl IafTanker {
     /// One frame of `dt` s: the tanker flies on to now, then works the receivers as they are now (after their own
     /// steps: each {id, receptacle (scene), velocity (scene), door, room_kg, disconnect}; every receiver it knows,
     /// else it counts as gone): {events: [[name, id, kg]], fuel: [id, kg] (absent: none given), why (the last
-    /// disconnect's reason)}.
+    /// disconnect's reason)}. `parts`: the jets fly the frame in this many equal steps, and the tanker with them
+    /// ([`frame`]).
     #[func]
-    fn step(&mut self, dt: f64, receivers: VarArray) -> VarDictionary {
+    fn step(&mut self, dt: f64, parts: i64, receivers: VarArray) -> VarDictionary {
         let rx: Vec<Receiver> = receivers
             .iter_shared()
             .filter_map(|v| v.try_to::<VarDictionary>().ok())
@@ -166,6 +167,7 @@ impl IafTanker {
                 disconnect: get(&r, "disconnect").unwrap_or(false),
             })
             .collect();
+        let dt = frame(dt, parts.max(1) as u32);
         self.t.advance(dt);
         let (events, fuel) = self.t.work(dt, &rx);
         let mut d = VarDictionary::new();

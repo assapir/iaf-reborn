@@ -882,12 +882,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   3,000 lb a minute (Re'em 2,000), disconnects on the envelope's limits, A/R DISC (Shift + F2) or full, breakaway;
   the F-16's RDY, AR/NWS and DISC lamps; the external tanks hold their fuel with the door open, and the door is drawn
   open on the jet's model (the F-16s' slipway, the F-35I's door up; research §8.2). The wingmen's
-  command "Refuel": each refuels in turn and they rejoin. The AWACS's "Vector to tanker" answers with a tanker in
+  command "Refuel": each refuels in turn and they rejoin; each closes on a guided way that keeps it clear of the tanker
+  and the other jets. The AWACS's "Vector to tanker" answers with a tanker in
   the air. The notebook's AIR REFUEL tab (only with a tanker; the user: "the notebook should have air-refuling part
   for checklitst of it"): the jet's refuelling checklist, ticked in flight, the same steps in the jets' manuals
   ([training.md](training.md) §11). The tanker can be shot down: a blast that brings it to the hit level ends its
   requests, its Tanker page and its lights ([../../docs/ai.md](../../docs/ai.md) §25).
-  `crates/iaf-ai/tests/tanker.rs`, `refuel.rs`, `test_air_refuel.gd`,
+  `crates/iaf-ai/tests/tanker.rs`, `refuel.rs`, `refuel_queue.rs`, `test_air_refuel.gd`,
   `test_awacs.gd`. Open: the flight controls' gains with the door open, the hose and drogue, the radio-silent
   procedure (research §8.5).
 - **The training fight against an aggressor (2026-11-28; [training.md](training.md) §18.3 phase 7,
@@ -1844,8 +1845,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15s' inlets, load limits, smoke and fuel balance (2026-12-28; [flight-model.md](flight-model.md) §9.20, §9.29,
   [training.md](training.md) §15):** the inlet ramp switches and the inlet failure, the speed, gear and rolling g limits by
   the load (past the speed limit the airframe shakes before it is damaged), smoke in the cockpit with the vent and the canopy to clear it, the roll of a fuel difference, and in the Ra'am
-  RAD ORIDE. The F-16s' idle thrust in SEC is twice the normal one with the wheels down. The Baz's L INLET and R INLET lamps light with it.
-  Open: the F-15s' higher idle thrust in their secondary mode.
+  RAD ORIDE. The Baz's L INLET and R INLET lamps light with an inlet failure. The idle thrust in the secondary mode is
+  twice the normal one with the wheels down, in the F-16s and the F-15s (the F-15s' factor inferred).
 - **The F-15s' start faults, computers and headset (2026-12-28; [flight-model.md](flight-model.md) §9.29,
   [training.md](training.md) §15, [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the JFS on its two accumulators, six
   start faults, the central computer's failure with the backup formats and CC RESET, the attitude and air data failures,

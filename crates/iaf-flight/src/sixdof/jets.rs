@@ -109,7 +109,7 @@ pub struct Jet {
     pub sec_thrust: f64,
     /// The secondary mode's more idle thrust with the gear handle down or on the wheels, × the normal idle: its nozzle
     /// stays closed where the primary mode opens it ([`Engine::sec_idle`]; "about twice the normal" for the F-16s,
-    /// T.O. GR1F-16CJ-1 p. 1-42).
+    /// T.O. GR1F-16CJ-1 p. 1-42; a twin's each engine on its own, [`Split::idle_add`]).
     pub sec_idle: f64,
     /// The wave drag (w, k) of `aero::compressibility`: ΔCD `w` at Mach 1.2, × (M / 1.2)^k above. Fit to public
     /// performance, not a sourced table (2026-11-03, `fit_wave_drag` in tests/sixdof.rs): each jet's level top speed
@@ -893,7 +893,10 @@ pub fn all() -> [Jet; 4] {
             f15e_systems: true,
             // The -229: "approximately 70 %" (TO 1F-15E-1 section I, "Engine").
             sec_thrust: 0.70,
-            sec_idle: 0.0,
+            // "Gear down idle thrust will be greater than normal" (TO 1F-15E-1 section III, "Engine control
+            // malfunction", both engines; the Baz's TO 1F-15A-1 section I, "higher idle thrust and taxi speeds"); no
+            // figure: the F-16s' twice (inferred).
+            sec_idle: 1.0,
             // Its drag a table by Mach (RAAM_DRAG), not the wave drag.
             wave_drag: (0.0, 0.0),
             drag: Some(&RAAM_DRAG),
@@ -1022,6 +1025,8 @@ pub struct Split {
     pub sec: [bool; 2],
     /// The share of its thrust each engine loses with its inlet off its schedule ([`super::emergencies::Inlet`]).
     pub inlet_loss: [f64; 2],
+    /// Each engine's thrust on top, N: the secondary mode's idle ([`Jet::sec_idle`]).
+    pub idle_add: [f64; 2],
 }
 
 impl Split {
@@ -1031,8 +1036,9 @@ impl Split {
             if !self.on[i] {
                 return 0.0;
             }
-            engines[i].thrust(&jet.engine, mach, alt_m)
+            (engines[i].thrust(&jet.engine, mach, alt_m)
                 * if self.sec[i] { jet.sec_k(engines[i], mach, alt_m) } else { 1.0 }
+                + self.idle_add[i])
                 * (1.0 - self.inlet_loss[i])
         })
     }

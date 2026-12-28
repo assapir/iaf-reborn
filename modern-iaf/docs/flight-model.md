@@ -1816,7 +1816,9 @@ engine model, the Sufa and the F-35I have one. What it does, from TO 1F-15E-1[^t
 - **ENG MASTER** ON opens the engine's fuel shut-off valve; OFF cuts its fuel and uncouples the JFS (TO section I,
   "Engine").
 - **ENG CONTR** OFF, the secondary mode: no afterburner, about 70 % of primary military thrust (TO section I,
-  "Engine"; the Baz's about 80 %, TO 1F-15A-1 p. 3-16; `Jet::sec_thrust`), the nozzle closed. In the air below 12 % RPM the engine stays in the secondary mode until a ground
+  "Engine"; the Baz's about 80 %, TO 1F-15A-1 p. 3-16; `Jet::sec_thrust`), the nozzle closed. With the gear down its idle
+  thrust is higher (TO 1F-15E-1 section III, "Engine control malfunction"; TO 1F-15A-1 section I: "higher idle thrust
+  and taxi speeds"): twice the normal one (inferred, the F-16s' factor; `Jet::sec_idle`). In the air below 12 % RPM the engine stays in the secondary mode until a ground
   restart (inferred from section III's airstart).
 - **ATDPS.** A large thrust loss on one engine (stopped, or its afterburner lost) with the other in afterburner at a
   high dynamic pressure puts both engines in the secondary mode; below that pressure primary comes back (TO section

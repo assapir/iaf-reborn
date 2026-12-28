@@ -178,7 +178,7 @@ func frame(delta: float) -> void:
 		_piloted_request(fa)
 	var rx := _receivers(ai, delta)
 	_ai_doors(ai, rx)
-	var out: Dictionary = tk.step(delta, rx)
+	var out: Dictionary = tk.step(delta, host.time_factor, rx)
 	var fuel: Array = out.get("fuel", [])
 	if not fuel.is_empty():
 		var f = _flight_of(int(fuel[0]), ai)

@@ -2104,7 +2104,11 @@ impl SixDof {
                 e.step(&self.jet.engine, if on[i] { lever_to_travel(lever) } else { 0.0 }, dt);
             }
             let inlet_loss = self.jet.emergencies.map_or([0.0; 2], |p| self.failures.em.inlet_loss(p));
-            self.split = Split { on, sec, inlet_loss };
+            let wheels = c.gear_down || self.on_ground;
+            let idle_add = [(self.engine, sec[0]), (self.engine2, sec[1])].map(|(e, sec)| {
+                if sec && wheels { e.sec_idle(&self.jet.engine, self.jet.sec_idle, flow.v / sound, alt) } else { 0.0 }
+            });
+            self.split = Split { on, sec, inlet_loss, idle_add };
         } else if self.engine_on && fuel_left {
             self.engine.step(&self.jet.engine, travel, dt);
         } else {
@@ -2186,9 +2190,11 @@ impl SixDof {
             let surged = [self.engine_on, self.engine2_on].map(|on| on && self.fuel_feeds());
             let surged = [0, 1].map(|i| surged[i] && self.failures.em.no_thrust(i));
             self.ff_split = [0, 1].map(|i| {
-                // A stalled engine still burns its idle's fuel.
+                // A stalled engine still burns its idle's fuel. (The secondary mode's idle is the closed nozzle's, not
+                // more fuel's.)
                 let burns = split.on[i] || surged[i];
-                if burns { engines[i].fuel_flow(&self.jet.engine, t[i], flow.v / sound, alt) } else { 0.0 }
+                let burnt = t[i] - split.idle_add[i];
+                if burns { engines[i].fuel_flow(&self.jet.engine, burnt, flow.v / sound, alt) } else { 0.0 }
             });
             self.thrust_n = t[0] + t[1];
             self.ff_split[0] + self.ff_split[1]
