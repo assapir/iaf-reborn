@@ -78,8 +78,8 @@ with its camera solved, round 6, 2026-11-17; inferred from a simulator photo[^us
 
 Either side of it the knee wells are open from under the PCD down to the floor, with nothing standing beside the
 pedestal: the mock-up's photo shows a seated man's right knee beside the radio panel, under the PCD's lower
-edge[^bsda]; the simulator cab shows a row of slats under the PCD and the wells open below them[^usersim]. Ours, measured
-with that camera: [docs/f35i.md](../../../docs/f35i.md) §4.1 "Knee wells".
+edge[^bsda]; the real jet's shows a dark, open well right under the PCD[^cf1]. The bars that the simulator cab's photo
+shows there, under the PCD's lower edge[^usersim], are the rudder pedals (§2.10).
 
 | ID | Label as printed | Kind | Positions | Latch | What it does | Place | Conf. | Sources |
 |---|---|---|---|---|---|---|---|---|
@@ -206,8 +206,8 @@ bottle in the seat[^mb]; no control seen), cabin temperature. Open: each could b
 
 ### 2.9 HOTAS
 
-The USAF solicitation's names[^hotas]; the grip maker lists the same functions[^essexs][^essext]. Shapes and places
-on the grip are read from the maker's 500 px photos: low.
+The USAF solicitation's names[^hotas]; the grip maker lists the same functions[^essexs][^essext]. The table's shapes and
+places are read from the maker's 500 px photos: low.
 
 **Side-stick (S1–S10)**
 
@@ -242,6 +242,45 @@ on the grip are read from the maker's 500 px photos: low.
 
 Both grips are active: the stick's forces are programmable, the throttle's detents can be moved, and the throttle
 moves itself under autothrottle[^c1][^bae]. The throttle has no cut-off position (L6)[^c1].
+
+The grip maker's product views show both grips from all sides[^essexs][^essext]; from them (medium):
+
+- **Side-stick:** a thick stem that leans forward and widens into a wedge-shaped head, wider than the stem on the left.
+  Toward the pilot: the red button (S1) top left, the ribbed hat (S3) top centre, the largest hat top right, a hat
+  below them in the middle. On the head's right side a ball switch over a small hat. On the left, a four-way hat for
+  the thumb above a ledge. Ahead: the red trigger under the head, a small ball button (S10) and the hinged paddle (S9)
+  low down. Low on the right a curved palm rest on a knurled pivot. The foot is a threaded metal collar.
+- **Throttle:** a broad, low, domed body under the whole palm, flat underneath, lower outboard than inboard. An
+  angular horn for the thumb stands on its forward inboard corner and leans ahead: a four-way hat on its top, the
+  concentric-ringed dish of the cursor slew (T3) inboard, a push button at its tip. On the front, from inboard: a ball
+  switch, a four-way hat, a ribbed slide in a long recess (T4), a second hat, a push button. Outboard: a small flanged
+  toggle and a round button. Inboard: a ribbed hat.
+- **In the cab** the stick rises out of a loose leather boot on a black plate flush with the console, a thin gap round
+  the plate; the throttle stands over a slot with black brush seals[^usersim].
+
+Which of the front and side switches carries which of the names above is open where the table says low. The grips' sizes
+are inferred from the simulator photo through its solved camera: the throttle's body 12 cm wide, the stick's head 7 cm.
+
+### 2.10 Rudder pedals
+
+Two makers sell replicas of the F-35's pedals. Aerotronics' were "commissioned by Lockheed Martin to replicate this
+rudder system for simulation purposes"[^aeropedal]; Bugeye's move 6 in fore and aft each way for the pilot's
+size[^bugpedal]. Both show the same pedal (medium):
+
+- a horizontal bar across the foot's width for the ball of the foot (grooved lengthwise on Aerotronics', gritted on
+  Bugeye's);
+- on the bar an upright plate about as tall as it is wide, with three tall windows between four uprights that are thick
+  at the foot and slim at the top, and a rail across the top;
+- bare metal, on a black carriage with a shaft in from the centre.
+
+The simulator cab's photo, taken from over the headrest, shows exactly this on both sides of the pedestal: the grooved
+bar, the black shaft, and the four uprights running up out of sight behind the PCD's lower edge[^usersim]. In the real
+jet's photo a blue-grey bar shows in the left knee well, probably the pedal (inferred)[^cf1]; the mock-up's and the
+demonstrator's wells are too dark to read[^bsda][^futenma].
+
+Open: no openly licensed photo found shows the real jet's pedals whole (searched Commons, DVIDS and the open web,
+28 December 2026). Their size and distance in ours, 13 cm wide and 0.90 m ahead of the eye, are inferred from the cab's
+photo and the pilot's reach.
 
 ## 3. On the display instead of switches
 
@@ -342,7 +381,8 @@ Since 2026-11-16 (finish list C1b) our model carries every control above at the 
 part with its positions; the 21 invented console switches and the standby display's eight side buttons are gone
 ([f35i.md](../../../docs/f35i.md) §4.2 "The real controls"). The table above is the state before that change.
 The 3D cockpit also carries S5, the grab handles on the bow, and has the pickle button red at the top left of the
-stick's head (f35i.md §4.6).
+stick's head, S1–S10 and T1–T11's switches on the grips as the maker's views show them, and the rudder pedals (§2.10;
+f35i.md §4.6).
 
 Inferred from the count: the real cockpit has about 48 physical controls and indicators outside the HOTAS (§2),
 against our 36 of which 20 have no real counterpart.
@@ -358,7 +398,7 @@ against our 36 of which 20 have no real counterpart.
   MASTER ARM existing (mock-up and the PCD flag).
 - **Not established at all:** spring or latch behaviour of most switches; the SFD knob's function; whether a brake
   applications counter, master caution or fire lamps, physical light or oxygen controls exist; the seat SAFE/ARM
-  handle's side; the HOTAS hats' number of ways and the trigger's detents; the throttle's detent positions.
+  handle's side; the real pedals' size and finish (§2.10); the HOTAS hats' number of ways and the trigger's detents; the throttle's detent positions.
 - **Israeli differences:** none published. The F-35I's own C4 system, built by IAI's LAHAV division on
   software-defined radios, runs inside the jet's avionics[^iai][^globes]; the helmet is the standard Gen III made by
   Collins Elbit Vision Systems for the F-35[^cevs]. No source mentions Hebrew labels, other panels or extra switches;
@@ -383,6 +423,8 @@ were used. No walk-around video was watched (open).
 [^hotas]: US Air Force Test Center, solicitation FA2823-19-Q-0050 "F-35 HOTAS throttle and side stick", 25 Jul 2019, https://sam.gov/opp/6481842093ca4c35c0461b221c26cb0b/view (mirror read: https://www.highergov.com/contract-opportunity/f-35-hotas-throttle-and-side-stick-fa2823-19-q-0050-k-bdb63/)
 [^essexs]: Essex Industries, F-35 sidestick grip, https://essexindustries.com/products/f-35-joint-strike-fighter-sidestick-grip/
 [^essext]: Essex Industries, F-35 throttle grip, https://essexindustries.com/products/f-35-joint-strike-fighter-throttle-grip/
+[^aeropedal]: Aerotronics, F-35 rudder pedals (replica; looked at only), http://www.aerotronicsllc.com/F35.html
+[^bugpedal]: Bugeye Technologies, F-35 simulated rudder pedal (replica; looked at only), https://www.bugeyetech.com/product/f-35-simulated-rudder-pedal/
 [^c1]: Code One, "The New Front Office" (2006), https://www.codeonemagazine.com/article.html?item_id=35
 [^lmms]: Lockheed Martin, "F-35 Mission Systems Design, Development and Verification" (AIAA, JSF18-502), https://sustainability.lockheedmartin.com/content/dam/lockheed-martin/eo/documents/webt/F-35_Mission_Systems_Design_Development_and_Verification.pdf
 [^lmpcd]: Lockheed Martin PCD screenshots (approved for public release), in The Aviationist, 19 Jan 2012, https://theaviationist.com/2012/01/19/sneak-preview-f35/

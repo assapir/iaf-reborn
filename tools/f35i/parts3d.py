@@ -1,6 +1,6 @@
 # The F-35I's 3D cockpit's own parts and paints (docs/f35i.md §4.6), built by cockpit3d.py --glb over the forms it
 # shares with the 2D panel art: the worn paints, the seat with its cushions and harness, the grips, the pedestal's
-# foot, the slats under the display, the bow's inner band and grab handles, the drilled canopy frame, the footwell.
+# foot, the bow's inner band and grab handles, the drilled canopy frame, the footwell with its rudder pedals.
 # After the public-domain photos of docs/f35i.md §5 and the user's simulator photo; `c` is the calling builder
 # (cockpit3d.py run as the script), set by its export_glb.
 import math
@@ -18,8 +18,8 @@ PAINTS = {
     "housing": ((0.063, 0.0675, 0.071), 0.54, 0.45, 0.22), "panel": ((0.034, 0.038, 0.043), 0.60, 0.6, 0.4),
     "plate": ((0.0135, 0.0140, 0.0148), 0.48, 0.6, 0.5), "bezel": ((0.0131, 0.0136, 0.0143), 0.38, 0.9, 0.5),
     "frame": ((0.0125, 0.0129, 0.0135), 0.46, 0.8, 0.8), "hood": ((0.0165, 0.0185, 0.0205), 0.88, 0.25, 0.7),
-    "floor": ((0.024, 0.0245, 0.0255), 0.78, 1.0, 0.4), "grip": ((0.0120, 0.0123, 0.0128), 0.42, 0.3, 0.4),
-    "rubber": ((0.0110, 0.0112, 0.0118), 0.85, 0.2, 0.5), "heel": ((0.056, 0.060, 0.066), 0.55, 1.0, 0.5),
+    "floor": ((0.024, 0.0245, 0.0255), 0.78, 1.0, 0.4), "grip": ((0.0110, 0.0113, 0.0118), 0.56, 0.15, 0.25),
+    "rubber": ((0.0110, 0.0112, 0.0118), 0.85, 0.2, 0.5), "pedal": ((0.150, 0.158, 0.168), 0.42, 0.8, 0.3), "heel": ((0.056, 0.060, 0.066), 0.55, 1.0, 0.5),
     "leather": ((0.0115, 0.0115, 0.0120), 0.40, 0.25, 0.5), "webbing": ((0.0170, 0.0172, 0.0175), 0.72, 0.15, 0.3),
     "buckle": ((0.150, 0.155, 0.160), 0.34, 0.5, 0.2)}
 CLOTH = ((0.0085, 0.0085, 0.0088), (0.034, 0.033, 0.032))  # the seat's knit cloth: its holes, its threads
@@ -65,7 +65,7 @@ def materials(m, flat, k):
 
 def baked(m):
     """The materials the atlas bakes, over cockpit3d.py's."""
-    return [m.plate, m.heel, m.leather, m.webbing, m.buckle, m.cloth]
+    return [m.plate, m.pedal, m.heel, m.leather, m.webbing, m.buckle, m.cloth]
 
 
 # --- the seat -----------------------------------------------------------------------------------------------------
@@ -205,18 +205,6 @@ def back(mats):
 # --- the panels ---------------------------------------------------------------------------------------------------
 
 
-def slats(mats):
-    """Black fins under the display either side of the pedestal, and the ribbed bar across their feet (the user's
-    simulator photo)."""
-    for s in (-1, 1):
-        for k in range(6):
-            c.face_box(f"slat{s}_{k}", s * (0.118 + 0.022 * k), -0.405, 0.007, 0.104, -0.006, mats.plate, d0=-0.030,
-                       bevel=0.0015)
-        for k in range(3):
-            c.face_box(f"slat_bar{s}_{k}", s * 0.174, -0.432 - 0.009 * k, 0.130, 0.006, -0.002, mats.plate, d0=-0.030,
-                       bevel=0.0015)
-
-
 def pedestal_foot(mats):
     """The pedestal under the radios: its screwed access plate, the foot tapering in under it with a turned knob and a
     round port (the photos; what they do is open); the PEDAL ADJ handle in its recess on the left (controls())."""
@@ -328,70 +316,266 @@ def drilled(mats, s, rail):
 
 # --- the grips ----------------------------------------------------------------------------------------------------
 
-# cockpit3d.py's STICK_GRIP with the head as wide as the mock-up's, and the throttle's broad flat-sided body under the
-# palm, its angular head inboard for the thumb (the mock-up's, the CF-1's and the simulator's photos).
-STICK_WIDE = (1.0, 1.0, 1.02, 1.05, 1.08, 1.1, 1.1, 1.1, 1.12, 1.24, 1.34, 1.38, 1.38, 1.34, 1.3, 1.2)
-THROTTLE_GRIP = ((0.000, 6, 0.0280, 0.040, 0.046, 0, 6.0), (0.006, 6, 0.0350, 0.049, 0.057, 0, 7.0),
-                 (0.028, 8, 0.0385, 0.054, 0.062, 0, 7.0), (0.056, 10, 0.0400, 0.055, 0.063, 0, 7.0),
-                 (0.080, 13, 0.0385, 0.050, 0.058, 0, 6.0), (0.096, 16, 0.0335, 0.039, 0.046, 0.002, 4.5),
-                 (0.106, 20, 0.0260, 0.030, 0.030, 0.006, 3.0), (0.116, 24, 0.0230, 0.029, 0.022, 0.010, 3.4),
-                 (0.128, 28, 0.0245, 0.032, 0.022, 0.013, 3.8), (0.138, 30, 0.0240, 0.031, 0.021, 0.014, 3.8),
-                 (0.145, 31, 0.0190, 0.024, 0.016, 0.014, 3.2), (0.149, 31, 0.0080, 0.010, 0.007, 0.014),
-                 (0.1495, 31, 0.0020, 0.0025, 0.002, 0.014))
+# Both grips after the photos of modern-iaf/docs/research/f35-cockpit.md §2.9 (the maker's product views for the shape and
+# the switches, the public-domain mock-up's and demonstrators' for the place and the tone), in metres about the grip's
+# foot: x right, y ahead, z up. The scale is the user's simulator photo's: the stick's head 7 cm and the throttle's body
+# 12 cm wide through its fitted camera (inferred).
 
 
-def stick_buttons(top):
-    """The stick's buttons (hotas()) on the head's face toward the pilot (the simulator's and mock-up's photos): name,
-    section, angle (270 toward the pilot), radius, tilt, four-way."""
-    return (("pickle", top - 0.9, 222, 0.0052, 0.9, False), ("tms", top - 1.9, 262, 0.0052, 0.5, True),
-            ("dms", top - 3.2, 200, 0.0042, 0.2, True), ("cms", top - 1.0, 305, 0.0050, 0.6, True))
+def extent(o):
+    """The corners of `o`'s box, in its own frame."""
+    vs = [v.co for v in o.data.vertices]
+    return tuple(map(min, *vs)), tuple(map(max, *vs))
 
 
-def stick_grip():
-    return tuple((s, lean, rx * k, *rest) for (s, lean, rx, *rest), k in zip(c.STICK_GRIP, STICK_WIDE))
+def fused(name, parts, mat, voxel=0.0016, rounds=10, tris=5000):
+    """The solids `parts` cast into one smooth body: a voxel remesh, its edges rounded off by `rounds` of smoothing
+    and set back to their extent, thinned to about `tris` triangles."""
+    o = kit.join(parts, name)
+    size = extent(o)
+    m = o.modifiers.new("cast", 'REMESH')
+    m.mode, m.voxel_size, m.use_smooth_shade = 'VOXEL', voxel, True
+    m = o.modifiers.new("round", 'SMOOTH')
+    m.factor, m.iterations = 0.5, rounds
+    kit.deselect()
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    lo, hi = size
+    a, b = extent(o)
+    for v in o.data.vertices:
+        v.co = [lo[i] + (v.co[i] - a[i]) * (hi[i] - lo[i]) / (b[i] - a[i]) for i in range(3)]
+    m = o.modifiers.new("thin", 'DECIMATE')
+    m.ratio = min(1.0, tris / sum(len(p.vertices) - 2 for p in o.data.polygons))
+    bpy.ops.object.convert(target='MESH')
+    o.data.materials.clear()
+    o.data.materials.append(mat)
+    for p in o.data.polygons:
+        p.use_smooth, p.material_index = True, 0
+    return o
+
+
+def ball(name, centre, radii, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1.0, location=centre)
+    o = bpy.context.active_object
+    o.name, o.scale = name, radii
+    bpy.ops.object.transform_apply(location=False, scale=True)
+    o.data.materials.append(mat)
+    return o
+
+
+def seat_on(o, at, toward):
+    """The frame (z out) on `o`'s surface where the ray from `at` toward `toward` meets it."""
+    ok, p, n, _ = o.ray_cast(o.matrix_world.inverted() @ Vector(at), Vector(toward).normalized())
+    if not ok:
+        raise SystemExit(f"no surface for a switch at {at} -> {toward}")
+    m = Vector((0, 0, 1)).rotation_difference(n).to_matrix().to_4x4()
+    m.translation = o.matrix_world @ p
+    return m
+
+
+def switch(name, m, r, mats, kind="crown", colour=None):
+    """A grip's switch on frame `m`, `r` its cap's radius: `crown` a four-way hat with four raised corners, `ribbed` a
+    trim hat, `push` a button in its ring, `dome` a ball, `disc` the thumb's dished slew control, `pin` a flanged pin."""
+    cap, h = colour or mats.bezel, {"crown": 0.0065, "ribbed": 0.0075, "push": 0.0050, "dome": 0.0, "disc": 0.0095,
+                                   "pin": 0.0110}[kind]
+
+    def rod(end, rr, z0, z1, mat, n=20):
+        kit.cyl(name + end, (0, 0, (z0 + z1) / 2), rr, z1 - z0, mat, rot=(0, 0, 0), verts=n)
+
+    def make():
+        if kind != "pin":
+            rod("_ring", r * 1.28, -0.004, 0.0009, mats.plate, 24)
+            rod("_well", r * 1.10, -0.004, 0.0012, mats.seal, 24)
+        if kind == "dome":
+            ball(name, (0, 0, 0.001), (r * 0.95, r * 0.95, r * 0.85), cap)
+        elif kind == "pin":
+            rod("", r * 0.62, -0.004, h, cap, 14)
+            rod("_end", r, h - 0.0022, h, cap, 16)
+            rod("_foot", r * 1.25, -0.004, 0.0012, cap, 16)
+        elif kind == "push":
+            rod("", r * 0.86, -0.003, h, cap)
+        elif kind == "disc":
+            rod("", r * 0.42, -0.004, h, cap, 14)
+            for k, (q, z) in enumerate(((1.0, 0.0016), (0.80, 0.0010), (0.60, 0.0004), (0.40, -0.0002))):
+                bm = bmesh.new()
+                lo, hi, ends = [], [], np.linspace(0, 2 * math.pi, 28, endpoint=False)
+                for a in ends:
+                    lo.append(bm.verts.new((r * (q - 0.19) * math.cos(a), r * (q - 0.19) * math.sin(a), h + z - 0.0006)))
+                    hi.append(bm.verts.new((r * q * math.cos(a), r * q * math.sin(a), h + z)))
+                for i in range(28):
+                    bm.faces.new((lo[i], hi[i], hi[(i + 1) % 28], lo[(i + 1) % 28]))
+                c._mesh(f"{name}_dish{k}", bm, cap)
+            rod("_back", r, h - 0.0016, h - 0.0006, cap, 28)
+        else:
+            rod("_stem", r * 0.55, -0.004, h * 0.6, cap, 14)
+            rod("", r * 0.86, h * 0.42, h, cap)
+            for k in range(4 if kind == "crown" else 5):
+                if kind == "crown":
+                    a = math.radians(45 + 90 * k)
+                    kit.box(f"{name}_c{k}", (r * 0.70 * math.cos(a), r * 0.70 * math.sin(a), h * 0.80), (r * 0.50, r * 0.74, h * 0.62),
+                            cap, rot=(0, 0, 45 + 90 * k), bevel=r * 0.10)
+                else:
+                    kit.box(f"{name}_c{k}", (0, r * 0.36 * (k - 2), h), (r * 1.3, r * 0.16, 0.0016), cap, bevel=0.0003)
+    c.placed(m, make)
+
+
+# The stick's stem, sections as cockpit3d.py's STICK_GRIP up from the collar; its head and the throttle's three solids,
+# the corners of each.
+STEM = ((0.000, 2, 0.0190, 0.0200, 0.0200, 0.000), (0.020, 6, 0.0198, 0.0215, 0.0215, 0.000),
+        (0.045, 11, 0.0196, 0.0225, 0.0230, 0.000), (0.070, 18, 0.0196, 0.0215, 0.0230, 0.000),
+        (0.092, 28, 0.0205, 0.0210, 0.0225, 0.001), (0.112, 38, 0.0240, 0.0225, 0.0220, 0.001),
+        (0.130, 46, 0.0280, 0.0240, 0.0200, 0.001), (0.140, 48, 0.0150, 0.0180, 0.0150, 0.001))
+STICK_HEAD = ((-0.026, 0.076, 0.174), (0.030, 0.076, 0.174), (-0.041, 0.060, 0.157), (0.036, 0.060, 0.157),
+              (-0.036, 0.103, 0.147), (0.034, 0.106, 0.148), (-0.032, 0.107, 0.125), (0.034, 0.110, 0.123),
+              (-0.026, 0.085, 0.107), (0.028, 0.085, 0.107), (-0.016, 0.048, 0.110), (0.019, 0.048, 0.110),
+              (-0.021, 0.028, 0.127), (0.020, 0.028, 0.129), (-0.038, 0.044, 0.144), (0.034, 0.044, 0.146))
+PALM = ((-0.053, 0.028, 0), (-0.022, 0.054, 0), (0.036, 0.059, 0), (0.060, 0.032, 0), (0.054, -0.044, 0),
+        (0.022, -0.060, 0), (-0.040, -0.057, 0), (-0.056, -0.036, 0), (-0.060, 0.030, 0.026), (-0.024, 0.060, 0.034),
+        (0.038, 0.063, 0.040), (0.066, 0.034, 0.036), (0.059, -0.046, 0.028), (0.022, -0.064, 0.026),
+        (-0.042, -0.061, 0.026), (-0.061, -0.038, 0.024), (-0.054, 0.020, 0.046), (-0.052, -0.032, 0.043),
+        (-0.022, -0.052, 0.050), (0.034, -0.050, 0.052), (-0.024, 0.046, 0.066), (0.030, 0.052, 0.084),
+        (0.052, 0.030, 0.082), (-0.022, 0.000, 0.071), (0.032, 0.000, 0.080), (-0.020, -0.030, 0.064), (0.032, -0.030, 0.067))
+NECK = ((-0.004, 0.050, 0.058), (0.050, 0.050, 0.060), (0.057, 0.002, 0.060), (0.006, -0.014, 0.064),
+        (0.016, 0.050, 0.098), (0.050, 0.046, 0.096), (0.050, 0.012, 0.096), (0.020, 0.016, 0.096))
+HORN = ((0.010, 0.062, 0.115), (0.029, 0.079, 0.114), (0.057, 0.055, 0.113), (0.060, 0.020, 0.109), (0.041, 0.002, 0.105),
+        (0.013, 0.026, 0.117), (0.030, 0.040, 0.126), (0.013, 0.063, 0.096), (0.034, 0.073, 0.093), (0.060, 0.050, 0.085),
+        (0.058, 0.015, 0.083), (0.039, 0.004, 0.084), (0.016, 0.022, 0.088))
+THROTTLE_FOOT = 0.036  # the throttle body's underside over the console's top
+
+
+def about(at, pts):
+    return [tuple(a + b for a, b in zip(at, p)) for p in pts]
+
+
+def stick(mats):
+    """The side-stick: a leaning stem with the thumb's ledge, a wide head bent forward with its switches on the flat
+    toward the pilot, the red trigger under it, the paddle ahead and the palm's shelf outboard at the foot; round its
+    foot a leather boot on a black plate flush in the console."""
+    x, y = c.STICK
+    foot = (x, y, c.CZ + 0.013)
+    stick_base(mats)
+    o = Vector(foot)
+    kit.cyl("stickm_collar", o + Vector((0, 0, 0.004)), 0.0192, 0.012, mats.bezel, rot=(0, 0, 0), verts=32)
+    for k in range(3):
+        kit.cyl(f"stickm_thread{k}", o + Vector((0, 0, 0.001 + 0.003 * k)), 0.0200, 0.0014, mats.bezel, rot=(0, 0, 0), verts=32)
+    c.grip("stickm_stem", tuple(o + Vector((0, 0, 0.010))), STEM, mats.grip, n=24, default_power=2.3, subdiv=0)
+    c.hull("stickm_head", about(o, STICK_HEAD), mats.grip)
+    ball("stickm_ledge", o + Vector((-0.015, 0.014, 0.068)), (0.0190, 0.022, 0.0150), mats.grip)
+    ball("stickm_ledge_top", o + Vector((-0.011, 0.031, 0.096)), (0.0150, 0.016, 0.0140), mats.grip)
+    kit.box("stickm_cable", o + Vector((-0.021, 0.0, 0.030)), (0.010, 0.017, 0.030), mats.grip, bevel=0)
+    fused("stickm_head", [bpy.data.objects["stickm_head"]], mats.grip, rounds=35)
+    body = fused("stickm_grip", [bpy.data.objects[n] for n in ("stickm_stem", "stickm_head", "stickm_ledge", "stickm_ledge_top",
+                                                             "stickm_cable")],
+                 mats.grip, rounds=30)
+    # On the head's flat: weapon release (red), the ribbed trim hat, the large hat right of it, the thumb's hat below.
+    out = Vector((0, -0.518, 0.856))
+    for name, u, v, r, kind, colour in (("pickle", -0.0265, 0.150, 0.0058, "push", mats.red),
+                                        ("trim", -0.0070, 0.166, 0.0066, "ribbed", None),
+                                        ("tms", 0.0160, 0.161, 0.0086, "crown", None),
+                                        ("dms", -0.0010, 0.142, 0.0076, "crown", None)):
+        at = o + Vector((u, 0.040 + (v - 0.149) * 1.65, v)) + out * 0.05
+        switch("stickm_" + name, seat_on(body, at, -out), r, mats, kind, colour)
+    for name, at, way, r, kind in (("mark", (0.08, 0.092, 0.144), (-1, 0, 0), 0.0070, "dome"),
+                                   ("zoom", (0.08, 0.090, 0.122), (-1, 0, 0), 0.0068, "crown"),
+                                   ("cms", (-0.08, -0.004, 0.096), (1, 0.45, 0), 0.0070, "crown"),
+                                   ("pinkie", (-0.010, 0.10, 0.074), (0, -1, 0), 0.0048, "dome")):
+        switch("stickm_" + name, seat_on(body, o + Vector(at), way), r, mats, kind)
+    kit.box("stickm_trigger_slot", o + Vector((0, 0.083, 0.111)), (0.018, 0.022, 0.012), mats.seal, bevel=0.002)
+    c.hull("stickm_trigger", [tuple(o + Vector((u, a, b))) for u in (-0.0072, 0.0072) for a, b in (
+        (0.090, 0.114), (0.064, 0.112), (0.069, 0.100), (0.076, 0.087), (0.081, 0.087), (0.085, 0.100))], mats.red, bevel=0.0015)
+    # The paddle on its bracket ahead of the foot, and the palm's shelf, its pivot beside it.
+    kit.box("stickm_bracket", o + Vector((0.002, 0.028, 0.034)), (0.024, 0.026, 0.022), mats.grip, bevel=0.003)
+    kit.cyl("stickm_paddle_pin", o + Vector((0.002, 0.042, 0.030)), 0.0042, 0.026, mats.knob, rot=(0, 90, 0), verts=14)
+    kit.sweep("stickm_paddle", mats.knob, kit.rounded_rect(0.016, 0.0036, 0.0014), c.spline(
+        [tuple(o + Vector((0.002, a, b))) for a, b in ((0.042, 0.030), (0.052, 0.042), (0.053, 0.056), (0.062, 0.073))], 14),
+              ref=(0, 1, 0))
+    kit.cyl("stickm_shelf_pin", o + Vector((0.024, 0.032, 0.034)), 0.0068, 0.022, mats.knob, rot=(0, 90, 0), verts=18)
+    shelf = c.spline([tuple(o + Vector(p)) for p in ((0.026, 0.034, 0.033), (0.033, 0.020, 0.036), (0.034, 0.002, 0.041),
+                                                     (0.030, -0.014, 0.046), (0.021, -0.026, 0.050))], 18)
+    kit.sweep("stickm_shelf", mats.grip, kit.rounded_rect(0.018, 0.0050, 0.0022), shelf)
 
 
 def stick_base(mats):
-    """The side-stick's black case, its sides sloping, and the rubber gaiter gathered under the grip."""
+    """The stick's black plate, flush in the console and screwed down, the square of its boot's frame in it, and the
+    leather boot, a gathered ring falling in to the collar."""
     x, y = c.STICK
     z = c.CZ
-    c.hull("stick_base", [(x + sx * a, y + b, z + h) for sx in (-1, 1) for a, b, h in (
-        (0.066, -0.060, -0.004), (0.066, 0.150, -0.004), (0.056, -0.056, 0.030), (0.056, 0.134, 0.030))], mats.plate, bevel=0.004)
-    c.pbox(c.top_m(x, y + 0.004, z + 0.030), "stick_plate", 0, 0, 0.096, 0.100, 0, 0.0014, mats.bezel, bevel=0.0006)
+    c.pbox(c.top_m(x, y + 0.045, z), "stick_base", 0, 0, 0.132, 0.225, -0.006, 0.0020, mats.plate, bevel=0.0012)
+    c.pbox(c.top_m(x, y, z), "stick_seam", 0, 0, 0.127, 0.127, 0, 0.0024, mats.seal, bevel=0)
+    c.pbox(c.top_m(x, y, z), "stick_plate", 0, 0, 0.123, 0.123, 0, 0.0034, mats.plate, bevel=0.0008)
     for i, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-        c.pscrew(c.top_m(x, y + 0.004, z + 0.030), f"stick_base_scr{i}", dx * 0.042, dy * 0.044, 0.0014, mats, r=0.0024)
-    turns = 24
-    bm = bmesh.new()
-    rings = []
-    for r, h in ((0.040, 0.0305), (0.039, 0.0350), (0.033, 0.0345), (0.032, 0.0400), (0.0255, 0.0395), (0.0245, 0.0450),
-                 (0.0175, 0.0450), (0.0150, 0.0500)):
-        rings.append([bm.verts.new((x + (r + 0.0012 * math.sin(5 * a + 90 * r)) * math.cos(a),
-                                    y + (r + 0.0012 * math.sin(5 * a + 90 * r)) * math.sin(a), z + h))
-                      for a in np.linspace(0, 2 * math.pi, turns, endpoint=False)])
+        c.pscrew(c.top_m(x, y, z), f"stick_base_scr{i}", dx * 0.054, dy * 0.054, 0.0034, mats, r=0.0026)
+        c.pscrew(c.top_m(x, y + 0.045, z), f"stick_plate_scr{i}", dx * 0.058, 0.030 if dy < 0 else 0.104, 0.0020, mats, r=0.0024)
+    turns, bm, rings = 48, bmesh.new(), []
+    for r, h, fold in ((0.0560, 0.0030, 0.0), (0.0600, 0.0075, 0.5), (0.0585, 0.0130, 1.0), (0.0520, 0.0170, 1.0),
+                       (0.0430, 0.0170, 0.9), (0.0350, 0.0135, 0.8), (0.0290, 0.0120, 0.6), (0.0245, 0.0150, 0.3),
+                       (0.0215, 0.0200, 0.0), (0.0195, 0.0205, 0.0)):
+        ring = []
+        for a in np.linspace(0, 2 * math.pi, turns, endpoint=False):
+            w = 0.0016 * fold * (math.sin(7 * a + 60 * r) + 0.6 * math.sin(12 * a + 1.3))
+            ring.append(bm.verts.new((x + (r + w) * math.cos(a), y + (r + w) * math.sin(a), z + h + 0.7 * w)))
+        rings.append(ring)
     for r0, r1 in zip(rings, rings[1:]):
         for k in range(turns):
-            f = bm.faces.new((r0[k], r0[(k + 1) % turns], r1[(k + 1) % turns], r1[k]))
-            f.smooth = True
-    c._mesh("stick_gaiter", bm, mats.rubber)
+            bm.faces.new((r0[k], r0[(k + 1) % turns], r1[(k + 1) % turns], r1[k])).smooth = True
+    c._mesh("stick_boot", bm, mats.leather)
 
 
-def throttle_arm(mats):
-    """The throttle's arm from its slot: the carriage, two cheeks and their pivot (the mock-up's photo)."""
+def throttle(mats):
+    """The throttle: a broad low body under the whole palm, sloping down outboard, the thumb's angular horn standing on
+    its forward inboard corner; the fingers' switches on its front, two on its outboard side, the dished slew control on the horn
+    toward the thumb. It stands on a thick arm whose carriage fills the slot."""
     x, y = c.THROTTLE_XY
+    o = Vector((x, y, c.CZ + THROTTLE_FOOT))
+    for n, pts in (("palm", PALM), ("neck", NECK), ("horn", HORN)):
+        c.hull("throttlem_" + n, about(o, pts), mats.grip)
+    body = fused("throttlem_grip", [fused("throttlem_" + n, [bpy.data.objects["throttlem_" + n]], mats.grip, rounds=r)
+                                    for n, r in (("palm", 160), ("neck", 5), ("horn", 28))], mats.grip, rounds=22, tris=6500)
+    for name, at, way, r, kind in (
+            ("pinkie", (-0.0465, 0.12, 0.020), (0, -1, 0), 0.0056, "push"),
+            ("cursor", (-0.0270, 0.12, 0.026), (0, -1, 0), 0.0072, "crown"),
+            ("comm", (0.0245, 0.12, 0.038), (0, -1, 0), 0.0080, "crown"),
+            ("boat", (0.0420, 0.12, 0.058), (0, -1, 0), 0.0070, "dome"),
+            ("rear", (0.12, 0.026, 0.052), (-1, 0, 0), 0.0060, "ribbed"),
+            ("hat", (0.0340, 0.036, 0.20), (0, 0, -1), 0.0082, "crown"),
+            ("prong", (0.0200, 0.14, 0.107), (0, -1, 0), 0.0066, "push"),
+            ("slew", (0.12, 0.030, 0.099), (-1, 0, 0), 0.0120, "disc"),
+            ("lights", (-0.12, 0.004, 0.028), (1, 0, 0), 0.0050, "pin"),
+            ("apc", (-0.12, -0.026, 0.027), (1, 0, 0), 0.0084, "push")):
+        switch("throttlem_" + name, seat_on(body, o + Vector(at), way), r, mats, kind)
+    # The speed brake's ribbed slide in its long recess, between the fingers' switches.
+    m = seat_on(body, o + Vector((-0.001, 0.12, 0.034)), (0, -1, 0)) @ Matrix.Rotation(math.radians(12), 4, 'Z')
+    c.placed(m, lambda: (kit.box("throttlem_brake_well", (0, 0, -0.001), (0.0170, 0.0400, 0.0040), mats.plate, bevel=0.0019),
+                         kit.box("throttlem_brake_bed", (0, 0, 0.0008), (0.0115, 0.0250, 0.0012), mats.seal, bevel=0.0004),
+                         [kit.box(f"throttlem_brake{k}", (0, 0.0034 * (k - 1), 0.0024), (0.009, 0.0024, 0.0034), mats.knob, bevel=0.0006)
+                          for k in range(3)]))
+    # The arm: the carriage along the slot, a thick lever up into the body, a cheek plate with its two pivots.
     z = c.CZ
-    kit.box("throttlem_carriage", (x, y - 0.004, z + 0.016), (0.034, 0.070, 0.020), mats.bezel, bevel=0.005)
+    kit.box("throttlem_carriage", (x, y, z + 0.0115), (0.032, 0.088, 0.011), mats.bezel, bevel=0.003)
+    c.hull("throttlem_arm", [(x + s * w, y + b, z + h) for s in (-1, 1) for w, b, h in (
+        (0.0125, -0.036, 0.012), (0.0125, 0.036, 0.012), (0.0125, -0.026, 0.046), (0.0125, 0.040, 0.046))], mats.plate, bevel=0.002)
     for s in (-1, 1):
-        kit.box(f"throttlem_cheek{s}", (x + s * 0.017, y + 0.002, z + 0.034), (0.007, 0.044, 0.034), mats.plate, bevel=0.003)
-    kit.box("throttlem_post", (x, y, z + 0.036), (0.026, 0.030, 0.026), mats.knob, bevel=0.003)
-    kit.cyl("throttlem_pivot", (x, y + 0.002, z + 0.030), 0.006, 0.046, mats.alu, rot=(0, 90, 0), verts=16)
+        c.hull(f"throttlem_cheek{s}", [(x + s * w, y + b, z + h) for w in (0.0125, 0.0165) for b, h in (
+            (-0.030, 0.013), (0.026, 0.013), (-0.018, 0.042), (0.034, 0.042))], mats.bezel, bevel=0.0012)
+        for k, (b, h) in enumerate(((-0.014, 0.022), (0.018, 0.028))):
+            kit.cyl(f"throttlem_pivot{s}{k}", (x + s * 0.0170, y + b, z + h), 0.0042, 0.0022, mats.alu, rot=(0, 90, 0), verts=14)
 
 
 # --- the footwell -------------------------------------------------------------------------------------------------
 
 
 def footwell(mats):
-    """The scuffed heel plates under the feet, ribs along the footwell's walls and across its front, and the pedals'
-    foot bars (their shape is inferred: no open photo shows the pedals)."""
+    """The scuffed heel plates under the feet, ribs along the footwell's walls and across its front, the knee wells' sides
+    up to the display and the pedestal's flanks on ahead to the front wall; the pedals."""
+    pedals(mats)
+    y0, y1 = c.FACE_FOOT[0] - 0.01, c.FOOTWELL_Y
+    for s in (-1, 1):
+        c.hull(f"well_side{s}", [(s * x, y, z) for x in (c.CONSOLE_X[0] + 0.002, c.CONSOLE_X[0] + 0.03) for y, z in (
+            (y0, -0.60), (y0, -0.460), (y0 + 0.07, -0.42), (y1, -0.42), (y1, -0.60))], mats.housing)  # (clear of the display; no face
+        # in a neighbour's plane: the bake turns both black)
+    kit.box("well_front", (0, y1 + 0.003, -0.46), (0.56, 0.02, 0.20), mats.panel, bevel=0.004)
+    kit.box("pedestal_flank", (0, (y0 + y1) / 2 + 0.01, -0.53), (0.146, y1 - y0 - 0.02, 0.10), mats.housing, bevel=0.004)
     for s in (-1, 1):
         kit.box(f"heel_plate{s}", (s * 0.155, 0.66, c.FLOOR_Z + 0.007), (0.170, 0.40, 0.006), mats.heel, rot=(1.5, 0, 0),
                 bevel=0.002)
@@ -404,12 +588,28 @@ def footwell(mats):
         for k, z in enumerate((-0.80, -0.70)):
             kit.box(f"knee_rib{s}_{k}", (s * (c.CONSOLE_X[0] - 0.003), 0.80, z), (0.010, 0.40, 0.012), mats.panel, bevel=0.003)
         kit.box(f"front_rib{s}", (s * 0.17, c.FOOTWELL_Y - 0.014, -0.68), (0.17, 0.010, 0.014), mats.panel, bevel=0.003)
-        t = math.radians(c.PEDAL_DEG)
-        kit.cyl(f"pedal_bar{s}", (s * c.PEDAL_X, c.PEDAL_Y - 0.004 + 0.092 * math.sin(t), c.PEDAL_Z + 0.092 * math.cos(t)),
-                0.008, 0.112, mats.buckle, rot=(0, 90, 0), verts=14)
-        for e in (-1, 1):
-            kit.box(f"pedal_cheek{s}{e}", (s * c.PEDAL_X + e * 0.050, c.PEDAL_Y + 0.006, c.PEDAL_Z + 0.005),
-                    (0.007, 0.030, 0.190), mats.bezel, rot=(-c.PEDAL_DEG, 0, 0), bevel=0.002)
+
+
+def pedals(mats):
+    """The rudder pedals, seen from the seat in the open knee wells under the display (research §2.10): each a grooved
+    bar for the ball of the foot, on it a toe plate of four uprights and a top rail with three tall windows between them, in
+    bare grey metal, on a shaft out of the pedestal's black carriage."""
+    for s in (-1, 1):
+        m = Matrix.Translation((s * 0.178, c.PEDAL_Y + 0.004, c.PEDAL_Z - 0.070)) @ Matrix.Rotation(math.radians(-14), 4, 'X')
+        w, r = 0.066, 0.025  # half its width, the bar's radius
+        teeth = 30  # the bar's grooves, all round but where the plate stands
+        prof = [((r - (0.0018 if k % 2 else 0.0)) * math.cos(a), (r - (0.0018 if k % 2 else 0.0)) * math.sin(a))
+                for k, a in enumerate(np.linspace(0, 2 * math.pi, 2 * teeth, endpoint=False))]
+        c.placed(m, lambda: kit.sweep(f"pedal{s}", mats.pedal, prof, [(-w, 0, 0), (w, 0, 0)], smooth=False))
+        for k, u in enumerate((-w + 0.005, -0.021, 0.021, w - 0.005)):  # the uprights, deep at the foot, slim at the top
+            c.placed(m, lambda: c.hull(f"pedal_post{s}{k}", [(u + e * a, y, z) for e in (-1, 1) for a, y, z in (
+                (0.0065, -0.012, 0.010), (0.0065, 0.036, 0.010), (0.0045, 0.004, 0.060), (0.0045, 0.030, 0.060),
+                (0.0045, 0.010, 0.142), (0.0045, 0.020, 0.142))], mats.pedal, bevel=0.0012))
+        c.placed(m, lambda: (
+            kit.box(f"pedal_rail{s}", (0, 0.015, 0.142), (2 * w, 0.012, 0.016), mats.pedal, bevel=0.004),
+            kit.box(f"pedal_sill{s}", (0, 0.004, 0.026), (2 * w, 0.024, 0.018), mats.pedal, bevel=0.005),
+            kit.cyl(f"pedal_shaft{s}", (-s * (w + 0.022), 0, 0), 0.023, 0.048, mats.bezel, rot=(0, 90, 0), verts=20),
+            kit.cyl(f"pedal_cap{s}", (s * (w + 0.001), 0, 0), 0.016, 0.004, mats.bezel, rot=(0, 90, 0), verts=20)))
 
 
 def bake(objs, mats, own, shade, eye_y):

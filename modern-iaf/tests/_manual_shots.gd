@@ -153,7 +153,14 @@ const CLEAR := 0.04
 ## Its own: a panel with another part of the cockpit close over it.
 const CLEAR_OF := {"f15c/p_caution": 0.008, "f15i/master_arm": 0.12}
 ## The panels taken from the eye with their surroundings: a display fills the picture any closer.
-const WIDE := ["f16/p_canopy", "f15c/p_radar_scope", "f15c/p_warning_scope", "f15i/p_canopy", "f15i/p_canopy_jett"]
+const WIDE := [
+	"f16/p_canopy",
+	"f35i/p_throttle",
+	"f15c/p_radar_scope",
+	"f15c/p_warning_scope",
+	"f15i/p_canopy",
+	"f15i/p_canopy_jett"
+]
 ## The least half height (m) a square picture shows: a panel of one switch keeps its surroundings.
 const LEAST := 0.07
 ## Its own least half height: a panel of small controls close together, taken nearer. A jet's name: all its panels.
@@ -243,6 +250,8 @@ const MARK_ON := {
 	"f16/p_canopy": {"CANOPY_SPIDER": [0.6, 0.4, 0.95, 0.75]},
 	"f16/p_side_panel": {"CANOPY_JETT": [0.8, 0.2, 1.0, 0.8]},
 	"f35i/p_lights": {"lamp_eng_fire_0": [-1.4, 0.0, -0.4, 1.0]},
+	"f35i/p_throttle": {"throttle": [-0.6, -0.4, 1.4, 1.5, 0.1, 0.57]},
+	"f35i/p_stick": {"side_stick": [-0.12, -0.6, 1.28, 1.35, 0.8, 0.5]},  # the grip (under 0.3 wide: manual.typ)
 	"f35i/p_canopy": {"DEFOG": [0.0, 0.0, 1.6, 1.0]},  # and its scale's MAX, and AUTO REC's name, whole in the picture
 	"f35i/p_right_strips": {"AUTO_RECOVERY": [0.0, -0.6, 1.0, 1.0]},
 	"f15c/p_stick":  # the stem, and the parts of the trigger and the paddle that show below the head and the button

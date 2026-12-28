@@ -599,10 +599,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   its main roads ([front-end.md](front-end.md) §10). The Caspian's open sea where WorldCover has no tile
   takes the colour and mottling of the sea around it ([terrain.md](terrain.md) §18.6), and the briefing map names its
   towns from the extracts on disk (§18.8).
+- **The F-35I's grips and rudder pedals (2026-12-28, the user on A255: "the controllers seems a bit odd and what it the
+  bit stange bars?"; [../../docs/f35i.md](../../docs/f35i.md) §4.6,
+  [research/f35-cockpit.md](research/f35-cockpit.md) §2.9, §2.10):** the side-stick and the throttle have the real
+  grips' shape and all their switches (parts of the grip, not clickable: the keys work them). The bars under the
+  display are the real jet's rudder pedals, whole, in open knee wells. Open: the pedals' exact size.
 - **The F-35I's knee wells after the photos; its pilot clear of the cockpit (2026-12-04, the user on A164: "Match real
-  photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the panel's
-  face ends 0.56 m under the eye, where the simulator photo's slats end, and the knee wells are open beside the centre
-  pedestal as in the mock-up's photo; the master caution and engine fire lamps sit on a housing no taller than their
+  photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the knee
+  wells are open beside the centre pedestal, from right under the display, as in the mock-up's photo; the master caution and engine fire lamps sit on a housing no taller than their
   insert. The seat sits 4.5 cm down its height travel. Neither body (the man's, the woman's) cuts the cockpit at any
   of the throttle's places (`pilot.py`'s `PILOT clear of the cockpit`).
 - **The speedbrakes drawn as they are, and a real flight's net (2026-12-04, the user on the hook films: "why the air

@@ -74,9 +74,8 @@ PCD_EAR = 0.012
 PCD_CHAMFER = (0.016, 0.095)
 FACE_BACK = 0.030
 FACE_RIM = 0.010
-# The face's bottom edge (face height; 0.56 m under the eye): where the slats under the display end in the simulator
-# cab's photo and the knee wells open, fitted with its camera (docs/f35i.md §4.1 "Knee wells"; until
-# 2026-12-04 -0.51, into the shins).
+# The panel art's face's bottom edge (face height; 0.56 m under the eye). The 3D cockpit's ends under the display unit,
+# where the knee wells open (docs/f35i.md §4.1 "Knee wells").
 FACE_BOTTOM = -0.46
 # The glareshield (round 6): a hood whose thin lip sits on the glass's top edge, flush with the unit's face (no
 # overhang toward the pilot), HOOD_LIP thick, HOOD_HALF out (the unit's top corners); from the lip a front chamfer
@@ -303,11 +302,10 @@ def build(mats, rail_3d=False):
     # tops), its top inside the hood; beyond it the hood's flanks and the consoles' columns.
     fz = -0.31
     rim = PCD[0] / 2 + PCD_SIDE + FACE_RIM
-    face = [(-rim, FACE_BOTTOM), (rim, FACE_BOTTOM), (rim, -0.125), (-rim, -0.125)]
+    foot = PCD_TOP - PCD[1] - PCD_BEZEL if REAL else FACE_BOTTOM  # (3D: the knee wells open right under the display)
+    face = [(-rim, foot), (rim, foot), (rim, -0.125), (-rim, -0.125)]
     prism("face", [(x, (z - fz) * FZ) for x, z in face], face_m(0, fz, 0), -FACE_BACK - 0.03, -FACE_BACK, mats.panel,
           bevel=0.006)
-    if REAL:
-        parts3d.slats(mats)
     # The PCD (round 5, 2026-11-17, after the user's simulator photo: "pay attention to the shape of the display"): one
     # wide unit standing proud of the recessed face like a slab, in a thin dark bezel (PCD_BEZEL round the glass), its
     # lower outer corners cut off (PCD_CHAMFER: across, up), the glass flush in it with a thin raised lip. Until round 5
@@ -1145,25 +1143,19 @@ def hat(name, c, nrm, r, mats, four_way=False):
                     rot=[math.degrees(e) for e in q.to_euler()], bevel=0)
 
 
-def hotas(mats):
-    """The side-stick on its housing at the right console's front and the throttle on its track on the left
-    (docs/f35i.md §4.2): smooth subdivided grips (grip()) in a worn matte black, their hats and buttons light grey
-    as the mock-up's. The moving parts are named stickm_* and throttlem_* (export_glb joins them into side_stick and
-    throttle)."""
+def art_stick(mats):
+    """The panel art's side-stick (the 3D cockpit's: parts3d.stick)."""
     box, cyl = kit.box, kit.cyl
     sx, sy = STICK
     # The housing: a raised black box at the console's front, bolted, with a dark metal collar and the black rubber
     # boot's rings under the grip (the mock-up's are bare metal; until the review of 2026-11-09 chrome here).
-    if REAL:
-        parts3d.stick_base(mats)
-    else:
-        box("stick_base", (sx, sy, CZ + 0.012), (0.085, 0.12, 0.036), mats.bezel, bevel=0.008)
-        for i, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-            screw_head(f"stick_base_scr{i}", (sx + dx * 0.034, sy + dy * 0.050, CZ + 0.030), 0.0018, (0, 0, 0), mats.alu)
-        cyl("stick_collar", (sx, sy, CZ + 0.0315), 0.022, 0.003, mats.hatg, rot=(0, 0, 0), verts=32)
-        for i, (r, dz) in enumerate(((0.0185, 0.035), (0.0155, 0.0385), (0.0175, 0.042), (0.0145, 0.0455))):
-            cyl(f"stick_boot{i}", (sx, sy, CZ + dz), r, 0.0036, mats.boot, rot=(0, 0, 0), verts=24)
-    st = grip("stickm_grip", (sx, sy, CZ + STICK_FOOT), parts3d.stick_grip() if REAL else STICK_GRIP, mats.grip, n=24,
+    box("stick_base", (sx, sy, CZ + 0.012), (0.085, 0.12, 0.036), mats.bezel, bevel=0.008)
+    for i, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        screw_head(f"stick_base_scr{i}", (sx + dx * 0.034, sy + dy * 0.050, CZ + 0.030), 0.0018, (0, 0, 0), mats.alu)
+    cyl("stick_collar", (sx, sy, CZ + 0.0315), 0.022, 0.003, mats.hatg, rot=(0, 0, 0), verts=32)
+    for i, (r, dz) in enumerate(((0.0185, 0.035), (0.0155, 0.0385), (0.0175, 0.042), (0.0145, 0.0455))):
+        cyl(f"stick_boot{i}", (sx, sy, CZ + dz), r, 0.0036, mats.boot, rot=(0, 0, 0), verts=24)
+    st = grip("stickm_grip", (sx, sy, CZ + STICK_FOOT), STICK_GRIP, mats.grip, n=24,
               default_power=2.3)
     top = len(STICK_GRIP) - 3  # the head's top section
     c, up, fwd = st[top][0], st[top][1], st[top][2]
@@ -1171,24 +1163,55 @@ def hotas(mats):
     buttons = (("pickle", top - 1.0, 120, 0.0042, 0.9, False),  # weapon release, ahead left
                ("tms", top - 2.0, 170, 0.0042, 0.5, True),  # the thumb's hats on the left
                ("dms", top - 3.4, 185, 0.0036, 0.2, True), ("cms", top - 1.6, 215, 0.0038, 0.5, True))
-    for name, s, a, r, tilt, four in parts3d.stick_buttons(top) if REAL else buttons:
+    for name, s, a, r, tilt, four in buttons:
         p, nrm = on_grip(st, s, a)
         hat(f"stickm_{name}", p, nrm + up * tilt, r, mats, four_way=four)
-        if REAL and name == "pickle":  # red, as the trigger (the photos)
-            for part in ("", "_dome"):
-                bpy.data.objects["stickm_pickle" + part].data.materials[0] = mats.red
     # The trigger: a curved blade under the head's front, in a lighter guard ring; the lever low behind.
     p, _ = on_grip(st, 8.6, 90)
     f8, u8 = st[8][2], st[8][1]
     blade = [tuple(p + f8 * df - u8 * du) for df, du in ((-0.006, 0.0), (0.003, 0.003), (0.006, 0.011),
                                                         (0.004, 0.019), (-0.005, 0.023))]
-    kit.sweep("stickm_trigger", mats.red if REAL else mats.hatg, kit.rounded_rect(0.005, 0.013, 0.002),
+    kit.sweep("stickm_trigger", mats.hatg, kit.rounded_rect(0.005, 0.013, 0.002),
               spline(blade, 12), ref=(1, 0, 0))
     p, _ = on_grip(st, 3.0, 270)
     lever = [tuple(p + st[3][2] * df - st[3][1] * du) for df, du in ((0.004, 0.0), (-0.006, 0.006),
                                                                     (-0.009, 0.016))]
     kit.sweep("stickm_paddle", mats.hatg, kit.rounded_rect(0.005, 0.016, 0.002), spline(lever, 8), ref=(1, 0, 0))
 
+
+def art_throttle(mats):
+    """The panel art's throttle (the 3D cockpit's: parts3d.throttle)."""
+    box, cyl = kit.box, kit.cyl
+    tx, ty = THROTTLE_XY
+    box("throttlem_carriage", (tx, ty - 0.004, CZ + 0.014), (0.030, 0.055, 0.016), mats.bezel, bevel=0.005)
+    box("throttlem_post", (tx, ty, CZ + 0.032), (0.026, 0.028, 0.026), mats.knob, bevel=0.003)  # the square post
+    cyl("throttlem_band", (tx, ty, CZ + 0.0455), 0.0165, 0.004, mats.hatg, rot=(0, 0, 0), verts=24)
+    th = grip("throttlem_grip", (tx, ty, CZ + 0.046), THROTTLE_GRIP, mats.grip, n=24, default_power=2.6)
+    top = len(THROTTLE_GRIP) - 4
+    c, up, fwd = th[top][0], th[top][1], th[top][2]
+    hat("throttlem_slew", c + up * 0.003, up, 0.0055, mats)  # the thumb's slew control on top
+    for name, s, a, r, tilt, four in (("comm", top - 1.0, 90, 0.0042, 0.5, True),  # ahead on the head
+                                      ("hat", top - 1.0, 10, 0.0045, 0.3, True),  # the thumb's 4-way, inboard
+                                      ("boat", top - 2.2, 20, 0.0036, 0.0, False),
+                                      ("cursor", 3.6, 80, 0.0042, 0.0, True),  # the fingers', on the front
+                                      ("pinkie", 2.0, 95, 0.0040, 0.0, False),
+                                      ("rear", 3.0, 300, 0.0036, 0.0, False)):
+        p, nrm = on_grip(th, s, a)
+        hat(f"throttlem_{name}", p, nrm + up * tilt, r, mats, four_way=four)
+    p, nrm = on_grip(th, 3.0, 180)  # the speed brake's slide, outboard
+    box("throttlem_spdbrk", tuple(p + nrm * 0.002), (0.005, 0.020, 0.008), mats.hatg, bevel=0.0018)
+
+
+def hotas(mats):
+    """The side-stick on its housing at the right console's front and the throttle on its track on the left
+    (docs/f35i.md §4.2): smooth subdivided grips (grip()) in a worn matte black, their hats and buttons light grey
+    as the mock-up's. The moving parts are named stickm_* and throttlem_* (export_glb joins them into side_stick and
+    throttle)."""
+    box = kit.box
+    if REAL:  # (the 3D cockpit's own grips)
+        parts3d.stick(mats)
+    else:
+        art_stick(mats)
     # The throttle's track: a plate along the console with the slot and its two black brush seals, end stops, the
     # friction knob aft of it; the grip rides on a carriage in the slot.
     tx, ty = THROTTLE_XY
@@ -1204,26 +1227,9 @@ def hotas(mats):
         screw_head(f"throttle_rail_scr{i}", (tx + dx * 0.026, ym + dy * (ly / 2 + 0.008), CZ + 0.006), 0.0018,
                    (0, 0, 0), mats.alu)
     if REAL:
-        parts3d.throttle_arm(mats)
+        parts3d.throttle(mats)
     else:
-        box("throttlem_carriage", (tx, ty - 0.004, CZ + 0.014), (0.030, 0.055, 0.016), mats.bezel, bevel=0.005)
-        box("throttlem_post", (tx, ty, CZ + 0.032), (0.026, 0.028, 0.026), mats.knob, bevel=0.003)  # the square post
-        cyl("throttlem_band", (tx, ty, CZ + 0.0455), 0.0165, 0.004, mats.hatg, rot=(0, 0, 0), verts=24)
-    sections = parts3d.THROTTLE_GRIP if REAL else THROTTLE_GRIP
-    th = grip("throttlem_grip", (tx, ty, CZ + 0.046), sections, mats.grip, n=24, default_power=2.6)
-    top = len(sections) - 4
-    c, up, fwd = th[top][0], th[top][1], th[top][2]
-    hat("throttlem_slew", c + up * 0.003, up, 0.0055, mats)  # the thumb's slew control on top
-    for name, s, a, r, tilt, four in (("comm", top - 1.0, 90, 0.0042, 0.5, True),  # ahead on the head
-                                      ("hat", top - 1.0, 10, 0.0045, 0.3, True),  # the thumb's 4-way, inboard
-                                      ("boat", top - 2.2, 20, 0.0036, 0.0, False),
-                                      ("cursor", 3.6, 80, 0.0042, 0.0, True),  # the fingers', on the front
-                                      ("pinkie", 2.0, 95, 0.0040, 0.0, False),
-                                      ("rear", 3.0, 300, 0.0036, 0.0, False)):
-        p, nrm = on_grip(th, s, a)
-        hat(f"throttlem_{name}", p, nrm + up * tilt, r, mats, four_way=four)
-    p, nrm = on_grip(th, 3.0, 180)  # the speed brake's slide, outboard
-    box("throttlem_spdbrk", tuple(p + nrm * 0.002), (0.005, 0.020, 0.008), mats.hatg, bevel=0.0018)
+        art_throttle(mats)
 
 
 # The night floodlights' colour: a neutral, slightly cool white (white is one of MIL-STD-3009's NVIS cockpit lighting
@@ -1599,9 +1605,10 @@ def tub(mats):
     box("pedestal_plate", (0, ay - 0.002, az), (0.11, 0.004, 0.17), mats.bezel, bevel=0.002)
     for i, (dx, dz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
         screw_head(f"pedestal_scr{i}", (dx * 0.046, ay - 0.004, az + dz * 0.075), 0.0018, (90, 0, 0), mats.alu)
-    pedals(mats)
     if REAL:
         parts3d.footwell(mats)
+    else:
+        pedals(mats)
     seat_bucket(mats)
 
 

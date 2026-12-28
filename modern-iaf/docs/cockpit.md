@@ -1364,7 +1364,7 @@ they show. Only a jet the player flies has the system: an AI jet's crew never la
   defog the canopy[^ie-ptms]; in an emergency ram air cools the cockpit[^hon-ptms].
 - The oxygen comes from an on-board generator that the integrated power package (IPP) powers, with a backup supply[^w-f35].
   Losing the IPP "means loss of OBOGS, cabin pressurization, cooling functions"[^usaf-ipp].
-- The seat's maker lists no canopy jettison ([research/f35-cockpit.md](research/f35-cockpit.md) §2.10), so there is none.
+- The seat's maker lists no canopy jettison ([research/f35-cockpit.md](research/f35-cockpit.md) §2.7), so there is none.
 
 | Control (node) | What it does |
 |---|---|
