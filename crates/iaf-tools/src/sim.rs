@@ -81,15 +81,17 @@ pub const YAK130_GLB: &str = "shared/extra/models/yak130/yak130.glb";
 /// goes: a store with no original model hangs by its own origin (player_weapons.gd `_pilon_of`). The model's own
 /// helpers are the original's, which put the AIM-9 about a missile diameter above and outboard of our rails and the
 /// tank's top inside the wing (modern-iaf/docs/data-formats.md §3, side and front views).
-///   - 1 and 9 (StationA, StationI): under the launcher rails (x 4.62 to 4.795 m out, y −0.138 to 0.127 m, z 1.17 to
-///     3.54 m in f16d.glb and f16i.glb), the AIM-9's axis one body radius (63.5 mm) below the rail, on its middle (the
-///     hang under the rail inferred from the F-16's LAU-129), where the rail's bottom, rising 3.5° aft from −0.138 m at
-///     its nose (`F16_SIM_PITCH`), is 0.072 m higher;
+///   - 1 and 9 (StationA, StationI): on the outer side of the launcher rails that end the wing (their outer face x
+///     4.795 m, z 1.17 to 3.54 m in f16d.glb and f16i.glb, rising 3.5° aft, `F16_SIM_PITCH`), level with the wing, as
+///     photographs of the Sufa and the Barak show (modern-iaf/docs/data-formats.md §3), the missile turned so its
+///     hangers face the rail (`F16_SIM_ROLL`). The places are FlightGear's (loads_models-tip.xml: the AIM-9 4.865 m
+///     out, the AIM-120 4.885 m, 0.01 m down, 1.16 m aft of its origin, 1.05 m ahead of ours): 4.89 m out for
+///     all, so the thickest body (the AIM-120's, 91 mm in our model) clears the rail and every missile's hangers (0.089
+///     to 0.098 m above its axis) reach it;
 ///   - 2 and 8 (StationB, StationH), 3 and 7 (StationC, StationG): under the outboard and middle pylons (x ±3.97 and
 ///     ±2.98 m, bottoms y −0.321 and −0.391 m at their noses, rising aft 3.1° and 4.5°, z 1.89 to 3.10 and 0.71 to
 ///     3.12 m), the AIM-9's axis one body radius below the pylon's bottom at its middle (−0.288 and −0.296 m;
-///     inferred, as at the rails). Until 2026-11-25 these four and the rails' took the bottom at the nose, so the
-///     missiles hung 0.03 to 0.095 m below their pylons' middles;
+///     inferred);
 ///   - 4 and 6 (StationD, StationF): under the inboard pylons (x ±1.73 m, bottom y −0.341 m, z −0.18 to 2.23 m), the
 ///     370 US gal tank's top (0.328 m above its origin in stores/f16ftk.glb) on the pylon's bottom.
 ///   - 5 (StationE): the Sufa's targeting pod station, the right chin hardpoint under the intake (ours: the sim's
@@ -111,7 +113,7 @@ pub const YAK130_GLB: &str = "shared/extra/models/yak130/yak130.glb";
 ///
 /// These are the rail points the missiles hang at; the stores that hang by their lugs take `F16_SIM_LUGS` instead.
 const F16_SIM_STATIONS: [(&str, [f64; 3]); 11] = [
-    ("StationA", [-4.7075, -0.1295, 2.35]),
+    ("StationA", [-4.89, -0.01, 2.21]),
     ("StationB", [-3.974, -0.352, 2.496]),
     ("StationC", [-2.986, -0.36, 1.912]),
     ("StationD", [-1.735, -0.669, 1.023]),
@@ -119,7 +121,7 @@ const F16_SIM_STATIONS: [(&str, [f64; 3]); 11] = [
     ("StationF", [1.726, -0.669, 1.023]),
     ("StationG", [2.977, -0.36, 1.912]),
     ("StationH", [3.965, -0.352, 2.496]),
-    ("StationI", [4.7115, -0.1295, 2.347]),
+    ("StationI", [4.89, -0.01, 2.21]),
     ("StationJ", [-0.66, -1.02, -1.4]),
     ("StationK", [0.0, -1.307, 1.034]),
 ];
@@ -156,6 +158,11 @@ const F16_SIM_PITCH: [(&str, f64); 8] = [
     ("StationH", -3.5),
     ("StationI", -3.5),
 ];
+
+/// The wingtip stations' roll, degrees (about the store's length, right wing down +), the descriptor's `roll`: the
+/// missiles' hangers, on their tops, turned inboard to the rail's outer side (player_weapons.gd `hang`), as FlightGear's
+/// left and right wing models of them (AIM-9M_LW.ac, AIM-9M_RW.ac).
+const F16_SIM_ROLL: [(&str, f64); 2] = [("StationA", 90.0), ("StationI", -90.0)];
 
 /// The F-16 model's own adapters (nodes of f16d.glb / f16i.glb, hidden until shown) by station: the right chin
 /// pylon under the Litening, the left one under the navigation pod.
@@ -1918,6 +1925,9 @@ fn planes(repo: &Path, assets: &Path) -> Result<()> {
     for (station, p) in F16_SIM_PITCH {
         d["pitch"][station] = json!(p);
     }
+    for (station, p) in F16_SIM_ROLL {
+        d["roll"][station] = json!(p);
+    }
     // The model's own adapter per station, shown while the station is loaded (turntable.gd, attach_stores).
     for (station, node) in F16_SIM_PYLONS {
         d["pylons"][station] = json!(node);
@@ -2753,6 +2763,7 @@ mod tests {
         assert_eq!(f16["stations"]["StationA"], json!(F16_SIM_STATIONS[0].1));
         assert_eq!(f16["lugs"]["StationC"], json!(F16_SIM_LUGS[0].1));
         assert_eq!(f16["pitch"]["StationC"], json!(-4.5));
+        assert_eq!((&f16["roll"]["StationA"], &f16["roll"]["StationI"]), (&json!(90.0), &json!(-90.0)));
         assert_eq!(f16["pylons"]["StationE"], "PylonChinR");
         assert_eq!(
             (f16["pylons"]["StationJ"].as_str(), f16["lugs"]["StationJ"][0].as_f64()),

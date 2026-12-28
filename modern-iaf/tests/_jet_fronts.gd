@@ -16,15 +16,17 @@ const JETS := {
 }
 ## The F-16 stations on our model (glTF metres; sim.rs F16_SIM_STATIONS, the station numbers 1–4 and 6–9).
 const F16_STATIONS := {
-	"1": Vector3(-4.7075, -0.1295, 2.35),
+	"1": Vector3(-4.89, -0.01, 2.21),
 	"2": Vector3(-3.974, -0.352, 2.496),
 	"3": Vector3(-2.986, -0.36, 1.912),
 	"4": Vector3(-1.735, -0.669, 1.023),
 	"6": Vector3(1.726, -0.669, 1.023),
 	"7": Vector3(2.977, -0.36, 1.912),
 	"8": Vector3(3.965, -0.352, 2.496),
-	"9": Vector3(4.7115, -0.1295, 2.347),
+	"9": Vector3(4.89, -0.01, 2.21),
 }
+## How far inside a wingtip station its rail's cut starts (m).
+const TIP_CUT := 0.28
 ## The F-35I's stations on our model (glTF metres; its descriptor's, shared/extra/planes/f35i/aircraft.json, by real
 ## station number, docs/f35i.md §3.1): the wing pylons' feet; 2 / 10, which have no pylon, at 3.55 m on the line
 ## between their neighbours' feet; the bays' stations (4 / 8, 5 / 7) where the bays open under the fuselage, the
@@ -148,7 +150,7 @@ func run() -> void:
 
 ## The F-16's pylons (stations 2–4, 6–8): from under each station up to just below the wing's lower surface beside it
 ## (the lowest vertex 0.26–0.5 m outboard and inboard of the station, near its chord), 0.24 m each side, 2 m fore
-## and aft; the wingtip rails (1, 9): everything outboard of 0.1 m inside the station.
+## and aft; the wingtip rails (1, 9): everything outboard of 0.28 m inside the station (the rail is 0.19 m across).
 func _cut_pylons(mat: ShaderMaterial, model: Node3D) -> void:
 	var verts := PackedVector3Array()
 	for m in model.find_children("*", "MeshInstance3D", true, false):
@@ -162,8 +164,8 @@ func _cut_pylons(mat: ShaderMaterial, model: Node3D) -> void:
 		var st: Vector3 = F16_STATIONS[n]
 		if n in ["1", "9"]:
 			var out := signf(st.x)
-			lo.append(Vector3(minf(st.x * 2.0, out * (absf(st.x) - 0.1)), st.y - 0.6, st.z - 3.0))
-			hi.append(Vector3(maxf(st.x * 2.0, out * (absf(st.x) - 0.1)), st.y + 0.6, st.z + 3.0))
+			lo.append(Vector3(minf(st.x * 2.0, out * (absf(st.x) - TIP_CUT)), st.y - 0.6, st.z - 3.0))
+			hi.append(Vector3(maxf(st.x * 2.0, out * (absf(st.x) - TIP_CUT)), st.y + 0.6, st.z + 3.0))
 			continue
 		var wing := INF
 		for v in verts:

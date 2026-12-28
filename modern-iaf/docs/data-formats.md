@@ -179,10 +179,13 @@ origin (`player_weapons.gd` `_pilon_of`). The sim's F-16 descriptor (`iaf-sim ow
 origins go on our model (`sim.rs` `F16_SIM_STATIONS`): the model's own helpers are the original's, which held the
 AIM-9 about a missile diameter above and outboard of our rails and the tank's top inside the wing.
 
-- Stations 1 and 9: under the launcher rails, the AIM-9's axis one body radius below the rail, on its middle (the hang
-  under the rail inferred from the F-16's LAU-129).
-- Stations 2 / 8 and 3 / 7: the AIM-9's axis one body radius below the pylon's bottom, on its middle (inferred, as
-  at the rails).
+- Stations 1 and 9: on the outer side of the launcher rails, which end the wing. The missile is level with the wing and
+  outboard of it, as photographs of F-16I 803[^f16i-803] and F-16D 027[^f16d-027] show. The place is FlightGear's
+  (`loads_models-tip.xml`, to 2.5 cm sideways): the axis 4.89 m out, 9.5 cm outboard of the rail's outer face
+  (4.795 m), 0.01 m down. All three missiles share it: the body's gap to the rail is 2.8 cm for the AIM-9M, 1.5 cm for
+  the Python 5 and 0.4 cm for the AIM-120. The missile is turned 90° so its hangers meet the rail
+  (`F16_SIM_ROLL`, the descriptor's `roll`). `modern-iaf/tests/test_wingtip_stores.gd` measures it on both jets.
+- Stations 2 / 8 and 3 / 7: the AIM-9's axis one body radius below the pylon's bottom, on its middle (inferred).
 - Stations 4 and 6: the tank's top on the inboard pylon's bottom, on the pylon's middle.
 - Station 11, the centreline (the real 5, StationK; 2026-11-20): the 300 US gal tank's body top on the centreline
   pylon's bottom, its attach point under the pylon's middle ([weapons.md](weapons.md) §7.3).
@@ -202,16 +205,9 @@ and a store hung level by its highest point (the Mk 84's arming wire, 0.05 m abo
 the bombs hung up to 0.15 m under their pylons. Before 2026-11-11 the Mk 84 on 3 / 7 hung on the AIM-9's axis, its
 top 0.3 m inside the pylon.
 
-Outside, the left wingtip, station 3 and the left tank (left to right), from the front and from the side:
+The left wing with an AIM-9M on stations 1 and 3 and a tank on 4, from the front (above) and from the side (below):
 
-![The AIM-9M under the wingtip rail, the AIM-9M under the middle pylon and the tank under the inboard pylon, front and side views](pictures/loadout/f16_stores_outside.jpg)
-
-The Mac play test (2026-11-08) showed the bare rail as a beige block and the bare middle pylon (station 3 / 7) as a hard
-edge from the cockpit. Looking back right from the Sufa's 3D cockpit at Ramon:
-
-| Before: the empty wingtip rail and pylons | After: the AIM-9Ms on the rail and pylons, the tank under the wing |
-|---|---|
-| ![The Sufa's right wing seen from the cockpit, its wingtip rail empty](pictures/loadout/sufa_look_back_before.jpg) | ![The same view with AIM-9Ms on the wingtip rail and the two outer pylons and the tank beside the fuselage](pictures/loadout/sufa_look_back_after.jpg) |
+![The AIM-9M on the outer side of the wingtip rail, the AIM-9M under the middle pylon and the tank under the inboard pylon, front and side views](pictures/loadout/f16_stores_outside.jpg)
 
 Example, parts of `modern-iaf/data/db/units/f16i.json`:
 ```json
@@ -929,6 +925,8 @@ extracts (ogr2ogr's `points` layer), compact: `[{"kind", "en", "he", "x", "y"}]`
 `he` = `name:he`, else `name`; UTM 36N metres), a place in two extracts once. The mission briefing's area map reads
 it ([front-end.md](front-end.md) §10).
 
+[^f16i-803]: "F-16I-Sufa-803-pic01.jpg", Wikimedia Commons, CC BY 2.0 (the left wing from ahead: an AIM-120 on the tip, a Python under station 2): https://commons.wikimedia.org/wiki/File:F-16I-Sufa-803-pic01.jpg
+[^f16d-027]: Oren Rozen, "RamatDavid 020517 Barak 02.jpg", Wikimedia Commons, CC BY-SA 4.0 (the right side: an AIM-9 on the tip): https://commons.wikimedia.org/wiki/File:RamatDavid_020517_Barak_02.jpg
 [^osm]: OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright (runway and apron ways via the Overpass API, 2026-10-20 and 2026-11-02).
 [^oa]: OurAirports, runways.csv and airports.csv (public domain), https://davidmegginson.github.io/ourairports-data/
 [^w-f16]: Wikipedia, "General Dynamics F-16 Fighting Falcon", https://en.wikipedia.org/wiki/General_Dynamics_F-16_Fighting_Falcon

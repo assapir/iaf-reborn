@@ -4514,9 +4514,13 @@ static func hang(st: Dictionary, model: Node3D) -> Dictionary:
 	var rack: Node3D = _own_rack(st) if st.has("rack") else _rack(st, list)
 	if rack != null:
 		mount(model).add_child(rack)
-	# The drawing parallel to the pylon (its pitch, nose down on the F-16's wing pylons): the releases keep the slots.
+	# The drawing parallel to the pylon (its pitch, nose down on the F-16's wing pylons) and turned to its rail (its
+	# roll): the releases keep the slots.
 	var desc = model.get("desc")
-	var pp: Array = Stores.pylon_pitch(desc, int(st.index)) if desc is Dictionary else [Vector3.ZERO, 0.0]
+	var pp: Array = Stores.pylon_pitch(desc, int(st.index)) if desc is Dictionary else [Vector3.ZERO, 0.0, 0.0]
+	if pp[2] != 0.0:
+		for n: Node3D in list:
+			n.basis = Basis(Vector3.FORWARD, pp[2]) * n.basis
 	if pp[1] != 0.0:
 		var turn := Basis(Vector3.RIGHT, pp[1])
 		for n: Node3D in list + ([rack] if rack != null else []):

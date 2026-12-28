@@ -214,11 +214,13 @@ static func attach_point(descriptor: Dictionary, i: int, path: String, lugged: b
 
 ## Station `i`'s pylon as the stores' drawing turns them: [the point they turn about (its `lugs` point, else the
 ## station's), the pitch (rad, nose up +; the descriptor's `pitch`: the F-16's wing pylons and rails, sim.rs
-## F16_SIM_PITCH)]; a pitch of 0 without one.
+## F16_SIM_PITCH), the store's roll about its own length (rad, right wing down +; the descriptor's `roll`: the F-16's
+## wingtip missiles, their hangers to the rail, sim.rs F16_SIM_ROLL)]; 0 without one.
 static func pylon_pitch(descriptor: Dictionary, i: int) -> Array:
 	var p = descriptor.get("lugs", {}).get(FRAMES[i], descriptor.get("stations", {}).get(FRAMES[i]))
 	var at := Vector3(p[0], p[1], p[2]) if p is Array else Vector3.ZERO
-	return [at, deg_to_rad(float(descriptor.get("pitch", {}).get(FRAMES[i], 0.0)))]
+	var turn := func(k: String) -> float: return deg_to_rad(float(descriptor.get(k, {}).get(FRAMES[i], 0.0)))
+	return [at, turn.call("pitch"), turn.call("roll")]
 
 
 ## The store places of station `i` (`count` stores of the model at `path`, `bomb` the bomb rack layout, `pilon` the

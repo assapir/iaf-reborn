@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The F-16s' wingtip missiles on their rails (2026-12-28; [data-formats.md](data-formats.md) §3):** on the Barak and
+  the Sufa the missiles of stations 1 and 9 ride the outer side of the wingtip rail, level with the wing, in flight, on
+  the AI's jets, in the Hangar and on the Loadout screen. The F-35I's AIM-9X on 1 / 11 hangs under its pylon by its
+  hangers ([f35i.md](../../docs/f35i.md) §3.1). Setup step: `iaf-sim own`. Open: the F-16s' stations 2 / 8 hang their
+  missile straight on the pylon; the real jet has a launcher rail between them.
 - **The F-16s' last still switches, sharp lamp legends, and the runway through the goggles (2026-12-27;
   [cockpit.md](cockpit.md) §5.12.1, [rendering.md](../../docs/rendering.md) §8 step 4):** HANDOFF, SYS TEST, MANUAL TF
   FLYUP and the guarded ENG CONT take clicks. The warning lamps' words are drawn as type. The Barak's gear, CMDS,
