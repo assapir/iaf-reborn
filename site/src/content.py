@@ -1,5 +1,29 @@
 # The showcase page's words, English and Hebrew (formal, gender-neutral). A figure: (picture, caption_en,
 # caption_he[, "wide"]); "name*" = name_en / name_he (the screen in the page's language).
+import json
+import math
+import os
+
+_REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _setup_gb():
+    """A new player's setup, in GB: (its download, the free disk to ask for), from the pins the game itself downloads by
+    (modern-iaf/docs/ground-package.md): the ground and the scenery. Beside them the textures (310 MB) and the F-15's
+    model (18 MB). The optional Epic Fury map, off at first, is not counted."""
+    pins = []
+    for name in ("israel", "scenery"):
+        with open(os.path.join(_REPO, "crates/iaf-tools/data/ground", name + ".json")) as f:
+            pins.append(json.load(f))
+    if not all(pins):  # an empty pin: setup builds from the original sources (docs/release.md "Disk space")
+        return "27", "35"
+    # The free disk: also the game with its download (up to 2 GB), the other data (0.9 GB), the room setup keeps for the
+    # packages' parts (1.3 GB).
+    return (f"{sum(p['bytes'] for p in pins) / 1e9 + 0.33:.1f}",
+            str(math.ceil(sum(p["unpacked"] for p in pins) / 1e9 + 4.2)))
+
+
+SETUP_GB, DISK_GB = _setup_gb()
 
 # Each language's page: its <title> and its search / share description (he.html is the Hebrew page).
 META = {
@@ -203,9 +227,11 @@ SECTIONS = [
         "text": [
             (
                 "Every jet's radar, displays, HUD and controls work, from the keyboard and from the clickable 3D "
-                "cockpit. The F-16 layouts follow public F-16 manuals, the Adir's public F-35 material.",
+                "cockpit. The F-16 layouts follow public F-16 manuals, the F-15s' public F-15 manuals, the Adir's public "
+                "F-35 material.",
                 "המכ\"ם, התצוגות, ה־HUD ובקרות התא של כל מטוס פועלים מהמקלדת ומתא הטייס התלת־ממדי, שאפשר ללחוץ על "
-                "מתגיו. הפריסה של ה־F-16 נשענת על ספרי F-16 פומביים, ושל אדיר על חומר F-35 פומבי.",
+                "מתגיו. הפריסה של ה־F-16 נשענת על ספרי F-16 פומביים, של ה־F-15 על ספרי F-15 פומביים, ושל אדיר על "
+                "חומר F-35 פומבי.",
             ),
         ],
         "list": [
@@ -215,25 +241,25 @@ SECTIONS = [
              "<b>מכ\"ם אוויר־אוויר.</b> חיפוש (RWS), מעקב תוך סריקה (TWS), חיפוש מהירות (VSR) ותבניות ACM לקרב "
              "קרוב. אפשר לקבוע את רוחב הסריקה, את פסי הסריקה ואת גובה האנטנה, להזיז את הסמן, ואז לסמן מטרה "
              "ולנעול עליה."),
-            ("<b>Radar, air to ground.</b> A ground map drawn from the terrain, with expanded and sharpened (DBS) "
-             "patches, freeze, moving ground targets (GMT) and ships (SEA). A point marked on the map becomes the "
+            ("<b>Radar, air to ground.</b> In every jet but the Baz: a ground map drawn from the terrain, with expanded "
+             "and sharpened (DBS) patches, freeze, moving ground targets (GMT) and ships (SEA). A point marked on the map becomes the "
              "target on the HUD.",
-             "<b>מכ\"ם אוויר־קרקע.</b> מפת קרקע (GM) המצוירת מפני השטח, עם הגדלה (EXP) וחידוד (DBS), הקפאה, "
+             "<b>מכ\"ם אוויר־קרקע.</b> בכל המטוסים מלבד בז: מפת קרקע (GM) המצוירת מפני השטח, עם הגדלה (EXP) וחידוד (DBS), הקפאה, "
              "מטרות קרקע נעות (GMT) וכלי שיט (SEA). נקודה שסומנה במפה נעשית המטרה ב־HUD."),
-            ("<b>HUD.</b> Navigation, air-to-air, dogfight and bombing (CCIP) symbology, ILS approach lines and "
-             "the pull-up warning.",
-             "<b>HUD.</b> סימבולוגיה לניווט, לאוויר־אוויר, לקרב אוויר (DGFT) ולהפצצה (CCIP), קווי גישת ILS "
-             "והתרעת משיכה למעלה."),
-            ("<b>F-35I Adir.</b> One panoramic display splits into windows, with presets you can save: radar, the "
+            ("<b>HUD.</b> Navigation, air-to-air and gun symbology and ILS approach lines; in every jet but the Baz also "
+             "the pull-up warning and the bombs' impact point (CCIP).",
+             "<b>HUD.</b> סימבולוגיה לניווט, לאוויר־אוויר ולתותח וקווי גישת ILS; בכל המטוסים מלבד בז גם "
+             "התרעת משיכה למעלה ונקודת הפגיעה של הפצצות (CCIP)."),
+            ("<b>F-35I Adir.</b> One panoramic display splits into windows, with five preset layouts: radar, the "
              "tactical situation display, stores with the weapon bays' doors, the targeting camera and the DAS "
              "cameras' picture. The helmet display carries the HUD symbology, the night camera and the DAS video, and "
              "the threat warning display shows the DAS missile warning.",
-             "<b>אדיר (F-35I).</b> תצוגה פנורמית אחת מתפצלת לחלונות, עם ערכות שאפשר לשמור: מכ\"ם, תצוגת המצב "
+             "<b>אדיר (F-35I).</b> תצוגה פנורמית אחת מתפצלת לחלונות, עם חמש פריסות מוכנות: מכ\"ם, תצוגת המצב "
              "הטקטי, חימוש עם דלתות תאי הנשק, מצלמת הכוונה ותמונת מצלמות ה־DAS. תצוגת הקסדה נושאת את סימבולוגיית "
              "ה־HUD, את מצלמת הלילה ואת וידאו ה־DAS, ותצוגת התרעת האיום מציגה את התרעת הטילים של ה־DAS."),
-            ("<b>Multifunction displays.</b> Radar, the horizontal situation display with its map, stores, "
+            ("<b>F-16 multifunction displays.</b> Radar, the horizontal situation display with its map, stores, "
              "targeting pod and weapon pages; each display keeps three pages for every master mode.",
-             "<b>תצוגות ה־MFD.</b> דפי מכ\"ם, מצב אופקי (HSD) עם מפה, חימוש (SMS), פוד ונשק; כל תצוגה שומרת "
+             "<b>תצוגות ה־MFD ב־F-16.</b> דפי מכ\"ם, מצב אופקי (HSD) עם מפה, חימוש (SMS), פוד ונשק; כל תצוגה שומרת "
              "שלושה דפים לכל מצב ראשי."),
             ("<b>Threat warning display.</b> Radars that see the jet appear by their direction, with marks "
              "for a lock and for a launch.",
@@ -249,10 +275,10 @@ SECTIONS = [
         "he": "אימון והמסכים",
         "text": [
             (
-                "Each jet has its training missions, from the first flight to a weapons range with target drones and "
-                "ground targets. The logbook keeps every flight, and the combat flights' kills, hits and losses.",
-                "לכל מטוס משימות אימון, מהטיסה הראשונה ועד מטווח חימוש עם מל\"טי מטרה ומטרות קרקע. ספר הטיסות שומר "
-                "כל טיסה, ובטיסות הקרב גם את ההפלות, הפגיעות והמטוסים שאבדו.",
+                "Each jet has its own training course, from the first start-up to a full sortie: landings, navigation, "
+                "formation, weapons and air combat. The logbook keeps every flight, and the combat flights' kills, hits and losses.",
+                "לכל מטוס קורס אימון משלו, מההתנעה הראשונה ועד גיחה מלאה: נחיתות, ניווט, טיסת מבנה, חימוש וקרב "
+                "אוויר. ספר הטיסות שומר כל טיסה, ובטיסות הקרב גם את ההפלות, הפגיעות והמטוסים שאבדו.",
             ),
         ],
         "figs": [
@@ -293,10 +319,10 @@ SECTIONS = [
         "text": [
             (
                 "Ramon, Hatzerim, Nevatim, Ramat David and Tel Nof are filled in from satellite pictures and map data: "
-                "hardened shelters, hangars, buildings, sunshades and the fence, with parked jets of each base's own "
-                "type. At night the shelter doors show their lamps and the tall structures their red obstruction lights.",
+                "hardened shelters, hangars, buildings, sunshades and the fence, with parked Sufas, Baraks and "
+                "Adirs. At night the shelter doors show their lamps and the tall structures their red obstruction lights.",
                 "רמון, חצרים, נבטים, רמת דוד ותל נוף מלאים לפי תצלומי לוויין ונתוני מפה: דת\"קים מוגנים, האנגרים, "
-                "מבנים, סככות צל וגדר, עם מטוסים חונים מהסוג של כל בסיס. בלילה נראים בדלתות הדת\"קים מנורות, ובמבנים "
+                "מבנים, סככות צל וגדר, עם מטוסי סופה, ברק ואדיר חונים. בלילה נראים בדלתות הדת\"קים מנורות, ובמבנים "
                 "הגבוהים אורות הצבה אדומים.",
             ),
         ],
@@ -310,14 +336,15 @@ SECTIONS = [
 CREDITS = (
     "Built on open data and openly licensed models, sounds and fonts; the full credits are on the sim's "
     "Attributions screen.",
-    "בנוי על נתונים פתוחים ועל דגמים, צלילים וגופנים ברישיון פתוח; הקרדיט המלא נמצא במסך הקרדיט של הסימולטור.",
+    "בנוי על נתונים פתוחים ועל דגמים, צלילים וגופנים ברישיון פתוח; הפירוט המלא נמצא במסך \"קרדיטים ורישיונות\" של הסימולטור.",
 )
 AUTHOR = ('Made by <a href="https://github.com/assapir">Assaf Sapir</a> · Twitter: <a href="https://twitter.com/meijin007">@meijin007</a>',
           'נוצר על ידי <a href="https://github.com/assapir">אסף ספיר</a> · Twitter: <a href="https://twitter.com/meijin007">@meijin007</a>')
 
 
-# The Download section, before the manuals: Modern IAF's nightly build per system (the release's assets, docs/release.md),
+# The Download section, last: Modern IAF's nightly build per system (the release's assets, docs/release.md),
 # a table row per system.
+_PDF = "https://github.com/assapir/iaf-reborn/blob/main/modern-iaf/manuals/pdf/"
 _DL = "https://github.com/assapir/iaf-reborn/releases/download/nightly/"
 DOWNLOADS = {
     "id": "download", "nav_en": "Download", "nav_he": "הורדה", "en": "Download", "he": "הורדה",
@@ -325,67 +352,59 @@ DOWNLOADS = {
         (
             "Free and <a href=\"https://github.com/assapir/iaf-reborn\">open source</a> (GPL-3.0-or-later). The nightly build for Linux, "
             "macOS 14 or later on Apple silicon and Windows: unpack it and start the game; its setup wizard builds the "
-            "data on the first start and downloads the open map data, about 27 GB. The programs are unsigned: on macOS right-click the app and choose Open; on Windows choose More info, then "
-            "Run anyway.",
+            f"data on the first start and downloads the open map data, about {SETUP_GB} GB. The programs are unsigned: on "
+            "macOS open the app once, then choose Open Anyway in System Settings, Privacy &amp; Security; on Windows choose "
+            "More info, then Run anyway.",
             "חינמי ו<a href=\"https://github.com/assapir/iaf-reborn\">בקוד פתוח</a> (\u2066GPL-3.0-or-later\u2069). הגרסה הלילית ל־Linux, ל־macOS 14 "
             "ומעלה על מעבדי Apple ול־Windows: מחלצים את הקובץ ומפעילים את המשחק; אשף ההתקנה בונה את הנתונים בהפעלה "
-            "הראשונה ומוריד את נתוני המפה הפתוחים, כ־\u206627 GB\u2069. התוכנות אינן חתומות: "
-            "ב־macOS לוחצים על היישום בכפתור הימני ובוחרים Open; ב־Windows בוחרים More info ואז Run anyway.",
+            f"הראשונה ומוריד את נתוני המפה הפתוחים, כ־\u2066{SETUP_GB} GB\u2069. התוכנות אינן חתומות: "
+            "ב־macOS פותחים את היישום פעם אחת, ואז בוחרים Open Anyway תחת \u2066System Settings, Privacy &amp; Security\u2069; "
+            "ב־Windows בוחרים More info ואז Run anyway.",
         ),
     ],
-    # The table: per system its build (the release's asset, size on 25 Nov 2026) and the machine it is tested on
+    # The table: per system its build (the release's asset; build.py reads its size from the release) and the machine it is tested on
     # (docs/release.md "Tested on"), each machine as parts (CPU, graphics, memory, OS) in en and he.
     "head": (("System", "Download", "Tested on"), ("מערכת הפעלה", "הורדה", "נבדק על")),
     "stem": "modern-iaf",
     "systems": [
-        ("Linux", "linux-x86_64.tar.gz", "205 MB",
+        ("Linux", "linux-x86_64.tar.gz",
          ("A laptop: Intel Core i7-1185G7", "Intel Iris Xe graphics", "32 GB of memory", "Arch Linux"),
          ("מחשב נייד: Intel Core i7-1185G7", "גרפיקה Intel Iris Xe", "זיכרון \u206632 GB\u2069", "Arch Linux")),
-        ("macOS", "macos-arm64.dmg", "246 MB",
+        ("macOS", "macos-arm64.dmg",
          ("Apple M4 Pro", "48 GB of memory", "macOS 27"),
          ("Apple M4 Pro", "זיכרון \u206648 GB\u2069", "macOS 27")),
-        ("Windows", "windows-x86_64.zip", "203 MB",
+        ("Windows", "windows-x86_64.zip",
          ("Intel Core i5-6600K", "NVIDIA GeForce GTX 1070", "16 GB of memory", "Windows 11 Pro"),
          ("Intel Core i5-6600K", "NVIDIA GeForce GTX 1070", "זיכרון \u206616 GB\u2069", "Windows 11 Pro")),
     ],
-    "after": ("It draws with Vulkan, Direct3D 12 or Metal. Disk: 32 GB free.",
-              "המשחק משתמש ב־Vulkan, ב־Direct3D 12 או ב־Metal. דיסק: \u206632 GB\u2069 פנויים."),
+    "after": (f"It draws with Vulkan, Direct3D 12 or Metal. Disk: {DISK_GB} GB free.",
+              f"המשחק משתמש ב־Vulkan, ב־Direct3D 12 או ב־Metal. דיסק: \u2066{DISK_GB} GB\u2069 פנויים."),
     "url": _DL,
-    "all": ("https://github.com/assapir/iaf-reborn/releases/tag/nightly", "The release page and its notes",
-            "דף הגרסה וההערות שלה"),
+    # The links under the table: (url, en, he); a pair of urls is (the English page's, the Hebrew page's).
+    "links": [("https://github.com/assapir/iaf-reborn/releases/tag/nightly", "The release page and its notes",
+               "דף הגרסה וההערות שלה"),
+              ((_PDF + "game-manual.pdf", _PDF + "game-manual-he.pdf"), "The game manual in English (PDF)",
+               "מדריך המשחק בעברית (PDF)"),
+              ((_PDF + "game-manual-he.pdf", _PDF + "game-manual.pdf"), "The game manual in Hebrew (PDF)",
+               "מדריך המשחק באנגלית (PDF)")],
+    "manuals": ("Each jet's flight manual, in English, is in that jet's section.",
+                "ספר הטיסה של כל מטוס, באנגלית, נמצא בחלק של המטוס."),
 }
 
 
-# The Manuals section, last; PUBLISH_MANUALS = False leaves it and its nav entry out.
-PUBLISH_MANUALS = True
-_PDF = "https://github.com/assapir/iaf-reborn/blob/main/modern-iaf/manuals/pdf/"
-MANUALS = {
-    "id": "manuals", "nav_en": "Manuals", "nav_he": "מדריכים", "en": "Manuals", "he": "מדריכים",
-    "text": [
-        (
-            "Each jet's section has its full flight manual, in English: description and systems, normal procedures, "
-            "emergency procedures, limits, flight characteristics, weapons and avionics. The game manual, in English and "
-            "Hebrew, covers the rest. The PDFs are rebuilt automatically whenever the game changes.",
-            "ספר הטיסה המלא של כל מטוס, באנגלית, נמצא בחלק של המטוס: תיאור ומערכות, נהלים רגילים, נהלי חירום, מגבלות, "
-            "תכונות טיסה, חימוש ואוויוניקה. מדריך המשחק, באנגלית ובעברית, מכסה את השאר. קובצי ה־PDF נבנים מחדש "
-            "אוטומטית בכל שינוי במשחק.",
-        ),
-    ],
-    "links": [
-        (_PDF + "f16i-sufa-flight-manual.pdf", "F-16I Sufa", "סופה (F-16I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_sufa"),
-        (_PDF + "f16d-barak-flight-manual.pdf", "F-16D Barak", "ברק (F-16D)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_barak"),
-        (_PDF + "f15i-raam-flight-manual.pdf", "F-15I Ra'am", "רעם (F-15I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_raam"),
-        (_PDF + "f15c-baz-flight-manual.pdf", "F-15C Baz", "בז (F-15C)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_baz"),
-        (_PDF + "f35i-adir-flight-manual.pdf", "F-35I Adir", "אדיר (F-35I)", "Flight manual, PDF", "ספר טיסה, PDF", "cover_adir"),
-        ((_PDF + "game-manual.pdf", _PDF + "game-manual-he.pdf"), "Modern IAF", "הזרוע הארוכה", "Game manual, PDF", "מדריך המשחק, PDF", ("cover_game", "cover_game_he")),
-    ],
+# Each jet's flight manual, by its cover: the card in the jet's section.
+_MANUALS = {
+    cover: (_PDF + pdf, en, he, "Flight manual, PDF", "ספר טיסה, PDF", cover) for cover, pdf, en, he in (
+        ("cover_sufa", "f16i-sufa-flight-manual.pdf", "F-16I Sufa", "סופה (F-16I)"),
+        ("cover_barak", "f16d-barak-flight-manual.pdf", "F-16D Barak", "ברק (F-16D)"),
+        ("cover_raam", "f15i-raam-flight-manual.pdf", "F-15I Ra'am", "רעם (F-15I)"),
+        ("cover_baz", "f15c-baz-flight-manual.pdf", "F-15C Baz", "בז (F-15C)"),
+        ("cover_adir", "f35i-adir-flight-manual.pdf", "F-35I Adir", "אדיר (F-35I)"),
+    )
 }
-
-if PUBLISH_MANUALS:  # each jet's section carries its own manual's card; the Manuals section keeps the rest
-    for _s in SECTIONS:
-        if "manual" in _s:
-            _s["card"] = next(ln for ln in MANUALS["links"] if ln[5] == _s["manual"])
-    MANUALS["links"] = [ln for ln in MANUALS["links"] if ln[5] not in {s.get("manual") for s in SECTIONS}]
+for _s in SECTIONS:
+    if "manual" in _s:
+        _s["card"] = _MANUALS[_s["manual"]]
 
 # The privacy page (modern-iaf/docs/telemetry-plan.md §7.1): privacy/index.html and privacy/he.html, served at
 # privacy.moderniaf.fly. Each part: (heading_en, text_en, heading_he, text_he); the first has no heading.
@@ -456,12 +475,14 @@ PRIVACY = {
          "מתחזק הפרויקט. השרת פועל ב־Cloudflare."),
         ("Other connections",
          "The game also checks for a newer version on start (Settings, General, <strong>Updates on start</strong>), "
-         "setup downloads free map, terrain and model data from their sources, and the crash page's GitHub button "
+         "setup downloads free map, terrain and model data from the project's storage at data.moderniaf.fly (on "
+         "Cloudflare) or from their sources, and the crash page's GitHub button "
          "opens an issue you write and send yourself. None of these send usage data or crash reports. This website "
          "counts its page visits with Cloudflare Web Analytics, which uses no cookies.",
          "חיבורים אחרים",
          "בהפעלה המשחק בודק גם אם יש גרסה חדשה יותר (הגדרות, כללי, <strong>עדכונים בהפעלה</strong>), ההתקנה מורידה "
-         "נתוני מפות, פני שטח ודגמים חינמיים מהמקורות שלהם, וכפתור GitHub בדף הקריסה פותח דיווח שנכתב ונשלח ידנית. "
+         "נתוני מפות, פני שטח ודגמים חינמיים מהאחסון של הפרויקט בכתובת data.moderniaf.fly (ב־Cloudflare) או "
+         "מהמקורות שלהם, וכפתור GitHub בדף הקריסה פותח דיווח שנכתב ונשלח ידנית. "
          "אף אחד מאלה לא שולח נתוני שימוש או דוחות קריסה. האתר הזה סופר את הביקורים בדפיו בעזרת Cloudflare Web "
          "Analytics, ללא עוגיות."),
     ],

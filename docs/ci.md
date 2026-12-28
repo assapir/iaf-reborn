@@ -30,8 +30,10 @@ change and, on `main`, commits the rebuilt PDFs ([manuals.md](../modern-iaf/docs
 and SHA-256 are `TYPST_VERSION` and `TYPST_SHA256` at its top.
 
 [The Pages workflow](../.github/workflows/pages.yml) is apart: on a push to `main` that changes Modern IAF's public
-showcase page (`site/`, the logo and font it copies, the workflow itself), or by hand, it builds the page
-(`site/src/build.py`) and publishes it on GitHub Pages.
+showcase page (`site/`, the logo and font it copies, the ground packages' pins, the workflow itself), or by hand, it
+builds the page (`site/src/build.py`) and publishes it on GitHub Pages. The page's download sizes are read at the build:
+setup's from the pins, the builds' from the nightly's `nightly.json`. So the workflow also runs after each Nightly, and
+then publishes only a page that differs from the public one.
 
 ## Caches
 

@@ -51,23 +51,33 @@ What setup downloads, once (a later run reuses the files):
 
 | what | size | kept in |
 |---|---|---|
+| the ready-made ground: heights and imagery | 3.7 GB | `assets/converted/terrain/israel/` |
+| the ready-made buildings, trees and roads (optional, on at first) | 0.5 GB | the same folder |
+| the ambientCG textures (optional, on at first) | 0.3 GB | `assets/source/ambientcg/` |
+| the FlightGear F-15, for the Ra'am and the Baz | 18 MB | `assets/source/f15/` |
+| the ready-made Epic Fury map (optional, off at first) | 0.7 GB | `assets/converted/terrain/iran/` |
+
+When the download server does not answer, setup builds the ground on your computer and downloads its sources instead:
+
+| what | size | kept in |
+|---|---|---|
 | the Copernicus GLO-30 heights | 0.6 GB | `assets/source/dem/` |
 | ESA WorldCover's Sentinel-2 colour tiles (14 whole tiles and the edge tiles' 20 m extracts) | 8.3 GB | `assets/source/imagery/sentinel2/` |
 | the Survey of Israel's aerial photo sheets (79) | 17.3 GB | `assets/source/imagery/mapi2015/` |
 
-To skip the downloads, copy `assets/source/dem/`, `assets/source/imagery/sentinel2/` and
+To skip these sources' downloads, copy `assets/source/dem/`, `assets/source/imagery/sentinel2/` and
 `assets/source/imagery/mapi2015/` from a computer that ran `./modern-iaf-setup` into the same places in your clone.
-With every file there, setup uses no network. The original game's setup writes no `dem/` folder, and its `sentinel2/`
+With every file there, setup builds the ground from them. The original game's setup writes no `dem/` folder, and its `sentinel2/`
 may hold only some of the tiles; setup downloads the missing ones.
 
 How long each step takes on the developer's Linux laptop (8 threads), measured 8 November 2026 ([setup.md](docs/setup.md)
-§7); the Install's times with the tile cache are inferred until measured:
+§7), with the ground built from its sources. With the ready-made ground the Install's time is mostly the download's:
 
 | step | time |
 |---|---|
 | the first build of the extension (inside `./modern-iaf-setup`) | 6.5 min |
 | Godot's first import | 12 s |
-| the wizard's Install, the first time | about 1 h 42 min, most of it the downloads ([setup.md](docs/setup.md) §4) |
+| the wizard's Install, the first time, the ground built here | about 1 h 42 min ([setup.md](docs/setup.md) §4) |
 | the wizard's Install again | a few minutes, no download (inferred) |
 | a later `./start-modern-iaf` (build up to date) | seconds |
 

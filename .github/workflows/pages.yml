@@ -1,6 +1,7 @@
 # Modern IAF's public showcase page (site/src/build.py) on GitHub Pages. It publishes only when the page itself
 # changes (the user, 25 Nov 2026: "Only publish it when something has changed"): its words, pictures and build script,
-# the logo and font it copies, this file; or by hand (workflow_dispatch).
+# the logo and font it copies, the ground packages' sizes, this file; after a nightly whose builds' sizes changed the
+# page; or by hand (workflow_dispatch).
 name: Pages
 
 on:
@@ -8,11 +9,16 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "crates/iaf-tools/data/ground/israel.json"
+      - "crates/iaf-tools/data/ground/scenery.json"
       - "modern-iaf/branding/icon_small.svg"
       - "modern-iaf/branding/lockup_*_dark.svg"
       - "modern-iaf/data/fonts/Heebo-VariableFont_wght.ttf"
       - "modern-iaf/data/fonts/OFL.txt"
       - ".github/workflows/pages.yml"
+  workflow_run:
+    workflows: [Nightly]
+    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -28,15 +34,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      publish: ${{ steps.page.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 site/src/build.py
+      - name: After a nightly, publish only a page that changed
+        id: page
+        run: |
+          if [[ $GITHUB_EVENT_NAME == workflow_run ]] && curl -fsS https://moderniaf.fly/ | cmp - site/_site/index.html; then
+            echo publish=false >>"$GITHUB_OUTPUT"
+          else
+            echo publish=true >>"$GITHUB_OUTPUT"
+          fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/_site
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

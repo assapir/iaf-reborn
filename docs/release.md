@@ -95,7 +95,7 @@ Disk space, every system:
 
 | game | the game | its data (setup) | with every extra |
 |---|---|---|---|
-| Modern IAF | 0.3 GB | 30 GB, 27 GB of it downloaded once (the Survey of Israel's sheets and photo included) | 32 GB (the buildings, trees and roads, and the textures) |
+| Modern IAF | 0.8 GB | 4 GB: the ready-made ground, 3.7 GB downloaded once ([ground-package.md](../modern-iaf/docs/ground-package.md)). Built from its sources when the server does not answer: 30 GB, 27 GB of it downloaded | 7 GB with the buildings, trees and roads (0.5 GB downloaded), the textures (0.3 GB) and the Epic Fury map (0.7 GB) |
 | Jane's IAF reborn | 0.3 GB | 5 GB, from your CD image | 55 GB (the Survey of Israel, Sentinel-2, the scenery and the pilot guides; the sizes in `iaf-reborn/setup/wizard.gd`) |
 
 Both games' bundles also hold setup's outside programs in `tools/` (below), so a player installs nothing for Modern

@@ -5,7 +5,8 @@ its own README and its own setup.
 
 **Download and play:** the [nightly pre-release](https://github.com/assapir/iaf-reborn/releases/tag/nightly) has
 both games for Linux, macOS (Apple silicon) and Windows, built each day that `main` changed. Unpack it and start the
-game: its setup wizard builds the data with the GDAL and curl it carries. The programs are unsigned: on macOS right-click the app and choose Open (or
+game: its setup wizard builds the data with the GDAL and curl it carries. The programs are unsigned: on macOS open the
+app once, then choose Open Anyway in System Settings, Privacy & Security (or
 `xattr -dr com.apple.quarantine "/Applications/Modern IAF.app"`); on Windows choose More info, then Run anyway.
 On start, the game offers each newer nightly and the setup steps a new version changed (a dialog with Update / Later;
 the setting "Updates on start" chooses Ask, Always download or Never).
@@ -41,9 +42,10 @@ Modern IAF (in Hebrew: הזרוע הארוכה) is a flight sim of today's Israe
 Barak, F-35I Adir, F-15I Ra'am, F-15C Baz), 3D cockpits, Israel at full scale, a training course, in Hebrew and English. Pictures from the sim: the
 [showcase page](https://moderniaf.fly/) (its source: `site/`, built by `python3 site/src/build.py`).
 
-**It needs no data from the original game.** Setup downloads open data once: the ready-made ground (3.7 GB of
-heights and imagery). When the download server does not answer, it builds the ground from the sources (0.6 GB of
-heights, 8.3 GB of satellite colour tiles and the Survey of Israel's 17.3 GB of aerial photo sheets).
+**It needs no data from the original game.** Setup downloads open data once, about 4.6 GB: the ready-made ground (3.7 GB
+of heights and imagery), its buildings, trees and roads (0.5 GB) and close-up textures (0.3 GB). When the download server
+does not answer, it builds the ground from the sources (0.6 GB of heights, 8.3 GB of satellite colour tiles and the
+Survey of Israel's 17.3 GB of aerial photo sheets).
 
 ```sh
 ./modern-iaf-setup     # the setup wizard: downloads the open data and builds the sim's data

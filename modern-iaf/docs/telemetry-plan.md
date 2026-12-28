@@ -677,8 +677,8 @@ the maintainer (the server README's step 6). Its text (English; the Hebrew page 
 > **Who.** The project's maintainer. The server runs on Cloudflare.
 >
 > **Other connections.** The game also checks for a newer version on start (Settings, General, Updates on start),
-> setup downloads free map, terrain and model data from their sources, and the crash page's GitHub button opens an
-> issue you write and send yourself. None of these send telemetry. This website counts its page visits with Cloudflare
+> setup downloads free map, terrain and model data from the project's storage at data.moderniaf.fly (on Cloudflare) or
+> from their sources, and the crash page's GitHub button opens an issue you write and send yourself. None of these send telemetry. This website counts its page visits with Cloudflare
 > Web Analytics, which uses no cookies.
 
 ### 7.2 Where else it is mentioned

@@ -11,8 +11,9 @@ import shutil
 import struct
 import subprocess
 import sys
+import urllib.request
 
-from content import ALT, HERO, SECTIONS, CREDITS, AUTHOR, META, MANUALS, PUBLISH_MANUALS, DOWNLOADS, PRIVACY
+from content import ALT, HERO, SECTIONS, CREDITS, AUTHOR, META, DOWNLOADS, PRIVACY
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(HERE)
@@ -113,23 +114,13 @@ def manual(link):
 
 
 def section(s):
-    # Optional: "text" paragraphs and "list" bullets [(en, he)], "note" (en, he), "links" [(url, en, he, note_en, note_he)].
+    # Optional: "text" paragraphs and "list" bullets [(en, he)], "note" (en, he).
     out = f'<section id="{s["id"]}"><h2>{both(s["en"], s["he"])}</h2>'
     out += "".join(both(en, he, "p") for en, he in s.get("text", []))
     for lang, i in (("en", 0), ("he", 1)):
         if s.get("list"):
             d = ' dir="rtl"' if lang == "he" else ""
             out += f'<ul lang="{lang}"{d}>' + "".join(f"<li>{b[i]}</li>" for b in s["list"]) + "</ul>"
-    if s.get("links"):
-        # u is a URL, or (en_url, he_url) with c (en_cover, he_cover): then one anchor per language.
-        def card(x, c, en, he, ne, nh, lg=""):
-            USED.add(f"thumb/{c}.jpg")
-            la = f' lang="{lg}"' if lg else ""
-            return (f'<a{la} class="doc" href="{x}" target="_blank" rel="noopener"><img class="cov" src="thumb/{c}.jpg" alt="" loading="lazy" '
-                    f'width="160" height="226"><b>{both(en, he)}</b>{both(ne, nh)}</a>')
-        out += '<div class="links">' + "".join(
-            card(u, c, en, he, ne, nh) if isinstance(u, str) else card(u[0], c[0], en, he, ne, nh, "en") + card(u[1], c[1], en, he, ne, nh, "he")
-            for u, en, he, ne, nh, c in s["links"]) + "</div>"
     if s.get("note"):
         out += both(s["note"][0], s["note"][1], "p", "notyet")
     if s.get("systems"):
@@ -144,20 +135,41 @@ def section(s):
     return out + "</section>"
 
 
+def asset_sizes(url):
+    """Each build's size ("470 MB", to 10 MB) from the release's own list; {} without it: the table then shows none."""
+    try:
+        with urllib.request.urlopen(url, timeout=30) as f:
+            return {a["name"]: f'{round(a["size"] / 1e7) * 10} MB' for a in json.load(f)["assets"]}
+    except (OSError, ValueError, KeyError) as e:
+        print(f"::warning::no build sizes, {url}: {e}")
+        return {}
+
+
 def downloads(s):
     """DOWNLOADS: a table per language, a row per system: the system, its build's link and size, the machine tested on."""
-    out = ""
+    out, sizes = "", asset_sizes(s["url"] + "nightly.json")
+    missing = [x[1] for x in s["systems"] if f'{s["stem"]}-nightly-{x[1]}' not in sizes]
+    if missing and os.environ.get("GITHUB_EVENT_NAME") == "workflow_run":  # after a nightly: keep the public page
+        sys.exit("not published, no build size for " + ", ".join(missing))
     for lang, i in (("en", 0), ("he", 1)):
         d = ' dir="rtl"' if lang == "he" else ""
         out += (f'<table class="dl" lang="{lang}"{d}><thead><tr>' + "".join(f"<th>{h}</th>" for h in s["head"][i])
                 + "</tr></thead><tbody>")
-        for system, suffix, size, *machine in s["systems"]:
+        for system, suffix, *machine in s["systems"]:
+            asset = f'{s["stem"]}-nightly-{suffix}'
+            size = f' <span dir="ltr">{sizes[asset]}</span>' if asset in sizes else ""
             parts = ", ".join(f"<bdi>{p}</bdi>" for p in machine[i])
-            out += (f'<tr><td>{system}</td><td><a href="{s["url"]}{s["stem"]}-nightly-{suffix}">'
-                    f'{s["head"][i][1]}</a> <span dir="ltr">{size}</span></td><td>{parts}</td></tr>')
+            out += (f'<tr><td>{system}</td><td><a href="{s["url"]}{asset}">'
+                    f'{s["head"][i][1]}</a>{size}</td><td>{parts}</td></tr>')
         out += "</tbody></table>"
-    url, en, he = s["all"]
-    return out + both(*s["after"], "p") + f'<p><a href="{url}" target="_blank" rel="noopener">{both(en, he)}</a></p>'
+    links = []
+    for url, en, he in s["links"]:
+        if isinstance(url, str):
+            links.append(f'<a href="{url}" target="_blank" rel="noopener">{both(en, he)}</a>')
+        else:
+            links.append("".join(f'<a lang="{lg}" href="{u}" target="_blank" rel="noopener">{text}</a>'
+                                 for lg, u, text in zip(("en", "he"), url, (en, he))))
+    return out + both(*s["after"], "p") + f'<p>{" · ".join(links)}</p>' + both(*s["manuals"], "p")
 
 
 CSS = """
@@ -184,7 +196,7 @@ main{max-width:1240px;margin:auto;padding:0 24px 60px}
 .facts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:26px 0 8px}
 .fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .fact b{display:block;font-size:28px;line-height:1.2}.fact span{color:var(--dim);font-size:14px}
-section{padding-top:36px;scroll-margin-top:60px}
+section{padding-top:36px}section,#manuals{scroll-margin-top:60px}
 h2{font-size:30px;margin:0 0 10px;border-top:1px solid var(--line);padding-top:26px}
 section p a{color:var(--accent)}
 section ul{padding-inline-start:22px;margin:6px 0 10px}
@@ -202,7 +214,6 @@ section ul{padding-inline-start:22px;margin:6px 0 10px}
 figcaption{color:var(--dim);font-size:14.5px;margin-top:6px}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:13.5px;padding:22px 0 0;margin-top:40px}
 footer p{max-width:none}footer a{color:var(--accent)}
-.links{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
 table.dl{width:100%;border-collapse:separate;border-spacing:0;margin:18px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .dl th,.dl td{padding:12px 16px;text-align:start;vertical-align:top;border-top:1px solid var(--line)}
 .dl th{border-top:0;color:var(--dim);font-size:14px;font-weight:400}
@@ -212,12 +223,8 @@ table.dl{width:100%;border-collapse:separate;border-spacing:0;margin:18px 0 6px;
 .man .box{flex:1;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .man img{position:absolute;inset:0;margin:auto;height:88%;width:auto;border:1px solid var(--line)}
 .man b{color:var(--accent)}.man a:hover .box,.man a:focus-visible .box{border-color:var(--accent)}
-.doc{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--text);text-decoration:none}
-.cov{display:block;width:100px;height:auto;margin-bottom:8px;border:1px solid var(--line)}
-.doc:hover,.doc:focus-visible{border-color:var(--accent)}
-.doc b{display:block;font-size:18px;color:var(--accent)}.doc span{color:var(--dim);font-size:14px}.doc b span{color:inherit;font-size:inherit}
 html[dir=rtl] .hero h1{font-size:58px}
-@media (max-width:800px){.grid{grid-template-columns:1fr}.man .box{flex:none;height:300px}.facts{grid-template-columns:repeat(2,1fr)}.links{grid-template-columns:1fr 1fr}.dl thead{display:none}table.dl,.dl tbody,.dl tr,.dl td{display:block}.dl tr+tr{border-top:1px solid var(--line)}.dl td{border:0;padding:2px 16px}.dl td:first-child{padding-top:12px}.dl td:last-child{padding-bottom:12px;color:var(--dim);font-size:15px}nav{display:none}.hero h1{font-size:40px}}
+@media (max-width:800px){.grid{grid-template-columns:1fr}.man .box{flex:none;height:300px}.facts{grid-template-columns:repeat(2,1fr)}.dl thead{display:none}table.dl,.dl tbody,.dl tr,.dl td{display:block}.dl tr+tr{border-top:1px solid var(--line)}.dl td{border:0;padding:2px 16px}.dl td:first-child{padding-top:12px}.dl td:last-child{padding-bottom:12px;color:var(--dim);font-size:15px}nav{display:none}.hero h1{font-size:40px}}
 """
 
 JS = """
@@ -256,7 +263,7 @@ def head(lang):
           "description": META["en"][1], "url": SITE, "image": hero, "inLanguage": ["en", "he"],
           "author": {"@type": "Person", "name": "Assaf Sapir", "url": "https://github.com/assapir"},
           "applicationCategory": "Game", "genre": "Flight simulator", "operatingSystem": "Linux, macOS, Windows",
-          "downloadUrl": DOWNLOADS["all"][0],
+          "downloadUrl": DOWNLOADS["links"][0][0],
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
     return (f'<title>{e(title)}</title><meta name="description" content="{e(desc)}">'
             f'<link rel="canonical" href="{url}">{alts}<link rel="alternate" hreflang="x-default" href="{SITE}">'
@@ -279,9 +286,10 @@ def page(lang):
             + "".join(both(en, he, "p") for en, he in HERO["text"])
             + f'<p class="asof">{both(HERO["asof_en"], HERO["asof_he"])}</p>'
             f'<div class="grid">{figure(HERO["fig"])}</div></div>')
-    secs = list(SECTIONS) + [DOWNLOADS] + ([MANUALS] if PUBLISH_MANUALS else [])
+    secs = list(SECTIONS) + [DOWNLOADS]
     nav = "".join(f'<a href="#{s["id"]}">{both(s["nav_en"], s["nav_he"])}</a>' for s in secs)
-    body = "\n".join(section(s) for s in secs)
+    body = "\n".join(section(s) for s in secs[:-1])
+    body += f'\n<div id="manuals">{section(secs[-1])}</div>'  # an old link to the Manuals section lands on Download
     return shell(lang, head(lang), nav, f"{hero}\n{body}", META)
 
 
