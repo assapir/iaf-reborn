@@ -26,6 +26,8 @@ const HOSTS := {
 	"f15i": ["f15i", "hatzerim_free", "Hatzerim"],
 	"f16d": ["f16d", "ramat_david_free", "Ramat David"],
 	"f35i": ["f35i", "nevatim_free", "Nevatim"],
+	"f16i": ["f16i", "ramon_free", "Ramon"],
+	"f15c": ["f15c", "tel_nof_free", "Tel Nof"],
 }
 
 var tv: Node
@@ -52,6 +54,7 @@ func run() -> void:
 	scenery.foliage_near = TREES_NEAR_M
 	scenery.reset_trees()
 	RenderingServer.frame_pre_draw.connect(_pre_draw)
+	process_frame.connect(_no_watchdog)
 	for sc: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("SCENES"))):
 		await _scene(sc)
 	RenderingServer.frame_pre_draw.disconnect(_pre_draw)
@@ -230,6 +233,13 @@ func _pose(j: Dictionary) -> Transform3D:
 	)
 	x.basis = x.basis * Basis.from_euler(turn, EULER_ORDER_YXZ)
 	return x
+
+
+## At 5760x3240 on a loaded machine the ground can take longer than the loading screen's watchdog (STUCK_MS) waits.
+func _no_watchdog() -> void:
+	var l = current_scene.get("_loading") if current_scene != null else null
+	if is_instance_valid(l) and l.get_child_count() > 0 and l.get_child(0).get("_moved_at") != null:
+		l.get_child(0)._moved_at = Time.get_ticks_msec()
 
 
 func _pre_draw() -> void:

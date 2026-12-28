@@ -108,6 +108,18 @@ ALT = {
     "hatzerim_raam": ("A Ra'am banks low over Hatzerim air base in the late afternoon sun: the runway, the taxiways and the "
         "rows of sunshades below, the Negev behind.",
         "רעם בפנייה נמוכה מעל בסיס חצרים באור אחר הצהריים: המסלול, מסלולי ההסעה ושורות סככות הצל מתחתיו, הנגב ברקע."),
+    "ramatdavid_barak": ("A Barak banks over Ramat David air base in the morning sun: a runway and a row of hardened shelters "
+        "below, Mount Carmel and the sea behind.",
+        "ברק בפנייה מעל בסיס רמת דוד באור הבוקר: מסלול ושורת דת\"קים מתחתיו, הכרמל והים ברקע."),
+    "telnof_baz": ("A Baz banks over Tel Nof air base in the afternoon: the two parallel runways and the taxiways below, the "
+        "Judean hills behind.",
+        "בז בפנייה מעל בסיס תל נוף אחר הצהריים: שני המסלולים המקבילים ומסלולי ההסעה מתחתיו, הרי יהודה ברקע."),
+    "nevatim_adir": ("An Adir banks over Nevatim air base in the morning: hardened shelters, taxiways and the runways below, the "
+        "hills of the Negev behind.",
+        "אדיר בפנייה מעל בסיס נבטים בבוקר: דת\"קים, מסלולי הסעה והמסלולים מתחתיו, גבעות הנגב ברקע."),
+    "ramon_sufa": ("A Sufa banks over Ramon air base in the late afternoon sun: the two parallel runways below, the Negev "
+        "highlands behind.",
+        "סופה בפנייה מעל בסיס רמון לפנות ערב: שני המסלולים המקבילים מתחתיה, הר הנגב ברקע."),
     "bases_ramon_shelter_day": ("Inside a shelter at Ramon: the Sufa under the dark steel arch and its hanging lamps.",
         "בתוך דת\"ק ברמון: סופה מתחת לקשת הפלדה הכהה ולמנורות התלויות."),
     "bases_ramon_shelter_night": ("A Ramon shelter at night, its door open and lit.",
@@ -328,7 +340,11 @@ SECTIONS = [
             ),
         ],
         "figs": [
+            ("ramatdavid_barak", "Ramat David", "רמת דוד"),
+            ("telnof_baz", "Tel Nof", "תל נוף"),
             ("hatzerim_raam", "Hatzerim", "חצרים"),
+            ("nevatim_adir", "Nevatim", "נבטים"),
+            ("ramon_sufa", "Ramon", "רמון"),
             ("bases_ramon_shelter_day", "Shelter, Ramon", "דת\"ק, רמון"),
         ],
     },
