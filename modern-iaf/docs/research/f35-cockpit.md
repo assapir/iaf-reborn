@@ -248,8 +248,10 @@ The grip maker's product views show both grips from all sides[^essexs][^essext];
 - **Side-stick:** a thick stem that leans forward and widens into a wedge-shaped head, wider than the stem on the left.
   Toward the pilot: the red button (S1) top left, the ribbed hat (S3) top centre, the largest hat top right, a hat
   below them in the middle. On the head's right side a ball switch over a small hat. On the left, a four-way hat for
-  the thumb above a ledge. Ahead: the red trigger under the head, a small ball button (S10) and the hinged paddle (S9)
-  low down. Low on the right a curved palm rest on a knurled pivot. The foot is a threaded metal collar.
+  the thumb in a hollow just under the head, about half way down the grip, and a ledge under it.
+  Ahead: the red trigger under the head, a small ball button (S10) and the hinged paddle (S9) low down. Low on the
+  right a curved palm rest on a knurled pivot; low on the left an upright rectangular boss (its use is open). The foot is a threaded metal collar. The mock-up's photo at its full size shows the same grip, smooth
+  down to the collar, with no cable or sleeve on the side it shows[^bsda]; the demonstrator's shows the same head[^futenma].
 - **Throttle:** a broad, low, domed body under the whole palm, flat underneath, lower outboard than inboard. An
   angular horn for the thumb stands on its forward inboard corner and leans ahead: a four-way hat on its top, the
   concentric-ringed dish of the cursor slew (T3) inboard, a push button at its tip. On the front, from inboard: a ball

@@ -957,10 +957,11 @@ def controls(mats):
     # it (round 4: 0.26 m, its front at the housing; until then 0.36 m, outboard, reaching 0.16 m ahead of the seat
     # beside a stick far forward), blanking inserts aft of it.
     sx, sy = STICK
-    plate("stick_act", 0.443, sy + 0.004, 0.050, 0.060)
-    put_toggle("STICK_ACTIVE", top_m(0.443, sy + 0.012), mats, "f35i/stick/active", bat=mats.red)
-    top_label("lbl_stick_active", "STICK", 0.443, sy - 0.010, mats, size=0.0046)
-    top_label("lbl_stick_active2", "ACTIVE", 0.443, sy - 0.018, mats, size=0.0046)
+    ay = sy - 0.026  # aft of the grip's shelf, which hides anything further forward from the seat
+    plate("stick_act", 0.443, ay, 0.050, 0.060)
+    put_toggle("STICK_ACTIVE", top_m(0.443, ay + 0.008), mats, "f35i/stick/active", bat=mats.red)
+    top_label("lbl_stick_active", "STICK", 0.443, ay - 0.014, mats, size=0.0046)
+    top_label("lbl_stick_active2", "ACTIVE", 0.443, ay - 0.022, mats, size=0.0046)
     plate("r_aft1", 0.39, -0.205, 0.150, 0.100)
     plate("r_aft2", 0.39, -0.315, 0.150, 0.100)
     kit.box("armrest_base", (sx, sy - 0.20, CZ + 0.012), (0.070, 0.22, 0.024), mats.housing, bevel=0.006)

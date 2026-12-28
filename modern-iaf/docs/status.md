@@ -607,7 +607,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   bit stange bars?"; [../../docs/f35i.md](../../docs/f35i.md) §4.6,
   [research/f35-cockpit.md](research/f35-cockpit.md) §2.9, §2.10):** the side-stick and the throttle have the real
   grips' shape and all their switches (parts of the grip, not clickable: the keys work them). The bars under the
-  display are the real jet's rudder pedals, whole, in open knee wells. Open: the pedals' exact size.
+  display are the real jet's rudder pedals, whole, in open knee wells. The stick's shape and switches are traced from its
+  maker's views and checked on the mock-up's photo (the user on A265: "the lower button is too low"). Open: the pedals'
+  exact size.
 - **The F-35I's knee wells after the photos; its pilot clear of the cockpit (2026-12-04, the user on A164: "Match real
   photos"; [../../docs/f35i.md](../../docs/f35i.md) §4.1 "Knee wells", [cockpit.md](cockpit.md) §5.3):** the knee
   wells are open beside the centre pedestal, from right under the display, as in the mock-up's photo; the master caution and engine fire lamps sit on a housing no taller than their

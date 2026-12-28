@@ -374,11 +374,13 @@ def seat_on(o, at, toward):
     return m
 
 
-def switch(name, m, r, mats, kind="crown", colour=None):
+def switch(name, m, r, mats, kind="crown", colour=None, tall=None):
     """A grip's switch on frame `m`, `r` its cap's radius: `crown` a four-way hat with four raised corners, `ribbed` a
-    trim hat, `push` a button in its ring, `dome` a ball, `disc` the thumb's dished slew control, `pin` a flanged pin."""
+    trim hat, `push` a button in its ring, `dome` a ball, `disc` the thumb's dished slew control, `pin` a flanged pin.
+    `tall`: its height, where not its kind's."""
     cap, h = colour or mats.bezel, {"crown": 0.0065, "ribbed": 0.0075, "push": 0.0050, "dome": 0.0, "disc": 0.0095,
                                    "pin": 0.0110}[kind]
+    h = tall or h
 
     def rod(end, rr, z0, z1, mat, n=20):
         kit.cyl(name + end, (0, 0, (z0 + z1) / 2), rr, z1 - z0, mat, rot=(0, 0, 0), verts=n)
@@ -420,16 +422,23 @@ def switch(name, m, r, mats, kind="crown", colour=None):
     c.placed(m, make)
 
 
-# The stick's stem, sections as cockpit3d.py's STICK_GRIP up from the collar; its head and the throttle's three solids,
-# the corners of each.
-STEM = ((0.000, 2, 0.0190, 0.0200, 0.0200, 0.000), (0.020, 6, 0.0198, 0.0215, 0.0215, 0.000),
-        (0.045, 11, 0.0196, 0.0225, 0.0230, 0.000), (0.070, 18, 0.0196, 0.0215, 0.0230, 0.000),
-        (0.092, 28, 0.0205, 0.0210, 0.0225, 0.001), (0.112, 38, 0.0240, 0.0225, 0.0220, 0.001),
-        (0.130, 46, 0.0280, 0.0240, 0.0200, 0.001), (0.140, 48, 0.0150, 0.0180, 0.0150, 0.001))
-STICK_HEAD = ((-0.026, 0.076, 0.174), (0.030, 0.076, 0.174), (-0.041, 0.060, 0.157), (0.036, 0.060, 0.157),
-              (-0.036, 0.103, 0.147), (0.034, 0.106, 0.148), (-0.032, 0.107, 0.125), (0.034, 0.110, 0.123),
-              (-0.026, 0.085, 0.107), (0.028, 0.085, 0.107), (-0.016, 0.048, 0.110), (0.019, 0.048, 0.110),
-              (-0.021, 0.028, 0.127), (0.020, 0.028, 0.129), (-0.038, 0.044, 0.144), (0.034, 0.044, 0.146))
+# The stick's grip, traced from its maker's side and rear views (modern-iaf/docs/research/f35-cockpit.md §2.9) in their
+# pixels, from the middle of the grip's foot: x right, y ahead, z up, GRIP_PX metres each. A section across the grip:
+# its aft point (y, z), its forward point (y, z), its half widths left aft, left forward, right aft, right forward, and
+# how square it is.
+GRIP_PX = 0.000225
+GRIP_FOOT = 0.014  # the grip's foot over the console's boot collar
+GRIP = ((-99, 0, 102, 0, 98, 98, 100, 100, 2.2), (-97, 60, 100, 45, 97, 97, 99, 99, 2.2),
+        (-90, 120, 106, 110, 95, 95, 96, 96, 2.2), (-76, 195, 116, 165, 90, 90, 92, 92, 2.2),
+        (-55, 270, 132, 225, 84, 84, 86, 86, 2.2), (-30, 335, 150, 290, 76, 76, 80, 80, 2.2),
+        (15, 420, 170, 355, 70, 70, 76, 76, 2.2), (65, 500, 205, 395, 72, 66, 80, 80, 2.3),
+        (125, 570, 270, 420, 90, 66, 98, 96, 2.5), (185, 635, 350, 438, 135, 76, 138, 126, 2.8),
+        (244, 690, 430, 440, 178, 88, 164, 152, 3.0), (300, 733, 474, 462, 178, 98, 170, 164, 3.0),
+        (354, 743, 500, 515, 140, 84, 166, 156, 2.8), (410, 722, 510, 585, 84, 54, 136, 124, 2.4),
+        (462, 686, 503, 630, 34, 26, 76, 70, 2.0))
+# The head's flat with the switches: its corners (x, how far down it from its forward edge), and its depth.
+GRIP_FLAT = ((-60, 0.14), (-140, 0.32), (-180, 0.50), (-172, 0.64), (-70, 0.98), (62, 0.98), (145, 0.64), (166, 0.30),
+             (128, 0.14))
 PALM = ((-0.053, 0.028, 0), (-0.022, 0.054, 0), (0.036, 0.059, 0), (0.060, 0.032, 0), (0.054, -0.044, 0),
         (0.022, -0.060, 0), (-0.040, -0.057, 0), (-0.056, -0.036, 0), (-0.060, 0.030, 0.026), (-0.024, 0.060, 0.034),
         (0.038, 0.063, 0.040), (0.066, 0.034, 0.036), (0.059, -0.046, 0.028), (0.022, -0.064, 0.026),
@@ -449,51 +458,79 @@ def about(at, pts):
 
 
 def stick(mats):
-    """The side-stick: a leaning stem with the thumb's ledge, a wide head bent forward with its switches on the flat
-    toward the pilot, the red trigger under it, the paddle ahead and the palm's shelf outboard at the foot; round its
-    foot a leather boot on a black plate flush in the console."""
+    """The side-stick: a thick stem that bends forward into a wide head, the switches together on the head's upper flat
+    toward the pilot, the thumb's hat in the hollow under its left side and the ledge below; the red trigger, the paddle
+    on its bracket and the palm's shelf; round its foot a leather boot on a black plate flush in the console."""
     x, y = c.STICK
-    foot = (x, y, c.CZ + 0.013)
     stick_base(mats)
-    o = Vector(foot)
-    kit.cyl("stickm_collar", o + Vector((0, 0, 0.004)), 0.0192, 0.012, mats.bezel, rot=(0, 0, 0), verts=32)
-    for k in range(3):
-        kit.cyl(f"stickm_thread{k}", o + Vector((0, 0, 0.001 + 0.003 * k)), 0.0200, 0.0014, mats.bezel, rot=(0, 0, 0), verts=32)
-    c.grip("stickm_stem", tuple(o + Vector((0, 0, 0.010))), STEM, mats.grip, n=24, default_power=2.3, subdiv=0)
-    c.hull("stickm_head", about(o, STICK_HEAD), mats.grip)
-    ball("stickm_ledge", o + Vector((-0.015, 0.014, 0.068)), (0.0190, 0.022, 0.0150), mats.grip)
-    ball("stickm_ledge_top", o + Vector((-0.011, 0.031, 0.096)), (0.0150, 0.016, 0.0140), mats.grip)
-    kit.box("stickm_cable", o + Vector((-0.021, 0.0, 0.030)), (0.010, 0.017, 0.030), mats.grip, bevel=0)
-    fused("stickm_head", [bpy.data.objects["stickm_head"]], mats.grip, rounds=35)
-    body = fused("stickm_grip", [bpy.data.objects[n] for n in ("stickm_stem", "stickm_head", "stickm_ledge", "stickm_ledge_top",
-                                                             "stickm_cable")],
-                 mats.grip, rounds=30)
-    # On the head's flat: weapon release (red), the ribbed trim hat, the large hat right of it, the thumb's hat below.
-    out = Vector((0, -0.518, 0.856))
-    for name, u, v, r, kind, colour in (("pickle", -0.0265, 0.150, 0.0058, "push", mats.red),
-                                        ("trim", -0.0070, 0.166, 0.0066, "ribbed", None),
-                                        ("tms", 0.0160, 0.161, 0.0086, "crown", None),
-                                        ("dms", -0.0010, 0.142, 0.0076, "crown", None)):
-        at = o + Vector((u, 0.040 + (v - 0.149) * 1.65, v)) + out * 0.05
-        switch("stickm_" + name, seat_on(body, at, -out), r, mats, kind, colour)
-    for name, at, way, r, kind in (("mark", (0.08, 0.092, 0.144), (-1, 0, 0), 0.0070, "dome"),
-                                   ("zoom", (0.08, 0.090, 0.122), (-1, 0, 0), 0.0068, "crown"),
-                                   ("cms", (-0.08, -0.004, 0.096), (1, 0.45, 0), 0.0070, "crown"),
-                                   ("pinkie", (-0.010, 0.10, 0.074), (0, -1, 0), 0.0048, "dome")):
-        switch("stickm_" + name, seat_on(body, o + Vector(at), way), r, mats, kind)
-    kit.box("stickm_trigger_slot", o + Vector((0, 0.083, 0.111)), (0.018, 0.022, 0.012), mats.seal, bevel=0.002)
-    c.hull("stickm_trigger", [tuple(o + Vector((u, a, b))) for u in (-0.0072, 0.0072) for a, b in (
-        (0.090, 0.114), (0.064, 0.112), (0.069, 0.100), (0.076, 0.087), (0.081, 0.087), (0.085, 0.100))], mats.red, bevel=0.0015)
-    # The paddle on its bracket ahead of the foot, and the palm's shelf, its pivot beside it.
-    kit.box("stickm_bracket", o + Vector((0.002, 0.028, 0.034)), (0.024, 0.026, 0.022), mats.grip, bevel=0.003)
-    kit.cyl("stickm_paddle_pin", o + Vector((0.002, 0.042, 0.030)), 0.0042, 0.026, mats.knob, rot=(0, 90, 0), verts=14)
-    kit.sweep("stickm_paddle", mats.knob, kit.rounded_rect(0.016, 0.0036, 0.0014), c.spline(
-        [tuple(o + Vector((0.002, a, b))) for a, b in ((0.042, 0.030), (0.052, 0.042), (0.053, 0.056), (0.062, 0.073))], 14),
-              ref=(0, 1, 0))
-    kit.cyl("stickm_shelf_pin", o + Vector((0.024, 0.032, 0.034)), 0.0068, 0.022, mats.knob, rot=(0, 90, 0), verts=18)
-    shelf = c.spline([tuple(o + Vector(p)) for p in ((0.026, 0.034, 0.033), (0.033, 0.020, 0.036), (0.034, 0.002, 0.041),
-                                                     (0.030, -0.014, 0.046), (0.021, -0.026, 0.050))], 18)
-    kit.sweep("stickm_shelf", mats.grip, kit.rounded_rect(0.018, 0.0050, 0.0022), shelf)
+    o = Vector((x, y, c.CZ + 0.013 + GRIP_FOOT))
+
+    def at(*p):
+        return o + Vector(p) * GRIP_PX
+
+    kit.cyl("stickm_collar", o + Vector((0, 0, -0.006)), 0.0190, 0.020, mats.bezel, rot=(0, 0, 0), verts=32)
+    for k in range(4):
+        kit.cyl(f"stickm_thread{k}", o + Vector((0, 0, -0.0115 + 0.003 * k)), 0.0198, 0.0014, mats.bezel, rot=(0, 0, 0), verts=32)
+    bm, rings, turns = bmesh.new(), [], 40
+    for ay, az, fy, fz, la, lf, ra, rf, square in GRIP:
+        ring = []
+        for a in np.linspace(0, 2 * math.pi, turns, endpoint=False):
+            across, along = (math.copysign(abs(v) ** (2 / square), v) for v in (math.sin(a), -math.cos(a)))
+            t = (along + 1) / 2  # aft to forward
+            w = ra + (rf - ra) * t if across > 0 else la + (lf - la) * t
+            ring.append(bm.verts.new(at(across * w, ay + (fy - ay) * t, az + (fz - az) * t)))
+        rings.append(ring)
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(turns):
+            bm.faces.new((r0[k], r0[(k + 1) % turns], r1[(k + 1) % turns], r1[k]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    c._mesh("stickm_stem", bm, mats.grip)
+    flat = [(u, 372 - 175 * v, 742 - 112 * v) for u, v in GRIP_FLAT]
+    c.hull("stickm_flat", [tuple(at(*p)) for p in flat] + [tuple(at(max(u * 0.72, -112), a + 50, b - 82)) for u, a, b in flat],
+           mats.grip)
+    ball("stickm_side", at(-60, 158, 440), [r * GRIP_PX for r in (96, 92, 150)], mats.grip)
+    ball("stickm_ledge", at(-91, 108, 268), [r * GRIP_PX for r in (94, 92, 56)], mats.grip)
+    kit.box("stickm_cable", at(-108, -2, 68), [r * GRIP_PX for r in (50, 40, 145)], mats.grip, bevel=0.001)
+    body = fused("stickm_grip", [bpy.data.objects["stickm_" + n] for n in ("stem", "flat", "side", "ledge", "cable")],
+                 mats.grip, voxel=0.0013, rounds=14, tris=40000)
+    hollow = ball("stickm_hollow", at(-206, 160, 440), [r * GRIP_PX for r in (100, 74, 118)], mats.grip)
+    cut = body.modifiers.new("hollow", 'BOOLEAN')
+    cut.operation, cut.object, cut.solver = 'DIFFERENCE', hollow, 'EXACT'
+    kit.deselect()
+    bpy.context.view_layer.objects.active = body
+    body.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    bpy.data.objects.remove(hollow)
+    body = fused("stickm_grip", [body], mats.grip, voxel=0.0013, rounds=5, tris=6500)
+    # On the head's flat: weapon release (red) on its left lobe, the ribbed trim hat, the large hat, the hat below them.
+    out = Vector((0, -0.62, 0.785))
+    for name, p, r, kind, colour in (("pickle", (-127, 280, 672), 0.0060, "push", mats.red),
+                                     ("trim", (-33, 312, 712), 0.0080, "ribbed", None),
+                                     ("tms", (82, 285, 690), 0.0102, "crown", None),
+                                     ("dms", (5, 208, 632), 0.0092, "crown", None)):
+        switch("stickm_" + name, seat_on(body, at(*p) + out * 0.05, -out), r, mats, kind, colour, 0.0080 if name == "pickle" else None)
+    for name, p, way, r, kind in (("mark", (400, 450, 625), (-1, 0, 0), 0.0084, "dome"),
+                                  ("zoom", (400, 455, 508), (-1, 0, 0), 0.0082, "crown"),
+                                  ("cms", (-400, 152, 450), (1, 0, 0), 0.0088, "crown"),
+                                  ("pinkie", (-83, 500, 272), (0, -1, 0), 0.0052, "dome")):
+        switch("stickm_" + name, seat_on(body, at(*p), way), r, mats, kind, tall=0.0135 if name == "cms" else None)
+    kit.box("stickm_trigger_slot", at(18, 340, 448), [r * GRIP_PX for r in (86, 130, 34)], mats.seal, bevel=0.002)
+    c.hull("stickm_trigger", [tuple(at(18 + u, a, b)) for u in (-33, 33) for a, b in (
+        (290, 445), (402, 445), (384, 415), (362, 380), (344, 362), (328, 378), (308, 412))], mats.red, bevel=0.0012)
+    # The paddle on its bracket ahead of the foot, and the palm's shelf, its knurled pivot beside it.
+    kit.box("stickm_bracket", at(10, 135, 95), [r * GRIP_PX for r in (120, 130, 95)], mats.grip, bevel=0.003)
+    kit.cyl("stickm_paddle_pin", at(10, 215, 32), 0.0040, 0.030, mats.knob, rot=(0, 90, 0), verts=14)
+    kit.box("stickm_paddle_arm", at(10, 195, 45), [r * GRIP_PX for r in (90, 70, 30)], mats.grip, bevel=0.001)
+    kit.sweep("stickm_paddle", mats.knob, kit.rounded_rect(0.0150, 0.0034, 0.0014), c.spline(
+        [tuple(at(18, a, b)) for a, b in ((218, 28), (222, 85), (252, 155), (280, 205), (308, 248))], 14), ref=(0, 1, 0))
+    kit.cyl("stickm_shelf_pin", at(138, 150, 80), 0.0080, 0.027, mats.knob, rot=(0, 90, 0), verts=20)
+    for k in range(5):
+        kit.cyl(f"stickm_shelf_rib{k}", at(108 + 20 * k, 150, 80), 0.0086, 0.0020, mats.knob, rot=(0, 90, 0), verts=20)
+    shelf = c.spline([tuple(at(*p)) for p in ((140, 152, 80), (146, 110, 112), (150, 40, 150), (140, -45, 176),
+                                              (112, -126, 182))], 18)
+    kit.sweep("stickm_shelf", mats.grip, kit.rounded_rect(0.023, 0.0070, 0.0032), shelf)
 
 
 def stick_base(mats):
