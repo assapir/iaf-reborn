@@ -25,9 +25,7 @@
  "day_fills": {
   "cockpit_baked": 0.65,
   "f15e_console_legend": 1.85,
-  "jett_yellow": 0.4,
-  "jett_yellow_dim": 0.4,
-  "jett_yellow_top": 0.4
+  "jett_yellow": 0.4
  },
  "canopy_light": [
   0.65,
@@ -3776,11 +3774,11 @@
     ],
     "axis": [
      0.0,
-     1.0,
-     -0.0
+     0.0,
+     -1.0
     ],
-    "factor": -300.0,
-    "offset": 150.0
+    "factor": 40.0,
+    "offset": 0.0
    }
   ],
   "BAZ_UHF_CHAN": [
@@ -5183,9 +5181,9 @@
     "prop": "f15i/hotas/mic",
     "type": "translate",
     "axis": [
-     0.99388,
-     -0.11043,
-     0.0
+     -0.98003,
+     -0.0,
+     0.19885
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5196,9 +5194,9 @@
     "prop": "f15i/hotas/spdbrk",
     "type": "translate",
     "axis": [
-     0.99388,
-     -0.11043,
-     0.0
+     -0.98003,
+     -0.0,
+     0.19885
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5209,9 +5207,9 @@
     "prop": "f15i/hotas/boat",
     "type": "translate",
     "axis": [
-     0.99388,
-     -0.11043,
-     0.0
+     -0.98003,
+     -0.0,
+     0.19885
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5222,9 +5220,9 @@
     "prop": "f15i/hotas/wpn_mode",
     "type": "translate",
     "axis": [
+     -0.19885,
      0.0,
-     0.0,
-     -1.0
+     -0.98003
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5235,9 +5233,9 @@
     "prop": "f15i/hotas/tdc",
     "type": "translate",
     "axis": [
+     0.19885,
      -0.0,
-     -0.0,
-     1.0
+     0.98003
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5248,9 +5246,22 @@
     "prop": "f15i/hotas/coolie",
     "type": "translate",
     "axis": [
-     0.0,
-     0.0,
-     1.0
+     0.19885,
+     -0.0,
+     0.98003
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_laser": [
+   {
+    "prop": "f15i/hotas/laser",
+    "type": "translate",
+    "axis": [
+     0.19885,
+     -0.0,
+     0.98003
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5265,24 +5276,11 @@
      0
     ],
     "axis": [
-     1.0,
+     0.98003,
      0.0,
-     -0.0
+     -0.19885
     ],
     "factor": 25.0,
-    "offset": 0.0
-   }
-  ],
-  "hotas_laser": [
-   {
-    "prop": "f15i/hotas/laser",
-    "type": "translate",
-    "axis": [
-     -1.0,
-     -0.0,
-     0.0
-    ],
-    "factor": 0.00075,
     "offset": 0.0
    }
   ],
@@ -5419,12 +5417,12 @@
      0
     ],
     "axis": [
-     1.0,
      0.0,
+     1.0,
      -0.0
     ],
-    "factor": -40.0,
-    "offset": 20.0
+    "factor": -100.0,
+    "offset": 100.0
    }
   ],
   "hotas_castle": [
@@ -5660,15 +5658,6 @@
    ],
    "turn": false
   },
-  "hotas_ant_elev": {
-   "prop": "f15i/hotas/ant_elev",
-   "held": [
-    [
-     225
-    ]
-   ],
-   "turn": true
-  },
   "hotas_laser": {
    "prop": "f15i/hotas/laser",
    "held": [
@@ -5677,6 +5666,15 @@
     ]
    ],
    "turn": false
+  },
+  "hotas_ant_elev": {
+   "prop": "f15i/hotas/ant_elev",
+   "held": [
+    [
+     225
+    ]
+   ],
+   "turn": true
   },
   "hotas_cmd": {
    "prop": "f15i/hotas/cmd",

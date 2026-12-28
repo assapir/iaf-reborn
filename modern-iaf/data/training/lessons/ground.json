@@ -136,15 +136,15 @@
             "switches": [
               "main_power"
             ],
-            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): they give power only once the engines turn the generators. Then EMER GEN at AUTO, both ENG CONTR on, and both ENG MASTER on: lift each red guard first. EXT PWR to RESET, on the same panel: the ground power unit powers the jet and the lamps come alive; the switch springs back to NORM.",
-            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMER GEN ל-AUTO ולהפעיל את שני ה-ENG CONTR, ואת שני ה-ENG MASTER אחרי הרמת המכסה האדום של כל אחד. באותו לוח יש להעביר את EXT PWR ל-RESET: החשמל החיצוני מזין את המטוס והנוריות נדלקות; המתג חוזר לבד ל-NORM."
+            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): they give power only once the engines turn the generators. Then EMER GEN at AUTO, both ENG CONTR on, and both ENG MASTER on: lift each green guard first. EXT PWR to RESET, on the same panel: the ground power unit powers the jet and the lamps come alive; the switch springs back to NORM.",
+            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMER GEN ל-AUTO ולהפעיל את שני ה-ENG CONTR, ואת שני ה-ENG MASTER אחרי הרמת המכסה הירוק של כל אחד. באותו לוח יש להעביר את EXT PWR ל-RESET: החשמל החיצוני מזין את המטוס והנוריות נדלקות; המתג חוזר לבד ל-NORM."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): they give power only once the engines turn the generators. Then EMERG GEN at AUTO, both ENG CONTR on, both ENG MASTER on (lift each red guard first), EXT PWR to RESET (the ground power unit powers the jet and the lamps come alive; the switch springs back to NORM), AIR SOURCE at BOTH and CABIN TEMP at AUTO.",
-            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMERG GEN ל-AUTO, להפעיל את שני ה-ENG CONTR, להרים את המכסים האדומים ולהפעיל את שני ה-ENG MASTER, להעביר את EXT PWR ל-RESET (החשמל החיצוני מזין את המטוס והנוריות נדלקות; המתג חוזר לבד ל-NORM), ולהעביר את AIR SOURCE ל-BOTH ואת CABIN TEMP ל-AUTO.",
+            "en": "GEN L and GEN R to ON (ENGINE CONTROL panel, right console): they give power only once the engines turn the generators. Then EMERG GEN at AUTO, both ENG CONTR on, both ENG MASTER on (lift each green guard first), EXT PWR to RESET (the ground power unit powers the jet and the lamps come alive; the switch springs back to NORM), AIR SOURCE at BOTH and CABIN TEMP at AUTO.",
+            "he": "יש להעביר את GEN L ו-GEN R ל-ON (לוח ENGINE CONTROL, הקונסולה הימנית): החשמל מגיע רק כשהמנועים מסובבים את הגנרטורים. אחר כך יש להעביר את EMERG GEN ל-AUTO, להפעיל את שני ה-ENG CONTR, להרים את המכסים הירוקים ולהפעיל את שני ה-ENG MASTER, להעביר את EXT PWR ל-RESET (החשמל החיצוני מזין את המטוס והנוריות נדלקות; המתג חוזר לבד ל-NORM), ולהעביר את AIR SOURCE ל-BOTH ואת CABIN TEMP ל-AUTO.",
             "switches": [
               "main_power"
             ]

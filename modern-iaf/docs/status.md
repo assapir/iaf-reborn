@@ -19,8 +19,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   hood's sides.
 - **The Ra'am's cockpit in the Baz's finish (2026-12-28; [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The finish"):** worn
   paint, the glareshield's shade on the panel, glass on the round gauges, painted walls and sills. Every control keeps
-  its place and click; the frame costs what it did. Open: the stick's head (the photo over the sill shows the F-15's
-  wide flat one).
+  its place and click; the frame costs what it did.
+- **The F-15s' handles, levers and switch types (2026-12-28; [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The handles,
+  levers and switch types"):** real throttle grips on their arched quadrant, each switch on the grip the manual names;
+  the gear, emergency, canopy and JFS handles in their real shapes; lever-lock, bat, paddle and guarded switches told
+  apart; pale consoles' knobs with pointers. The Baz takes the parts its own photos show. Open: the compass panel's
+  FAST ERECT button and the engine fire lights' guards.
 - **The Ra'am's frame cost (2026-12-27; [cockpit.md](cockpit.md) §5 "The text's cost"):** the scripts take 34 ms a frame
   in the Ra'am on the Iris Xe, near the Baz's 33 ms: its displays' text stays in the font's cache, and a symbol needs no
   search for a system font.

@@ -31,6 +31,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "plane")]
 import arch  # noqa: E402
 import glb_ktx2  # noqa: E402
 import kit  # noqa: E402
+import knobs  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("f35_cockpit3d", os.path.join(HERE, "..", "f35i", "cockpit3d.py"))
 f35 = importlib.util.module_from_spec(_spec)
@@ -39,6 +40,7 @@ _spec.loader.exec_module(f35)  # its builders only: its main() runs as a script 
 # What tools/f15c/cockpit3d.py (the F-15C Baz: this module with its own panel, consoles and places) sets for its jet.
 NAME, SHELL = "f15i", "cockpit_fg.glb"
 f35.ATLAS_GAIN = 2.2  # its paints reach the panel's mid grey (PAINT)
+f35.toggle, f35.rotary_knob = knobs.toggle, knobs.rotary_knob  # the F-15's switches and knobs
 f35.ROUGH_PX = 1024  # at 512 the glareshield's narrowest faces took their neighbours' gloss in the atlas: a blue glint of sky
 kit.FILL_SOFT = 0.5  # the shade stays in the corners and under the glareshield: at the Baz's 0.8 it lay over whole consoles
 OUT_DIR = sys.argv[sys.argv.index("--") + 1]
@@ -143,11 +145,8 @@ STICK_LEN = 0.46
 # light blotches showed on the left wall in the sun.
 SHELL_TINT = [0.2, 0.18, 0.17]
 STICK_DEG = 9.0  # its tilt at full deflection (inferred: the F-15's long-throw stick)
-# The throttles on the left console's inboard column (FO-2 item 4): their arms in the drawing's slots (page x 1075,
-# 1162: consoles.json throttle_px), their feet at THROTTLE_Y at military power (the quadrant's MIL, page y 645),
-# THROTTLE_AFT aft at idle (IDLE, 705) and THROTTLE_AB forward at full afterburner (MAX, 572): 0.85 mm a page pixel.
-THROTTLE_X = (-0.359, -0.285)
-THROTTLE_Y = 0.209
+# The throttles on the left console's inboard column (FO-2 item 4), built at military power (the quadrant's MIL, page y
+# 645): THROTTLE_AFT aft at idle (IDLE, 705) and THROTTLE_AB forward at full afterburner (MAX, 572): 0.85 mm a page pixel.
 THROTTLE_AFT, THROTTLE_AB = 0.051, 0.062
 # The day's light (cockpit3d.gd _setup_canopy_light, _setup_light): the plain parts' fill, most of it through the canopy, and
 # the painted parts' baked with its shade (bake_fill). The canopy jettison grip, in the shade under the left sill, reads
@@ -157,7 +156,7 @@ DAY_FILL, CANOPY_LIGHT = 0.9, [0.2, 0.75]
 # that at night it glows (CONSOLE_GLOW x its texels) and the grey under it does not. FACE_FACTOR its base colour (linear).
 FACE_FACTOR = 0.09
 CONSOLE_GLOW = [0.18, 0.6, 0.25]
-DAY_FILLS = {"cockpit_baked": 0.95, "f15e_console_legend": 1.85, "jett_yellow": 0.4, "jett_yellow_dim": 0.4, "jett_yellow_top": 0.4}
+DAY_FILLS = {"cockpit_baked": 0.95, "f15e_console_legend": 1.85, "jett_yellow": 0.4}
 NIGHT_FLOOD = 0.4
 FLOOD_RGB = (0.92, 0.96, 1.0)  # as the F-35I's neutral white (MIL-STD-3009's white; the F-15I's own tint open)
 
@@ -195,11 +194,6 @@ class Mats(f35.Mats):
         # (1.0 / 0.45 / 0 read 189 / 143 / 50, 0.84 / 0.45 / 0.12 183 / 146 / 95; P1 169 / 140 / 74; review 29; 0.78 / 0.43 /
         # 0.06 a median 173 / 134 / 62, P1 173 / 145 / 74; review 31)
         self.jett_yellow = m("jett_yellow", (0.78, 0.51, 0.09), roughness=0.85)
-        # the lug under the unlock lever, in the grip's shade: P1 dim yellow 124 / 97 / 44 and brownish grey (review 35)
-        # its dome, in the sky light: P1 171 / 141 / 76 at its top rows (jett_yellow read a whitened 208 / 183 / 125;
-        # review 36)
-        self.jett_yellow_top = m("jett_yellow_top", (0.45, 0.28, 0.02), roughness=0.85)
-        self.jett_yellow_dim = m("jett_yellow_dim", (0.105, 0.075, 0.022), roughness=0.85)
         self.jett_band = m("jett_band", (0.075, 0.068, 0.062), roughness=0.7)  # its bands: P1 grey 113 / 109 / 101 (0.11 / 0.085 / 0.075 read 139 / 122 / 112, review 32), not black (0.22 / 0.20 / 0.25 read 173 / 166 / 171; reviews 29, 30)
         self.gear_knob = m("gear_knob", (0.055, 0.060, 0.068), roughness=0.5)  # P1's pale blue-grey jettison knob
         self.lever_grey = m("lever_grey", (1, 1, 1), roughness=0.5, image=lever_tones())  # the fuel selector
@@ -235,6 +229,14 @@ class Mats(f35.Mats):
             self.lens[key] = m("lens_" + key, unlit, roughness=0.15,
                                coat=0.5,
                                emission=(rgb, 0.0))
+        # The parts of knobs.py, their colours a front cockpit's photos' (docs/f15i.md §4.1 "The knobs, switches and levers")
+        self.knob_grey = m("knob_grey", (0.105, 0.125, 0.150), roughness=0.45)  # the consoles' knobs: pale blue-grey
+        self.wheel_red = m("gear_wheel_red", (0.130, 0.008, 0.010), roughness=0.4)
+        self.hook_brown = m("hook_brown", (0.085, 0.022, 0.014), roughness=0.5)
+        self.guard_green = m("guard_green", (0.012, 0.050, 0.024), roughness=0.5)
+        self.red_cap_bright = m("regulator_red", (0.42, 0.035, 0.018), roughness=0.5)
+        self.regulator_green = m("regulator_green", (0.020, 0.21, 0.035), roughness=0.5)
+        self.ball_white = m("ball_white", (0.170, 0.170, 0.172), roughness=0.4)
         jet_materials(self, flat)
 
 
@@ -444,6 +446,61 @@ def label(m, text, u, v, mats, size=0.0046):
 
 # --- the main panel (FO-3, the foldout's items numbered) ---------------------------------------------------------
 
+def gear_wheel(mats):
+    """The landing gear handle about its slot: the lever and the thick red wheel at its end, its axle across the cockpit
+    (a front cockpit's photos; FO-3 draws it edge on, 19 by 44 mm); the last part is the lamp, a lit band round it."""
+    axle = Matrix.Translation((0, 0, 0.060)) @ Matrix.Rotation(math.radians(90), 4, "Y")
+    r = 0.022
+    return [kit.sweep("gearm_lever", mats.alu, kit.rounded_rect(0.008, 0.012, 0.003, 2), [(0, 0, 0.0), (0, 0, 0.048)], ref=(1, 0, 0)),
+            knobs.turned("gearm_wheel", [(r * 0.55, -0.0105), (r * 0.86, -0.0105), (r * 0.98, -0.0075), (r, -0.004), (r, 0.004),
+                                         (r * 0.98, 0.0075), (r * 0.86, 0.0105), (r * 0.55, 0.0105)], mats.wheel_red, 40, axle,
+                         flutes=20, depth=0.0008),
+            knobs.turned("gearm_lamp", [(r * 1.012, -0.0022), (r * 1.018, 0.0), (r * 1.012, 0.0022)], mats.lens["gear"], 40, axle)]
+
+
+def hazard_plate(name, m, w, h, mats):
+    """A yellow plate `w` by `h` (m) with black diagonal bands."""
+    def build():
+        o = kit.box(name, (0, 0, 0.0008), (w, h, 0.0016), mats.yellow, bevel=0)
+        band(o, mats.hatg, Vector((0.75, 0.66, 0.0)), [k * 0.0105 for k in range(-3, 4)], 0.0048)
+    f35.placed(m, build)
+
+
+def jett_grip(mats):
+    """The canopy jettison handle's grip, y up its dome: a flat-bottomed yellow dome, thin black lines over it, its white
+    unlock tab at its lower inboard edge (the photos of an F-15E's and a Baz's; its place and size P1's)."""
+    g = knobs.loft("canopy_jett", [[(x * f, y, z * f * 0.90) for x, z in knobs.oval(0.043, 0.043, 32)]
+                                   for y, f in ((-0.0120, 0.93), (-0.0105, 0.97), (-0.004, 1.0), (0.004, 0.985), (0.0115, 0.92),
+                                                (0.0175, 0.80), (0.0220, 0.62), (0.0250, 0.40), (0.0265, 0.14))],
+                   mats.jett_yellow, sharp=60)
+    band(g, mats.jett_band, Vector((0.6, 0.0, 0.8)), (-0.011, 0.0, 0.011), 0.0018)
+    kit.box("canopy_jett_unlock", (-0.010, -0.0065, 0.0185), (0.013, 0.010, 0.006), mats.needle, rot=(-8, -36, 0),
+            bevel=0.002)
+    return ["canopy_jett", "canopy_jett_unlock"]
+
+
+def emergency_pull(node, m, mats, prop, w, h, tag=False):
+    """An emergency pull handle: the yellow oval on its stem, two thin slanted black bands at each end and PULL along its
+    middle, black, or with `tag` yellow on a black label (the Baz's); pulled out."""
+    parts = []
+    s, up = max(w, h), h > w
+
+    def build():
+        parts.extend(knobs.pull_handle("c_" + node, mats, w, h, mats.yellow, p=2.0))
+        along, across = (Vector((0, 1, 0)), Vector((1, 0, 0))) if up else (Vector((1, 0, 0)), Vector((0, 1, 0)))
+        band(bpy.data.objects["c_" + node], mats.hatg, (along * 0.93 + across * 0.37).normalized(),
+             (-0.39 * s, -0.27 * s, 0.27 * s, 0.39 * s), 0.045 * s)
+        if tag:
+            a, b = 0.44 * s, 0.50 * min(w, h)
+            kit.box("c_" + node + "_tag", (0, 0, 0.0282), (b, a, 0.0006) if up else (a, b, 0.0006), mats.hatg, bevel=0)
+            parts.append("c_" + node + "_tag")
+    f35.placed(m, build)
+    f35.put_push(node, m, mats, prop, pull=True, travel=f35.PULL_M, parts=parts)
+    cap = 0.079 * s if up else 0.30 * min(w, h)  # down the handle: the four letters inside the label, between the bands
+    on_button(node, lambda u, v: m @ Matrix.Translation((u, -v, 0)), 0, 0, "PULL", cap, mats.yellow if tag else mats.bow_black,
+              cap * 1.35 if up else 0.0)
+
+
 def main_panel(mats):
     """The main panel's moving and lit parts on tools/f15i/panel's panel (panel_import), at FO-3's items (fo3(): page
     pixels of the rectified drawing): the needles and the attitude ball over the drawn dials, the lamps, the handles,
@@ -593,15 +650,10 @@ def main_panel(mats):
                  round_=True, bezel=False)
     on_button("EMER_JETT", lambda u, v: fo3(u, v, 0.004, "L"), 408, 1042, "PUSH|TO|JETT", 4.5 * px, mats.bow_print)
 
-    # The landing gear handle (item 25): a lever standing toward the pilot with its wheel and the red lamp in it; the
-    # three gear lamps over it (their place inferred).
+    # The landing gear handle (item 25), its wheel standing edge on to the pilot; the three gear lamps over it.
     gm = fo3(105, 1165, 0.004, "L")
     gear = []
-    f35.placed(gm, lambda: gear.extend((
-        kit.box("gearm_lever", (0, 0.0, 0.030), (0.010, 0.010, 0.060), mats.alu, bevel=0.002),
-        kit.cyl("gearm_wheel", (0, 0.0, 0.062), 0.020, 0.016, mats.gear_knob, rot=(0, 0, 0), verts=40))))
-    f35.placed(gm, lambda: gear.append(kit.cyl("gearm_lamp", (0, 0.0, 0.0705), 0.007, 0.002, mats.lens["gear"],
-                                               rot=(0, 0, 0), verts=24)))
+    f35.placed(gm, lambda: gear.extend(gear_wheel(mats)))
     LAMPS["lamp_gear_transit_0"] = (gear[-1], "gear_transit", "gear")
     anim("gear_handle", gear, gm @ Vector((0, 0, 0.0)),
          [{"prop": "controls/gear/gear-down", "centre": [0, 0, 0], "axis": face_axis(gm, (1, 0, 0)),
@@ -619,26 +671,13 @@ def main_panel(mats):
     for key, colour, y, h in (("flap_transit", "caution", 1367, 13), ("flap_down", "green", 1382, 15)):
         lamp(f"lamp_{key}", fo3(373.5, y, 0.0023, "WL"), 36 * px, h * px, mats, key, colour)
         lens_print(f"lamp_{key}", "FLAP", 6 * px, mats, fo3(373.5, y, 0.0023, "WL"))
-    # The emergency gear handle: FO-3's D-handle (item 39, about 5 x 9 cm), its loop standing 4 cm toward the pilot,
-    # yellow with black bands (FO-3's hatching, P1 / P2's colours), pulled out.
-    gm = fo3(284, 1226, 0.004, "WL")
-    loop = [(0.0, 0.042 * math.cos(a), 0.040 * math.sin(a)) for a in np.linspace(0.0, math.pi, 17)]
-    dh = []
-
-    def d_handle():
-        for k in range(8):  # eight bands along the loop, yellow and black in turn
-            kit.sweep(f"c_ALT_GEAR_{k}", mats.yellow if k % 2 == 0 else mats.hatg, kit.rounded_rect(0.012, 0.016, 0.005),
-                      loop[2 * k:2 * k + 3], ref=(1, 0, 0))
-            dh.append(f"c_ALT_GEAR_{k}")
-
-    f35.placed(gm, d_handle)
-    f35.put_push("ALT_GEAR", gm, mats, "f15i/gear/emer-handle", pull=True, travel=f35.PULL_M, parts=dh)
+    # The emergency landing gear handle: the oval handle on its stem FO-3 draws under the hatched EMERG LG plate, upright,
+    # its ends black (the photos of a front cockpit); the plate's hatching beside the hook switch.
+    hazard_plate("emerg_lg_plate", fo3(323, 1302, 0.0042, "WL"), 72 * px, 22 * px, mats)
+    emergency_pull("ALT_GEAR", fo3(325, 1387, 0.004, "WL"), mats, "f15i/gear/emer-handle", 0.017, 0.048)
     # The internal canopy jettison handle: "black and yellow striped ... under the left canopy sill just aft of the
     # instrument panel" (TO 1F-15E-1 section I, Canopy). On the sill's inboard wall where P1 shows it: P1's (95, 437)
-    # of 710 x 475 cast through its camera onto the shell (the wall's normal there 0.966 / 0 / -0.259). As P1: a
-    # rounded yellow grip about 4 cm fore and aft, 6 cm high, standing 3 cm off the wall, upright, two steep black bands
-    # down its aft face (the one the pilot sees) and its white unlock lever pointing up and inboard. A part only: the
-    # sim has no canopy jettison.
+    # of 710 x 475 cast through its camera onto the shell (the wall's normal there 0.966 / 0 / -0.259). Its grip: jett_grip.
     n = Vector((0.966, 0.0, -0.259))
     up = Vector((0.259, 0.0, 0.966))
     wall = Matrix((up.cross(n), up, n)).transposed().to_4x4()  # x aft-to-nose, y up the wall, z inboard
@@ -647,35 +686,11 @@ def main_panel(mats):
     def canopy_jett():
         kit.box("canopy_jett_plate", (0, 0, 0.002), (0.060, 0.095, 0.004), mats.sill_plate, bevel=0.002)
 
-        def grip():  # in the grip's own frame: its bands square to `nrm` in that frame
-            # (53 mm high: P1's top at its y 835, ours at 827 with 58 mm; the foot stays; review 32)
-            g = kit.box("canopy_jett", (0, 0, 0), (0.042, 0.053, 0.034), mats.jett_yellow, bevel=0.011)
-            # rounded, as P1's bulbous grip (review 30: the 11 mm bevel with hard normals read a sharp cuboid)
-            bv = g.modifiers["bevel"]; bv.width, bv.segments, bv.harden_normals = 0.016, 6, False
-            # P1's lower part tapers to a narrow foot by the wall (its yellow at rows 905-917 of 1420 x 950 10-30 px
-            # wide from x 155, ours 33 px; review 33): below 10 mm under the middle, narrowed toward the wall (-z)
-            kit.bisect([g], lambda _p: True, Vector((0, -0.010, 0)), Vector((0, 1, 0)))
-            for v in g.data.vertices:
-                if v.co.y < -0.011: v.co.z = -0.017 + (v.co.z + 0.017) * 0.3
-                # its top a dome (P1's top row 1 px wide at its y 835, ours a flat face 13 px)
-                if v.co.y > 0.02: v.co.x *= 0.85; v.co.z *= 0.85
-            # and a lug inboard under the unlock lever, in shade (P1 dim yellow at x 207-232 of rows 892-902, brownish
-            # grey at row 888; review 35), out to P1's x 229-232 (review 36)
-            kit.box("canopy_jett_lug", (-0.012, -0.0015, 0.036), (0.016, 0.004, 0.024), mats.jett_yellow_dim,
-                    bevel=0.003)
-            # P1: two bands down its aft face, upright (P1's x 166-177 and 193-198 at its rows 872-896)
-            # (P1's top third solid yellow, its bands from its row 864 at x 168-175 and 194-200, ~7 px; review 34)
-            # (the left on the aft face; the right on the inboard side's aft 12 mm: P1 row 880 yellow
-            # x 176-194 between them, the right band 195-200, then yellow 201-206 to the lever; review 35)
-            band(g, mats.jett_band, Vector((0.0, 0.3, 1.0)).normalized(), (0.002,), 0.007, ymax=0.022, face=Vector((-1.0, 0.0, 0.0)))
-            band(g, mats.jett_band, Vector((1.0, 0.0, 0.0)), (-0.0195,), 0.021, ymax=0.022, face=Vector((0.0, 0.0, 1.0)))
-            # its dome's up-facing faces above the bands' top cut (P1's top rows a deeper yellow; review 36)
-            band(g, mats.jett_yellow_top, Vector((0.0, 1.0, 0.0)), (0.0335,), 0.023, face=Vector((0.0, 1.0, 0.0)))
-            # the white unlock lever on its aft face, up and inboard (P1: about 55 deg from the horizontal)
-            kit.box("canopy_jett_unlock", (-0.023, 0.031, 0.038), (0.007, 0.024, 0.007), mats.needle, rot=(25, 0, 0),
-                    bevel=0.002)
-
-        f35.placed(Matrix.Translation((-0.045, 0.0375, 0.018)), grip)
+        # on a black post bent to the wall
+        f35.placed(Matrix.Translation((-0.045, 0.0375, 0.018)), lambda: (jett_grip(mats), kit.sweep(
+            "canopy_jett_post", mats.hatg, kit.rounded_rect(0.013, 0.017, 0.004),
+            [(0.0, -0.010, 0.0), (0.0, -0.040, 0.0), (0.008, -0.058, -0.004), (0.020, -0.070, -0.012), (0.032, -0.076, -0.016)],
+            ref=(0, 0, 1))))
 
     before = set(bpy.data.objects)
     f35.placed(wall, canopy_jett)
@@ -684,13 +699,10 @@ def main_panel(mats):
     f35.put_push("CANOPY_JETT", wall, mats, "f15i/canopy/jettison", pull=True, travel=f35.PULL_M, parts=jett)
     f35.REG["CANOPY_JETT"]["anim"][0]["axis"] = f35.gltf(Vector((0.0, -1.0, 0.0)))  # aft
     _latching("CANOPY_JETT")
-    # The emergency vent handle (FO-3, the right main instrument sub panel, "TURN / PULL"): a T grip pulled out.
+    # The emergency vent handle (FO-3, the right main instrument sub panel, "TURN / PULL"): FO-3 draws the
+    # emergency landing gear handle's oval.
     vm = fo3(872, 1420, 0.004, "WR")
-    vent = []
-    f35.placed(vm, lambda: vent.extend((
-        kit.box("emer_vent_stem", (0, 0, 0.008), (0.008, 0.008, 0.016), mats.alu, bevel=0.001).name,
-        kit.box("emer_vent_grip", (0, 0, 0.020), (0.016, 0.044, 0.012), mats.yellow, bevel=0.004).name)))
-    f35.put_push("EMER_VENT", vm, mats, "f15i/ecs/emer-vent", pull=True, travel=f35.PULL_M, parts=vent)
+    emergency_pull("EMER_VENT", vm, mats, "f15i/ecs/emer-vent", 0.018, 0.054)
     _latching("EMER_VENT")
     # The wall around it: P1 shows it mid grey (63 / 255 sRGB) where the shell is black. P1's polygon there cast through
     # its camera onto the shell, 4 mm proud (sill_wall.json); the handle's black placard (P1 (115-138, 423-455), about
@@ -705,23 +717,20 @@ def main_panel(mats):
     f35.placed(pl, lambda: [kit.box("canopy_jett_placard", (0, 0, 0.001), (0.034, 0.075, 0.002), mats.hatg, bevel=0.0)]
                + [kit.box(f"canopy_jett_placard_l{k}", (0, y, 0.0022), (0.024, 0.002, 0.0004), mats.sill_plate, bevel=0.0)
                   for k, y in enumerate((0.026, 0.012, -0.004, -0.020))])
-    # The lower right (item 19): the JFS control handle (a T) and the brake hold switch.
+    # The lower right (item 19): the JFS control handle, an oval grip pointed at
+    # its ends, near black with PULL down it (the photo of a front cockpit), and the brake hold switch.
     jm = fo3(946, 1141, 0.004, "R")
     jfs = []
-    f35.placed(jm, lambda: jfs.extend((
-        kit.box("jfsm_stem", (0, 0, 0.006), (0.006, 0.006, 0.012), mats.alu, bevel=0.001),
-        kit.box("jfsm_t", (0, 0, 0.014), (0.010, 0.050, 0.010), mats.yellow, bevel=0.003))))  # upright, as FO-3's
-    f35.put_push("JFS_HANDLE", jm, mats, "f15i/engine/jfs-handle", pull=True, travel=f35.PULL_M,
-                 parts=[o.name for o in jfs])
-    on_button("JFS_HANDLE", lambda u, v: fo3(u, v, 0.004, "R"), 946, 1141, "PULL", 4.5 * px, mats.bow_black, 8 * px)
+    f35.placed(jm, lambda: (kit.cyl("jfsm_hub", (0, 0, 0.003), 0.0145, 0.006, mats.hud_mount, rot=(0, 0, 0), verts=28),
+                            jfs.extend(knobs.pull_handle("jfsm", mats, 0.021, 0.056, mats.hatg, stem=0.014, thick=0.011, p=1.7))))
+    f35.put_push("JFS_HANDLE", jm, mats, "f15i/engine/jfs-handle", pull=True, travel=f35.PULL_M, parts=jfs)
+    on_button("JFS_HANDLE", lambda u, v: fo3(u, v, 0.004, "R"), 946, 1141, "PULL", 5 * px, mats.bow_print, 8 * px)
     f35.put_toggle("BRAKE_HOLD", fo3(1000, 1158, 0.004, "R"), mats, "f15i/brake-hold", modelled=0.0)
     # The centre pedestal: the emergency brake / steering handle (item 31), the pedal adjust knob (32).
-    f35.put_push("EMER_BRAKE", fo3(486, 1132, 0.004, "P"), mats, "f15i/emer-brake", w=0.04, mat=mats.yellow,
-                 pull=True, travel=f35.PULL_M)
-    f35.put_push("PEDAL_ADJ", fo3(642, 1150, 0.012, "P"), mats, "f15i/pedal-adj", w=0.024, round_=True, pull=True,
-                 travel=0.01)
-    on_button("EMER_BRAKE", lambda u, v: fo3(u, v, 0.004, "P"), 486, 1132, "PULL", 6 * px, mats.bow_black)
-    on_button("PEDAL_ADJ", lambda u, v: fo3(u, v, 0.012, "P"), 642, 1150, "PULL", 5 * px, mats.bow_print)
+    emergency_pull("EMER_BRAKE", fo3(486, 1147, 0.004, "P"), mats, "f15i/emer-brake", 0.058, 0.021)
+    f35.put_push("PEDAL_ADJ", fo3(642, 1150, 0.012, "P"), mats, "f15i/pedal-adj", w=0.026, mat=mats.ball_white, round_=True,
+                 pull=True, travel=0.01, bezel=False, h=0.010)
+    on_button("PEDAL_ADJ", lambda u, v: fo3(u, v, 0.012, "P"), 642, 1150, "PULL", 6 * px, mats.bow_black)
     # The avionics' own power (the F-15E has no avionics master; TO pp. 1-68, 1-84, 2-8): the HUD control panel's BRT
     # knob (Fig 1-21, under the UFC: build.py's knob 5, FO-3's at (474, 782)), OFF at its detent 120 deg left of the
     # drawn index (inferred: Fig 1-21 prints OFF at its lower left), and each display's power rocker (Fig 1-24, build.py
@@ -1279,8 +1288,8 @@ def _wired(node, m, mats):
         t(node, m, mats, "f15i/flaps", modelled=0.0, length=0.011)
     elif node == "ANTI_SKID":  # TO p. 1-24: NORM, PULSER, OFF (moving only)
         t(node, m, mats, "f15i/anti-skid", lo=0.0, hi=2.0, modelled=2.0, length=0.011)
-    elif node == "SLIPWAY":  # CLOSE, OPEN, ORIDE: the door (command 296) and the flight model's ORIDE
-        rot(node, m, mats, "f15i/fuel/slipway", ("", "", ""), deg=45.0, modelled=0.0, r=0.0075, ribs=8)
+    elif node == "SLIPWAY":  # CLOSE, OPEN, ORIDE bottom to top (FO-2): the door (command 296), the flight model's ORIDE
+        t(node, m, mats, "f15i/fuel/slipway", hi=2.0, modelled=0.0, length=0.017)
     elif node in ("TEWS_LAUNCH_VOL", "RIC_WPN", "RIC_TACAN"):  # a dual knob's outer ring, under its inner knob
         rot(node, m, mats, "f15i/comm/" + node.lower(), (), slide=True, r=0.0088, h=0.004, ribs=16, skirt=False)
     elif node == "SYNC_METER":  # the compass panel's sync meter: its needle ±5 deg of error over ±45 deg
@@ -1303,7 +1312,7 @@ def _wired(node, m, mats):
     elif node == "JFS":  # the sim's starter step
         t(node, m, mats, "f16/engine/jfs-start-switch", modelled=1.0, length=0.011)
     elif node.startswith("ENG_MASTER_"):
-        t(node, m, mats, f"f15i/engine/master-{node[-1].lower()}", modelled=1.0, guard=mats.red, length=0.011)
+        t(node, m, mats, f"f15i/engine/master-{node[-1].lower()}", modelled=1.0, guard=mats.guard_green, length=0.011)
     elif node in CONSOLE_LAMPS:
         key, colour, w, h = CONSOLE_LAMPS[node]
         lamp(node, m @ Matrix.Translation((0, 0, 0.002)), w, h, mats, key, colour)
@@ -1320,15 +1329,23 @@ def _wired(node, m, mats):
 # The rest of the consoles' controls (consoles.json's names): each its own node that a click moves through its
 # positions, as the drawing draws it (f15i_status.json says what each does in the sim). The knobs that turn without
 # detents (volumes, dimmers, trims, latitude) slide; the others step through these positions, `deg` apart.
-SLIDE_KNOBS = {"RUD_TRIM", "LT_FORMATION", "RIC_ICS", "RIC_ILS", "OXY_COMM_OXY", "OXY_COMM_COMM", "TEMP_KNOB",
-               "ECS_FLOW", "LT_UFC", "LT_CHART", "LT_WARN_CAUT", "COMPASS_LAT", "AERP_KNOB",
+SLIDE_KNOBS = {"LT_FORMATION", "RIC_ICS", "RIC_ILS", "OXY_COMM_OXY", "OXY_COMM_COMM", "TEMP_KNOB",
+               "LT_UFC", "LT_CHART", "LT_WARN_CAUT", "COMPASS_LAT", "AERP_KNOB",
                "BAZ_LT_CONSOLE_R", "BAZ_LT_AUX", "BAZ_LT_ENG"}
-KNOB_STEPS = {"AIR_SOURCE": 4, "COMPASS_SLAVE": 3, "CFT_EMERG_TRANS": 3, "EXT_TRANS": 2}
+KNOB_STEPS = {"AIR_SOURCE": 4, "COMPASS_SLAVE": 3}
 THREE_WAY = "T"  # consoles.json's 3-position toggle, drawn at its centre
 # The 2-position kinds (t, g, L) of three positions on the real jet (TO section I), drawn at the centre too
 THREE_POS = {"NUC_CONSENT", "RIC_CRYPTO", "RIC_MIC", "UHF_ANT", "IFF_MODE4", "IFF_M4_LIGHT", "SEAT_ADJUST",
              "IFF_ANT_SEL", "OXY_EMERG", "TEMP_MODE", "LT_TAIL_FLOOD"}
 SPRING_CENTRE = {"SEAT_ADJUST"}  # held up or down, back to the centre when let go (TO section I)
+
+
+# The switches that move across their panel's up: their lever's top position turned that many degrees counter-clockwise.
+# FO-2 prints the ground power's ON left of AUTO and the tank transfer's L and R either side; the wall's four move along
+# the jet (their OVERRIDE, OPEN, UPPER, ON forward).
+TURN = {n: 90.0 for n in ("GND_PWR_1", "GND_PWR_2", "GND_PWR_3", "GND_PWR_4", "GND_PWR_CC", "GND_PWR_PACS", "GND_PWR_MPDP",
+                          "CFT_EMERG_TRANS", "RUD_TRIM")} | {
+    n: -90.0 for n in ("ARMT_SAFETY_ORIDE", "EMER_AR", "IFF_ANT_SEL", "NCTR_ENABLE")}
 
 
 def dual_inner(mats):
@@ -1339,7 +1356,20 @@ def dual_inner(mats):
 def _control(node, kind, m, mats):
     """A console control by its consoles.json kind, its property f15i/console/<node>."""
     prop = "f15i/console/" + node.lower()
-    if kind in "tTgL":
+    m = m @ Matrix.Rotation(math.radians(TURN.get(node, 0.0)), 4, "Z")
+    if node == "CFT_EMERG_TRANS":  # the system's 0 NORM, 1 L, 2 R: NORM at the centre, L and R to the sides
+        f35.put_toggle(node, m, mats, prop, hi=2.0, modelled=0.0)
+        a = f35.REG[node]["anim"][0]
+        f35.REG[node]["anim"] = [{"centre": a["centre"], "axis": a["axis"],
+                                  "table": [[0, f35.TOGGLE_DEG / 2], [1, 0], [2, f35.TOGGLE_DEG]]}]
+    elif node == "ECS_FLOW":  # MIN, NORM, MAX bottom to top (the console's page)
+        f35.put_toggle(node, m, mats, prop, modelled=0.5)
+        f35.REG[node]["control"]["step"] = 0.5
+    elif node == "RUD_TRIM":  # it leans by the trim set (0 full left, 1 full right)
+        f35.put_toggle(node, m, mats, prop)
+        f35.REG[node]["control"].update(mode="slide", step=0.05, wrap=False, modelled=0.5)
+        f35.REG[node]["anim"][0].update(factor=f35.TOGGLE_DEG, offset=0.0)
+    elif kind in "tTgL":
         three = kind == THREE_WAY or node in THREE_POS
         f35.put_toggle(node, m, mats, prop, hi=2.0 if three else 1.0, modelled=1.0 if three else 0.0,
                        guard=mats.red if kind == "g" else None, length=0.014 if kind == "L" else 0.010,
@@ -1368,19 +1398,20 @@ LENS_WORDS = ("REPLY", "RCD", "EOT")
 def console_print(side, mats, dial=False):
     """Console `side`'s printed legends (panel/console_legends.json) as text on its panels and wall items; `dial`: those
     on a gauge's face instead (printed once the gauge stands)."""
-    d = 0.0044 if dial else 0.0  # (_part's gauge glass)
     walls = [(r, (r[1] + r[3]) / 2) for _, _, r in CONSOLES[side].get("wall", [])]
     for lg in json.load(open(os.path.join(PANEL_DIR, "console_legends.json")))["legends"]:
         if lg["side"] != side or bool(lg.get("dial")) != dial:
             continue
         x, y = lg["c"]
+        # (over _part's gauge glass; on the rudder trim switch's pad)
+        d = 0.0044 if dial else QUAD_PAD["RUD_TRIM"] if side == "left" and x > 1185 and 746 < y < 778 else 0.0
         ref = next((m for (x0, y0, x1, y1), m in walls if x0 <= x <= x1 and y0 <= y <= y1), None)
-        printed((lambda u, v: cpage(side, u, v, d)) if ref is None else (lambda u, v: wpage(side, u, v, ref)), x, y,
+        printed(qpage if on_quad(side, x, y) else (lambda u, v: cpage(side, u, v, d)) if ref is None else (lambda u, v: wpage(side, u, v, ref)), x, y,
                 lg["text"], lg["cap"] * CS, mats.bow_black if lg.get("ink") == "black" else mats.label, "lbl_console_" + side,
                 lg.get("rot", 0), lg.get("stack", 0) * CS, off=LEGEND_D + 0.0003,
                 reach=0.015)  # (under the wall items, WALL_Z0 over the deck)
     if dial and side == "right":
-        x, y, r = LOX_SCALE
+        d, (x, y, r) = 0.0044, LOX_SCALE
         for k in range(21):
             a = math.pi * k / 20
             m = cpage(side, x - r * math.cos(a), y - r * math.sin(a), d) @ Matrix.Rotation(math.pi / 2 - a, 4, "Z")
@@ -1388,7 +1419,88 @@ def console_print(side, mats, dial=False):
                                           mats.label, bevel=0))
 
 
+# The throttle quadrant (FO-2's page px, the left console): an arched housing, the throttles' two slots in it closed by
+# bristles, MAX to OFF printed between them, the flap and rudder trim switches on low pads at its aft corners (Fig 1-14,
+# the photos of the 1990 simulator and of a Baz). Its height over the deck is inferred.
+QUAD_Y = (536.0, 778.0)
+QUAD_SLOTS = ((1067.0, 1092.0), (1134.6, 1158.8))
+QUAD_H = 0.036
+QUAD_PAD = {"FLAP": 0.010, "RUD_TRIM": 0.010}
+
+
+def quad_h(py):
+    """The arched housing's height (m) over the panel's face at page row `py`."""
+    return 0.006 + QUAD_H * math.sin(math.pi * min(1.0, max(0.0, (py - QUAD_Y[0]) / (QUAD_Y[1] - QUAD_Y[0])))) ** 0.75
+
+
+def qpage(px, py, d=0.0):
+    """cpage on the quadrant: on its arch, turned with its slope."""
+    slope = (quad_h(py + 1) - quad_h(py - 1)) / (2 * CS)  # up per metre aft
+    return cpage("left", px, py, quad_h(py) + d) @ Matrix.Rotation(-math.atan(slope), 4, "X")
+
+
+def on_quad(side, px, py):
+    return side == "left" and 1057 < px < 1185 and QUAD_Y[0] < py < QUAD_Y[1]
+
+
+def quadrant(mats):
+    z = CZ + CONSOLE_D
+    rows = np.linspace(*QUAD_Y, 25)
+
+    def strip(name, prof, mat, rows=rows):  # prof(h) -> [(page x, height)], counter-clockwise from aft
+        knobs.loft("quadrant_" + name, [[(*cpx("left", x, py), z + dz) for x, dz in prof(quad_h(py))] for py in rows], mat)
+
+    (a0, a1), (b0, b1) = QUAD_SLOTS
+    aft = rows[rows < 746]  # the outer flanks stop at the switches' pads
+    strip("flank_l", lambda h: [(1033, 0), (1057, 0), (1057, h), (1046, h * 0.72)], mats.housing, aft)
+    strip("rib_l", lambda h: [(1057, 0), (a0, 0), (a0, h), (1057, h)], mats.housing)
+    strip("centre", lambda h: [(a1, 0), (b0, 0), (b0, h + 0.0004), (a1, h + 0.0004)], mats.housing)
+    strip("rib_r", lambda h: [(b1, 0), (1184, 0), (1184, h), (b1, h)], mats.housing)
+    strip("flank_r", lambda h: [(1184, 0), (1204, 0), (1199, h * 0.55), (1184, h)], mats.housing, aft)
+    for k, (x0, x1) in enumerate(QUAD_SLOTS):  # two rows of bristles meeting in the slot's middle
+        c = (x0 + x1) / 2
+        strip(f"brush{k}", lambda h: [(x0, 0), (x1, 0), (x1, h - 0.0012), (c + 0.6, h - 0.0045), (c - 0.6, h - 0.0045), (x0, h - 0.0012)],
+              mats.rubber)
+    for node, x0, x1 in (("FLAP", 1034, 1056.5), ("RUD_TRIM", 1185, 1207)):
+        h = QUAD_PAD[node]
+        f35.placed(cpage("left", (x0 + x1) / 2, 762, h / 2), lambda: kit.box(
+            "quadrant_pad_" + node, (0, 0, 0), ((x1 - x0) * CS, 32 * CS, h), mats.housing, bevel=0.0015))
+    # The friction lever on the inboard flank: a ball on its arm out of a slot along the arch (Fig 1-14).
+    knobs.loft("quadrant_friction_slot", [[(*cpx("left", x, py), z + quad_h(py) * f + dz) for x, f, dz in
+                                          ((1198.6, 0.60, 0.0), (1200.2, 0.60, 0.0), (1197.0, 0.76, 0.0), (1195.4, 0.76, 0.0))]
+                                         for py in np.linspace(590, 700, 12)], mats.seal)
+    p = Vector((*cpx("left", 1197, 632), z + quad_h(632) * 0.68))
+    kit.sweep("quadrant_friction_arm", mats.alu, kit.rounded_rect(0.004, 0.004, 0.001, 2), [p, p + Vector((0.010, 0, 0.003))], ref=(0, 1, 0))
+    knobs.turned("quadrant_friction_ball", [(0.0035, 0.0), (0.0062, 0.002), (0.0072, 0.006), (0.0062, 0.010), (0.0030, 0.012)],
+                 mats.ball_white, 16, Matrix.Translation(p + Vector((0.009, 0, 0.003))) @ Matrix.Rotation(math.radians(80), 4, "Y"))
+
+
+def canopy_lever(mats, x, y, z, mat, ball):
+    """The canopy control handle (Fig 1-53): a block with two bolts under the right sill and a cranked rod with a ball
+    that swings about an upright pin, forward along the wall LOCKED (value 1), 100 degrees on, inboard and a little aft,
+    UP (value 0)."""
+    at = Matrix.Translation((x, y, z))
+    f35.placed(at, lambda: (kit.box("canopy_quadrant", (0.012, 0.0, 0.004), (0.034, 0.066, 0.010), mats.plate, bevel=0.002),
+                            kit.box("canopy_quadrant_foot", (0.012, 0.0, -0.022), (0.034, 0.060, 0.008), mats.plate, bevel=0.002),
+                            kit.box("canopy_quadrant_back", (0.026, 0.0, -0.009), (0.008, 0.066, 0.034), mats.plate, bevel=0.002),
+                            *(knobs.turned(f"canopy_quadrant_bolt{s}", [(0.0048, 0.0), (0.0048, 0.0035), (0.0038, 0.0045)], mats.alu, 6,
+                                           Matrix.Translation((0.008, s * 0.022, 0.009))) for s in (-1, 1))))
+
+    def rod():
+        kit.sweep("canopym_arm", mat, kit.rounded_rect(0.015, 0.009, 0.003, 2),
+                  [(0, 0, -0.009), (0, 0.040, -0.009), (0, 0.058, -0.013), (0, 0.082, -0.028), (0, 0.108, -0.030)], ref=(0, 0, 1))
+        a = [k * math.pi / 10 for k in range(11)]
+        knobs.turned("canopym_ball", [(max(0.0004, 0.0135 * math.sin(q)), -0.0135 * math.cos(q)) for q in a], ball, 24,
+                     Matrix.Translation((0, 0.116, -0.030)))
+    f35.placed(at, rod)
+    f35.reg("CANOPY", ["canopym_arm", "canopym_ball"], Vector((x, y, z - 0.009)),
+            [{"centre": [0, 0, 0], "axis": f35.gltf(Vector((0, 0, 1))), "factor": -100.0, "offset": 100.0}],
+            {"prop": "f15i/canopy", "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0, "wrap": True,
+             "modelled": 0.0})
+
+
 def consoles(mats):
+    dark, mats.knob = mats.knob, mats.knob_grey
     face = kit.material("f15e_console_face", (1, 1, 1), roughness=0.62, image=bpy.data.images.load(CONSOLE_TEX))
     n = 0
     for side in ("left", "right"):
@@ -1410,6 +1522,9 @@ def consoles(mats):
                           to3d, uv=False)
             else:
                 _slab(f"cwall_{side}_{item}", side, pts, 0.0, WALL_DS.get((y0 + y1) / 2, WALL_D), face, mats.panel, to3d)
+        if side == "left":
+            quadrant(mats)
+            bpy.context.view_layer.update()
         console_print(side, mats)  # (before the controls stand on the panels)
         for c in S.get("wall_controls", []):
             kind, px, py = c[:3]
@@ -1424,7 +1539,7 @@ def consoles(mats):
         for c in S["controls"]:
             kind, px, py, node = c[:4]
             on_x = kind != "X" and any(x0 <= px <= x1 and y0 <= py <= y1 for x0, y0, x1, y1 in housings)
-            m = cpage(side, px, py, HOUSING_H if on_x else 0.0)  # (a control on a housing: on its top)
+            m = cpage(side, px, py, HOUSING_H if on_x else QUAD_PAD.get(node, 0.0))  # (a control on a housing: on its top)
             if node and node in WIRED:
                 _wired(node, m, mats)
             elif node and kind != "d":  # (a dial: _part)
@@ -1448,97 +1563,47 @@ def consoles(mats):
         console_print(side, mats, dial=True)
     for node, v in MODELLED.items():
         f35.REG[node]["control"]["modelled"] = v
+    mats.knob = dark
     throttles(mats)
-    # The canopy control handle (item 4) on the right wall over the console: OPEN aft, CLOSE forward.
-    cm = Matrix.Translation((SILL_X - 0.06, 0.05, CZ + 0.12))
-    cparts = []
-    f35.placed(cm, lambda: cparts.extend((
-        kit.box("canopym_arm", (0, 0, 0.0), (0.012, 0.012, 0.07), mats.alu, bevel=0.002),
-        kit.box("canopym_grip", (-0.012, 0, 0.035), (0.03, 0.022, 0.016), mats.yellow, bevel=0.004))))
-    kit.box("canopy_quadrant", (SILL_X - 0.045, 0.05, CZ + 0.10), (0.006, 0.10, 0.05), mats.plate, bevel=0.002)
-    f35.reg("CANOPY", [o.name for o in cparts], cm @ Vector((0, 0, -0.035)),
-            [{"centre": [0, 0, 0], "axis": f35.gltf(Vector((1, 0, 0))), "factor": -40.0, "offset": 40.0}],
-            {"prop": "f15i/canopy", "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0, "wrap": True,
-             "modelled": 0.0})  # 0 OPEN (aft), 1 CLOSE (forward)
+    # The canopy control handle (item 4 of the right console's key: abeam page row 410), on the right wall.
+    canopy_lever(mats, SILL_X - 0.055, cpx("right", 0, 410)[1], CZ + 0.125, mats.ball_white, mats.ball_white)
 
 
-# The throttle grips' plan outlines (FO-2's page px, left console, the throttles at MIL as drawn): two boxy heads canted
-# about 11 deg, nearly touching; the outboard head's thumb plate on its outboard face (FO-2's strip there), the inboard
-# head's switch housings on its inboard face. Their heights (m above the console top) after Fig 1-2 / 1-14: heads
-# about as tall as wide, the outboard one deeper (its hand rest).
-GRIP_HEADS = (
-    ([(1038, 637), (1109, 622.5), (1111, 692.5), (1057.5, 705), (1052.5, 675), (1041, 666)], 0.075, 0.165),
-    ([(1121, 616), (1190, 602.5), (1204, 671), (1125, 687.5)], 0.095, 0.165),
-)
+# The two throttle heads (FO-2's plan, its page px, the throttles at MIL as drawn): each one's outboard and inboard ends
+# as (front, aft) corners, canted 11 deg; heights over CZ and the fore and aft section (across, up; 0..1) after Fig 1-14
+# and the grips' photos: barrels with a rolled top, the outboard one tapering to its outboard end.
+GRIP_HEADS = ((((1040, 636), (1056, 704)), ((1110, 621.5), (1112, 692))), (((1121, 616), (1125, 688)), ((1190, 602), (1204, 671))))
+GRIP_Z = (0.080, 0.166)
+ARM_ROW = 645  # the arms' feet: the quadrant's MIL
+GRIP_SECTION = [(0.12, 0.0), (0.02, 0.10), (0.0, 0.34), (0.0, 0.60), (0.07, 0.81), (0.22, 0.94), (0.42, 1.0), (0.62, 0.98), (0.82, 0.87),
+                (0.95, 0.68), (1.0, 0.44), (0.98, 0.18), (0.86, 0.02), (0.50, -0.02)]
 
 
-def _grip_prism(name, pts, z0, z1, mat, bevel=0.004):
-    """A rounded block over the left console's page polygon `pts`, from CZ + z0 up to CZ + z1."""
-    xy = [cpx("left", px, py) for px, py in pts]
-    return kit.sweep(name, mat, [(-x, y) for x, y in xy], [(0, 0, CZ + z0), (0, 0, CZ + z1)], bevel=bevel,
-                     ref=(0, 1, 0))
+def grip_at(head, t, s, h, off=0.0):
+    """A point of throttle head `head` at `t` from its outboard (0) to its inboard (1) end, `s` from its front to its aft
+    face, `h` up it (0..1), `off` m out along its axle; and the axle's inboard direction."""
+    (of, oa), (nf, na) = GRIP_HEADS[head]
+    a, b = (Vector(cpx("left", *p)).lerp(Vector(cpx("left", *q)), s) for p, q in ((of, oa), (nf, na)))
+    f, g = Vector(cpx("left", *nf)), Vector(cpx("left", *na))
+    axle = Vector((f.y - g.y, g.x - f.x)).normalized()
+    p = a.lerp(b, t) + axle * off
+    return Vector((p.x, p.y, CZ + GRIP_Z[0] + (GRIP_Z[1] - GRIP_Z[0]) * h)), Vector((axle.x, axle.y, 0.0))
 
 
-# The heads' rounded tops (Fig 1-2 / 1-14: no flat lids) and the outboard head's sloped thumb face (Fig 1-2: its
-# switch stack on a face leaning inboard as it rises): the top's radius and the slope's inset at the top (m).
-GRIP_TOP_R, GRIP_SLOPE = 0.014, 0.010
-
-
-def _offset(xy, d):
-    """The closed polygon `xy` (m, counter-clockwise) with each edge moved in by its own d[i] (mitred corners)."""
-    n, lines = len(xy), []
+def _section():
+    """GRIP_SECTION through a closed spline."""
+    n, out = len(GRIP_SECTION), []
     for i in range(n):
-        (ax, ay), (bx, by) = xy[i], xy[(i + 1) % n]
-        tx, ty = bx - ax, by - ay
-        k = math.hypot(tx, ty)
-        nx, ny = -ty / k, tx / k  # inward (left of the edge)
-        lines.append(((ax + nx * d[i], ay + ny * d[i]), (tx, ty)))
-    out = []
-    for i in range(n):
-        (p, u), (q, v) = lines[i - 1], lines[i]
-        den = u[0] * v[1] - u[1] * v[0]
-        t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / den
-        out.append((p[0] + u[0] * t, p[1] + u[1] * t))
+        a, b, c, d = (Vector(GRIP_SECTION[(i + k) % n]) for k in (-1, 0, 1, 2))
+        out += [0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3) for u in (0.0, 1 / 3, 2 / 3)]
     return out
 
 
-def _grip_head(name, pts, z0, z1, mat, slope_out=0.0):
-    """A throttle head lofted over the page polygon `pts` (FO-2's plan at its foot) from CZ + z0 to CZ + z1: its top
-    rounded by GRIP_TOP_R, its outboard faces (outward normal mostly -x) leaning in by `slope_out` at the top."""
-    import bmesh
-    xy = [cpx("left", px, py) for px, py in pts]
-    if sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(xy, xy[1:] + xy[:1])) < 0:
-        xy = xy[::-1]
-    outb = []
-    for (ax, ay), (bx, by) in zip(xy, xy[1:] + xy[:1]):
-        k = math.hypot(bx - ax, by - ay)
-        outb.append((by - ay) / k < -0.6)  # the outward normal (dy, -dx) / k points outboard
-    h, r = z1 - z0, GRIP_TOP_R
-    levels = [(0.0, 0.002), (0.004, 0.0)] + [(h - r + r * math.sin(t), r * (1 - math.cos(t)))
-                                              for t in np.linspace(0, math.pi / 2 * 0.92, 6)]
-    bm = bmesh.new()
-    rings = []
-    for z, inset in levels:
-        d = [inset + (slope_out * z / h if o else 0.0) for o in outb]
-        rings.append([bm.verts.new((x, y, CZ + z0 + z)) for x, y in _offset(xy, d)])
-    n = len(xy)
-    for r0, r1 in zip(rings, rings[1:]):
-        for i in range(n):
-            bm.faces.new((r0[i], r0[(i + 1) % n], r1[(i + 1) % n], r1[i]))
-    bm.faces.new(rings[0][::-1])
-    bm.faces.new(rings[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    o = bpy.data.objects.new(name, me)
-    kit.scene().collection.objects.link(o)
-    me.materials.append(mat)
-    for poly in me.polygons:
-        poly.use_smooth = True
-    b = o.modifiers.new("bevel", 'BEVEL')  # the upright corners rounded as drawn
-    b.width, b.segments, b.limit_method, b.angle_limit = 0.006, 3, 'ANGLE', math.radians(40)
-    return o
+def grip_loft(name, head, stations, mat):
+    """The head's skin between the `stations` (t, scale of the section about its middle, m out along the axle)."""
+    sec = _section()
+    return knobs.loft(name, [[grip_at(head, t, 0.5 + (s - 0.5) * k, 0.46 + (h - 0.46) * k, off)[0] for s, h in sec]
+                             for t, k, off in stations], mat, sharp=50)
 
 
 # The grips' switches (TO Figs 1-13 and 1-14): each its own node, child of the stick or of the throttle, pressed
@@ -1592,55 +1657,74 @@ def hotas_reg(grip_, name, press, turn=False):
 
 
 def throttles(mats):
-    """The two throttles side by side on the left console's inboard column (item 4): boxy heads on thin arms sliding
-    in their slots (FO-2's plan, Fig 1-2 / 1-14's sides), static, their switches as parts; their parts throttlem_* (the
-    export joins them into `throttle`, slid with the throttle)."""
-    box = kit.box  # (the quadrant's slots and legends are the console texture's)
+    """The two throttles side by side on the left console's inboard column (item 4) at MIL: barrel heads on flat arms out
+    of the quadrant's slots, their switches as Fig 1-14 names them (its view looking aft: the right, inboard throttle is
+    at its left): on the inboard end the microphone, the speed brake, the undesignate / missile reject (boat) and the
+    weapon / mode switch down the thumb's side; the target designator and the coolie on the right throttle's front; the
+    left one with the laser fire switch in front, the antenna elevation wheel round its outboard end and the
+    countermeasures dispenser's lever under the little finger. Their parts throttlem_* / throttlel_*: the export joins
+    them into `throttle` / `throttle_l`, slid by the sim."""
+    for k, (g, slot) in enumerate(zip("lm", QUAD_SLOTS)):
+        foot = Vector((*cpx("left", sum(slot) / 2, ARM_ROW), CZ + 0.012))
+        top = grip_at(k, 0.5, 0.52, 0.06)[0]
+        kit.sweep(f"throttle{g}_arm", mats.bezel, kit.rounded_rect(0.011, 0.034, 0.003, 2),
+                  [foot, foot.lerp(top, 0.62) - Vector(((top.x - foot.x) * 0.6, 0, 0)), foot.lerp(top, 0.86), top + Vector((0, 0, 0.004))],
+                  ref=(0, 1, 0))
+        lift, _ = grip_at(k, 0.5, -0.02, -0.02)
+        o = kit.box(f"throttle{g}_lift", (0, 0, 0), (0.040, 0.017, 0.004), mats.alu, bevel=0.0012)  # the finger lift
+        o.matrix_world = Matrix.Translation(lift) @ Matrix.Rotation(math.radians(11.5), 4, "Z") @ Matrix.Rotation(math.radians(-8), 4, "X") @ o.matrix_world
+    # The heads, the joint's ring between them on the outboard one, the inboard one's plate a dull metal.
+    grip_loft("throttlel_head", 0, [(0.0, 0.70, 0.0), (0.02, 0.76, 0.0), (0.45, 0.90, 0.0), (0.92, 0.985, 0.0), (0.97, 0.96, 0.0), (1.0, 0.88, 0.0)], mats.grip)
+    grip_loft("throttlem_head", 1, [(0.0, 0.90, 0.0), (0.04, 0.985, 0.0), (0.10, 1.0, 0.0), (0.80, 1.0, 0.0), (0.93, 0.975, 0.0), (1.0, 0.90, 0.0)], mats.grip)
+    grip_loft("throttlem_ring", 1, [(0.80, 1.0, 0.0), (0.805, 1.012, 0.0), (0.925, 0.990, 0.0), (0.93, 0.975, 0.0)], mats.heel)
 
-    def at(px, py, z):
-        return Vector((*cpx("left", px, py), CZ + z))
+    def on(head, t, s, h, out, off=0.0):  # a frame on a head: z along `out`, y up
+        z = out.normalized()
+        y = (Vector((0, 0, 1)) - z * z.z).normalized()
+        return Matrix.Translation(grip_at(head, t, s, h)[0] + z * off) @ Matrix((y.cross(z), y, z)).transposed().to_4x4()
 
-    for k, x in enumerate(THROTTLE_X):
-        box(f"throttle{'l' if k == 0 else 'm'}_arm{k}", (x, THROTTLE_Y, CZ + 0.05), (0.010, 0.040, 0.10), mats.bezel, bevel=0.003)
-    for k, (pts, z0, z1) in enumerate(GRIP_HEADS):
-        _grip_head(f"throttle{'l' if k == 0 else 'm'}_head{k}", pts, z0, z1, mats.grip, GRIP_SLOPE if k == 0 else 0.0)
-    # The outboard head's thumb plate, top to bottom: microphone, speed brake, boat switch; the weapon / mode lever
-    # out of its aft foot (FO-2's paddle); the finger lift under its front (FO-2's tab).
-    lean = math.atan2(GRIP_SLOPE, GRIP_HEADS[0][2] - GRIP_HEADS[0][1])
-    out = Vector((-math.cos(lean), 0, math.sin(lean)))
-
-    def thumb(px, py, z):  # a point on the sloped thumb face at height z (FO-2's foot px moved in by the slope)
-        return at(px, py, z) + Vector((GRIP_SLOPE * (z - GRIP_HEADS[0][1]) / (GRIP_HEADS[0][2] - GRIP_HEADS[0][1]),
-                                       0, 0))
-
-    hotas_hat("throttle_l", "mic", thumb(1043, 645, 0.140), out, 0.0050, mats)
-    hotas_hat("throttle_l", "spdbrk", thumb(1044, 657, 0.123), out, 0.0045, mats)
-    box("throttlelh_boat", thumb(1042, 667, 0.107) + out * 0.002, (0.006, 0.013, 0.006), mats.hatg,
-        rot=(0, -math.degrees(lean), 0), bevel=0.002)
-    hotas_reg("throttle_l", "boat", -out)
-    _grip_prism("throttlelh_wpn_mode", [(1054, 683), (1030, 686.5), (1015, 681), (1017, 699), (1030, 693),
-                                       (1054, 690)], 0.088, 0.094, mats.knob, bevel=0.0015)
-    hotas_reg("throttle_l", "wpn_mode", Vector((0, 1, 0)))  # forward MRM, aft GUN: pressed toward its selection
-    _grip_prism("throttlel_lift0", [(1075, 621.5), (1088, 619), (1089.5, 626), (1076.5, 628.5)], 0.080, 0.086,
-                mats.alu, bevel=0.0015)
-    # The inboard head: the target designator's housing on its front (FO-2's tab) with the TDC, the coolie at its
-    # front inboard corner; on its inboard face the antenna elevation wheel with the laser fire button below and aft,
-    # and the countermeasures dispenser (pinky) under them; its finger lift. (The flap switch is the quadrant's, on the
-    # console: FO-2 draws one, outboard of the slots; Fig 1-2 marks it "not in view" behind the grips.)
-    _grip_prism("throttlem_tdc_box", [(1128.75, 605), (1152.5, 598.75), (1155, 608.75), (1131.25, 613.75)], 0.122,
-                0.152, mats.knob, bevel=0.002)
-    hotas_hat("throttle", "tdc", at(1142.5, 606, 0.137), Vector((0, 1, 0)), 0.0060, mats, four_way=True)
-    _grip_prism("throttleh_coolie", [(1167.5, 600), (1179, 597.5), (1180.5, 604), (1169, 606.5)], 0.142, 0.160,
-                mats.hatg, bevel=0.002)
-    hotas_reg("throttle", "coolie", Vector((0, -1, 0)))
-    kit.cyl("throttleh_ant_elev", at(1201, 629.5, 0.150), 0.009, 0.0125, mats.hatg, rot=(0, 90, 0), verts=24)
-    hotas_reg("throttle", "ant_elev", Vector((1, 0, 0)), turn=True)
-    _grip_prism("throttlem_laser_box", [(1200, 637.5), (1213, 637.5), (1215, 663.5), (1202, 663.5)], 0.100, 0.140,
-                mats.knob, bevel=0.002)
-    hotas_hat("throttle", "laser", at(1214, 646, 0.130), Vector((1, 0, 0)), 0.0045, mats)
-    box("throttleh_cmd", at(1215, 657, 0.108), (0.005, 0.012, 0.006), mats.hatg, bevel=0.002)
-    hotas_reg("throttle", "cmd", Vector((0, 0, 1)))  # the pinky switch: up program 2, down program 1
-    box("throttlem_lift1", at(1140, 621, 0.088), (0.022, 0.012, 0.005), mats.alu, bevel=0.0015)
+    inboard = grip_at(1, 1.0, 0.5, 0.5)[1]
+    ahead = Vector((-inboard.y, inboard.x, 0.0))
+    disc = [(0.0070, 0.0), (0.0070, 0.0030), (0.0058, 0.0044)]
+    for name, s, h, mat in (("mic", 0.36, 0.77, mats.ball_white), ("spdbrk", 0.50, 0.54, mats.knob_grey), ("boat", 0.62, 0.31, mats.hud_mount)):
+        m = on(1, 1.0, s, h, inboard)
+        pre = "throttleh_" + name
+        knobs.turned("throttlem_" + name + "_boss", [(0.0086, -0.002), (0.0086, 0.0010), (0.0078, 0.0016)], mats.bezel, 20, m)
+        if name == "spdbrk":  # a dome with its nub
+            knobs.turned(pre, [(0.0066, 0.0), (0.0066, 0.003), (0.0052, 0.0056), (0.0026, 0.0070)], mat, 20, m)
+            knobs.turned(pre + "_nub", [(0.0022, 0.006), (0.0020, 0.0092), (0.0010, 0.0102)], mat, 10, m)
+        else:  # a disc with a ridge across it
+            knobs.turned(pre, disc, mat, 20, m)
+            f35.placed(m @ Matrix.Rotation(math.radians(24), 4, "Z"), lambda: kit.box(pre + "_ridge", (0, 0, 0.0056), (0.0030, 0.0112, 0.0036), mat, bevel=0.0010))
+        hotas_reg("throttle", name, -inboard)
+    m = on(1, 1.0, 0.62, 0.08, inboard)  # the weapon / mode switch: a notched rocker
+    f35.placed(m, lambda: (kit.box("throttlem_wpn_base", (0, 0, 0.001), (0.019, 0.010, 0.004), mats.bezel, bevel=0.001),
+                           kit.sweep("throttleh_wpn_mode", mats.hud_mount, [(-0.0036, 0.0), (0.0036, 0.0), (0.0030, 0.0065), (-0.0030, 0.0065)],
+                                     [(-0.0080, 0, 0.0052), (-0.0052, 0, 0.0040), (0.0, 0, 0.0016), (0.0052, 0, 0.0040), (0.0080, 0, 0.0052)], ref=(0, 0, 1))))
+    hotas_reg("throttle", "wpn_mode", ahead)  # forward MRM, aft GUN: pressed toward its selection
+    # The right throttle's front: the target designator in its housing, the coolie beside it, inboard.
+    m = on(1, 0.38, 0.0, 0.64, ahead)
+    f35.placed(m, lambda: kit.box("throttlem_tdc_box", (0, 0, 0.004), (0.025, 0.026, 0.012), mats.bezel, bevel=0.002))
+    knobs.turned("throttleh_tdc", [(0.0050, 0.009), (0.0050, 0.0115), (0.0085, 0.0125), (0.0088, 0.0145), (0.0070, 0.0160), (0.0030, 0.0150)], mats.hatg, 20, m)
+    hotas_reg("throttle", "tdc", -ahead)
+    m = on(1, 0.80, 0.02, 0.66, ahead)
+    knobs.turned("throttlem_coolie_post", [(0.0060, -0.002), (0.0060, 0.004), (0.0032, 0.0052)], mats.bezel, 14, m)
+    knobs.turned("throttleh_coolie", [(0.0030, 0.004), (0.0030, 0.0075), (0.0080, 0.0098), (0.0084, 0.0112), (0.0060, 0.0112), (0.0026, 0.0098)], mats.hatg, 20, m)
+    hotas_reg("throttle", "coolie", -ahead)
+    # The left throttle: the left multifunction (laser fire) switch, the antenna wheel, the dispenser's lever.
+    m = on(0, 0.42, 0.045, 0.62, ahead)
+    knobs.turned("throttlel_laser_boss", [(0.0072, -0.003), (0.0072, 0.0035), (0.0040, 0.0045)], mats.bezel, 16, m)
+    knobs.turned("throttlelh_laser", [(0.0036, 0.003), (0.0036, 0.0075), (0.0058, 0.0085), (0.0058, 0.0110), (0.0044, 0.0120)], mats.hatg, 16, m)
+    hotas_reg("throttle_l", "laser", -ahead)
+    m = on(0, 0.0, 0.5, 0.48, -inboard)
+    r = 0.0245
+    knobs.turned("throttlelh_ant_elev", [(r - 0.003, -0.0055), (r, -0.0045), (r, 0.0025), (r - 0.002, 0.0035)], mats.ball_white, 60, m, flutes=30, depth=0.0014)
+    hotas_reg("throttle_l", "ant_elev", inboard, turn=True)
+    knobs.turned("throttlel_end", [(r - 0.004, -0.003), (r - 0.004, 0.0040), (r - 0.007, 0.0065)], mats.bezel, 32, m)
+    m = on(0, 0.0, 0.88, 0.16, -inboard)
+    f35.placed(m, lambda: (kit.box("throttlel_cmd_base", (0, 0, 0.002), (0.012, 0.014, 0.010), mats.bezel, bevel=0.002),
+                           kit.box("throttlelh_cmd", (0, 0, 0.0165), (0.0085, 0.0045, 0.022), mats.hud_mount, bevel=0.0015)))
+    hotas_reg("throttle_l", "cmd", Vector((0, 0, 1)))  # up program 2, down program 1
 
 
 # The grip's head seen square from its face (mm; right, up the face), clockwise from the right: the wide kidney of the

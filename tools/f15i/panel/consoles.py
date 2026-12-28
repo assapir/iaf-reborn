@@ -114,10 +114,9 @@ def print_ink(ink, cov, inside):
 
 
 MARK, LINE, NEAR = 10, 2.0, 5
-# page px: ink no source reads, left blank: item 13A's maintenance code table, the rudder trim switch's placard on the
-# throttle quadrant, the words down beside the oxygen regulator's two right levers, and the crumbs of the pressure gauge, the
+# page px: ink no source reads, left blank: item 13A's maintenance code table, the words down beside the oxygen regulator's two right levers, and the crumbs of the pressure gauge, the
 # minutes counter, the FAST ERECT button and the LAT knob; and the panels' edge art (tabs, screws) within EDGE of an outline
-BLANK = {"left": [(868, 1163, 1015, 1230), (1159, 720, 1187, 737)],
+BLANK = {"left": [(868, 1163, 1015, 1230)],
          "right": [(151, 326, 160, 338), (192, 326, 200, 341), (200, 283, 208, 298), (118, 505, 148, 523),
                    (120, 558, 147, 581), (216, 555, 232, 612)]}
 EDGE = 8
@@ -169,12 +168,8 @@ def side_tex(side, g_page, rng):
         elif k == "d":
             dials.append((px, py, c[5]))
     if side == "left":
-        # the throttle quadrant: the drawing's two grips (built: throttles) erased, the arms' slots dark
-        hide |= (xx >= 1033) & (xx <= 1207) & (yy >= 585) & (yy <= 715)
-        # (but not IDLE's detent marks either side of the left slot, drawn under the grip's corner)
-        hide &= ~((((xx >= 1096) & (xx <= 1105)) | ((xx >= 1126) & (xx <= 1136))) & (yy >= 699) & (yy <= 706))
-        for sx in S["throttle_px"]:
-            dark |= (abs(xx - sx) <= 5) & (yy >= 540) & (yy <= 770)
+        # the throttle quadrant: under its arched housing (cockpit3d.py quadrant)
+        hide |= (xx >= 1031) & (xx <= 1208) & (yy >= 529) & (yy <= 780)
     else:
         # the stowage lid: the oxygen hose and mask drawn over it (items 7, 11; not on the lid) erased
         hide |= (xx >= 300) & (xx <= 440) & (yy >= 1005) & (yy <= 1200)

@@ -10,7 +10,7 @@ extends "res://../tests/godot/base.gd"
 const MISSIONS := "converted/modern-iaf/missions"
 ## airframe id -> [its start-up mission (the Ra'am's: its engine-start lesson's), [node, its command on a click (empty:
 ## a switch that only moves; a list of commands: all of them in order)]...]; an F-16 power switch (AVIONIC POWER, SNSR
-## PWR) its own (219, p1 1: on from the cold jet's OFF, p2 its index), a guarded switch on its second click.
+## PWR) its own (219, p1 1: on from the cold jet's OFF, p2 its index), a guarded switch once its cover is lifted.
 const JETS := {
 	"f16i": ["ramon_startup", F16],
 	"f16": ["ramat_david_startup", F16],
@@ -117,8 +117,8 @@ func run() -> void:
 		tv.views.snap = null
 
 
-## Switch `node`: found among the clickable controls, lit under the pointer, its click sends `cmd` (a guarded one on
-## its second click; one with a FlightGear property flips it).
+## Switch `node`: found among the clickable controls, lit under the pointer, its click sends `cmd` (a guarded one's
+## first click, on its shut cover or on what shows of it, lifts the cover; one with a FlightGear property flips it).
 func _switch(tv: Node, rec: Rec, id: String, node: String, cmd: Array) -> void:
 	var c3d = tv.cockpit_3d
 	var e = c3d.clickable._controls.filter(func(c): return c[0].name == node)
@@ -129,17 +129,27 @@ func _switch(tv: Node, rec: Rec, id: String, node: String, cmd: Array) -> void:
 	var r: Dictionary = e[0][1]
 	var at := _on_part(c3d, mi, await _aim(tv, mi))
 	var hit = c3d.clickable.at(at)
-	check(hit != null and hit[0] == mi, "%s: the pointer at %s finds %s" % [id, node, hit[0].name if hit else null])
 	var vp: Viewport = tv.get_viewport()
+	var sent: int = rec.sent.size()
+	if r.has("guard"):
+		var on_it: bool = hit != null and (hit[0] == mi or hit[1].get("prop", "") == r.guard)
+		check(on_it, "%s: the pointer at the shut %s finds it or its cover" % [id, node])
+		vp.push_input(_click(at, true))
+		vp.push_input(_click(at, false))
+		await frames(30)
+		check(c3d.switches.get(r.guard, 0.0) == 1.0, "%s: a click lifts the cover of %s" % [id, node])
+		check(rec.sent.size() == sent, "%s: the cover's click throws no switch" % id)
+		at = _on_part(c3d, mi, await _aim(tv, mi))
+		hit = c3d.clickable.at(at)
+	check(hit != null and hit[0] == mi, "%s: the pointer at %s finds %s" % [id, node, hit[0].name if hit else null])
 	var hover := InputEventMouseMotion.new()
 	hover.position = at
 	vp.push_input(hover)
 	check(mi.material_overlay != null, "%s: %s lights under the pointer" % [id, node])
 	var was = c3d.switches.get(r.get("prop", ""), null)
 	var n: int = rec.sent.size()
-	for i in 2 if r.has("guard") else 1:
-		vp.push_input(_click(at, true))
-		vp.push_input(_click(at, false))
+	vp.push_input(_click(at, true))
+	vp.push_input(_click(at, false))
 	var got: Array = rec.sent.slice(n)
 	var want: Array = cmd if cmd.is_empty() or cmd[0] is Array else [cmd]
 	check(got == want, "%s: a click on %s sends %s (%s)" % [id, node, want, got])

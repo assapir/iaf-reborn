@@ -65,7 +65,7 @@ for p in json.load(open('front_legends.json'))['parts']:
         if p.get('ink')=='black': plates.append(b)
 # and the drawn art the built parts stand on: the gear lights' boxes and handle, AMAD FIRE's box, the jettison knob, the
 # MASTER ARM, hook and brake hold switches, the JFS handle, the UFC's knobs; the two FLAP lights and the
-# radio call's number (not legible), the words on MASTER CAUTION and the engine fire lights, the valve drawn under EMERG LG (not built); then the crumbs under 10 px left beside erased legends
+# radio call's number (not legible), the words on MASTER CAUTION and the engine fire lights, the EMERG LG handle's oval; then the crumbs under 10 px left beside erased legends
 for x,y,X,Y in ((80,1107,157,1138),(80,1139,126,1190),(140,771,170,802),(122,942,168,988),(146,1013,172,1047),(368,1277,390,1303),(986,1144,1014,1172),(922,1106,970,1184),(355,1358,394,1390),(368,1412,415,1428),(112,805,203,845),(355,594,396,624),(294,1361,348,1421)): legend&=~mask({'r':[x,y,X,Y]})
 for x,y,rd in json.load(open('panel_data.json'))['knobs']: legend&=(xx-x)**2+(yy-y)**2>(rd+8)**2
 lb,n=nd.label(legend,np.ones((3,3)))
@@ -76,7 +76,7 @@ img=np.where((ink&outl)[...,None],img*(1-a)+BLACK*a,img)
 # between the UFC's option buttons P1 shows dim grey ridges (60-85 of 255), not white legends (review 24)
 img[mask(it['5'])&((xx<491)|(xx>639))&(yy>505)&(yy<640)]=srgb([0.24,0.24,0.24])  # (and the face round the caps: P1 46 of 255, ours read 29; review 28)
 # hazard stripes: ink black on yellow
-for k in ['31','35']:  # 39 (the emergency gear handle) is the yellow grip itself (cockpit3d.py ALT_GEAR), not paint
+for k in ['31','35']:  # 39 is the canopy jettison handle, a part (cockpit3d.py canopy_jett), not paint
     m=mask(it[k])
     hat=m&nd.binary_opening(g<0.45,iterations=1)  # the thick filled bands
     near=nd.binary_dilation(hat,iterations=6)&m

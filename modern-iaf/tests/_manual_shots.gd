@@ -72,9 +72,6 @@ const EYE := [
 	"f15i/p_left_wall",
 	"f15i/p_left_wall_aft",
 ]
-## Their exception, taken square from above: the F-15I's flap switch and rudder trim stand on the quadrant under the
-## grips.
-const SQUARE := ["f15i/p_throttle"]
 ## The jets whose procedures' pictures are square too, their marks made as the F-15I's (_clear_legends, MARK_ON).
 const SQUARE_JETS := ["f15i", "f35i", "f16"]
 ## Rows of several parts pointed at on their first part: the middle of them all is bare panel.
@@ -120,6 +117,7 @@ const PLACE := {
 	"f15c/overview_all": [Vector3(0.0, 1.39, -5.16), -48.0, 73.0, 0.45],
 	"f15i/overview_all": [Vector3(0.0, 1.47, -4.98), -45.0, 60.0, 0.47],
 	"f35i/overview_all": [Vector3(0.0, 1.3, -4.93), -52.0, 62.0, 0.35],
+	"f15i/p_throttle": [Vector3(-0.15, 1.06, -5.2), -41.0, 32.0, 0.03],
 	"f35i/start_panel": [Vector3(-0.17, 1.04, -4.95), -69.0, 40.0, 0.06],
 	"f35i/p_start_panel": [Vector3(-0.17, 1.04, -4.95), -69.0, 40.0, 0.06],
 	"f35i/engine": [Vector3(-0.17, 1.02, -5.04), -68.0, 40.0, 0.04],
@@ -152,7 +150,7 @@ const SQUARE_FOV := 30.0
 ## A square picture cuts away what is nearer to the camera than this (m) before the panel's nearest marked part.
 const CLEAR := 0.04
 ## Its own: a panel with another part of the cockpit close over it.
-const CLEAR_OF := {"f15c/p_caution": 0.008, "f15i/master_arm": 0.12}
+const CLEAR_OF := {"f15c/p_caution": 0.028, "f15i/master_arm": 0.12}
 ## The panels taken from the eye with their surroundings: a display fills the picture any closer.
 const WIDE := [
 	"f16/p_canopy",
@@ -167,7 +165,7 @@ const LEAST := 0.07
 ## Its own least half height: a panel of small controls close together, taken nearer. A jet's name: all its panels.
 const LEAST_OF := {
 	"p_hud_panel": 0.02,
-	"f15c/p_caution": 0.04,
+	"f15c/p_caution": 0.028,
 	"f15c/p_seat": 0.12,
 	"f15i": 0.035,
 	"f15i/p_seat": 0.12,
@@ -229,6 +227,8 @@ const GAIN := {
 	"f15i/hud_brt": 1.6,
 	"f15i/fire_test": 1.8,
 	"f15i/lamp_test": 1.6,
+	"f15i/p_throttle": 1.3,
+	"f15i/p_fire": 1.0,
 	"f15i/p_cas": 3.0,
 	"f15i/p_misc": 3.0,
 	"f15i/p_fuel": 3.0,
@@ -261,7 +261,7 @@ const MARK_ON := {
 	"f15i/p_displays": {"emis_lmt": [0.0, 0.0, 0.1, 1.0], "lamp_master_caution_0": [1.0, 0.6, 3.0, 1.0]},
 	"f15i/p_right_instruments": {"FUEL_QTY_SEL": [0.0, 0.0, 1.0, 0.6]},
 	"f15i/p_gear": {"gear_handle": [0.05, 0.2, 0.4, 0.5]},
-	"f15i/p_canopy": {"CANOPY": [0.6, 0.0, 1.0, 0.9]},
+	"f15i/p_canopy": {"CANOPY": [0.0, 0.0, 1.0, 1.0, 0.13, 0.9]},
 	"f15i/p_jfs_panel": {"JFS_HANDLE": [0.0, 0.0, 0.4, 0.3]},
 	"f15i/p_pedestal": {"EMER_BRAKE": [0.0, 0.0, 0.2, 1.0], "PEDAL_ADJ": [0.8, 0.0, 1.0, 1.0]},
 	"f15i/p_sensor": {"NAV_FLIR_GAIN": [0.2, 0.0, 0.8, 0.44]},
@@ -283,8 +283,12 @@ const HIDE := ["THROTTLE", "anim000", "throttle", "throttle_l", "side_stick"]
 const HIDE_OF := {
 	"f15c/p_gear": ["CANOPY_JETT"],
 	"f15c/lower_left": ["CANOPY_JETT"],
+	"f15c/p_right_blank": ["CANOPY"],
 	"f15i/p_gear": ["CANOPY_JETT"],
-	"f15i/lower_left": ["CANOPY_JETT"]
+	"f15i/lower_left": ["CANOPY_JETT"],
+	"f15i/p_engine_control": ["CANOPY"],
+	"f15i/engine_panel": ["CANOPY"],
+	"f15i/anti_ice": ["CANOPY"]
 }
 ## The panels that stand turned about their own normal to the jet's axes (the caution light panel, about 15°): the
 ## picture's top follows the grid of their marks, so their rows lie level in the picture.
@@ -473,7 +477,7 @@ func run() -> void:
 				await frames(10)
 			# The F-15I's procedures' pictures are square too: a few controls of one panel, close.
 			var square := panel or cockpit in SQUARE_JETS and not overview
-			if square and (cockpit + "/" + shot in SQUARE or not (shot in EYE or cockpit + "/" + shot in EYE)):
+			if square and not (shot in EYE or cockpit + "/" + shot in EYE):
 				# The head back at the seat's eye and at rest first: the cockpit is placed about the head.
 				tv.views.snap = Vector2.ZERO
 				var was := Vector3.INF

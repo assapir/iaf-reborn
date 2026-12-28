@@ -9,6 +9,7 @@
 #   - "hsi": the right MPD close (the HSI in INST);
 #   - "emd": the engine monitor display close (docs/f15i.md §4.1);
 #   - ahead, up, down, the consoles, the throttles and the stick, the right wall;
+#   - throttle, handles, panel_l, panel_r: close on the throttle grips, the handles on the left, the consoles' panels;
 #   - arch, arch_l, arch_r: the windscreen's arch and the canopy's front frame with its parts, close and to each side;
 #   - "rear": the rear cockpit past the seat;
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
@@ -50,6 +51,10 @@ const VIEWS := [
 	["console_l", -50.0, -45.0, 0.0],
 	["console_r", 50.0, -45.0, 0.0],
 	["throttles", -30.0, -50.0, 60.0],
+	["throttle", -50.0, -32.0, 34.0],
+	["handles", -34.0, -26.0, 36.0],
+	["panel_l", -42.0, -42.0, 40.0],
+	["panel_r", 46.0, -44.0, 40.0],
 	["stick", 0.0, -55.0, 70.0],
 	["wall_r", 85.0, -30.0, 0.0],
 	["displays", 0.0, -24.0, 42.0],

@@ -16,7 +16,7 @@
 ["SEL|JETT",178,935],["COMBAT",174,949.5,3.8],["A/A",176,966],["A/G",176,981],["MASTER",159,1003],["ARM",159,1010],["SAFE",159,1051]]},
 {"part":"EMER_JETT","g":"L","d":0.004,"ink":"black","legends":[["EMERG JETT",396,1070]]},
 {"part":"GEAR","g":"L","d":0.004,"legends":[["UP",131,1151.5,4,0,7],["DN",131,1176,4,0,7],["WARN|TONE|SIL",156.5,1173],["LDG GR",138,1203]]},
-{"part":"KNEE_L","g":"WL","d":0.004,"legends":[["UP",380,1273],["DN",380,1308],["HOOK",393,1290,4.5,0,9],["EMERG LG",319,1325],["RADIO CALL",380,1417]]},
+{"part":"KNEE_L","g":"WL","d":0.004,"legends":[["UP",380,1270],["DN",380,1315],["HOOK",393,1290,4.5,0,9],["EMERG LG",319,1327],["RADIO CALL",380,1417]]},
 {"part":"DTM","g":"R","d":0.004,"legends":[["DTM RECEPTACLE",908,917],["PUSH REL",837,931]]},
 {"part":"JFS","g":"R","d":0.004,"legends":[["JET",914,1124,4,0,7],["FUEL",914,1162,4,0,8.7],["STARTER",922,1145.5,4,0,8.2],["BRAKE HOLD",1000,1129],["ON",1000,1140],["OFF",1000,1175]]},
 {"part":"JFS_PLATE","g":"R","d":0.0,"legends":[["JFS AIR OPERABLE",974,1204,4,5]]},

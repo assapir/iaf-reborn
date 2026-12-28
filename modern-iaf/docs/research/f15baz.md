@@ -394,7 +394,7 @@ foldouts give their places and words[^to-a1], a public domain photo of an F-15A'
 | pedestal | standby airspeed, attitude and altimeter; an air outlet between circuit breakers | 2005, TO |
 | lower left | gear lights and handle, tone silence, pitch ratio gauge and switch, hook, emergency gear handle, flap lights, radio call plate | 2005, TO |
 | lower right | starter handle, cabin altimeter, caution lights, emergency vent handle | 2005, TO |
-| left wall | a plate with printed lines between large fasteners, under the windscreen's sill ahead of the bow's foot (its words cannot be read); the canopy jettison grip, yellow with black bands, on a thin black rod, so that the hook switch and the flap lights under it stay in sight | 2005 |
+| left wall | a plate with printed lines between large fasteners, under the windscreen's sill ahead of the bow's foot (its words cannot be read); the canopy jettison grip, yellow with thin black lines, on a thin black rod, so that the hook switch and the flap lights under it stay in sight | 2005 |
 | right wall | a unit with three windows and a guarded yellow switch under the hood's end (its use inferred: countermeasures); from it to the bow's foot, three small checklist cards in a row along the sill; the canopy handle: a black lever; behind it the ribbed green oxygen hose and its black cable, their coupling on the rail | 2005 |
 | both walls | riveted sheet with frames, stringers and a clamped bundle of cables; a moulding along the rail's inner edge, worn to the metal | 2005 (the cables' run inferred) |
 | knobs | light blue-grey on the consoles and at the steer mode; the displays' dark | 2005, 2024 |
@@ -402,7 +402,8 @@ foldouts give their places and words[^to-a1], a public domain photo of an F-15A'
 | left console | the F-15C's MISC, FUEL, RADAR, IFF, AAI, ILS / TACAN, CAS and throttle panels; new: a blank strip, a four-switch panel with a red guard, a six-switch DATA LINK / RECORDER / POWER panel, an audio panel, a panel with a big knob and a FREQ window | 2005, TO |
 | right console | the F-15C's oxygen, engine, ECS, temperature and interior light panels; new: a dark window and a keypad of grey keys with a square button (the navigation panel), a block of eight brown caps, a panel with three windows and knobs, a mostly blank panel | 2005, TO |
 | stick | the later F-15C's grip[^c-stick], the F-15E's front one too (TO 1F-15E-1 Figs 1-6 and 1-13): a wide flat head with the red weapon release at its left, the castle in the middle and the trim switch at its right, a pod with the auto acquisition switch on the stem's left, a red nosewheel steering button low at the front, the paddle ahead of it | 2023, 2005 |
-| throttles | the F-15C's two grips | TO |
+| throttles | the F-15C's two grips, black barrels with a pale ribbed wheel at the outboard end, on an arched quadrant with the flap paddle and the rudder trim toggle beside it (the F-15 kit's, docs/f15i.md §4.1 "The handles, levers and switch types") | TO; NASA's F-15 simulator, 1990[^baz-pca] |
+| handles | the gear handle a red-brown wheel edge-on; the emergency gear, brake and vent handles upright yellow ovals with slanted black bands, PULL on a black label (the vent's after the other two, inferred); the canopy jettison a yellow dome with thin black lines and a white tab; the canopy handle a black crank with a ball | 2005 |
 | HUD | the F-15A's: two flat braced plates that hold a tall glass with cut corners and a lower flat one, on a tray; a camera at the tray's right, a ribbed hose from its left | 2024, 2023, 2005 |
 | hood | a thin sheet with a sharp edge, in three pieces; the black box of 2005 left of the HUD is gone | 2024 (the edge, the box), 2005 (the three pieces) |
 | canopy bow | black frame with a row of bolts and worn edges, a worn orange-brown seal, painted grey outside; long mirrors at both sides, grab handles low | 2024, 2023 |
@@ -1095,6 +1096,8 @@ Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`.
 [^c-raam232]: O. Rozen, "Hatzerim 240613 Raam.jpg", June 2013, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Hatzerim_240613_Raam.jpg
 [^ufcd]: Astronautics Corporation of America, "Up Front Control Display", product page, picture and sheet, read
     23 December 2026 (the brochure file's own date is 29 May 2019). Copyright: a reference only: https://www.astronautics.co.il/up-front-control-display-ufcd
+[^baz-pca]: NASA, "F-15 PCA (Propulsion Controlled Aircraft) simulation cockpit (EC90-227-1).jpg", public domain:
+    https://commons.wikimedia.org/wiki/File:F-15_PCA_(Propulsion_Controlled_Aircraft)_simulation_cockpit_(EC90-227-1).jpg
 [^c-stick]: Senior Airman J. Linzmeier, USAF, photo 160422-F-GR156-141, an F-15C's cockpit over the left sill, Kadena,
     22 April 2016, public domain: https://commons.wikimedia.org/wiki/File:44th_FS,_18th_OSS_provide_STEM_education_160422-F-GR156-141.jpg
 [^c-nmusaf]: USAF, photo 150817-F-IO108-010, the F-15A cockpit at the National Museum of the United States Air Force,

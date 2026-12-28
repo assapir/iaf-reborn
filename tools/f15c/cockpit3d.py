@@ -689,12 +689,7 @@ def panel(mats):
     for t, x, y in (("NAV", 875, 996), ("TCN", 895, 987), ("ILS", 915, 996)):
         r.printed(lambda u, v: pg(u, v), x, y, t, 3.6 * S, mats.label, "lbl_steer")
     stripes("brake_stripes", 893, 1060, 34, 18, 0.0018, mats)
-    brake = []
-    f35.placed(pg(893, 1102), lambda: brake.extend((
-        kit.box("emer_brake_stem", (0, 0, 0.008), (0.006, 0.010, 0.016), mats.alu, bevel=0.001).name,
-        kit.box("emer_brake_grip", (0, 0, 0.020), (0.014, 0.046, 0.012), mats.yellow, bevel=0.0045).name)))
-    f35.put_push("EMER_BRAKE", pg(893, 1102), mats, "f15i/emer-brake", pull=True, travel=f35.PULL_M, parts=brake)
-    r.on_button("EMER_BRAKE", lambda u, v: pg(u, v, 0.02), 893, 1102, "PULL", 0.0042, mats.bow_black, 0.0095)
+    r.emergency_pull("EMER_BRAKE", pg(893, 1102), mats, "f15i/emer-brake", 0.019, 0.050, tag=True)
     # Right of the ADI: the A/G, ADI and VI buttons, the beacon light, the pedal adjust knob.
     plate("mode_strip", rect(1062, 884, 1101, 1026), -0.001, 0.003, mats.strip_grey)
     for node, y, t in (("HUD_AG", 903, "A/G"), ("BAZ_MODE_ADI", 940, "ADI"), ("BAZ_MODE_VI", 977, "VI")):
@@ -703,8 +698,8 @@ def panel(mats):
         r.on_button(node, lambda u, v: pg(u, v, 0.003), 1081, y, t, 0.0040, mats.label)
     f35.placed(pg(1081, 1040), lambda: (kit.cyl("beacon_rim", (0, 0, 0.002), 0.0085, 0.004, mats.bezel, rot=(0, 0, 0), verts=24),
                                         kit.cyl("beacon_lens", (0, 0, 0.0045), 0.0066, 0.002, mats.hud_mount, rot=(0, 0, 0), verts=24)))
-    f35.put_push("PEDAL_ADJ", pg(1083, 1098), mats, "f15i/pedal-adj", w=0.022, round_=True, pull=True, travel=0.01)
-    r.on_button("PEDAL_ADJ", lambda u, v: pg(u, v), 1083, 1098, "PULL", 0.0040, mats.bow_print)
+    f35.put_push("PEDAL_ADJ", pg(1083, 1098), mats, "f15i/pedal-adj", w=0.022, mat=mats.knob_grey, round_=True, pull=True, travel=0.01)
+    r.on_button("PEDAL_ADJ", lambda u, v: pg(u, v), 1083, 1098, "PULL", 0.0040, mats.bow_black)
     # The canopy unlocked light over the hydraulic gauges.
     m = pg(1388, 782, 0.0)
     plate("unlk_block", rect(1367, 768, 1409, 796), -0.001, 0.004, mats.plate)
@@ -723,10 +718,7 @@ def low_left(mats):
         r.lens_print(f"lamp_{key_}_0", t, 5 * S, mats, m)
     gm, gear = pg(536, 1216), []
     f35.placed(gm, lambda: (kit.box("gear_slot", (0, 0, 0.0005), (0.008, 0.046, 0.001), mats.seal, bevel=0),
-                            gear.extend((kit.box("gearm_lever", (0, 0, 0.022), (0.008, 0.009, 0.044), mats.alu, bevel=0.002),
-                                         kit.cyl("gearm_wheel", (0, 0, 0.050), 0.020, 0.018, mats.wheel_red, rot=(0, 90, 0), verts=36),
-                                         kit.cyl("gearm_lamp", (0, 0, 0.0695), 0.006, 0.002, mats.lens["gear"], rot=(0, 0, 0),
-                                                 verts=20)))))
+                            gear.extend(r.gear_wheel(mats))))
     r.LAMPS["lamp_gear_transit_0"] = (gear[-1], "gear_transit", "gear")
     r.anim("gear_handle", gear, gm @ Vector((0, 0, 0)), [{"prop": "controls/gear/gear-down", "centre": [0, 0, 0],
                                                           "axis": r.face_axis(gm, (1, 0, 0)), "factor": -30.0, "offset": 15.0}])
@@ -736,16 +728,7 @@ def low_left(mats):
     stripes("emerg_lg", 434, 1112, 62, 22, 0.0008, mats, "WL")
     plate("emerg_lg_tag", rect(406, 1127, 462, 1139), -0.001, 0.0008, mats.dial, "WL", bevel=0)
     r.printed(lambda u, v: pg(u, v, 0.0008, "WL"), 434, 1133, "EMERG LG", 5 * S, mats.label, "lbl_front")
-    gm, dh = pg(430, 1190, 0.0, "WL"), []
-
-    def handle():
-        kit.box("alt_gear_stem", (0, 0, 0.010), (0.007, 0.010, 0.020), mats.alu, bevel=0.001)
-        dh.append("alt_gear_stem")
-        for k in range(6):
-            dh.append(kit.box(f"alt_gear_b{k}", (0, 0.0215 - 0.0086 * k, 0.026), (0.015, 0.0087, 0.014),
-                              mats.yellow if k % 2 == 0 else mats.hatg, bevel=0.0012).name)
-    f35.placed(gm, handle)
-    f35.put_push("ALT_GEAR", gm, mats, "f15i/gear/emer-handle", pull=True, travel=f35.PULL_M, parts=dh)
+    r.emergency_pull("ALT_GEAR", pg(430, 1190, 0.0, "WL"), mats, "f15i/gear/emer-handle", 0.019, 0.050, tag=True)
     for key_, colour, y in (("flap_transit", "caution", 1161), ("flap_down", "green", 1177)):
         m = pg(486, y, 0.0, "WL")
         r.lamp(f"lamp_{key_}", m, 32 * S, 14 * S, mats, key_, colour)
@@ -793,10 +776,7 @@ def low_right(mats):
                 bpy.context.view_layer.update()
                 r.printed(lambda u, v: m @ Matrix.Translation((u, -v, 0.006)), 0, 0, words, cap, mats.bow_print, "lbl_caution")
     stripes("vent_stripes", 1586, 1149, 30, 54, 0.0008, mats, "WR")
-    vm, vent = pg(1588, 1225, 0.0, "WR"), []
-    f35.placed(vm, lambda: vent.extend((kit.box("emer_vent_stem", (0, 0, 0.008), (0.008, 0.008, 0.016), mats.alu, bevel=0.001).name,
-                                        kit.box("emer_vent_grip", (0, 0, 0.020), (0.014, 0.046, 0.012), mats.yellow, bevel=0.0045).name)))
-    f35.put_push("EMER_VENT", vm, mats, "f15i/ecs/emer-vent", pull=True, travel=f35.PULL_M, parts=vent)
+    r.emergency_pull("EMER_VENT", pg(1588, 1225, 0.0, "WR"), mats, "f15i/ecs/emer-vent", 0.019, 0.050, tag=True)
     r._latching("EMER_VENT")
 
 
@@ -992,6 +972,7 @@ def small_part(kind, name, m, mats, args):
 
 def console_controls(mats):
     n = 0
+    r.TURN = {"RUD_TRIM": 90.0}  # (its other switches stand as its own drawing has them)
     dark, mats.knob = mats.knob, mats.knob_grey
     for side in ("left", "right"):
         c = CON[side]
@@ -1011,12 +992,10 @@ def console_controls(mats):
                       lg[4] if len(lg) > 4 else 0, reach=0.02)
         for item in c["controls"]:
             kind, x, y, node = item[:4]
-            m = r.cpage(side, x, y)
+            m = r.cpage(side, x, y, r.QUAD_PAD.get(node, 0.0))
             n += 1
             if kind in "WncOD":
                 small_part(kind, node or f"sp{n}", m, mats, item[4:])
-            elif node == "SLIPWAY":  # a lever, as the drawing and the photos show it: CLOSE, OPEN, ORIDE
-                f35.put_toggle(node, m, mats, "f15i/fuel/slipway", hi=2.0, modelled=0.0, length=0.017, tip=0.0034)
             elif node and node in r.WIRED:
                 r._wired(node, m, mats)
             elif node:
@@ -1034,14 +1013,18 @@ def console_controls(mats):
 
 
 def throttle_quadrant(mats):
-    """The throttles: the Ra'am's grips (the F-15's), shifted to the F-15C drawing's slots."""
-    for k, x in enumerate((1284, 1350)):
-        f35.placed(r.cpage("left", x, 694), lambda: kit.box(f"slot{k}", (0, 0, 0.0004), (0.030, 0.172, 0.0008), mats.seal, bevel=0))
+    """The Ra'am's throttles and arched quadrant (the F-15's) at the F-15C drawing's, MIL on its row 687; the heads stand
+    4 cm ahead of their arms' feet, in the pilot's glove (f15c_pilot.glb)."""
     c = r.CONSOLES["left"]
     keep = dict(c)
-    c.update(inner_px=c["inner_px"] - 203, fwd_py=c["fwd_py"] + 7)
-    r.THROTTLE_X = (-0.352, -0.296)
-    r.THROTTLE_Y = r.CONSOLE_FWD - (687 - keep["fwd_py"]) * S
+    c.update(inner_px=c["inner_px"] - 203, fwd_py=c["fwd_py"] - 42)
+    r.quadrant(mats)
+    bpy.context.view_layer.update()
+    for t, x, y, cap, rot in (("MAX", 1113, 573, 4.5, 0), ("MIL", 1113, 645, 4.5, 0), ("IDLE", 1113, 702, 4.5, 0), ("OFF", 1113, 732, 4.5, 0),
+                              ("RUD|TRIM", 1172, 729, 4, 0), ("FLAPS UP", 1062, 727, 4, 90), ("DN", 1062, 770, 4, 0)):
+        r.printed(r.qpage, x, y, t, cap * S, mats.label, "lbl_console_left", rot)
+    c.update(fwd_py=keep["fwd_py"] + 7)
+    r.ARM_ROW = 694
     r.throttles(mats)
     c.update(keep)
 
@@ -1154,20 +1137,8 @@ def walls(mats):
     oxygen_hose(mats)
     wall = Matrix.Translation((-0.375, 0.590, -0.462)) @ Matrix.Rotation(math.radians(72), 4, "X")
     parts = []
-
-    def grip():  # a rounded grip with slanted black bands on a black arm, its white unlock lever at the side
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=20, radius=1.0)
-        g = bpy.context.active_object
-        g.name, g.scale = "canopy_jett", (0.0185, 0.0265, 0.0200)
-        bpy.ops.object.transform_apply(scale=True)
-        bpy.ops.object.shade_smooth()
-        g.data.materials.append(mats.jett_yellow)
-        for y in (-0.013, 0.002, 0.016):
-            r.band(g, mats.hatg, Vector((0.35, 1.0, 0.25)).normalized(), (y,), 0.0060)
-        parts.append(g.name)
-        parts.append(kit.box("canopy_jett_unlock", (0.021, 0.004, 0.004), (0.007, 0.024, 0.007), mats.needle, bevel=0.002).name)
-        parts.append(kit.box("canopy_jett_stem", (0.001, -0.018, -0.004), (0.009, 0.018, 0.010), mats.knob, bevel=0.0025).name)
-    f35.placed(wall, grip)
+    f35.placed(wall, lambda: parts.extend((*r.jett_grip(mats), kit.box(
+        "canopy_jett_stem", (0.001, -0.018, -0.004), (0.009, 0.018, 0.010), mats.knob, bevel=0.0025).name)))
     # Its arm is a thin rod, as the 2005 photo shows it: the hook switch and the flap lights stay in sight beside it.
     kit.sweep("canopy_jett_arm", mats.knob, kit.rounded_rect(0.008, 0.010, 0.003),
               [(-0.374, 0.602, -0.490), (-0.3785, 0.612, -0.535), (-0.383, 0.622, -0.568)], ref=(0, 1, 0))
@@ -1185,14 +1156,8 @@ def walls(mats):
         f35.put_toggle(f"BAZ_CM_SW_{k + 1}", cm @ Matrix.Translation((-0.022, y, 0)), mats, f"f15i/console/baz_cm_sw_{k + 1}", length=0.009)
     f35.put_toggle("BAZ_CM_GUARD", cm @ Matrix.Translation((0.004, -0.034, 0)), mats, "f15i/console/baz_cm_guard", guard=mats.yellow, length=0.009)
     f35.put_push("BAZ_CM_PUSH", cm @ Matrix.Translation((-0.022, -0.036, 0)), mats, "f15i/console/baz_cm_push", w=0.008, round_=True)
-    # The canopy handle, a black lever with a ball, on the right wall.
-    m, bits = Matrix.Translation((r.SILL_X - 0.070, 0.13, r.CZ + 0.10)), []
-    f35.placed(m, lambda: bits.extend((kit.box("canopym_arm", (0, 0, 0.035), (0.010, 0.014, 0.085), mats.knob, bevel=0.003).name,
-                                       kit.cyl("canopym_ball", (-0.006, 0, 0.082), 0.013, 0.026, mats.knob, rot=(0, 90, 0), verts=24).name)))
-    bpy.data.objects["canopym_ball"].modifiers.new("b", "BEVEL").width = 0.008
-    kit.box("canopy_quadrant", (r.SILL_X - 0.058, 0.13, r.CZ + 0.10), (0.010, 0.11, 0.045), mats.plate, bevel=0.002)
-    f35.reg("CANOPY", bits, m.translation, [{"centre": [0, 0, 0], "axis": f35.gltf(Vector((1, 0, 0))), "factor": -40.0, "offset": 20.0}],
-            {"prop": "f15i/canopy", "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0, "wrap": True, "modelled": 0.0})
+    # The canopy handle on the right wall: black, its ball too (the 2005 photo).
+    r.canopy_lever(mats, r.SILL_X - 0.055, 0.13, r.CZ + 0.125, mats.knob, mats.knob)
 
 
 # --- the stick ----------------------------------------------------------------------------------------------------------

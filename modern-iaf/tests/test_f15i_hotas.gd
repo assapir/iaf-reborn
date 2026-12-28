@@ -18,7 +18,7 @@ func run() -> void:
 	var c3 = tv.cockpit_3d
 	check(c3.meta.get("hotas", {}).size() == 16, "16 grip switches")
 	var node: Node3D = c3.find_child("hotas_spdbrk", true, false)
-	check(node != null and node.get_parent().name == "throttle_l", "the speed brake switch rides on the left throttle")
+	check(node != null and node.get_parent().name == "throttle", "the speed brake switch rides on the right throttle")
 	if node == null:
 		return
 	var rest := node.transform
@@ -48,20 +48,36 @@ func run() -> void:
 	tv.addon.result = {"pass": true}
 
 
-## Each throttle hat's boss is part of its grip's mesh, so it slides with the grip (the left throttle's once stayed on
-## the console and floated clear at idle).
+## Each throttle switch stands on its own grip, so its boss slides with it (the left throttle's once stayed on the
+## console and floated clear at idle): the first surface under the cap, the way it is pressed, is the grip's.
 func _check_bosses_on_grips(c3: Node) -> void:
-	for n: String in ["hotas_mic", "hotas_spdbrk", "hotas_tdc", "hotas_laser"]:
+	for n: String in ["hotas_mic", "hotas_spdbrk", "hotas_boat", "hotas_tdc", "hotas_coolie", "hotas_laser"]:
 		var cap: MeshInstance3D = c3.find_child(n, true, false)
-		var grip: MeshInstance3D = cap.get_parent()
-		var near := (cap.global_transform * cap.mesh.get_aabb()).grow(0.0015)
-		var found := false
-		for i in grip.mesh.get_surface_count():
-			if grip.mesh.surface_get_material(i).resource_name != "knob":  # a boss's; the grip's own skin is near too
+		var grip: Node3D = cap.get_parent()
+		var a: Array = c3.meta.animations[n][0].axis
+		var from := cap.global_transform * cap.mesh.get_aabb().get_center()
+		var to := from + (grip.global_basis * Vector3(a[0], a[1], a[2])).normalized() * 0.012  # m at half size
+		var under: Node = null
+		var best := INF
+		for m: MeshInstance3D in c3.find_children("*", "MeshInstance3D", true, false):
+			if m == cap or cap.is_ancestor_of(m) or not m.is_visible_in_tree():
 				continue
-			for v: Vector3 in grip.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
-				found = found or near.has_point(grip.global_transform * v)
-		check(found, "%s: its boss on the %s" % [n, grip.name])
+			var a0 := m.to_local(from)
+			var a1 := m.to_local(to)
+			if not m.mesh.get_aabb().grow(0.001).intersects_segment(a0, a1):
+				continue
+			var tris := m.mesh.get_faces()
+			for k in range(0, tris.size(), 3):  # in mm: triangles this small fall under the engine's epsilon in metres
+				var hit: Variant = Geometry3D.segment_intersects_triangle(
+					a0 * 1e3, a1 * 1e3, tris[k] * 1e3, tris[k + 1] * 1e3, tris[k + 2] * 1e3
+				)
+				if hit != null and (hit / 1e3 - a0).length() < best:
+					best = (hit / 1e3 - a0).length()
+					under = m
+		check(
+			under != null and (under == grip or grip.is_ancestor_of(under)),
+			"%s: on the %s (%s)" % [n, grip.name, under]
+		)
 
 
 ## Key `k` pressed or let go (with Alt), then a few frames.

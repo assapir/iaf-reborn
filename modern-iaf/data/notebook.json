@@ -178,7 +178,7 @@
       "landing": [
         {"en": "Tower: contact for landing", "he": "מגדל: קריאה לנחיתה", "wait": {"en": "then wait for “proceed to runway …”", "he": "ואז המתנה ל\"המשך למסלול …\""}},
         {"en": "Landing gear: DOWN, three green", "he": "כן הנסע: למטה, שלוש ירוקות", "where": {"en": "gear handle, left of the main panel", "he": "ידית כן הנסע, משמאל ללוח המחוונים"}},
-        {"en": "FLAP: DN", "he": "FLAP: DN", "where": {"en": "flap switch, on the left throttle", "he": "מתג המדפים, במצערת השמאלית"}},
+        {"en": "FLAP: DN", "he": "FLAP: DN", "where": {"en": "flap switch, beside the throttles", "he": "מתג המדפים, לצד המצערות"}},
         {"en": "Final: on-speed AOA, 20 to 22 units", "he": "גמר: זווית התקפה לנחיתה, 20 עד 22 יחידות", "where": {"en": "AOA indicator, left of the main panel", "he": "מחוון זווית ההתקפה, משמאל ללוח המחוונים"}},
         {"en": "Touchdown: throttles IDLE, wheel brakes", "he": "נגיעה: מצערות לסרק, בלמי גלגלים", "where": {"en": "throttles, left console; brakes on the rudder pedals", "he": "המצערות, הקונסולה השמאלית; בלמים בדוושות"}},
         {"en": "On the parking spot: throttles OFF", "he": "בחנייה: מצערות OFF", "where": {"en": "throttles, over the idle detent", "he": "המצערות, מעבר לעצירת הסרק"}}
@@ -383,7 +383,7 @@
       "landing": [
         {"en": "Tower: contact for landing", "he": "מגדל: קריאה לנחיתה", "wait": {"en": "then wait for “proceed to runway …”", "he": "ואז המתנה ל\"המשך למסלול …\""}},
         {"en": "Landing gear: DOWN, three green", "he": "כן הנסע: למטה, שלוש ירוקות", "where": {"en": "gear panel: front panel, lower left", "he": "לוח כן הנסע: הלוח הקדמי, למטה משמאל"}},
-        {"en": "FLAP: DN", "he": "FLAP: DN", "where": {"en": "flap switch, on the left throttle", "he": "מתג המדפים, במצערת השמאלית"}},
+        {"en": "FLAP: DN", "he": "FLAP: DN", "where": {"en": "flap switch, beside the throttles", "he": "מתג המדפים, לצד המצערות"}},
         {"en": "Final: on-speed AOA, 20 to 22 units", "he": "גמר: זווית התקפה לנחיתה, 20 עד 22 יחידות", "where": {"en": "AOA indicator, front panel", "he": "מחוון זווית ההתקפה, הלוח הקדמי"}},
         {"en": "Touchdown: throttles IDLE, wheel brakes", "he": "נגיעה: מצערות לסרק, בלמי גלגלים", "where": {"en": "throttles, left console; brakes on the rudder pedals", "he": "המצערות, הקונסולה השמאלית; בלמים בדוושות"}},
         {"en": "On the parking spot: throttles OFF", "he": "בחנייה: מצערות OFF", "where": {"en": "throttles, over the idle detent", "he": "המצערות, מעבר לעצירת הסרק"}}
