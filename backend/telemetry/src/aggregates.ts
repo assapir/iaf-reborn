@@ -31,6 +31,14 @@ export interface FunnelStep {
   p: number; // installs that passed it
 }
 
+// A lesson's flights without a pass, by their reason in plain words, the most frequent first.
+export interface LessonFails {
+  l: string;
+  m: number;
+  n: number; // all of them
+  why: Pairs;
+}
+
 export interface Summary {
   days: string[]; // the range, oldest first, as 2026-12-07
   channels: Channel[];
@@ -57,7 +65,7 @@ export interface Summary {
   crashDays: { day: string; crashes: number; hangs: number }[];
   worstBuilds: { build: string; version: string; sessions: number; per100: number }[];
   sites: { where: string; kind: string; n: number; builds: number; last: string }[];
-  course: { jet: string; steps: FunnelStep[] }[]; // the most players first; "Other" (unknown missions) last
+  course: { jet: string; steps: FunnelStep[]; fails: LessonFails[] }[]; // the most players first; "Other" (unknown missions) last
   campaign: { id: string; steps: FunnelStep[] };
   setup: {
     steps: { step: string; n: number; failed: number; error: string | null }[];

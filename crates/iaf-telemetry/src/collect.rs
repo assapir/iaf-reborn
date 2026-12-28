@@ -45,6 +45,9 @@ pub struct FlightInfo<'a> {
     pub kind: &'a str,
     pub jet: &'a str,
     pub result: &'a str,
+    /// A training flight without a pass: the rule that failed it (iaf-tools' `training::Why`) and the graded item it
+    /// failed on.
+    pub why: Option<(&'a str, Option<&'a str>)>,
     pub settings: &'a Map<String, Value>,
 }
 
@@ -116,7 +119,7 @@ impl Flight {
         }
         let result =
             if ["pass", "fail", "quit", "crash", "ejected"].contains(&info.result) { info.result } else { "quit" };
-        Some(json!({
+        let mut e = json!({
             "t": "flight",
             "mission": info.mission.clamp(0, 999_999),
             "kind": ident(info.kind).unwrap_or_else(|| "other".into()),
@@ -130,7 +133,14 @@ impl Flight {
             "stalls": self.frames.iter().filter(|&&f| f > STALL_MS).count(),
             "hangs": self.frames.iter().filter(|&&f| f >= HANG_MS).count(),
             "settings": settings(info.settings),
-        }))
+        });
+        if let Some((why, item)) = info.why {
+            e["why"] = json!(why);
+            if let Some(item) = item {
+                e["why_item"] = json!(item);
+            }
+        }
+        Some(e)
     }
 }
 
@@ -443,7 +453,7 @@ mod tests {
     }
 
     fn info(settings: &Map<String, Value>) -> FlightInfo<'_> {
-        FlightInfo { mission: 2012, kind: "training", jet: "f16i", result: "pass", settings }
+        FlightInfo { mission: 2012, kind: "training", jet: "f16i", result: "pass", why: None, settings }
     }
 
     #[test]
@@ -471,6 +481,13 @@ mod tests {
         let set = e["settings"].as_object().unwrap();
         assert_eq!(set.len(), 6, "{set:?}");
         assert_eq!(e["settings"]["cockpit_off"], json!(["hud"]));
+        assert!(e.get("why").is_none());
+        for item in [None, Some("sink_rate")] {
+            let e =
+                stamped(f.event(&FlightInfo { result: "fail", why: Some(("item_unsat", item)), ..info(s) }).unwrap());
+            check(&e).unwrap();
+            assert_eq!((e["why"].as_str(), e.get("why_item").and_then(Value::as_str)), (Some("item_unsat"), item));
+        }
         // A short flight: the start only; no frame: no event.
         let mut f = Flight::new(0);
         (0..100).for_each(|_| f.frame(16.0));

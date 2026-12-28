@@ -1246,18 +1246,17 @@ func _exit_tree() -> void:
 	if not rules.is_empty() and not trainer.run_finished() and host.get("_log") != null:
 		left = _why == ""
 		_end_now(0.0, true)
-	(
-		IafTelemetry
-		. flight_end(
-			{
-				"mission": int(host.mission_id),
-				"kind": _kind if _kind != "" or rules.is_empty() else "training",
-				"jet": plane,
-				"result": _telemetry_result(left),
-				"settings": Settings.telemetry_settings(),
-			}
-		)
-	)
+	var info := {
+		"mission": int(host.mission_id),
+		"kind": _kind if _kind != "" or rules.is_empty() else "training",
+		"jet": plane,
+		"result": _telemetry_result(left),
+		"settings": Settings.telemetry_settings(),
+	}
+	if info.kind == "training":  # why it was no pass (training.rs Why::sent)
+		info.merge({"debrief": _result, "left": left, "ejected": bool(host.get("ejected"))})
+		info.merge({"crashed": bool(host.get("crashed")), "shot_down": bool(host.get("fatal_hit"))})
+	IafTelemetry.flight_end(info)
 
 
 ## Each frame's real time from the end of the loading into telemetry's measure (IafTelemetry.frame). A frame after

@@ -123,6 +123,24 @@ test("a flight without its start in the batch takes the install's stored start; 
   assert.deepEqual(rows, [{ build: "cfd7ec58", os: "ubuntu 24.04", gpu: "Intel(R) Iris(R) Xe Graphics" }]);
 });
 
+test("a flight's why: known kept, absent fine, unknown dropped without its batch", async () => {
+  const s = sample("valid", "session.json");
+  const of = async (extra) => {
+    const id = uuid();
+    const r = await post(A, "/v1/batch", withId({ ...s, events: [s.events[0], { ...s.events[2], why: undefined, ...extra }] }, id));
+    assert.equal(r.status, 204, JSON.stringify(extra));
+    const rows = await sql(`SELECT json_extract(data, '$.why') AS why, json_extract(data, '$.why_item') AS item, instr(data, 'why') > 0 AS has FROM events WHERE id = '${id}' ORDER BY t`);
+    assert.equal(rows.length, 2);
+    return rows[0];
+  };
+  assert.deepEqual(await of({ why: "item_unsat", why_item: "sink_rate" }), { why: "item_unsat", item: "sink_rate", has: 1 });
+  for (const why_item of ["a_newer_item", "john_smith", "x".repeat(9000), 7, null, ["sink_rate"]])
+    assert.deepEqual(await of({ why: "item_unsat", why_item }), { why: "item_unsat", item: null, has: 1 }, JSON.stringify(why_item));
+  assert.deepEqual(await of({ why: "left", why_item: "sink_rate" }), { why: "left", item: null, has: 1 });
+  for (const extra of [{}, { why_item: "sink_rate" }, { why: "a_newer_rule", why_item: "x" }, { why: "/home/someone" }, { why: 7 }, { why: null }, { why: { a: 1 } }])
+    assert.deepEqual(await of(extra), { why: null, item: null, has: 0 }, JSON.stringify(extra));
+});
+
 test("delete removes every row of the install and nothing else", async () => {
   const [a, b] = [uuid(), uuid()];
   await post(A, "/v1/batch", withId(sample("valid", "session.json"), a));
@@ -141,6 +159,7 @@ test("the daily fold: raw past 90 days, crashes past 180, once", async () => {
     { ...s.events[0], ts: ago(100) },
     { ...s.events[1], ts: ago(100) },
     { ...s.events[1], ts: ago(10) },
+    { ...s.events[2], why: "left", ts: ago(120) },
     { ...c, ts: ago(100) },
     { ...c, ts: ago(200) },
   ];
@@ -162,6 +181,8 @@ test("the daily fold: raw past 90 days, crashes past 180, once", async () => {
   assert.equal((await sql(`SELECT count(*) AS n FROM events WHERE id = '${id}'`))[0].n, 2);
   const d = await sql(`SELECT t, k, v, n FROM daily WHERE day = '${old}' AND t = 'flight' ORDER BY k`);
   assert.deepEqual(d.map((r) => [r.k, r.v, r.n]), [["", "", 1], ["mission", "2012", 1], ["p95_ms", "20–25", 1], ["preset", "laptop", 1], ["result", "pass", 1]]);
+  const y = await sql(`SELECT v, n FROM daily WHERE day = '${ago(120).slice(0, 10)}' AND k = 'why'`);
+  assert.deepEqual(y, [{ v: "2013:left", n: 1 }]);
   const w = await sql(`SELECT v, n FROM daily WHERE day = '${ago(200).slice(0, 10)}' AND k = 'where'`);
   assert.deepEqual(w, [{ v: "crates/iaf-ai/src/bfm.rs:214", n: 1 }]);
   assert.ok(!(await sql("PRAGMA table_info(daily)")).some((c) => c.name === "id"));
@@ -223,6 +244,14 @@ test("the mock's sample data: every chart has data and the rules fire", async ()
   assert.deepEqual(s.course.map((c) => c.jet), ["F-16I Sufa", "F-35I Adir", "F-16D Barak"]);
   assert.equal(s.course[0].steps.find((x) => x.m === 3112)?.l, "Cockpit and power");
   for (const c of s.course) assert.ok(c.steps.every((x) => names[x.m][1] === c.jet), c.jet);
+  // The reasons lessons end without a pass: per lesson of the jet, in plain words, the most frequent first.
+  const fails = s.course[0].fails;
+  const taxi = fails.find((x) => x.m === 3132);
+  assert.equal(taxi.why[0][0], "Taxi without clearance");
+  assert.ok(taxi.why.some(([l]) => l === "Left before the end"));
+  assert.equal(taxi.n, taxi.why.reduce((a, x) => a + x[1], 0));
+  for (const f of fails) assert.deepEqual(f.why.map((x) => x[1]), f.why.map((x) => x[1]).toSorted((a, b) => b - a), f.l);
+  assert.ok(fails.some((f) => f.why.some(([l]) => l === "Graded Unsatisfactory: airspeed error")));
   assert.match(s.insights.find((i) => i.text.includes("course"))?.text ?? "", /^the F-\S+ \S+ course loses the most players at /);
   // A number the data does not know keeps showing.
   const b = sample("valid", "session.json");

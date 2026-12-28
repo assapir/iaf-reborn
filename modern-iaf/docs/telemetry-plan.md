@@ -36,7 +36,7 @@ GitHub**, [front-end.md](front-end.md) §11) or the user sees it himself. Teleme
 | How fast does it run, per GPU, monitor and graphics setting? | the flight's frame times and FPS (§2.3) with its settings snapshot and the start's hardware (§2.2) | the Iris Xe target and each setting's cost; the default preset per GPU |
 | Where does setup fail, how long does it take, and which optional steps do players tick? | setup steps and the wizard's run (§2.6) | the setup wizard's failures; the download sizes the site states; which options are worth their time |
 | Which missions, jets and screens are used? | flights (§2.3) and screens (§2.4) | what to build next; screens nobody opens |
-| Where do players stop in the campaign and the training course? | campaign days (§2.5) and flights' results | the lessons or days where players give up |
+| Where do players stop in the campaign and the training course? | campaign days (§2.5), flights' results and why a lesson was not passed (§2.3) | the lessons or days where players give up, and the rules that stop them |
 
 Setup is in §2.6: its steps, the wizard's choices and its total time. Every question is answered by counts
 over many installs. None needs to know who a player is.
@@ -125,6 +125,8 @@ not report (a refresh rate of -1) is left out.
 |---|---|---|
 | `mission`, `kind`, `jet` | `2012`, `training`, `f16i` | the mission number, its section, the jet's id |
 | `result` | `pass` | pass, fail, quit, crash (the aircraft), ejected |
+| `why` | `no_taxi_clearance` | a training flight without a pass: the reason, one name from the fixed list below; absent otherwise |
+| `why_item` | `sink_rate` | with `why` `item_unsat`: the graded item that was Unsatisfactory (its id in the course's data) |
 | `min` | `24` | minutes flown, whole |
 | `load_ms` | `4199` | the flight's loading time (the `loading: done at` line, docs/logs.md §2) |
 | `ft_ms` | `{"p50":16.4,"p95":24.1,"p99":41.0,"max":212.0}` | frame time percentiles over the flight, in milliseconds |
@@ -132,6 +134,13 @@ not report (a refresh rate of -1) is left out.
 | `phase` | `{"start":{"fps":58.2,"p50":16.4,"p95":24.1}, "cruise":{…}, "busy":{…}}` | the average FPS and the frame time (median and 95th percentile) of each phase |
 | `stalls`, `hangs` | `1`, `0` | the count of `stall:` and `hang:` lines (frames over 250 ms; the watchdog) |
 | `settings` | `{"preset":"low","msaa":"off",…}` | the full snapshot of the settings the flight ran with (below) |
+
+**Why a lesson was not passed.** The user, 28 December 2026: "so maybe we need to add to telemetry the why...". `why`
+is the rule that failed the flight first: one of the training scorer's fail reasons (`Why` in
+`crates/iaf-tools/src/training.rs`, the same list as the schema's), such as `hot_start`, `no_taxi_clearance`,
+`off_pavement` or `over_time`. Three names are no rule: `left` (the player ended the flight with nothing failed),
+`shot_down` and `no_score` (the flight could not be scored). A flight has no restart of its own: Fly again after
+leaving counts as `left` and a new flight. It never holds text, a place or a time.
 
 **FPS.** The frame-time percentiles are the FPS: FPS = 1000 / frame time in ms. A median of 16.4 ms is 61 FPS; the
 95th percentile of 24.1 ms is 41 FPS, the speed of the slowest 5% of frames; 41.0 ms is 24 FPS, the "1% low". The
@@ -158,7 +167,8 @@ table).
 | `id`, `day` | `epic_fury`, `3` | the campaign and its day ([campaign-plan.md](campaign-plan.md)) |
 | `result` | `day_done` | day done, day failed, left |
 
-The training course's progress is in the flights' events: the lesson is the mission number, the grade is `result`.
+The training course's progress is in the flights' events: the lesson is the mission number, the grade is `result`,
+and `why` says what stopped a lesson that was not passed (§2.3).
 
 ### 2.6 Setup
 
@@ -462,7 +472,10 @@ and writes to a D1 (SQLite) database.
 ### 5.2 What the Worker checks
 
 - The body is at most 16 KB, JSON, of a `v` it knows (§5.8); every event's type and field is on the schema's list, and
-  values within their range. Anything else is refused whole (400), not stored.
+  values within their range. Anything else is refused whole (400), not stored. One exception: a flight's `why` that this
+  server does not know (a newer game's) is taken out with its `why_item`, an unknown `why_item` alone, and the rest of the
+  batch is stored.
+  A server older than the field refuses the batch, and the game sends that batch once more without it.
 - A rate limit per IP (Cloudflare's rate-limiting binding: the IP is a counter key in memory, not stored): 5
   requests a minute, batches and deletes together. The binding counts per 10 or 60 seconds only, so the 30 an hour
   first planned cannot be set. Over it: 429, and the game keeps the spool for later.
@@ -492,7 +505,7 @@ and writes to a D1 (SQLite) database.
 
 A scheduled Worker (Cron Trigger, 03:17 UTC) does the folding once a day, in one transaction, so a second run finds
 nothing to fold. The `daily` table counts events per day, type, channel, build, OS and GPU, and per one dimension: a
-flight's preset, result, mission and p95 frame-time bucket, a campaign day's result, a setup step's outcome, a setup
+flight's preset, result, mission, reason with its mission (`why`) and p95 frame-time bucket, a campaign day's result, a setup step's outcome, a setup
 run's outcome, a crash's `where`.
 
 ### 5.5 Who sees it
@@ -548,6 +561,9 @@ it. Its code is in `backend/telemetry/`. The user, 7 December 2026: "dashboard i
   `Mission 1234` in a last group, Other. Percentages, the amber step and the headline's sentence compare lessons of one
   jet only. The Worker resolves the stored numbers when it answers, from `src/names.json`, which `npm run names` writes
   from `modern-iaf/data`; `npm test` fails when the file is behind.
+- **Why lessons are not passed.** Under the course's funnel, for the jet picked: each lesson's flights without a pass,
+  counted by reason in plain words ("Taxi without clearance"), the most frequent first. Flights of games that do not
+  send a reason are not in it.
 - **Types.** The API's types come from the schema of §5.8 where they overlap, and from a small shared TypeScript file
   for the aggregates.
 - **The look.** The user, 7 December 2026: "make it very cool dashboard with cool visuals". The look is a designed one,

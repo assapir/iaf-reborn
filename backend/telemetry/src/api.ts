@@ -1,10 +1,59 @@
 // GET /api/summary: every aggregate the dashboard draws, from the raw events of the range (at most 90 days, so
 // always inside the raw window), in one D1 batch. The SQL does the counting and the percentiles; the Worker only
 // shapes the small results. Query: days (7..90), ch (release,nightly,local), build, os.
-import type { Channel, FunnelStep, GpuStats, Insight, Pairs, Phase, Summary } from "./aggregates";
+import type { Channel, FunnelStep, GpuStats, Insight, LessonFails, Pairs, Phase, Summary } from "./aggregates";
 import { FT_BUCKETS, PRESET_ORDER, SPEED_BUCKETS } from "./aggregates";
 import { DASHBOARD, INSIGHTS, LIMITS } from "./config";
+import type { Flight } from "./events";
 import names from "./names.json";
+
+// A flight's `why` in plain words; the type asks for every value of the schema's list.
+const WHY: Record<NonNullable<Flight["why"]>, string> = {
+  no_start: "Engine never started",
+  over_time: "Out of time",
+  no_liftoff: "Never took off",
+  ejected: "Ejected",
+  crash: "Crashed",
+  damage: "Jet damaged",
+  off_pavement: "Left the pavement",
+  not_done: "Engine never at idle with the avionics up",
+  lesson_not_done: "Lesson's end not reached in time",
+  item_unsat: "Graded Unsatisfactory",
+  no_power: "Starter without main power",
+  jfs_switch: "JFS handle with the JFS switch at OFF",
+  jfs_accumulator: "JFS accumulators empty",
+  hot_start: "Hot start: throttle to idle too early",
+  no_rotation: "Throttle to idle with the engine not turning",
+  no_fuel: "Throttle to idle without fuel",
+  shutdown: "Engine shut down",
+  starter_high: "Starter while the engine wound down",
+  no_ipp: "Engine start without the IPP",
+  ipp_not_ready: "Engine start before the IPP was ready",
+  avionics_early: "Avionics on before the generators",
+  ins_no_power: "INS alignment without main power",
+  skip_main_power: "Skipped main power",
+  skip_starter: "Skipped the starter",
+  skip_engine: "Skipped the engine start",
+  skip_avionics: "Skipped avionics power",
+  skip_ins: "Skipped INS alignment",
+  skip_canopy: "Skipped the canopy",
+  skip_item: "Skipped a checklist item",
+  wrong_runway: "Wrong runway",
+  excursion: "Left the runway in the take-off roll",
+  gear_down: "Gear never raised",
+  off_heading: "Off the runway heading",
+  short_air_kills: "Too few drones shot down",
+  short_ground_kills: "Too few ground targets destroyed",
+  no_start_clearance: "Engine start without clearance",
+  no_taxi_clearance: "Taxi without clearance",
+  no_runway_clearance: "Runway entry without clearance",
+  no_takeoff_clearance: "Take-off without clearance",
+  no_score: "Flight could not be scored",
+  shot_down: "Shot down",
+  left: "Left before the end",
+};
+const whyText = (why: string, item: string | null) =>
+  (WHY[why as keyof typeof WHY] ?? why) + (item ? `: ${item.replaceAll("_", " ")}` : "");
 
 const CHANNELS: Channel[] = ["release", "nightly", "local"];
 const j = (path: string) => `json_extract(data, '$.${path}')`;
@@ -86,6 +135,8 @@ export async function summary(db: D1Database, q: URLSearchParams, now: Date): Pr
       FROM events WHERE ${W} AND t = 'crash' GROUP BY 1, 2 ORDER BY n DESC LIMIT 6`,
     course: `SELECT ${j("mission")} AS l, count(DISTINCT id) AS n, count(DISTINCT CASE WHEN ${j("result")} = 'pass' THEN id END) AS p
       FROM ${flights} AND ${j("kind")} = 'training' GROUP BY l ORDER BY l`,
+    courseWhy: `SELECT ${j("mission")} AS l, ${j("why")} AS why, ${j("why_item")} AS item, count(*) AS n
+      FROM ${flights} AND ${j("kind")} = 'training' AND ${j("why")} IS NOT NULL GROUP BY 1, 2, 3 ORDER BY n DESC, why, item`,
     courseJets: `SELECT ${jetOf} AS jet FROM ${flights} AND ${j("kind")} = 'training' GROUP BY jet ORDER BY jet = 'Other', count(DISTINCT id) DESC, jet`,
     campaign: `WITH c AS (SELECT ${j("id")} AS c FROM events WHERE ${W} AND t = 'campaign' GROUP BY c ORDER BY count(DISTINCT id) DESC LIMIT 1)
       SELECT (SELECT c FROM c) AS id, ${j("day")} AS l, count(DISTINCT id) AS n, count(DISTINCT CASE WHEN ${j("result")} = 'day_done' THEN id END) AS p
@@ -171,7 +222,11 @@ export async function summary(db: D1Database, q: URLSearchParams, now: Date): Pr
   const mission = (l: number) => (names as unknown as Record<string, [string, string]>)[l] ?? [`Mission ${l}`, "Other"];
   const course = R.courseJets.map(({ jet }) => {
     const rows = R.course.filter((r) => mission(r.l)[1] === jet);
-    return { jet: jet as string, steps: rows.map((r): FunnelStep => ({ l: mission(r.l)[0], m: r.l, n: r.n, p: r.p })) };
+    const fails = rows.flatMap((r): LessonFails[] => {
+      const why = R.courseWhy.filter((w) => w.l === r.l).map((w): [string, number] => [whyText(w.why, w.item), w.n]);
+      return why.length ? [{ l: mission(r.l)[0], m: r.l, n: why.reduce((a, w) => a + w[1], 0), why }] : [];
+    });
+    return { jet: jet as string, steps: rows.map((r): FunnelStep => ({ l: mission(r.l)[0], m: r.l, n: r.n, p: r.p })), fails };
   });
   const errors = new Map<string, string>();
   for (const r of R.stepErrors) if (!errors.has(r.step)) errors.set(r.step, r.error);

@@ -2,7 +2,7 @@
 //! live check that ends a training run at once on a fail, and the score at its end on the flight's recording.
 
 use godot::prelude::*;
-use iaf_tools::training::{self, Now, Watch};
+use iaf_tools::training::{self, Now, Watch, Why};
 use iaf_tools::{calls, course};
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use std::path::Path;
 pub struct IafTraining {
     watch: Option<Watch>,
     /// The live check's fail reason, once it found one.
-    failed: Option<&'static str>,
+    failed: Option<Why>,
     /// The run in the game (`training::Run`): its phase, the score's clock, failed scores in a row.
     run: training::Run,
 }
@@ -65,7 +65,7 @@ impl IafTraining {
         if self.failed.is_none() {
             self.failed = self.watch.as_mut().and_then(|w| w.check(&n));
         }
-        GString::from(self.failed.unwrap_or(""))
+        GString::from(self.failed.map_or("", Why::id))
     }
 
     /// The run's fail reason (`training::Run::why`), "" while none.
@@ -262,7 +262,7 @@ fn now_of(now: &VarDictionary) -> Now {
         crashed: b("crashed"),
         damage: f("damage"),
         ejected: b("ejected"),
-        fault: now.get("fault").map(|v| v.to_string()).and_then(|f| training::string_id(&f)),
+        fault: now.get("fault").map(|v| v.to_string()).and_then(|f| Why::of(&f)),
         rpm: f("rpm"),
         speed_kt: f("speed_kt"),
         heading: f("heading"),

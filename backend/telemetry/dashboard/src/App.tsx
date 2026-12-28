@@ -583,6 +583,18 @@ export function App() {
               </div>
             </div>
             <Funnel arr={course?.steps ?? []} counts={course?.jet === "Other"} />
+            {course && course.fails.length > 0 && (
+              <>
+                <h3 style={{ marginTop: 14 }}>Why lessons end without a pass</h3>
+                <p className="sub">Flights of each lesson by reason, from the games that send it.</p>
+                {course.fails.map((f) => (
+                  <Fragment key={f.m}>
+                    <p className="sub" title={`Mission ${f.m}`} style={{ margin: "10px 0 4px" }}>{f.l} · {fmt(f.n)}</p>
+                    <Rows items={f.why} color="var(--amber)" />
+                  </Fragment>
+                ))}
+              </>
+            )}
           </div>
           <div className="card"><h3>{s.campaign.id ? s.campaign.id.split("_").map(cap).join(" ") : "Campaign"} campaign</h3><Funnel arr={s.campaign.steps} /></div>
         </div>

@@ -361,7 +361,8 @@ impl Telemetry {
 
     /// Sends the spool through `post` (path, body → the HTTP status, 0 for no answer): the deletion requests to
     /// `/v1/delete`, the events in batches of at most BATCH_MAX to `/v1/batch`. A 2xx or a refusal (4xx but 429)
-    /// drops what was sent; anything else keeps it for the next send. Events of an unanswered group stay.
+    /// drops what was sent; anything else keeps it for the next send. Events of an unanswered group stay. A server
+    /// older than a flight's `why` refuses the batch whole (400): it goes once more without it.
     pub fn send_with(&self, now: i64, post: &mut dyn FnMut(&str, &str) -> u16) {
         let spool = self.path("spool.jsonl");
         let sending = self.path("sending.jsonl");
@@ -402,9 +403,9 @@ impl Telemetry {
         {
             let values: Vec<Value> = events.iter().map(|(_, e)| e.clone()).collect();
             let mut at = 0;
-            for (body, n) in batches(&id, &values) {
+            for (mut body, n) in batches(&id, &values) {
                 // An answer changed to "Don't send" stops the rest at once (the retain below drops it).
-                let still = {
+                let still = || {
                     let _f = lock();
                     let s = self.state();
                     s["gen"] == gen_at
@@ -412,7 +413,17 @@ impl Telemetry {
                             .iter()
                             .all(|(_, e)| Group::of(e).is_some_and(|g| s[g.key()] == json!(true)))
                 };
-                if still && done(post("/v1/batch", &body)) {
+                let sent = still() && {
+                    let status = post("/v1/batch", &body);
+                    match without_why(&id, &values[at..at + n]).filter(|_| status == 400) {
+                        Some(b) => {
+                            body = b;
+                            still() && done(post("/v1/batch", &body))
+                        }
+                        None => done(status),
+                    }
+                };
+                if sent {
                     let _f = lock();
                     let mut s = self.state();
                     s["last_batch"] = json!(body);
@@ -551,6 +562,16 @@ fn write_lines(path: &Path, lines: &[String]) {
     if fs::write(&tmp, body).is_ok() {
         let _ = fs::rename(tmp, path);
     }
+}
+
+/// The one batch of `events` without the flights' `why` and `why_item`; None when none has them.
+fn without_why(id: &str, events: &[Value]) -> Option<String> {
+    let mut events = events.to_vec();
+    let mut had = false;
+    for e in events.iter_mut().filter_map(Value::as_object_mut) {
+        had |= e.remove("why").is_some() | e.remove("why_item").is_some();
+    }
+    if had { batches(id, &events).pop().map(|b| b.0) } else { None }
 }
 
 /// The envelopes (§2.2) for `events`, each at most BATCH_MAX bytes, with the count of events in each. An event too
@@ -761,6 +782,100 @@ mod tests {
         t.send_with(T0, &mut |_, _| 200);
         assert!(read_lines(&d.join("spool.jsonl")).is_empty());
         assert!(t.preview(T0).contains("\"panic\""), "the last batch sent");
+        let _ = fs::remove_dir_all(d);
+    }
+
+    /// A server that does not know `why` yet refuses the batch: the events arrive without it.
+    #[test]
+    fn an_older_server_gets_the_flight_without_why() {
+        let d = dir("why");
+        let t = Telemetry::new(&d, "abc", "dev");
+        t.set_consent(Group::Usage, true, T0);
+        let sample = include_str!("../../../backend/telemetry/schema/samples/valid/session.json");
+        let mut f = serde_json::from_str::<Value>(sample).unwrap()["events"][1].take();
+        f["result"] = json!("fail");
+        f["why"] = json!("item_unsat");
+        f["why_item"] = json!("sink_rate");
+        t.record(f, T0);
+        t.record(flight(), T0);
+        let mut bodies = Vec::new();
+        t.send_with(T0, &mut |_, b| {
+            bodies.push(b.to_owned());
+            if b.contains("why") { 400 } else { 204 }
+        });
+        assert_eq!(bodies.len(), 2);
+        assert!(bodies[0].contains("\"why\":\"item_unsat\"") && !bodies[1].contains("why"));
+        let env: Value = serde_json::from_str(&bodies[1]).unwrap();
+        assert_eq!(env["events"].as_array().unwrap().len(), 2);
+        assert!(read_lines(&d.join("spool.jsonl")).is_empty());
+        assert!(!t.preview(T0).contains("why"), "the last batch sent is the one stored");
+        let _ = fs::remove_dir_all(d);
+    }
+
+    /// The same server with many batches, a busy answer, the game closed after the second try and an answer changed
+    /// between the tries: nothing is lost, nothing goes twice as another event, nothing goes after a no.
+    #[test]
+    fn an_older_server_busy_closed_or_stopped() {
+        let d = dir("why-more");
+        let t = Telemetry::new(&d, "abc", "dev");
+        let sample = include_str!("../../../backend/telemetry/schema/samples/valid/session.json");
+        let mut f = serde_json::from_str::<Value>(sample).unwrap()["events"][2].take();
+        assert_eq!(f["why"], "left");
+        let count = |b: &str| serde_json::from_str::<Value>(b).unwrap()["events"].as_array().unwrap().len();
+        let waiting = |t: &Telemetry| read_lines(&t.path("spool.jsonl")).len();
+        t.set_consent(Group::Usage, true, T0);
+        for i in 0..150 {
+            f["mission"] = json!(i);
+            t.record(f.clone(), T0);
+        }
+        // Five requests, then 429: two batches arrive, the rest waits whole, and the next sends finish it.
+        let (mut arrived, mut sends) = (0, 0);
+        while waiting(&t) > 0 {
+            let mut posts = 0;
+            t.send_with(T0, &mut |_, b| {
+                posts += 1;
+                match (posts > 5, b.contains("why")) {
+                    (true, _) => 429,
+                    (_, true) => 400,
+                    _ => {
+                        arrived += count(b);
+                        204
+                    }
+                }
+            });
+            sends += 1;
+            assert_eq!(arrived + waiting(&t), 150);
+            assert!(sends < 10, "it ends");
+        }
+        assert!(sends > 1, "more than one batch");
+        // Closed once the server had taken the second try: the next start sends the same bytes, which it knows.
+        t.record(f.clone(), T0);
+        let mut runs: Vec<String> = Vec::new();
+        let mut left = Vec::new();
+        for _ in 0..2 {
+            t.send_with(T0, &mut |_, b| {
+                if b.contains("why") {
+                    return 400;
+                }
+                runs.push(b.to_owned());
+                left = fs::read(d.join("sending.jsonl")).unwrap();
+                204
+            });
+            if runs.len() == 1 {
+                fs::write(d.join("sending.jsonl"), &left).unwrap();
+            }
+        }
+        assert_eq!((runs.len(), &runs[0]), (2, &runs[1]));
+        assert!(waiting(&t) == 0 && !d.join("sending.jsonl").exists());
+        // "Don't send" between the two tries: no second one.
+        t.record(f, T0);
+        let mut posts = 0;
+        t.send_with(T0, &mut |_, _| {
+            posts += 1;
+            t.set_consent(Group::Usage, false, T0);
+            400
+        });
+        assert_eq!((posts, waiting(&t)), (1, 0));
         let _ = fs::remove_dir_all(d);
     }
 

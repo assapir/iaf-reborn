@@ -457,7 +457,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `/v1/delete` take requests; `/dashboard` and `/api` open only through Cloudflare Access (since 10 Dec 2026),
   to the owner's login. The dashboard opens with the repository's open issues and pull requests and whether each has a
   reply (read from GitHub by the viewer's browser, without a login, 23 Dec 2026). The course has one funnel per jet, its
-  rows the lessons' English titles (`npm run names`; telemetry-plan.md §5.7). `https://privacy.moderniaf.fly` redirects (301) to the privacy page,
+  rows the lessons' English titles (`npm run names`; telemetry-plan.md §5.7), and under it why each lesson was not passed
+  (a flight's `why`, §2.3; in the repository since 28 Dec 2026, live after the next deploy). `https://privacy.moderniaf.fly` redirects (301) to the privacy page,
   `https://moderniaf.fly/privacy/`.
 - **Telemetry, the game's module (2026-12-09, the user: "finish all telemetry"; [telemetry-plan.md](telemetry-plan.md)
   §6)**: the crate `iaf-telemetry` keeps the player's two answers (Usage data, Crash reports), the install id (made at

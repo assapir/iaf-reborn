@@ -113,9 +113,10 @@ send. The game works the same either way.
   cores, memory), your graphics card and monitors, the game's exact
   version, the language, the settings each flight ran with, the
   screens and missions used, the results of missions and campaign
-  days, frame rates, free disk space, setup steps with their times,
-  failures, download sizes and speeds, the time of each event to the
-  minute in UTC, and, in a crash report, where the game crashed or
+  days, the reason a training lesson was not passed (the rule or
+  graded item that failed it, or that you left it), frame rates, free
+  disk space, setup steps with their times, failures, download sizes
+  and speeds, the time of each event to the minute in UTC, and, in a crash report, where the game crashed or
   froze, and for a freeze what it was loading, its last slow frames,
   the game window's size and the game's call stack. Each install has a random id, made on your computer and
   renewed every 13 months. The full list, field by field:
@@ -145,7 +146,8 @@ send. The game works the same either way.
 בכל מקרה.
 - מה נשלח: המערכת (מערכת ההפעלה והגרסה שלה, ליבות המעבד, הזיכרון),
   כרטיס המסך והמסכים, הגרסה המדויקת של המשחק, השפה, ההגדרות של כל
-  טיסה, המסכים והמשימות שנפתחו, תוצאות המשימות וימי המערכה, קצב
+  טיסה, המסכים והמשימות שנפתחו, תוצאות המשימות וימי המערכה, הסיבה
+  שתרגול לא עבר (הכלל או הסעיף שהכשיל אותו, או יציאה לפני הסוף), קצב
   התמונות, השטח הפנוי בדיסק, שלבי ההתקנה עם משכם, הכשלים בהם, גודל
   ההורדות ומהירותן, השעה של כל אירוע ברמת הדקה לפי UTC, ובדוח קריסה,
   היכן המשחק קרס או נתקע. לכל התקנה יש מזהה אקראי, שנוצר במחשב ומתחדש

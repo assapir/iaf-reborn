@@ -6,6 +6,7 @@ use godot::prelude::*;
 use iaf_telemetry::collect::{self, Flight, FlightInfo};
 use iaf_telemetry::system::{self, Graphics};
 use iaf_telemetry::{Group, Telemetry, now};
+use iaf_tools::training::{Ended, Why};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Mutex;
@@ -258,17 +259,23 @@ impl IafTelemetry {
     }
 
     /// The flight's end (§2.3): `info` {mission, kind, jet, result: pass, fail, quit, crash or ejected, settings
-    /// (the settings by name, Settings.has_setting's)}. Nothing for a flight whose loading never ended.
+    /// (the settings by name, Settings.has_setting's); a training flight's `debrief` (its record), left (ended by the
+    /// player with nothing failed), ejected, crashed, shot_down: why it was no pass (`Why::sent`)}. Nothing for a flight whose loading never ended.
     #[func]
     fn flight_end(info: VarDictionary) {
         let Some(f) = session().flight.take() else { return };
         let d = Value::Object(crate::card::object(&info));
         let settings = d["settings"].as_object().cloned().unwrap_or_default();
+        let is = |k: &str| d[k] == true;
+        let end =
+            Ended { left: is("left"), ejected: is("ejected"), crashed: is("crashed"), shot_down: is("shot_down") };
+        let why = d.get("debrief").and_then(|r| Why::sent(r, end));
         let fi = FlightInfo {
             mission: d["mission"].as_f64().unwrap_or(0.0) as i64,
             kind: d["kind"].as_str().unwrap_or(""),
             jet: d["jet"].as_str().unwrap_or(""),
             result: d["result"].as_str().unwrap_or("quit"),
+            why: why.map(|(w, item)| (w.id(), item)),
             settings: &settings,
         };
         if let Some(e) = f.event(&fi) {

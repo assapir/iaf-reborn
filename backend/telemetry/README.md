@@ -28,7 +28,10 @@ npm run names                   # after a mission or jet change in modern-iaf/da
 
 The open issues at the top of the local dashboard are the real ones. The tests use a made-up GitHub.
 
-A change to `schema/` is a change to the game's side too: the game's Rust types and its test read the same files.
+A change to `schema/` is a change to the game's side too: the game's Rust types and its test read the same files. Deploy
+the server before a game that sends a new field: a server refuses a batch with a field it does not know (400). A
+flight's `why` is safe either way: the server drops a value it does not know, and the game sends a refused batch once
+more without it.
 
 ## The live server
 

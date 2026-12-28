@@ -146,6 +146,34 @@
         "kind": { "$ref": "#/$defs/ident" },
         "jet": { "$ref": "#/$defs/ident" },
         "result": { "type": "string", "enum": ["pass", "fail", "quit", "crash", "ejected"] },
+        "why": {
+          "description": "A training flight without a pass: the rule that failed it (training.rs `Why`, the same list), or that the player left or was shot down. Absent for a pass, other flights and older games. The server drops a value it does not know.",
+          "enum": [
+            "no_start", "over_time", "no_liftoff", "ejected", "crash", "damage", "off_pavement", "not_done",
+            "lesson_not_done", "item_unsat", "no_power", "jfs_switch", "jfs_accumulator", "hot_start",
+            "no_rotation", "no_fuel", "shutdown", "starter_high", "no_ipp", "ipp_not_ready", "avionics_early",
+            "ins_no_power", "skip_main_power", "skip_starter", "skip_engine", "skip_avionics", "skip_ins",
+            "skip_canopy", "skip_item", "wrong_runway", "excursion", "gear_down", "off_heading", "short_air_kills",
+            "short_ground_kills", "no_start_clearance", "no_taxi_clearance", "no_runway_clearance",
+            "no_takeoff_clearance", "no_score", "shot_down", "left"
+          ]
+        },
+        "why_item": {
+          "description": "With why item_unsat: the course item graded Unsatisfactory (course.json's `items`, the same list). The server drops one it does not know.",
+          "enum": [
+            "checklist_items", "tower_calls", "startup_time", "ins_aligned", "taxi_speed", "night_lighting",
+            "max_centreline_offset", "liftoff_speed_error", "gear_up_time", "pattern_altitude_error",
+            "final_aoa_error", "touchdown_distance", "landing_centreline", "sink_rate", "go_around_height",
+            "airspeed_error", "approach_speed_error", "altitude_error", "max_g", "corner_speed_error",
+            "abort_stopped", "fire_throttle_time", "airstart_done", "flameout_landing", "emergency_checklist",
+            "steerpoint_miss", "low_level_height_error", "time_on_target", "localizer_deviation",
+            "glideslope_deviation", "formation_position", "rejoin_time", "flight_commands", "flight_landed",
+            "bomb_hits", "dive_angle_error", "release_height_error", "strafe_hits", "recovery_height",
+            "guided_hits", "awacs_checkin", "vector_heading_error", "tanker_contact_time", "tanker_disconnects",
+            "fuel_taken", "targets_killed", "shots_in_reach", "times_killed", "tracking_time", "sam_hits",
+            "countermeasure_time", "inside_sam_reach", "sam_site_destroyed"
+          ]
+        },
         "min": { "type": "integer", "minimum": 0, "maximum": 1440 },
         "load_ms": { "type": "integer", "minimum": 0, "maximum": 3600000 },
         "ft_ms": {

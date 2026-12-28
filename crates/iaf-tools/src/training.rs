@@ -27,6 +27,126 @@ use crate::sim;
 use crate::sim_bases::{self, Base};
 use iaf_flight::sixdof::failures::Failure;
 
+// --- Why a flight fails ----------------------------------------------------------------------------------------------
+
+macro_rules! whys {
+    ($($(#[$doc:meta])* $name:ident = $id:literal,)*) => {
+        /// Why a training flight ended without a pass: every rule that fails one, by its fixed id (the debrief's string
+        /// id, STRINGS). A rule's reason is a `Why`, so a new rule needs a name here, and the test
+        /// `every_reason_has_its_name` then asks for it in telemetry's schema (telemetry-plan.md §2.3).
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum Why {
+            $($(#[$doc])* $name,)*
+        }
+
+        impl Why {
+            pub const ALL: &[Why] = &[$(Why::$name,)*];
+
+            pub fn id(self) -> &'static str {
+                match self {
+                    $(Why::$name => $id,)*
+                }
+            }
+        }
+    };
+}
+
+whys! {
+    NoStart = "no_start",
+    OverTime = "over_time",
+    NoLiftoff = "no_liftoff",
+    Ejected = "ejected",
+    Crash = "crash",
+    Damage = "damage",
+    OffPavement = "off_pavement",
+    NotDone = "not_done",
+    LessonNotDone = "lesson_not_done",
+    ItemUnsat = "item_unsat",
+    NoPower = "no_power",
+    JfsSwitch = "jfs_switch",
+    JfsAccumulator = "jfs_accumulator",
+    HotStart = "hot_start",
+    NoRotation = "no_rotation",
+    NoFuel = "no_fuel",
+    Shutdown = "shutdown",
+    StarterHigh = "starter_high",
+    NoIpp = "no_ipp",
+    IppNotReady = "ipp_not_ready",
+    AvionicsEarly = "avionics_early",
+    InsNoPower = "ins_no_power",
+    SkipMainPower = "skip_main_power",
+    SkipStarter = "skip_starter",
+    SkipEngine = "skip_engine",
+    SkipAvionics = "skip_avionics",
+    SkipIns = "skip_ins",
+    SkipCanopy = "skip_canopy",
+    SkipItem = "skip_item",
+    WrongRunway = "wrong_runway",
+    Excursion = "excursion",
+    GearDown = "gear_down",
+    OffHeading = "off_heading",
+    ShortAirKills = "short_air_kills",
+    ShortGroundKills = "short_ground_kills",
+    NoStartClearance = "no_start_clearance",
+    NoTaxiClearance = "no_taxi_clearance",
+    NoRunwayClearance = "no_runway_clearance",
+    NoTakeoffClearance = "no_takeoff_clearance",
+    /// The run could not be scored (`SCORE_TRIES`; its line is the front end's string).
+    NoScore = "no_score",
+    /// Telemetry's only (`Why::sent`), no rule: the jet shot down.
+    ShotDown = "shot_down",
+    /// Telemetry's only, no rule: the player ended the flight with nothing failed.
+    Left = "left",
+}
+
+impl PartialEq<&str> for Why {
+    fn eq(&self, id: &&str) -> bool {
+        self.id() == *id
+    }
+}
+
+/// How a training flight ended, beside its debrief record (`Why::sent`).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Ended {
+    /// The player ended it with nothing failed.
+    pub left: bool,
+    pub ejected: bool,
+    pub crashed: bool,
+    /// Destroyed by a hit.
+    pub shot_down: bool,
+}
+
+impl Why {
+    pub fn of(id: &str) -> Option<Why> {
+        Why::ALL.iter().copied().find(|w| w.id() == id)
+    }
+
+    /// What telemetry says of a flight's debrief record `d` (`Debrief::to_json`) and its end: the rule that failed it
+    /// first and, for an item graded Unsatisfactory, the first such item's id (course.json). None for a pass.
+    pub fn sent(d: &Value, end: Ended) -> Option<(Why, Option<&str>)> {
+        if d["pass"] == true {
+            return None;
+        }
+        let lost = if end.ejected {
+            Why::Ejected
+        } else if end.shot_down {
+            Why::ShotDown
+        } else if end.crashed {
+            Why::Crash
+        } else {
+            Why::Left
+        };
+        let why = match d["reasons"][0].as_str().and_then(Why::of) {
+            Some(Why::Damage) if end.shot_down => Why::ShotDown,
+            Some(w) if !end.left => w,
+            _ => lost,
+        };
+        let unsat =
+            || d["graded"].as_array()?.iter().find(|g| g["grade"] == Grade::Unsatisfactory.id())?["id"].as_str();
+        Some((why, if why == Why::ItemUnsat { unsat() } else { None }))
+    }
+}
+
 /// The flight model's ground start: the RPM winds up from 0 at 15 %/s to the 60 % idle (docs/flight-model.md
 /// §10.2), so idle comes 4 s after the engine starts. Used while the recorder has no RPM column.
 const IDLE_WINDUP_S: f64 = 60.0 / 15.0;
@@ -688,7 +808,7 @@ pub struct Debrief {
     pub kind: &'static str,
     pub pass: bool,
     /// Fail reason ids, in the order checked.
-    pub reasons: Vec<&'static str>,
+    pub reasons: Vec<Why>,
     pub items: Vec<Item>,
     /// The items the sheet shows (the rules' `goals`; records from before `checks`).
     pub goals: Vec<String>,
@@ -718,17 +838,17 @@ pub struct Graded {
     pub item: course::Item,
 }
 
-/// A fault of the flight (a fail reason's id) with its place on the track: its time from the start (s) and the
+/// A fault of the flight (its fail reason) with its place on the track: its time from the start (s) and the
 /// sample's place there (the engine frame, m).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Fault {
-    pub id: &'static str,
+    pub id: Why,
     pub t: f64,
     pub at: [f64; 2],
 }
 
 /// The fault `id` at sample `i` of `s`.
-fn fault(s: &[Sample], i: usize, id: &'static str) -> Fault {
+fn fault(s: &[Sample], i: usize, id: Why) -> Fault {
     Fault { id, t: s[i].t - s[0].t, at: [s[i].x, s[i].y] }
 }
 
@@ -848,8 +968,8 @@ impl Debrief {
         grade_ids.extend(self.graded.iter().map(|g| format!("grade_{}", g.standard.grade(g.flown).id())));
         let mut ids: Vec<&str> = vec![if self.pass { "pass" } else { "fail" }, self.kind, &lesson_id];
         ids.extend(grade_ids.iter().map(String::as_str));
-        ids.extend(&self.reasons);
-        ids.extend(self.faults.iter().map(|f| f.id));
+        ids.extend(self.reasons.iter().map(|r| r.id()));
+        ids.extend(self.faults.iter().map(|f| f.id.id()));
         ids.extend(self.items.iter().flat_map(|i| [Some(i.id), i.note]).flatten());
         let strings = |lang: usize| -> Map<String, Value> {
             STRINGS
@@ -862,7 +982,7 @@ impl Debrief {
             "mission": self.mission,
             "kind": self.kind,
             "pass": self.pass,
-            "reasons": self.reasons,
+            "reasons": self.reasons.iter().map(|r| r.id()).collect::<Vec<_>>(),
             "items": self.items.iter().map(|i| {
                 let mut v = json!({"id": i.id, "value": i.value.map(|v| (v * 10.0).round() / 10.0), "unit": i.unit});
                 if let Some(t) = &i.text {
@@ -912,7 +1032,7 @@ impl Debrief {
                 })
             }).collect::<Vec<_>>(),
             "faults": self.faults.iter().map(|f| json!({
-                "id": f.id,
+                "id": f.id.id(),
                 "t": (f.t * 10.0).round() / 10.0,
                 "at": [(f.at[0] * 10.0).round() / 10.0, (f.at[1] * 10.0).round() / 10.0],
             })).collect::<Vec<_>>(),
@@ -932,7 +1052,7 @@ impl Debrief {
         let check = |id: &str| self.checks.iter().find(|c| c.id == id);
         let runway = || vec![check("goal_runway").and_then(|c| c.target.text.clone()).unwrap_or_default()];
         for r in &self.reasons {
-            match *r {
+            match r.id() {
                 "off_pavement" => return Some(("next_pavement", vec![])),
                 "excursion" => return Some(("next_centreline", vec![])),
                 "wrong_runway" => return Some(("next_runway", runway())),
@@ -965,7 +1085,7 @@ impl Debrief {
     }
 
     /// Fails the debrief with `reason` first (the game's live check, `Watch`, ended the mission on it).
-    pub fn fail_first(&mut self, reason: &'static str) {
+    pub fn fail_first(&mut self, reason: Why) {
         self.reasons.retain(|r| *r != reason);
         self.reasons.insert(0, reason);
         self.pass = false;
@@ -975,7 +1095,7 @@ impl Debrief {
     pub fn summary(&self) -> String {
         let mut out = format!("{} {}: {}\n", en(self.kind), self.mission, en(if self.pass { "pass" } else { "fail" }));
         for r in &self.reasons {
-            out += &format!("  - {}\n", en(r));
+            out += &format!("  - {}\n", en(r.id()));
         }
         for i in &self.items {
             let v = i.text.clone().or(i.value.map(|v| format!("{v:.1} {}", i.unit).trim_end().to_string()));
@@ -1009,7 +1129,7 @@ pub fn score(flight: &Flight, mission: &Value, airbases: &[Value]) -> Result<Deb
                 last.is_some_and(|e| e["on"] != false)
             };
             for step in r.checklist.iter().filter(|s| !done(s.as_str())) {
-                d.reasons.push(string_id(&format!("skip_{step}")).unwrap_or("skip_item"));
+                d.reasons.push(Why::of(&format!("skip_{step}")).unwrap_or(Why::SkipItem));
             }
             if !r.checklist.is_empty() {
                 let n = r.checklist.iter().filter(|s| done(s.as_str())).count();
@@ -1065,14 +1185,14 @@ pub fn score(flight: &Flight, mission: &Value, airbases: &[Value]) -> Result<Deb
 
 /// The first event that fails any training mission at once: `crash`; a `hit` on the jet ("damage"); a `surface`
 /// event with the wheels off the pavement ("off_pavement").
-pub fn hard_fail(events: &[Value]) -> Option<&'static str> {
+pub fn hard_fail(events: &[Value]) -> Option<Why> {
     events.iter().find_map(|e| match e["event"].as_str() {
-        Some("eject") => Some("ejected"),
-        Some("crash") => Some("crash"),
-        Some("hit") => Some("damage"),
-        Some("surface") if e["paved"] == false => Some("off_pavement"),
-        Some("clearance") => e["reason"].as_str().and_then(string_id),
-        Some("checklist") => e["fault"].as_str().and_then(string_id),
+        Some("eject") => Some(Why::Ejected),
+        Some("crash") => Some(Why::Crash),
+        Some("hit") => Some(Why::Damage),
+        Some("surface") if e["paved"] == false => Some(Why::OffPavement),
+        Some("clearance") => e["reason"].as_str().and_then(Why::of),
+        Some("checklist") => e["fault"].as_str().and_then(Why::of),
         _ => None,
     })
 }
@@ -1086,8 +1206,8 @@ pub struct Now {
     pub crashed: bool,
     pub damage: f64,
     pub ejected: bool,
-    /// A start-up checklist step's fault this frame (a string id), or None.
-    pub fault: Option<&'static str>,
+    /// A start-up checklist step's fault this frame, or None.
+    pub fault: Option<Why>,
     /// Engine RPM, %; ground speed, kt; the engine-frame heading, deg.
     pub rpm: f64,
     pub speed_kt: f64,
@@ -1125,11 +1245,6 @@ impl Cleared {
 /// The string `id` in `lang` ("en" / "he"), "" when unknown.
 pub fn text(id: &str, lang: &str) -> &'static str {
     STRINGS.iter().find(|s| s.0 == id).map_or("", |s| if lang == "he" { s.2 } else { s.1 })
-}
-
-/// The string id `id` names ('static), or None.
-pub fn string_id(id: &str) -> Option<&'static str> {
-    STRINGS.iter().find(|s| s.0 == id).map(|s| s.0)
 }
 
 /// The game's live check of a training run (IafTraining): the same fail rules as `hard_fail`, on the frame's state.
@@ -1176,23 +1291,23 @@ impl Watch {
     /// The fail reason of this moment, or None: ejected, crashed, any damage (0..1), on the ground off the
     /// pavement at the jet's centre (`x`, `y` in the engine frame), or a phase of the rules' `clearances` without
     /// the tower's clearance (`clearance`).
-    pub fn check(&mut self, s: &Now) -> Option<&'static str> {
+    pub fn check(&mut self, s: &Now) -> Option<Why> {
         let Now { on_ground, x, y, crashed, damage, ejected, .. } = *s;
         if on_ground && self.spot.is_none() {
             self.spot = Some([x, y]);
         }
         if ejected {
-            Some("ejected")
+            Some(Why::Ejected)
         } else if s.fault.is_some() {
             s.fault
         } else if crashed {
-            Some("crash")
+            Some(Why::Crash)
         } else if damage > 0.0 {
-            Some("damage")
+            Some(Why::Damage)
         } else if on_ground && !self.base.paved([x, y], sim_bases::PAVEMENT_MARGIN_M) {
-            Some("off_pavement")
+            Some(Why::OffPavement)
         } else if self.wrong_roll(s) {
-            Some("wrong_runway")
+            Some(Why::WrongRunway)
         } else {
             self.clearance(s)
         }
@@ -1245,7 +1360,7 @@ impl Watch {
     /// start-up clearance; on the ground TAXI_MOVED_M from the spot without taxi clearance; on the mission's runway
     /// end's heading (`aligned`, anywhere along it) past the holding point without line-up or take-off clearance; so
     /// faster than ROLL_START_KT without take-off clearance.
-    fn clearance(&self, s: &Now) -> Option<&'static str> {
+    fn clearance(&self, s: &Now) -> Option<Why> {
         let need = |k: &str| self.rules.clearances.contains(&k);
         let c = s.cleared;
         let moved = self.spot.is_some_and(|p| (s.x - p[0]).hypot(s.y - p[1]) > TAXI_MOVED_M);
@@ -1259,13 +1374,13 @@ impl Watch {
                 && st([s.x, s.y]) >= st(l) - HOLDING_POINT_MARGIN_M
         });
         if need("startup") && !c.start && s.rpm >= ENGINE_TURNING_RPM {
-            Some("no_start_clearance")
+            Some(Why::NoStartClearance)
         } else if need("taxi") && !c.taxi && s.on_ground && moved {
-            Some("no_taxi_clearance")
+            Some(Why::NoTaxiClearance)
         } else if need("takeoff") && s.on_ground && on_runway && !c.lineup {
-            Some("no_runway_clearance")
+            Some(Why::NoRunwayClearance)
         } else if need("takeoff") && s.on_ground && on_runway && !c.takeoff && s.speed_kt > ROLL_START_KT {
-            Some("no_takeoff_clearance")
+            Some(Why::NoTakeoffClearance)
         } else {
             None
         }
@@ -1611,9 +1726,9 @@ fn startup(f: &Flight, mission: String, budget: f64) -> Debrief {
         mark: if up.is_some_and(|u| u <= budget) { Mark::Ok } else { Mark::Fail },
     }];
     match idle.zip(avionics) {
-        _ if !s.iter().any(|x| x.engine) => reasons.push("no_start"),
-        None => reasons.push("not_done"),
-        Some((i, a)) if i.max(a) > budget => reasons.push("over_time"),
+        _ if !s.iter().any(|x| x.engine) => reasons.push(Why::NoStart),
+        None => reasons.push(Why::NotDone),
+        Some((i, a)) if i.max(a) > budget => reasons.push(Why::OverTime),
         Some(_) => {}
     }
     // The model's figure is noted when the recording has no column of its own.
@@ -1732,8 +1847,8 @@ fn lesson(
     let end = end_at(f, end, mission["start"]["count"].as_u64().unwrap_or(1) as usize);
     let mut reasons = vec![];
     match end {
-        None => reasons.push("lesson_not_done"),
-        Some(t) if t > r.time_budget_s => reasons.push("over_time"),
+        None => reasons.push(Why::LessonNotDone),
+        Some(t) if t > r.time_budget_s => reasons.push(Why::OverTime),
         Some(_) => {}
     }
     let check_ride = c.is_check_ride(key);
@@ -1765,7 +1880,7 @@ fn lesson(
         .collect::<Vec<Graded>>();
     // A lesson passes when no item is Unsatisfactory (training.md §18.2.4): its end come with one is a fail.
     if reasons.is_empty() && graded.iter().any(|g| g.standard.grade(g.flown) == Grade::Unsatisfactory) {
-        reasons.push("item_unsat");
+        reasons.push(Why::ItemUnsat);
     }
     Ok(Debrief {
         mission: mission_id,
@@ -2724,7 +2839,7 @@ fn range(f: &Flight, mission: String, need: [usize; 2], budget: f64) -> Debrief 
     let done = done_at(true, need[0]).zip(done_at(false, need[1])).map(|(a, g)| a.max(g));
     let mut reasons = vec![];
     if !f.samples.iter().any(|s| !s.on_ground) {
-        reasons.push("no_liftoff");
+        reasons.push(Why::NoLiftoff);
     }
     let kill_check = |id, air: bool, n: usize, short| {
         let mark = if got(air) >= n { Mark::Ok } else { Mark::Fail };
@@ -2744,8 +2859,8 @@ fn range(f: &Flight, mission: String, need: [usize; 2], budget: f64) -> Debrief 
     };
     let mut checks = vec![];
     for (c, short) in [
-        kill_check("goal_air_kills", true, need[0], "short_air_kills"),
-        kill_check("goal_ground_kills", false, need[1], "short_ground_kills"),
+        kill_check("goal_air_kills", true, need[0], Why::ShortAirKills),
+        kill_check("goal_ground_kills", false, need[1], Why::ShortGroundKills),
     ]
     .into_iter()
     .flatten()
@@ -2754,7 +2869,7 @@ fn range(f: &Flight, mission: String, need: [usize; 2], budget: f64) -> Debrief 
         reasons.extend(short);
     }
     if done.is_some_and(|d| d > budget) {
-        reasons.push("over_time");
+        reasons.push(Why::OverTime);
     }
     checks.push(Check {
         id: "goal_range_time",
@@ -2878,7 +2993,7 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
         flown: Figure { value: flown.map(true_deg), ..Figure::none("deg") },
     };
     let Some(lift) = liftoff(s) else {
-        reasons.push("no_liftoff");
+        reasons.push(Why::NoLiftoff);
         let mut checks = vec![runway_check(None), time_check(None), heading_check(None, false)];
         checks.extend(calls);
         return Debrief {
@@ -2901,11 +3016,11 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
     let moved = s.iter().position(|x| x.speed_kt > 1.0).unwrap_or(roll).min(roll);
     let mut faults = vec![];
     if !rw.on(s[roll].x, s[roll].y) || s_lift <= s_roll {
-        reasons.push("wrong_runway");
-        faults.push(fault(s, roll, "wrong_runway"));
+        reasons.push(Why::WrongRunway);
+        faults.push(fault(s, roll, Why::WrongRunway));
     } else if let Some(off) = rolls.iter().position(|x| !rw.on(x.x, x.y)) {
-        reasons.push("excursion");
-        faults.push(fault(s, roll + off, "excursion"));
+        reasons.push(Why::Excursion);
+        faults.push(fault(s, roll + off, Why::Excursion));
     }
     // Calibrated, as the reference (the model's lift-off at sea level): Ramon's 2,100 ft adds 3 % true.
     let rot = rotation(s, roll, lift).map(|i| kcas(&s[i]));
@@ -2915,9 +3030,9 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
     let climb = s[lift..].iter().find(|x| !x.on_ground && !x.gear && angle(x.heading, rw.heading).abs() <= tolerance);
     if !ended {
         match climb {
-            None if gear_up.is_none() => reasons.push("gear_down"),
-            None => reasons.push("off_heading"),
-            Some(x) if x.t - t0 > budget => reasons.push("over_time"),
+            None if gear_up.is_none() => reasons.push(Why::GearDown),
+            None => reasons.push(Why::OffHeading),
+            Some(x) if x.t - t0 > budget => reasons.push(Why::OverTime),
             Some(_) => {}
         }
     }
@@ -2936,7 +3051,7 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
             target: Figure::value(rw.width_m / 2.0, "m"),
             bound: Bound::Max,
             flown: Figure::value(offset, "m"),
-            mark: if reasons.contains(&"excursion") { Mark::Fail } else { Mark::Ok },
+            mark: if reasons.contains(&Why::Excursion) { Mark::Fail } else { Mark::Ok },
         },
         Check {
             id: "goal_liftoff",
@@ -2947,7 +3062,7 @@ fn takeoff(f: &Flight, mission: String, t: &Takeoff, budget: f64, ended: bool) -
             mark: if (lift_kt - reference).abs() > LIFTOFF_WARN_KT { Mark::Warn } else { Mark::Ok },
         },
     ];
-    if reasons.contains(&"wrong_runway") {
+    if reasons.contains(&Why::WrongRunway) {
         checks[0].mark = Mark::Fail;
     }
     checks.extend(calls);
@@ -3863,7 +3978,7 @@ mod tests {
         let d = scored(&text, "ramon_takeoff");
         assert!(!d.pass);
         assert_eq!(d.reasons[0], "crash");
-        assert!(!d.reasons.contains(&"gear_down"), "{:?}", d.reasons);
+        assert!(!d.reasons.contains(&Why::GearDown), "{:?}", d.reasons);
     }
 
     #[test]
@@ -3929,7 +4044,7 @@ mod tests {
                 fault: None,
                 ..Default::default()
             }),
-            Some("off_pavement")
+            Some(Why::OffPavement)
         );
         assert_eq!(
             w.check(&Now {
@@ -3956,7 +4071,7 @@ mod tests {
                 fault: None,
                 ..Default::default()
             }),
-            Some("damage")
+            Some(Why::Damage)
         );
         assert_eq!(
             w.check(&Now {
@@ -3969,10 +4084,10 @@ mod tests {
                 fault: None,
                 ..Default::default()
             }),
-            Some("crash")
+            Some(Why::Crash)
         );
         let out = Now { on_ground: false, x, y, ejected: true, ..Default::default() };
-        assert_eq!(w.check(&out), Some("ejected"));
+        assert_eq!(w.check(&out), Some(Why::Ejected));
         assert_eq!(w.rules.end_hold_s, 5.0);
     }
 
@@ -4099,16 +4214,16 @@ mod tests {
         let mut w = open();
         let turning = Now { rpm: 3.0, ..at(spot, Cleared::default()) };
         assert_eq!(w.check(&turning), None, "below 5 % RPM: not started");
-        assert_eq!(w.check(&Now { rpm: 6.0, ..turning }), Some("no_start_clearance"));
+        assert_eq!(w.check(&Now { rpm: 6.0, ..turning }), Some(Why::NoStartClearance));
         let held = cleared(&["ACFT_HOLD_POS"]);
-        assert_eq!(open().check(&Now { rpm: 20.0, ..at(spot, held) }), Some("no_start_clearance"));
+        assert_eq!(open().check(&Now { rpm: 20.0, ..at(spot, held) }), Some(Why::NoStartClearance));
         assert_eq!(open().check(&Now { rpm: 60.0, ..at(spot, start) }), None);
         // Leaving the spot: 10 m from where the jet first stood; brake creep within it is no taxi.
         let mut w = open();
         let idle = Now { rpm: 60.0, ..at(spot, start) };
         assert_eq!(w.check(&idle), None);
         assert_eq!(w.check(&Now { x: spot[0] + 6.0, y: spot[1] + 6.0, ..idle }), None, "8.5 m: creep");
-        assert_eq!(w.check(&Now { x: spot[0] + 11.0, ..idle }), Some("no_taxi_clearance"));
+        assert_eq!(w.check(&Now { x: spot[0] + 11.0, ..idle }), Some(Why::NoTaxiClearance));
         let mut w = open();
         assert_eq!(w.check(&Now { rpm: 60.0, ..at(spot, taxi) }), None);
         assert_eq!(w.check(&Now { x: spot[0] + 11.0, rpm: 60.0, ..at(spot, taxi) }), None, "taxi cleared");
@@ -4117,13 +4232,13 @@ mod tests {
         assert_eq!(w.check(&Now { rpm: 60.0, ..at(spot, taxi) }), None);
         let hold = [lineup[0] - 100.0 * rw.dir[0], lineup[1] - 100.0 * rw.dir[1]];
         assert_eq!(w.check(&Now { rpm: 60.0, ..at(hold, taxi) }), None, "the holding point on the centreline");
-        assert_eq!(w.check(&Now { rpm: 60.0, ..at(lineup, taxi) }), Some("no_runway_clearance"));
+        assert_eq!(w.check(&Now { rpm: 60.0, ..at(lineup, taxi) }), Some(Why::NoRunwayClearance));
         let mid = [lineup[0] + 1500.0 * rw.dir[0], lineup[1] + 1500.0 * rw.dir[1]];
-        assert_eq!(open().check(&Now { rpm: 60.0, ..at(mid, taxi) }), Some("no_runway_clearance"), "past midfield");
+        assert_eq!(open().check(&Now { rpm: 60.0, ..at(mid, taxi) }), Some(Why::NoRunwayClearance), "past midfield");
         let mut w = open();
         assert_eq!(w.check(&Now { rpm: 60.0, ..at(spot, lined) }), None);
         assert_eq!(w.check(&Now { rpm: 60.0, speed_kt: 10.0, ..at(lineup, lined) }), None, "lining up");
-        assert_eq!(w.check(&Now { rpm: 100.0, speed_kt: 35.0, ..at(lineup, lined) }), Some("no_takeoff_clearance"));
+        assert_eq!(w.check(&Now { rpm: 100.0, speed_kt: 35.0, ..at(lineup, lined) }), Some(Why::NoTakeoffClearance));
         let mut w = open();
         assert_eq!(w.check(&Now { rpm: 60.0, ..at(spot, all) }), None);
         assert_eq!(w.check(&Now { rpm: 100.0, speed_kt: 120.0, ..at(lineup, all) }), None, "the clean roll");
@@ -4131,7 +4246,7 @@ mod tests {
         let mut w = open();
         let hot = Cleared::of(&[], true);
         assert_eq!(w.check(&Now { rpm: 60.0, ..at(lineup, hot) }), None);
-        assert_eq!(w.check(&Now { rpm: 100.0, speed_kt: 40.0, ..at(lineup, hot) }), Some("no_takeoff_clearance"));
+        assert_eq!(w.check(&Now { rpm: 100.0, speed_kt: 40.0, ..at(lineup, hot) }), Some(Why::NoTakeoffClearance));
         let s = Watch::open(&data.join("missions/ramon_startup.json"), &data.join("airbases")).unwrap();
         assert_eq!(s.rules.clearances, ["startup", "taxi"]);
         // The recording carries the live check's reason: the CLI's score fails with it first.
@@ -4187,13 +4302,13 @@ mod tests {
         assert_eq!(w.wrong_runway(&now(rw.heading + 90.0, 0.0)), None, "crossing it");
         let back = rw.heading + 180.0;
         assert_eq!(w.wrong_runway(&now(back, 0.0)), None, "a backtrack toward the 25R end: 07L's far half");
-        assert_eq!(w.check(&now(back, 35.0)), Some("wrong_runway"), "but a roll there fails");
+        assert_eq!(w.check(&now(back, 35.0)), Some(Why::WrongRunway), "but a roll there fails");
         let far = rw.length_m - rw.far_start_m - 100.0;
         let q = [rw.from[0] + far * rw.dir[0], rw.from[1] + far * rw.dir[1]];
         let at07 = |speed_kt: f64| Now { x: q[0], y: q[1], ..now(back, speed_kt) };
         assert_eq!(w.wrong_runway(&at07(0.0)).as_deref(), Some("07L"), "lined up on the far end");
         assert_eq!(w.check(&at07(10.0)), None, "lined up: a warning only");
-        assert_eq!(w.check(&at07(35.0)), Some("wrong_runway"), "the roll fails");
+        assert_eq!(w.check(&at07(35.0)), Some(Why::WrongRunway), "the roll fails");
         assert_eq!(w.wrong_runway(&Now { on_ground: false, ..at07(150.0) }), None, "airborne");
     }
 
@@ -4320,7 +4435,7 @@ mod tests {
         keep("startup.jsonl", &text);
         // The checklist not flown: each step skipped.
         let skipped = scored(&bare, "ramon_startup");
-        assert!(skipped.reasons.contains(&"skip_main_power"));
+        assert!(skipped.reasons.contains(&Why::SkipMainPower));
         assert_eq!(skipped.reasons.len(), card.len());
         // A hot start fails it first.
         let hot = json!({"t": 21.0, "event": "checklist", "step": "engine", "fault": "hot_start"});
@@ -4354,6 +4469,58 @@ mod tests {
         assert_eq!(late.reasons, ["over_time"]);
         let cold: Vec<Sample> = samples.iter().map(|s| Sample { engine: false, ..s.clone() }).collect();
         assert_eq!(scored(&with(&jsonl(&cold), &steps), "ramon_startup").reasons, ["no_start"]);
+    }
+
+    /// Every reason a flight can fail by and every course item is on telemetry's lists, every reason has its line; a name missing there would drop the
+    /// flight's whole event.
+    #[test]
+    fn every_reason_has_its_name() {
+        // Read, not built in: the setup stamps count what this file builds in (stamp.rs).
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let path = path.join("../../backend/telemetry/schema/events.schema.json");
+        let schema: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let ids: Vec<&str> = Why::ALL.iter().map(|w| w.id()).collect();
+        assert_eq!(schema["$defs"]["flight"]["properties"]["why"]["enum"], json!(ids));
+        let items: Vec<&str> = course::course().items.iter().map(|i| i.0.as_str()).collect();
+        let mut listed: Vec<&str> = (schema["$defs"]["flight"]["properties"]["why_item"]["enum"].as_array().unwrap())
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        listed.sort_by_key(|id| items.iter().position(|i| i == id));
+        assert_eq!(listed, items, "the course's items");
+        for w in Why::ALL {
+            assert_eq!(Why::of(w.id()), Some(*w));
+            let elsewhere = matches!(w, Why::NoScore | Why::ShotDown | Why::Left);
+            assert_eq!(text(w.id(), "en").is_empty(), elsewhere, "{w:?}");
+        }
+    }
+
+    #[test]
+    fn telemetry_gets_the_rule_that_failed_first() {
+        let d = |r: &[&str]| json!({"pass": false, "reasons": r});
+        let end = Ended::default();
+        for w in Why::ALL {
+            assert_eq!(Why::sent(&d(&[w.id(), "over_time"]), end), Some((*w, None)));
+        }
+        // A pass sends none, also when the jet is lost after it.
+        for crashed in [false, true] {
+            assert_eq!(Why::sent(&json!({"pass": true, "reasons": []}), Ended { crashed, ..end }), None);
+        }
+        // An item graded Unsatisfactory goes with its id.
+        let graded = json!([{"id": "taxi_speed", "grade": "average"}, {"id": "sink_rate", "grade": "unsat"}]);
+        let unsat = json!({"pass": false, "reasons": ["item_unsat"], "graded": graded});
+        assert_eq!(Why::sent(&unsat, end), Some((Why::ItemUnsat, Some("sink_rate"))));
+        // Left with nothing failed: not what the score of the unfinished lesson says; a lost jet is named.
+        let left = Ended { left: true, ..end };
+        assert_eq!(Why::sent(&d(&["lesson_not_done"]), left), Some((Why::Left, None)));
+        assert_eq!(Why::sent(&json!({}), end), Some((Why::Left, None)));
+        assert_eq!(Why::sent(&d(&["lesson_not_done"]), Ended { crashed: true, ..left }), Some((Why::Crash, None)));
+        // The rule stands when the jet is lost after it; a hit that destroyed the jet shot it down.
+        let shot = Ended { shot_down: true, ..end };
+        assert_eq!(Why::sent(&d(&["hot_start"]), shot), Some((Why::HotStart, None)));
+        assert_eq!(Why::sent(&d(&["damage"]), shot), Some((Why::ShotDown, None)));
+        // Never a string that is no name.
+        assert_eq!(Why::sent(&d(&["/home/someone"]), end), Some((Why::Left, None)));
     }
 
     /// The debrief's sample flight (modern-iaf/tests/data/sample_flight.py writes it): a whole take-off at Ramon as
@@ -4429,7 +4596,7 @@ mod tests {
             mission: "m".into(),
             kind: "takeoff",
             pass: false,
-            reasons: vec![reason],
+            reasons: vec![Why::of(reason).unwrap()],
             combat: json!({}),
             ..Default::default()
         };

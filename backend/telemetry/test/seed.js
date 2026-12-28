@@ -37,6 +37,14 @@ const OSES = [[["windows", "11 24H2"], 38], [["windows", "10 22H2"], 14], [["ubu
 const PRESETS = ["laptop", "balanced", "high", "everything"];
 const PF = { laptop: 1.45, balanced: 1, high: 0.72, everything: 0.52 };
 const LPASS = [0.86, 0.9, 0.72, 0.8, 0.58, 0.78, 0.82, 0.74, 0.8, 0.7];
+// Why a lesson was not passed, by its place in LESSONS: the most frequent first (no rnd(): the other data stays).
+const WHYS = [["hot_start", "no_start_clearance", "shutdown"], ["avionics_early", "lesson_not_done"], ["no_taxi_clearance", "off_pavement", "no_start_clearance"]];
+const whyOf = (lesson, result, n) => {
+  if (result === "pass") return {};
+  if (result === "quit") return { why: "left" };
+  const w = WHYS[lesson];
+  return w ? { why: w[n % 5 < 3 ? 0 : (n % w.length)] } : { why: "item_unsat", why_item: n % 3 ? "airspeed_error" : "sink_rate" };
+};
 const STEPS = [["survey", 1800, 0.035, "download"], ["terrain", 0, 0.015, "converter"], ["roads", 420, 0.02, "download"], ["scenery", 650, 0.01, "checksum"], ["textures", 900, 0.012, "disk_full"], ["airframes", 0, 0.004, "converter"], ["missions", 0, 0.003, "converter"], ["voices", 0, 0.07, "converter"]];
 const SITES = [
   { kind: "panic", where: "crates/iaf-ai/src/bfm.rs:214", stack: ["iaf_ai::bfm::Bfm::tick"] }, { kind: "panic", where: "crates/iaf-avionics/src/radar.rs:388" },
@@ -95,11 +103,12 @@ export function sample() {
         const fps50 = gpu.base * PF[preset] * (0.85 + rnd() * 0.3), spiky = gpu.igpu ? 1.25 : 1;
         const p50 = 1000 / fps50, p95 = p50 * (1.3 + rnd() * 0.35) * spiky, p99 = p95 * (1.25 + rnd() * 0.5) * spiky;
         const busy = p95 * (1.25 + rnd() * 0.4), st = p95 * (1.1 + rnd() * 0.3), cruise = p95 * (0.85 + rnd() * 0.12);
-        let kind = "free", mission = 2019, result = "pass";
+        let kind = "free", mission = 2019, result = "pass", why = {};
         if (!quit && lesson < LESSONS.length && rnd() < 0.7) {
           kind = "training";
           mission = LESSONS[lesson] + (n % 10 < 6 ? 0 : n % 10 < 8 ? -1 : 1);
           result = rnd() < LPASS[lesson] ? "pass" : pick([["fail", 3], ["quit", 2]]);
+          why = whyOf(lesson, result, n);
           if (result === "pass") lesson++;
           else if (rnd() < 0.3) quit = true;
         } else if (lesson >= 3 && cday <= 8 && rnd() < 0.75) {
@@ -110,7 +119,7 @@ export function sample() {
         }
         const ph = (ms) => ({ fps: r1(1000 / ms), p50: r1(p50), p95: r1(ms) });
         ev.push({
-          t: "flight", ts: tsOf(d, (min += 25)), channel, mission, kind, jet: kind === "training" ? { 1: "f16d", 2: "f16i", 3: "f35i" }[mission % 10] : "f16i", result, min: 24, load_ms: 4200, fps: r1(fps50 * 0.97),
+          t: "flight", ts: tsOf(d, (min += 25)), channel, mission, kind, jet: kind === "training" ? { 1: "f16d", 2: "f16i", 3: "f35i" }[mission % 10] : "f16i", result, ...why, min: 24, load_ms: 4200, fps: r1(fps50 * 0.97),
           ft_ms: { p50: r1(p50), p95: r1(p95), p99: r1(p99), max: r1(p99 * 2) }, phase: { start: ph(st), cruise: ph(cruise), busy: ph(busy) },
           stalls: Math.round(rnd() * rnd() * (gpu.igpu ? 4 : 1.5)), hangs: 0, settings: { preset, clouds: preset !== "laptop" },
         });

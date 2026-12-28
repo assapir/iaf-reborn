@@ -19,6 +19,10 @@ export interface Env {
 }
 
 const batchValidator = new Validator(batchSchema as object, "2020-12", false);
+// The `why` and `why_item` values this server knows; another (a newer game's) is dropped, not its batch (§5.2).
+const WHYS = new Set<unknown>(batchSchema.$defs.flight.properties.why.enum);
+const WHY_ITEMS = new Set<unknown>(batchSchema.$defs.flight.properties.why_item.enum);
+
 const deleteValidator = new Validator(deleteSchema as object, "2020-12", false);
 
 const answer = (status: number, body?: unknown) =>
@@ -99,7 +103,19 @@ type Event = Batch["events"][number];
 
 const SETUP = new Set(["setup_start", "setup_run", "setup_step"]);
 
+// Takes the flights' unknown `why`, and an item unknown or without its `why`, out of a batch not checked yet.
+function dropUnknownWhy(json: unknown): void {
+  const events = (json as { events?: unknown } | null)?.events;
+  if (!Array.isArray(events)) return;
+  for (const e of events) {
+    if (e?.t !== "flight") continue;
+    if (!WHYS.has(e.why)) delete e.why;
+    if (e.why !== "item_unsat" || !WHY_ITEMS.has(e.why_item)) delete e.why_item;
+  }
+}
+
 async function ingest(db: D1Database, json: unknown): Promise<Response> {
+  dropUnknownWhy(json);
   if (!batchValidator.validate(json).valid) return answer(400, "batch does not match the schema");
   const batch = json as Batch;
   const latest = Date.now() + LIMITS.futureMinutes * 60_000;
@@ -179,6 +195,7 @@ export async function fold(db: D1Database, now: Date): Promise<void> {
     ["preset", "coalesce(json_extract(data, '$.settings.preset'), '')", "flight"],
     ["result", "json_extract(data, '$.result')", "flight"],
     ["mission", "json_extract(data, '$.mission')", "flight"],
+    ["why", "json_extract(data, '$.mission') || ':' || json_extract(data, '$.why')", "flight"], // null without a why: not counted
     ["p95_ms", bucket, "flight"],
     ["day", "json_extract(data, '$.day') || ':' || json_extract(data, '$.result')", "campaign"],
     ["step", "json_extract(data, '$.step') || ':' || json_extract(data, '$.outcome')", "setup_step"],
@@ -191,7 +208,7 @@ export async function fold(db: D1Database, now: Date): Promise<void> {
     db
       .prepare(
         `INSERT INTO daily (${cols}, k, v, n)
-        SELECT ${cols}, '${k}', CAST(${v} AS TEXT) AS v, count(*) FROM events WHERE ${old}${only ? ` AND t = '${only}'` : ""}
+        SELECT ${cols}, '${k}', CAST(${v} AS TEXT) AS v, count(*) FROM events WHERE ${old} AND (${v}) IS NOT NULL${only ? ` AND t = '${only}'` : ""}
         GROUP BY ${cols}, v ON CONFLICT DO UPDATE SET n = n + excluded.n`,
       )
       .bind(a, b),
