@@ -10,7 +10,8 @@ shift
 work=$(mktemp -d)
 mnt=
 cleanup() {
-	[[ -n $mnt ]] && hdiutil detach -quiet "$mnt"
+	# mnt may be set with nothing mounted (the attach failed): the detach must not change the exit code.
+	[[ -z $mnt ]] || hdiutil detach -quiet "$mnt" || true
 	rm -rf "$work"
 }
 trap cleanup EXIT
@@ -19,7 +20,12 @@ case $bundle in
 *.zip) (cd "$work" && 7z x -bso0 "$bundle") && exe=$(ls "$work"/*/*.exe) ;;
 *.dmg)
 	mnt="$work/mnt"
-	hdiutil attach -quiet -nobrowse -readonly -mountpoint "$mnt" "$bundle"
+	# The image can still be busy after a slow bundling: up to three tries. No -quiet: it hides hdiutil's error.
+	for try in 1 2 3; do
+		hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$bundle" >/dev/null && break
+		[[ $try == 3 ]] && { echo "smoke: cannot open the disk image" >&2; exit 1; }
+		sleep 10
+	done
 	exe=$(ls "$mnt"/*.app/Contents/MacOS/*)
 	;;
 *) echo "unknown bundle: $bundle" >&2; exit 2 ;;
