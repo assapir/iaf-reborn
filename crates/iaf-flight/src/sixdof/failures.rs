@@ -90,10 +90,20 @@ pub enum Failure {
     Utility,
     /// Utility circuit A and PC1 circuit B lost, which splits the flaps (p. 3-31).
     SplitFlap,
+    /// A start fault ([`super::start_faults`]), on the next start on the ground: the JFS does not start (0), its READY
+    /// light stays out (1), it does not engage (2); no light-off (3), a hung start (4), a hot start (5).
+    Start(u8),
+    /// The central computer fails: the backup displays and HUD (TO 1F-15E-1 pp. 1-42, 1-81, 3-28); CC RESET.
+    CentralComputer,
+    /// The INS fails: ATTITUDE; the attitude and heading from the AHRS (TO 1F-15E-1 p. 3-27, TO 1F-15A-1 p. 3-27).
+    Attitude,
+    /// The air data computer fails (0), the pitot-static probes blocked (1): the standby instruments, or the angle of
+    /// attack and the ground speed (TO 1F-15E-1 pp. 3-25 to 3-27).
+    AirData(u8),
 }
 
 impl Failure {
-    pub const ALL: [Failure; 46] = [
+    pub const ALL: [Failure; 56] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -140,6 +150,16 @@ impl Failure {
         Failure::AntiSkid,
         Failure::Utility,
         Failure::SplitFlap,
+        Failure::Start(0),
+        Failure::Start(1),
+        Failure::Start(2),
+        Failure::Start(3),
+        Failure::Start(4),
+        Failure::Start(5),
+        Failure::CentralComputer,
+        Failure::Attitude,
+        Failure::AirData(0),
+        Failure::AirData(1),
     ];
 
     /// The failure's name in a mission and in the recording.
@@ -191,6 +211,16 @@ impl Failure {
             Failure::AntiSkid => "anti_skid",
             Failure::Utility => "utility",
             Failure::SplitFlap => "split_flap",
+            Failure::Start(0) => "jfs_no_start",
+            Failure::Start(1) => "jfs_ready",
+            Failure::Start(2) => "jfs_engage",
+            Failure::Start(3) => "no_light",
+            Failure::Start(4) => "hung_start",
+            Failure::Start(_) => "hot_start",
+            Failure::CentralComputer => "central_computer",
+            Failure::Attitude => "attitude",
+            Failure::AirData(0) => "air_data",
+            Failure::AirData(_) => "pitot",
         }
     }
 
@@ -212,9 +242,18 @@ impl Failure {
         Emergencies::default().now(self).is_some()
     }
 
-    /// Has no sign of its own when it comes: its caution light, gauge or leg shows it later.
+    /// Has no caution of its own when it comes: its light, gauge, display or leg shows it.
     pub fn quiet(self) -> bool {
-        matches!(self, Failure::Oil(_) | Failure::Tank1Pump | Failure::GearLeg(_) | Failure::AntiSkid)
+        matches!(
+            self,
+            Failure::Oil(_)
+                | Failure::Tank1Pump
+                | Failure::GearLeg(_)
+                | Failure::AntiSkid
+                | Failure::Start(_)
+                | Failure::CentralComputer
+                | Failure::AirData(_)
+        )
     }
 
     /// Lights a warning light (the voice says "Warning"); else a caution ("Caution"). The F-15's hydraulic failures
@@ -288,7 +327,7 @@ impl When {
 pub const ROLL_START_KT: f64 = 40.0;
 
 /// A course's emergency (`modern-iaf/data/training/course.json` `emergencies`, the check ride's pick
-/// `course::Course::check_ride_emergency`: its id, its moment `at` "roll" or "airborne", the time after it s) as the
+/// `course::Course::check_ride_emergency`: its id, its moment `at` "start", "roll" or "airborne", the time after it s) as the
 /// failure the flight starts. `seed` picks between the failures one emergency stands for (hydraulic system A or B; the
 /// EPU or the F-15's emergency generator starting by itself or not; the F-15's leaking circuit, its CAS axis or ratio). None: an unknown
 /// emergency.
@@ -322,10 +361,15 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
         "anti_skid" => Failure::AntiSkid,
         "utility" => Failure::Utility,
         "split_flap" => Failure::SplitFlap,
+        "start_fault" => Failure::Start((seed % 6) as u8),
+        "central_computer" => Failure::CentralComputer,
+        "attitude" => Failure::Attitude,
+        "air_data" => Failure::AirData((seed % 2) as u8),
         "hydraulic_leak" => Failure::Leak([0, 1, 2, 3, 5][(seed % 5) as usize]),
         _ => return None,
     };
     let when = match at {
+        "start" => When::At(after_s),
         "roll" => When::RollAfter(after_s),
         "airborne" => When::Airborne(after_s),
         _ => return None,

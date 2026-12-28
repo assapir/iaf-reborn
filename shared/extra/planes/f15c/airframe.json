@@ -44,8 +44,9 @@
     "waived_needs": ["!tank"],
     "single_release": true
   },
-  "receptacle": [2.3, -1.25, 0.45],
+  "receptacle": [2.3, -1.25, 0.645],
   "receptacle_door": "slipway",
+  "receptacle_lights": true,
   "course": { "empty_kg": 12950, "takeoff_kt": [[12950, 133], [16783, 138], [25000, 158]], "final_aoa_deg": 10.8, "slow_kt": 200, "corner_kt": 350 },
   "notes": {
     "": "Modern IAF's F-15C Baz, a single-seater: the F-15 (type 110) with the F-15 switch on \"f15c\" (modern-iaf/sim_settings.gd set_jet). The 1998 game's Baz is the definition f15. TO 1F-15A-1's figures (page numbers in modern-iaf/docs/research/f15baz.md) where they are marked TO; the IAF's upgraded jet may differ.",

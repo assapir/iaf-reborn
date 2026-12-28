@@ -326,11 +326,39 @@
         {"title": {"en": "BRAKES: ANTI-SKID, NO UTILITY PRESSURE", "he": "בלמים: מניעת החלקה, אין לחץ הידראולי כללי"}, "steps": [
           {"en": "ANTI-SKID light: ANTI-SKID — PULSER; OFF at taxi speed", "he": "נורית ANTI-SKID: ‏ANTI-SKID — ‏PULSER; ‏OFF במהירות הסעה"},
           {"en": "UTL A and UTL B out: emergency brake/steering handle — PULL after the touchdown", "he": "UTL A ו־UTL B נפלו: ידית בלם והיגוי חירום — למשוך אחרי הנגיעה"},
-          {"en": "One steady push on the brakes: each new push empties the accumulator; JFS LOW: it is nearly empty", "he": "לחיצה אחת רציפה על הבלמים: כל לחיצה נוספת מרוקנת את המצבר; JFS LOW: הוא כמעט ריק"}
+          {"en": "One steady push on the brakes: each new push empties the accumulator; JFS LOW: half of it is gone", "he": "לחיצה אחת רציפה על הבלמים: כל לחיצה נוספת מרוקנת את המצבר; JFS LOW: חצי ממנו נגמר"}
         ]},
         {"title": {"en": "SPLIT FLAPS", "he": "מדפים לא סימטריים"}, "steps": [
           {"en": "The jet rolls as the flaps move: flap switch — UP", "he": "המטוס מתגלגל כשהמדפים זזים: מתג המדפים — UP"},
           {"en": "Rolls on with the flaps up: hold it with the stick; a wider pattern", "he": "ממשיך להתגלגל והמדפים למעלה: להחזיק בסטיק; הקפה רחבה יותר"}
+        ]},
+        {"title": {"en": "JFS START FAULTS", "he": "תקלות בהתנעת ה־JFS"}, "steps": [
+          {"en": "JFS READY stays out after 10 s, the JFS sounds normal: go on, only the light has failed", "he": "JFS READY לא נדלקת אחרי 10 שניות וה־JFS נשמע תקין: להמשיך, רק הנורית תקולה"},
+          {"en": "The JFS does not start: JFS switch — OFF, 30 s, ON; pull the handle again", "he": "ה־JFS לא מופעל: מתג JFS — ‏OFF, ‏30 שניות, ON; למשוך שוב את הידית"},
+          {"en": "The JFS runs, the engine does not turn: throttle — OFF, ENG MASTER (that side) — OFF, then ON; start again", "he": "ה־JFS פועל והמנוע לא מסתובב: מצערת — ‏OFF, ‏ENG MASTER (אותו צד) — ‏OFF ואז ON; להתניע שוב"},
+          {"en": "Both accumulators empty: the ground crew pumps one up in 3 minutes", "he": "שני המצברים ריקים: צוות הקרקע ממלא אחד במשאבת יד תוך 3 דקות"}
+        ]},
+        {"title": {"en": "NO LIGHT-OFF, HUNG START, HOT START", "he": "המנוע לא ניצת, התנעה תקועה, התנעה חמה"}, "steps": [
+          {"en": "No light-off 30 s after IDLE: THROTTLE — OFF, let the JFS turn the engine 10 s, then IDLE", "he": "אין הצתה 30 שניות אחרי IDLE: מצערת — ‏OFF, לתת ל־JFS לסובב את המנוע 10 שניות, ואז IDLE"},
+          {"en": "RPM and FTIT stop rising below idle: THROTTLE — OFF, ENG MASTER — OFF, JFS — OFF", "he": "הסל\"ד וה־FTIT נעצרים מתחת לסרק: מצערת — ‏OFF, ‏ENG MASTER — ‏OFF, ‏JFS — ‏OFF"},
+          {"en": "FTIT rising fast through 580 °C: THROTTLE — OFF before 680 °C", "he": "ה־FTIT עולה מהר ועובר 580 °C: מצערת — ‏OFF לפני 680 °C"},
+          {"en": "FTIT back under 200 °C for 10 s: THROTTLE — IDLE; over 680 °C: no further start", "he": "ה־FTIT מתחת ל־200 °C במשך 10 שניות: מצערת — ‏IDLE; מעל 680 °C: לא מתניעים שוב"}
+        ]},
+        {"title": {"en": "CENTRAL COMPUTER FAILURE", "he": "תקלה במחשב המרכזי"}, "steps": [
+          {"en": "The left display shows the radar, the centre one the ADI, the right one TEWS; the HUD has no airspeed or altitude: standby instruments", "he": "בצג השמאלי מכ\"ם, באמצעי ADI, בימני TEWS; ב־HUD אין מהירות וגובה: לטוס לפי מכשירי הגיבוי"},
+          {"en": "30 s later: CC RESET — PRESS", "he": "אחרי 30 שניות: CC RESET — ללחוץ"},
+          {"en": "It does not come back: LAND AS SOON AS PRACTICAL", "he": "לא חזר: נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "ATTITUDE CAUTION", "he": "התראת ATTITUDE"}, "steps": [
+          {"en": "Fly by the standby attitude indicator", "he": "לטוס לפי מד האופק של הגיבוי"},
+          {"en": "The present position keeps on the air data (A/D); check it over a known point", "he": "המיקום ממשיך לפי נתוני האוויר (A/D); לבדוק מעל נקודה ידועה"},
+          {"en": "The attitude hold is off; LAND AS SOON AS PRACTICAL", "he": "החזקת המצב כבויה; נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "AIR DATA FAILURE", "he": "תקלה בנתוני האוויר"}, "steps": [
+          {"en": "The altimeter and the airspeed stand still, or disagree with the standby ones: fly by the standby instruments", "he": "מד הגובה ומד המהירות קפואים או לא תואמים למכשירי הגיבוי: לטוס לפי מכשירי הגיבוי"},
+          {"en": "The standby airspeed is wrong too: hold attitude and power; ground speed and the radar altimeter", "he": "גם מד המהירות של הגיבוי שגוי: להחזיק מצב וכוח; מהירות קרקע ומד גובה מכ\"ם"},
+          {"en": "LAT STK LMT on: no more than half the stick's sideways travel", "he": "LAT STK LMT דולקת: עד חצי ממהלך הסטיק לצדדים"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
@@ -491,11 +519,39 @@
         {"title": {"en": "BRAKES: ANTI-SKID, NO UTILITY PRESSURE", "he": "בלמים: מניעת החלקה, אין לחץ הידראולי כללי"}, "steps": [
           {"en": "ANTI-SKID light: ANTI-SKID — PULSER; OFF at taxi speed", "he": "נורית ANTI-SKID: ‏ANTI-SKID — ‏PULSER; ‏OFF במהירות הסעה"},
           {"en": "UTL A and UTL B out: emergency brake/steering handle — PULL after the touchdown", "he": "UTL A ו־UTL B נפלו: ידית בלם והיגוי חירום — למשוך אחרי הנגיעה"},
-          {"en": "One steady push on the brakes: each new push empties the accumulator; JFS LOW: it is nearly empty", "he": "לחיצה אחת רציפה על הבלמים: כל לחיצה נוספת מרוקנת את המצבר; JFS LOW: הוא כמעט ריק"}
+          {"en": "One steady push on the brakes: each new push empties the accumulator; JFS LOW: half of it is gone", "he": "לחיצה אחת רציפה על הבלמים: כל לחיצה נוספת מרוקנת את המצבר; JFS LOW: חצי ממנו נגמר"}
         ]},
         {"title": {"en": "SPLIT FLAPS", "he": "מדפים לא סימטריים"}, "steps": [
           {"en": "The jet rolls as the flaps move: flap switch — UP", "he": "המטוס מתגלגל כשהמדפים זזים: מתג המדפים — UP"},
           {"en": "Rolls on with the flaps up: hold it with the stick; a wider pattern", "he": "ממשיך להתגלגל והמדפים למעלה: להחזיק בסטיק; הקפה רחבה יותר"}
+        ]},
+        {"title": {"en": "JFS START FAULTS", "he": "תקלות בהתנעת ה־JFS"}, "steps": [
+          {"en": "JFS READY stays out after 10 s, the JFS sounds normal: go on, only the light has failed", "he": "JFS READY לא נדלקת אחרי 10 שניות וה־JFS נשמע תקין: להמשיך, רק הנורית תקולה"},
+          {"en": "The JFS does not start: JFS switch — OFF, 30 s, ON; pull the handle again", "he": "ה־JFS לא מופעל: מתג JFS — ‏OFF, ‏30 שניות, ON; למשוך שוב את הידית"},
+          {"en": "The JFS runs, the engine does not turn: throttle — OFF, ENG MASTER (that side) — OFF, then ON; start again", "he": "ה־JFS פועל והמנוע לא מסתובב: מצערת — ‏OFF, ‏ENG MASTER (אותו צד) — ‏OFF ואז ON; להתניע שוב"},
+          {"en": "Both accumulators empty: the ground crew pumps one up in 3 minutes", "he": "שני המצברים ריקים: צוות הקרקע ממלא אחד במשאבת יד תוך 3 דקות"}
+        ]},
+        {"title": {"en": "NO LIGHT-OFF, HUNG START, HOT START", "he": "המנוע לא ניצת, התנעה תקועה, התנעה חמה"}, "steps": [
+          {"en": "No light-off 30 s after IDLE: THROTTLE — OFF, let the JFS turn the engine 10 s, then IDLE", "he": "אין הצתה 30 שניות אחרי IDLE: מצערת — ‏OFF, לתת ל־JFS לסובב את המנוע 10 שניות, ואז IDLE"},
+          {"en": "RPM and FTIT stop rising below idle: THROTTLE — OFF, ENG MASTER — OFF, JFS — OFF", "he": "הסל\"ד וה־FTIT נעצרים מתחת לסרק: מצערת — ‏OFF, ‏ENG MASTER — ‏OFF, ‏JFS — ‏OFF"},
+          {"en": "FTIT rising fast through 580 °C: THROTTLE — OFF before 680 °C", "he": "ה־FTIT עולה מהר ועובר 580 °C: מצערת — ‏OFF לפני 680 °C"},
+          {"en": "FTIT back under 200 °C for 10 s: THROTTLE — IDLE; over 680 °C: no further start", "he": "ה־FTIT מתחת ל־200 °C במשך 10 שניות: מצערת — ‏IDLE; מעל 680 °C: לא מתניעים שוב"}
+        ]},
+        {"title": {"en": "CENTRAL COMPUTER FAILURE", "he": "תקלה במחשב המרכזי"}, "steps": [
+          {"en": "The HUD keeps the pitch ladder and the aircraft symbol: fly by the instruments", "he": "ב־HUD נשארים סולם העלרוד וסמל המטוס: לטוס לפי המכשירים"},
+          {"en": "30 s later: the test panel's button — PRESS", "he": "אחרי 30 שניות: הלחצן בלוח הבדיקות — ללחוץ"},
+          {"en": "It does not come back: LAND AS SOON AS PRACTICAL", "he": "לא חזר: נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "ATTITUDE CAUTION", "he": "התראת ATTITUDE"}, "steps": [
+          {"en": "Fly by the standby attitude indicator", "he": "לטוס לפי מד האופק של הגיבוי"},
+          {"en": "The HUD's ladder and the heading come from the AHRS", "he": "סולם העלרוד והכיוון ב־HUD מגיעים מה־AHRS"},
+          {"en": "The attitude hold is off; LAND AS SOON AS PRACTICAL", "he": "החזקת המצב כבויה; נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "AIR DATA FAILURE", "he": "תקלה בנתוני האוויר"}, "steps": [
+          {"en": "The altimeter and the airspeed stand still, or disagree with the standby ones: fly by the standby instruments", "he": "מד הגובה ומד המהירות קפואים או לא תואמים למכשירי הגיבוי: לטוס לפי מכשירי הגיבוי"},
+          {"en": "The standby airspeed is wrong too: hold attitude and power; ground speed and the radar altimeter", "he": "גם מד המהירות של הגיבוי שגוי: להחזיק מצב וכוח; מהירות קרקע ומד גובה מכ\"ם"},
+          {"en": "LAT STK LMT on: no more than half the stick's sideways travel", "he": "LAT STK LMT דולקת: עד חצי ממהלך הסטיק לצדדים"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
@@ -536,11 +592,11 @@
     "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-15I's two RPM readouts on the engine monitor display (f15_emd.gd: centres and radius as fractions of the glass's width and height) for the throttles' step, IDLE at 18 % RPM (the card's item, data/checklists/f15i.json). The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
     "pages.f15c.landing": "TO 1F-15A-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15C's 3D cockpit (modern-iaf/docs/research/f15baz.md §10.9)",
     "pages.f15c.weapons": "the Baz's stores, displays and keys (modern-iaf/docs/research/f15baz.md §2.3, §11): the shared weapons code's steps, without the pages, pods and bombs it lacks",
-    "pages.f15c.emergency": "TO 1F-15A-1 section III: the fire during the start, on take-off and in flight pp. 3-2, 3-8 and 3-17, the restart and the JFS-assisted restart pp. 3-12 and 3-13, the generators pp. 3-23 and 3-24, the runaway trim and the CAS p. 3-25, the transfer pump p. 3-21, utility circuit A pp. 3-30 to 3-32 (modern-iaf/docs/research/f15baz.md §10.11); leaving the jet, the straight-in landing with a flight control fault, the height for the ejection without a restart and what stays lit on the emergency generator (the 3D cockpit's) inferred",
+    "pages.f15c.emergency": "TO 1F-15A-1 section III: the start faults pp. 3-2 to 3-4, the air data computer, the attitude and the central computer pp. 3-26 to 3-28, the fire during the start, on take-off and in flight pp. 3-2, 3-8 and 3-17, the restart and the JFS-assisted restart pp. 3-12 and 3-13, the generators pp. 3-23 and 3-24, the runaway trim and the CAS p. 3-25, the transfer pump p. 3-21, utility circuit A pp. 3-30 to 3-32 (modern-iaf/docs/research/f15baz.md §10.11); leaving the jet, the straight-in landing with a flight control fault, the height for the ejection without a restart and what stays lit on the emergency generator (the 3D cockpit's) inferred",
     "gauges.f15c": "the right engine's RPM needle (it starts first), by its name in the model; the dial's radius from the model's build (tools/f15c/front.json)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
     "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",
-    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
+    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the start faults, the central computer, the INS and the air data computer, the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
   },
   "footnotes": {
     "oa_llrm": "OurAirports, Ramon Airbase (LLRM), frequencies, https://ourairports.com/airports/LLRM/",

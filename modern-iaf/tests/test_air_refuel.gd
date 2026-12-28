@@ -11,7 +11,7 @@
 #   - The tanker is a friendly contact on the radar's units.
 #   - The notebook's AIR REFUEL tab (training.md §11) only with a tanker; its items tick: MASTER ARM OFF and the door
 #     open (BEFORE CONTACT), the contact, the door closed (AFTER REFUELLING).
-#   - JET=f15i: the Ra'am's four-ship instead (its Scramble mission hatzerim_free in the air; its receptacle in the
+#   - JET=f15i or f15c: the Ra'am's or the Baz's four-ship instead (its Scramble in the air; its receptacle in the
 #     left wing root, its card's SLIPWAY items; its READY light, not the F-16's three lamps).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_air_refuel.gd --log-file <temp>
@@ -37,10 +37,14 @@ func run() -> void:
 		return
 	s.language = "en"
 	var fly_gd = load("res://flight/fly.gd")
-	if _env("JET", "") == "f15i":
-		# The Ra'am's four-ship: its Scramble mission from Hatzerim, in the air over Ramon (the card: the mission's unit).
-		var fc := {"flight": 4, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
-		check(fly_gd.prepare_free(sim_mission("hatzerim_free"), fc), "the Ra'am's Scramble four-ship")
+	var f15: Array = {"f15i": ["Hatzerim", "hatzerim_free"], "f15c": ["TelNof", "tel_nof_free"]}.get(
+		_env("JET", ""), []
+	)
+	if not f15.is_empty():
+		# An F-15's four-ship: its Scramble mission, in the air over Ramon (the card: the mission's unit).
+		s.sim_jet = _env("JET", "")
+		var fc := {"flight": 4, "area": "Ramon", "home": f15[0], "seed": 7, "start": "air"}
+		check(fly_gd.prepare_free(sim_mission(f15[1]), fc), "the F-15's Scramble four-ship")
 		s.free_combat = fc
 		change_scene_to_file("res://shared/terrain/terrain_view.tscn")
 		_lamps = false
@@ -274,9 +278,10 @@ func _wingmen(tv: Node, tk: Node) -> void:
 	await _shot_down(tv, tk)
 	for m in tv.ai._ai_members:
 		if not m[1].player:
-			# Full when it left the boom; the engine has burnt some since (about 0.7 kg/s).
+			# Full when it left the boom; the engine has burnt some since (about 0.7 kg/s, the Ra'am's
+			# two about 1).
 			check(
-				m[1].pilot.flight.fuel_room() < 150.0,
+				m[1].pilot.flight.fuel_room() < 300.0,
 				"#%d full (%.0f kg room)" % [int(m[0]), m[1].pilot.flight.fuel_room()]
 			)
 

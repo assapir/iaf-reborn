@@ -159,4 +159,12 @@ Without hydraulic or electrical power the air closes the speed brake. If it stay
 - *The air data computer.* OFF flags show on the airspeed indicator, the altimeter and the vertical speed indicator, and the gear's light and tone come on. Fly by the standby instruments#to[pages 3-26 and 3-27].
 - *The central computer.* The HUD keeps the pitch ladder, the aircraft symbol and the gun's reticle. The raw ILS and TACAN indications stay good#to[page 3-28].
 
-#in-sim[A hit can take the instruments or the HUD. #term("Not modelled"): the failure of one computer.]
+#in-sim[
+  - *A simulated central computer failure* #then[the HUD keeps the pitch ladder, the aircraft symbol and, in the gun mode, the reticle.] Fly by the instruments and press #row("BAZ_BIT_INIT") after 30 seconds (the button and the time are inferred): the computer starts again.
+  - *A simulated attitude failure* #then[the ATTITUDE caution and no velocity vector on the HUD.] The attitude and the heading come from the AHRS. The attitude hold lets go.
+  - *A simulated air data computer failure* #then[the main airspeed indicator, the altimeter and the vertical speed indicator stand still with their OFF flags, the gear handle's light and tone come on, and the HUD keeps the ladder and the heading scale.] The standby instruments are right.
+  - *Simulated blocked pitot probes* #then[every airspeed goes on as if the pressure had not changed: too high in a climb, too low in a descent.] Fly attitude and power (the failure's form is inferred).
+  - A hit can take the instruments or the HUD.
+  - *#term("Not modelled").* The effect on the inlets, the cabin air and the altitude hold's own error.
+]
+

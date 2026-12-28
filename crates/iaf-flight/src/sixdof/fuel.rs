@@ -233,6 +233,8 @@ const F15C_TANK1: f64 = 4_250.0;
 const F15C_WING: f64 = 3_225.0;
 /// The FUEL LOW sensors in the left and right feed tanks, lb (TO 1F-15E-1 p. 1-15).
 const F15_LOW_LB: [f64; 2] = [540.0, 960.0];
+/// Tank 1's float switch, lb: the external tanks refuel above it (p. 1-16).
+const F15_FLOAT_LB: f64 = 1_560.0;
 /// Tank 1 transfers alone until it has given this much, lb: the "CG kick" (p. 1-10).
 const F15_CG_KICK_LB: f64 = 200.0;
 /// The internal transfer pumps' rate into the feed tanks, all together, and the gravity transfer's without them, lb/h
@@ -512,19 +514,37 @@ impl Tanks {
         fed > 0.0 || lb <= 0.0
     }
 
-    /// `lb` of air or ground refuelling: the internal tanks first, then the CFTs, the external wing tanks and the
-    /// centreline tank, but those at STOP REFUEL (p. 1-17); the rest does not fit.
+    /// `lb` of air refuelling (pp. 1-16, 1-17): the internal tanks and the CFTs fill at once; tank 1's float switch
+    /// holds the external tanks back until it is above [`F15_FLOAT_LB`], but not at ORIDE; a tank at STOP REFUEL
+    /// stays as it is. The tanks that fill share the flow by their room (inferred); the rest does not fit.
     pub fn refuel_f15(&mut self, lb: f64, sw: &F15Fuel) {
-        let mut left = self.f15_put(lb.max(0.0));
-        for (level, on) in [(CFT, sw.ctl[SW_CFT] != STOP_REFUEL), (EXT, sw.ctl[SW_WING] != STOP_REFUEL)] {
-            for s in [L, R] {
-                let put = if on { left.min(self.cap[level][s] - self.lb[level][s]).max(0.0) } else { 0.0 };
-                self.lb[level][s] += put;
-                left -= put;
+        let mut left = lb.max(0.0);
+        // A few passes: one that lifts the float switch, or fills a group, leaves its rest to the next.
+        for _ in 0..8 {
+            let open = |i: usize| sw.ctl[i] != STOP_REFUEL;
+            let ext = sw.ar_oride || self.lb[FUSELAGE][L] + self.lb[FUSELAGE][R] > F15_FLOAT_LB;
+            let side = |t: &Self, l: usize, s: usize, on: bool| if on { t.cap[l][s] - t.lb[l][s] } else { 0.0 };
+            let (cft, wing) = (open(SW_CFT), ext && open(SW_WING));
+            let room = [
+                self.f15_room(),
+                side(self, CFT, L, cft),
+                side(self, CFT, R, cft),
+                side(self, EXT, L, wing),
+                side(self, EXT, R, wing),
+                if ext && open(SW_CTR) { self.ctr_cap - self.ctr } else { 0.0 },
+            ]
+            .map(|r| r.max(0.0));
+            let all: f64 = room.iter().sum();
+            if left <= 0.0 || all <= 0.0 {
+                break;
             }
-        }
-        if sw.ctl[SW_CTR] != STOP_REFUEL {
-            self.ctr += left.min(self.ctr_cap - self.ctr).max(0.0);
+            let share = (left / all).min(1.0);
+            let _ = self.f15_put(room[0] * share);
+            for (r, (l, s)) in room[1..5].iter().zip([(CFT, L), (CFT, R), (EXT, L), (EXT, R)]) {
+                self.lb[l][s] += r * share;
+            }
+            self.ctr += room[5] * share;
+            left -= all * share;
         }
     }
 
@@ -570,7 +590,7 @@ mod tests {
         assert_eq!(t.lb[CFT], [0.0; 2]);
         sw.set("fuel_cft", STOP_TRANS as i8);
         t.refuel_f15(2_000.0, &sw);
-        assert!(t.lb[CFT][L] > 900.0);
+        assert!(t.lb[CFT][L] > 300.0, "filled with the internal tanks");
     }
 
     #[test]
@@ -745,6 +765,33 @@ mod tests {
         assert!(!u.f15_bingo(&b));
         u.fill(1_200.0);
         assert_eq!(u.f15_low(), [false, true]);
+    }
+
+    #[test]
+    fn the_float_switch_holds_the_external_tanks_back() {
+        let empty = || {
+            let mut t = Tanks::f15e(22_665.0);
+            t.set(2.0 * F15_EXT_TANK_LB, F15_EXT_TANK_LB, 0.0);
+            t
+        };
+        let mut sw = F15Fuel::default();
+        let mut t = empty();
+        t.refuel_f15(1_500.0, &sw);
+        assert_eq!((t.lb[EXT], t.ctr), ([0.0; 2], 0.0));
+        assert!((t.total() - 1_500.0).abs() < 1e-6);
+        // A second's flow at a time: the external tanks start with tank 1 above 1,560 lb.
+        while t.lb[EXT][L] == 0.0 {
+            assert!(t.total() < 12_000.0, "the external tanks fill");
+            t.refuel_f15(50.0, &sw);
+        }
+        assert!(t.lb[FUSELAGE][L] + t.lb[FUSELAGE][R] > F15_FLOAT_LB && t.ctr > 0.0);
+        // ORIDE leaves the float switch out.
+        sw.ar_oride = true;
+        let mut t = empty();
+        t.refuel_f15(1_500.0, &sw);
+        assert!(t.lb[EXT][L] > 0.0 && t.ctr > 0.0);
+        t.refuel_f15(60_000.0, &sw);
+        assert!((t.total() - t.capacity()).abs() < 1e-6, "all full");
     }
 
     #[test]

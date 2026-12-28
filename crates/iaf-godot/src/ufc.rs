@@ -122,6 +122,8 @@ fn air_of(d: &VarDictionary) -> Air {
             degraded: flag(2),
             airborne: get(d, "airborne").unwrap_or(false),
         },
+        ins_out: get(d, "ins_out").unwrap_or(false),
+        attitude: [num(d, "pitch").unwrap_or_default(), num(d, "roll").unwrap_or_default()],
         kcas: num(d, "kcas").unwrap_or_default(),
         steer: small("steer_mode").unwrap_or_default(),
         ktas: num(d, "ktas").unwrap_or_default(),
@@ -226,7 +228,8 @@ impl IafUfc {
 
     /// The F-15I's frame (`Ufc::f15_step`, `dt` s; `nav` as f15_lines): the INS, the TACAN fix, the IFF's phasing.
     /// Returns {offset: Vector2(e, n) m (where the steering and displays put the jet less the truth), title (the
-    /// alignment's HUD titling), source (PP keeping: INS, MN, TCN, A/D), mode4_caution, mode3 (the code replied),
+    /// alignment's HUD titling), source (PP keeping: INS, MN, TCN, A/D), mode4_caution, m4_light
+    /// and m4_audio (the REPLY light and tone), mode3 (the code replied),
     /// emergency, bst: Vector2(az, el) the NAV FLIR boresight (mr), navigating (the INS navigates: `ins::Align`)}.
     #[func]
     fn f15_step(&mut self, dt: f64, nav: VarDictionary) -> VarDictionary {
@@ -237,6 +240,7 @@ impl IafUfc {
         vdict! {
             "offset" => Vector2::new(o[0] as f32, o[1] as f32), "title" => self.ufc.f15_ins_title(&a.align),
             "source" => f.ins.source.name(), "mode4_caution" => f.iff.mode4_caution(),
+            "m4_light" => f.iff.reply_light(), "m4_audio" => f.iff.reply_audio(),
             "mode3" => i64::from(self.ufc.f15_mode3()), "emergency" => f.iff.emergency,
             "bst" => Vector2::new(f.bst[0] as f32, f.bst[1] as f32), "navigating" => a.align.navigating(),
         }
@@ -442,6 +446,14 @@ impl IafUfc {
                 }
             }
         }
+    }
+
+    /// The Morse ident of the base `name`'s localizer (`ils`) or TACAN (`iaf_avionics::ident`), one loop of 16-bit mono
+    /// samples at 8 kHz; empty for a place without one.
+    #[func]
+    fn station_ident(name: GString, ils: bool) -> PackedByteArray {
+        let s = iaf_avionics::ident::samples(&name.to_string(), ils);
+        s.iter().flat_map(|v| v.to_le_bytes()).collect()
     }
 
     /// The voice warning silence pushbutton at `tod` (s of the day): the voice warnings and tones silenced a minute.

@@ -96,7 +96,7 @@
 "lamp_twd_handoff_0": {"click": [264, 0, 0]},
 "lamp_twd_test_0": {"click": [264, 4, 0]},
 "SW_MAN_TF_FLYUP": {"system": "man_flyup", "modelled": 0},
-"SW_ENG_CONT": {"modelled": 0},
+"SW_ENG_CONT": {"system": "sys:eng_cont", "guard_puts": true, "modelled": 0},
 "MODE_50_knob": {"system": "cmds_mode"},
 "PRGM_50_knob": {"system": "cmds_prgm"},
 "CH_50_switch": {"system": "cmds_ch"},

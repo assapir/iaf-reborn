@@ -16,5 +16,5 @@ The F-15C's test panel is on the left console. A knob, #row("BAZ_BIT_SEL"), sele
 
 #in-sim[
   - *The tests* run from the BIT page of the colour display, which lists the systems and their results (@displays). A test that ends NO GO lights AV BIT.
-  - *#term("Not modelled").* The test panel's knob and button; the central computer's failures.
+  - *#term("Not modelled").* The test panel's knob. A failure of the central computer is in @emergency-air-data.
 ]

@@ -120,6 +120,8 @@ pub struct Airframe {
     /// How the receptacle's door opens, as drawn on the model (shared/aircraft/ar_door.gd): `slipway` (the F-16's: its
     /// aft end down into the fuselage) or `up` (the F-35's: up about its aft edge); none: `slipway`.
     pub receptacle_door: Option<String>,
+    /// Slipway lights and a receptacle floodlight, on with the door open (ar_door.gd): the F-15s.
+    pub receptacle_lights: Option<bool>,
     /// The cursor keys move the designated ground point with the TSD commanded, or the HUD in an A/G mode
     /// (player_weapons.gd `eo_pan`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

@@ -134,3 +134,19 @@ With a hydraulic or electrical failure the air closes the speed brake. If it wil
   - Damage to the brakes #sym.arrow.r *the brakes key does nothing: no speed brake and no wheel brakes.*
   - #term("Not modelled"): the boarding steps.
 ]
+
+=== Air data, attitude and computer failures <emergency-air-data>
+#state("part")
+
+- *The air data computer.* The vertical speed indicator freezes or shows OFF, the gear handle's warning light comes on, and in the air the gear's warning tone. The inlets, the pitch ratio, the altitude hold, the total temperature, mode C, the lead computing gyro, the steering and the HUD, all but its pitch ladder and heading scale, can be wrong. Fly by the standby instruments#to[section III, "ADC failure", pages 3-26 and 3-27].
+- *The #term("INS").* The ATTITUDE caution shows. With the INS as the attitude source, OFF stands beside INS and an X on the ADI. Select the source that is still good and watch the standby attitude indicator. The central computer goes to the air data mode (A/D) for the present position#to[section III, "INS failure" and "Air data (A/D) mode", page 3-27].
+- *The central computer.* The displays and the HUD change to their backup formats. The radios, the TACAN, the ILS and the IFF stay. Of the weapons, the AIM-9 at the boresight, the AIM-7 on the flood antenna and the gun's fixed cross stay#to[section III, "Display format changes with CC failure", pages 3-28 to 3-28B].
+
+#in-sim[
+  - *A simulated central computer failure* #then[the left #term("MPD") shows the air-to-air radar, the MPCD the ADI and the right MPD the TEWS (@displays); the HUD draws its back-up mode (@hud).] Fly by the standby instruments and press #row("CC_RESET") after 30 seconds (inferred): the computer starts again.
+  - *A simulated attitude failure* #then[the ATTITUDE caution, an X on the ADI format, OFF beside INS, and no velocity vector on the HUD.] The attitude, the heading and the HUD's ladder come from the AHRS, and the present position goes on with the air data (A/D, @navigation). The attitude hold lets go.
+  - *A simulated air data computer failure* #then[the main airspeed indicator, the altimeter and the vertical speed indicator stand still with their OFF flags, the gear handle's light and tone come on, and the HUD keeps the ladder and the heading scale.] The standby instruments are right.
+  - *Simulated blocked pitot probes* #then[every airspeed goes on as if the pressure had not changed: too high in a climb, too low in a descent.] Fly attitude and power (the failure's form is inferred).
+  - A hit can take the instruments or the HUD.
+  - *#term("Not modelled").* The effect on the inlets, the cabin air and the altitude hold's own error.
+]

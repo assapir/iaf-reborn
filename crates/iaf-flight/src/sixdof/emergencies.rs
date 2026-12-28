@@ -7,6 +7,7 @@
 //! Engines count as in [`super::twin`]: [`RIGHT`] 0, [`LEFT`] 1.
 
 use super::failures::Failure;
+use super::start_faults::{self, StartFaults};
 use super::twin::LEFT;
 use serde::{Deserialize, Serialize};
 
@@ -28,6 +29,9 @@ pub struct Spec {
     pub brakes: Accumulator,
     /// A split flap's rolling moment coefficient, one flap down and the other up.
     pub split_flap_cl: f64,
+    pub start: start_faults::Spec,
+    /// A CC RESET works this long after the central computer failed.
+    pub cc_fault_s: f64,
 }
 
 /// The AMAD fire: the extinguisher's time to put it out; a fire the generator feeds comes back this long after; left
@@ -228,6 +232,14 @@ pub struct Emergencies {
     pull_s: f64,
     /// The compressor's bangs so far.
     bangs: u32,
+    /// The start's faults.
+    pub start: StartFaults,
+    /// The central computer failed this long ago; it works again after its RESET.
+    cc_s: Option<f64>,
+    /// The INS's attitude and velocities failed; the air data computer; the pitot-static probes blocked.
+    pub ins: bool,
+    pub adc: bool,
+    pub pitot: bool,
 }
 
 impl Emergencies {
@@ -259,6 +271,11 @@ impl Emergencies {
             Failure::Tank1Pump => self.tank1 = true,
             Failure::GearLeg(n) => self.leg = Some(n.min(2)),
             Failure::AntiSkid => self.anti_skid = true,
+            Failure::Start(n) => self.start.arm(n),
+            Failure::CentralComputer => self.cc_s = Some(0.0),
+            Failure::Attitude => self.ins = true,
+            Failure::AirData(0) => self.adc = true,
+            Failure::AirData(_) => self.pitot = true,
             _ => {}
         }
     }
@@ -270,6 +287,7 @@ impl Emergencies {
             self.engine_step(p, i, k, dt);
         }
         self.pump_step(p, i, dt);
+        self.cc_s = self.cc_s.map(|s| s + dt);
         // A bleed air leak left alone spreads to the other side's duct.
         for k in 0..2 {
             if self.e[k].leak_s >= p.bleed_spread_s {
@@ -416,6 +434,8 @@ impl Emergencies {
             Failure::BleedLeak(_) => self.e.iter().any(|e| e.leaking),
             Failure::Cooling => self.uncooled || self.radar_hot,
             Failure::GearLeg(_) => self.leg.is_some(),
+            Failure::Start(n) => self.start.now(n),
+            Failure::CentralComputer => self.cc_s.is_some(),
             _ => return None,
         })
     }
@@ -435,7 +455,17 @@ impl Emergencies {
 
     /// Engine `k` failed for good.
     pub fn dead(&self, k: usize) -> bool {
-        self.e[k].dead
+        self.e[k].dead || self.start.dead(k)
+    }
+
+    /// The central computer failed.
+    pub fn cc_failed(&self) -> bool {
+        self.cc_s.is_some()
+    }
+
+    /// The CC RESET button: the computer works again once its fault is over ([`Spec::cc_fault_s`]).
+    pub fn cc_reset(&mut self, p: &Spec) {
+        self.cc_s = self.cc_s.filter(|s| *s < p.cc_fault_s);
     }
 
     /// Engine `k` flamed out for want of fuel since the last call.
@@ -461,7 +491,7 @@ impl Emergencies {
         match self.e[k].surge {
             Surge::Stalled { .. } => Some(p.stall.ftit_c[0]),
             Surge::Stagnated(_) => Some(p.stall.ftit_c[1]),
-            Surge::None => self.e[k].hot.then_some(p.overtemp.ftit_c),
+            Surge::None => self.e[k].hot.then_some(p.overtemp.ftit_c).or(self.start.ftit_c(k)),
         }
     }
 

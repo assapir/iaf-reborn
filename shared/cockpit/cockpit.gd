@@ -104,6 +104,9 @@ var nav := {}
 var vv_caged := false
 ## Ours, the F-15I: the central computer failed (the HUD's back-up mode, TO p. 1-82).
 var cc_failed := false
+## The F-15s' air data computer or INS failed (IafFlight.instruments): the HUD, the ADI and the HSI drop its values.
+var adc_out := false
+var ins_out := false
 var on_mfd_event: Callable
 var on_flir: Callable
 ## The RWR copy (FUN_00446200 → state+0xe80..: the first `count` slots): [{type, pos: Vector2, launch, active}].
@@ -768,6 +771,9 @@ func _ufc15_nav() -> Dictionary:
 		n.black_hot = bool(nav.get("black_hot", false))
 	n.ins_mode = state.get("ins_mode", [false, false])
 	n.airborne = bool(state.get("airborne", false))
+	n.ins_out = ins_out
+	n.pitch = float(state.get("pitch", 0.0))
+	n.roll = float(state.get("roll", 0.0))
 	n.dlvry = ag_dlvry
 	n.ret_mr = depr_mr
 	return n
@@ -916,7 +922,7 @@ func hud_panel_input() -> Dictionary:
 	if pcd != null:  # the F-35I's helmet has no HUD control panel
 		return {}
 	if mpd != null and not f15e():  # the F-15C's HUD has none of the F-15E's windows
-		return {}
+		return {"backup": cc_failed, "adc_out": adc_out, "ins_out": ins_out}
 	if mpd != null:  # ours, the Ra'am's: its nav pod's cues and the F-15E HUD's windows
 		vv_caged = ClassDB.class_call_static("IafRealHud", "cage_kept", vv_caged, int(weapons.get("hud_mode", 0)))
 		var p := {
@@ -925,6 +931,8 @@ func hud_panel_input() -> Dictionary:
 			"vv_caged": vv_caged,
 			"in_cmd": bool(mpd.state(0).hud_cmd),
 			"backup": cc_failed,
+			"adc_out": adc_out,
+			"ins_out": ins_out,
 			"trng": mpd.trng(),
 		}
 		if bool(mpd.vtrs().recording.hud):  # the HUD's recording cue, the clock time

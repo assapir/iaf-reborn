@@ -383,6 +383,20 @@ impl F15Brakes {
         self.pressed = on;
     }
 
+    /// The JFS handle takes one of the two accumulators, half of what they hold. False: too little left to turn the JFS.
+    pub fn jfs_start(&mut self, a: &super::emergencies::Accumulator) -> bool {
+        let one = a.applications / 2.0;
+        let ok = a.applications - self.used >= one;
+        self.used += if ok { one } else { 0.0 };
+        ok
+    }
+
+    /// The ground crew's hand pump on the accumulators for `dt` s, one of them in `pump_s`.
+    pub fn hand_pump(&mut self, a: &super::emergencies::Accumulator, pump_s: f64, dt: f64) {
+        self.used = (self.used - 0.5 * a.applications * dt / pump_s).max(0.0);
+        self.spent &= self.used > a.applications;
+    }
+
     /// The braking at pedal travel `pedal` (0…1) against the anti-skid's (the `Wheels::brake` to use): NORM the
     /// pedal's; PULSER [`PULSER_K`] of it; OFF and the emergency brakes the pedal's until the wheels lock, then the
     /// sliding tyre's (TO 1F-15E-1 p. 1-22: "emergency brakes may feel more sensitive than normal brakes because

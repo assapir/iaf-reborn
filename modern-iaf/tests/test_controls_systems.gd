@@ -124,9 +124,11 @@ func _ground(tv: Node, id: String) -> void:
 	_click("SW_ENG_CONT")
 	check(_shown("SW_ENG_CONT") == 0.0 and _shown("SW_ENG_CONT_COVER") == 1.0, "%s: its guard lifts first" % id)
 	_click("SW_ENG_CONT")
-	check(_shown("SW_ENG_CONT") == 1.0, "%s: ENG CONT to SEC" % id)
+	check(_shown("SW_ENG_CONT") == 1.0 and tv.flight.switch("eng_cont") == 1, "%s: ENG CONT to SEC" % id)
+	await frames(3)
+	check(_c3d._lamp_on("caution_sec"), "%s: the SEC caution lights" % id)
 	_click("SW_ENG_CONT_COVER")
-	check(_shown("SW_ENG_CONT") == 0.0, "%s: the guard shut puts it to PRI" % id)
+	check(_shown("SW_ENG_CONT") == 0.0 and tv.flight.switch("eng_cont") == 0, "%s: the guard shut puts it to PRI" % id)
 	# MPO: held, the override; let go, none; Alt+M held shows it.
 	_ctl.press(_r("SW_MPO"))
 	check(tv.mpo and _shown("SW_MPO") == 1.0, "%s: MPO held overrides" % id)

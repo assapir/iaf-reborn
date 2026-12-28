@@ -402,6 +402,23 @@ both in `modern-iaf/data/music/`.
 - **Licence:** our own work, CC BY-SA 4.0 (`modern-iaf/data/music/LICENCE.txt`). The game ships the rendered audio,
   not the SoundFont.
 
+### 1.13 The stations' identification
+The headset has the localizer's and the TACAN's Morse letters (`iaf_avionics::ident`, played by `flight_sounds.gd`
+`_nav_tones`): the localizer on 1020 Hz, the TACAN on 1350 Hz, sent once for each three of the localizer's[^aim-ident].
+The localizer repeats every 10 s and the TACAN every 30 s, at about seven words a minute (inferred, inside the 30 s and
+40 s that a national regulation allows at most[^caab-ident]). The letters are inferred: the bases' real ones are not
+public, so a TACAN sends two letters from the base's ICAO indicator and a localizer an I before them.
+
+- **The localizer** is heard within 18 NM of the runway to 10° of its course and within 10 NM to 35° (inferred): in the
+  F-15s with an ILS steer mode selected ("during ILS operation", TO 1F-15E-1 p. 1-132), in the F-16s with their ILS
+  knob on.
+- **The TACAN** is the station tuned, in its reach.
+- **The levels** are the ILS and TACAN volume knobs'; the Baz's panel has no TACAN volume, so it stays at full.
+- **The mode 4 reply tone** (the F-15s' reply switch at AUDIO, TO 1F-15E-1 p. 1-121) is 1,000 Hz (inferred).
+
+Tests: `ident.rs`, `airbase.rs` `the_localizer_reaches_18_miles_on_its_course_and_10_beside_it`,
+`modern-iaf/tests/test_station_tones.gd`.
+
 ## 2. Earlier voice chains (2–8 November 2026, replaced)
 E1b (2 November) and E1c (3–8 November) made the voices with Piper text to speech and its `radio_voice.py`
 (removed on 9 November; in the history). The user's verdict of 3 November on them: Betty was not intense like the real
@@ -1041,3 +1058,8 @@ music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md)
     3 December 2026, https://alonpereg.co.il/ראשוני-סולו-פוגה
 [^pereg-a4]: Alon Pereg (IAF lieutenant colonel, reserve), "סולו ראשון במטוס עיט", Markia Shchakim, 10 June 2022,
     read 3 December 2026, https://sky-high.co.il/2022/06/10/סולו-ראשון-במטוס-עיט/
+[^aim-ident]: FAA, *Aeronautical Information Manual*, chapter 1, section 1, the DME's identification (second-hand,
+    from a search engine's quote): https://www.faa.gov/air_traffic/publications/atpubs/aip_html/chap1_section_1.html
+[^caab-ident]: Civil Aviation Authority of Botswana, *Civil Aviation (Radio Navigation Aids) Regulations*, 2022
+    (second-hand, from a search engine's quote):
+    https://www.caab.co.bw/wp-content/uploads/CIVIL-AVIATION-RADIO-NAVIGATION-AIDS-REGULATIONS-2022.pdf

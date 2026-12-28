@@ -171,7 +171,9 @@ func draw_format(s: float) -> void:
 		if bool(d.get("fixed", false)):  # a scope of its own: no push buttons, menus or commanded marks
 			end()
 			return
-		if cockpit.f15e():
+		if bool(d.get("backup", false)):  # no menus nor recording cues (TO 1F-15E-1 p. 3-28A)
+			pass
+		elif cockpit.f15e():
 			legend_pb(11, "M")
 			_record_cues(id)
 		else:

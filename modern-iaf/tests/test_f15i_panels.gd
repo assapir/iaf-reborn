@@ -22,6 +22,7 @@ func run() -> void:
 	await _vtrs(tv)
 	await _intercom(tv)
 	await _fuel(tv)
+	await _jfs(tv)
 	await _flight_and_compass(tv)
 	await _cockpit_parts(tv)
 	await _autopilot(tv)
@@ -112,12 +113,39 @@ func _fuel(tv: Node) -> void:
 	check(bool(fm.f15_systems().xfer_pump), "XFER PUMP")
 
 
+## A JFS that does not start (TO 1F-15E-1 p. 3-2A): the handle again after 30 s with its switch at OFF; the running
+## engines' hydraulics keep its accumulators full (JFS LOW out), and a JFS with its READY light failed runs with the
+## light dark.
+func _jfs(tv: Node) -> void:
+	var fm = tv.flight
+	var runs := func() -> bool: return bool(fm.twin_power().get("jfs_gen", false))
+	var ready := func() -> bool: return bool(tv.cockpit_3d.lamps_lit.get("jfs_run", false))
+	check(tv.addon.start_failure("jfs_no_start") == "", "a start fault can be flown")
+	fm.set_switch("eng_master_r", 1)
+	fm.set_switch("jfs_switch", 1)
+	check(fm.start_step("starter_r") == "", "the handle pulled")
+	await fly(tv, 5.0)
+	check(not runs.call(), "the JFS does not start")
+	check(not "JFS LOW" in fm.f15_cautions(), "JFS LOW out: the utility system charges the accumulators")
+	fm.set_switch("jfs_switch", 0)
+	await fly(tv, 32.0)
+	check(tv.addon.start_failure("jfs_ready") == "", "the READY light failed")
+	fm.set_switch("jfs_switch", 1)
+	fm.start_step("starter_r")
+	await fly(tv, 5.0)
+	check(runs.call() and not ready.call(), "the second start runs, READY dark")
+	fm.set_switch("jfs_switch", 0)
+	await fly(tv, 5.0)
+	check(not runs.call(), "the JFS off")
+
+
 func _emergency_ar(tv: Node) -> void:
 	var fm = tv.flight
 	_put(tv, "EMER_AR_GUARD", 1.0)
 	_put(tv, "EMER_AR", 1.0)
 	await fly(tv, 0.3)
 	check(int(fm.switch("emer_ar")) == 1 and tv.refuel_door, "EMERGENCY AIR REFUELING: the door blown open")
+	check(tv.aircraft.has_node("ArDoor/Lights"), "the slipway lights and the receptacle's floodlight")
 	tv._press([296, -1, 0])
 	check(tv.refuel_door, "and it stays open")
 	_put(tv, "SLIPWAY", 2.0)

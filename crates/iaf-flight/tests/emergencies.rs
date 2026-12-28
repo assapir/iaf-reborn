@@ -459,3 +459,216 @@ fn a_landing_on_two_legs_ends_stopped_and_whole() {
         }
     }
 }
+
+/// A cold jet on the ground, its JFS switch ON.
+struct Cold(SixDof);
+
+impl Cold {
+    fn new(jet: &str, f: Option<Failure>) -> Cold {
+        let ini = iaf_formats::ini::Ini::parse(b"[X]\nMaxRollRate=308\n");
+        let params = Params::from_section(ini.section("X").unwrap());
+        let st = Start {
+            position: Vec3::ZERO,
+            pitch: 0.0,
+            roll: 0.0,
+            heading: 0.0,
+            velocity: Vec3::ZERO,
+            airborne: false,
+            engine_on: false,
+        };
+        let mut c = Cold(SixDof::start(params, Envelope::parse(b""), jets::by_type(jet).unwrap(), st));
+        c.0.set_ground_height(0.0);
+        if let Some(f) = f {
+            c.0.failures.start(f);
+        }
+        c.0.set_switch("jfs_switch", 1);
+        c.run(0.5);
+        c
+    }
+
+    fn run(&mut self, s: f64) {
+        (0..(s * 60.0) as usize).for_each(|_| self.0.step(1.0 / 60.0));
+    }
+
+    fn step(&mut self, step: &str) {
+        assert_eq!(self.0.start_step(step), Ok(()), "{step}");
+    }
+
+    /// The right engine turned to its light-off and the throttle to IDLE.
+    fn light(&mut self) {
+        self.step("starter_r");
+        self.run(20.0);
+        self.step("engine_r");
+    }
+
+    fn right(&self) -> (f64, bool) {
+        let e = &self.0.engines()[1];
+        (e.rpm, e.running)
+    }
+
+    fn now(&self, n: u8) -> bool {
+        self.0.failures.now(Failure::Start(n))
+    }
+}
+
+#[test]
+fn the_jfs_starts_on_its_two_accumulators() {
+    for jet in F15S {
+        let mut c = Cold::new(jet, None);
+        let low = |c: &Cold| c.0.f15().unwrap().brakes.used >= 5.0;
+        c.step("starter_r");
+        assert!(low(&c), "{jet}: one used");
+        c.0.set_switch("jfs_switch", 0);
+        c.run(1.0);
+        c.0.set_switch("jfs_switch", 1);
+        c.step("starter_r");
+        c.0.set_switch("jfs_switch", 0);
+        c.run(1.0);
+        c.0.set_switch("jfs_switch", 1);
+        assert_eq!(c.0.start_step("starter_r"), Err("jfs_accumulator"), "{jet}: both empty");
+        c.run(185.0);
+        c.step("starter_r");
+        c.run(20.0);
+        c.step("engine_r");
+        c.run(40.0);
+        assert!(c.right().1 && !low(&c), "{jet}: the hand pump gave one, the engine charges them");
+    }
+}
+
+#[test]
+fn a_jfs_that_does_not_start_or_engage_works_after_the_steps() {
+    for jet in F15S {
+        let mut c = Cold::new(jet, Some(Failure::Start(0)));
+        c.step("starter_r");
+        c.run(12.0);
+        assert!(!c.0.twin_sys.jfs_run && c.right().0 == 0.0 && c.now(0), "{jet}");
+        c.0.set_switch("jfs_switch", 0);
+        c.run(31.0);
+        c.0.set_switch("jfs_switch", 1);
+        c.step("starter_r");
+        c.run(12.0);
+        assert!(c.0.twin_sys.jfs_run && c.right().0 > 10.0 && !c.now(0), "{jet}: the second start");
+        let mut c = Cold::new(jet, Some(Failure::Start(1)));
+        c.light();
+        assert!(c.0.failures.em.start.ready_out() && c.now(1), "{jet}: the start goes on without the light");
+        c.run(40.0);
+        assert!(c.right().1);
+        let mut c = Cold::new(jet, Some(Failure::Start(2)));
+        c.step("starter_r");
+        c.run(12.0);
+        assert!(c.0.twin_sys.jfs_run && c.right().0 == 0.0 && c.now(2), "{jet}: it runs and turns nothing");
+        c.step("starter_r");
+        c.run(5.0);
+        assert!(c.right().0 == 0.0);
+        c.0.set_switch("eng_master_r", 0);
+        c.run(1.0);
+        c.0.set_switch("eng_master_r", 1);
+        c.step("starter_r");
+        c.run(12.0);
+        assert!(c.right().0 > 10.0 && !c.now(2), "{jet}: the master cycled");
+    }
+}
+
+#[test]
+fn no_light_a_hung_and_a_hot_start_end_with_the_throttle_at_off() {
+    for jet in F15S {
+        let mut c = Cold::new(jet, Some(Failure::Start(3)));
+        c.light();
+        c.run(25.0);
+        assert!(c.right().0 < 19.0 && c.now(3), "{jet}: no light-off");
+        c.step("cutoff_r");
+        c.run(4.0);
+        c.step("engine_r");
+        c.run(25.0);
+        assert!(!c.right().1, "{jet}: too soon");
+        c.step("cutoff_r");
+        c.run(11.0);
+        assert!(!c.now(3) && c.right().0 > 17.0, "{jet}: the JFS turns it");
+        c.step("engine_r");
+        c.run(30.0);
+        assert!(c.right().1, "{jet}: lit");
+
+        let mut c = Cold::new(jet, Some(Failure::Start(4)));
+        c.light();
+        c.run(60.0);
+        assert!((c.right().0 - 40.0).abs() < 0.1 && !c.right().1 && c.now(4), "{jet}: hung");
+        c.step("cutoff_r");
+        c.0.set_switch("eng_master_r", 0);
+        c.run(1.0);
+        assert!(!c.now(4), "{jet}");
+
+        let mut c = Cold::new(jet, Some(Failure::Start(5)));
+        c.light();
+        c.run(10.0);
+        let rising = c.0.forced_ftit_c(RIGHT).unwrap();
+        assert!(rising > 200.0 && rising < 680.0, "{jet}: {rising}");
+        c.step("cutoff_r");
+        c.run(45.0);
+        assert!(!c.now(5), "{jet}: cooled");
+        c.step("engine_r");
+        c.run(30.0);
+        assert!(c.right().1 && c.0.forced_ftit_c(RIGHT).is_none(), "{jet}: the second start");
+        let mut c = Cold::new(jet, Some(Failure::Start(5)));
+        c.light();
+        c.run(65.0);
+        assert!(!c.right().1 && c.now(5), "{jet}: left hot it is destroyed");
+        c.0.start_engine();
+        c.run(100.0);
+        assert!(!c.right().1, "{jet}: the start engine command does not bring it back");
+        // The start engine command starts healthy engines.
+        let mut c = Cold::new(jet, Some(Failure::Start(3)));
+        c.0.start_engine();
+        c.run(100.0);
+        assert!(c.0.engines().iter().all(|e| e.running), "{jet}");
+    }
+}
+
+#[test]
+fn the_central_computer_comes_back_by_its_reset() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        assert!(!h.f.cc_failed());
+        h.f.failures.start(Failure::CentralComputer);
+        h.run(5.0);
+        h.set("cc_reset", 1);
+        assert!(h.f.cc_failed(), "{jet}: its fault is still there");
+        h.run(30.0);
+        assert!(h.f.cc_failed());
+        h.set("cc_reset", -1);
+        assert!(!h.f.cc_failed() && !h.now(Failure::CentralComputer), "{jet}");
+        h.set("gnd_pwr_cc", 2);
+        assert!(h.f.cc_failed(), "{jet}: its power off");
+    }
+}
+
+#[test]
+fn the_air_data_and_the_ins_take_their_instruments() {
+    for jet in F15S {
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        assert!(h.f.air_shown().is_none() && !h.f.gear_tone());
+        h.f.failures.start(Failure::AirData(0));
+        h.run(1.0);
+        let was = h.f.air_shown().unwrap();
+        assert!(was.adc && (was.main_alt_ft - 10_000.0).abs() < 50.0 && h.f.gear_warning() && h.f.gear_tone(), "{jet}");
+        h.b.pos.z = -20_000.0 * 0.3048;
+        h.run(1.0);
+        let now = h.f.air_shown().unwrap();
+        assert!(now.main_alt_ft == was.main_alt_ft && now.main_cas_kt == was.main_cas_kt, "{jet}: they stand still");
+        assert!(now.cas_kt < was.cas_kt - 10.0, "{jet}: the standby airspeed is right");
+        // Blocked probes: the airspeed grows with the height.
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        h.f.failures.start(Failure::AirData(1));
+        h.run(1.0);
+        let was = h.f.air_shown().unwrap().cas_kt;
+        h.b.pos.z = -12_000.0 * 0.3048;
+        h.run(1.0);
+        let now = h.f.air_shown().unwrap();
+        assert!(now.cas_kt > was + 20.0 && !now.adc && h.caution("LAT STK LMT"), "{jet}: {} from {was}", now.cas_kt);
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        assert!(h.f.f15_ap(1, 0.0));
+        h.run(1.0);
+        h.f.failures.start(Failure::Attitude);
+        h.run(1.0);
+        assert!(h.caution("ATTITUDE") && !h.f.f15_ap_on(), "{jet}: attitude hold lets go");
+    }
+}

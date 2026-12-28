@@ -4,6 +4,7 @@
 ## the left wing root, TO 1F-15E-1 p. 1-16): the door turns its aft end down into the fuselage, the leaf the slipway
 ## ahead of the receptacle; the models have no cut there, so it is drawn flush on the skin. `up` (the F-35's: its doors
 ## open upward, second-hand): one leaf up about its aft edge (inferred). The sizes are inferred.
+## `receptacle_lights`: the slipway lights and the receptacle floodlight (the F-15s').
 extends RefCounted
 
 ## The opening's width and length (m); the slipway leaf's share of its length, from its forward edge; the `up` leaf's
@@ -11,6 +12,7 @@ extends RefCounted
 const SIZE := Vector2(0.34, 0.62)
 const LEAF_SHARE := 0.7
 const UP_DEG := 100.0
+const LIGHT := Color(1.0, 0.93, 0.8)
 const DARK := Color(0.03, 0.03, 0.035)
 const LEAF := Color(0.42, 0.43, 0.45)
 const UP_LEAF := Color(0.2, 0.21, 0.22)  # the F-35's dark grey skin (its model's)
@@ -28,7 +30,35 @@ static func set_open(model: Node3D, airframe: Dictionary, open: bool) -> void:
 			return
 		d = _build(Vector3(float(r[1]), float(r[2]), -float(r[0])), String(airframe.get("receptacle_door", "slipway")))
 		model.add_child(d)
+	if airframe.get("receptacle_lights", false) and not d.has_node("Lights"):
+		d.add_child(_lights())
 	d.visible = open
+
+
+## The F-15's two slipway lights and its receptacle floodlight, on with the door open (TO 1F-15E-1 p. 1-16); where they
+## sit and how bright they are: inferred. In the opening's frame.
+static func _lights() -> Node3D:
+	var all := Node3D.new()
+	all.name = "Lights"
+	for side: float in [-1.0, 1.0]:
+		var lamp := _box(Vector3(0.025, 0.02, 0.05), LIGHT)
+		var mat: StandardMaterial3D = (lamp.mesh as BoxMesh).material
+		mat.emission_enabled = true
+		mat.emission = LIGHT
+		mat.emission_energy_multiplier = 1.5
+		lamp.position = Vector3(side * (SIZE.x / 2.0 + 0.02), 0.005, -SIZE.y * 0.6)
+		all.add_child(lamp)
+	var flood := OmniLight3D.new()
+	flood.position = Vector3(0.0, 0.25, -SIZE.y)
+	flood.light_color = LIGHT
+	flood.light_energy = 0.4
+	flood.light_specular = 0.0
+	flood.omni_range = 1.2
+	flood.distance_fade_enabled = true
+	flood.distance_fade_begin = 60.0
+	flood.distance_fade_length = 20.0
+	all.add_child(flood)
+	return all
 
 
 static func _build(at: Vector3, kind: String) -> Node3D:

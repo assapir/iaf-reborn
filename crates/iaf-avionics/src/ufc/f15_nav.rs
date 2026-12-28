@@ -43,6 +43,10 @@ pub struct Phase {
     pub on: [bool; 4],
 }
 
+/// An interrogator's radar turns once in this time, s, and a reply lights the light this long (both inferred).
+const TURN_S: f64 = 10.0;
+const REPLY_S: f64 = 1.0;
+
 /// The Ra'am's IFF beyond the UFC's modes (TO pp. 1-121, 1-122; the 2024 notice's KIV-77 mode 4 / 5): the remote
 /// intercom panel's switches (package C wires their nodes) and the phasing program.
 #[derive(Clone, Debug, PartialEq)]
@@ -60,6 +64,9 @@ pub struct Iff {
     /// The mode 4 reply switch: 0 OFF, 1 AUDIO, 2 LIGHT; the antenna: 0 UPPER, 1 BOTH, 2 LOWER.
     pub reply: u8,
     pub antenna: u8,
+    /// Seconds flown, and since the last mode 4 reply.
+    clock_s: f64,
+    replied_s: Option<f64>,
     /// Phasing: the program, the phase shown, phasing on, the PROGRAM mode.
     pub phases: [Option<Phase>; PHASES],
     pub ph: u8,
@@ -78,6 +85,8 @@ impl Default for Iff {
             emergency: false,
             reply: 2,
             antenna: 1,
+            clock_s: 0.0,
+            replied_s: None,
             phases: [None; PHASES],
             ph: 0,
             phasing: false,
@@ -87,8 +96,8 @@ impl Default for Iff {
 }
 
 impl Iff {
-    /// The IFF MODE 4 caution (TO p. 1-122): mode 4 selected with its codes zeroized (no interrogator in the sim to
-    /// leave unanswered; an internal failure is not modelled).
+    /// The IFF MODE 4 caution (TO p. 1-122): mode 4 selected with its codes zeroized (an
+    /// internal failure is not modelled).
     pub fn mode4_caution(&self) -> bool {
         self.m4 > 0 && self.zeroized
     }
@@ -101,6 +110,47 @@ impl Iff {
             2 => elev_deg <= 0.0,
             _ => true,
         }
+    }
+
+    /// A frame of mode 4 (TO pp. 1-121, 1-122): a friendly interrogator that turned to the jet this frame, in the radio's
+    /// line of sight and in the antenna's view, is answered; the master switch's LOW leaves mode 4 as it is. The
+    /// interrogators are the Eitam and the bases' radars, each once a [`TURN_S`] (inferred).
+    fn interrogate(&mut self, dt: f64, nav: &Nav, attitude: [f64; 2]) {
+        let was = self.clock_s;
+        self.clock_s += dt;
+        self.replied_s = self.replied_s.map(|s| s + dt).filter(|s| *s < REPLY_S);
+        if !self.secure_reply().0 {
+            return;
+        }
+        let bases = STATIONS.iter().map(|s| {
+            let [e, n] = utm36n(s.lon, s.lat);
+            [e, n, s.elev_ft + 30.0]
+        });
+        for (k, at) in nav.awacs_at.into_iter().chain(bases).enumerate() {
+            // Each on its own share of the turn, so that they do not all ask at once.
+            let turn = |t: f64| ((t + k as f64 * 1.7) / TURN_S).floor();
+            if turn(was) == turn(self.clock_s) {
+                continue;
+            }
+            let [e, n, up] = [at[0] - nav.e, at[1] - nav.n, (at[2] - nav.alt_ft) * FT];
+            let reach = 1.23 * (nav.alt_ft.max(0.0).sqrt() + at[2].max(0.0).sqrt()) * NM;
+            // The way to it on the jet's own up axis.
+            let (h, [p, r]) = (nav.heading_deg.to_radians(), attitude.map(f64::to_radians));
+            let (ahead, right) = (e * h.sin() + n * h.cos(), e * h.cos() - n * h.sin());
+            let above = up * p.cos() * r.cos() - ahead * p.sin() * r.cos() + right * r.sin();
+            if e.hypot(n) <= reach && self.antenna_covers(above) {
+                self.replied_s = Some(0.0);
+            }
+        }
+    }
+
+    /// The REPLY light: a mode 4 reply just sent, the reply switch at LIGHT or AUDIO; the tone, at AUDIO only.
+    pub fn reply_light(&self) -> bool {
+        self.replied_s.is_some() && self.reply > 0
+    }
+
+    pub fn reply_audio(&self) -> bool {
+        self.replied_s.is_some() && self.reply == 1
     }
 
     /// Mode 4 and mode 5 reply (A / B selected or mode 5 on, the codes not zeroized).
@@ -254,11 +304,15 @@ impl Ufc {
     pub fn f15_step(&mut self, dt: f64, nav: &Nav, air: &Air) {
         let tcn = self.tacan(nav).filter(|t| t.2 > 0.0).and_then(|_| self.tcn_station());
         let n = &mut self.f15.nav;
+        if air.ins_out && matches!(n.ins.source, PpSource::Ins | PpSource::Mn) {
+            n.ins.set_source(PpSource::Ad, air.align.navigating());
+        }
         n.ins.tcn_err = tcn.map(|(_, st, tr)| [st[0] - tr[0], st[1] - tr[1]]);
         let to = (nav.wind_from_deg + 180.0).to_radians();
         let w = nav.wind_kt * NM / 3600.0;
         // TO p. 1-126: "the present position submenu is automatically called up" at GC or SH.
         let started = n.ins.step(dt, &air.align, &Truth { e: nav.e, n: nav.n, wind: [w * to.sin(), w * to.cos()] });
+        n.iff.interrogate(dt, nav, air.attitude);
         if n.iff.phasing {
             let now = nav.tod_s.rem_euclid(86_400.0);
             let cur = n
@@ -1106,6 +1160,40 @@ mod tests {
         assert!(!u.f15_iff_switch("nope", 1));
         u.f15_iff_switch("antenna", 0);
         assert!(u.f15.nav.iff.antenna_covers(10.0) && !u.f15.nav.iff.antenna_covers(-10.0));
+    }
+
+    #[test]
+    fn mode_4_replies_light_the_light_by_the_switches() {
+        let (mut u, n) = (Ufc::default(), Nav { alt_ft: 5_000.0, ..nav() });
+        let mut a = navigating();
+        // The light and the tone over a turn, over Hatzerim at 5,000 ft: every base in reach is below.
+        let turn = |u: &mut Ufc, a: &Air| {
+            let (mut light, mut tone) = (0, 0);
+            for _ in 0..100 {
+                u.f15_step(0.1, &n, a);
+                light += i32::from(u.f15.nav.iff.reply_light());
+                tone += i32::from(u.f15.nav.iff.reply_audio());
+            }
+            (light > 5, tone > 5)
+        };
+        assert_eq!(turn(&mut u, &a), (true, false), "LIGHT");
+        u.f15_iff_switch("reply", 1);
+        u.f15_iff_switch("master", 0);
+        assert_eq!(turn(&mut u, &a), (true, true), "AUDIO; the master at LOW answers mode 4 as before");
+        u.f15_iff_switch("reply", 0);
+        assert_eq!(turn(&mut u, &a), (false, false));
+        u.f15_iff_switch("reply", 2);
+        u.f15_iff_switch("m4", 0);
+        turn(&mut u, &a);
+        assert_eq!(turn(&mut u, &a), (false, false), "MODE 4 OUT");
+        u.f15_iff_switch("m4", 2);
+        // The base is under the jet: the lower antenna, or the upper one flying upside down.
+        for (antenna, roll, want) in [(0, 0.0, false), (2, 0.0, true), (0, 180.0, true), (2, 180.0, false)] {
+            u.f15_iff_switch("antenna", antenna);
+            a.attitude[1] = roll;
+            turn(&mut u, &a);
+            assert_eq!(turn(&mut u, &a).0, want, "antenna {antenna}, roll {roll}");
+        }
     }
 
     #[test]

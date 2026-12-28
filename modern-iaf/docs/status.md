@@ -7,8 +7,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [cockpit.md](cockpit.md) §5.12.1, [rendering.md](../../docs/rendering.md) §8 step 4):** HANDOFF, SYS TEST, MANUAL TF
   FLYUP and the guarded ENG CONT take clicks. The warning lamps' words are drawn as type. The Barak's gear, CMDS,
   threat warning and MISC panels have the tone of the panels around them. On final by night the runway
-  shows between its lamps in the goggles, with and without a moon. Open: ENG CONT at SEC has no effect on the engine
-  yet; when HANDOFF's light comes on in flight.
+  shows between its lamps in the goggles, with and without a moon. Open: when HANDOFF's light comes on in
+  flight.
 - **A steady frame on the Iris Xe (2026-12-27):** no freeze when another base becomes the nearest one (longest frame of
   a minute's flight 558 → 64 ms), the GPU's frame 47 → 34 ms in the F-16I, 44 → 26 in the F-15I, 42 → 26 in the F-35I
   at 1920 × 1080 with the same picture ([rendering.md](../../docs/rendering.md) §1.10).
@@ -114,7 +114,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `test_f15i_dlvry.gd`. Inferred: the list in that section.
 - **The F-15I Ra'am's HUD control panel and TF FAIL (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there should be
   NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** INST, DAY / AUTO / NIGHT, the SYM switch at REJ, VID BRT
-  and VID CONT, the test pattern, and the back-up HUD with the central computer off (the HUD format reads STBY). `TF
+  and VID CONT, the test pattern, and the back-up HUD with the central computer off. `TF
   FAIL` shows on the F-15I's and the F-16s' HUD when the TF radar stops under automatic terrain following.
 - **The F-15I Ra'am's selective jettison and PACS training mode (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there
   should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.2):** the SELECT JETT knob and its button, the CBT
@@ -1833,6 +1833,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   and the handle starts it, the JFS runs in the air up to 450 kt (TO fig. 3-1), a failed generator can come back when its
   switch is cycled, the emergency gear handle has its RESET, and the radar goes to STBY after landing. The Baz alone: 80 %
   thrust in the secondary engine mode, its INS's 3 and 9½ minutes, and MASTER CAUTION putting out the HYDRAULIC light.
+- **The F-15s' start faults, computers and headset (2026-12-28; [flight-model.md](flight-model.md) §9.29,
+  [training.md](training.md) §15, [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the JFS on its two accumulators, six
+  start faults, the central computer's failure with the backup formats and CC RESET, the attitude and air data failures,
+  the mode 4 replies with the REPLY light and tone, the refuelling order with the slipway lights; and in the F-15s and the F-16s the
+  localizer's and TACAN's Morse identification ([sound.md](sound.md) §1.13). The F-16s' ENG CONT at SEC runs the
+  secondary engine mode ([cockpit.md](cockpit.md) §5.12.1). The throttles and the stick are the keys' and the
+  joystick's, by the user's word of 15 November 2026.
 - **The F-15C Baz's missions and campaign (2026-12-24, [research/f15baz.md](research/f15baz.md) §8.1):** Scramble from Tel Nof (in the air, on 33L, cold in a shelter), 133 and 106 Squadrons' CAP four-ships on the
   campaign's defensive days, and the calls to the Tel Nof tower.
   `test_sim_baz_missions.gd`,

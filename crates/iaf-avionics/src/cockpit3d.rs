@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 111] = [
+pub const INPUTS: [&str; 115] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -122,6 +122,11 @@ pub const INPUTS: [&str; 111] = [
     "oil_r_psi",
     "fuel_flow_l_pph",
     "fuel_flow_r_pph",
+    "engine_sec", // the F-16's engine in its secondary mode (IafFlight.instruments)
+    // The F-15C's main airspeed indicator and altimeter (IafFlight.instruments), wrong with the air data failed.
+    "main_ias_kt",
+    "main_alt_ft",
+    "m4_reply", // the F-15s' IFF REPLY light (IafUfc.f15_step)
 ];
 
 fn slot(name: &str) -> usize {
@@ -387,6 +392,7 @@ enum Lamp {
     LeFlaps,
     Hook,
     CabinPress,
+    Sec,
     FwdFuelLow,
     AftFuelLow,
     StoresConfig,
@@ -517,6 +523,7 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "caution_le_flaps" => LeFlaps,
         "caution_hook" => Hook,
         "caution_cabin_press" => CabinPress,
+        "caution_sec" => Sec,
         "caution_fwd_fuel_low" => FwdFuelLow,
         "caution_aft_fuel_low" => AftFuelLow,
         "caution_stores_config" => StoresConfig,
@@ -692,6 +699,8 @@ impl Cockpit3d {
         let s = |n: &str| Src::In(slot(n));
         match p {
             "instrumentation/airspeed-indicator/indicated-speed-kt" => return s("ias_kt"),
+            "f15c/main-ias-kt" => return s("main_ias_kt"),
+            "f15c/main-alt-ft" => return s("main_alt_ft"),
             "instrumentation/altimeter/indicated-altitude-ft" => return s("alt_ft"),
             "velocities/mach" => return s("mach"),
             "f15c/accel-g" => return s("normal_g"), // the F-15C's accelerometer
@@ -1093,6 +1102,7 @@ impl Cockpit3d {
             LeFlaps => self.sw_or(f, LE_FLAPS, 1.0) < 0.5,
             Hook => self.on(f, HOOK),
             CabinPress => self.cabin_alt(f) > 27000.0,
+            Sec => b("engine_sec"),
             FwdFuelLow => b("fuel_low_fwd"),
             AftFuelLow => b("fuel_low_aft"),
             StoresConfig => b("stores_mismatch"),
@@ -1150,8 +1160,7 @@ impl Cockpit3d {
             // PROGRAM: the CMDS runs a program (the DCS F-15E manual's legend, second-hand; its cause inferred).
             CmProgram => b("cm_running"),
             ToTrimLight => b("to_trim_light"),
-            // No mode 4 interrogator in the sim: LT TEST alone lights it.
-            M4Reply => false,
+            M4Reply => b("m4_reply"),
             VtrsRec => b("vtrs_rec"),
             VtrsEot => b("vtrs_eot"),
             Jet(k) => {
@@ -1313,6 +1322,16 @@ mod tests {
         off[slot("power")] = 0.0;
         assert_eq!(c.lamps(&Frame { inputs: &off, switches: &s, flags: &[] }, true), vec![false; 4]);
         assert!(c.lamps(&f, true)[0], "lit anew");
+    }
+
+    #[test]
+    fn the_secondary_engine_mode_lights_sec_and_master_caution() {
+        let mut c = cockpit(&["master_caution", "caution_sec"]);
+        let mut v = frame_inputs();
+        let s = sw(&c, &[]);
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![false; 2]);
+        v[slot("engine_sec")] = 1.0;
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), vec![true; 2]);
     }
 
     #[test]

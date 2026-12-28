@@ -44,8 +44,9 @@
   "gun_rounds": 500,
   "flir": true,
   "radios": "f15e",
-  "receptacle": [2.3, -1.25, 0.45],
+  "receptacle": [2.3, -1.25, 0.645],
   "receptacle_door": "slipway",
+  "receptacle_lights": true,
   "weapons": {
     "arm_art": "x_f15i",
     "modern": "always",

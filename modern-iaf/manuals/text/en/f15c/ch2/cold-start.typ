@@ -176,5 +176,5 @@ For the shortest run, hold full aft stick below the speed at which the nose whee
   - *The start.* One engine at a time, the right first. The JFS turns the engine to 18~% RPM in about 13.5 seconds. With its throttle out of OFF it lights 5 seconds later and reaches idle about 15 seconds after that; its generator comes on line at 44~%. Then the JFS turns the left engine and lights it the same way by itself, and stops once it runs. With the right engine running, #row("JFS_HANDLE") or #key("Starter (JFS / IPP)") turns the left one alone. These times are the sim's own (inferred).
   - *The throttles.* #key("Throttle idle") lifts the throttle of the engine the JFS turns; #key("Left throttle OFF / IDLE") and #key("Right throttle OFF / IDLE") move one throttle alone.
   - *Too early.* A throttle out of OFF below 18~% RPM is a #term("hot start"): that engine shuts down (@emergency-hot-start).
-  - *#term("Not modelled").* The starter's accumulators, the pitch trim's part of the take-off trim, the seat's safety lever, the harness, and the pitot heat, which the real jet turns on before the take-off.
+  - *#term("Not modelled").* The pitch trim's part of the take-off trim, the seat's safety lever, the harness, and the pitot heat, which the real jet turns on before the take-off.
 ]

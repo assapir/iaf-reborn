@@ -36,7 +36,9 @@ The F-15 takes fuel from a tanker's boom into a fixed receptacle behind a hydrau
   - *Contact.* Close at 2 to 3 kt; within 1.5 m of the contact position the boom latches. #then["Contact".] Fuel flows at 3,000 lb a minute from the KC-46A and 2,000 lb a minute from the Re'em. The pilot director lights under the tanker's nose command the moves: the left row up (U) and down (D), the right row forward (F) and aft (A).
   - *Disconnect.* Leaving the boom's envelope, #key("A/R DISC: disconnect from the boom") (the release button's job), or the door closed. #then["Disconnect".] Back to pre-contact to be cleared again.
   - *Tanks full.* #then[The boom lets go; "refuelling complete, cleared right wing".]
-  - *#term("Not modelled").* The fill order and tank 1's float switch, the external tanks' loss of pressure, the emergency air refuelling switch, the slipway lights, the rendezvous, refuelling without radio.
+  - *Fill order.* The internal tanks fill first. Tank 1's float switch holds the external tanks back until tank 1 has more than 1,560 lb; at ORIDE it does not. How the flow divides between the tanks is inferred.
+  - *Lights.* Two slipway lights and the receptacle's floodlight are on with the door open (their places are inferred).
+  - *#term("Not modelled").* The external tanks' loss of pressure, the emergency air refuelling switch, the rendezvous, refuelling without radio.
 ]
 
 === If refuelling does not start <ar-faults>

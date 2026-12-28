@@ -30,8 +30,8 @@
 "note": "Pulled with the JFS switch ON, it starts the JFS (the starter step), which turns the right engine; with the throttles at IDLE the left follows once the right runs. With the right running, pulled it turns the left alone. In the air the JFS runs up to 450 kt (TO fig. 3-1)."
 },
 "lamp_jfs_ready_0": {
-"status": "partly",
-"note": "Lit while the JFS runs, from the crank until it shuts down, on its own generator's power."
+"status": "works",
+"note": "Lit while the JFS runs, on its own generator's power; a start fault can leave it out."
 },
 "ENG_MASTER_L": {
 "status": "works",
@@ -475,7 +475,7 @@
 "note": "PC2 on the right engine's pump."
 },
 "throttle": {
-"status": "partly",
+"status": "works",
 "note": "Both throttles slide together with the throttle keys or the joystick's axis; each lever alone goes between OFF and IDLE with Ctrl + Shift + 1 / 2 (its finger lift), so each engine starts and stops on its own. Each lever is drawn at its own place; the mouse does not move them."
 },
 "side_stick": {
@@ -531,16 +531,16 @@
 "note": "OFF, DIM, BRT: the two lamps lighting the vertical tails."
 },
 "CC_RESET": {
-"status": "moves",
-"note": "The sim's central computer has no faults to reset."
+"status": "works",
+"note": "Pressed, the failed central computer starts again once its fault has passed, about 30 seconds (inferred)."
 },
 "RIC_ICS": {
 "status": "works",
 "note": "The intercom's volume."
 },
 "RIC_ILS": {
-"status": "partly",
-"note": "The knob sets the ILS audio's level; no ILS ident tone is modelled."
+"status": "works",
+"note": "The volume of the localizer's Morse identification, heard with an ILS steer mode selected and the jet in the localizer's reach."
 },
 "RIC_CRYPTO": {
 "status": "works",
@@ -575,12 +575,12 @@
 "note": "Mode 4 OUT, A, B."
 },
 "IFF_M4_LIGHT": {
-"status": "partly",
-"note": "The reply switch is kept; the sim has no mode 4 interrogator, so REPLY lights on the lamp test only."
+"status": "works",
+"note": "LIGHT: the REPLY light lights with each mode 4 reply. AUDIO: a tone in the headset too (its pitch inferred). OFF: neither. The Eitam and the bases' radars interrogate, each every 10 seconds (inferred)."
 },
 "IFF_MASTER": {
-"status": "partly",
-"note": "LOW, NORM, EMERG: EMERG and NORM work; LOW's reduced sensitivity has no interrogator to read it."
+"status": "works",
+"note": "LOW, NORM, EMERG. Mode 4 answers the same at LOW (TO p. 1-122); nothing in the sim asks for the other modes."
 },
 "OXY_EMERG": {
 "status": "works",
@@ -667,8 +667,8 @@
 "note": "Held UP or DN the seat, and the eye with it, moves up or down; 5 inches of travel, from the middle (inferred)."
 },
 "IFF_ANT_SEL": {
-"status": "partly",
-"note": "The antenna selected is kept; no interrogator reads it."
+"status": "works",
+"note": "UPPER answers interrogators above the wings, LOWER below them, BOTH all (the split at the wings is inferred)."
 },
 "EWWS_ENABLE": {
 "status": "works",
@@ -763,8 +763,8 @@
 "note": "The weapon tones' volume."
 },
 "RIC_TACAN": {
-"status": "partly",
-"note": "The knob sets the TACAN audio's level; no TACAN ident tone is modelled."
+"status": "works",
+"note": "The volume of the tuned TACAN station's Morse identification, sent every 30 seconds in the station's reach."
 },
 "TEWS_LAUNCH_VOL": {
 "status": "works",
@@ -815,8 +815,8 @@
 "note": "T/O TRIM: the trims at the take-off position while the button is held."
 },
 "lamp_m4_reply_0": {
-"status": "partly",
-"note": "Lights on the lamp test only: the sim has no mode 4 interrogator."
+"status": "works",
+"note": "Lights for a second (inferred) with a mode 4 reply, with the reply switch at LIGHT or AUDIO."
 },
 "lamp_vtrs_rec_0": {
 "status": "works",

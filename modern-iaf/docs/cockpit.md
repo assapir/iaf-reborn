@@ -1132,8 +1132,8 @@ the switches each frame; F-ACK and ALT GEAR are table rows with a `system` (`f16
 | VOICE MESSAGE (`voice-msg-switch`) | INHIBIT silences every Betty call (`flight_sounds.gd` `vms_inhibit`)[^fm-vms] |
 | F-ACK (`f-ack`) | acknowledges the pilot fault list's page: its messages leave the PFLD and their FLCS FAULT, ENGINE FAULT or AVIONICS FAULT light and MASTER CAUTION go out; the system codes stay while the fault does. Pressed with nothing left to acknowledge, it recalls every active fault to the list, their lights staying out; a fault no longer reported is forgotten[^fm-pfld] (`cockpit.gd` `pfl_acked`) |
 | COMM 1 knob (`COMM1_KNOB`) | the radio calls' volume, nothing at OFF[^fm-audio]; at the position the model shows it at, the game's level (inferred) |
-| ILS knob (`ils-vol-knob`) | at OFF the ILS receiver is off: no ILS on the HUD or the ADI[^fm-audio] (partly: the sim plays no localizer identification) |
-| TACAN knob (`tacan-vol-knob`) | at OFF the TACAN is off: no TCN bearing or range on the EHSI[^fm-audio] (partly: no station identification) |
+| ILS knob (`ils-vol-knob`) | at OFF the ILS receiver is off: no ILS on the HUD or the ADI[^fm-audio]; turned up, the localizer's Morse identification ([sound.md](sound.md) §1.13) |
+| TACAN knob (`tacan-vol-knob`) | at OFF the TACAN is off: no TCN bearing or range on the EHSI[^fm-audio]; turned up, the station's Morse identification ([sound.md](sound.md) §1.13) |
 | INTERCOM knob (`intercom-knob`) | the threat warning tones' level, over their own THREAT and MSL knobs[^fm-audio] (partly: the AIM-9's tone keeps its own) |
 | MAX POWER (`SW_MAX_POWER`) | nothing: the switch is inoperative on the real jet too[^fm-maxpwr] |
 | ALT REL (`alt-rel-button`) | the alternate to the stick's WPN REL button[^d34-altrel]: its press and release are the release key's (commands 64 and 65), so it releases the selected weapon, and in selective jettison the selected store |
@@ -1272,7 +1272,7 @@ These stay as they are, each with its reason in the status data:
   lever; the seat is the outside model's one mesh, with no handle either: the E key ejects), IFF (no mode 4), the ECM
   panel's eleven (its programs are not modelled, and the model lights them only all together), FLCS FAIL A-D (the
   battery does not fail), the marker beacon (no beacons), HANDOFF, AFT NOT ENGAGED, BUC, EEC,
-  SEC, FUEL/OIL HOT, INLET ICING, NUCLEAR and the blank legends.
+  FUEL/OIL HOT, INLET ICING, NUCLEAR and the blank legends.
 - The F-16's card: Oxygen (the regulator starts at ON, §5.14), IFF, trim (the sim has the roll trim only) and the ejection safety lever stay read and
   acknowledged.
 - The mouse (status.md, the notebook's open line): the throttle's OFF stays the keys' (Shift + 1, the user, 15 Nov:
@@ -1289,7 +1289,7 @@ the guard out as parts of their own; the two buttons take the click on their lam
 | control | the real jet | in the sim |
 |---|---|---|
 | MANUAL TF FLYUP (FLT CONTROL panel) | DISABLE: no fly-up protection in manual terrain following; ENABLE: protection, for a detected failure too[^to-flyup] | the Sufa: the navigation pod's manual fly-up (`nav_pod.gd` `man_flyup`), as Shift + F9; the Barak's pod has no TFR, so the switch moves only |
-| ENG CONT (ENG & JET START panel, guarded) | PRI; SEC: the secondary engine control, the SEC caution on, the afterburner inhibited, 70 to 80 % of military thrust, the nozzle closed[^to-sec] | the guard and the switch move; the secondary control is open (it needs the engine model, `iaf-flight`, and the SEC lamp's rule) |
+| ENG CONT (ENG & JET START panel, guarded) | PRI; SEC: the secondary engine control, the SEC caution on, the afterburner inhibited, 70 to 80 % of military thrust, the nozzle closed[^to-sec] | as the real jet: three quarters of military thrust (`jets.rs` `F16_SEC_THRUST`, the middle of the range), and the SEC caution with MASTER CAUTION (`cockpit3d.rs` `Lamp::Sec`); PRI brings the afterburner back. Open: the idle thrust in SEC, about twice the normal one on the ground and the approach[^to-sec] |
 | HANDOFF (threat warning) | open; the function is inferred ([ews.md](ews.md) §1): the dash-34's panel has no HANDOFF[^d34-rwr] | a click moves the diamond to the next threat, as Alt + Y; when its light comes on in flight is open (the F-16 MLU pilot's guides, tapes M1 to M3, do not say[^mlu-ho]) |
 | SYS TEST (threat warning) | open; the receiver's self test is inferred ([ews.md](ews.md) §1) from the dash-34's panel, whose button is BIT[^d34-rwr] | a click shows the test pattern, as Ctrl + I; lit meanwhile |
 

@@ -50,5 +50,5 @@ The figures are the flight manual's#to[page 1-59].
   - *Instruments.* Every dial above, #row("CLOCK_H") and #row("CABIN_ALT") are driven.
   - *HSI.* The bearing pointer hangs straight down when its source gives no bearing. #row("BAZ_HSI_HDG") and #row("BAZ_HSI_CRS") also set the marker and the course of the colour display's HSI page (@displays).
   - *A hit.* It can take the navigation set's data and, with it, attitude hold. The dials go on reading.
-  - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks; the attitude indicator's trim knob; the standby attitude's caging and tumbling.
+  - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks (its failure is in @emergency-air-data); the attitude indicator's trim knob; the standby attitude's caging and tumbling.
 ]

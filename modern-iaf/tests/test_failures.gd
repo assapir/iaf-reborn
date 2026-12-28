@@ -16,7 +16,8 @@
 #     failed until EMER GEN at MAN, PC1 at zero, UTL A with the emergency gear handle; a CAS axis dropped with its
 #     cautions and reset, a failed pitch ratio locked by EMERG, no standby gains; the buffet at high angle of attack;
 #     the AMAD fire put out by its push-light and the extinguisher's key, the burn-through at IDLE, one leg jammed up
-#     until the emergency handle, and the radar failed without cooling (pp. 3-19, 3-20A, 3-32).
+#     until the emergency handle, and the radar failed without cooling (pp. 3-19, 3-20A, 3-32); the central computer's
+#     backup formats and CC RESET, the attitude and the air data computer (pp. 3-26 to 3-28B).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_failures.gd --log-file <temp>
 extends "res://tests/test_mvp.gd"
@@ -297,6 +298,7 @@ func raam(tv: Node) -> void:
 		"F-15I gen_epu: EMER GEN at MAN brings it and the displays (%d)" % power.call()
 	)
 	await _cas(tv)
+	await _computers(tv)
 	await _emergencies(tv)
 	await _air(tv)
 	await _fail(tv, "hyd_a")
@@ -384,6 +386,44 @@ func _emergencies(tv: Node) -> void:
 	await _fail(tv, "cooling")
 	await fly(tv, 1.0)
 	check("ECS" in tv.flight.f15_cautions() and not tv.weapons.radar.damaged, "F-15I cooling: ECS, the radar still up")
+
+
+## The central computer, the attitude source and the air data computer (TO 1F-15E-1 pp. 3-26 to 3-28B).
+func _computers(tv: Node) -> void:
+	var c = tv.cockpit
+	await _air(tv)
+	check(tv.addon.start_failure("central_computer") == "", "F-15I central_computer: started")
+	await fly(tv, 1.0)
+	var up := func() -> Array: return [0, 2, 1].map(func(u: int) -> String: return c.mpd.state(u).shown)
+	check(up.call() == ["AA_RDR", "ADI", "TEWS"], "F-15I central_computer: the backup formats (%s)" % [up.call()])
+	check(c.hud_panel_input().get("backup", false), "F-15I central_computer: the back-up HUD")
+	await fly(tv, 31.0)
+	tv.cockpit_3d.clickable._system_put("sys:cc_reset!", 1.0)
+	await fly(tv, 0.5)
+	check(not c.cc_failed and up.call() != ["AA_RDR", "ADI", "TEWS"], "F-15I central_computer: back by CC RESET")
+	await _air(tv)
+	check(tv.addon.start_failure("attitude") == "", "F-15I attitude: started")
+	await fly(tv, 1.0)
+	check("ATTITUDE" in tv.flight.f15_cautions() and c.ins_out, "F-15I attitude: ATTITUDE, no INS")
+	check(tv.addon.start_failure("central_computer") == "", "F-15I attitude and central_computer: started")
+	await fly(tv, 1.0)
+	var hud: Array = c.hud.real_hud_prims().get("outer", []).filter(func(p): return p.k == "text")
+	var texts := hud.map(func(p) -> String: return String(p.text))
+	check(
+		texts.size() == 2 and texts.all(func(t: String) -> bool: return t.begins_with("R ") or t.ends_with("G")),
+		"F-15I attitude and central_computer: the back-up HUD keeps the radar altitude and g (%s)" % [texts]
+	)
+	await _air(tv)
+	check(tv.addon.start_failure("air_data") == "", "F-15I air_data: started")
+	await fly(tv, 1.0)
+	var alt := float(c.state.main_alt_ft)
+	tv.stick = Vector2(0.0, 0.3)
+	for i in 50:
+		tv.stick = Vector2(0.0, 0.3)
+		await fly(tv, 0.1)
+	tv.stick = Vector2.ZERO
+	check(c.adc_out and float(c.state.main_alt_ft) == alt, "F-15I air_data: the main altimeter stands still")
+	check(absf(float(tv.flight.state().alt_ft) - alt) > 100.0, "F-15I air_data: while the jet climbs")
 
 
 ## The F-15s' flight control failures (TO 1F-15E-1 pp. 3-24, 3-25) through the cockpit's switches.

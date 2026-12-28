@@ -95,18 +95,71 @@ fn test_pattern(p: &mut Vec<Prim>, f: Field) {
     }
 }
 
-/// HUD back-up mode (TO p. 1-82): the CC failed, the MPDP drawing. The gear-up format whatever the gear: the INS's
-/// pitch and bank (the ladder about the boresight and the bank scale) and the radar's altitude (their places and that
-/// nothing else is drawn: inferred).
+/// The air data computer failed: the pitch ladder and the heading scale (TO p. 3-26), about the waterline (inferred).
+fn no_air_data(fr: &mut Frame, f: Field, i: &Input) {
+    heading(&mut fr.outer, f, &Input { steerpoint: None, ..i.clone() });
+    waterline(&mut fr.field, i.boresight, i.mr(14.0));
+    ladder(&mut fr.field, i, i.fpm.unwrap_or(i.boresight), f, ladder_style(i));
+}
+
+/// HUD back-up mode (TO pp. 1-81, 1-82): the CC failed, the MPDP drawing. The gear-up format whatever the gear, with
+/// the INS's attitude, heading, ground speed, vertical velocity and velocity vector, the radar altitude, the g, the
+/// gun cross, the MRM reference circle and the steering to the steerpoint or on the ILS; no angle of attack, airspeed
+/// or barometric altitude. The items' places are the normal format's (inferred). The INS failed too: its items go; the
+/// air data computer too: the vertical velocity (both inferred).
 fn backup(fr: &mut Frame, f: Field, i: &Input) {
     let fit =
         Fit { c: (0.5 * (f.left + f.right), f.centre_y()), hw: 0.5 * (f.right - f.left), hh: 0.5 * (f.bottom - f.top) };
-    let (rx, _) = fit.at(RIGHT_X, 0.0);
-    let (_, by) = fit.at(LEFT_X, BOX_Y);
+    let (rx, ly) = fit.at(RIGHT_X, LOW_Y);
+    let (lx, by) = fit.at(LEFT_X, BOX_Y);
+    let mode = i.weapons.hud_mode;
+    let ils = i.ils.filter(|_| mode == 0);
+    let o = &mut fr.outer;
     let agl = i.agl_ft.map_or("R OFF".into(), |a| format!("R {}", (a / 10.0).round() as i64 * 10));
-    fr.outer.push(text((rx, by + 3.0), agl, Align::Left));
-    bank_scale(&mut fr.outer, &fit, i.roll_deg, None);
-    ladder(&mut fr.field, i, i.boresight, f, ladder_style(i));
+    o.push(text((rx, by + 3.0), agl, Align::Left));
+    o.push(text((lx, ly), format!("{:.1}G", i.g), Align::Right));
+    if i.panel.ins_out {
+        gun_cross(&mut fr.field, i);
+        return;
+    }
+    heading(o, f, &Input { steerpoint: None, ..i.clone() });
+    if !i.panel.adc_out {
+        let vv = format!("VV {}", (i.vs_fpm / 100.0).round() as i64 * 100);
+        o.push(text((rx, by + 5.0 + ROW + 1.0), vv, Align::Left));
+    }
+    o.push(text((lx, by + 3.0), format!("G {}", i.ground_kt.round() as i64), Align::Right));
+    if let Some(s) = i.steerpoint {
+        o.push(text((rx, ly), format!("{} {}", if ils.is_some() { "ILSN" } else { "NAV" }, s.number), Align::Left));
+        o.push(text((rx, ly + ROW), format!("N{:.1}", s.dist_m / NM), Align::Left));
+    }
+    bank_scale(o, &fit, i.roll_deg, None);
+    let p = &mut fr.field;
+    let (bx, y) = i.boresight;
+    let steer = i.steerpoint.map(|s| 2.0 * rel_deg(s.bearing_deg, i.heading_deg).clamp(-20.0, 20.0));
+    if let Some(x) = ils.map(|b| b.0).or(steer.filter(|_| mode == 0)) {
+        p.push(line((bx + x, y - 12.0), (bx + x, y + 12.0)));
+    }
+    if let Some((_, d)) = ils {
+        p.push(line((bx - 12.0, y + d), (bx + 12.0, y + d)));
+    }
+    waterline(p, i.boresight, i.mr(14.0));
+    gun_cross(p, i);
+    if mode == 2
+        && let Some((c, r)) = super::mrm_circle(i)
+    {
+        p.push(Prim::Circle { c, r });
+    }
+    if let Some(v) = i.fpm {
+        marker(p, v, i.mr(6.0), i.mr(8.0), i.mr(5.0));
+    }
+    ladder(p, i, i.fpm.unwrap_or(i.boresight), f, ladder_style(i));
+}
+
+fn gun_cross(p: &mut Vec<Prim>, i: &Input) {
+    let (gx, gy) = i.gun_cross;
+    let l = i.mr(8.0);
+    p.push(line((gx - l, gy), (gx + l, gy)));
+    p.push(line((gx, gy - l), (gx, gy + l)));
 }
 
 /// The field's centre and half sizes.
@@ -143,6 +196,10 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     }
     if i.panel.backup {
         backup(&mut fr, f, i);
+        return fr;
+    }
+    if i.panel.adc_out {
+        no_air_data(&mut fr, f, i);
         return fr;
     }
     let w = &i.weapons;
@@ -364,10 +421,10 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     }
     // The gun cross with Master Arm on (p. 1-71).
     if mode > 0 {
-        let (gx, gy) = i.gun_cross;
-        let l = i.mr(8.0);
-        p.push(line((gx - l, gy), (gx + l, gy)));
-        p.push(line((gx, gy - l), (gx, gy + l)));
+        gun_cross(p, i);
+    }
+    if i.panel.ins_out && !rej {
+        ladder(p, i, i.boresight, f, ladder_style(i));
     }
     if let Some(fpm) = i.fpm {
         if !rej {
@@ -831,7 +888,26 @@ mod tests {
         (i.panel.test, i.panel.backup, i.gear_down, i.agl_ft) = (false, true, true, Some(1234.0));
         let b = frame(FIELD, &i, false, false);
         assert!(texts(&b.outer).contains(&"R 1230"), "{:?}", texts(&b.outer));
+        for s in ["VV 0", "G 420"] {
+            assert!(texts(&b.outer).iter().any(|t| t.starts_with(&s[..2])), "{s}: {:?}", texts(&b.outer));
+        }
         assert!(b.outer.len() < norm.outer.len() && !b.field.is_empty());
+        assert!(!texts(&b.outer).iter().any(|t| t.starts_with('α')), "no angle of attack");
+        (i.panel.adc_out, i.panel.ins_out) = (true, false);
+        let b = frame(FIELD, &i, false, false);
+        assert!(!texts(&b.outer).iter().any(|t| t.starts_with("VV")), "no air data computer either");
+        (i.panel.adc_out, i.panel.ins_out) = (false, true);
+        let b = frame(FIELD, &i, false, false);
+        assert_eq!(texts(&b.outer).len(), 2, "the radar altitude and the g: {:?}", texts(&b.outer));
+        assert!(texts(&b.field).is_empty(), "no ladder");
+        i.panel.ins_out = false;
+        // The air data computer failed: the ladder and the heading scale; the INS failed: no velocity vector.
+        (i.panel.backup, i.panel.rej, i.panel.adc_out) = (false, false, true);
+        let a = frame(FIELD, &i, false, false);
+        assert!(texts(&a.outer).iter().all(|t| t.len() == 2) && !a.field.is_empty(), "{:?}", texts(&a.outer));
+        (i.panel.adc_out, i.panel.ins_out) = (false, true);
+        i.fpm = None;
+        assert!(!texts(&frame(FIELD, &i, false, false).field).is_empty(), "the ladder on the AHRS's attitude");
     }
 
     /// Window 21: TRNG under window 20's row in NAV too.

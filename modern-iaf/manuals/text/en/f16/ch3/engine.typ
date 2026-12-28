@@ -61,5 +61,6 @@ With #row("lamp_jfs_run_0") on, the speed may come down to the best glide (about
 #in-sim[
   - *With the windmilling RPM at 12~% or more* (about 150 kt and faster), the throttle up from OFF lights the engine: the RPM climbs to idle and the generators come back at 52~%. No JFS is needed.
   - *Slower*, JFS to START 2 below 20,000 ft and 400 kt, then the throttle to idle at 20~%, as on the ground. Above 20,000 ft or 400 kt the JFS switch does nothing.
-  - #term("Not modelled"): SEC, a hot start or a stall in the air start, the time the engine takes to light at height.
+  - SEC (#row("SW_ENG_CONT")) does not change the light-off.
+  - #term("Not modelled"): a hot start or a stall in the air start, the time the engine takes to light at height.
 ]

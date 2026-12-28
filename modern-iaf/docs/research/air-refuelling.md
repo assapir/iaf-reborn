@@ -157,11 +157,13 @@ No iaf.org.il page came up for these (open). The radio calls' Hebrew (§8.4) is 
   DISC (inferred: no source shows the real indication). The same disconnect key.
 - **The Ra'am:** the SLIPWAY switch on the fuel control panel (CLOSE / OPEN; the real switch's ORIDE left out) or
   the same key opens the slipway door, on the utility system's circuit A; the READY light on the canopy frame shows it
-  open and goes out in contact ([../../../docs/f15i.md](../../../docs/f15i.md) §4.1). The receptacle's lights and the
-  slipway lights are not drawn. The same disconnect key (the real jet's air refuelling release button).
+  open and goes out in contact ([../../../docs/f15i.md](../../../docs/f15i.md) §4.1). Its two slipway lights and
+  the receptacle's floodlight are on with the door open (TO 1F-15E-1 p. 1-16; their places inferred), the Baz's too. The same disconnect key (the real jet's air refuelling release button).
 - **The receptacle's place:** each jet's aircraft definition (`airframe.json` `receptacle`: forward, right, up metres
   from the model's centre), read off the models (inferred).
-- **Fuel:** the offload fills the jet's tanks from the engine out, at most to their capacity.
+- **Fuel:** the offload fills the jet's tanks from the engine out, at most to their capacity. The F-15s' internal and
+  conformal tanks fill at once, their external tanks once tank 1 has more than 1,560 lb
+  ([../../../docs/f15i.md](../../../docs/f15i.md) §4.1).
 - **The door seen from outside** (`shared/aircraft/ar_door.gd`): open, a dark opening at the receptacle and the
   door's leaf, by the aircraft definition's `receptacle_door`. The F-16s: the slipway on the spine, the leaf ahead of
   the receptacle (§5). The Ra'am: the slipway in the left wing root, outboard of the canopy (its `receptacle`). The F-35I: one leaf up about its aft edge (§6: "its doors open upward"; the leaf's hinge inferred).

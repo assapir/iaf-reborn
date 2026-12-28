@@ -36,8 +36,10 @@
     "cooling": {"ram_kt": [250, 450], "hot_s": 300},
     "pumps": {"start_ft": 15000, "start_s": 30, "lever": 0.5, "hold_s": 180, "two_ft": 30000, "flameout_s": [8, 16]},
     "leg": {"kt": 200, "hold_s": 5, "cycles": 3, "g": 2},
-    "brakes": {"applications": 10, "held_s": 15, "low": 4},
-    "split_flap_cl": 0.008
+    "brakes": {"applications": 10, "held_s": 15, "low": 5},
+    "split_flap_cl": 0.008,
+    "start": {"jfs_wait_s": 30, "windmill_s": 10, "hung_rpm": 40, "hot_c": 850, "rise_s": 8, "limit_c": 680, "engine_s": 30, "cool_s": 15, "cool_c": 200, "pump_s": 180},
+    "cc_fault_s": 30
   },
   "notes": {
     "": "The F-15 family's base and the Baz itself (the 1998 type 110): everything else of the Baz is the original's type-code tables.",
@@ -64,8 +66,10 @@
     "emergencies.cooling": "ram air with the cockpit temperature switch at OFF, best at 400 kt; 250 to 450 kt from TO 1F-15A-1 p. 3-19; the radar is the most heat sensitive; its time inferred",
     "emergencies.pumps": "without pumps a flameout is likely in the first 30 s above 15,000 ft and at low power: high power for 3 minutes; two pumps failed: below 30,000 ft (p. 3-20C; TO 1F-15A-1 p. 3-20 says only a lower altitude: the 30,000 ft inferred for the F-15C); the throttle's half and the seconds to the flameout inferred",
     "emergencies.leg": "the emergency handle, slowing below 200 kt, or cycling the handle several times while pulling g (p. 3-34); 5 s, three times and 2 g inferred",
-    "emergencies.brakes": "the accumulators hold enough to stop, repeated applications use them up faster than a steady one (p. 3-32); the numbers inferred",
+    "emergencies.brakes": "the accumulators hold enough to stop, repeated applications use them up faster than a steady one (p. 3-32); the numbers inferred; JFS LOW with one of the two accumulators down (p. 1-9A), half of what they hold",
     "emergencies.split_flap_cl": "a slight roll, more with the CAS off (p. 3-31); its size inferred",
+    "emergencies.start": "the start faults (pp. 3-2A to 3-4): a second JFS start after 30 s; 10 s of windmilling before another light-off, after a hot start from 200 deg C; the start's limit 680 deg C; the hung RPM, the temperature reached, its times and the hand pump's inferred",
+    "emergencies.cc_fault_s": "\"attempt to reset the CC\" (p. 3-28); how long its fault lasts inferred, as the generators'",
     "original_model": "the 1998 model file a variant's model replaces",
     "canopy_deg": "Modern IAF's cold start: the canopy's full opening about its aft hinge, measured on two photos with the canopy up, the model laid over each from its fitted camera: an F-15E from the right (F-15 at MAKS-2011 airshow.jpg by Nockson) and an F-15C from the left (F-15C Eagle at the Cape Cod Air Show and Open House in 2007.jpg by Ktr101), both on Wikimedia Commons, CC BY-SA; about 2 deg"
   }

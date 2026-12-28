@@ -104,7 +104,8 @@ pub struct Jet {
     /// The F-15E's systems the F-15C lacks (TO 1F-15A-1): the asymmetric thrust departure prevention system
     /// (`twin.rs`), and the autopilot's coupled steering and radar altitude modes ([`super::SixDof::f15_ap`]).
     pub f15e_systems: bool,
-    /// A twin's engine in the secondary mode (`twin.rs`): its thrust, a share of the primary mode's military.
+    /// An engine in the secondary mode (a twin's: `twin.rs`; the F-16s': `SixDof::engine_sec`): its thrust, a share of
+    /// the primary mode's military; 1: no secondary mode.
     pub sec_thrust: f64,
     /// The wave drag (w, k) of `aero::compressibility`: ΔCD `w` at Mach 1.2, × (M / 1.2)^k above. Fit to public
     /// performance, not a sourced table (2026-11-03, `fit_wave_drag` in tests/sixdof.rs): each jet's level top speed
@@ -712,6 +713,10 @@ pub const BAZ_LB: (f64, f64) = (42_000.0, 13_450.0);
 /// The heavy jet's final α, deg ([`Jet::final_alpha_at`]).
 pub const HEAVY_FINAL_ALPHA: f64 = 12.0;
 
+/// The F-16s' thrust in the secondary engine control mode, a share of military: "70 to 80 %" (T.O. GR1F-16CJ-1
+/// pp. 1-37, 1-51); its middle (inferred).
+pub const F16_SEC_THRUST: f64 = 0.75;
+
 /// The four sim jets.
 pub fn all() -> [Jet; 4] {
     [
@@ -728,7 +733,7 @@ pub fn all() -> [Jet; 4] {
             cft: None,
             cft_on: false,
             f15e_systems: false,
-            sec_thrust: 1.0,
+            sec_thrust: F16_SEC_THRUST,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's public figures, tests/validation.rs REFS).
             wave_drag: (0.0509, 0.195),
             drag: None,
@@ -767,7 +772,7 @@ pub fn all() -> [Jet; 4] {
             cft: None,
             cft_on: false,
             f15e_systems: false,
-            sec_thrust: 1.0,
+            sec_thrust: F16_SEC_THRUST,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89 sustained to 2.05).
             wave_drag: (0.0513, 0.212),
             drag: None,
@@ -971,6 +976,16 @@ pub fn tef_schedule(down: bool, cas_kt: f64, max: f64) -> f64 {
     if down { max * ((370.0 - cas_kt) / 130.0).clamp(0.0, 1.0) } else { 0.0 }
 }
 
+impl Jet {
+    /// The secondary mode's share of `engine`'s thrust at `mach` and `alt_m`: 1 until it passes [`Jet::sec_thrust`] of
+    /// military.
+    pub fn sec_k(&self, engine: Engine, mach: f64, alt_m: f64) -> f64 {
+        let t = engine.thrust(&self.engine, mach, alt_m);
+        let cap = self.sec_thrust * Engine { power: 50.0 }.thrust(&self.engine, mach, alt_m);
+        if t > cap { cap / t } else { 1.0 }
+    }
+}
+
 /// A twin's engines apart ([`Jet::forces_split`]): each one (index `twin::RIGHT`, `twin::LEFT`) running, and in the
 /// secondary mode, its thrust capped at [`Jet::sec_thrust`] of its military.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -986,12 +1001,8 @@ impl Split {
             if !self.on[i] {
                 return 0.0;
             }
-            let t = engines[i].thrust(&jet.engine, mach, alt_m);
-            if self.sec[i] {
-                t.min(jet.sec_thrust * Engine { power: 50.0 }.thrust(&jet.engine, mach, alt_m))
-            } else {
-                t
-            }
+            engines[i].thrust(&jet.engine, mach, alt_m)
+                * if self.sec[i] { jet.sec_k(engines[i], mach, alt_m) } else { 1.0 }
         })
     }
 }

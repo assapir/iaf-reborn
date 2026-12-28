@@ -81,6 +81,7 @@ impl IafMpd {
             "legends" => &t.iter().map(GString::from).collect::<PackedStringArray>(),
             "boxed" => &b.iter().map(|x| x.to_variant()).collect::<VarArray>(),
             "commanded" => m.commanded(u), "master" => i64::from(m.master), "hud_cmd" => m.command.0.is_none(),
+            "backup" => m.backup(),
             "cautions" => &cautions, "fixed" => m.fit.fixed[u].is_some(),
         }
     }
@@ -127,6 +128,12 @@ impl IafMpd {
         if on != self.mpd.video {
             self.mpd.set_video(on);
         }
+    }
+
+    /// The central computer failed: the backup formats (`Mpd::set_backup`).
+    #[func]
+    fn set_backup(&mut self, on: bool) {
+        self.mpd.set_backup(on);
     }
 
     #[func]

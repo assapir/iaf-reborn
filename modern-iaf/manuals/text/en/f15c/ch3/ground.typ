@@ -14,13 +14,20 @@ The engines are started one at a time: the #term("JFS") turns the central gearbo
 #in-sim[#term("Not modelled"): an AMAD fire in the start. One in flight is in @emergency-amad-flight.]
 
 === JFS faults <emergency-jfs>
-#state("none")
+#state("part")
 
 - *JFS READY does not come on within 10 seconds.* If the JFS sounds normal and the AMAD FIRE light tests good, only the READY light has failed, and the start may go on; the light is needed for a JFS start in flight. If not, cycle the JFS switch and have the ground crew check the JFS. After 30 seconds another start may be tried#to[page 3-2].
 - *The JFS does not engage.* Its whine does not drop when the finger lift is raised. The throttle may not be fully off, the engine master switch may be off, or the gearbox may be short of oil#to[page 3-2]. Put the throttle fully OFF, cycle the engine master switch and raise the finger lift again. If it still does not engage: engine master switch OFF, and no further start#to[page 3-3].
 - *It engages or lets go abnormally.* Throttle OFF, engine master switch OFF, JFS switch OFF, and no further start. If the JFS does not slow down after an engine's start, shut down the JFS and both engines: an AMAD's oil pump may have failed#to[page 3-3].
 
-#in-sim[The JFS always starts and engages: with #row("JFS") at ON, #row("JFS_HANDLE") starts it. #term("Not modelled"): the faults above.]
+#in-sim[
+  - *The accumulators.* Each start of the JFS empties one, and JFS LOW comes on. With both empty #then[the JFS does not start.] The ground crew fills one with the hand pump in 3 minutes (inferred); a running engine fills both.
+  - *A simulated fault of the READY light* #then[the JFS runs with #row("lamp_jfs_ready_0") dark.] Go on with the start.
+  - *A simulated JFS that does not start* #then[the handle does nothing.] Set #row("JFS") to OFF, wait 30 seconds, set it to ON and pull #row("JFS_HANDLE") again.
+  - *A simulated JFS that does not engage* #then[it runs and the engine stands still.] Set the throttle to OFF, the engine master switch to OFF and ON, and pull #row("JFS_HANDLE") again.
+  - *#term("Not modelled").* The AMAD oil pump, an odd engagement.
+]
+
 
 === Emergency generator not on line <emergency-emer-gen-start>
 #state("none")
@@ -36,13 +43,19 @@ An early drop freezes the RPM and #term("FTIT") gauges at their last reading, wh
 #in-sim[#row("EMER_GEN") at AUTO runs the emergency generator in the start until 30 seconds after the first main generator comes on line (@electrical). #term("Not modelled"): its failure in a start.]
 
 === Abnormal engine start <emergency-abnormal-start>
-#state("none")
+#state("part")
 
 - *No light-off* within 30 seconds of the throttle at IDLE: throttle OFF. For another try, let the engine turn for 10 seconds, then throttle to IDLE. Without another try: engine master switch OFF, JFS OFF.
 - *The engine does not accelerate.* RPM and FTIT stop rising: throttle OFF, engine master switch OFF, JFS OFF, and the shutdown procedure.
 - *The engine accelerates past idle by itself:* throttle OFF, the engine's fire light pushed, engine master switch OFF#to[page 3-4].
 
-#in-sim[#term("Not modelled"): the three faults above. How long a start takes is in @cold-start.]
+#in-sim[
+  - *A simulated no light-off* #then[the RPM stays at the JFS's speed and the FTIT does not rise.] Throttle OFF for 10 seconds while the JFS turns the engine, then IDLE: it lights.
+  - *A simulated hung start* #then[the RPM stops at 40~% (inferred).] Throttle OFF and the engine master switch OFF. The next start is good (inferred).
+  - How long a start takes is in @cold-start.
+  - *#term("Not modelled").* The auto-acceleration.
+]
+
 
 === Hot start <emergency-hot-start>
 #state("full")
@@ -58,7 +71,11 @@ An early drop freezes the RPM and #term("FTIT") gauges at their last reading, wh
 + If the limit was not passed: let the engine turn until the FTIT is below 200~°C (the JFS can engage below 30~% RPM). Air source knob to the engine to be started, throttle to IDLE, and the knob back to BOTH at idle.
 + If the limit was passed: let the engine turn if practical, then engine master switch OFF, JFS OFF, and the shutdown procedure#to[page 3-4].
 
-#in-sim[A throttle moved out of OFF before the engine reaches 18~% RPM #then[a hot start: the engine is shut down.] Start again from the beginning. #term("Not modelled"): a hot start with the throttle moved at the right moment.]
+#in-sim[
+  - *A throttle moved out of OFF before the engine reaches 18~% RPM* #then[a hot start: the engine is shut down.] Start again from the beginning.
+  - *A simulated hot start* #then[the FTIT climbs through 580~°C with the throttle moved at the right moment.] Throttle OFF. Once the FTIT has been under 200~°C for 10 seconds, set IDLE again. Left past 680~°C for 30 seconds the engine fails for good (the time is inferred).
+]
+
 
 === Engine fire during start <emergency-fire-start>
 #state("none")
@@ -100,7 +117,7 @@ The accumulator holds enough pressure to stop the jet. One steady pressure uses 
 #in-sim[
   - *Brakes damaged* by a hit #then[the wheel brakes do nothing.] With circuit A lost #then[the brakes and the steering work only with #row("EMER_BRAKE") pulled.]
   - *#row("ANTI_SKID")* at PULSER brakes less; at OFF a hard pedal locks the wheels.
-  - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with four left (the number is inferred).
+  - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with half of it gone (the number is inferred).
   - *#term("Not modelled").* The paddle switch's part.
 ]
 

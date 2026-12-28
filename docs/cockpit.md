@@ -847,8 +847,8 @@ occlusion, 2.0 MB; built by
   `LAMPS`; the caution panel's unlit legends too, shown while their lamp is dark), so MAL & IND LTS lights them all.
   These light only in that test: they show a system the game does not model. The blank caution and eyebrow lamps,
   the marker beacon, the FLCS FAIL lamps, the ECM panel's lamps, HANDOFF (Modern IAF's takes a click), the left eyebrow's IFF, and the cautions AFT
-  NOT ENGAGED, BUC, EEC, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, RADAR ALT, SEAT NOT ARMED (the seat's
-  safety lever does not move) and SEC. Every other lamp lights by the jet's state (`crates/iaf-avionics/src/cockpit3d.rs`
+  NOT ENGAGED, BUC, EEC, FUEL OIL HOT, IFF, INLET ICING, NUCLEAR, NWS FAIL, RADAR ALT and SEAT NOT ARMED (the seat's
+  safety lever does not move). Every other lamp lights by the jet's state (`crates/iaf-avionics/src/cockpit3d.rs`
   `raw`): among them ANTI SKID (damage 5), ADC, C ADC and STBY GAINS (damage 11), FLT CONT SYS (damage 24 or a flight
   control fault), TF FAIL, FLCS BIT FAIL, the AR status unit, the EPU's lamps, OXY LOW and STORES CONFIG
   ([modern-iaf/docs/cockpit.md](../modern-iaf/docs/cockpit.md) §5.9, §5.12). LE FLAPS lights with the LE FLAPS switch

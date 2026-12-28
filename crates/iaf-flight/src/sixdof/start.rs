@@ -367,6 +367,10 @@ pub struct Start {
     buses: Option<bool>,
     /// A store's pylon on the centreline ([`StartSpec::jfs_air`]; set by the flight each frame).
     pub centreline: bool,
+    /// A start fault ([`super::start_faults`], set by the flight each frame): the fuel does not light; the engine hangs at
+    /// this RPM on its way to idle.
+    pub no_light: bool,
+    pub hang_rpm: Option<f64>,
 }
 
 impl Start {
@@ -443,6 +447,13 @@ impl Start {
         Err(fault)
     }
 
+    /// The throttle to OFF at `rpm` (%) with the JFS still coupled: the fuel cut, the JFS goes on turning the engine (TO
+    /// 1F-15E-1 p. 3-3: "let the engine windmill" before the next light-off).
+    pub fn motor(&mut self, rpm: f64) {
+        (self.fuel_on, self.manual, self.rpm) = (false, true, rpm);
+        self.next(Phase::Crank);
+    }
+
     /// The flame out (an empty tank) at the engine's RPM `rpm` (%): an engine lit or running winds down as after the
     /// fuel cut, the throttle where it is. True when it flamed out.
     pub fn flame_out(&mut self, rpm: f64) -> bool {
@@ -480,13 +491,18 @@ impl Start {
                 self.next(Phase::Crank)
             }
             Phase::Crank => {
-                self.rpm = (self.rpm + s.crank_rate * dt).min(s.lightoff_rpm);
+                // An engine the JFS turns on after its fuel was cut slows down to the JFS's speed ([`Start::motor`]).
+                self.rpm = if self.rpm > s.lightoff_rpm {
+                    s.lightoff_rpm.max(self.rpm - s.crank_rate * dt)
+                } else {
+                    (self.rpm + s.crank_rate * dt).min(s.lightoff_rpm)
+                };
                 if self.rpm >= s.lightoff_rpm && (!self.manual || self.fuel_on) {
                     self.fuel_on = true; // the whole sequence brings the throttle to idle itself
                     self.next(Phase::LightOff);
                 }
             }
-            Phase::LightOff if self.phase_t >= s.lightoff_s => {
+            Phase::LightOff if self.phase_t >= s.lightoff_s && !self.no_light => {
                 self.accel_from = self.rpm.min(IDLE_RPM);
                 self.next(Phase::Accel)
             }
@@ -514,7 +530,9 @@ impl Start {
                     (self.phase_t / (s.accel_s * (IDLE_RPM - from) / (IDLE_RPM - s.lightoff_rpm))).min(1.0)
                 };
                 self.rpm = from + (IDLE_RPM - from) * k;
-                if k >= 1.0 {
+                if let Some(hang) = self.hang_rpm {
+                    self.rpm = self.rpm.min(hang);
+                } else if k >= 1.0 {
                     self.next(Phase::Running);
                 }
             }

@@ -303,6 +303,25 @@ fn wrap_pi(a: f32) -> f32 {
 /// runway heading; + = the runway point right of / below the
 /// path). All in f32 as the original. None without a base.
 pub fn ils(bases: &[Airbase], p: [f32; 3]) -> Option<(f32, f32)> {
+    ils_of(nearest_lineup(bases, p)?, p)
+}
+
+/// The base whose localizer the jet at `p` receives: 18 NM along the course within 10° of it, 10 NM within 35°
+/// (inferred: the usual localizer's reach, no source read). Its place is taken as the lineup's.
+pub fn localizer(bases: &[Airbase], p: [f32; 3]) -> Option<&Airbase> {
+    const NM: f32 = 1852.0;
+    let b = nearest_lineup(bases, p)?;
+    let (e, n) = (b.lineup[0] - p[0], b.lineup[1] - p[1]);
+    let off = wrap_pi(e.atan2(n) - b.runway_deg.to_radians()).to_degrees().abs();
+    let reach = match off {
+        o if o <= 10.0 => 18.0 * NM,
+        o if o <= 35.0 => 10.0 * NM,
+        _ => 0.0,
+    };
+    (e.hypot(n) <= reach).then_some(b)
+}
+
+fn nearest_lineup(bases: &[Airbase], p: [f32; 3]) -> Option<&Airbase> {
     let mut best: Option<(&Airbase, f32)> = None;
     for b in bases {
         let d = ((b.lineup[1] - p[1]) * (b.lineup[1] - p[1]) + (b.lineup[0] - p[0]) * (b.lineup[0] - p[0])).sqrt();
@@ -310,7 +329,10 @@ pub fn ils(bases: &[Airbase], p: [f32; 3]) -> Option<(f32, f32)> {
             best = Some((b, d));
         }
     }
-    let b = best?.0;
+    best.map(|b| b.0)
+}
+
+fn ils_of(b: &Airbase, p: [f32; 3]) -> Option<(f32, f32)> {
     let d = [b.lineup[0] - p[0], b.lineup[1] - p[1], b.lineup[2] - p[2]];
     let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
     let k = if len == 0.0 { 1.0 } else { 1.0 / len };
@@ -354,6 +376,17 @@ mod tests {
 
     fn base(rn: f32) -> Airbase {
         Airbase { lineup: [1000.0, 2000.0, 100.0], runway_deg: rn, ..Default::default() }
+    }
+
+    #[test]
+    fn the_localizer_reaches_18_miles_on_its_course_and_10_beside_it() {
+        let b = [base(90.0)];
+        let at = |nm: f32, off: f32| {
+            let r = off.to_radians();
+            localizer(&b, [1000.0 - nm * 1852.0 * r.cos(), 2000.0 + nm * 1852.0 * r.sin(), 900.0]).is_some()
+        };
+        assert!(at(17.0, 5.0) && !at(19.0, 0.0) && at(9.0, -30.0) && !at(12.0, 30.0) && !at(5.0, 40.0));
+        assert!(!at(5.0, 180.0), "behind the runway");
     }
 
     #[test]

@@ -1114,7 +1114,7 @@ random pick), which stays as it is; the cockpit shows both.
   seed)` takes its answer through `failures::from_course`: `engine_fire_roll` and `engine_fire` the fire (on the roll
   `after_s` into it, in the air after lift-off), `flameout`, `hydraulic` system A or B and `epu` (the F-15I's
   `emer_gen`) both generators with or without the emergency power's automatic start (`seed` picks), `electrical` the main generator, `flight_controls` the standby
-  gains, `cas` (the F-15s) a CAS axis or a ratio (`seed` picks), `gear_fault` the gear fault, `trim_runaway` and `xfer_pump` their own failures, `hydraulic_leak` a leak in one of
+  gains, `cas` (the F-15s) a CAS axis or a ratio (`seed` picks), `start_fault` one of the six start faults (`at` "start": from the cold jet), `air_data` the computer or the probes, `gear_fault` the gear fault, `trim_runaway` and `xfer_pump` their own failures, `hydraulic_leak` a leak in one of
   PC1 A or B, PC2 A or B or UTL B (`seed` picks), the F-15s' own emergencies (`amad_fire` to `split_flap`) one of
   their failures or sides (`seed` picks). `sim_flight.gd` `_check_ride_emergency` calls it at a check ride's start and
   plans the answer with the mission's own failures.
@@ -1131,7 +1131,7 @@ system's circuit A, the main generator its left generator, the EPU its emergency
 light (the fire, the flameout, the F-16s' hydraulics, the standby gains) and "Caution" for the generators, the
 F-15s' hydraulics and their flight controls (`Failure::warning`);
 the recording gets a `failure` event with its id, and a `failure_over` event when the pilot's steps end it, which the
-checklist's score reads. A failure without a sign of its own when it comes (the oil, tank 1's pump, a leg, the anti-skid:
+checklist's score reads. A failure without a sign of its own when it comes (the oil, tank 1's pump, a leg, the anti-skid, a start fault, the blocked probes:
 `Failure::quiet`) is recorded silently; its light or gauge shows it later.
 
 | failure (`id`) | the jets | what the pilot sees | what it does in the sim | the recovery the sim answers to | source |
@@ -1165,6 +1165,10 @@ checklist's score reads. A failure without a sign of its own when it comes (the 
 | one leg up (`leg_nose`, `leg_left`, `leg_right`) | the F-15s | that leg's light dark, the handle's light on with the gear down | the leg stays up | the emergency handle below 200 kt, or the handle cycled and g pulled; else the landing on two legs | pp. 3-32 to 3-36[^raam-to]; TO 1F-15A-1 p. 3-32 |
 | anti-skid (`anti_skid`), utility pressure (`utility`) | the F-15s | ANTI-SKID with the gear down; UTL A and UTL B, later JFS LOW | the brakes at PULSER's; the brakes on the accumulator | PULSER; the emergency brake/steering handle and one steady application | pp. 3-31, 3-32[^raam-to]; TO 1F-15A-1 pp. 3-29, 3-30 |
 | split flap (`split_flap`) | the F-15s | a roll as the flaps move | one flap stays up | the flaps up; the stick against the roll | p. 3-31[^raam-to]; TO 1F-15A-1 p. 3-28 |
+| start faults (`jfs_no_start`, `jfs_ready`, `jfs_engage`, `no_light`, `hung_start`, `hot_start`) | the F-15s | nothing until the start: no JFS, READY dark, no RPM, no light-off, the RPM hung at 40 %, the FTIT through 580 °C | the engine does not start; the hot start left alone destroys it | the start's steps again after the TO's wait (flight-model.md §9.29) | pp. 3-2A to 3-4[^raam-to]; TO 1F-15A-1 pp. 3-2 to 3-4 |
+| central computer (`central_computer`) | the F-15s | the HUD and the displays in their backup formats | no AIM-120, no menus on the displays | CC RESET after 30 s (the Baz: the test panel's button, inferred) | pp. 3-28 to 3-28B[^raam-to]; TO 1F-15A-1 p. 3-28 |
+| attitude (`attitude`) | the F-15s | ATTITUDE, an X on the ADI format, no velocity vector | the attitude hold lets go, the present position goes on with the air data | the AHRS and the standby attitude indicator | p. 3-27[^raam-to]; TO 1F-15A-1 pp. 3-26, 3-27 |
+| air data (`air_data`, `pitot`) | the F-15s | the main instruments still with the gear's light and tone; or, with the probes blocked, every airspeed wrong | the HUD keeps the ladder and the heading (`air_data`) | the standby instruments; with the probes blocked, attitude and power | pp. 3-26, 3-27[^raam-to]; the probes the sim's own |
 | standby gains (`standby_gains`) | the F-16s, the F-35I | STBY GAINS and the FLCS light, STBY GAIN and FLCS ADC FAIL on the fault list, FLCS FAULT (the F-35I: FCS DEGD) | the flight controls take fixed gains, those of sea level at 600 kt with the gear handle up and 230 kt with it down, the leading-edge flaps at 0° and 15° | 1 g, AOA 12° or less, 240 to 650 kt with the gear up, FLCS RESET, land as soon as practical | p. 3-108[^haf3]; the F-35I's: inferred |
 
 Not modelled: a reset that brings a generator back or leaves the standby gains (ELEC CAUTION RESET and FLCS RESET

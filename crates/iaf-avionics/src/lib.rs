@@ -29,6 +29,7 @@ pub mod gun;
 pub mod harm;
 pub mod heights;
 pub mod hud;
+pub mod ident;
 pub mod imode;
 pub mod ins;
 pub mod jettison;

@@ -953,6 +953,7 @@ impl IafFlight {
             ("ext_on", p.ext_on),
             ("emer_gen", p.emer_gen),
             ("jfs_gen", p.jfs_gen),
+            ("jfs_ready", p.jfs_gen && !f.failures.em.start.ready_out()), // its READY light
             ("main", p.main),
             ("essential", p.essential),
             ("emer_ess", p.emer_ess),
@@ -1326,6 +1327,15 @@ impl IafFlight {
         self.ils_deg()
     }
 
+    /// The base whose localizer reaches the jet (`iaf_flight::airbase::localizer`), "" none.
+    #[func]
+    fn localizer(&self) -> GString {
+        let (Some(ap), Some(ac)) = (&self.ap, &self.aircraft) else { return GString::new() };
+        let p = ac.state().position;
+        let b = iaf_flight::airbase::localizer(&ap.bases, [p[0] as f32, p[1] as f32, p[2] as f32]);
+        b.map_or_else(GString::new, |b| b.name.as_str().into())
+    }
+
     fn ils_deg(&self) -> Vector2 {
         let (Some(ap), Some(ac)) = (&self.ap, &self.aircraft) else { return Vector2::ZERO };
         let p = ac.state().position;
@@ -1471,7 +1481,9 @@ impl IafFlight {
             })
             .collect();
         // In SEC the nozzle closes to its minimum (sixdof twin.rs `SEC_NOZZLE`).
-        let sec = |e: usize| twin.get(e).is_some_and(|v| v.sec);
+        let single_sec = matches!(self.aircraft.as_ref(), Some(Fm::SixDof(f)) if f.engine_sec());
+        d.set("engine_sec", single_sec);
+        let sec = |e: usize| twin.get(e).map_or(single_sec, |v| v.sec);
         let target = [0, 1].map(|e| if sec(e) { iaf_flight::sixdof::twin::SEC_NOZZLE } else { no[2 * e] });
         let noz = self.nozzle.update(s.time, target);
         d.set("nozzle_oil", &PackedFloat32Array::from(&[noz[0], no[1], noz[1], no[3]][..]));
@@ -1554,6 +1566,24 @@ impl IafFlight {
         d.set("ground_kt", i.ground_kt);
         d.set("ias_kt", i.ias_kt);
         d.set("vs_fpm", i.vs_fpm);
+        // The F-15s' failed air data, INS and central computer (sixdof emergencies.rs): what the instruments show, the
+        // F-15C's main airspeed indicator and altimeter apart from the standby ones.
+        let alt_ft = s.position[2] as f32 * 3.28084;
+        let six = match self.aircraft.as_ref() {
+            Some(Fm::SixDof(f)) if f.twin_split() => Some(f),
+            _ => None,
+        };
+        let air = six.and_then(|f| f.air_shown());
+        if let Some(a) = air {
+            d.set("ias_kt", a.cas_kt);
+            d.set("mach", a.mach);
+            d.set("vs_fpm", a.vs_fpm);
+        }
+        d.set("main_ias_kt", air.map_or(i.ias_kt, |a| a.main_cas_kt));
+        d.set("main_alt_ft", air.map_or(alt_ft, |a| a.main_alt_ft));
+        d.set("adc_out", air.is_some_and(|a| a.adc));
+        d.set("ins_out", six.is_some_and(|f| f.failures.em.ins));
+        d.set("cc_failed", six.is_some_and(|f| f.cc_failed()));
         d.set("agl_ft", i.agl_ft);
         d.set("fuel_fill", i.fuel_fill);
         d.set("engines", &PackedFloat32Array::from(i.engines.concat().as_slice()));

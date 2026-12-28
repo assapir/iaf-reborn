@@ -198,6 +198,8 @@ pub struct Mpd {
     /// removing them and a second move restoring them (`off`).
     emer_only: bool,
     cautions_off: bool,
+    /// The central computer failed ([`Mpd::set_backup`]): the displays and the master mode before it.
+    before: Option<([Display; 3], u8)>,
 }
 
 /// The cautions that are lights only, not MPD / MPCD cautions (TO 1F-15E-1 p. 1-37: ENGINE, FLT CONTR and HYD the
@@ -246,6 +248,7 @@ impl Default for Mpd {
             mc_held: false,
             emer_only: false,
             cautions_off: false,
+            before: None,
         }
     }
 }
@@ -269,10 +272,42 @@ impl Mpd {
         }
     }
 
+    /// The central computer failed, the MPDP drives the displays (TO 1F-15E-1 pp. 1-42, 3-28): the left MPD the A/A
+    /// radar (the castle switch steps to the A/G radar and back: inferred), the MPCD the ADI (the
+    /// castle's aft move steps to the backup TSD: inferred), the right MPD TEWS; no menus, no master modes; the cautions on the radar's display. The displays before it come back with the
+    /// computer. The F-15C's displays have no such mode.
+    pub fn set_backup(&mut self, on: bool) {
+        if on == self.before.is_some() || self.fit.fixed.iter().any(Option::is_some) {
+            return;
+        }
+        if let Some((units, m)) = self.before.take() {
+            self.units = units;
+            let now = std::mem::replace(&mut self.master, m);
+            self.set_master(now);
+            self.set_video(self.video);
+            return;
+        }
+        let new = [
+            Display::new("AA_RDR", &[("AA_RDR", &[]), ("AG_RDR", &[])]),
+            Display::new("TEWS", &[("TEWS", &[])]),
+            Display::new("ADI", &[("ADI", &[]), ("TSD", &[])]),
+        ];
+        self.before = Some((std::mem::replace(&mut self.units, new), self.master));
+        self.command = (None, None);
+    }
+
+    /// The displays in their backup formats.
+    pub fn backup(&self) -> bool {
+        self.before.is_some()
+    }
+
     /// Format `i` can be shown on display `u` now.
     pub fn offered(&self, u: usize, i: usize) -> bool {
         if let Some(own) = self.fit.fixed[u] {
             return i == own;
+        }
+        if self.backup() {
+            return self.units[u].program.iter().any(|p| p.0 == i);
         }
         let x = &FORMATS[i];
         self.fit.has[i] && !(x.mono && u == MPCD) && !(x.video && !self.video) && !x.action
@@ -298,6 +333,9 @@ impl Mpd {
     pub fn press(&mut self, u: usize, pb: u8) -> Option<u8> {
         if self.fit.fixed[u].is_some() {
             return None;
+        }
+        if self.backup() {
+            return (pb != PB_MENU).then_some(pb);
         }
         let d = &mut self.units[u];
         if d.menu == 0 {
@@ -471,6 +509,7 @@ impl Mpd {
         match (self.emer_only, self.cautions_off) {
             (true, true) => None,
             (true, false) => Some(MPCD),
+            _ if self.backup() => Some(LEFT),
             _ => Some(self.caution_unit),
         }
     }
@@ -543,7 +582,7 @@ impl Mpd {
         let mut t: [String; 20] = Default::default();
         let mut boxed = [false; 20];
         let pb = |n: u8| n as usize - 1;
-        if self.fit.fixed[u].is_some() {
+        if self.fit.fixed[u].is_some() || self.backup() {
             return (t, boxed);
         }
         if d.menu == 0 {
@@ -588,6 +627,30 @@ mod tests {
         m.press(LEFT, 5);
         assert_eq!(id(&m, LEFT), "TSD");
         assert_eq!(m.legends(LEFT).0[10], "M");
+    }
+
+    #[test]
+    fn the_central_computers_failure_gives_the_backup_formats() {
+        let mut m = Mpd::default();
+        m.press(RIGHT, PB_MENU);
+        m.set_backup(true);
+        m.set_cautions(&["ATTITUDE".to_string()], false);
+        assert_eq!([LEFT, MPCD, RIGHT].map(|u| id(&m, u)), ["AA_RDR", "ADI", "TEWS"]);
+        assert_eq!((m.press(LEFT, PB_MENU), m.press(MPCD, 6)), (None, Some(6)), "no menus");
+        m.set_master(AG);
+        m.show(LEFT, fi("TSD"));
+        assert_eq!([LEFT, MPCD, RIGHT].map(|u| id(&m, u)), ["AA_RDR", "ADI", "TEWS"]);
+        assert!(m.castle(TO_LEFT) && m.castle(AFT) && !m.castle(TO_RIGHT));
+        assert_eq!(id(&m, MPCD), "TSD", "the backup TSD");
+        assert_eq!(id(&m, LEFT), "AG_RDR");
+        assert_eq!(m.cautions_on(), Some(LEFT));
+        m.set_backup(false);
+        assert_eq!(id(&m, RIGHT), "TGT_IR", "the A/G program chosen meanwhile");
+        assert_eq!(m.cautions_on(), Some(RIGHT));
+        let mut baz = Mpd::default();
+        baz.fit(["VSD", "RWR", ""], &["ARMT"], &[("ARMT", &[AA])], false);
+        baz.set_backup(true);
+        assert!(!baz.backup());
     }
 
     #[test]

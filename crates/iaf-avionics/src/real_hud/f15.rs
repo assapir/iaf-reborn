@@ -58,7 +58,57 @@ pub(super) fn gs_capture(i: &Input, was: bool) -> bool {
     }
 }
 
+fn ladder_style(i: &Input, sc: Field) -> LadderStyle {
+    let style = LadderStyle {
+        gap: i.deg(1.2),
+        len: i.deg(2.4),
+        horizon_gap: i.deg(1.2),
+        horizon_len: i.deg(4.0),
+        tip: i.deg(0.35),
+        inner_tips: false,
+        bend: false,
+        both_labels: true,
+        signed: false,
+        bottom_band: 0.0,
+        top_band: 0.0,
+        zenith: Zenith::F15,
+        horizon_tabs: false,
+    };
+    if i.fit.is_none() {
+        return style;
+    }
+    LadderStyle {
+        gap: FIT_RUNG.0 * sc.right,
+        len: (FIT_RUNG.1 - FIT_RUNG.0) * sc.right,
+        horizon_gap: FIT_HORIZON.0 * sc.right,
+        horizon_len: (FIT_HORIZON.1 - FIT_HORIZON.0) * sc.right,
+        top_band: FIT_RUNG_TOP,
+        ..style
+    }
+}
+
+/// The central computer failed: the pitch ladder, the aircraft symbol and the gun reticle (TO 1F-15A-1 p. 3-28). The
+/// air data computer failed: the ladder and the heading scale (p. 3-26), about the aircraft symbol (inferred).
+fn degraded(f: Field, i: &Input) -> Frame {
+    let mut fr = Frame::default();
+    let sc = f.inset(i.fit.map_or(INSET, |g| g.inset));
+    if !i.panel.backup {
+        let (y, half) = i.fit.map_or((f.top + 10.0, 0.5 * (f.right - f.left) - 8.0), |g| {
+            (g.y - g.half - FIT_HEADING_UP, sc.right - FIT_HEADING_IN)
+        });
+        heading(&mut fr.outer, y, half, i.heading_deg);
+    } else if matches!(i.weapons.hud_mode, 3 | 4) {
+        lcos(&mut fr.field, i, i.gun_cross);
+    }
+    waterline(&mut fr.field, i.boresight, i.mr(14.0));
+    ladder(&mut fr.field, i, i.boresight, f, ladder_style(i, sc));
+    fr
+}
+
 pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
+    if i.panel.backup || i.panel.adc_out {
+        return degraded(f, i);
+    }
     let mut fr = Frame::default();
     let w = &i.weapons;
     let mode = w.hud_mode;
@@ -200,35 +250,11 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         p.push(line((gx - l, gy), (gx + l, gy)));
         p.push(line((gx, gy - l), (gx, gy + l)));
     }
+    if i.panel.ins_out {
+        ladder(p, i, i.boresight, f, ladder_style(i, sc));
+    }
     if let Some(fpm) = i.fpm {
-        let style = LadderStyle {
-            gap: i.deg(1.2),
-            len: i.deg(2.4),
-            horizon_gap: i.deg(1.2),
-            horizon_len: i.deg(4.0),
-            tip: i.deg(0.35),
-            inner_tips: false,
-            bend: false,
-            both_labels: true,
-            signed: false,
-            bottom_band: 0.0,
-            top_band: 0.0,
-            zenith: Zenith::F15,
-            horizon_tabs: false,
-        };
-        let style = if i.fit.is_some() {
-            LadderStyle {
-                gap: FIT_RUNG.0 * sc.right,
-                len: (FIT_RUNG.1 - FIT_RUNG.0) * sc.right,
-                horizon_gap: FIT_HORIZON.0 * sc.right,
-                horizon_len: (FIT_HORIZON.1 - FIT_HORIZON.0) * sc.right,
-                top_band: FIT_RUNG_TOP,
-                ..style
-            }
-        } else {
-            style
-        };
-        ladder(p, i, fpm, f, style);
+        ladder(p, i, fpm, f, ladder_style(i, sc));
         marker(p, fpm, i.mr(6.0), i.mr(8.0), i.mr(5.0));
         if matches!(mode, 5 | 6)
             && gps.is_none()
@@ -386,6 +412,21 @@ mod tests {
         let diag = |p: &&Prim| matches!(p, Prim::Line { a, b } if (a.0 + b.0).abs() < 1e-6 && (a.1 + b.1).abs() < 1e-6 && (a.0 - b.0).abs() > 1.0 && (a.1 - b.1).abs() > 1.0);
         assert_eq!(down.field.iter().filter(diag).count(), 2, "the nadir ⊗");
         assert!(!texts(&down.field).contains(&"90"));
+    }
+
+    #[test]
+    fn the_computers_failures_leave_the_ladder() {
+        let shown = |backup: bool, adc_out: bool| {
+            let mut i = input(Jet::F15);
+            (i.panel.backup, i.panel.adc_out) = (backup, adc_out);
+            let fr = frame(FIELD, &i, false);
+            let has = |s: &str| texts(&fr.outer).contains(&s);
+            (texts(&fr.field).contains(&"5"), has("34"), has("350"))
+        };
+        // (the ladder, the heading, the airspeed)
+        assert_eq!(shown(false, false), (true, true, true));
+        assert_eq!(shown(false, true), (true, true, false), "the air data computer");
+        assert_eq!(shown(true, false), (true, false, false), "the central computer");
     }
 
     #[test]

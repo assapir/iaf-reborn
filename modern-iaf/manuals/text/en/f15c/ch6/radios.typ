@@ -51,5 +51,6 @@ The interrogator asks the contacts ahead. Turn #row("BAZ_AAI_MASTER") on, then p
   - *Secure calls.* The tanker and the flight speak ciphered, the air bases in the clear, and the Eitam in the mode of your radio, clear or ciphered (inferred). A ciphered call on a radio in the clear is heard as noise.
   - *Identification.* #key("IFF IDENT") marks the jet for the ground. #key("AIFF: line-of-sight interrogation (TMS left held)") asks only the contact at the cursor.
   - *Volumes.* #row("TEWS_LAUNCH_VOL"), #row("TEWS_VOL"), #row("RIC_WPN") and #row("RIC_ICS") set the tones and the intercom. #row("RIC_VW_SILENCE") silences the voice and the tones for a minute.
-  - *#term("Not modelled").* An interrogator that asks for mode 4, so #row("IFF_M4_LIGHT") has nothing to show; #row("IFF_MASTER") at LOW; the antenna switch; the second data link switch.
+  - *Mode 4.* The Eitam and the bases' radars interrogate, each every 10 seconds (inferred). A reply lights #row("lamp_m4_reply_0") for a second, with #row("IFF_M4_LIGHT") at LIGHT or AUDIO; AUDIO adds a tone. MODE 4 at OUT or zeroized codes give no reply. #row("IFF_MASTER") at LOW answers mode 4 as before.
+  - *#term("Not modelled").* The antenna switch; the second data link switch.
 ]

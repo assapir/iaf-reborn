@@ -305,6 +305,10 @@ pub struct Air {
     pub ret_mr: f64,
     /// The INS's alignment as the flight model runs it, the jet off the ground (`ins::Align`).
     pub align: Align,
+    /// The INS failed: the steering goes to air data (TO 1F-15E-1 p. 3-27).
+    pub ins_out: bool,
+    /// The jet's pitch and roll, deg: which of the IFF's antennas looks at an interrogator.
+    pub attitude: [f64; 2],
 }
 
 /// Between a row's left and right text, uncut: the UFCD shows them at its two sides (`ufcd.rs`), the UFC in one line of

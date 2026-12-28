@@ -41,14 +41,24 @@ pub fn q_s(alt_m: f32, speed: f32, wing_area_m2: f32) -> f32 {
 /// formulas; above the sea-level speed of sound the subsonic reading is kept, ponytail: Rayleigh again if a jet ever
 /// needs a calibrated airspeed beyond 661 kt).
 pub fn cas(tas: f32, alt_m: f32) -> f32 {
-    let (a, sl) = (air(alt_m), air(0.0));
+    cas_of(impact_pressure(tas, alt_m))
+}
+
+/// The impact pressure (Pa) a probe takes at true airspeed `tas` (m/s) and `alt_m`.
+pub fn impact_pressure(tas: f32, alt_m: f32) -> f64 {
+    let a = air(alt_m);
     let m = (tas / a.sound) as f64;
-    let qc = a.pressure as f64
+    a.pressure as f64
         * if m < 1.0 {
             (1.0 + 0.2 * m * m).powf(3.5) - 1.0
         } else {
             166.921_58 * m.powi(7) / (7.0 * m * m - 1.0).powf(2.5) - 1.0
-        };
+        }
+}
+
+/// The calibrated airspeed (m/s) of the impact pressure `qc` (Pa).
+pub fn cas_of(qc: f64) -> f32 {
+    let sl = air(0.0);
     (sl.sound as f64 * (5.0 * ((qc / sl.pressure as f64 + 1.0).powf(2.0 / 7.0) - 1.0)).sqrt()) as f32
 }
 

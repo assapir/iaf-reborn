@@ -265,6 +265,8 @@ func update(st: Dictionary, inp: Dictionary) -> void:
 		else:
 			_jfs_update(String(st.get("start_phase", "")), float(st.rpm))
 		_wind_update(float(inp.get("kcas", 0.0)), inside)
+	if Settings.modern_mfds():
+		_nav_tones(now)
 	SoundBuses.set_view(inside)
 	# Levers: the host changes them only when the original accepts the command.
 	var lv: int = _call(
@@ -597,6 +599,8 @@ func _touchdown(gear: float) -> void:
 func _crash() -> void:
 	_crashed = true
 	_warning_tone(Vector2.ZERO)
+	for id in _nav_players:
+		_nav_tone(id, "", 0.0, Callable())
 	_engine.stop()
 	_engine2.stop()
 	_tail.stop()
@@ -860,6 +864,73 @@ func _clip(sub: String) -> Node:
 	p.play()
 	played.append("VOC_BBETTY/" + sub)
 	return p
+
+
+## Modern IAF's F-15s and F-16s: the headset's Morse idents of the localizer and of the TACAN tuned
+## (IafUfc.station_ident), each at its volume knob, and the F-15s' mode 4 reply tone (TO 1F-15E-1 pp. 1-121,
+## 1-131, 1-132). The F-15s' ILS is heard with an ILS steer mode selected ("during ILS operation"), the F-16s'
+## while its knob has it on.
+var _nav_players := {}
+var _nav_at := 0.0
+## The tones' level under the warnings (inferred), and the reply tone, Hz (inferred).
+const NAV_TONE_DB := -14.0
+const REPLY_HZ := 1000.0
+
+
+func _nav_tones(now: float) -> void:
+	var ck = host.get("cockpit") if host != null else null
+	var c3 = host.get("cockpit_3d") if host != null else null
+	if ck == null or c3 == null or ck.ufc == null or ck.pcd != null:
+		return
+	var live: bool = ck.power >= 2
+	var reply: bool = live and bool(ck.ins15.get("m4_audio", false))
+	_nav_tone("REPLY", "on" if reply else "", 1.0, func(): return tone_stream(REPLY_HZ, 0.0))
+	if absf(now - _nav_at) < 0.5:  # the stations twice a second
+		return
+	_nav_at = now
+	var ils: bool = c3.ils_power()
+	var vol := [c3.audio_gain("ils"), c3.audio_gain("tacan")]
+	if ck.mpd != null:
+		ils = ils and int(ck.hsi_mode) in [1, 3]
+		var knobs: Dictionary = ck.ufc.comms_state()
+		vol = [float(knobs.ils), float(knobs.tacan)]
+	var base := String(host.flight.localizer()) if live and ils and vol[0] > 0.0 else ""
+	_nav_tone("ILS", base, vol[0], _ident_stream.bind(base, true))
+	var tcn: Dictionary = ck.ufc.tacan(ck.ufc_nav()) if live and vol[1] > 0.0 else {}
+	base = String(tcn.get("name", ""))
+	_nav_tone("TACAN", base, vol[1], _ident_stream.bind(base, false))
+
+
+## One of the headset's tones: `what` it plays ("" nothing), a new one's stream from `stream`.
+func _nav_tone(id: String, what: String, vol: float, stream: Callable) -> void:
+	var p: Array = _nav_players.get(id, ["", null])
+	if p[0] != what or (what != "" and not is_instance_valid(p[1])):
+		if is_instance_valid(p[1]):
+			p[1].queue_free()
+		p = [what, null]
+		var s: AudioStream = stream.call() if what != "" else null
+		if s != null:
+			p[1] = AudioStreamPlayer.new()
+			p[1].bus = SoundBuses.SPEECH
+			p[1].stream = s
+			add_child(p[1])
+			p[1].play()
+		_nav_players[id] = p
+	if is_instance_valid(p[1]):
+		p[1].volume_db = NAV_TONE_DB + linear_to_db(maxf(vol, 0.001))
+
+
+static func _ident_stream(base: String, ils: bool) -> AudioStreamWAV:
+	var data: PackedByteArray = ClassDB.class_call_static("IafUfc", "station_ident", base, ils)
+	if data.is_empty():
+		return null
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = 8000
+	w.data = data
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_end = data.size() / 2
+	return w
 
 
 ## The warning tone `t` (Hz, beeps a second; 0 Hz none) on, changed or off.

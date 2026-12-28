@@ -29,6 +29,8 @@ func draw(d) -> void:
 			var lab: String = {0: "N", 90: "E", 180: "S", 270: "W"}.get(deg, str(deg / 10))
 			d.text(C + u * (R - 7.0) + Vector2(-d.text_width(lab, 4.5) / 2.0, 1.6), lab, 4.5, ink)
 	d.line(C + Vector2(0, -R - 4.0), C + Vector2(0, -R + 1.0), ink, d.BOLD)  # the lubber line
+	if c.ins_out and not c.att_ahrs:  # the INS's heading failed (inferred: as the ADI's OFF)
+		d.text(C + Vector2(-d.text_width("OFF", 6.0) / 2.0, -10.0), "OFF", 6.0, ink)
 	# The stationary aircraft.
 	d.line(C + Vector2(0, -4), C + Vector2(0, 4), ink, d.BOLD)
 	d.line(C + Vector2(-3.5, -0.5), C + Vector2(3.5, -0.5), ink, d.BOLD)
@@ -140,12 +142,12 @@ func draw(d) -> void:
 	if not Array(d.st().get("cautions", [])).is_empty():
 		return
 	if not tcn.is_empty():
-		_block(d, Vector2(4.0, 106.0), "TCN %s" % String(tcn.name).left(6), tcn.bearing, float(tcn.range_m), ink)
+		block(d, Vector2(4.0, 106.0), "TCN %s" % String(tcn.name).left(6), tcn.bearing, float(tcn.range_m), ink)
 	if not stp.is_empty():
-		_block(d, Vector2(94.0, 106.0), "STR %d" % stp.number, stp.bearing, float(stp.range_m), ink)
+		block(d, Vector2(94.0, 106.0), "STR %d" % stp.number, stp.bearing, float(stp.range_m), ink)
 
 
-func _block(d, at: Vector2, title: String, brg: float, range_m: float, ink: Color) -> void:
+static func block(d, at: Vector2, title: String, brg: float, range_m: float, ink: Color) -> void:
 	var gs := maxf(float(d.cockpit.state.get("ground_kt", 0.0)), 1.0)
 	var nm := range_m / 1852.0
 	var t := int(nm / gs * 3600.0)

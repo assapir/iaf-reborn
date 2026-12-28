@@ -58,5 +58,6 @@ The attitude heading reference set (AHRS) gives the magnetic heading, and the at
   - *Position.* The satellites aid the INS, so its position does not drift. The up-front display can take the position from the INS alone, the TACAN or the air data too.
   - *Updates.* MENU 2's update pages show the difference between the kept position and a known point, and correct it.
   - *Landing data.* The ILS steering shows on the HUD with the landing gear down.
-  - *#term("Not modelled").* The localizer's identification tone; a TACAN range to another aircraft; the navigation keypad on the right console, which only moves.
+  - *Identification.* With an ILS steering mode the headset has the localizer's Morse letters every 10 seconds, within 18 NM of the runway, at the level of #row("RIC_ILS"); and the tuned TACAN station's every 30 seconds. The letters are the sim's own: the stations' are not public (inferred).
+  - *#term("Not modelled").* A TACAN range to another aircraft; the navigation keypad on the right console, which only moves.
 ]

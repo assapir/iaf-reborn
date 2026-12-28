@@ -2284,7 +2284,7 @@ func _inputs() -> PackedFloat64Array:
 		flaps = float(f15.get("flaps", 0.0))
 		to_trim = bool(f15.get("to_trim_light", false))
 		pitch_ratio = float(f15.get("pitch_ratio", 1.0))
-		jfs_run = float(bool(tv.flight.twin_power().get("jfs_gen", false)))
+		jfs_run = float(bool(tv.flight.twin_power().get("jfs_ready", false)))
 		gear_warning = cockpit.power >= 1 and bool(f15.get("gear_warning", false))
 		cockpit.cas_bit = int(f15.get("bit", 0))
 		cockpit.ahrs_hdg = float(f15.get("ahrs_heading", 0.0))
@@ -2435,6 +2435,10 @@ func _inputs() -> PackedFloat64Array:
 			float(nozzle[-1]),
 			engine_ff[0],
 			engine_ff[1],
+			float(bool(s.get("engine_sec", false))),
+			float(s.get("main_ias_kt", 0.0)),
+			float(s.get("main_alt_ft", 0.0)),
+			float(bool(cockpit.ins15.get("m4_light", false))),
 		]
 	)
 

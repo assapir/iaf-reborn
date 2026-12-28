@@ -2164,8 +2164,23 @@ jet without the table (every other jet) cannot be given one: `Failure::allowed` 
 | tank 1's pump | XFER PUMP | the tank feeds by gravity | none; land | 3-20C; 3-20 |
 | one leg up | that leg's light dark, the handle's light on | the jet lands on two legs and what the wing or the nose rests on | the emergency handle below 200 kt for 5 s; or the handle moved DOWN three times and 2 g | 3-32 to 3-36; 3-32 |
 | anti-skid | ANTI-SKID with the gear down | the brakes work as at PULSER | none; PULSER, OFF at taxi speed | 3-31, 3-32; 3-29 |
-| utility hydraulics | UTL A, UTL B | the brakes run on the accumulator: ten applications, or one long one (JFS LOW at four left) | the emergency brake/steering handle, one steady application | 3-32; 3-30 |
+| utility hydraulics | UTL A, UTL B | the brakes run on the accumulator: ten applications, or one long one (JFS LOW with half of it gone) | the emergency brake/steering handle, one steady application | 3-32; 3-30 |
 | split flap | a roll as the flaps move | one flap down, one up | the flaps up, or the stick against the roll | 3-31; 3-28 |
+| JFS does not start | the handle does nothing | no start | the JFS switch OFF for 30 s, then ON and the handle again | 3-2A; 3-2 |
+| JFS READY | its light dark, the JFS running | none | none; the start goes on | 3-2A; 3-2 |
+| JFS does not engage | the JFS runs, the engine stands still | no start | the throttle OFF, ENG MASTER OFF and ON, the handle again | 3-2A; 3-2, 3-3 |
+| no light-off | the RPM at the JFS's speed, no FTIT | no start | the throttle OFF for 10 s on the JFS, then IDLE | 3-3; 3-4 |
+| hung start | the RPM stops at 40 % | no start | the throttle and ENG MASTER OFF | 3-3; 3-4 |
+| hot start | the FTIT toward 850 °C | past 680 °C for 30 s the engine is destroyed | the throttle OFF; IDLE after 10 s under 200 °C | 3-3; 3-4 |
+| central computer | the HUD and the displays in backup, no AIM-120 | the same | CC RESET (the Baz: the test panel's button) after 30 s | 3-28 to 3-28B; 3-28 |
+| attitude (INS) | ATTITUDE, no velocity vector, the ADI's X | the attitude hold lets go; the PP source at A/D | none; the AHRS and the standby indicator | 3-27; 3-26, 3-27 |
+| air data computer | the main airspeed, altitude and vertical speed stand still, the gear's light and tone | the HUD's ladder and heading only | none; the standby instruments | 3-26, 3-27; 3-26, 3-27 |
+| blocked pitot probes | every airspeed too high in a climb, too low in a descent; LAT STK LMT | the same | none; attitude and power | the sim's own |
+
+**The start faults** (`sixdof/start_faults.rs`) wait for the next start on the ground and show on the engine it turns. The JFS
+starts on one of its two accumulators; with both empty it does not start until a running engine or the ground crew's hand
+pump (3 minutes for one, inferred) fills one. The brakes share them. Inferred: the hung start's RPM, the hot start's 850 °C and its 30 s, the
+CC's 30 s, the Baz's reset button, and the blocked probes, which hold the pressure they had.
 
 **What is inferred.** The TOs give the signs, the steps, the burn-through's 30 s, the pumps' 3 minutes, 30 s and 15,000 ft (the 30,000 ft is TO 1F-15E-1's; TO 1F-15A-1 says only a lower altitude, so the Baz's is inferred), the
 ram air's speeds and the overtemperature's limits. The times to a failed engine, the RPM and FTIT of a stagnated one, the

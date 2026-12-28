@@ -74,6 +74,8 @@ fn panel(p: &VarDictionary) -> Panel {
         rej: get(p, "rej").unwrap_or(false),
         test: get(p, "test").unwrap_or(false),
         backup: get(p, "backup").unwrap_or(false),
+        adc_out: get(p, "adc_out").unwrap_or(false),
+        ins_out: get(p, "ins_out").unwrap_or(false),
     }
 }
 

@@ -1,9 +1,16 @@
 # Ours (docs/f15i.md §4.4): the F-15I's ADI format, after TO 1F-15E-1 figs. 1-29 to 1-31 and 1-35: the attitude ball
-# (the ground hatched, the pitch lines every 10° labelled 1-0, 2-0 …), the heading scale across the top with the
-# command heading caret, the calibrated airspeed box (C) and the angle of attack (α) top left, the barometric altitude
-# box (B) and the vertical velocity (VV) top right, the flight path symbol, the turn rate scale and the inclinometer
-# along the foot, INS on PB4. Drawn in the frame's ink (f15_mpd.gd) in the display's 132 px.
+# (the ground hatched, the pitch marks every 5°, each tenth degree's between its two digits: 1-0, 2-0 …), the heading
+# scale across the top with the command heading caret, the calibrated airspeed box (C) and the angle of attack (α) top
+# left, the barometric altitude box (B) and the vertical velocity (VV) top right, the flight path symbol, the turn
+# rate scale and the inclinometer along the foot, INS on PB4. Drawn in the frame's ink (f15_mpd.gd) in the display's
+# 132 px. The central computer failed (cockpit.gd cc_failed): the backup format (TO 1F-15E-1 p. 3-28A): no angle of
+# attack, airspeed, barometric altitude, command heading or attitude source; the ground speed and the radar altitude;
+# the HSI's steer modes, course and data blocks. The INS failed: OFF beside INS and an X on the ball until PB4 takes
+# the AHRS (p. 3-27); in the backup format, whose attitude is the INS's (p. 1-82), the X and no ground speed
+# (inferred).
 extends RefCounted
+
+const Hsi := preload("res://shared/cockpit/f15/hsi.gd")
 
 const C := Vector2(66.0, 66.0)
 const R := 36.0
@@ -31,15 +38,16 @@ func draw(d) -> void:
 		var y := hz + down * k * 2.0
 		clip.call(y - right * big, y + right * big, d.THIN)
 	clip.call(hz - right * big, hz + right * big, d.BOLD)
-	for p in range(-90, 91, 10):
+	for p in range(-90, 91, 5):
 		if p == 0:
 			continue
 		var m := hz - down * p * K
-		clip.call(m - right * 4.0, m + right * 4.0, d.LINE)
-		var lab := "%d-0" % (absi(p) / 10)
-		var at := m + right * 6.0
-		if Geometry2D.is_point_in_polygon(at, disc):
-			d.text(at + Vector2(0, 2.0), lab, 4.5, ink)
+		var half := 1.3 if p % 10 == 0 else 1.8
+		clip.call(m - right * half, m + right * half, d.LINE)
+		if p % 10 == 0 and m.distance_to(C) < R - 4.0:
+			for side: Array in [[-3.4, str(absi(p) / 10)], [3.4, "0"]]:
+				var w: float = d.text_width(side[1], 4.5)
+				d.text(m + right * float(side[0]) + Vector2(-w / 2.0, 1.7), side[1], 4.5, ink)
 	d.circle(C, R, ink, d.THIN)
 	# The bank scale's ticks at 10, 20, 30, 45, 60° and the roll pointer.
 	for a in [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60]:
@@ -83,28 +91,77 @@ func draw(d) -> void:
 			d.text(Vector2(x - d.text_width(lab, 4.5) / 2.0, 20.0), lab, 4.5, ink)
 	d.line(Vector2(26.0, 24.0), Vector2(106.0, 24.0), ink, d.THIN)
 	d.poly(PackedVector2Array([Vector2(64.0, 28.0), Vector2(66.0, 25.0), Vector2(68.0, 28.0)]), ink, d.LINE)
+	var c: Control = d.cockpit
+	if c.cc_failed:
+		_backup(d, st, ink)
+		_ils(d, st, ink)
+		_path_or_x(d, st, ink, c.ins_out)
+		_turn_slip(d, st, ink)
+		return
 	# Speed and angle of attack, altitude and vertical velocity (fig. 1-35: C [250] α 17.2, B [2200] VV -100). The speed
 	# is the UFC's DATA 1 choice, C calibrated, T true or G ground speed; the radar altitude under VV while DATA 1 shows
 	# it on the HUD (TO p. 1-62: "the HUD and EADI formats"; its place inferred).
 	var u: Dictionary = d.cockpit.ufc_state
 	var src := int(u.get("f15_speed", 0))
 	var spd := float(st.get(["ias_kt", "tas_kt", "ground_kt"][src], st.get("speed_kt", 0.0)))
-	_boxed(d, Vector2(10.0, 37.0), "CTG"[src], "%d" % int(round(spd)), ink)
-	d.text(Vector2(10.0, 44.0), "α %.1f" % float(st.get("aoa", 0.0)), 4.5, ink)
+	var air: bool = not c.adc_out  # the air data computer failed: its values OFF (p. 3-26)
+	_boxed(d, Vector2(10.0, 37.0), "CTG"[src], "%d" % int(round(spd)) if air or src == 2 else "OFF", ink)
+	d.text(Vector2(10.0, 44.0), "α %.1f" % float(st.get("aoa", 0.0)) if air else "α OFF", 4.5, ink)
 	var alt := int(round(float(st.get("alt_ft", 0.0)) / 10.0) * 10)
-	_boxed(d, Vector2(90.0, 37.0), "B", "%d" % alt, ink)
-	d.text(Vector2(90.0, 44.0), "VV %d" % int(round(float(st.get("vs_fpm", 0.0)) / 10.0) * 10), 4.5, ink)
+	_boxed(d, Vector2(90.0, 37.0), "B", "%d" % alt if air else "OFF", ink)
+	var vv := int(round(float(st.get("vs_fpm", 0.0)) / 10.0) * 10)
+	d.text(Vector2(90.0, 44.0), "VV %d" % vv if air else "VV OFF", 4.5, ink)
 	if bool(u.get("f15_ralt", true)) and d.cockpit.up("rdr_alt") and st.get("agl_ft") != null:
 		d.text(Vector2(100.0, 51.0), "R %d" % int(round(float(st.agl_ft) / 10.0) * 10), 4.5, ink)
 	_ils(d, st, ink)
-	_flight_path(d, st, ink)
+	_path_or_x(d, st, ink, c.ins_out and not c.att_ahrs)
 	_turn_slip(d, st, ink)
-	d.legend_pb(4, "AHRS" if d.cockpit.att_ahrs else "INS")  # the attitude and heading source (TO p. 1-112)
+	# The attitude and heading source (TO p. 1-112).
+	d.legend_pb(4, "AHRS" if c.att_ahrs else ("INS OFF" if c.ins_out else "INS"))
+
+
+## The backup format's own items: the speed over the ground, the radar altitude, the steer modes along the foot with the
+## course (the HSI's buttons), the TACAN's and the steerpoint's blocks (their places the HSI's: inferred).
+func _backup(d, st: Dictionary, ink: Color) -> void:
+	var c: Control = d.cockpit
+	_boxed(d, Vector2(10.0, 37.0), "G", "OFF" if c.ins_out else "%d" % int(round(float(st.get("ground_kt", 0.0)))), ink)
+	if not c.adc_out:
+		d.text(Vector2(90.0, 44.0), "VV %d" % int(round(float(st.get("vs_fpm", 0.0)) / 10.0) * 10), 4.5, ink)
+	if c.up("rdr_alt") and st.get("agl_ft") != null:
+		_boxed(d, Vector2(90.0, 37.0), "R", "%d" % int(round(float(st.agl_ft) / 10.0) * 10), ink)
+	for i in Hsi.MODES.size():
+		d.legend_pb(6 + i, Hsi.MODES[i], i == int(c.hsi_mode))
+	d.legend_pb(14, "CRS")
+	d.text(Vector2(118.0, 74.0), "%03d" % posmod(roundi(c.hsi_crs), 360), 4.5, ink)
+	d.legend_pb(15, "▲")
+	d.legend_pb(13, "▼")
+	var tcn: Dictionary = c.ufc.tacan(c.ufc_nav()) if c.ufc != null else {}
+	if not tcn.is_empty():
+		Hsi.block(d, Vector2(4.0, 106.0), "TCN %s" % String(tcn.name).left(6), tcn.bearing, float(tcn.range_m), ink)
+	var stp: Dictionary = c.steer_bearing()
+	if not stp.is_empty():
+		Hsi.block(d, Vector2(94.0, 106.0), "STR %d" % stp.number, stp.bearing, float(stp.range_m), ink)
 
 
 func press(d, pb: int) -> void:
-	if pb == 4:
+	var c: Control = d.cockpit
+	if c.cc_failed:
+		if pb in [13, 15]:
+			c.hsi_crs = fposmod(c.hsi_crs + (1.0 if pb == 15 else -1.0), 360.0)
+		elif pb >= 6 and pb <= 10:
+			c.hsi_mode = pb - 6
+	elif pb == 4:
 		d.cockpit.att_ahrs = not d.cockpit.att_ahrs
+
+
+## The flight path symbol while the INS works; an X over the ball (`x`) without a good attitude source (TO p. 3-27).
+func _path_or_x(d, st: Dictionary, ink: Color, x: bool) -> void:
+	if not d.cockpit.ins_out:
+		_flight_path(d, st, ink)
+	if x:
+		var r := R * 0.7
+		d.line(C - Vector2(r, r), C + Vector2(r, r), ink, d.BOLD)
+		d.line(C + Vector2(-r, r), C + Vector2(r, -r), ink, d.BOLD)
 
 
 ## The flight path symbol (fig. 1-29): a circle with wings at the jet's flight path in the body's axes (the ball

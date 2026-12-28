@@ -959,7 +959,7 @@
   ],
   "ASI": [
    {
-    "prop": "instrumentation/airspeed-indicator/indicated-speed-kt",
+    "prop": "f15c/main-ias-kt",
     "table": [
      [
       0,
@@ -1020,7 +1020,7 @@
   ],
   "ALT": [
    {
-    "prop": "instrumentation/altimeter/indicated-altitude-ft",
+    "prop": "f15c/main-alt-ft",
     "factor": 0.36,
     "offset": 0.0,
     "centre": [

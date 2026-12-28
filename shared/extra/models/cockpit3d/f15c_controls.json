@@ -18,6 +18,7 @@
   "HUD_AG": {"system": "hud_ag"},
   "gear_handle": {"click": [14, 0, 0]},
   "ALT_GEAR": {"system": "sys:alt_gear!"},
+  "BAZ_BIT_INIT": {"system": "sys:cc_reset!"},
   "FLAP": {"system": "alt_flaps"},
   "MASTER_ARM": {"system": "master_arm"},
   "SLIPWAY": {"system": "slipway"},

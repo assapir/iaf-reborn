@@ -97,6 +97,11 @@ const STRINGS: &[(&str, &str, &str)] = &[
         "ידית ה־JFS נמשכה כשמתג ה־JFS ב־OFF: ה־JFS לא הופעל.",
     ),
     (
+        "jfs_accumulator",
+        "The JFS handle was pulled with both JFS accumulators empty: it did not start.",
+        "ידית ה־JFS נמשכה כששני מצברי ה־JFS ריקים: ה־JFS לא הופעל.",
+    ),
+    (
         "hot_start",
         "Hot start: the throttle went to idle below 20 % RPM; the engine was shut down.",
         "המצערת הועברה לסרק מתחת ל־20% סל\"ד (Hot start); המנוע כובה.",

@@ -826,7 +826,8 @@ func real_hud() -> Dictionary:
 		"alt_ft": st.get("alt_ft", 0.0),
 		"agl_ft": agl,
 		"vs_fpm": st.get("vs_fpm", 0.0),
-		"heading": cockpit.true_deg(st.get("heading", 0.0)),
+		# The F-15s' INS failed: the AHRS's heading (TO 1F-15A-1 p. 3-27).
+		"heading": cockpit.true_deg(cockpit.ahrs_hdg if cockpit.ins_out else float(st.get("heading", 0.0))),
 		"pitch": pitch,
 		"roll": st.get("roll", 0.0),
 		"mach": st.get("mach", 0.0),
@@ -845,7 +846,7 @@ func real_hud() -> Dictionary:
 		"columns": _key("DataColumns", 0.0),
 		"fuel_lbs": st.get("fuel_lbs", 0.0),
 		"bingo_lbs": float(Settings.bingo_lbs),
-		"fpm": (fpm - _c) / _s if fpm != null else null,
+		"fpm": (fpm - _c) / _s if fpm != null and not cockpit.ins_out else null,
 		"boresight": (cockpit.boresight() - position - _c) / _s,
 		"gun_cross": gun,
 		"horizon": (horizon - _c) / _s,

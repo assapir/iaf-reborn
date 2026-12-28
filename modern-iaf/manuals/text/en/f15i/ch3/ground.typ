@@ -17,16 +17,20 @@ If the fire goes on, the ground crew's extinguishers are needed.
 #in-sim[#term("Not modelled"): an AMAD fire in the start. One in flight is in @emergency-amad-flight.]
 
 === JFS faults <emergency-jfs>
-#state("none")
+#state("part")
 
 - *The JFS READY light does not come on within 10 seconds.* If the JFS sounds normal and the AMAD fire light tests good, only the light has failed and the start goes on; the light is needed for a JFS start in flight. If not, or if the JFS did not start on the first accumulator, cycle the JFS switch and have the ground crew check the JFS. After 30 seconds, with no fault found, a second JFS start may be tried#to[section III, "JFS READY light does not come on", page 3-2A].
 - *The JFS does not engage.* The JFS's whine does not drop when the finger lift is raised: the throttle not fully off, a fault in the switches or the wiring, the engine master switch off, or too little oil in the gearbox. Throttle fully OFF, cycle the engine master switch, raise and release the finger lift; with still no engagement, engine master switch OFF and no further start#to[section III, "JFS fails to engage or abnormal engagement/disengagement", page 3-2A].
 - *The engagement or disengagement is abnormal.* Once engaged, any odd sound or sign (no rise of the whine, no engine rotation, an #term("RPM") that hangs, the JFS letting go) needs the JFS shut down at once: throttle OFF, engine master switch OFF, JFS switch OFF, and no further start. A JFS that does not slow down after an engine's start may mean a failed AMAD oil pump: shut down the JFS and both engines#to[section III, "JFS fails to engage or abnormal engagement/disengagement", pages 3-2A and 3-3].
 
 #in-sim[
-  - The JFS always starts and engages: #row("JFS") at ON arms it and #row("JFS_HANDLE") starts it.
-  - #term("Not modelled"): the JFS READY light's fault, a JFS that does not engage, the AMAD oil pump.
+  - *The accumulators.* Each start of the JFS empties one, and JFS LOW comes on. With both empty #then[the JFS does not start.] The ground crew fills one with the hand pump in 3 minutes (inferred); a running engine fills both.
+  - *A simulated fault of the READY light* #then[the JFS runs with #row("lamp_jfs_ready_0") dark.] Go on with the start.
+  - *A simulated JFS that does not start* #then[the handle does nothing.] Set #row("JFS") to OFF, wait 30 seconds, set it to ON and pull #row("JFS_HANDLE") again.
+  - *A simulated JFS that does not engage* #then[it runs and the engine stands still.] Set the throttle to OFF, the engine master switch to OFF and ON, and pull #row("JFS_HANDLE") again.
+  - *#term("Not modelled").* The AMAD oil pump, an odd engagement.
 ]
+
 
 === Emergency generator not on line <emergency-emer-gen-start>
 #state("part")
@@ -36,7 +40,7 @@ On a start from the jet's own power, the emergency generator comes on line withi
 #in-sim[#row("EMER_GEN") at AUTO runs the emergency generator in the start until 30 seconds after the first main generator comes on line (@electrical).]
 
 === Abnormal engine start <emergency-abnormal-start>
-#state("none")
+#state("part")
 
 - *No light-off.* No sign of light-off 20 seconds after the throttle reaches IDLE (30 seconds for the -220 engine): throttle OFF. For another try, let the engine windmill for 10 seconds, then throttle to IDLE. Without another try: engine master switch OFF, JFS OFF, and the shutdown procedure#to[section III, "Abnormal engine start", page 3-3].
 - *The engine does not accelerate.* RPM and FTIT both stop rising: throttle OFF, engine master switch OFF, JFS switch OFF, and the shutdown procedure#to[section III, "Engine fails to accelerate normally", page 3-3].
@@ -44,11 +48,14 @@ On a start from the jet's own power, the emergency generator comes on line withi
 
 #in-sim[
   - The start's times are the F-16’s, taken as the #jet.short's (inferred): the JFS cranks the engine to 18~% #term("RPM") in about 13.5 seconds; the throttle to idle at 18~% lights it 5 seconds later, and it reaches idle about 15 seconds after that. Each engine starts on its own, the right first.
-  - #term("Not modelled"): a no-light, a hung start and an auto-acceleration.
+  - *A simulated no light-off* #then[the RPM stays at the JFS's speed and the FTIT does not rise.] Throttle OFF for 10 seconds while the JFS turns the engine, then IDLE: it lights.
+  - *A simulated hung start* #then[the RPM stops at 40~% (inferred).] Throttle OFF and the engine master switch OFF. The next start is good (inferred).
+  - *#term("Not modelled").* The auto-acceleration.
 ]
 
+
 === Hot start <emergency-hot-start>
-#state("part")
+#state("full")
 
 #idx("Hot start")A #term("hot start") is a start in which the turbine's temperature passes its starting limit, 680~°C FTIT. It is likely when the RPM starts to rise only with or after the FTIT, when the FTIT passes 500~°C below 40~% RPM, or when the FTIT rises fast through 580~°C#to[section III, "Hot start", page 3-3]. Letting the engine windmill after the shutdown helps to cool it.
 
@@ -57,9 +64,10 @@ On a start from the jet's own power, the emergency generator comes on line withi
 + If the limit was passed: let the engine windmill if practical, engine master switch OFF, JFS switch OFF, and the shutdown procedure#to[section III, "Hot start", pages 3-3 and 3-4].
 
 #in-sim[
-  - The throttle moved out of OFF before the cranking engine reaches 18~% RPM #then[a hot start: the engine is shut down.] The start is made again from the beginning.
-  - #term("Not modelled"): the FTIT's own limit and its rise; a start in which the temperature passes 680~°C with the throttle at the right moment.
+  - *A throttle moved out of OFF before the engine reaches 18~% RPM* #then[a hot start: the engine is shut down.] Start again from the beginning.
+  - *A simulated hot start* #then[the FTIT climbs through 580~°C with the throttle moved at the right moment.] Throttle OFF. Once the FTIT has been under 200~°C for 10 seconds, set IDLE again. Left past 680~°C for 30 seconds the engine fails for good (the time is inferred).
 ]
+
 
 === Engine fire during start <emergency-fire-start>
 #state("none")
@@ -106,7 +114,7 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 
 #in-sim[
   - The wheel brakes go with damage to the brakes. #row("ANTI_SKID") at PULSER brakes less, at OFF a hard pedal locks the wheels; #row("EMER_BRAKE") keeps the brakes and the steering on the #term("JFS") accumulator without the utility pressure.
-  - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with four left (the number is inferred).
+  - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with half of it gone (the number is inferred).
 ]
 
 === Loss of directional control <emergency-directional>

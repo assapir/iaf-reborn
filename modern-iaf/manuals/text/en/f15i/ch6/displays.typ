@@ -34,7 +34,7 @@ Each cockpit can take command of a display from the other, never give it. The fr
 
 === When the central computer fails
 
-The displays then fall back: in the front cockpit the left MPD shows the air-to-air radar (the air-to-ground format may be chosen), the MPCD the ADI and the right MPD the TEWS; the HUD shows a backup format#to[section I, "Central computer (CC)", page 1-42] (@avionics-core).
+The displays then fall back: in the front cockpit the left MPD shows the air-to-air radar (the air-to-ground format may be chosen), the MPCD the ADI and the right MPD the TEWS; the HUD shows a backup format#to[section I, "Central computer (CC)", page 1-42] (@avionics-core, @emergency-air-data).
 
 === Video tape recording
 
@@ -66,5 +66,6 @@ The video tape recorder set (VTRS) records the HUD, the targeting FLIR and the w
   - *DTM* loads the flight's data (LOAD) and clears the central computer's buffer (CLR); the HUD format repeats the HUD's symbols.
   - WPN 1 and WPN 2 are not offered: none of the sim's stores for the #jet.short is a video weapon.
   - *Rockers.* BRT and CONT under each MPD set its brightness and contrast. The VTRS panel's RECORD switch, RESET, RCD and EOT lights and minutes counter work.
-  - #term("Not modelled"): the rear cockpit's displays and its take command, the displays' fallback when the central computer fails, and the BIT balls.
+  - *The fallback.* With the central computer failed the left MPD has only the radar formats, the MPCD the ADI and the right MPD the TEWS, without the menu formats; the cautions show on the radar's display. The castle switch steps the left MPD to the air-to-ground radar, and aft the MPCD to the TSD (inferred). An AIM-120 does not launch. The displays from before come back with the computer.
+  - #term("Not modelled"): the rear cockpit's displays and its take command, and the BIT balls.
 ]

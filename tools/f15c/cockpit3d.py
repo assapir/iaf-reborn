@@ -193,10 +193,10 @@ def mask(name, m, hole, half, mat, d=0.0):
 PSI = [[0, 111], [1000, 189.5], [2000, 265.6], [3000, 346.6], [4000, 428.6]]
 CASE_D, DIAL_D = 0.006, 0.0066
 GAUGES = {
-    "ASI": (0.80, (3445, 1787), 204, "instrumentation/airspeed-indicator/indicated-speed-kt",
+    "ASI": (0.80, (3445, 1787), 204, "f15c/main-ias-kt",
             [[0, 0], [50, 20], [100, 85], [150, 151], [200, 216], [300, 253], [400, 278], [500, 293], [600, 310],
              [700, 323], [800, 339]]),
-    "ALT": (0.86, (1885, 1778), 211, "instrumentation/altimeter/indicated-altitude-ft", (0.36, 0.0)),
+    "ALT": (0.86, (1885, 1778), 211, "f15c/main-alt-ft", (0.36, 0.0)),
     "AOA": (0.95, (2802, 885), 89, "fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated",
             [[0, 263], [10, 182], [20, 100], [30, 30], [40, -31], [45, -60]]),
     "ACC": (0.95, (2928, 3550), 100, "f15c/accel-g", (17.0, 254.0)),

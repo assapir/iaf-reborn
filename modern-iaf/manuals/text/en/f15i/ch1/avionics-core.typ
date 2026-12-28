@@ -17,6 +17,6 @@ The multiplex bus carries the data between the computers and the avionics interf
 Each system has built-in test (#term("BIT")). The tests that the pilot starts, the initiated BIT, are chosen on the BIT format of menu 1, and the displays carry a BIT ball that turns white when the unit has failed (@displays). The AFCS has its own test, started with #row("CAS_BIT") on the ground and ended by the paddle switch (@hotas)#to[section I, "Built-in-test (BIT) system"; "Control stick", figure 1-13 sheet 4, page 1-47].
 
 #in-sim[
-  - The BIT format starts a system's test and lists the results (@displays). With the central computer off (the ground power panel's CC switch at OFF) the #term("HUD") draws its back-up mode (@hud).
-  - #term("Not modelled"): the central computer's own failures and its reset, the displays' backup formats, the bus and the units. A system fault shows as a caution (@warnings).
+  - The BIT format starts a system's test and lists the results (@displays). With the central computer off (the ground power panel's CC switch at OFF) the #term("HUD") and the displays show their backup formats (@hud, @displays). A failure of the computer, and its reset, are in @emergency-air-data.
+  - #term("Not modelled"): the bus and the units. A system fault shows as a caution (@warnings).
 ]

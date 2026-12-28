@@ -46,5 +46,5 @@ In 2012 the Ra'am warned of a fault with a light and a high-pitched tone, with n
   - *Master caution.* A hit that damages a system #sym.arrow.r *lights the master caution.*
   - *Voice.* The #jet.short speaks the F-15E's calls listed above, each with its light or caution, and no others, one call at a time, in this order: the terrain-following calls ("Obstacle ahead", "TF failed"), "Low altitude", the engine fires, the #term("AMAD") fire, the overtemperatures, the burn-throughs, "Over G", "Fuel low", the transfer pump, "Bingo fuel" (inferred order). The obstacle, TF-failed and "Over G" calls repeat while the condition lasts ("Over G" for 30 seconds in all over a flight); every other call is said once, and again if its condition returns. The calls need AC power; the AMAD fire and overtemperature calls also come on the #term("JFS") generator.
   - *Silence.* #row("RIC_VW_SILENCE") (#key("Voice warnings and tones silenced for a minute")) stops the call being spoken and silences the voice and the tones for one minute; a condition still there after it is called again.
-  - *#term("Not modelled").* An #term("AMAD") fire and an afterburner burn-through: their lights come on at the fire test and the lights test only. So does OBST, at the lights test.
+  - *#term("Not modelled").* OBST: it comes on at the lights test only.
 ]

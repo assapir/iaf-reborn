@@ -317,15 +317,15 @@
 },
 "BAZ_IFF_M4AB": {
 "status": "works",
-"note": "Mode 4's code, A or B, while the MODE 4 switch is not at OUT; no friendly interrogator asks for it in the sim."
+"note": "Mode 4's code, A or B, while the MODE 4 switch is not at OUT."
 },
 "IFF_M4_LIGHT": {
-"status": "partly",
-"note": "The reply switch is kept; the sim has no mode 4 interrogator, so REPLY lights on the lamp test only."
+"status": "works",
+"note": "LIGHT: the REPLY light lights with each mode 4 reply. AUDIO: a tone in the headset too (its pitch inferred). OFF: neither. The Eitam and the bases' radars interrogate, each every 10 seconds (inferred)."
 },
 "IFF_MASTER": {
-"status": "partly",
-"note": "LOW, NORM, EMERG: EMERG and NORM work; LOW's reduced sensitivity has no interrogator to read it."
+"status": "works",
+"note": "LOW, NORM, EMERG. Mode 4 answers the same at LOW (TO p. 1-122); nothing in the sim asks for the other modes."
 },
 "BAZ_IFF_M1": {
 "status": "works",
@@ -388,8 +388,8 @@
 "note": "Moves only: the photos do not show the built-in test panel's legends. The tests run from the colour display's BIT page."
 },
 "BAZ_BIT_INIT": {
-"status": "moves",
-"note": "Moves only: the photos do not show the built-in test panel's legends. The tests run from the colour display's BIT page."
+"status": "partly",
+"note": "Resets the failed central computer (which button does it is inferred: the photos do not show the panel's legends). The tests run from the colour display's BIT page."
 },
 "BAZ_BIT_MODE": {
 "status": "moves",
@@ -400,8 +400,8 @@
 "note": "The ILS frequency, 108.10 to 111.95 MHz."
 },
 "RIC_ILS": {
-"status": "partly",
-"note": "The knob sets the ILS audio's level; no ILS ident tone is modelled."
+"status": "works",
+"note": "The volume of the localizer's Morse identification, heard with an ILS steer mode selected and the jet in the localizer's reach."
 },
 "BAZ_TCN_XY": {
 "status": "works",
@@ -848,7 +848,7 @@
 "note": "The centre stick tilts with the stick's keys or the joystick; the mouse does not move it."
 },
 "throttle": {
-"status": "partly",
+"status": "works",
 "note": "Both throttles slide together with the throttle keys or the joystick's axis; each lever alone goes between OFF and IDLE with Ctrl + Shift + 1 / 2 (its finger lift), so each engine starts and stops on its own. Each lever is drawn at its own place; the mouse does not move them."
 },
 "throttle_l": {
@@ -1229,16 +1229,16 @@
 "note": "Lit with the slipway door open and utility pressure, out in contact."
 },
 "lamp_m4_reply_0": {
-"status": "partly",
-"note": "Lights on the lamp test only: the sim has no mode 4 interrogator."
+"status": "works",
+"note": "Lights for a second (inferred) with a mode 4 reply, with the reply switch at LIGHT or AUDIO."
 },
 "lamp_to_trim_0": {
 "status": "works",
 "note": "T/O TRIM: the trims at the take-off position while the button is held."
 },
 "lamp_jfs_ready_0": {
-"status": "partly",
-"note": "Lit while the JFS runs, from the crank until it shuts down, on its own generator's power."
+"status": "works",
+"note": "Lit while the JFS runs, on its own generator's power; a start fault can leave it out."
 },
 "MPD_L": {
 "status": "works",

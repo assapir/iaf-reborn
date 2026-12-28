@@ -513,6 +513,12 @@ pub struct Panel {
     pub rej: bool,
     pub test: bool,
     pub backup: bool,
+    /// The F-15s' air data computer failed: the pitch ladder and the heading scale stay (TO 1F-15E-1 and TO 1F-15A-1
+    /// p. 3-26).
+    pub adc_out: bool,
+    /// Their INS failed: the attitude and heading are the AHRS's, with no velocity vector (TO 1F-15A-1 p. 3-27; the
+    /// F-15E's inferred from it).
+    pub ins_out: bool,
 }
 
 /// The TFR's HUD cues (research/pods.md §3.3, secondary; places ours): the TF box this far above the flight path marker

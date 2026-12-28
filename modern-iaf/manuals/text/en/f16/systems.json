@@ -1176,7 +1176,7 @@
       "SEC"
      ],
      "does": "PRI: the engine's digital computer controls the engine. SEC: the hydromechanical secondary control takes over, with the afterburner inhibited and the SEC caution light on. A guard holds the switch at PRI.",
-     "sim": "The switch moves behind its guard. The secondary engine control is not modelled."
+     "sim": "SEC: no afterburner, 75 % of military thrust, the nozzle closed, the SEC light on."
     },
     {
      "node": "SW_ENG_CONT_COVER",
@@ -2876,7 +2876,8 @@
      "positions": [
       "Light"
      ],
-     "does": "The engine runs on its backup control, or the main fuel pump's pressure is low."
+     "does": "The engine runs on its backup control, or the main fuel pump's pressure is low.",
+     "sim": "On with ENG CONT at SEC."
     },
     {
      "node": "lamp_caution_equip_hot_0",

@@ -39,6 +39,7 @@
 "PWR_MPCD": {"system": "mpd"},
 "gear_handle": {"click": [14, 0, 0]},
 "ALT_GEAR": {"system": "sys:alt_gear!"},
+"CC_RESET": {"system": "sys:cc_reset!"},
 "BRAKE_HOLD": {"system": "parking_brake"},
 "FLAP": {"system": "alt_flaps"},
 "MASTER_ARM": {"system": "master_arm"},

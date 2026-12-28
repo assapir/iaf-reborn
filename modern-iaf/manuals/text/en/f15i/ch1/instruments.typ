@@ -41,5 +41,5 @@ The LOW ALT light, at the top of the instrument panel in both cockpits, comes on
   - *A hit.* Damage to the instruments shows on the damage page only: the gauges go on reading (the sim's own rule).
   - *Radar altimeter.* #row("RDR_ALT") at ON powers it, and the HUD shows the radar height; OFF and OVERRIDE turn it off.
   - *Low altitude warning.* Its height is set and enabled on the UFC's MENU 1. #then[The voice says "Low altitude" once as the radar height falls through that height after the jet was above it, and once when the radar altimeter is turned off.] The LOW ALT light comes on with the call and stays on until the jet is above the height again, the height is set lower or the warning is turned off. It also comes on below 75~% of the terrain-following set clearance with the gear up, and with the warning on while the radar altimeter is already off, both with no call.
-  - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks; the standby attitude's caging and tumbling.
+  - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks (its failure is in @emergency-air-data); the standby attitude's caging and tumbling.
 ]

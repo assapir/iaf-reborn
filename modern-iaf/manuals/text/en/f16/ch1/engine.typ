@@ -44,8 +44,9 @@ A fire in the engine bay shows as the red #row("lamp_eng_fire_0") warning light;
 #in-sim[
   - *The start.* The JFS turns the engine to 20~% RPM in 15 seconds and holds it there. With the throttle moved to idle (#key("Throttle idle")), the engine lights 5 seconds later and reaches its idle, 60~%, 15 seconds after that. #sym.arrow.r *At 52~% the generator comes on line and the JFS switch goes back to OFF.* #key("Throttle OFF (engine shutdown)") shuts the engine down.
   - *Power.* Military power is #key("Throttle military power")\; the afterburner has two steps, #key("Afterburner stage 1") and #key("Afterburner stage 2"). The engine takes about 3 seconds from idle to military power.
+  - *SEC.* #row("SW_ENG_CONT") at SEC #sym.arrow.r *the SEC caution and MASTER CAUTION light, the nozzle closes, the afterburner does not light and military power gives 75~% of its thrust.* PRI brings the engine back.
   - *Instruments.* All five are driven. The FTIT shows 450~°C at idle and 650~°C at military power, more in afterburner.
   - *Fire.* A fire comes from a hit, or is a set failure (@emergency-engine). After a hit #sym.arrow.r *ENG FIRE and OVERHEAT light, the voice says "Warning", and the engine loses its thrust.* #key("Extinguish engine fire") puts it out; there is one charge.
   - #row("SW_MAX_POWER") is inoperative on the real jet too#fm[pages 1-39 and 1-53].
-  - *#term("Not modelled").* The SEC: #row("SW_ENG_CONT") moves and does nothing; the engine anti-ice (#row("anti-ice-switch") moves and does nothing); #row("SW_STARTING_FUEL"), which moves and does nothing; temperature and oil-pressure limits; START 1 and START 2 act alike.
+  - *#term("Not modelled").* The digital control's own failures (the SEC comes on by the switch only); the SEC's idle thrust, about twice the normal one on the ground and the approach#fm[page 1-42]; the engine anti-ice (#row("anti-ice-switch") moves and does nothing); #row("SW_STARTING_FUEL"), which moves and does nothing; temperature and oil-pressure limits; START 1 and START 2 act alike.
 ]

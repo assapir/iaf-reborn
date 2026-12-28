@@ -317,7 +317,7 @@ pub struct Phase {
 
 #[derive(Debug, Clone)]
 pub struct Emergency {
-    /// The moment its time counts from: "roll" (the take-off roll's start) or "airborne" (the lift-off).
+    /// The moment its time counts from: "start" (the cold jet, a start fault), "roll" (the take-off roll's start) or "airborne" (the lift-off).
     pub at: String,
     /// Its time after that moment: from, to (s).
     pub window_s: [f64; 2],
@@ -630,7 +630,10 @@ impl Course {
                 let w: Vec<f64> = e["window_s"].as_array().into_iter().flatten().filter_map(Value::as_f64).collect();
                 ensure!(w.len() == 2 && w[0] <= w[1], "emergency {id}: \"window_s\" must be [from, to]");
                 let at = e["at"].as_str().unwrap_or("");
-                ensure!(at == "roll" || at == "airborne", "emergency {id}: \"at\" must be \"roll\" or \"airborne\"");
+                ensure!(
+                    ["start", "roll", "airborne"].contains(&at),
+                    "emergency {id}: \"at\" must be \"start\", \"roll\" or \"airborne\""
+                );
                 let jets = strings(&e["jets"], id)?;
                 for j in &jets {
                     ensure!(v["jets"][j].is_object(), "emergency {id}: \"jets\" names {j}, no jet of the course");
@@ -802,9 +805,10 @@ impl Course {
     /// ground, one of the flight in the air).
     pub fn graded_items(&self, phase: usize, lesson: usize, mission: &Value, failures: &[(&str, bool)]) -> Vec<String> {
         let came = |e: &String| {
-            let roll = self.emergency(e).is_some_and(|x| x.at == "roll");
-            // Any of the failures the emergency stands for (the seeds cover its picks: two, or the leak's five).
-            (0..5).any(|seed| {
+            let roll = self.emergency(e).is_some_and(|x| x.at != "airborne");
+            // Any of the failures the emergency stands for (the seeds cover its picks: two, the leak's five, the
+            // start's six).
+            (0..30).any(|seed| {
                 iaf_flight::sixdof::failures::from_course(e, "airborne", 0.0, seed)
                     .is_some_and(|(f, _)| failures.contains(&(f.id(), roll)))
             })
@@ -815,7 +819,7 @@ impl Course {
         // the lesson's emergencies came (a failure's altitude held, without a level leg). One come on the ground gives
         // only the emergency lessons' own items: nothing in the air to hold an altitude from (a gear fault on the roll).
         let own = |i: &String, e: &String| {
-            came(e) && (self.emergency(e).is_some_and(|x| x.at != "roll") || self.emergency_only(phase, i))
+            came(e) && (self.emergency(e).is_some_and(|x| x.at == "airborne") || self.emergency_only(phase, i))
         };
         let given = |i: &String| {
             lessons().any(|x| {
@@ -1084,7 +1088,7 @@ mod tests {
                 .iter()
                 .flat_map(|id| {
                     let at = c.emergency(id).unwrap().at.clone();
-                    (0..10).map(move |seed| (from_course(id, &at, 0.0, seed).unwrap().0, id.as_str(), at == "roll"))
+                    (0..30).map(move |seed| (from_course(id, &at, 0.0, seed).unwrap().0, id.as_str(), at != "airborne"))
                 })
                 .collect();
             let want = Failure::ALL.into_iter().filter(|f| f.allowed(systems, jet == "f15i").is_ok());

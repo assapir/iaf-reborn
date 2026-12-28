@@ -88,6 +88,8 @@ const JET_SWITCHES := [
 	["tone_sil", "", []],  # its gear warning tone silence
 	["alt_gear", "Emergency landing gear handle ", ["reset", "pulled"]],  # the F-15s'
 	["amad_push", "AMAD FIRE push-light ", ["out", "pressed: the extinguisher armed"]],
+	["eng_cont", "ENG CONT ", ["PRI", "SEC"]],  # the F-16s'
+	["cc_reset", "", []],  # the F-15s' central computer
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -5653,8 +5655,13 @@ func _process(delta: float) -> void:
 				)
 		cockpit.power = int(st.get("power", 2))  # the 6-DoF's ground start (Modern IAF); always 2 in the original game
 		cockpit.systems = st.get("systems", {})
-		# Ours, the F-15I: the CC failed (the GND PWR panel's CC switch at OFF): the HUD's back-up mode (inferred).
-		cockpit.cc_failed = int(flight.switch("gnd_pwr_cc")) == 2
+		# Ours, the F-15s: the CC failed, or the GND PWR panel's CC switch at OFF: the HUD's back-up mode and the backup
+		# formats; the air data computer or the INS failed.
+		cockpit.cc_failed = bool(cockpit.state.get("cc_failed", false))
+		cockpit.adc_out = bool(cockpit.state.get("adc_out", false))
+		cockpit.ins_out = bool(cockpit.state.get("ins_out", false))
+		if cockpit.mpd != null:
+			cockpit.mpd.set_backup(cockpit.cc_failed)
 		# The F-15I in the air on its emergency generator alone (both main generators off line): only the front MPCD
 		# is lit, in the ADI format with the cautions (TO 1F-15E-1 p. 3-23; cockpit3d.gd, f15_mpd.gd).
 		# The jet's model JSON lists what stays lit (emer_gen_lit); a jet without the list keeps everything lit.

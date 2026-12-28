@@ -1459,6 +1459,9 @@ func fire_selected() -> void:
 	# Ours, Modern IAF's data rule: a store whose need nothing on the jet meets (a laser bomb with no pod) is held.
 	if unmet_need() != "":
 		return
+	# The F-15s' central computer failed: no AIM-120 (TO 1F-15E-1 p. 3-28A; the F-15C's inferred).
+	if stores.current_type() == 600 and host.cockpit != null and host.cockpit.cc_failed:
+		return
 	releasing = true
 	match stores.current_type():
 		Stores.GUN:
