@@ -12,7 +12,7 @@ What setup needs
 - A small download: textures (about 250 MB) and a jet model
   (about 20 MB).
 - The optional extras on the Extras page need more. Each shows its
-  download and disk size there; with every extra it is about 55 GB.
+  download and disk size there; with every extra it is about 44 GB.
 - The wizard shows each long step's time left.
 
 The setup wizard

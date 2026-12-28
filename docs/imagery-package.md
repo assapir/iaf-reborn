@@ -154,8 +154,9 @@ for no more than is missing:
 - **Sources on the disk are used.** With all the chosen sheets there, the layer is made from them. When only some are
   missing, setup takes the smaller download: the missing sheets or the package. The same holds for the Sentinel-2
   tiles that Modern IAF's setup keeps.
-- **The server fails:** the step's log says "ready-made data unavailable" and setup reads the original source. For the
-  Survey it first checks the free space for the sheets. Without GDAL it does not download them: the step is skipped.
+- **The server fails:** the step's log says why and setup reads the original source. For the Survey it also says
+  "ready-made data unavailable" and first checks the free space for the sheets. Without GDAL it does not download
+  them: the step is skipped.
 - **A damaged tile** stops the step, and the next run checks the package's files and brings the damaged ones again.
 - **The scenery's sources**: when the ready-made cut (§2.1) is a smaller download than what is missing, setup takes the
   cut; otherwise the missing files. A file on the disk is read before its cut, and both give the same scenery.
@@ -180,10 +181,10 @@ without imagery and scenery, took 5 min 21 s.
 | Survey, all of Israel | 17.3 GB from data.gov.il, with a browser's pass | 4.5 GB | 13 min to measure the sheets, then about 80 min | about 55 min |
 | Survey, the airbases | about 2 GB | 0.7 GB | | |
 | Sentinel-2 | 28 GB read in parts; 49 GB when the disk has the room to keep the tiles | 2.6 GB | about 100 min, the reading included, on an 8-thread laptop | 19 min |
-| the scenery's sources | 2.7 GB; Microsoft's server sent 0.12 MB/s | the same 2.7 GB | | |
-| together | 48 GB or more | 9.8 GB | | |
+| the scenery's sources | 2.7 GB; Microsoft's server sent 0.12 MB/s | 1.45 GB (§2.1) | | |
+| together | 48 GB or more | 8.5 GB | | |
 
-At 100 Mbit/s the downloads take about 13 minutes in place of an hour or more. The Survey's step was timed over 26 of
+At 100 Mbit/s the downloads take about 11 minutes in place of an hour or more. The Survey's step was timed over 26 of
 its 112 units while nothing else ran; its time from the sheets is that one times the ratio of a sample of 4 units made
 both ways (297 s and 202 s). The whole setup with both photos and the scenery, with the packages read from the disk,
 took about 2 h 30 min in two runs: the blend with the 1998 art, the scenery and the compressed tiles stay on the
@@ -215,5 +216,5 @@ Publish the tiles again when `imagery_tiles::VERSION` changes, and the sources w
    iaf-ground sources <assets with the scenery's sources> <packages>
    ```
 
-3. Try them, upload what the four `upload_<name>.tsv` files list, and commit the three pins, as in
+3. Try them, upload what the four `upload_<name>.tsv` files list, and commit the four pins, as in
    [ground-package.md](../modern-iaf/docs/ground-package.md) §3.

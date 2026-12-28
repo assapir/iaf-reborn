@@ -69,7 +69,7 @@ pub struct Inputs {
     pub refresh: bool,
     /// Render the pilot guides (needs a display; the renderer is `Ctx::guides`).
     pub guides: bool,
-    /// Scenery: buildings and trees over the Survey 2 m layer (docs/scenery.md; downloads about 520 MB).
+    /// Scenery: buildings and trees over the Survey 2 m layer (docs/scenery.md; `scenery_download` has the size).
     pub scenery: bool,
     /// Which of the scenery's kinds to download and make (both, buildings only, trees only).
     pub scenery_kinds: iaf_tools::scenery::Kinds,
@@ -164,15 +164,15 @@ pub fn plan(inputs: &Inputs) -> Vec<Step> {
         let k = inputs.scenery_kinds;
         let (fetch, make) = match (k.buildings, k.trees) {
             (true, false) => (
-                "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights; about 373 MB; the rest of the theatre 1522 MB; the other countries' OpenStreetMap 366 MB)",
+                "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights; download, about 1449 MB)",
                 "scenery: buildings over the Survey 2 m layer and the rest of the theatre",
             ),
             (false, true) => (
-                "scenery: sources (OpenStreetMap, ETH canopy; about 267 MB; the rest of the theatre 294 MB; the other countries' OpenStreetMap 366 MB)",
+                "scenery: sources (OpenStreetMap, ETH canopy; download, about 927 MB)",
                 "scenery: trees over the Survey 2 m layer and the rest of the theatre",
             ),
             _ => (
-                "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights, ETH canopy; about 520 MB; the rest of the theatre 1816 MB; the other countries' OpenStreetMap 366 MB)",
+                "scenery: sources (OpenStreetMap, Microsoft footprints, GHSL heights, ETH canopy; download, about 1449 MB)",
                 "scenery: buildings and trees over the Survey 2 m layer and the rest of the theatre",
             ),
         };
@@ -671,10 +671,15 @@ mod tests {
         assert_eq!(get("roads").after, ["scenery-fetch", "missions", "airbases"], "beside the photos");
         assert!(get("scenery-fetch").after.is_empty());
         assert!(get("scenery").title.starts_with("scenery: buildings and trees"), "both by default");
-        let trees =
-            plan(&Inputs { scenery_kinds: iaf_tools::scenery::Kinds::parse("trees").unwrap(), ..full_inputs.clone() });
-        let t = |id: &str| trees.iter().find(|s| s.id == id).unwrap().title;
-        assert!(t("scenery").starts_with("scenery: trees") && t("scenery-fetch").contains("267 MB"));
+        // The sources' line states what the wizard does: a new package or pin fails here until it follows.
+        for (kinds, makes) in [("both", "buildings and trees"), ("buildings", "buildings"), ("trees", "trees")] {
+            let k = iaf_tools::scenery::Kinds::parse(kinds).unwrap();
+            let p = plan(&Inputs { scenery_kinds: k, ..full_inputs.clone() });
+            let t = |id: &str| p.iter().find(|s| s.id == id).unwrap().title;
+            assert!(t("scenery").starts_with(&format!("scenery: {makes} over")), "{kinds}");
+            let size = format!("download, about {:.0} MB)", scenery_download(k) as f64 / 1e6);
+            assert!(t("scenery-fetch").ends_with(&size), "{kinds}: {size}");
+        }
         assert_eq!(get("bc1").after, ["theatre", "sentinel2", "mapi2015"]);
         // Every step waits only for steps planned before it.
         for (k, s) in full.iter().enumerate() {

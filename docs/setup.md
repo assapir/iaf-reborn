@@ -58,7 +58,7 @@ and each step uses every core inside.
 | `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am (reborn's), and Modern IAF's Ra'am with its pictures in `assets/converted/own/planes/f15i/` (its front view is the Ra'am's Arming art: docs/f15i.md §7.1; docs/aircraft-models.md §6, §6.7) |
 | `sentinel2`, `mapi2015-fetch`, `mapi2015` | airbases (`mapi2015-fetch` nothing) | `assets/source/imagery/ready`: the photos ready-made ([imagery-package.md](imagery-package.md)), or their sources; `assets/converted/imagery` |
 | `imagery-refresh` | airbases | the imagery layers on disk that were not chosen, their units made under older rules converted again (`--refresh-imagery`, after a restore from a mirror; docs/imagery.md §2) |
-| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1). Ready-made when that is the smaller download, else from our copies, then the sources' own servers ([imagery-package.md](imagery-package.md) §2.1) |
+| `scenery-fetch` | | `assets/source/scenery`: the sources the chosen kinds need (both 520 MB, buildings 373 MB, trees 267 MB, and for the rest of the theatre 1816, 1522 or 294 MB; docs/scenery.md §1.7); `assets/source/roads`: the other countries' road extracts (366 MB, each optional; docs/scenery.md §1.1). Ready-made (1449 MB, for both or buildings only) when that is the smaller download, else from our copies, then the sources' own servers ([imagery-package.md](imagery-package.md) §2.1) |
 | `roads` | scenery-fetch, missions, airbases | `assets/converted/roads`: the theatre's road layer (docs/scenery.md §6) |
 | `scenery` | mapi2015, sentinel2 (when chosen), scenery-fetch, missions, objects, airbases | `assets/converted/scenery`: the chosen kinds, buildings and trees, buildings only or trees only (docs/scenery.md §1.6) |
 | `bc1` | theatre, the imagery steps | a BC1 `.dds` beside each colour tile (docs/rendering.md §1.5) |
@@ -307,9 +307,10 @@ menus' colours. Pages:
      Sheets already downloaded are not downloaded again. Under the scope there is then: how to give setup Firefox's data.gov.il pass before Install (paste a sheet's
      link into Firefox, cancel the download), what happens without it (the sheets open in the web browser, four at
      a time), and a "Copy a sheet's link" button (imagery.md §8).
-   - Scenery: the download of the chosen kinds, from the pinned files' sizes, with the rest of the theatre's and the
-     other countries' OpenStreetMap extracts (both 2.7 GB, buildings only 2.3 GB, trees only 0.9 GB; scenery.md §1.6,
-     §1.7). Files already downloaded are kept.
+   - Scenery: the download of the chosen kinds, with the rest of the theatre's and the other countries'
+     OpenStreetMap extracts, from the pinned sizes: the ready-made cut, 1.45 GB
+     ([imagery-package.md](imagery-package.md) §2.1), for both kinds or buildings only, and the files themselves,
+     0.9 GB, for trees only (scenery.md §1.6, §1.7). Files already downloaded are kept.
    - Sentinel-2: the ready-made photo's download, else about 28 GB read over the network; about 11 GB on disk (the tiles 2.6 GB, their pre-compressed
      copies 8.7 GB). Units already converted are not read again.
 

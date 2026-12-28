@@ -173,7 +173,7 @@ same files.
 
 | Step | Waits for | Does |
 |---|---|---|
-| `scenery-fetch` | | downloads the sources the kinds need, the other countries' OpenStreetMap extracts and the rest of the theatre's files (`iaf-scenery fetch`; a country or file that fails is logged and left out); skipped when download.geofabrik.de cannot be reached |
+| `scenery-fetch` | | downloads the sources the kinds need, the other countries' OpenStreetMap extracts and the rest of the theatre's files (`iaf-scenery fetch`; a country or file that fails is logged and left out), or takes them ready-made ([imagery-package.md](imagery-package.md) §2.1); skipped when download.geofabrik.de cannot be reached |
 | `roads` | scenery-fetch, missions, airbases | makes the road layer (§6), beside the photos |
 | `scenery` | mapi2015, sentinel2, scenery-fetch, missions, objects, airbases | makes the cells of the kinds (`iaf-scenery build`), then the city lights' cells where the scenery stops (rendering.md §5.1; with buildings only), then the rest of the theatre's cells (§1.7); skipped without GDAL or the sources; the cells also without the `mapi2015` layer |
 

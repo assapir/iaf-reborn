@@ -1,1 +1,11 @@
-{}
+{
+  "bytes": 1449066375,
+  "id": "b55f291f9ebb1216",
+  "manifest_bytes": 25227,
+  "manifest_sha256": "b55f291f9ebb1216081f8396f1a81adf1bf42720009998c07cce0aa53d605920",
+  "rules": {
+    "cut": 1,
+    "sources": "514bc6cfb9f24448"
+  },
+  "unpacked": 1476964491
+}
