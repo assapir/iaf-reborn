@@ -60,8 +60,8 @@ JETS = {
     # knees either side of the centre pedestal); the throttle slides (f35i.json throttle). `throttle_hand`: the
     # fingers' curl (deg) and how far down the palm faces (grip_frame), on a throttle that lies under the whole palm;
     # `stick_curl`: the right hand's curl on a thicker stick.
-    "f35i": {"recline": 18.0, "stick": Vector((0.373, -0.446, -0.184)), "throttle": Vector((-0.366, -0.428, -0.274)),
-             "throttle_hand": (14.0, -1.8), "stick_curl": 48.0, "ankle": Vector((-0.165, -0.76, -0.74)),
+    "f35i": {"recline": 18.0, "stick": Vector((0.377, -0.446, -0.186)), "throttle": Vector((-0.366, -0.428, -0.274)),
+             "throttle_hand": (14.0, -1.8), "stick_curl": 34.0, "ankle": Vector((-0.165, -0.76, -0.74)),
              "knee_out": 0.08},
     # The F-15I (docs/f15i.md §4.1): the ACES II seat as the shell made by setup from FlightGear's F-15 has it (its
     # pan 10° up at the front, its back 7° from the vertical: the seat leans back 10°); the right glove on the centre

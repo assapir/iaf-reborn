@@ -39,7 +39,7 @@ const LEAN := {
 	"f15c/p_stick": Vector3(-0.26, -0.06, -0.04),  # from the left: the trigger and the paddle ahead of the stem
 	"f15i/p_stick": Vector3(-0.26, -0.06, -0.04),
 	"p_stick": Vector3(-0.15, 0.1, 0.1),
-	"f35i/p_stick": Vector3(-0.07, 0.14, 0.1),  # from above: the STICK ACTIVE lever clear of the grip's shelf
+	"f35i/p_stick": Vector3(-0.07, 0.17, 0.14),  # from above: the STICK ACTIVE lever clear of the grip's shelf
 	"overview_all": Vector3(0.0, 0.1, 0.1),
 }
 ## The whole cockpit's picture (overview_all): the view's height (degrees), wider than the game's widest view.
@@ -252,7 +252,7 @@ const MARK_ON := {
 	"f16/p_side_panel": {"CANOPY_JETT": [0.8, 0.2, 1.0, 0.8]},
 	"f35i/p_lights": {"lamp_eng_fire_0": [-1.4, 0.0, -0.4, 1.0]},
 	"f35i/p_throttle": {"throttle": [-0.6, -0.4, 1.4, 1.5, 0.1, 0.57]},
-	"f35i/p_stick": {"side_stick": [-0.04, -0.6, 1.14, 1.35, 0.8, 0.5]},  # the grip (under 0.3 wide: manual.typ)
+	"f35i/p_stick": {"side_stick": [0.0, -0.6, 1.03, 1.35, 0.7, 0.52]},  # the grip (under 0.3 wide: manual.typ)
 	"f35i/p_canopy": {"DEFOG": [0.0, 0.0, 1.6, 1.0]},  # and its scale's MAX, and AUTO REC's name, whole in the picture
 	"f35i/p_right_strips": {"AUTO_RECOVERY": [0.0, -0.6, 1.0, 1.0]},
 	"f15c/p_stick":  # the stem, and the parts of the trigger and the paddle that show below the head and the button
