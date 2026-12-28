@@ -1774,13 +1774,18 @@ the CFTs (3, 4, 6, 7); 5.2 the gun (M61, selected on the weapon mode select swit
 GBU-31 (3, 7: PRE Targets 1 and 2) and two GBU-28 (2, 8: the laser bomb, designated by the built-in targeting pod and
 released in AUTO, [../../docs/f15i.md](../../docs/f15i.md) §4.5); the check ride's is in its mission. Python 5 on the
 rails in every one (the default load; no tank: the leg to Ovda needs none). The night lesson uses no goggles, as the
-Ra'am's pattern night lesson (the cockpit lighting and the pod's picture). Its tests:
-`test_course_range_lessons.gd --jet f15i` and `test_f15i_guided.gd` (both bombs hit).
+Ra'am's pattern night lesson (the cockpit lighting and the pod's picture). Its test:
+`test_course_range_lessons.gd --jet f15i`.
 
 - **The standards** (`course.json`, inferred: no IAF figure is public): a dive release at 30° and 4,500 ft above the
   ground, 500 ft the lowest after a pass.
 - **The F-35I** carries no unguided bomb: in 5.1 and check ride 5 its dive passes release GBU-31s on the CCIP cue,
   which count for the dive items, not for `guided_hits` (a guided bomb there is one released out of a dive).
+- **The guided bombs' test.** `modern-iaf/tests/test_guided_bombs.gd` flies 5.3 in the F-16I, the F-16D, the F-35I,
+  the F-15I and the F-15C, and 5.4 in the F-16I and the F-15I: level releases of each guided type the jet carries, each
+  on its target.
+- **One bomb a press.** The F-16s' SMS starts in PAIR; the guided lessons and check ride 5 have the player set SGL
+  (OSB 8), in the briefing, the lesson page and the notebook.
 - **The diagrams** (§16.5): `dive_bomb`, `strafe` and `level_release`, each with a top and a side view.
 - **The calls:** the start-up, the taxi, the line-up, the range (`steerpoint:1`), the roll-out and the shelter.
 - **Check rides.** The passes' items have the occasion `ground_targets` (a mission's `targets`): only check ride 5

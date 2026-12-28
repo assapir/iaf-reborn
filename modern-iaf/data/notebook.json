@@ -33,6 +33,7 @@
         {"title": {"en": "AIR-TO-GROUND", "he": "אוויר-קרקע"}, "steps": [
           {"en": "The bombs: hung on the briefing's Arming page before Fly", "he": "הפצצות: נתלות בדף החימוש בתדריך לפני הטיסה", "where": {"en": "the mission's briefing, Arming tab", "he": "תדריך המשימה, לשונית החימוש"}},
           {"en": "Bombs: A-G, the HUD shows the CCIP pipper", "he": "פצצות: A-G, בתע\"ל מוצג סמן ה־CCIP", "where": {"en": "ICP, under the HUD", "he": "לוח ICP, מתחת לתע\"ל"}, "key": 65},
+          {"en": "Guided bombs: PAIR to SGL, one bomb a press", "he": "פצצות מונחות: מ־PAIR ל־SGL, פצצה אחת בכל לחיצה", "where": {"en": "SMS format on the MFD, OSB 8", "he": "דף ה־SMS ב־MFD, לחצן OSB 8"}},
           {"en": "Pickle held: the bomb leaves when the pipper reaches the aim point", "he": "כפתור השחרור לחוץ: הפצצה משתחררת כשהסמן מגיע לנקודת הכיוון", "where": {"en": "stick grip, under the thumb", "he": "ידית הסטיק, מתחת לאגודל"}, "key": 69},
           {"en": "Emergency jettison: all stores but the missiles", "he": "השלכת חירום: כל החימוש מלבד הטילים", "where": {"en": "front panel, the jettison button", "he": "הלוח הקדמי, כפתור ההשלכה"}, "key": 72}
         ]},

@@ -356,6 +356,11 @@ impl Stores {
     /// state, for the displays that ask every frame (the helmet's cue, the GPS cues). Asking `fire_station` there
     /// cleared the state Bomb release Real's SGL reads, so a single release no longer alternated wings.
     pub fn next_station(&self) -> Option<usize> {
+        // Ours: a jet with a release sequence drops its bombs by it (`real_pulse`), so its cues show that station.
+        let bomb = self.current().is_some_and(|s| matches!(s.weapon.type_code, 500 | 510 | 650));
+        if bomb && let Some(i) = self.sequenced(false) {
+            return Some(i);
+        }
         if self.cur == self.last_fired
             && self.just_fired
             && let Some(best) = self.farthest_same()
@@ -366,6 +371,17 @@ impl Stores {
             return Some(self.cur);
         }
         (0..11).find(|&i| self.station(i).is_some())
+    }
+
+    /// The first station in the jet's release sequence (`order`) that holds rounds of the current weapon; SGL after a
+    /// store, its mirror on the other wing instead when that holds rounds. None without a sequence.
+    fn sequenced(&self, pairs: bool) -> Option<usize> {
+        let w = &self.current()?.weapon;
+        let has = |i: usize| self.station(i).is_some_and(|s| s.same_weapon(w) && s.displayed() > 0);
+        let first = *self.order.iter().find(|&&i| has(i))?;
+        let last_same = self.just_fired && self.station(self.last_fired).is_some_and(|s| s.same_weapon(w));
+        let mirror = (self.last_fired < PYLONS && self.last_fired != 4).then(|| PYLONS - 1 - self.last_fired);
+        Some(mirror.filter(|&m| !pairs && last_same && has(m)).unwrap_or(first))
     }
 
     /// After a shot: the station of the current weapon with rounds left farthest from the last one.
@@ -388,11 +404,8 @@ impl Stores {
         let mirror = |i: usize| (i < PYLONS && i != 4).then(|| PYLONS - 1 - i);
         let last_same = |st: &Self| st.just_fired && st.station(st.last_fired).is_some_and(|s| s.same_weapon(&w));
         // The next station in the jet's sequence that holds rounds, with its mirror when that holds rounds too.
-        if let Some(&i) = self.order.iter().find(|&&i| has(i)) {
-            let mut out = match mirror(self.last_fired).filter(|&m| !pairs && last_same(self) && has(m)) {
-                Some(m) => vec![m],
-                None => vec![i],
-            };
+        if let Some(i) = self.sequenced(pairs) {
+            let mut out = vec![i];
             if pairs && let Some(m) = mirror(out[0]).filter(|&m| has(m)) {
                 out.push(m);
             }
@@ -882,6 +895,24 @@ mod tests {
         };
         assert_eq!(run(&mut raam(), true), [vec![2, 6], vec![4], vec![3, 5], vec![1, 7]]);
         assert_eq!(run(&mut raam(), false), [[2], [6], [4], [3], [5], [1], [7]]);
+    }
+
+    #[test]
+    fn a_sequenced_jets_cues_show_the_station_that_drops() {
+        // The Baz: GBU-31s on pylons 1, 4 and 7, the selection on 1, the centreline first by its sequence.
+        let mut s = Stores { player: true, order: vec![2, 6, 4, 3, 5, 1, 7], ..Stores::default() };
+        let mut stations: [Option<Station>; STATIONS] = Default::default();
+        for i in [1, 4, 7] {
+            stations[i] = st(500, "GBU-31", 1.0);
+        }
+        s.setup(stations);
+        s.cur = 1;
+        for _ in 0..3 {
+            let shown = s.next_station();
+            let p = s.real_pulse(false);
+            assert_eq!(shown, p.first().copied());
+            p.iter().for_each(|&i| s.fired(i));
+        }
     }
 
     #[test]

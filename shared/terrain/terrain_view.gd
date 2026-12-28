@@ -5461,7 +5461,31 @@ func _warm_views() -> void:
 		_views_warmed = 2
 
 
+## Ours, Modern IAF: the ground far from the start loads as the jet nears, its finer heights later still, so every 5 s
+## the static ground units are stood on it again. A hulk left at altitude 0 takes no blast and the pod's line passes it.
+var _stand_next := 0.0
+
+
+func _stand_ground_units() -> void:
+	if not Settings.modern_mfds() or runtime == null or float(runtime.now) < _stand_next:
+		return
+	_stand_next = float(runtime.now) + 5.0
+	for ent in runtime.entities.values():
+		# In the air or moving: their movers place them. A TEL stands on its own ground (range.gd _step_tels).
+		if ent.player or ent.get("node") == null or ent.get("path") != null or int(ent.state) >= DamageModel.EXPLODED:
+			continue
+		# A height of its own (not the data's 0, not the last stand's): a jet on a runway, a unit its script placed.
+		if ent.has("tel") or ent.get("field_ground", false) or not ent.world.z in [0.0, ent.get("stood_z", 0.0)]:
+			continue
+		var g = terrain.height_at(world_to_scene(ent.world))
+		if g != null and absf(float(ent.get("alt", 0.0)) - g) > 0.1:  # no ground loaded there: the last height stands
+			ent.world.z = float(g)
+			ent["stood_z"] = ent.world.z
+			mission_entity_moved(ent)
+
+
 func _process(delta: float) -> void:
+	_stand_ground_units()
 	if looking and not (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and get_window().has_focus()):
 		_look(false)
 	views.update(delta)

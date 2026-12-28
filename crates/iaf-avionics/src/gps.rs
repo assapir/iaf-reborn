@@ -11,6 +11,7 @@
 //!
 //! World frame X east, Y north, Z up, metres, seconds.
 
+use crate::bombs::Solid;
 use crate::vec3::Vec3;
 use iaf_flight::units::G;
 
@@ -181,8 +182,8 @@ impl GpsBomb {
     }
 
     /// Flies to `now`; true when it meets the ground (`terrain` under a point; none = 0) or the aim's height: it
-    /// bursts at `pos`, where its path crossed that height.
-    pub fn advance(&mut self, now: f64, terrain: &dyn Fn(Vec3) -> Option<f64>) -> bool {
+    /// bursts at `pos`, where its path crossed that height, or on the first `solid` thing in its way.
+    pub fn advance(&mut self, now: f64, terrain: &dyn Fn(Vec3) -> Option<f64>, solid: Solid) -> bool {
         while !self.ended && self.t < now {
             let dt = STEP.min(now - self.t);
             let prev = self.pos;
@@ -196,6 +197,10 @@ impl GpsBomb {
                 self.pos = prev + (self.pos - prev) * f;
                 self.ended = true;
             }
+            if let Some(q) = solid(prev, self.pos) {
+                self.pos = q;
+                self.ended = true;
+            }
         }
         self.ended
     }
@@ -207,7 +212,7 @@ impl GpsBomb {
             return 0.0;
         }
         let mut b = self.clone();
-        b.advance(self.t + 600.0, &|_| Some(f64::NEG_INFINITY));
+        b.advance(self.t + 600.0, &|_| Some(f64::NEG_INFINITY), &|_, _| None);
         b.t - self.t
     }
 
@@ -248,7 +253,7 @@ mod tests {
 
     fn fly(kit: Kit, pos: Vec3, vel: Vec3, aim: Vec3) -> Vec3 {
         let mut b = GpsBomb::launch(kit, 0.0, pos, vel, aim);
-        assert!(b.advance(600.0, &|_| Some(0.0)), "it lands");
+        assert!(b.advance(600.0, &|_| Some(0.0), &|_, _| None), "it lands");
         b.pos
     }
 
@@ -275,12 +280,12 @@ mod tests {
         let mut b = GpsBomb::launch(JDAM, 0.0, pos, vel, aim);
         let tti = b.time_to_impact();
         let mut flown = b.clone();
-        assert!(flown.advance(600.0, &|_| Some(0.0)));
+        assert!(flown.advance(600.0, &|_| Some(0.0), &|_, _| None));
         // advance's last step ends at the step's end; the burst lies within that step.
         assert!(tti > 20.0 && (tti - flown.t).abs() < 1.0, "{tti} vs {}", flown.t);
-        b.advance(10.0, &|_| Some(0.0));
+        b.advance(10.0, &|_| Some(0.0), &|_, _| None);
         assert!((b.time_to_impact() - (tti - 10.0)).abs() < 1.0, "counts down: {}", b.time_to_impact());
-        b.advance(600.0, &|_| Some(0.0));
+        b.advance(600.0, &|_| Some(0.0), &|_, _| None);
         assert_eq!(b.time_to_impact(), 0.0);
     }
 
@@ -306,7 +311,7 @@ mod tests {
         assert!(SPICE.in_range(pos, vel, aim) && !JDAM.in_range(pos, vel, aim));
         let mut b = GpsBomb::launch(SPICE, 0.0, pos, vel, aim);
         let tti = b.time_to_impact();
-        assert!(b.advance(1200.0, &|_| Some(0.0)), "it lands");
+        assert!(b.advance(1200.0, &|_| Some(0.0), &|_, _| None), "it lands");
         assert!(b.pos.distance(aim) < 3.0, "on the point: {:?}", b.pos);
         assert!(tti > 250.0 && (tti - b.t).abs() < 1.0, "a glide of minutes: {tti} vs {}", b.t);
     }

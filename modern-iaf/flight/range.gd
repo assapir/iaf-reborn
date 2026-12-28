@@ -32,7 +32,6 @@ var threats := false
 ## What was placed (tests): {targets [entities], sites [site records], nets [each network's parts], flights [each
 ## patrol's IafAi]}; {} before.
 var placed := {}
-var _next_ground := 0.0
 ## The sites still to place, once their ground has loaded (_sites_grounded).
 var _sites_due := false
 ## The patrols still to put in the air, once the sites stand and the jet is near (_place_flights).
@@ -56,16 +55,6 @@ func _process(_delta: float) -> void:
 		place()
 	elif _sites_due and _sites_grounded():
 		_place_sites()
-	elif not placed.is_empty() and float(host.runtime.now) >= _next_ground:
-		# ponytail: the far ground's finer heights load as the jet nears; every 5 s re-stands the few hulks on them.
-		_next_ground = float(host.runtime.now) + 5.0
-		for ent in placed.targets:
-			if ent.has("tel"):
-				continue  # on its own ground (_step_tels)
-			var g = host.mission_ground(ent.world)
-			if int(ent.state) < 3 and g != null:  # no ground loaded there: the last height stands
-				ent.world.z = float(g)
-				host.mission_entity_moved(ent)
 	if _flights_due and not _sites_due and _flights_near():
 		_place_flights()
 	if not _off.is_empty():
@@ -86,6 +75,7 @@ func place() -> Dictionary:
 		var ent: Dictionary = Convoys.vehicle(host, String(t.unit), key, FIRST_ID - i, at, float(t.heading), side)
 		ent.name = String(t.name)
 		ent.cid = String(t.get("cid", ""))  # a campaign day's unit: its campaign id (campaign_day.gd)
+		ent["stood_z"] = ent.world.z  # re-stood as the ground loads (terrain_view.gd _stand_ground_units)
 		if t.has("tel"):
 			ent.tel = IafTel.create(at, float(t.tel.out_s), TEL_ROUNDS, float(t.tel.toward))
 			host.runtime._set_visible(ent, false)  # in its hide: unseen and out of reach

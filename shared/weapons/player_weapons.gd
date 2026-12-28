@@ -343,7 +343,9 @@ func setup(host_node: Node, entity: Dictionary, object: Dictionary, bdb: Diction
 	master_arm = not Settings.starts_safe()
 	var load: Array = _given_load if not _given_load.is_empty() else _arm(Stores.loadout(entity, object), entity)
 	stores.setup(load, db, descriptor, _pilon_of, jet_type)
-	stores.set_order(str(Settings.airframe(jet_type).get("weapons", {}).get("release_order", "")))
+	# The sequence is Bomb release Real's; Original keeps its own station order.
+	var order := str(Settings.airframe(jet_type).get("weapons", {}).get("release_order", ""))
+	stores.set_order(order if Settings.bomb_release == "real" else "")
 	armt_switch = bool(Settings.airframe(jet_type).get("armt_override", false))
 	# The selection starts on a loaded station: the first loaded pylon, else the gun. On an empty station '[' never
 	# cycles (an empty type counts as "not AA" in NAV, master.rs ag_key_cycles), so 315's bombs were unreachable.
@@ -2691,8 +2693,16 @@ func _laser_aim(p: Vector3, ripple: Vector3) -> Vector3:
 		var u = eo.unit_pos.call(eo.target)
 		if u != null:
 			d = u
+	return ClassDB.class_call_static("IafRelease", "laser_aim", own().pos, p, ripple, d, _spot_ground(d))
+
+
+## The height a designation at `d` is held to (the original: at most 2 m above the terrain). Ours, Modern IAF: a spot
+## on anything the pod's line meets (a parked jet's back, a roof) counts.
+func _spot_ground(d: Vector3) -> float:
+	if Settings.modern_mfds() and eo_on_ground:
+		return d.z
 	var g = host.mission_ground(d)
-	return ClassDB.class_call_static("IafRelease", "laser_aim", own().pos, p, ripple, d, float(g) if g != null else 0.1)
+	return float(g) if g != null else 0.1
 
 
 ## The DED's TGP CODE (the UFC's laser_code; 1688, the default, without one).
@@ -2716,8 +2726,7 @@ func gps_aim(ripple: Vector3, station := -1) -> Array:
 			var u = eo.unit_pos.call(eo.target)
 			if u != null:
 				pod = u
-		var gh = host.mission_ground(pod)
-		g = float(gh) if gh != null else 0.1
+		g = _spot_ground(pod)
 	# The radar's target point: the designated point (the TD box); ours, the real FCR's ground track too (radar.rs
 	# target_point).
 	var td = radar.spi
@@ -3140,7 +3149,7 @@ func _launch_gps(w: Dictionary, p0: Vector3, vel: Vector3, aim: Vector3, owner: 
 	var kit: Dictionary = w.gps
 	if db.real:  # the published CEP as a random miss (docs/real-weapons.md §1.6)
 		kit = kit.merged({"u1": 1.0 - randf(), "u2": randf()})
-	g.launch(kit, now, p0, vel, aim)
+	g.launch(kit.merged({"modern": Settings.modern_mfds()}), now, p0, vel, aim)
 	var node := _instance(String(w.model_path), w.get("detailed", true))
 	if node != null:
 		host.add_child(node)

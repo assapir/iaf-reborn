@@ -146,7 +146,7 @@ Terms used on this page:
   | Alt + Left / Right | roll trim left / right while held (§5.2 "Throttle rocker") | — |
   | Alt + M (held), Alt + S | Modern IAF's 6-DoF: the MANUAL PITCH override, the STORES CONFIG switch CAT I / CAT III (modern-iaf/docs/flight-model.md §9.11); nothing on the original model. A switch key does nothing in a jet whose cockpit lacks the switch (`terrain_view.gd` `SWITCH_KEYS`): these two, MASTER FUEL and ENG FEED in the F-15s and the F-35I; the flaps, FUEL QTY SEL, RET DEPR, the backup UHF and the voice silence in the F-35I | — |
   | K | the selected GPS bomb's mode PRE ↔ VIS (weapons.md §13.2) | — |
-  | Shift+K | the next PRE target of the selected GPS bomb: the stored targets (picked on the briefing: reborn's TSD, Modern IAF's PRE targets panel, modern-iaf/docs/front-end.md §10.2, mouse only), then the steerpoints (weapons.md §13.2) | — |
+  | Shift+K | the next PRE target of the selected GPS bomb: the stored targets (picked on the briefing: reborn's TSD, Modern IAF's PRE targets panel, modern-iaf/docs/front-end.md §10.2, mouse only), then the steerpoints (weapons.md §13.2). A jet without a targeting pod (Modern IAF's F-15C Baz) sets its GPS bombs' points this way only | — |
   | = / − / Numpad + / − | cockpit art zoom (cockpit views); Modern IAF's 3D cockpit zooms out past its opening 85° to 100° across the screen (views.md §4.4) | Zoom in / out (20 / 21): the orbit distance in the external views (views.md §4) |
 
   Modern IAF's key table holds the roll trim, MANUAL PITCH, STORES CONFIG and the GPS bomb's two keys as records

@@ -325,6 +325,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   and missions `f15i_ground_attack_*` ([training.md](training.md) §16.12; GBU-31 on the CDIP reticle in the dive lesson;
   GPS and laser bombs in level flight in the guided lessons, the laser bomb in AUTO). In every Modern IAF jet a laser
   bomb and the pod turn the short way to a point across south, and a guided bomb ends where its path meets the ground.
+  Every 5 s the static ground units are stood on the ground as loaded, so a bomb's blast reaches the lesson's targets.
+  `test_guided_bombs.gd` flies the guided lessons in the F-16I, the F-16D, the F-35I, the F-15I and the F-15C.
+  The Baz has no targeting pod: a GBU-31 goes to the briefing's PRE target or the one Shift+K steps to.
   Phases 3, 4, 6, 7 and 8 fly
   from Hatzerim too ([training.md](training.md) §18.3), so the Ra'am has every other lesson of the course.
 - **The F-15I Ra'am's flight manual (2026-12-15, the user: "you goal for tonight: F15I in approval page with exact

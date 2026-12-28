@@ -125,7 +125,7 @@ func _spice(tv) -> void:
 	if site.is_empty():
 		check(false, "a ground unit")
 		return
-	settings().gps_targets[n] = {1: [site.world.x, site.world.y, "SPICE"]}
+	settings().gps_targets[n] = {7: [site.world.x, site.world.y, "SPICE"]}
 	var w = airborne_case(tv, [0, 0, SPICE, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, SPICE, 1, 0, 0, 25, 235, 33, 120, 34, 60])
 	var p: Vector3 = w._on_ground(Vector2(site.world.x, site.world.y))
 	site.world = p
@@ -136,7 +136,7 @@ func _spice(tv) -> void:
 	var t := 40.0
 	w.update(t)
 	w.nav_key(0)
-	w.stores.cur = 1
+	w.stores.cur = 7  # pylon H, after B in the Ra'am's release sequence
 	w.select_ag()
 	t += 0.05
 	w.update(t)
@@ -152,6 +152,10 @@ func _spice(tv) -> void:
 	w.fire_selected()
 	w.update(t + 0.01)
 	w.release_selected()
+	check(
+		w.stores.displayed(7) == 0 and w.stores.displayed(1) == 1,
+		"Bomb release Original: the selected station drops, no release sequence"
+	)
 	check(
 		w.gps_bombs.size() == 1 and w.gps_bombs[0].g.aim().distance_to(p) < 15.0,
 		"the SPICE flies to the point (5 CEPs: Real data's random miss)"

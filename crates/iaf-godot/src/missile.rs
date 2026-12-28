@@ -518,7 +518,7 @@ impl IafGuided {
     #[func]
     fn update(&mut self, now: f64, ground: Callable) -> bool {
         let t = terrain(Some(ground));
-        self.guided.as_mut().is_some_and(|g| g.update(now, &t))
+        self.guided.as_mut().is_some_and(|g| g.update(now, &t, &crate::scenery::solid))
     }
 
     /// {mode (0 far, 1 near, 2 terminal), aim, last_pos, next_update, ended}.

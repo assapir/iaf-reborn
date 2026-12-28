@@ -391,14 +391,35 @@ impl Bomb {
     }
 }
 
+/// The first building or tree between two points (ours: scenery.rs `ray`).
+pub type Solid<'a> = &'a dyn Fn(Vec3, Vec3) -> Option<Vec3>;
+
+/// The steps `first_hit` looks along the path in (s; at 350 m/s 17 m: no ridge fits between two).
+const HIT_STEP: f64 = 0.05;
+
+/// Where a store on the path `at` first meets the terrain or something `solid` between `t0` and `t1`, and whether it
+/// is the latter (ours).
+pub(crate) fn first_hit(
+    at: &dyn Fn(f64) -> Vec3,
+    (t0, t1): (f64, f64),
+    terrain: &dyn Fn(Vec3) -> Option<f64>,
+    solid: Solid,
+) -> Option<(Vec3, bool)> {
+    let n = ((t1 - t0) / HIT_STEP).ceil().max(1.0) as i64;
+    let time = |k: i64| t0 + (t1 - t0) * k as f64 / n as f64;
+    (1..=n).find_map(|k| {
+        let (a, mut b) = (at(time(k - 1)), at(time(k)));
+        let ground = b.z <= height(terrain, b);
+        if ground {
+            b = ground_crossing(at, time(k - 1), time(k), terrain);
+        }
+        solid(a, b).map(|q| (q, true)).or(ground.then_some((b, false)))
+    })
+}
+
 /// Bisection between `t0` (above the terrain) and `t1` (below it) for the point where a store on the path `at` meets
 /// the terrain (ours).
-pub(crate) fn ground_crossing(
-    at: &dyn Fn(f64) -> Vec3,
-    t0: f64,
-    t1: f64,
-    terrain: &dyn Fn(Vec3) -> Option<f64>,
-) -> Vec3 {
+fn ground_crossing(at: &dyn Fn(f64) -> Vec3, t0: f64, t1: f64, terrain: &dyn Fn(Vec3) -> Option<f64>) -> Vec3 {
     let (mut lo, mut hi) = (t0, t1);
     for _ in 0..20 {
         let m = 0.5 * (lo + hi);

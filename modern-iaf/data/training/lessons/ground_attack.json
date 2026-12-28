@@ -1441,8 +1441,8 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
           },
           {
             "jets": [
@@ -1560,6 +1560,14 @@
         {
           "en": "Take-off; steerpoint 1, the bombing circle",
           "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "en": "SMS: PAIR to SGL, one bomb a press",
+          "he": "בדף ה-SMS: מ-PAIR ל-SGL, פצצה אחת בכל לחיצה"
         },
         {
           "jets": [
@@ -1791,8 +1799,8 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
+            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
           },
           {
             "jets": [
@@ -1946,6 +1954,14 @@
           ],
           "en": "Take-off; steerpoint 1, the bombing circle",
           "he": "יש להמריא ולטוס לנקודת ציון 1, מרכז מעגל ההפצצה"
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "en": "SMS: PAIR to SGL, one bomb a press",
+          "he": "בדף ה-SMS: מ-PAIR ל-SGL, פצצה אחת בכל לחיצה"
         },
         {
           "jets": [
@@ -2227,8 +2243,8 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: three Mk 82 for the dive passes, a GBU-31 (planned on Target 1), two GBU-12 and the Litening pod. Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שלוש פצצות Mk 82 למעברי הצלילה, פצצת GBU-31 (מתוכננת על מטרה 1), שתי פצצות GBU-12 ופוד לייטנינג. יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The load is fixed: three Mk 82 for the dive passes, a GBU-31 (planned on Target 1), two GBU-12 and the Litening pod. Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
+            "he": "התצורה קבועה: שלוש פצצות Mk 82 למעברי הצלילה, פצצת GBU-31 (מתוכננת על מטרה 1), שתי פצצות GBU-12 ופוד לייטנינג. יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
           },
           {
             "jets": [
@@ -2418,6 +2434,14 @@
             "f35i",
             "f15i"
           ]
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "en": "SMS: PAIR to SGL, one bomb a press",
+          "he": "בדף ה-SMS: מ-PAIR ל-SGL, פצצה אחת בכל לחיצה"
         },
         {
           "jets": [

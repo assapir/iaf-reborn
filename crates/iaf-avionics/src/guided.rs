@@ -6,7 +6,7 @@
 //! World frame X east, Y north, Z up, metres, sim seconds. Between updates p0 + v0·dt + ½a·dt²; each update re-bases
 //! and sets a new acceleration.
 
-use crate::bombs::ground_crossing;
+use crate::bombs::{Solid, first_hit};
 use crate::vec3::Vec3;
 use std::f64::consts::{PI, TAU};
 
@@ -52,8 +52,8 @@ pub struct GuidedMotion {
     pub terminal_dist: f64,
     /// _debugParam011: the DLZ's dive angle (degrees).
     pub dive_deg: f64,
-    /// Ours (Modern IAF): the errors wrap below −π too, so it turns the short way on every heading, and it ends where it
-    /// meets the ground, not at the update after (up to PERIOD of flight past it).
+    /// Ours (Modern IAF): the errors wrap below −π too, so it turns the short way on every heading, and it ends where its
+    /// path first meets the ground, a building or a tree, not at the update after (up to PERIOD of flight past it).
     pub modern: bool,
 }
 
@@ -164,7 +164,7 @@ impl Guided {
             ended: false,
             next_update: now,
         };
-        g.update(now, &|_| None);
+        g.update(now, &|_| None, &|_, _| None);
         g.phase = Phase::Far;
         g
     }
@@ -218,20 +218,22 @@ impl Guided {
         (wrap(u.x.atan2(u.y) - v.x.atan2(v.y)), wrap(target_pitch.min(self.motion.max_up) - pitch))
     }
 
-    /// One update (`FUN_005643a0`). True when the weapon ends: it bursts at `last_pos()`.
-    pub fn update(&mut self, now: f64, terrain: &dyn Fn(Vec3) -> Option<f64>) -> bool {
+    /// One update (`FUN_005643a0`). True when the weapon ends: it bursts at `last_pos()`. `solid`: `modern` only.
+    pub fn update(&mut self, now: f64, terrain: &dyn Fn(Vec3) -> Option<f64>, solid: Solid) -> bool {
         let m = self.motion;
         let age = now - self.t_start;
         let mut p = self.position(now);
         let v = self.velocity(now);
         let gh = terrain(p).unwrap_or(NO_TERRAIN_Z);
         let below = p.z <= gh;
-        let met =
-            (m.modern && below && age >= m.t_co).then(|| ground_crossing(&|t| self.position(t), self.t0, now, terrain));
+        let met = (m.modern && age >= m.t_co)
+            .then(|| first_hit(&|t| self.position(t), (self.t0, now), terrain, solid))
+            .flatten();
+        let below = below || met.is_some();
         self.v0 = v;
         self.t0 = now;
         self.acc = Vec3::ZERO;
-        if let Some(q) = met {
+        if let Some((q, _)) = met {
             p = q;
         } else if below {
             p.z = gh;
@@ -255,7 +257,8 @@ impl Guided {
         }
         if (age > m.end_time || below) && age >= m.t_co {
             self.ended = true;
-            if p.distance(self.aim) < m.burst_dist {
+            // A building in the way holds it: no snap to the aim behind it.
+            if !met.is_some_and(|h| h.1) && p.distance(self.aim) < m.burst_dist {
                 self.last_pos = self.aim;
             }
             return true;
@@ -310,7 +313,7 @@ mod tests {
             Guided::launch(GuidedMotion::default(), 0.0, Vec3::new(0.0, 0.0, 1000.0), Vec3::new(0.0, 250.0, 0.0), aim);
         assert_eq!(g.phase(), Phase::Far);
         let mut t = 0.0;
-        while !g.update(t, &|_| Some(0.0)) {
+        while !g.update(t, &|_| Some(0.0), &|_, _| None) {
             t = g.next_update();
             assert!(t < 120.0, "never ended");
         }
@@ -325,7 +328,7 @@ mod tests {
         let motion = GuidedMotion { modern, ..Default::default() };
         let mut g = Guided::launch(motion, 0.0, Vec3::new(0.0, 0.0, h), along(heading, speed, 0.0), aim);
         let mut t = 0.0;
-        while !g.update(t, &|_| Some(0.0)) {
+        while !g.update(t, &|_| Some(0.0), &|_, _| None) {
             t = g.next_update();
             assert!(t < 500.0, "never ended");
         }
@@ -359,5 +362,31 @@ mod tests {
             }
         }
         assert!(original > 200.0, "the original's update-timed end: {original} m");
+    }
+
+    /// Dropped level north from 3,000 m at an aim 8 km ahead over `terrain`, past `solid`: its end.
+    fn end(modern: bool, terrain: &dyn Fn(Vec3) -> Option<f64>, solid: Solid) -> Vec3 {
+        let motion = GuidedMotion { modern, ..Default::default() };
+        let (p, v) = (Vec3::new(0.0, 0.0, 3000.0), Vec3::new(0.0, 300.0, 0.0));
+        let mut g = Guided::launch(motion, 0.0, p, v, Vec3::new(0.0, 8000.0, 0.0));
+        while !g.update(g.next_update(), terrain, solid) {}
+        g.last_pos()
+    }
+
+    #[test]
+    fn a_ridge_or_a_building_in_the_way_stops_it() {
+        // A ridge 40 m thick, higher than the path, wherever it falls between two updates.
+        for k in 0..8 {
+            let y0 = 6000.0 + 20.0 * f64::from(k);
+            let ridge = move |p: Vec3| Some(if (y0..y0 + 40.0).contains(&p.y) { 2900.0 } else { 0.0 });
+            let q = end(true, &ridge, &|_, _| None);
+            assert!((y0 - 1.0..y0 + 40.0).contains(&q.y), "ridge at {y0}: {q:?}");
+        }
+        // A wall 100 m short of the aim, inside the snap: it bursts on the wall.
+        let wall =
+            |a: Vec3, b: Vec3| (a.y < 7900.0 && b.y >= 7900.0).then(|| a + (b - a) * ((7900.0 - a.y) / (b.y - a.y)));
+        let q = end(true, &|_| Some(0.0), &wall);
+        assert!((q.y - 7900.0).abs() < 1e-6, "the wall: {q:?}");
+        assert!((end(false, &|_| Some(0.0), &wall).y - 7900.0).abs() > 1.0, "the original looks for no building");
     }
 }
