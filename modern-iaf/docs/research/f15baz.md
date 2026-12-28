@@ -3,8 +3,9 @@
 **Terms:** AUP = avionics upgrade programme; CFT = conformal fuel tank; DASH = Elbit's display and sight helmet; JFS =
 jet fuel starter; MPCD = multipurpose colour display; MSIP = the US multistage improvement programme (the later F-15C
 cockpit); TEWS = the F-15's threat warning display; TO = USAF technical order (flight manual); UFCD = up-front control
-display; VSD = vertical situation display (the F-15A/C's radar scope). "Inferred" = our own reasoning; "open" = no
-source was found.
+display; VSD = vertical situation display (the F-15A/C's radar scope). "Read" = we opened the page or looked at the
+picture; "second-hand" = a search engine's quote, or a page that repeats another; "inferred" = our own reasoning;
+"open" = no source was found.
 
 The user, 14 December 2026: "lets sstart invesitgate how to add the F15s, at least in the F16I level. do it one by
 one, start with the F15I Raam", "don't forget guides etc" and "don't forget the approval page"; 21 December 2026, with
@@ -44,7 +45,8 @@ displays (§11), missions and campaign flights (§8.1) in Modern IAF. The Hangar
 - **Deliveries:** the first F-15As landed at Tel Nof on 10 December 1976[^hamichlol]; 19 F-15As and 2 F-15Bs followed
   in 1977, 18 F-15Cs and 8 F-15Ds in 1981 ("Peace Marble III")[^jvl]; ex-USAF F-15A/Bs came after the 1991 Gulf War
   (the count is open)[^jvl]; nine ex-Air National Guard F-15Ds came in 2016. Four of the nine were converted first and
-  the other five replace five single-seat Baz, which are retired[^twz-f15d].
+  the other five replace five single-seat Baz, which are retired[^twz-f15d]. The sources differ on when the first was
+  converted (§2.2).
 - **Squadrons:** two, both at Tel Nof[^twz-cockpit][^hamichlol]:
   - 133 Squadron, "Knights of the Twin Tail" (אבירי הזנב הכפול), formed on 1 June 1976[^hamichlol].
   - 106 Squadron, "Tip of the Spear" (חוד החנית)[^twz-photos], formed as a separate squadron on 13 June
@@ -78,20 +80,68 @@ displays (§11), missions and campaign flights (§8.1) in Modern IAF. The Hangar
   by panel. The photo's licence is not stated: it is a reference only. Whether every Baz has this cockpit is open.
 - **"Three new multifunction displays"** (Janes 2003): one in the front cockpit and two in the rear one, as the
   book's photos of a two-seater show them[^isradecal] (the count is inferred from the photos).
-- **Life extension (2009):** "the first-ever comprehensive upgrade" of the F-15C/Ds was being finalised: structure,
-  wiring, hydraulics, air conditioning, "new avionics and displays", health monitoring, at least ten more
-  years[^fg-2009]. Whether it was carried out as described is open.
+- **"Baz 2025" (בז 2025):** the IAF magazine names the project so in February 2011 (second-hand)[^iaf-mag].
+  - February 2011: the same article lists digital communications and a renewal of blind-landing and guidance aids;
+    these may be the Barak's (second-hand)[^iaf-mag].
+  - That the two 2009 reports below are about this upgrade is inferred.
+  - July 2009: about NIS 400 million for a longer life and better technology in the Baz and the Barak; new computers
+    and displays, "like a new cockpit". The display details it gives are the Barak's (read)[^globes-2009].
+  - October 2009: "the first-ever comprehensive upgrade" of the F-15C/Ds was being finalised: structure, wiring,
+    hydraulics, air conditioning, "new avionics and displays", health monitoring, at least ten more years[^fg-2009].
+  - 106 Squadron's page: the jet "is undergoing another upgrade" to serve until 2025, mainly maintenance and
+    structure, with better avionics and easier operation "with the installation of an upper control display" (צג
+    שליטה עליון) (second-hand)[^iaf-106]. The Internet Archive lists a copy of the page from 10 November 2010; the
+    copy is unopened, so whether that text has the display sentence is open.
+  - An article of about 2018 to 2020: new wiring and electrics and a stronger airframe (second-hand)[^km-enduring].
+  - **Open:** when it ended, which jets got it and how many. Modern IAF takes jet 802 as upgraded (inferred).
+  - Other names: "Baz 2030" is found only as "at least until 2030", a service date; "Baz 2020" is not found for the
+    Baz.
+- **Until 2040:** from about 2016, a further project to fly the Baz until 2040, with money for maintenance, avionics
+  and weapons; the same article dates JDAM's integration to 2007, and §2.3 has 2008/9 from another source
+  (second-hand)[^iaf-2018]. About 2021: about 60 years of service, a "second life extension"
+  (second-hand)[^calcalist].
+- **Toward the Ra'am** (read): 106 Squadron's commander says the newest version "really approaches the Ra'am", with
+  many Israeli systems (February 2018)[^id-106]. A jet at Unit 22 is the prototype of a project that renews all
+  systems, "almost a Ra'am" (about 2020)[^id-unit22]. Which programme either belongs to is open.
+- **The ex-US F-15Ds:** over 600 changes each and all wiring new, about two years a jet; the first was finished after
+  7 October 2023, the second before June 2025 and the third was in work (read)[^maariv-2025]. This differs from TWZ's
+  count of 2017 (§2.1).
+- **Which programme fitted the UFCD:**
+
+  | date | what | how sure |
+  |---|---|---|
+  | about 2005 | the improved Baz still has the radio panel where the UFCD stands (§3.3)[^isradecal] | read; date inferred |
+  | by January 2012 | new mechanical instruments for the Israeli F-15s, which fits the round gauges that stay[^ast-inst] | read |
+  | 2012 to 6 January 2020 | no F-15 UFCD in the maker's display list, a page that hardly changed[^ast-old] | read; weak |
+  | December 2017 | TWZ lists "new cockpit display interfaces" among possible future upgrades[^twz-f15d] | read |
+  | 29 May 2019 | the maker's UFCD brochure file is made: it "replaces aging Head Up Display panel"[^ufcd] | read |
+  | 15 August 2020 | the first archived maker's page that lists a 5.7" UFCD[^ast-new] | read |
+  | 7 April 2023 | the first Baz seen with it, single-seat jet 832, switched off[^kan-832] | read |
+  | January 2024 | in jet 692; TWZ: "some indications that it was installed in the last decade"[^twz-cockpit] | read |
+
+  - The photo of January 2024 shows a cockpit changed after Baz 2000 (the radio panel is gone). It shows nothing of
+    the radar, the warfare systems, the data link or the wiring.
+  - Inferred: the UFCD is probably the "upper control display" planned in the until-2025 upgrade, as the two names
+    nearly match, and it was fitted some time between 2005 and April 2023. No source ties the UFCD or Astronautics to
+    "Baz 2025".
+  - **Open:** the year, the number of jets, and whether the until-2040 project fitted it instead; its dates fit as
+    well or better.
 - **Radar: open.** The Baz flew with the APG-63 (reborn's row). The sources say different things:
   - TWZ 2017: "upgraded to fire the AIM-120"[^twz-f15d];
   - The Aviationist 2023: "the Baz 2000 configuration with multifunction displays, AESA radar"[^avi-2023];
   - TWZ 2017 discusses an AESA only as a possibility[^twz-f15d];
   - Hebrew Wikipedia names only the radar's displays[^hewiki-133].
 
-  No primary source names a new radar. Inferred: an upgraded APG-63 that guides the AIM-120. The AESA claim stays
-  quoted and unused.
-- **Engines: open.** The US F-15A/B and the early F-15C/D were built with the F100-PW-100; reborn's F-15C row uses
-  the 1992 chart's -220 ([../../../docs/real-aircraft.md](../../../docs/real-aircraft.md) §3). No source was found for
-  the Baz's engine today (searched 21 December 2026).
+  The APG-63(V)1 was "being offered" to Israel in September 1999, and no sale is found (read)[^fg-1999]. A Key
+  Military article names the (V)1 and Link 16 for Japan's F-15MJ, and only the Baz 2000 items for Israel
+  (second-hand)[^km-throttle]. The 2025 notice of the APG-82(V)1 covers the F-15I and F-15IA only
+  (second-hand)[^fedreg]. No primary source names a new radar. Inferred: an upgraded APG-63 that guides the AIM-120.
+  The AESA claim stays quoted and unused.
+- **Data link:** the upgrade's data links (above) have no name; the console has a DATA LINK panel (§3.3). The IAF had no
+  Link 16 before the F-35, by three reports of November 2019 that share one wording, so they count as one
+  source[^milavia][^jns][^sld]. No source is found that fits Link 16 to the Baz; later years and the link's name are
+  open.
+- **Engines:** §4.
 - **CFTs:** "the Israeli F-15A-to-D fighters retain their conformal fuel tanks"[^twz-cockpit], and missiles, AIM-7s
   among them, and ECM pods hang on them[^twz-photos][^twz-b52]. Photos show F-15Cs with them and 802 without (§2.4).
 
@@ -140,6 +190,14 @@ The loadout screen's ready loads are air patrol (the default: four AIM-120, four
 (two AIM-120, two AIM-7, four Python), long range (conformal tanks, centreline tank, pod) and a GBU-31 strike as jet
 832 wears it (conformal tanks, pod, three GBU-31).
 
+Other weapon reports, which add no store to the single-seater:
+
+- Popeye: an F-15D strike in Yemen on 19 December 2024 (Wikipedia, link not recorded; second-hand).
+- AIM-120: US notices for 250 AIM-120C (2015)[^fr1536] and 30 AIM-120C-8 (13 August 2024)[^dsca24]; neither names the
+  Baz (second-hand, from press reports of DSCA notices).
+- AIM-9X: 600 AIM-9X-2 notified to Israel on 14 July 2014 (second-hand, the same way)[^isr9x].
+- SPICE 1000 and 250: only a game forum's claim. Rampage, ROCKS and other stand-off missiles: not found on the Baz.
+
 ### 2.4 Paint and markings
 
 What free photos of the single-seaters show, 802 first.
@@ -175,9 +233,10 @@ What it wears since is open.
 - The 2026 war: from Tel Nof, "an F-15" flew three or four sorties a day, 1,500 km from home, with air refuelling
   ([../campaign-plan.md](../campaign-plan.md) §3, its footnote `n12-telnof`). Tel Nof's fighter squadrons are the two
   Baz squadrons, so these are Baz sorties (inferred).
-- Retirement is open. Israel signed for 25 F-15IAs on 7 November 2024, with an option for 25 more from 2031[^jvl].
-  TWZ says it "seems reasonable to assume" they replace part of the Baz fleet[^twz-ia]; The Aviationist calls the
-  future fleet's make-up unclear (second-hand)[^avi-ia].
+- Retirement is open (§2.2 has the upgrades' target dates). On 29 June 2025, 106 Squadron's technical officer gave at
+  least ten more years of flying (Israel Hayom, link not recorded; read). Israel signed for 25 F-15IAs on 7 November
+  2024, with an option for 25 more from 2031[^jvl]. TWZ says it "seems reasonable to assume" they replace part of the
+  Baz fleet[^twz-ia]; The Aviationist calls the future fleet's make-up unclear (second-hand)[^avi-ia].
 
 ### 2.6 The names
 
@@ -269,7 +328,7 @@ December 2026).
 The Baz's cockpit could be built in one of two eras. The user chose B, today's upgraded cockpit, on 21 December 2026;
 §3.3 has its sources panel by panel. The table sets out both.
 
-| | A: the US F-15C cockpit (pre-MSIP, as delivered) | B: today's Baz 2000 cockpit |
+| | A: the US F-15C cockpit (pre-MSIP, as delivered) | B: today's upgraded cockpit |
 |---|---|---|
 | sources | TO 1F-15A-1 (public domain mark, §7), with its instrument-panel foldout; Zaretto's F-15C front panel; public domain and CC photos (§3.2) | the photos of §3.3 (none of an upgraded cockpit has a free licence), Janes 2003 via TWZ (three Elbit MFDs), Astronautics' UFCD brochure[^twz-cockpit] |
 | displays | VSD (radar), TEWS, ADI, HSI, armament panel; layouts in [../../../docs/real-mfd.md](../../../docs/real-mfd.md) from two simulator manuals[^bms][^dcs] | a UFCD, the old VSD and TEWS scope, one multifunction display; formats not public (every one inferred) |
@@ -288,7 +347,7 @@ The Baz's cockpit could be built in one of two eras. The user chose B, today's u
 | "F-15C Eagle kokpit.jpg", Slovak air show, 29 August 2015[^c-f15c-sk] | CC BY-SA 4.0 | 4,608 × 3,456, 3.18 MB | an F-15C's cockpit at a show |
 | "F-15D Eagle Cockpit.jpg", Kadena, 24 June 1982[^c-f15d] | public domain (USAF) | 2,870 × 1,910, 1.58 MB | an F-15D's cockpit (seat not stated) |
 | IDF, F-15A 673 and F-15D 957 of 133 Squadron, 26 October 2024[^c-673][^c-957] | CC BY-SA 3.0 | 1,920 × 1,080, 352 KB and 319 KB | the jets' noses, markings and kill marks |
-| IAF, F-15A 692's cockpit, January 2024 (via TWZ)[^twz-cockpit] | not stated: reference only | — | the Baz 2000 cockpit (§2.2) |
+| IAF, F-15A 692's cockpit, January 2024 (via TWZ)[^twz-cockpit] | not stated: reference only | — | today's upgraded cockpit (§2.2) |
 
 No free photo of an upgraded Baz cockpit was found (Commons categories "F-15A Baz", "F-15C Baz", "F-15D Baz" and
 "Cockpit of Boeing F-15 Eagle", 21 December 2026). An F-15C is one seat, so the Ra'am's back-seat questions
@@ -309,10 +368,11 @@ Searched on 21 to 24 December 2026, in Hebrew and English. Four sources show an 
   its top left, in its upper middle and down its right edge, and a dense block at its foot. No word can be read.
   The jet is a Baz by that display's layout (inferred). Not free.
 
-**Is it the latest configuration?** Yes, as far as the sources go: 2023 and 2024 show the up-front display over the
-panel of 2005, with the round gauges still in place, and no source shows a newer display. Outside photos of Baz jets from 2021 to 2024 show the same HUD plates and the
-same hose[^commons-2021][^commons-2024]. Open: the radar scope's
-and the lower left display's faces, the consoles and the throttles have no source newer than 2005.
+**Is it the latest configuration?** (Which upgrade fitted it is open: §2.2.) Yes, as far as the sources go: 2023 and
+2024 show the up-front display over the panel of 2005, with the round gauges still in place, and no source shows a newer
+display. Outside photos of Baz jets from 2021 to 2024 show the same HUD plates and the same
+hose[^commons-2021][^commons-2024]. Open: the radar scope's and the lower left display's faces, the consoles and the
+throttles have no source newer than 2005.
 
 Where the sources differ, the model follows the newest. The parts the upgrade left alone are the F-15C's: TO 1F-15A-1's cockpit
 foldouts give their places and words[^to-a1], a public domain photo of an F-15A's cockpit their look[^c-nmusaf].
@@ -423,7 +483,9 @@ F-15C's weights, fuel, drag, limits and starter, fit to TO 1F-15A-1's charts wit
 
 - **Engines: two F100-PW-220.** The IAF's own page on the Baz lists two F100-PW-220 of 10,637 kg (23,450 lbf) each
   (second-hand: the site refuses automated access, so this is a search engine's quote of it)[^iaf-baz]. The
-  jets were delivered with F100-PW-100s[^jvl]; no source for the date of the change was found (open).
+  jets were delivered with F100-PW-100s[^jvl]; no source for the date of the change was found (open). In October 1989,
+  upgrade kits for 30 F-15 engines (15 jets) were in work, two done by Pratt & Whitney and 28 at Bet Shemesh; the
+  report names no engine version (read)[^gao-1989].
 - **The overload warning system (OWS)** is a modification on the US jets, TO 1F-15-655 (TO p. 1-57). Whether the IAF's
   jets have it is open, so the Baz flies without it.
 - **The conformal tanks are an option of the load**, off by default: photos show 802 without them and other Baz jets
@@ -446,7 +508,7 @@ under a new drawing; **new** = new logic. Where the two cockpits of §3.1 differ
 | H9 goggles | open | data if sourced | open |
 | N2 steerpoints, keypad | A: the navigation control panel; B: the UFCD | A: new panel on `ufc.rs`'s state; B: adapted `ufc/f15.rs` | §3.1 |
 | N1, N3, N4, N6 INS / GPS, TACAN, ILS, radios | GPS-embedded navigation[^twz-f15d][^hamichlol] | data | §2.2 |
-| N5 data link | "enhanced data-links"[^twz-f15d] | data (`datalink.rs`); which link is open | §2.2 |
+| N5 data link | "enhanced data-links"[^twz-f15d] | data (`datalink.rs`); which link: §2.2 | §2.2 |
 | N7 HOTAS | the F-15C grips; a new HOTAS in the upgrade[^twz-f15d] | adapted: the Ra'am's records under the F-15C's names | TO 1F-15A-1 |
 | E1 RWR | open in IAF service ([missile-warning.md](missile-warning.md) "F-15C/D Baz"); "a new EW suite"[^twz-f15d] | adapted: the Ra'am's `tews.gd` | missile-warning.md |
 | E2 MAW | open | none until sourced | missile-warning.md |
@@ -878,6 +940,46 @@ Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`.
 
 [^iaf-baz]: Israeli Air Force, the F-15 Baz's page, second-hand from a search engine's quote (the site refuses automated
     access), read 23 December 2026: https://www.iaf.org.il/185-he/IAF.aspx
+[^iaf-mag]: Israeli Air Force magazine, article naming "Baz 2025", February 2011, second-hand from a search engine's
+    quote, read 28 December 2026: https://www.iaf.org.il/5674-36252-he/IAF.aspx
+[^iaf-106]: Israeli Air Force, 106 Squadron's page, second-hand from a search engine's quote, read 28 December 2026:
+    https://www.iaf.org.il/4968-33514-he/IAF.aspx
+[^iaf-2018]: Israeli Air Force, article of December 2018, second-hand from a search engine's quote, read 28 December
+    2026: https://www.iaf.org.il/4474-50271-he/IAF.aspx
+[^globes-2009]: Globes (Hebrew), 25 July 2009: https://www.globes.co.il/news/article.aspx?did=1000483786
+[^km-enduring]: Key Military, "Enduring Baz", second-hand from a search engine's quote:
+    https://www.keymilitary.com/article/enduring-baz
+[^km-throttle]: Key Military, "Eagle at Full Throttle", second-hand from two search quotes; the link is not
+    recorded.
+[^calcalist]: Calcalist (Hebrew), second-hand from a search engine's quote:
+    https://www.calcalist.co.il/local_news/article/r1bngvnqk
+[^id-106]: Israel Defense, 106 Squadron's commander, 22 February 2018: https://www.israeldefense.co.il/node/33172
+[^id-unit22]: Israel Defense, on a Baz at Unit 22, about 2020: https://www.israeldefense.co.il/node/42703
+[^maariv-2025]: Maariv (Hebrew), 23 September 2025: https://www.maariv.co.il/news/military/article-1235356
+[^ast-inst]: Astronautics (Israel), "Cockpit instruments", archived 20 January 2012:
+    https://web.archive.org/web/20120120045136/http://www.astronautics.co.il:80/air/cockpit-instruments
+[^ast-old]: Astronautics (Israel), "Avionics displays", archived 6 January 2020:
+    https://web.archive.org/web/20200106152740/http://astronautics.co.il/air/avionics-displays
+[^ast-new]: Astronautics (Israel), "Displays", archived 15 August 2020:
+    https://web.archive.org/web/20200815141611/https://www.astronautics.co.il/displays
+[^fg-1999]: Flight International, "F-15 radar", September 1999:
+    https://www.flightglobal.com/archive/1999/09/f-15-radar/
+[^fedreg]: US Federal Register, "Arms Sales Notification", 18 November 2025, second-hand:
+    https://www.federalregister.gov/documents/2025/11/18/2025-20065/arms-sales-notification
+[^milavia]: MilAvia, "Blue Flag 2019", November 2019: https://milavia.net/specials/blue-flag-2019-israel/
+[^jns]: JNS, on Blue Flag 2019:
+    https://www.jns.org/israels-blue-flag-international-air-force-drill-was-most-advanced-to-date/
+[^sld]: SLDinfo, "Blue Flag 2019: most advanced to date", November 2019:
+    https://sldinfo.com/2019/11/blue-flag-2019-most-advanced-to-date/
+[^fr1536]: US Federal Register 80 FR 31582, 3 June 2015, Transmittal No. 15-36 (the link as [../../../docs/f15i.md](../../../docs/f15i.md) records it):
+    https://www.govinfo.gov/content/pkg/FR-2015-06-03/pdf/2015-13478.pdf
+[^dsca24]: Congressional Record S5919, printing DSCA transmittal 24-01 of 13 August 2024 on 10 September 2024:
+    https://www.congress.gov/118/crec/2024/09/10/170/140/CREC-2024-09-10-pt1-PgS5919.pdf
+[^isr9x]: US Federal Register, 23 July 2014, printing arms sales notification 14-21 (the link as
+    [../../../docs/real-weapons.md](../../../docs/real-weapons.md) records it):
+    https://www.govinfo.gov/content/pkg/FR-2014-07-23/pdf/2014-17308.pdf
+[^gao-1989]: US General Accounting Office, report NSIAD-90-3, pp. 4 and 5, 26 October 1989:
+    https://www.gao.gov/assets/nsiad-90-3.pdf
 [^hamichlol]: Hamichlol (Hebrew encyclopedia), "מקדונל דאגלס F-15 איגל" (the Baz's squadrons, Baz 2000 dates and
     contents, the first deliveries; the first 100,000 characters read), read 21 December 2026:
     https://www.hamichlol.org.il/מקדונל_דאגלס_F-15_איגל
@@ -992,7 +1094,7 @@ Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`.
     captions are second-hand: https://www.airhistory.net/registration/695
 [^c-raam232]: O. Rozen, "Hatzerim 240613 Raam.jpg", June 2013, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Hatzerim_240613_Raam.jpg
 [^ufcd]: Astronautics Corporation of America, "Up Front Control Display", product page, picture and sheet, read
-    23 December 2026. Copyright: a reference only: https://www.astronautics.co.il/up-front-control-display-ufcd
+    23 December 2026 (the brochure file's own date is 29 May 2019). Copyright: a reference only: https://www.astronautics.co.il/up-front-control-display-ufcd
 [^c-stick]: Senior Airman J. Linzmeier, USAF, photo 160422-F-GR156-141, an F-15C's cockpit over the left sill, Kadena,
     22 April 2016, public domain: https://commons.wikimedia.org/wiki/File:44th_FS,_18th_OSS_provide_STEM_education_160422-F-GR156-141.jpg
 [^c-nmusaf]: USAF, photo 150817-F-IO108-010, the F-15A cockpit at the National Museum of the United States Air Force,
