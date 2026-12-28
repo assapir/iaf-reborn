@@ -307,6 +307,19 @@
           {"en": "Below 8 psi, or stuck at 100 psi: THROTTLE — OFF, before the engine seizes", "he": "מתחת ל־8 psi או תקוע על 100 psi: מצערת — ‏OFF, לפני שהמנוע נתפס"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
+        {"title": {"en": "INLET LIGHT", "he": "נורית INLET"}, "steps": [
+          {"en": "INLET RAMP switch (that side) — EMERG", "he": "מתג INLET RAMP (אותו צד) — ‏EMERG"},
+          {"en": "Above Mach 1.0: that THROTTLE — MIL, no lower", "he": "מעל מאך 1.0: המצערת של אותו צד — ‏MIL, לא פחות"},
+          {"en": "Above Mach 0.95: +4 to -1 g", "he": "מעל מאך 0.95: עומס g בין ‎+4 ל־‎-1"},
+          {"en": "Slow below Mach 1.0 and stay there", "he": "האטה אל מתחת למאך 1.0, ולהישאר שם"}
+        ]},
+        {"title": {"en": "SMOKE IN THE COCKPIT", "he": "עשן בתא"}, "steps": [
+          {"en": "Oxygen regulator: 100% and EMERGENCY", "he": "וסת החמצן: ‏100% ו־EMERGENCY"},
+          {"en": "Below 25,000 ft: EMERGENCY VENT handle — TURN AND PULL", "he": "מתחת ל־25,000 רגל: ידית EMERGENCY VENT — סיבוב ומשיכה"},
+          {"en": "The view still blocked: canopy — JETTISON", "he": "עדיין לא רואים: השלכת החופה"},
+          {"en": "Electrical smoke that stays: EMER GEN — MAN, both GEN — OFF", "he": "עשן חשמלי שנמשך: ‏EMER GEN — ‏MAN, שני ה־GEN — ‏OFF"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
         {"title": {"en": "BLEED AIR OR ECS LIGHT", "he": "נורית BLEED AIR או ECS"}, "steps": [
           {"en": "L BLEED AIR: AIR SOURCE — R ENG; R BLEED AIR: L ENG", "he": "L BLEED AIR: ‏AIR SOURCE — ‏R ENG; ‏R BLEED AIR: ‏L ENG"},
           {"en": "The light stays on: that THROTTLE — IDLE; both lights: AIR SOURCE — OFF", "he": "הנורית נשארת דולקת: המצערת של אותו צד — ‏IDLE; שתי הנוריות: AIR SOURCE — ‏OFF"},
@@ -500,6 +513,19 @@
           {"en": "Below 8 psi, or stuck at 100 psi: THROTTLE — OFF, before the engine seizes", "he": "מתחת ל־8 psi או תקוע על 100 psi: מצערת — ‏OFF, לפני שהמנוע נתפס"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
+        {"title": {"en": "INLET LIGHT", "he": "נורית INLET"}, "steps": [
+          {"en": "INLET RAMP switch (that side) — EMERG", "he": "מתג INLET RAMP (אותו צד) — ‏EMERG"},
+          {"en": "Above Mach 1.0: that THROTTLE — MIL, no lower", "he": "מעל מאך 1.0: המצערת של אותו צד — ‏MIL, לא פחות"},
+          {"en": "Above Mach 0.95: +4 to -1 g", "he": "מעל מאך 0.95: עומס g בין ‎+4 ל־‎-1"},
+          {"en": "Slow below Mach 1.0 and stay there", "he": "האטה אל מתחת למאך 1.0, ולהישאר שם"}
+        ]},
+        {"title": {"en": "SMOKE IN THE COCKPIT", "he": "עשן בתא"}, "steps": [
+          {"en": "Oxygen regulator: 100% and EMERGENCY", "he": "וסת החמצן: ‏100% ו־EMERGENCY"},
+          {"en": "Below 25,000 ft: EMERGENCY VENT handle — TURN AND PULL", "he": "מתחת ל־25,000 רגל: ידית EMERGENCY VENT — סיבוב ומשיכה"},
+          {"en": "The view still blocked: canopy — JETTISON", "he": "עדיין לא רואים: השלכת החופה"},
+          {"en": "Electrical smoke that stays: EMER GEN — MAN, both GEN — OFF", "he": "עשן חשמלי שנמשך: ‏EMER GEN — ‏MAN, שני ה־GEN — ‏OFF"},
+          {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
         {"title": {"en": "BLEED AIR OR ECS LIGHT", "he": "נורית BLEED AIR או ECS"}, "steps": [
           {"en": "L BLEED AIR: AIR SOURCE — R ENG; R BLEED AIR: L ENG", "he": "L BLEED AIR: ‏AIR SOURCE — ‏R ENG; ‏R BLEED AIR: ‏L ENG"},
           {"en": "The light stays on: that THROTTLE — IDLE; both lights: AIR SOURCE — OFF", "he": "הנורית נשארת דולקת: המצערת של אותו צד — ‏IDLE; שתי הנוריות: AIR SOURCE — ‏OFF"},
@@ -592,11 +618,11 @@
     "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-15I's two RPM readouts on the engine monitor display (f15_emd.gd: centres and radius as fractions of the glass's width and height) for the throttles' step, IDLE at 18 % RPM (the card's item, data/checklists/f15i.json). The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
     "pages.f15c.landing": "TO 1F-15A-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15C's 3D cockpit (modern-iaf/docs/research/f15baz.md §10.9)",
     "pages.f15c.weapons": "the Baz's stores, displays and keys (modern-iaf/docs/research/f15baz.md §2.3, §11): the shared weapons code's steps, without the pages, pods and bombs it lacks",
-    "pages.f15c.emergency": "TO 1F-15A-1 section III: the start faults pp. 3-2 to 3-4, the air data computer, the attitude and the central computer pp. 3-26 to 3-28, the fire during the start, on take-off and in flight pp. 3-2, 3-8 and 3-17, the restart and the JFS-assisted restart pp. 3-12 and 3-13, the generators pp. 3-23 and 3-24, the runaway trim and the CAS p. 3-25, the transfer pump p. 3-21, utility circuit A pp. 3-30 to 3-32 (modern-iaf/docs/research/f15baz.md §10.11); leaving the jet, the straight-in landing with a flight control fault, the height for the ejection without a restart and what stays lit on the emergency generator (the 3D cockpit's) inferred",
+    "pages.f15c.emergency": "TO 1F-15A-1 section III: the start faults pp. 3-2 to 3-4, the air data computer, the attitude and the central computer pp. 3-26 to 3-28, the fire during the start, on take-off and in flight pp. 3-2, 3-8 and 3-17, the restart and the JFS-assisted restart pp. 3-12 and 3-13, the generators pp. 3-23 and 3-24, the runaway trim and the CAS p. 3-25, the transfer pump p. 3-21, utility circuit A pp. 3-30 to 3-32, the inlet p. 3-14, the smoke p. 3-18 (modern-iaf/docs/research/f15baz.md §10.11); leaving the jet, the straight-in landing with a flight control fault, the height for the ejection without a restart and what stays lit on the emergency generator (the 3D cockpit's) inferred",
     "gauges.f15c": "the right engine's RPM needle (it starts first), by its name in the model; the dial's radius from the model's build (tools/f15c/front.json)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
     "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",
-    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the start faults, the central computer, the INS and the air data computer, the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
+    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the start faults, the central computer, the INS and the air data computer, the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS, the inlet p. 3-17, the smoke p. 3-19), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
   },
   "footnotes": {
     "oa_llrm": "OurAirports, Ramon Airbase (LLRM), frequencies, https://ourairports.com/airports/LLRM/",

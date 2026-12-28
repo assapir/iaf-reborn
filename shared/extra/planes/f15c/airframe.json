@@ -28,6 +28,7 @@
   },
   "engine_spool": [3.0, 5.0, 0.0, 0.9],
   "gear_limit": { "kcas": 300, "mach": 0.65 },
+  "carriage": { "tank": [660, 1.5], "bomb": [700, 1.4], "gear_kcas": 250, "rolling": [0.8, 0.8] },
   "tail_strike": { "deg": 15, "aft_m": 7.3 },
   "high_alpha": {
     "full_aft": 45,
@@ -56,7 +57,8 @@
     "hyd_light_resets": "resetting MASTER CAUTION also resets the HYDRAULIC light (TO p. 1-22)",
     "ecs": "one crew. OXY LOW below 2 l on a single-seater (TO p. 1-55). The switches are the F-15I's: the same oxygen regulator, air source knob, temperature control, anti-fog, emergency vent and canopy jettison (TO pp. 1-39 to 1-42, 1-55 to 1-56). The converter's 5 l: the two-seater's gauge reads 10 l where the single-seater's differs (TO section I, F-15B/D front cockpit), half of it inferred. The hours table, the fog and the cockpit's 15 to 30 deg C are the F-15I's (inferred)",
     "engine_spool": "F100-PW-220: idle -> military 3.0 s, military -> idle 5.0 s (NASA TM-4320); light-off 0, fill 0.9 s as the F-15I's (inferred)",
-    "gear_limit": "300 KCAS with the gear extended, clean or with missiles and conformal tanks (TO fig. 5-4; 250 KCAS with other stores, not modelled); the Mach 0.65 the F-16's (inferred)",
+    "carriage": "the 6-DoF, KCAS and Mach: the tanks TO 1F-15A-1 fig. 5-6 sheet 2, a bomb sheets 3 to 9 (660 KCAS with a tank beside it: the tank's own line; the MK 20 and the cluster bombs at Mach 1.2 taken with the rest); gear_kcas: fig. 5-4; rolling: fig. 5-5, 5.86 / 7.33 g. The conformal tanks' 700 KCAS (fig. 5-3A) are the jet's with them on (jets.rs BAZ_CFT)",
+    "gear_limit": "300 KCAS with the gear extended, clean or with missiles and conformal tanks (TO fig. 5-4; 250 KCAS with other stores: `carriage`); the Mach 0.65 the F-16's (inferred)",
     "tail_strike": "the 6-DoF: at most 15 deg of pitch on the runway (TO section II, landing); the tail's end 7.3 m behind the main wheels as the F-15I's (inferred)",
     "weapons": "research/f15baz.md §2.3; AIM-7 is carried with tanks on stations 2, 5 and 8 (TO p. 5-8A), so the Ra'am's \"!tank\" (an F-15E limit) is waived. single_release: one bomb a press, as the F-15I: no PAIRS / SGL control is known (inferred)",
     "high_alpha": "the Baz's differences by TO 1F-15A-1: full aft stick 45 units and over, buffet from about 18 units (p. 6-3), directionally unstable from Mach 0.50 (p. 6-5), the spin recovery mode above 60 deg/s at once (p. 6-7)",

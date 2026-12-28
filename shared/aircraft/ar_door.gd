@@ -48,12 +48,14 @@ static func _lights() -> Node3D:
 		mat.emission_energy_multiplier = 1.5
 		lamp.position = Vector3(side * (SIZE.x / 2.0 + 0.02), 0.005, -SIZE.y * 0.6)
 		all.add_child(lamp)
-	var flood := OmniLight3D.new()
-	flood.position = Vector3(0.0, 0.25, -SIZE.y)
+	var flood := SpotLight3D.new()  # into the opening alone, the skin round it dark
+	flood.position = Vector3(0.0, 0.3, -SIZE.y)
+	flood.rotation_degrees.x = -135.0
 	flood.light_color = LIGHT
 	flood.light_energy = 0.4
 	flood.light_specular = 0.0
-	flood.omni_range = 1.2
+	flood.spot_range = 0.9
+	flood.spot_angle = 25.0
 	flood.distance_fade_enabled = true
 	flood.distance_fade_begin = 60.0
 	flood.distance_fade_length = 20.0

@@ -385,6 +385,15 @@ func missile_counts() -> Array:
 	return _s.missile_counts()
 
 
+## The weapon type aboard each pylon station `at` (0: none), for the F-15s' load limits and their OWS.
+func types(at: Array = PYLONS) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i: int in at:
+		var st = stations.get(i)
+		out.append(int(st.w.type) if st != null and float(st.count) > 0.0 else 0)
+	return out
+
+
 ## The F-16's loading category for the STORES CONFIG caution light: 1 or 3 (IafStores.loading_category).
 func loading_category() -> int:
 	return _s.loading_category()

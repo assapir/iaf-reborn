@@ -57,6 +57,16 @@ func _intercom(tv: Node) -> void:
 	check(bool(ufc.comms_state().only), "CIPHER TEXT ONLY")
 	_put(tv, "RIC_CIPHER", 0.0)
 	check(not bool(ufc.comms_state().only), "CIPHER TEXT NORM")
+	var line := func() -> float: return float(ufc.hear("PILOT_CALL", [], "", false).get("gain", 0.0))
+	_put(tv, "RIC_MIC", 1.0)
+	var on: float = line.call()
+	_put(tv, "RIC_MIC", 2.0)
+	check(
+		int(ufc.comms_state().mic) == 2 and line.call() < 0.5 * on, "MIC at its top, RAD ORIDE: the radios turned down"
+	)
+	check(float(ufc.comms_state().ics) == 1.0, "MIC RAD ORIDE: the intercom as loud as it was")
+	_put(tv, "RIC_MIC", 1.0)
+	check(line.call() == on, "MIC ON: the radios back")
 	_put(tv, "IFF_MASTER", 0.0)
 	check(ufc.f15_iff_state("master") == 2, "IFF MASTER at its bottom: EMERG")
 	_put(tv, "IFF_MASTER", 1.0)

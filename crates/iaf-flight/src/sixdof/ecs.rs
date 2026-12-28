@@ -34,6 +34,13 @@ const COLD_C: f64 = 10.0;
 /// The anti-g test's suit inflation, 0…1 per s (inferred).
 const ANTI_G_S: f64 = 1.0;
 
+/// The cockpit's smoke, s: from none to full with its source on, from full to none under the emergency vent and by the
+/// cabin's own air once the source is off, and to unconsciousness breathing it (inferred: the TO gives no times).
+const SMOKE_S: f64 = 25.0;
+const SMOKE_VENT_S: f64 = 15.0;
+const SMOKE_CLEAR_S: f64 = 90.0;
+const SMOKE_TUC_S: f64 = 180.0;
+
 /// The windshield's fog (inferred throughout: the TO names the anti-fog air and "a condition where windshield fogging
 /// is anticipated", p. 1-143, no figures): the glass follows the outside air (time constant, s), mists when it is this
 /// much colder than that air (°C) without enough anti-fog air, and clears on it (s from full, NORMAL and HOT).
@@ -95,6 +102,8 @@ pub struct Ecs {
     /// The anti-g valve's test button held, and the suit's inflation 0…1.
     pub anti_g_test: bool,
     pub suit: f64,
+    /// The smoke in the cockpit, 0 … 1.
+    pub smoke: f64,
     /// Bleed air in the last step (the suit's too).
     pub bleed: bool,
     /// The cabin's altitude, ft, and the crew's hypoxia 0 (none) … 1 (unconscious).
@@ -132,6 +141,7 @@ impl Ecs {
             fog: 0.0,
             anti_g_test: false,
             suit: 0.0,
+            smoke: 0.0,
             bleed: false,
             cabin_ft: 0.0,
             hypoxia: 0.0,
@@ -148,6 +158,9 @@ pub struct EcsInputs {
     pub engines: [bool; 2],
     pub oat_c: f64,
     pub g: f64,
+    /// A source of smoke in the cockpit: oil in its conditioned air, an electrical one.
+    pub smoke_oil: bool,
+    pub smoke_electrical: bool,
 }
 
 impl Ecs {
@@ -263,10 +276,23 @@ impl Ecs {
         // The gauge's test runs the needle to 0, the release back (inferred: 2 l/s).
         let to = if self.lox_test { 0.0 } else { self.lox_l };
         self.lox_shown += (to - self.lox_shown).clamp(-2.0 * dt, 2.0 * dt);
+        // The smoke: the emergency vent carries it out faster than a source makes it (inferred), the canopy gone at once.
+        let source = i.smoke_electrical || i.smoke_oil && air;
+        self.smoke = match (self.canopy_off, self.emer_vent, source) {
+            (true, ..) => 0.0,
+            (_, true, _) => self.smoke - dt / SMOKE_VENT_S,
+            (.., true) => self.smoke + dt / SMOKE_S,
+            _ => self.smoke - dt / SMOKE_CLEAR_S,
+        }
+        .clamp(0.0, 1.0);
+        // The mask on cockpit air (the diluter at NORM without EMERGENCY's pressure) breathes the smoke.
+        let choking = self.smoke > 0.5 && !(self.oxygen() && (self.oxy_100 || self.oxy_emerg == 0));
         // Hypoxia: above 10,000 ft without oxygen it grows to unconsciousness in the time of useful consciousness.
         if !self.oxygen() && self.cabin_ft > HYPOXIA_FT {
             let tuc = TUC.iter().rev().find(|(ft, _)| self.cabin_ft >= *ft).map_or(1_800.0, |t| t.1);
             self.hypoxia = (self.hypoxia + dt / tuc).min(1.0);
+        } else if choking {
+            self.hypoxia = (self.hypoxia + dt / SMOKE_TUC_S).min(1.0);
         } else {
             self.hypoxia = (self.hypoxia - dt / RECOVER_S).max(0.0);
         }
@@ -399,7 +425,7 @@ mod tests {
     #[test]
     fn air_source_off_depressurises_and_hypoxia_comes_without_oxygen() {
         let mut e = jet("f15i");
-        let i = EcsInputs { alt_ft: 31_000.0, engines: [true; 2], oat_c: -45.0, g: 1.0 };
+        let i = EcsInputs { alt_ft: 31_000.0, engines: [true; 2], oat_c: -45.0, g: 1.0, ..EcsInputs::default() };
         e.step(1.0, &i);
         assert!((e.cabin_ft - cabin_altitude_ft(31_000.0) as f64).abs() < 1.0);
         e.set("air_source", 3);
@@ -448,8 +474,8 @@ mod tests {
     #[test]
     fn the_windshield_fogs_on_cold_air_and_hot_or_the_vent_clears_it() {
         let mut e = jet("f15i");
-        let high = EcsInputs { alt_ft: 30_000.0, engines: [true; 2], oat_c: -44.0, g: 1.0 };
-        let low = EcsInputs { alt_ft: 1_000.0, engines: [true; 2], oat_c: 25.0, g: 1.0 };
+        let high = EcsInputs { alt_ft: 30_000.0, engines: [true; 2], oat_c: -44.0, g: 1.0, ..EcsInputs::default() };
+        let low = EcsInputs { alt_ft: 1_000.0, engines: [true; 2], oat_c: 25.0, g: 1.0, ..EcsInputs::default() };
         let run = |e: &mut Ecs, i: &EcsInputs, s: u32| (0..s).for_each(|_| e.step(1.0, i));
         // NORMAL (the start's position) never mists.
         run(&mut e, &high, 600);
@@ -480,7 +506,7 @@ mod tests {
     #[test]
     fn no_suit_without_bleed_air_and_no_crew_without_oxygen() {
         let mut e = jet("f15i");
-        let i = EcsInputs { alt_ft: 40_000.0, engines: [true; 2], oat_c: -56.0, g: 6.0 };
+        let i = EcsInputs { alt_ft: 40_000.0, engines: [true; 2], oat_c: -56.0, g: 6.0, ..EcsInputs::default() };
         e.step(2.0, &i);
         assert!(e.suit > 0.7);
         e.set("air_source", 3);
@@ -498,7 +524,13 @@ mod tests {
         for id in ["f16", "f16i", "f35i", "f15i", "f15c"] {
             let mut e = jet(id);
             let run = |e: &mut Ecs, s: u32, alt_ft: f64, on: bool| {
-                let i = EcsInputs { alt_ft, engines: [on; 2], oat_c: 15.0 - 0.00198 * alt_ft, g: 1.0 };
+                let i = EcsInputs {
+                    alt_ft,
+                    engines: [on; 2],
+                    oat_c: 15.0 - 0.00198 * alt_ft,
+                    g: 1.0,
+                    ..EcsInputs::default()
+                };
                 for _ in 0..s {
                     e.step(1.0, &i);
                     assert!(e.hypoxia == 0.0 && !e.oxy_low() && e.oxygen(), "{id} at {alt_ft}");
@@ -522,8 +554,8 @@ mod tests {
     fn the_f16s_regulator_air_source_and_canopy() {
         let mut e = jet("f16i");
         assert_eq!(e.spec, jet("f16").spec, "the F-16s share it");
-        let high = EcsInputs { alt_ft: 35_000.0, engines: [true; 2], oat_c: -54.0, g: 1.0 };
-        let low = EcsInputs { alt_ft: 1_000.0, engines: [true; 2], oat_c: 15.0, g: 1.0 };
+        let high = EcsInputs { alt_ft: 35_000.0, engines: [true; 2], oat_c: -54.0, g: 1.0, ..EcsInputs::default() };
+        let low = EcsInputs { alt_ft: 1_000.0, engines: [true; 2], oat_c: 15.0, g: 1.0, ..EcsInputs::default() };
         let run = |e: &mut Ecs, i: &EcsInputs, s: u32| (0..s).for_each(|_| e.step(1.0, i));
         // Two crew on 5 l: half the table's hours for one (T.O. GR1F-16CJ-1 figure 1-72).
         e.set("oxy_100", 1);
@@ -564,7 +596,7 @@ mod tests {
     #[test]
     fn the_f35i_lives_on_its_ipp() {
         let mut e = jet("f35i");
-        let high = EcsInputs { alt_ft: 35_000.0, engines: [true; 2], oat_c: -54.0, g: 1.0 };
+        let high = EcsInputs { alt_ft: 35_000.0, engines: [true; 2], oat_c: -54.0, g: 1.0, ..EcsInputs::default() };
         let run = |e: &mut Ecs, s: u32| (0..s).for_each(|_| e.step(1.0, &high));
         run(&mut e, 1);
         assert!(e.cabin_ft < 20_000.0);

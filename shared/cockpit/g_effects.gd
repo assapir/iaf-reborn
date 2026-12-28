@@ -22,6 +22,15 @@ var redout := 0.0
 var hypoxia := 0.0
 const HYPOXIA_FROM := 0.3
 const HYPOXIA_BLACK := 0.95
+## The smoke in the F-15s' cockpit (iaf-flight ecs.rs): 0 … 1, a haze over the cockpit's view. `smoke_shown` holds it
+## for the screenshots (-1: the flight model's).
+var smoke := 0.0
+var smoke_shown := -1.0
+const SMOKE := Color(0.62, 0.64, 0.67)
+const SMOKE_NIGHT := Color(0.1, 0.105, 0.11)
+const SMOKE_SHADER := preload("res://shared/cockpit/cockpit_smoke.gdshader")
+var night := false
+var _smoke_pane: ColorRect
 var _voice_next := 0.0
 var _gsound_next := 0.0
 var _now := 0.0
@@ -62,7 +71,26 @@ func _process(delta: float) -> void:
 	if g > 6.0 and _now >= _gsound_next:
 		_gsound_next = _now + 17.0
 		_play(_player, "cock_g_02.wav")
+	_smoke(smoke if smoke_shown < 0.0 else smoke_shown)
 	queue_redraw()
+
+
+## The smoke's haze at `level`, under the blackout; its pane made at its first use.
+func _smoke(level: float) -> void:
+	if _smoke_pane == null:
+		if level <= 0.0:
+			return
+		var m := ShaderMaterial.new()
+		m.shader = SMOKE_SHADER
+		_smoke_pane = ColorRect.new()
+		_smoke_pane.material = m
+		_smoke_pane.show_behind_parent = true
+		_smoke_pane.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_smoke_pane)
+		_smoke_pane.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_smoke_pane.visible = level > 0.001
+	_smoke_pane.material.set_shader_parameter("smoke", level)
+	_smoke_pane.material.set_shader_parameter("tint", SMOKE_NIGHT if night else SMOKE)
 
 
 ## The file through the sound table (the original's, or Modern IAF's with Extras "Extra sounds"; loaded in _ready).

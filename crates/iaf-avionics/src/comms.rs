@@ -198,6 +198,8 @@ pub struct Comms {
     /// The enemy jams the radios: a radio not in anti-jam hears garbled lines (ours, inferred, off unless a mission's
     /// data sets it: it waits on the user's yes).
     pub jam: bool,
+    /// The intercom panel's MIC switch: 0 OFF, 1 ON, 2 RAD ORIDE (the F-15I's, TO 1F-15E-1 p. 1-118).
+    pub mic: u8,
     /// The UFC's R3 (the JTIDS voice: the TO's provisions only, no sound in the sim) and R4 (a spare, TO p. 1-117),
     /// the UFC's brightness (BRT), and the intercom panel's knobs: ICS (the WSO's and the instructor's voices), WPN
     /// (the missiles' tones), TACAN and ILS (the identifier tones, which the sim's beacons do not send); 0–1.
@@ -212,6 +214,10 @@ pub struct Comms {
     pub silence_until: f64,
 }
 
+/// MIC at RAD ORIDE, and what it leaves of the radio.
+const RAD_ORIDE: u8 = 2;
+const ORIDE_GAIN: f64 = 0.25;
+
 impl Default for Comms {
     fn default() -> Self {
         let mut uhf = [Uhf::default(); 2];
@@ -222,6 +228,7 @@ impl Default for Comms {
             tx: 0,
             both_tx: false,
             jam: false,
+            mic: 1,
             r3: 1.0,
             r4: 1.0,
             brt: 1.0,
@@ -235,6 +242,12 @@ impl Default for Comms {
 }
 
 impl Comms {
+    /// How loud radio `k` is heard: its volume, attenuated under RAD ORIDE in favour of the intercom (how far: inferred).
+    /// The voice warnings and tones are not the radio's (TO 1F-15E-1 p. 1-118).
+    pub fn radio_gain(&self, k: usize) -> f64 {
+        self.uhf[k.min(1)].vol * if self.mic == RAD_ORIDE { ORIDE_GAIN } else { 1.0 }
+    }
+
     /// Radio `k`'s frequency: guard with its knob at G, else its channel's (`presets` the jet's own preset table).
     pub fn khz(&self, k: usize, r: Radio, presets: &[u32; 20]) -> u32 {
         if self.uhf[k].guard_ch { GUARD_KHZ } else { r.khz(presets) }
@@ -397,6 +410,17 @@ mod tests {
 
     fn tuned(a: Agency, b: Agency) -> [u32; 2] {
         [a.khz().unwrap(), b.khz().unwrap()]
+    }
+
+    #[test]
+    fn rad_oride_turns_the_radios_down() {
+        let mut c = Comms::default();
+        let on = c.radio_gain(0);
+        c.mic = 0;
+        assert_eq!(c.radio_gain(0), on, "OFF: the crew's own microphone only");
+        c.mic = 2;
+        assert!(c.radio_gain(0) < 0.5 * on && c.radio_gain(1) > 0.0);
+        assert_eq!(c.ics, 1.0, "the intercom stays");
     }
 
     #[test]

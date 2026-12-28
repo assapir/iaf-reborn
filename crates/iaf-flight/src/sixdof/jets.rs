@@ -107,6 +107,10 @@ pub struct Jet {
     /// An engine in the secondary mode (a twin's: `twin.rs`; the F-16s': `SixDof::engine_sec`): its thrust, a share of
     /// the primary mode's military; 1: no secondary mode.
     pub sec_thrust: f64,
+    /// The secondary mode's more idle thrust with the gear handle down or on the wheels, × the normal idle: its nozzle
+    /// stays closed where the primary mode opens it ([`Engine::sec_idle`]; "about twice the normal" for the F-16s,
+    /// T.O. GR1F-16CJ-1 p. 1-42).
+    pub sec_idle: f64,
     /// The wave drag (w, k) of `aero::compressibility`: ΔCD `w` at Mach 1.2, × (M / 1.2)^k above. Fit to public
     /// performance, not a sourced table (2026-11-03, `fit_wave_drag` in tests/sixdof.rs): each jet's level top speed
     /// at its reference weight meets its published figures (modern-iaf/docs/flight-model.md §9.15).
@@ -167,6 +171,8 @@ pub struct Jet {
     pub high_alpha: Option<&'static HighAlpha>,
     /// The F-15s' own emergencies (the airframe definition's `emergencies`, [`super::emergencies`]); None: none.
     pub emergencies: Option<&'static super::emergencies::Spec>,
+    /// The limits its load adds ([`limits::Carriage`]).
+    pub carriage: Option<&'static limits::Carriage>,
     /// A twin's engines' thrust lines this far either side of the centreline, m: their thrust difference yaws the jet
     /// ([`Jet::forces_split`]). The Ra'am's 0.71 m: its drawn model's nozzles (FlightGear's F-15 fitted to the true
     /// 19.43 m length, EngineL / EngineR at −0.68 / +0.74 m; inferred, the TO's drawings carry no figure). 0: a
@@ -201,6 +207,11 @@ fn ecs(id: &str) -> Option<&'static EcsSpec> {
 /// The airframe definition `id`'s emergencies.
 fn emergencies(id: &str) -> Option<&'static super::emergencies::Spec> {
     crate::airframe::get(id)?.emergencies.as_ref()
+}
+
+/// The airframe definition `id`'s limits by its load.
+fn carriage(id: &str) -> Option<&'static limits::Carriage> {
+    crate::airframe::get(id)?.carriage.as_ref()
 }
 
 /// The airframe definition `id`'s handling at high angle of attack.
@@ -338,6 +349,7 @@ pub fn mig29a() -> Jet {
         cft_on: false,
         f15e_systems: false,
         sec_thrust: 1.0,
+        sec_idle: 0.0,
         // Fit: Mach 1.225 (1,500 km/h) at sea level, 2.3 at 40,000 ft (`fit_wave_drag`, 2026-11-22).
         wave_drag: (0.0434, -0.427),
         drag: None,
@@ -360,6 +372,7 @@ pub fn mig29a() -> Jet {
         ecs: None,
         high_alpha: None,
         emergencies: None,
+        carriage: None,
         engine_y: 0.0,
     }
 }
@@ -409,6 +422,7 @@ pub fn yak130() -> Jet {
         cft_on: false,
         f15e_systems: false,
         sec_thrust: 1.0,
+        sec_idle: 0.0,
         // Fit: Mach 0.93 at 20,000 ft on its fitted thrust (`fit_yak130`, 2026-12-10); it never reaches Mach 1.2: no k.
         wave_drag: (YAK130_WAVE_DRAG, 0.0),
         drag: None,
@@ -431,6 +445,7 @@ pub fn yak130() -> Jet {
         ecs: None,
         high_alpha: None,
         emergencies: None,
+        carriage: None,
         engine_y: 0.0,
     }
 }
@@ -487,6 +502,7 @@ pub fn g550() -> Jet {
         cft_on: false,
         f15e_systems: false,
         sec_thrust: 1.0,
+        sec_idle: 0.0,
         wave_drag: (0.05, 0.0),
         drag: None,
         stores_mach: None,
@@ -508,6 +524,7 @@ pub fn g550() -> Jet {
         ecs: None,
         high_alpha: None,
         emergencies: None,
+        carriage: None,
         engine_y: 0.0,
     }
 }
@@ -527,6 +544,7 @@ pub fn tp1538() -> Jet {
         cft_on: false,
         f15e_systems: false,
         sec_thrust: 1.0,
+        sec_idle: 0.0,
         // The Barak's fit (inferred: the same airframe).
         wave_drag: (0.0509, 0.195),
         drag: None,
@@ -549,6 +567,7 @@ pub fn tp1538() -> Jet {
         ecs: ecs("f16"),
         high_alpha: None,
         emergencies: None,
+        carriage: None,
         engine_y: 0.0,
     }
 }
@@ -734,6 +753,7 @@ pub fn all() -> [Jet; 4] {
             cft_on: false,
             f15e_systems: false,
             sec_thrust: F16_SEC_THRUST,
+            sec_idle: 1.0,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's public figures, tests/validation.rs REFS).
             wave_drag: (0.0509, 0.195),
             drag: None,
@@ -757,6 +777,7 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f16"),
             high_alpha: None,
             emergencies: None,
+            carriage: None,
             engine_y: 0.0,
         },
         // F-16I Sufa: 20,500 lb + 8,850 lb (the F-16I REAL row).
@@ -773,6 +794,7 @@ pub fn all() -> [Jet; 4] {
             cft_on: false,
             f15e_systems: false,
             sec_thrust: F16_SEC_THRUST,
+            sec_idle: 1.0,
             // Fit: Mach 1.2 at sea level, 2.0 at 40,000 ft (the F-16's; Block 50/52 1.89 sustained to 2.05).
             wave_drag: (0.0513, 0.212),
             drag: None,
@@ -797,6 +819,7 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f16i"),
             high_alpha: None,
             emergencies: None,
+            carriage: None,
             engine_y: 0.0,
         },
         // F-35I Adir: 29,300 lb + 18,250 lb, wing 460 ft² (the F-35I REAL row), span 35 ft (Lockheed Martin);
@@ -814,6 +837,7 @@ pub fn all() -> [Jet; 4] {
             cft_on: false,
             f15e_systems: false,
             sec_thrust: 1.0,
+            sec_idle: 0.0,
             // Fit: Mach 1.6 at 40,000 ft (Lockheed Martin), with the Barak's k; the 700 kt at sea level is the F-35A's
             // placard (inferred), not fitted: Mach 1.14 there.
             wave_drag: (0.0682, 0.195),
@@ -840,6 +864,7 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f35i"),
             high_alpha: None,
             emergencies: None,
+            carriage: None,
             engine_y: 0.0,
         },
         // F-15I Ra'am: 37,000 lb + 22,665 lb, wing 608 ft², span 42.8 ft (the F-15I REAL row, TO 1F-15E-1, USAF);
@@ -868,6 +893,7 @@ pub fn all() -> [Jet; 4] {
             f15e_systems: true,
             // The -229: "approximately 70 %" (TO 1F-15E-1 section I, "Engine").
             sec_thrust: 0.70,
+            sec_idle: 0.0,
             // Its drag a table by Mach (RAAM_DRAG), not the wave drag.
             wave_drag: (0.0, 0.0),
             drag: Some(&RAAM_DRAG),
@@ -895,6 +921,7 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f15i"),
             high_alpha: high_alpha("f15i"),
             emergencies: emergencies("f15i"),
+            carriage: carriage("f15i"),
             engine_y: 0.71,
         },
     ]
@@ -944,6 +971,7 @@ pub fn baz() -> Jet {
         ecs: ecs("f15c"),
         high_alpha: high_alpha("f15c"),
         emergencies: emergencies("f15c"),
+        carriage: carriage("f15c"),
         ..raam
     }
 }
@@ -992,6 +1020,8 @@ impl Jet {
 pub struct Split {
     pub on: [bool; 2],
     pub sec: [bool; 2],
+    /// The share of its thrust each engine loses with its inlet off its schedule ([`super::emergencies::Inlet`]).
+    pub inlet_loss: [f64; 2],
 }
 
 impl Split {
@@ -1003,6 +1033,7 @@ impl Split {
             }
             engines[i].thrust(&jet.engine, mach, alt_m)
                 * if self.sec[i] { jet.sec_k(engines[i], mach, alt_m) } else { 1.0 }
+                * (1.0 - self.inlet_loss[i])
         })
     }
 }
@@ -1023,6 +1054,8 @@ pub struct Controls {
     pub engine_on: bool,
     /// The share of the engines' thrust (one engine of a twin dead: 0.5).
     pub thrust_k: f64,
+    /// Thrust on top, N (the secondary mode's idle, [`Jet::sec_idle`]).
+    pub thrust_add: f64,
     /// The stores' rolling moment, N·m (+ right wing down): their lateral moment × the load factor.
     pub stores_roll: f64,
     /// The stores' right less left drag index ×10⁻⁴: the drag difference yaws the nose to the draggier side.
@@ -1150,8 +1183,11 @@ impl Jet {
         // The aerodynamics see the velocity through the air.
         let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(c.wind), ..*b });
         let mach = flow.v / a.sound as f64;
-        let thrust =
-            if c.engine_on { engine.thrust(&self.engine, mach, alt) * self.engines as f64 * c.thrust_k } else { 0.0 };
+        let thrust = if c.engine_on {
+            engine.thrust(&self.engine, mach, alt) * self.engines as f64 * c.thrust_k + c.thrust_add
+        } else {
+            0.0
+        };
         self.forces_with(b, c, (thrust, 0.0), ground_z, anchors)
     }
 

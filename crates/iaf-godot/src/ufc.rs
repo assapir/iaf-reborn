@@ -380,7 +380,7 @@ impl IafUfc {
         };
         let k = h.map_or(c.tx, |h| h.radio);
         vdict! {
-            "heard" => h.is_some(), "sound" => sound, "radio" => k as i64, "gain" => c.uhf[k.min(1)].vol,
+            "heard" => h.is_some(), "sound" => sound, "radio" => k as i64, "gain" => c.radio_gain(k),
             "agency" => a.code(), "guard" => guard,
         }
     }
@@ -419,7 +419,8 @@ impl IafUfc {
     }
 
     /// The radios' levels and switches for the sounds and the cockpit: {khz1, khz2 (each radio's frequency), uhf1,
-    /// uhf2, r3, r4, brt, ics, wpn, tacan, ils (0–1), tx, both_tx, only (the cipher text selector at ONLY), jam}.
+    /// uhf2, r3, r4, brt, ics, wpn, tacan, ils (0–1), tx, both_tx, only (the cipher text selector at ONLY), jam, mic
+    /// (the MIC switch: 0 OFF, 1 ON, 2 RAD ORIDE)}.
     #[func]
     fn comms_state(&self) -> VarDictionary {
         let c = &self.ufc.f15.comms;
@@ -428,18 +429,20 @@ impl IafUfc {
             "khz1" => i64::from(khz[0]), "khz2" => i64::from(khz[1]),
             "uhf1" => c.uhf[0].vol, "uhf2" => c.uhf[1].vol, "r3" => c.r3, "r4" => c.r4, "brt" => c.brt,
             "ics" => c.ics, "wpn" => c.wpn, "tacan" => c.tacan, "ils" => c.ils, "tx" => c.tx as i64,
-            "both_tx" => c.both_tx, "only" => c.ky.only, "jam" => c.jam,
+            "both_tx" => c.both_tx, "only" => c.ky.only, "jam" => c.jam, "mic" => i64::from(c.mic),
         }
     }
 
     /// A knob's level `v` (0–1) by name (`Comms::level_mut`: uhf1, uhf2, r3, r4, brt, ics, wpn, tacan, ils); the
-    /// switches "only" (the cipher text selector, 1 ONLY) and "jam" (the enemy's comms jamming, a mission's data).
+    /// switches "only" (the cipher text selector, 1 ONLY), "mic" (0 OFF, 1 ON, 2 RAD ORIDE) and "jam" (the
+    /// enemy's comms jamming, a mission's data).
     #[func]
     fn set_level(&mut self, name: GString, v: f64) {
         let c = &mut self.ufc.f15.comms;
         match name.to_string().as_str() {
             "only" => c.ky.only = v > 0.5,
             "jam" => c.jam = v > 0.5,
+            "mic" => c.mic = (v.round() as i64).clamp(0, 2) as u8,
             n => {
                 if let Some(l) = c.level_mut(n) {
                     *l = v.clamp(0.0, 1.0);

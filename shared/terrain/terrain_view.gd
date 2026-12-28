@@ -90,6 +90,8 @@ const JET_SWITCHES := [
 	["amad_push", "AMAD FIRE push-light ", ["out", "pressed: the extinguisher armed"]],
 	["eng_cont", "ENG CONT ", ["PRI", "SEC"]],  # the F-16s'
 	["cc_reset", "", []],  # the F-15s' central computer
+	["ramp_l", "L INLET RAMP ", ["AUTO", "EMERG"]],
+	["ramp_r", "R INLET RAMP ", ["AUTO", "EMERG"]],
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -3192,7 +3194,8 @@ func _apply_view() -> void:
 	if _shake > 0.0:
 		_shake = maxf(_shake - dt * 2.0, 0.0)
 		camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * deg_to_rad(2.0) * _shake
-	# The F-15s' buffet at high angle of attack (iaf-flight high_alpha.rs), in the cockpit's view.
+	# The F-15s' buffet at high angle of attack (iaf-flight high_alpha.rs) and past their speed limit (limits.rs
+	# overspeed_shake), in the cockpit's view.
 	var buffet := float(flight_state().get("buffet_level", 0.0))
 	if buffet > 0.0:
 		camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * deg_to_rad(BUFFET_DEG) * buffet
@@ -5641,10 +5644,9 @@ func _process(delta: float) -> void:
 			# Ours, the F-15I's OWS (iaf_flight::ows): the allowable g by the gross weight, Mach and the stores on the
 			# nine pylons (each its store's weapon type, 0 none; IafFlightSounds.allowable_g_stores).
 			var loads := PackedInt32Array()
-			var sto = weapons.stores if weapons != null else null
-			for i in 9:
-				var stn = sto.stations.get(i) if sto != null else null
-				loads.append(int(stn.w.type) if stn != null and float(stn.count) > 0.0 else 0)
+			if weapons != null and weapons.stores != null:
+				loads = weapons.stores.types(range(9))
+				loads.resize(9)
 			var lb := float(st.get("mass_kg", 0.0)) / 0.45359237
 			if cockpit.mpd != null:  # the display frame's OWS matrix takes the load too (IafMpd ows_step, fig. 1-10)
 				var g := float(cockpit.state.get("normal_g", 1.0))
@@ -6160,6 +6162,7 @@ func _read_controls(delta: float) -> void:
 	flight.set_fcs_switches(mpo_on, cat3)
 	if _sixdof and weapons != null and weapons.stores != null:
 		flight.set_load_category(weapons.stores.loading_category())
+		flight.set_load(weapons.stores.types())
 
 
 ## One event of the joystick poller (FUN_004df560): GEV 1 stick (x, y ±100), 9 throttle (0..100), 10 rudder,
@@ -6393,6 +6396,8 @@ var _cabin_said := ""
 func _cabin_air(delta: float) -> void:
 	var s: Dictionary = flight.cabin() if flight != null else {}
 	g_effects.hypoxia = float(s.get("hypoxia", 0.0))  # 0 on a jet without it: a Fly into another jet resets it
+	g_effects.smoke = float(s.get("smoke", 0.0)) if cockpit_3d != null and views.cockpit_like() else 0.0
+	g_effects.night = cockpit.night
 	if bool(s.get("canopy_off", false)):
 		if aircraft != null and not ejected:
 			aircraft.canopy_off = true

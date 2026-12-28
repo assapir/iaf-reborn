@@ -82,6 +82,8 @@ pub struct Airframe {
     /// Flight data Real: the gear's airspeed limit; above it with the gear down the gear is damaged
     /// (`player_damage.gd` `gear_overspeed`; without it the 1998 450 kt true airspeed).
     pub gear_limit: Option<GearLimit>,
+    /// The 6-DoF's speed, gear and rolling g limits by the load aboard (`sixdof::limits::Carriage`, the F-15s').
+    pub carriage: Option<crate::sixdof::limits::Carriage>,
     /// The 6-DoF's tail strike: where the tail meets the runway (`sixdof::SixDof::check_ground`); a jet without one
     /// strikes only by the touchdown's pitch limit.
     pub tail_strike: Option<TailStrike>,
@@ -541,7 +543,8 @@ mod tests {
     /// With every switch off a 1998 jet's definition holds no value its type-code tables decide, so the game reads
     /// exactly the 1998 values; only what the original has no table for (the model file it is, the 3D cockpit and
     /// its HUD) and `drag_chute: false`, as the 1998 F-16 (its model has no `Parach` part, docs/part-animation.md),
-    /// and `gear_limit`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy radars
+    /// `gear_limit` and `carriage`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy
+    /// radars
     /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
     /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike` and `cg_aft_m`, which only the
     /// 6-DoF reads, `ecs`, `high_alpha` and `emergencies`, which only the 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
@@ -566,6 +569,7 @@ mod tests {
                         "cockpit_3d",
                         "drag_chute",
                         "gear_limit",
+                        "carriage",
                         "rcs",
                         "canopy_deg",
                         "receptacle",

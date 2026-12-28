@@ -400,6 +400,13 @@ impl Tanks {
         (RSVR..=WING).map(|l| self.lb[l][L] + self.lb[l][R]).sum()
     }
 
+    /// The moment of the fuel difference between the sides, lb·m, positive with the right heavy: the internal wing tanks
+    /// 89.7 in out and the conformal ones 67.3 in (TO 1F-15E-1 fig. 6-1A). The external tanks empty and fill together;
+    /// one alone is in the stores' own moment (`stores.rs` `tank_moment`).
+    pub fn f15_moment(&self) -> f64 {
+        [(WING, 2.278), (CFT, 1.709)].iter().map(|&(l, arm)| (self.lb[l][R] - self.lb[l][L]) * arm).sum()
+    }
+
     /// The room left in the internal tanks (the feed tanks, tank 1, the wings), lb.
     fn f15_room(&self) -> f64 {
         (RSVR..=WING).map(|l| self.cap[l][L] - self.lb[l][L] + self.cap[l][R] - self.lb[l][R]).sum()
@@ -408,9 +415,13 @@ impl Tanks {
     /// Up to `lb` put into the internal tanks, the feed tanks first, then tank 1, then the wings; what did not fit.
     fn f15_put(&mut self, mut lb: f64) -> f64 {
         for level in RSVR..=WING {
-            for s in [L, R] {
-                let put = lb.min(self.cap[level][s] - self.lb[level][s]).max(0.0);
-                self.lb[level][s] += put;
+            // The two sides by their room, so that they fill together and the wings stay level.
+            let room = [L, R].map(|s| (self.cap[level][s] - self.lb[level][s]).max(0.0));
+            let put = lb.min(room[L] + room[R]).max(0.0);
+            if put > 0.0 {
+                for s in [L, R] {
+                    self.lb[level][s] += put * room[s] / (room[L] + room[R]);
+                }
                 lb -= put;
             }
         }
@@ -792,6 +803,31 @@ mod tests {
         assert!(t.lb[EXT][L] > 0.0 && t.ctr > 0.0);
         t.refuel_f15(60_000.0, &sw);
         assert!((t.total() - t.capacity()).abs() < 1e-6, "all full");
+    }
+
+    #[test]
+    fn a_normal_flight_keeps_the_f15s_sides_level() {
+        for (mut t, ext) in [(Tanks::f15e(22_665.0), 2.0 * F15_EXT_TANK_LB), (Tanks::f15e(22_665.0), 0.0)] {
+            t.set(ext, 0.0, 22_665.0 + ext);
+            let (mut sw, i) = (F15Fuel::default(), F15Feed { main_power: true, gear_up: true, ..F15Feed::default() });
+            let mut worst = 0.0f64;
+            // Burnt to 6,000 lb, half refuelled, burnt again.
+            for part in 0..3 {
+                if part == 1 {
+                    for _ in 0..200 {
+                        t.refuel_f15(40.0, &sw);
+                        worst = worst.max(t.f15_moment().abs());
+                    }
+                    continue;
+                }
+                while t.total() > 6_000.0 {
+                    sw.ext_cft = t.lb[EXT][L] <= 0.0;
+                    t.feed_f15(3.0, 1.0 / 3_600.0, &mut sw, &i);
+                    worst = worst.max(t.f15_moment().abs());
+                }
+            }
+            assert!(worst < 60.0, "{worst} lb·m, external {ext}: {:?}", t.lb);
+        }
     }
 
     #[test]

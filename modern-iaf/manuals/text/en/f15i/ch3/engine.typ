@@ -90,7 +90,7 @@ The JFS can be started in flight to help a restart, after the other options have
 #in-sim[The JFS turns an engine in flight as on the ground, inside the limits of figure 3-1: up to 450~kt below 15,000~ft, 325~kt at 20,000~ft, and below 120~kt only up to 10,000~ft. With a pylon on the centreline the limit is lower above 120~kt: it falls evenly from 20,000~ft at 120~kt to 6,000~ft at 450~kt.]
 
 === Air inlet malfunction <emergency-inlet>
-#state("none")
+#state("part")
 
 Each engine's intake has ramps that its air inlet controller moves with the Mach number. An INLET caution means a controller failure, a ramp out of position, or a ramp that did not lock or unlock at its Mach number. Above Mach 0.95 the load factor is then limited to +4.0 to −1.0 g#to[section III, "Air inlet system malfunction", page 3-17].
 
@@ -101,7 +101,7 @@ Each engine's intake has ramps that its air inlet controller moves with the Mach
 
 An engine whose RPM does not fall as its throttle goes to idle, with the ROLL RATIO (and perhaps the RUDR LMTR) caution, probably gets a false high Mach from its inlet controller. If the RPM does not answer the throttle, engine control switch OFF; in both cases follow the engine control malfunction procedure#to[section III, "Air inlet system malfunction", pages 3-17 and 3-18].
 
-#in-sim[#term("Not modelled"): the intakes' ramps.]
+#in-sim[The controller of one intake fails: its INLET caution, the ENGINE light and MASTER CAUTION. Below Mach 1.0 the jet flies as before. Above it that engine loses up to a third of its thrust per Mach number, and #then[stalls] about 2 seconds after its throttle goes below military power (inferred). Above Mach 0.95 past +4.0 or −1.0 g the over-g is counted, and further past it #then[the structure is damaged] (@limits-g). #row("RAMP_L") or #row("RAMP_R") at EMERG puts the caution out; the failure has passed once the jet is below Mach 1.0. #term("Not modelled"): the false Mach number.]
 
 === Engine control malfunction <emergency-engine-control>
 #state("part")

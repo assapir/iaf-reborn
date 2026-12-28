@@ -4131,11 +4131,12 @@ impl Landing {
             }
             // 5d2400 takes Vmin at 1.2 g (push 0x3f99999a @5d24ad), as in Fly2WayPt.
             Leg::Lw(speed) => {
-                // Ours (Real data, the player): LW2 ends below the gear's 300 kt lever limit (150 m/s = 292 kt),
+                // Ours (Real data, the player): LW2 ends below the gear's 300 kt lever limit (150 m/s = 292 kt; a
+                // load's lower limit, `ApView::gear_wait`),
                 // so step 7's gear command is not refused (docs/autopilot.md §2.5).
                 // The overhead's break ends near 300 kt: every jet waits there (its gear has the game's 300 kt limit).
                 let wait = self.step == 6 && (self.overhead || self.player && l.v.gear_speed_wait);
-                let r = level_wings_accel_max(l, &mut self.lw_pitch, speed, vmin12, wait.then_some(150.0));
+                let r = level_wings_accel_max(l, &mut self.lw_pitch, speed, vmin12, wait.then_some(l.v.gear_wait));
                 // The wait runs with the speed brake out, so the downwind ends near P2: the F-4 on Real data with
                 // the Better physics switches entered at 400 kt and needed 6.7 km at idle, and arrived on final
                 // at 200 kt.

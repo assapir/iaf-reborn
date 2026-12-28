@@ -91,7 +91,7 @@ Keep one engine at 18~% RPM or more for the flight controls#to[page 3-13].
 #in-sim[The JFS turns an engine in flight as on the ground, inside the limits above.]
 
 === Air inlet malfunction <emergency-inlet>
-#state("none")
+#state("part")
 
 An INLET light means that an intake's ramps do not follow the Mach number#to[page 3-14].
 
@@ -100,7 +100,7 @@ An INLET light means that an intake's ramps do not follow the Mach number#to[pag
 + Above Mach 0.95: hold +4.0 to −1.0~g.
 + Slow below Mach 1.0#to[page 3-14].
 
-#in-sim[#term("Not modelled"): the intakes' ramps. #row("RAMP_L") and #row("RAMP_R") only move.]
+#in-sim[The controller of one intake fails: MASTER CAUTION lights, and no light on the panel says why, for the INLET legends have none behind them. Below Mach 1.0 the jet flies as before. Above it that engine loses up to a third of its thrust per Mach number, and #then[stalls] about 2 seconds after its throttle goes below military power (inferred). Above Mach 0.95 past +4.0 or −1.0 g the over-g is counted, and further past it #then[the structure is damaged] (@limits-g). #row("RAMP_L") or #row("RAMP_R") at EMERG is the first step; the failure has passed once the jet is below Mach 1.0.]
 
 === Engine control malfunction <emergency-engine-control>
 #state("part")

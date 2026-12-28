@@ -231,6 +231,8 @@ pub struct SixDof {
     /// The load is of category III (`stores.gd` `loading_category`): on a jet with load categories
     /// (`Limits::categories`) its lower departure resistance and its rolling g limit ([`limits`]).
     pub cat3_load: bool,
+    /// The limits of the load aboard ([`SixDof::set_load`]).
+    load: Option<limits::Load>,
     /// The Preferences' "invulnerable": no limit has any consequence (the crashes are `no_crashes`').
     pub invulnerable: bool,
     /// The structure's worst stress so far ([`Stress::Damage`]: damaged, weaker from then on) and the last step's
@@ -238,6 +240,8 @@ pub struct SixDof {
     structure: Stress,
     g_stress: Stress,
     v_stress: Stress,
+    /// An F-15's shake past its speed limit ([`limits::overspeed_shake`]).
+    shake: f64,
     over_g: u32,
     over_speed: u32,
     /// The gear was down or moving past its speed limit.
@@ -427,10 +431,12 @@ impl SixDof {
             eng_feed: 1,
             fuel_qty_sel: 1,
             cat3_load: false,
+            load: None,
             invulnerable: false,
             structure: Stress::None,
             g_stress: Stress::None,
             v_stress: Stress::None,
+            shake: 0.0,
             over_g: 0,
             over_speed: 0,
             gear_overspeed: false,
@@ -732,6 +738,8 @@ impl SixDof {
         let i = super::emergencies::Inputs {
             on_ground: self.on_ground,
             cas_kt,
+            mach: self.mach_now(),
+            ramp_emerg: t.ramp_emerg,
             alt_ft: -self.body.pos.z / super::FT,
             g: -self.accel_g.z,
             lever: [0, 1].map(|k| self.lever(k) as f64),
@@ -1229,8 +1237,14 @@ impl SixDof {
             engines: own,
             oat_c: sound * sound / (1.4 * 287.05) - 273.15,
             g: -self.accel_g.z,
+            // Oil comes with the engines' bleed air; an electrical source burns while the main buses have power (TO
+            // 1F-15E-1 p. 3-19: "generators - OFF" for the last).
+            smoke_oil: self.failures.em.smoke == Some(0),
+            smoke_electrical: self.failures.em.smoke == Some(1) && self.twin_sys.power.main,
         };
         e.step(dt, &i);
+        let vented = e.emer_vent || e.canopy_off;
+        self.failures.em.smoky = e.smoke > 0.05 || !vented && (i.smoke_electrical || i.smoke_oil && e.air_on);
     }
 
     /// The cabin's air and the oxygen, None on a jet without them.
@@ -1347,7 +1361,10 @@ impl SixDof {
                 engine |= sec || low;
             }
             add(t.atdps, "ATDP");
-            engine |= t.atdps;
+            let inlet = self.failures.em.inlet_lights();
+            add(inlet[LEFT], "L INLET");
+            add(inlet[RIGHT], "R INLET");
+            engine |= t.atdps || inlet.contains(&true);
             let em = &self.failures.em;
             let (pumps, bleed) = (em.pumps(), em.bleed_air());
             add(pumps[LEFT], "L BST PUMP");
@@ -2086,7 +2103,8 @@ impl SixDof {
                 let lever = if no_ab[i] { lever.min(MILITARY) } else { lever };
                 e.step(&self.jet.engine, if on[i] { lever_to_travel(lever) } else { 0.0 }, dt);
             }
-            self.split = Split { on, sec };
+            let inlet_loss = self.jet.emergencies.map_or([0.0; 2], |p| self.failures.em.inlet_loss(p));
+            self.split = Split { on, sec, inlet_loss };
         } else if self.engine_on && fuel_left {
             self.engine.step(&self.jet.engine, travel, dt);
         } else {
@@ -2113,6 +2131,11 @@ impl SixDof {
             // One engine of a twin dead: half the thrust (a twin's split: each engine's own, `Split`); the secondary mode.
             thrust_k: if self.eng_sec { self.jet.sec_k(self.engine, flow.v / sound, alt) } else { 1.0 }
                 * if bits & 0xc != 0 && !self.twin_split() { 0.5 } else { 1.0 },
+            thrust_add: if self.eng_sec && (c.gear_down || self.on_ground) {
+                self.engine.sec_idle(&self.jet.engine, self.jet.sec_idle, flow.v / sound, alt)
+            } else {
+                0.0
+            },
             high_alpha: self.high_alpha_inputs(af, &pilot),
             wind: air,
             // From the CAT III line at the jet's load factor (it rises with g, figure 1-44).
@@ -2151,7 +2174,7 @@ impl SixDof {
         self.on_ground = gear_down && self.jet.gear.on_ground(&self.body, ground_z);
         // Fuel.
         let thrust = if running { engine.thrust(&self.jet.engine, flow.v / sound, alt) } else { 0.0 };
-        self.thrust_n = thrust * self.jet.engines as f64 * jc.thrust_k;
+        self.thrust_n = thrust * self.jet.engines as f64 * jc.thrust_k + if running { jc.thrust_add } else { 0.0 };
         let ff = if running {
             engine.fuel_flow(&self.jet.engine, thrust, flow.v / sound, alt) * self.jet.engines as f64
         } else {
@@ -2205,9 +2228,11 @@ impl SixDof {
         self.check_limits(was_on_ground, cas_kt, flow.v / sound, ground_z, dt);
     }
 
-    /// The stores' lateral moment with their tanks' fuel left, kg·m, positive with the right wing heavy.
+    /// The lateral moment of the stores, their tanks' fuel left and an F-15's fuel difference between its sides
+    /// ([`Tanks::f15_moment`]), kg·m, positive with the right wing heavy.
     fn asymmetry(&self) -> f64 {
         self.stores_moment
+            + if self.f15.is_some() { self.tanks.f15_moment() * LB } else { 0.0 }
             + self.tank_moment
                 * crate::aircraft::tank_share(
                     self.fuel_kg() as f32,
@@ -2230,11 +2255,11 @@ impl SixDof {
         })
     }
 
-    /// The buffet of a jet with its own handling at high angle of attack, 0…1 (its stores' above 1); 0 on every other
-    /// jet and on the ground.
+    /// The buffet of a jet with its own handling at high angle of attack, 0…1 (its stores' above 1), or its shake past
+    /// the speed limit, the stronger; 0 on every other jet and on the ground.
     pub fn buffet_level(&self) -> f64 {
         let Some(h) = self.jet.high_alpha.filter(|_| !self.on_ground) else { return 0.0 };
-        h.buffet(self.body.alpha().to_degrees(), self.low_speed_setting(), self.stores_cd > 0.0)
+        h.buffet(self.body.alpha().to_degrees(), self.low_speed_setting(), self.stores_cd > 0.0).max(self.shake)
     }
 
     /// The gear or the flaps down.
@@ -2257,7 +2282,8 @@ impl SixDof {
     /// the brakes' heat against the jet's limits ([`limits`]). The airframe is checked in the air only: a touchdown's
     /// loads are the landing limits' ([`SixDof::check_ground`]).
     fn check_limits(&mut self, was_on_ground: bool, cas_kt: f64, mach: f64, ground_z: f64, dt: f64) {
-        let l = self.jet.limits;
+        let l = self.jet.limits.with(self.load);
+        self.shake = if self.load.is_some() { limits::overspeed_shake(cas_kt, mach, &l) } else { 0.0 };
         if self.invulnerable {
             return;
         }
@@ -2265,7 +2291,16 @@ impl SixDof {
             let rolling = self.body.omega.x.to_degrees().abs() > limits::ROLLING_DEG_S;
             let k = if self.cat3_load && l.categories && rolling { limits::CAT3_ROLLING } else { 1.0 };
             let weak = self.structure >= Stress::Damage;
-            let g = limits::g_stress(-self.accel_g.z, self.jet.g_limits, k, weak);
+            let (n, lim) = (-self.accel_g.z, self.jet.g_limits);
+            let mut g = limits::g_stress(n, lim, k, weak);
+            // An F-15's rolling limit is counted and breaks nothing, for the control system's full pull passes it (the
+            // real jet's crew holds it by the tones); an inlet off its schedule damages at most (inferred).
+            if let Some(load) = self.load.filter(|_| rolling) {
+                g = g.max(limits::g_stress(n, lim, load.rolling, false).min(Stress::Over));
+            }
+            if let Some(p) = self.jet.emergencies {
+                g = g.max(limits::g_stress(n, self.failures.em.inlet_g(p, lim), 1.0, false).min(Stress::Damage));
+            }
             let v = limits::speed_stress(cas_kt, mach, &l);
             self.over_g += u32::from(g >= Stress::Over && self.g_stress < Stress::Over);
             self.over_speed += u32::from(v >= Stress::Over && self.v_stress < Stress::Over);
@@ -2296,6 +2331,17 @@ impl SixDof {
             }
         }
         self.brakes.step(watts, dt);
+    }
+
+    /// The player's load aboard, each station's store's weapon type (0 empty): the limits it adds on a jet with them
+    /// ([`limits::Carriage`]). An AI jet keeps its own limits (never set).
+    pub fn set_load(&mut self, types: &[i32]) {
+        self.load = self.jet.carriage.map(|c| c.of(types));
+    }
+
+    /// The limits with the load aboard.
+    pub fn limits_now(&self) -> limits::Limits {
+        self.jet.limits.with(self.load)
     }
 
     /// The jet's gear speed limit from its aircraft definition's `gear_limit`: calibrated airspeed kt and Mach.
@@ -2496,6 +2542,7 @@ impl SixDof {
             gear_clearance: self.gear_clearance,
             ground_height: self.ground_height,
             gear_speed_wait: p.gear_speed_wait,
+            gear_wait: self.gear_wait(),
             stick_centre: [0.0, 0.0, 1.0],
             lift_factor: 1.0,
             // (Or the legs down with the handle up: a gear fault. By the handle alone the final had no speed to hold,
@@ -2511,6 +2558,21 @@ impl SixDof {
             sixdof: true,
             nws_button: self.f15.is_some(),
         }
+    }
+
+    /// The true airspeed the landing waits for before the gear, m/s: 292 kt, or 8 kt under the load's own gear limit
+    /// ([`limits::Load`]) at this height.
+    fn gear_wait(&self) -> f32 {
+        let kcas = self.limits_now().gear.0 - 8.0;
+        let tas = kcas / 1.943844 * (1.225 / atmosphere(-self.body.pos.z).0).sqrt();
+        tas.min(crate::aircraft::GEAR_WAIT as f64) as f32
+    }
+
+    /// The Mach number through the air.
+    fn mach_now(&self) -> f64 {
+        let b = &self.body;
+        let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(self.wind), ..*b });
+        flow.v / atmosphere(-b.pos.z).2
     }
 
     /// While an autopilot loop flies it: the corner speed at its weight and height (m/s), where the wing's lift at the
@@ -2883,7 +2945,7 @@ mod tests {
         let alt = -b.pos.z;
         let mach = b.speed() / crate::atmosphere::air(alt as f32).sound as f64;
         let t = e.thrust(&jet.engine, mach, alt);
-        let split = Split { on: [true; 2], sec: [false; 2] };
+        let split = Split { on: [true; 2], ..Default::default() };
         let ts = split.thrust(&jet, &[e, e], mach, alt);
         assert_eq!(ts[0] + ts[1], t * jet.engines as f64);
         assert_eq!(e.fuel_flow(&jet.engine, ts[0], mach, alt), e.fuel_flow(&jet.engine, ts[1], mach, alt));

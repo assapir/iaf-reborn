@@ -442,7 +442,7 @@ enum Lamp {
 /// The F-15s' caution lights panel lights the sim's cautions light (TO 1F-15E-1 p. 3-45: the yellow caution lights;
 /// pp. 1-37 to 1-38: ENGINE, FLT CONTR and HYD the major category lights; from XFER PUMP on, the F-15C panel's own
 /// lights, TO 1F-15A-1 FO-1): (lamp key, legend in iaf-flight `SixDof::cautions15`); a key of two rows lights on either.
-pub const JET_LAMPS: [(&str, &str); 30] = [
+pub const JET_LAMPS: [(&str, &str); 32] = [
     ("jet_engine", "ENGINE"),
     ("jet_flt_contr", "FLT CONTR"),
     ("jet_hyd", "HYD"),
@@ -473,6 +473,8 @@ pub const JET_LAMPS: [(&str, &str); 30] = [
     ("jet_r_bleed_air", "R BLEED AIR"),
     ("jet_ecs", "ECS"),
     ("jet_jfs_low", "JFS LOW"),
+    ("jet_l_inlet", "L INLET"),
+    ("jet_r_inlet", "R INLET"),
 ];
 
 fn lamp_of(key: &str) -> Option<Lamp> {

@@ -201,6 +201,15 @@ impl IafFlight {
         }
     }
 
+    /// The player's load on the 6-DoF, each station's store's weapon type (0 empty): the F-15s' speed, gear and rolling
+    /// g limits (`sixdof::limits::Carriage`).
+    #[func]
+    fn set_load(&mut self, types: PackedInt32Array) {
+        if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
+            s.set_load(types.as_slice());
+        }
+    }
+
     /// The 6-DoF F-16's autopilot switch `axis` (0 PITCH: 1 ALT HOLD, 0 A/P OFF, −1 ATT HOLD; 1 ROLL: 1 HDG SEL,
     /// 0 ATT HOLD, −1 STRG SEL) moved to `pos` (modern-iaf/docs/research/f16-autopilot.md). Returns "" or why the
     /// PITCH switch drops back to A/P OFF; "" on the original model, which has no such switches.
@@ -836,6 +845,7 @@ impl IafFlight {
         d.set("suit", e.suit);
         d.set("bleed", e.bleed);
         d.set("fog", e.fog);
+        d.set("smoke", e.smoke);
         d.set("canopy_off", e.canopy_off);
         d
     }

@@ -3,7 +3,7 @@
 The #jet.short has two generators and an emergency generator, two flight-control hydraulic systems and a utility system, each with its pumps on both engines' gearboxes (@electrical, @hydraulic). A single failure therefore seldom costs a system; this section gives the signs and the steps for each, in the order of the manual.
 
 === Smoke, fumes or fire in the cockpit <emergency-smoke>
-#state("none")
+#state("part")
 
 Treat any odour you cannot name as toxic, and do not take the air conditioning's mist for smoke. The likeliest smoke is blue-grey with a sharp smell that stings the eyes: oil from an engine or the air conditioning's ducts, through the centre pedestal's outlet or the demist outlets, at run-up, on the take-off roll or now and then supersonic. Electrical smoke is white or grey; the cockpit's equipment draws little current and no fuel or hydraulic line runs through the cockpit, so an open fire there is unlikely#to[section III, "Smoke, fumes, or fire in cockpit", page 3-19].
 
@@ -15,7 +15,7 @@ Treat any odour you cannot name as toxic, and do not take the air conditioning's
 + If it still goes on: emergency generator switch ISOLATE. The rear cockpit then loses its power and the intercom: tell the #term("WSO") first.
 + If the fire is more than you can bear: eject#to[section III, "Smoke, fumes, or fire in cockpit", pages 3-19 and 3-20].
 
-#in-sim[#term("Not modelled"): smoke and fire in the cockpit.]
+#in-sim[Smoke, from the air conditioning or electrical, fills the cockpit in about 25 seconds and hides more and more of the view; no caution light goes with it. #row("EMER_VENT") clears it in about 15 seconds, #row("CANOPY_JETT") at once. Smoke from the air conditioning also ends with the air source or the cabin temperature switch OFF, electrical smoke with both main generators OFF; what is left then thins out in a minute and a half. With the vent closed or the generators ON again, the smoke comes back while its source lasts. Without 100~% or EMERGENCY oxygen the smoke slowly dims your sight and makes you pass out (all times inferred). #term("Not modelled"): fire in the cockpit, and flames drawn by a jettisoned canopy.]
 
 === Canopy unlocked or lost <emergency-canopy>
 #state("part")

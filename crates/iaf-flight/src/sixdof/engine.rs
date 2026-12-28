@@ -239,6 +239,12 @@ impl Engine {
         lbf * LBF
     }
 
+    /// The secondary mode's more thrust at idle, N: `k` × Table VI's idle thrust, gone by military.
+    pub fn sec_idle(&self, spec: &EngineSpec, k: f64, mach: f64, alt_m: f64) -> f64 {
+        let idle = table(&T_IDLE, mach, alt_m / FT, None).max(0.0) * spec.mil_scale * spec.install.0;
+        k * idle * (1.0 - self.power / 50.0).max(0.0) * LBF
+    }
+
     /// Fuel flow, kg/s, at `thrust_n` (this engine's) at `alt_m`: military's TSFC up to military, blending to
     /// maximum's over the afterburner range; never below the idle flow, military's TSFC × the sea-level static idle
     /// thrust (Table VI carried to Mach 0, scaled) × the density ratio (inferred: an engine burns fuel at idle, where

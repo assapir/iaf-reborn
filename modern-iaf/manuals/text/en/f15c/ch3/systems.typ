@@ -3,7 +3,7 @@
 The #jet.short has two generators and an emergency generator, two flight control hydraulic systems and a utility system, each with its pumps on the engines' gearboxes (@electrical, @hydraulic). This section gives the signs and the steps for each failure, in the order of the flight manual.
 
 === Smoke, fumes or fire in the cockpit <emergency-smoke>
-#state("none")
+#state("part")
 
 Treat an odour you cannot name as toxic. Blue-grey smoke with a sharp smell is oil from an engine or the air conditioning. White or grey smoke is electrical#to[page 3-18].
 
@@ -16,7 +16,7 @@ Treat an odour you cannot name as toxic. Blue-grey smoke with a sharp smell is o
 
 #warning[With a fire in the cockpit, a jettisoned canopy can draw flames round the pilot#to[page 3-18].]
 
-#in-sim[#term("Not modelled"): smoke and fire in the cockpit. #row("EMER_VENT") works (@ecs).]
+#in-sim[Smoke, from the air conditioning or electrical, fills the cockpit in about 25 seconds and hides more and more of the view; no light goes with it. #row("EMER_VENT") clears it in about 15 seconds, #row("CANOPY_JETT") at once. Smoke from the air conditioning also ends with its air off (@ecs), electrical smoke with both main generators OFF; what is left then thins out in a minute and a half. With the vent closed or the generators ON again, the smoke comes back while its source lasts. Without 100~% or EMERGENCY oxygen the smoke slowly dims your sight and makes you pass out (all times inferred). #term("Not modelled"): fire in the cockpit.]
 
 === Canopy unlocked or lost <emergency-canopy>
 #state("part")

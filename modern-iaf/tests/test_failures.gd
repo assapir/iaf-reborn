@@ -382,10 +382,48 @@ func _emergencies(tv: Node) -> void:
 	check(
 		legs.all(func(v): return int(v) == 2), "F-15I leg_left: down by the emergency handle (%s, %.0f kt)" % [legs, kt]
 	)
+	await _inlet_smoke(tv)
 	await _air(tv)
 	await _fail(tv, "cooling")
 	await fly(tv, 1.0)
 	check("ECS" in tv.flight.f15_cautions() and not tv.weapons.radar.damaged, "F-15I cooling: ECS, the radar still up")
+
+
+## An inlet's controller and the smoke in the cockpit (TO 1F-15E-1 pp. 3-17, 3-19), and the load's gear limit.
+func _inlet_smoke(tv: Node) -> void:
+	await _air(tv)
+	check(tv.addon.start_failure("inlet_l") == "", "F-15I inlet_l: started")
+	await fly(tv, 0.5)
+	var on: PackedStringArray = tv.flight.f15_cautions()
+	check("L INLET" in on and "ENGINE" in on and tv.cockpit.indicators[0], "F-15I inlet_l: L INLET (%s)" % [on])
+	_turn(tv, "RAMP_L", 1.0)
+	await fly(tv, 0.5)
+	check(not "L INLET" in tv.flight.f15_cautions(), "F-15I inlet_l: out with its ramp switch at EMERG")
+	_turn(tv, "RAMP_L", 0.0)
+	await _air(tv)
+	check(tv.addon.start_failure("smoke_oil") == "", "F-15I smoke_oil: started")
+	await fly(tv, 20.0)
+	var pane: Control = tv.g_effects._smoke_pane
+	check(pane != null and pane.visible and tv.g_effects.smoke > 0.6, "F-15I smoke_oil: a haze over the cockpit")
+	tv.views.set_circle(tv.aircraft, 600.0, tv.views.CIRCLE)
+	await frames(5)
+	check(not tv.views.cockpit_like() and not pane.visible, "F-15I smoke_oil: none in an outside view")
+	tv.views.set_cockpit(tv.views.COCKPIT)
+	await frames(5)
+	_turn(tv, "EMER_VENT", 1.0)
+	await fly(tv, 18.0)
+	check(tv.g_effects.smoke == 0.0 and not pane.visible, "F-15I smoke_oil: the emergency vent clears it")
+	check(not tv.addon._failures_now.has("smoke_oil"), "F-15I smoke_oil: over for the recording")
+	_turn(tv, "EMER_VENT", 0.0)
+
+
+## The cockpit's control `node` put at `v`, as a click does.
+func _turn(tv: Node, node: String, v: float) -> void:
+	for e in tv.cockpit_3d.clickable._controls:
+		if String(e[0].name) == node:
+			tv.cockpit_3d.clickable.put(e[1], v)
+			return
+	check(false, "%s: a control" % node)
 
 
 ## The central computer, the attitude source and the air data computer (TO 1F-15E-1 pp. 3-26 to 3-28B).

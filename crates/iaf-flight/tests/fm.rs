@@ -447,6 +447,7 @@ fn overhead_pattern_on_the_sixdof() {
         ("F-35I", "Nevatim", false, 1.0, 0.0, 0.0, 1),
         ("F-15I", "Hatzerim", true, 0.5, 0.0, 0.0, 1),
         ("F-15I", "Hatzerim", true, 1.0, 0.0, 0.0, 4),
+        ("F-15I", "Hatzerim", true, 0.8, 2000.0, 0.004, 1),
         ("F-15C", "TelNof", true, 0.3, 0.0, 0.0, 1),
         ("F-15C", "TelNof", true, 0.5, 0.0, 0.0, 1),
         ("F-15C", "TelNof", true, 0.5, 0.0, 0.0, 4),
@@ -475,6 +476,9 @@ fn overhead_pattern_on_the_sixdof() {
         if let Fm::SixDof(s) = &mut fm {
             s.set_fuel(s.fuel_capacity_kg() * fuel);
             s.set_stores(stores, dcd, dcd);
+            if stores > 0.0 {
+                s.set_load(&[500, 660]);
+            }
         }
         let mut ap = Autopilot::new(Config::default());
         ap.bases = vec![b.clone()];
@@ -553,6 +557,9 @@ fn overhead_pattern_on_the_sixdof() {
         assert!(down_left > 1000.0, "{name}: the downwind stays left of the runway ({down_left:.0} m)");
         let (a, b) = go_jump.unwrap_or_else(|| panic!("{name}: the way left before and in the landing"));
         assert!((a - b).abs() < 0.05 * b, "{name}: the way left {a:.0} m before the landing, {b:.0} m in it");
+        if let Fm::SixDof(s) = &fm {
+            assert!(!s.limits().gear_overspeed, "{name}: the gear past its load's limit");
+        }
         // The gear comes down on entering step 7: under the game's 300 kt limit (terrain_view.gd GEAR_DOWN_MAX_KT).
         assert!(gear_kt < 300.0, "{name}: the gear at {gear_kt:.0} kt");
         let fin = entered[&13];

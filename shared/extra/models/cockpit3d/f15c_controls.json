@@ -5,6 +5,8 @@
   "EXT_PWR": {"system": "ext_pwr", "rest": 1, "spring": [2]},
   "ENG_CONTR_L": {"system": "eng_contr_l"},
   "ENG_CONTR_R": {"system": "eng_contr_r"},
+  "RAMP_L": {"system": "sys:ramp_l"},
+  "RAMP_R": {"system": "sys:ramp_r"},
   "ENG_MASTER_L": {"system": "eng_master_l"},
   "ENG_MASTER_R": {"system": "eng_master_r"},
   "JFS": {"system": "jfs_switch"},

@@ -100,10 +100,16 @@ pub enum Failure {
     /// The air data computer fails (0), the pitot-static probes blocked (1): the standby instruments, or the angle of
     /// attack and the ground speed (TO 1F-15E-1 pp. 3-25 to 3-27).
     AirData(u8),
+    /// An air inlet's controller fails (0 right, 1 left): R / L INLET; its ramp switch to EMERG, below Mach 1.0
+    /// (TO 1F-15E-1 p. 3-17, TO 1F-15A-1 p. 3-14).
+    Inlet(u8),
+    /// Smoke in the cockpit: 0 oil in the conditioned air, 1 electrical; the emergency vent handle clears it (TO
+    /// 1F-15E-1 p. 3-19, TO 1F-15A-1 p. 3-18).
+    Smoke(u8),
 }
 
 impl Failure {
-    pub const ALL: [Failure; 56] = [
+    pub const ALL: [Failure; 60] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -160,6 +166,10 @@ impl Failure {
         Failure::Attitude,
         Failure::AirData(0),
         Failure::AirData(1),
+        Failure::Inlet(0),
+        Failure::Inlet(1),
+        Failure::Smoke(0),
+        Failure::Smoke(1),
     ];
 
     /// The failure's name in a mission and in the recording.
@@ -221,6 +231,10 @@ impl Failure {
             Failure::Attitude => "attitude",
             Failure::AirData(0) => "air_data",
             Failure::AirData(_) => "pitot",
+            Failure::Inlet(0) => "inlet_r",
+            Failure::Inlet(_) => "inlet_l",
+            Failure::Smoke(0) => "smoke_oil",
+            Failure::Smoke(_) => "smoke_electrical",
         }
     }
 
@@ -253,6 +267,7 @@ impl Failure {
                 | Failure::Start(_)
                 | Failure::CentralComputer
                 | Failure::AirData(_)
+                | Failure::Smoke(_)
         )
     }
 
@@ -365,6 +380,8 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
         "central_computer" => Failure::CentralComputer,
         "attitude" => Failure::Attitude,
         "air_data" => Failure::AirData((seed % 2) as u8),
+        "inlet" => either(Failure::Inlet(0), Failure::Inlet(1)),
+        "smoke" => either(Failure::Smoke(0), Failure::Smoke(1)),
         "hydraulic_leak" => Failure::Leak([0, 1, 2, 3, 5][(seed % 5) as usize]),
         _ => return None,
     };

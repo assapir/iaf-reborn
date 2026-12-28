@@ -31,9 +31,9 @@ At low speed and high altitude the engine control limits the afterburner by itse
 Keep the sideslip small while the gear moves. The limits are the flight manual's#to[figure 5-4, page 5-9]. The flaps come up by themselves above about 250 kt (@flight-controls).
 
 #in-sim[
-  - *Speed.* The limits are 800 KCAS and Mach 2.5, and 700 KCAS and Mach 2.0 with the conformal tanks. Past the limit the overspeed is counted. From 10~% past it #then[the structure is damaged:] MASTER CAUTION, more drag, and from then on it fails sooner. From 15~% past it #then[the structure fails and the jet is lost.] The margins are inferred.
-  - *Gear.* Moved or flown down past 300 KCAS or Mach 0.65 #then[the gear is damaged and stays where it is.]
+  - *Speed.* The limits are 800 KCAS and Mach 2.5, 700 KCAS and Mach 2.0 with the conformal tanks, 660 KCAS and Mach 1.5 with an external tank, 700 KCAS and Mach 1.4 with a bomb, and the lowest of them with both. Past the limit the airframe shakes, harder the faster the jet flies: slow down. The shake is the only warning, for the real jet has no tone or voice for speed (inferred). From 10~% past it #then[the structure is damaged:] MASTER CAUTION, more drag, and from then on it fails sooner. From 15~% past it #then[the structure fails and the jet is lost.] The margins are inferred.
+  - *Gear.* Moved or flown down past 300 KCAS or Mach 0.65, or past 250 KCAS with a tank or a bomb aboard, #then[the gear is damaged and stays where it is.]
   - *Flaps.* Selected down above 250 KCAS they stay up; down, they blow up past 250 KCAS and come down again below 240 KCAS.
   - *Canopy.* It opens and closes with #row("CANOPY") in flight too; an open canopy meets no airload.
-  - #term("Not modelled"): the one minute at Mach 2.5, the tanks' lower limits, the gear's 250 kt with stores, the gear's and flaps' load factors, the afterburner's regions.
+  - #term("Not modelled"): the one minute at Mach 2.5, the gear's and flaps' load factors, the afterburner's regions.
 ]

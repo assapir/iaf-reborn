@@ -38,5 +38,6 @@ The list is the flight manual's#to[pages 5-4 and 5-6]. Mild to moderate rolls be
 #in-sim[
   - *Load factor.* The control system holds the jet within +9 and −3~g, or +8 and −3~g with the conformal tanks, at every weight. The 9~g is the structural limit of the flight manual's turn charts#to[appendix A, figure A9-31]. The accelerometer and the HUD show the present g; the limits above are the pilot's to keep.
   - *Past the limit.* From about 0.5~g past the positive limit the over-g is counted. From 1.15 × the limit #then[the structure is damaged:] MASTER CAUTION, more drag, and it fails sooner. At 1.5 × the limit, or 1.3 × once damaged, #then[the airframe fails and the jet is lost.] The margins are inferred.
-  - #term("Not modelled"): the overload warning system, the limits by weight, the rolling limits, the consequences of the prohibited manoeuvres.
+  - *Rolling.* While the jet rolls faster than 20° a second, the limits are 0.8 × the straight ones; past them the over-g is counted and nothing breaks.
+  - #term("Not modelled"): the overload warning system, the limits by weight, the consequences of the prohibited manoeuvres.
 ]

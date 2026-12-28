@@ -42,6 +42,8 @@ const BRAKES_MAX: f32 = 0.855;
 const CONTROL_RATE: f32 = 0.5;
 /// Flap ramp → flap factor (`×3.4158838`, full flaps = 1.0).
 const FLAPS_K: f32 = 3.415_883_8;
+/// The landing waits for this true airspeed before the gear, m/s (292 kt: under the game's 300 kt lever limit).
+pub const GEAR_WAIT: f32 = 150.0;
 /// Throttle: military, first AB value, the player's dead band (§15.8).
 pub const MILITARY: f32 = 0.74;
 const AB: f32 = 0.75;
@@ -326,6 +328,8 @@ pub struct ApView {
     pub ground_height: f32,
     /// [`Params::gear_speed_wait`].
     pub gear_speed_wait: bool,
+    /// The true airspeed that wait ends at, m/s ([`GEAR_WAIT`], or a load's lower gear limit).
+    pub gear_wait: f32,
     /// Stick-centre line (P+0x144, P+0x180, P+0x184): centre g = V < v ? a·V + b : 1.
     pub stick_centre: [f32; 3],
     /// Airborne lift per commanded g: the flaps' share below 125 m/s and Better physics' ground effect, which the
@@ -2688,6 +2692,7 @@ impl Aircraft {
             gear_clearance: self.gear_clearance,
             ground_height: self.ground_height,
             gear_speed_wait: p.gear_speed_wait,
+            gear_wait: GEAR_WAIT,
             stick_centre: [self.stick_centre_v, self.stick_centre_a, self.stick_centre_b],
             lift_factor: self.lift_factor(t, speed),
             final_speed: None,

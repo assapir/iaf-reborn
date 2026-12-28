@@ -1833,6 +1833,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   and the handle starts it, the JFS runs in the air up to 450 kt (TO fig. 3-1), a failed generator can come back when its
   switch is cycled, the emergency gear handle has its RESET, and the radar goes to STBY after landing. The Baz alone: 80 %
   thrust in the secondary engine mode, its INS's 3 and 9½ minutes, and MASTER CAUTION putting out the HYDRAULIC light.
+- **The F-15s' inlets, load limits, smoke and fuel balance (2026-12-28; [flight-model.md](flight-model.md) §9.20, §9.29,
+  [training.md](training.md) §15):** the inlet ramp switches and the inlet failure, the speed, gear and rolling g limits by
+  the load (past the speed limit the airframe shakes before it is damaged), smoke in the cockpit with the vent and the canopy to clear it, the roll of a fuel difference, and in the Ra'am
+  RAD ORIDE. The F-16s' idle thrust in SEC is twice the normal one with the wheels down. Open: a lamp behind the Baz's
+  two INLET legends (a rebuild of its cockpit model) and the F-15s' higher idle thrust in their secondary mode.
 - **The F-15s' start faults, computers and headset (2026-12-28; [flight-model.md](flight-model.md) §9.29,
   [training.md](training.md) §15, [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the JFS on its two accumulators, six
   start faults, the central computer's failure with the backup formats and CC RESET, the attitude and air data failures,

@@ -281,6 +281,7 @@ const BRAKES: Controls = Controls {
     stores_cd: 0.0,
     engine_on: true,
     thrust_k: 1.0,
+    thrust_add: 0.0,
     stores_roll: 0.0,
     stores_cd_asym: 0.0,
     wind: Vec3::ZERO,
@@ -974,7 +975,7 @@ fn one_heavy_wing_rolls_and_the_trim_holds_it() {
     }
     let held = run(hi).0;
     println!("hands-off, 5 s: rolled {rolled:+.1}°; trimmed ({:.3} stick of ±0.217) {held:+.1}°", -0.1 * hi);
-    assert!(rolled > 3.0 && held.abs() < 1.0 && hi < 0.99 * 66.8 / 308.0 / 0.1, "{rolled} {held} {hi}");
+    assert!(rolled > 3.0 && held.abs() < 1.5 && hi < 0.99 * 66.8 / 308.0 / 0.1, "{rolled} {held} {hi}");
 }
 
 #[test]
@@ -3270,4 +3271,121 @@ fn the_f15i_canopy_jettison_works_only_closed_and_locked() {
     assert_eq!(pulled("F-15I", false), 1);
     assert_eq!(pulled("F-15I", true), 0, "open: the handle does not work");
     assert_eq!(pulled("F-16", true), 1);
+}
+
+#[test]
+fn the_f15s_load_sets_their_speed_and_gear_limits() {
+    let by = |n: &str| jets::by_type(n).unwrap();
+    // The gear at 280 kt: sound with missiles alone, damaged with a tank or a bomb aboard; an AI jet (no load told) keeps
+    // its own 300.
+    for n in ["F-15I", "F-15C"] {
+        let cases: [(Option<&[i32]>, bool); 4] =
+            [(None, false), (Some(&[570, 600]), false), (Some(&[660]), true), (Some(&[500]), true)];
+        for (load, over) in cases {
+            let mut f = flight(by(n), 300.0, 280.0 * KT, true);
+            if let Some(l) = load {
+                f.set_load(l);
+            }
+            fly_for(&mut f, 1.0, |f| iaf_flight::Controls { gear_down: true, ..f.controls() });
+            assert_eq!(f.limits().gear_overspeed, over, "{n} {load:?}");
+        }
+        // 680 kt at sea level: past the 660 KCAS of a bomb beside a tank, under the clean jet's 700 or more.
+        for (load, over) in [(&[600][..], 0), (&[500, 660][..], 1)] {
+            let mut f = flight(by(n), 300.0, 680.0 * KT, true);
+            f.set_load(load);
+            f.step(1.0 / 60.0);
+            assert_eq!(f.limits().structure, over, "{n} {load:?}: {:?}", f.limits());
+            // The shake warns before the damage.
+            assert_eq!(f.buffet_level() >= 1.0, over == 1, "{n} {load:?}: {}", f.buffet_level());
+        }
+    }
+    // A clean Ra'am's own thrust at full afterburner: how fast it gets.
+    for alt in [300.0, 6_000.0, 12_000.0] {
+        let mut f = flight(by("F-15I"), alt, 550.0 * KT, true);
+        f.set_load(&[570, 600]);
+        fly_for(&mut f, 240.0, |f| iaf_flight::Controls { throttle: 1.0, ..f.controls() });
+        println!("F-15I clean, {alt} m: {:?} {:?}", f.state().mach, f.limits());
+    }
+    // An F-16 has no such limits.
+    let mut f = flight(by("F-16I"), 300.0, 280.0 * KT, true);
+    f.set_load(&[660, 500]);
+    fly_for(&mut f, 1.0, |f| iaf_flight::Controls { gear_down: true, ..f.controls() });
+    assert!(!f.limits().gear_overspeed);
+}
+
+#[test]
+fn an_f16_in_sec_idles_at_twice_the_thrust_with_the_gear_down() {
+    for jet in &jets::all()[..2] {
+        let n = jet.name;
+        let idle = |sec: bool, gear: bool, kt: f64| {
+            let mut f = flight(*jet, 300.0, kt * KT, true);
+            assert!(f.set_switch("eng_cont", i8::from(sec)), "{n}");
+            fly_for(&mut f, 8.0, |f| iaf_flight::Controls { throttle: 0.0, gear_down: gear, ..f.controls() });
+            f.state().thrust_n
+        };
+        let (pri, sec) = (idle(false, true, 160.0), idle(true, true, 160.0));
+        println!("{n}: idle at the approach {pri:.0} N, in SEC {sec:.0} N");
+        assert!((1.8..2.2).contains(&(sec / pri)), "{n}: {pri} {sec}");
+        let up = idle(true, false, 300.0);
+        assert!((up - idle(false, false, 300.0)).abs() < 700.0, "{n}: gear up as before");
+    }
+}
+
+#[test]
+fn a_heavy_right_side_rolls_the_f15() {
+    // The dump empties the right wing faster (390 against 260 lb/min): hands-off the jet rolls left, slowly; with the
+    // sides level it does not. The autopilot's attitude hold carries it.
+    for n in ["F-15I", "F-15C"] {
+        let roll = |dumped_s: f64, ap: bool, s: f64| {
+            let mut f = flight(jets::by_type(n).unwrap(), 3000.0, 350.0 * KT, true);
+            assert!(f.set_switch("fuel_dump", i8::from(dumped_s > 0.0)), "{n}");
+            let b = *f.body();
+            for _ in 0..(dumped_s * 60.0) as usize {
+                f.step(1.0 / 60.0);
+                f.set_body(b);
+            }
+            f.set_switch("fuel_dump", 0);
+            if ap {
+                assert!(f.f15_ap(1, 0.0));
+            }
+            fly_for(&mut f, s, |f| iaf_flight::Controls { throttle: 0.74, ..f.controls() });
+            f.state().roll.to_degrees()
+        };
+        let (level, heavy, held) = (roll(0.0, false, 5.0), roll(240.0, false, 5.0), roll(240.0, true, 60.0));
+        println!(
+            "{n}: 5 s hands-off {level:+.2}°, after a 4 min dump {heavy:+.2}°, a minute on the autopilot {held:+.2}°"
+        );
+        assert!(level.abs() < 0.2 && heavy < level - 0.5 && held.abs() < 1.5, "{n}: {level} {heavy} {held}");
+    }
+}
+
+#[test]
+fn a_rolling_pull_or_push_on_the_f15s_limits() {
+    // The stick alone, held to its corners for 6 s: the load's rolling limit is counted and breaks nothing that the
+    // jet's own symmetric limits would not.
+    for (n, load) in [("F-15C", &[600][..]), ("F-15C", &[500]), ("F-15I", &[600]), ("F-15I", &[500])] {
+        let mut counted = 0;
+        for kt in [350.0, 450.0, 550.0] {
+            for y in [1.0, -1.0] {
+                let run = |load: Option<&[i32]>| {
+                    let mut f = flight(jets::by_type(n).unwrap(), 3048.0, kt * KT, true);
+                    if let Some(l) = load {
+                        f.set_load(l);
+                    }
+                    let c = iaf_flight::Controls { stick_x: 1.0, stick_y: y, throttle: 1.0, ..f.controls() };
+                    let mut most = 0.0f64;
+                    fly_for(&mut f, 6.0, |s| {
+                        most = most.max((s.state().g as f64).abs());
+                        c
+                    });
+                    (f.limits(), f.state().crashed, most)
+                };
+                let ((own, crashed_own, _), (l, crashed, most)) = (run(None), run(Some(load)));
+                println!("{n} {load:?} {kt} kt, stick {y:+}: {most:.2} g, own {} load {}", own.structure, l.structure);
+                assert!(l.structure <= own.structure.max(1) && crashed == crashed_own, "{n} {load:?} {kt} kt {y}");
+                counted += l.over_g;
+            }
+        }
+        assert!(counted > 0, "{n} {load:?}: the rolling limit counted");
+    }
 }

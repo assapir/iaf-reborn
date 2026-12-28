@@ -30,10 +30,10 @@ At low speed and high altitude the engine control limits the afterburner by itse
 Keep the sideslip small while the gear moves. The limits are the flight manual's#to[section V, "Systems limitations", figure 5-4, page 5-5]. The flaps come up by themselves above 250 KCAS (@flight-controls).
 
 #in-sim[
-  - *Speed.* The #jet.short's limits are 800 KCAS and Mach 2.5. Past the limit the overspeed is counted. Further past it #sym.arrow.r *the structure is damaged:* the master caution, more drag, and from then on it fails sooner. Further still #sym.arrow.r *the structure fails (flutter), and the jet is lost.* The margins are 10~% over the limit to damage and 15~% to flutter, inferred.
-  - *Gear.* Moved or flown down past 300 KCAS or Mach 0.65 #sym.arrow.r *the gear is damaged and stays where it is.*
+  - *Speed.* The #jet.short's limits are the lowest of its load: 700 KCAS and Mach 1.8 with its conformal tanks and its two built-in pods; 660 KCAS and Mach 1.5 with a wing or centreline tank or a pod (a pod: inferred); 660 KCAS and Mach 1.4 with a bomb; 650 KCAS and Mach 1.4 with an AIM-7. Past the limit the airframe shakes, harder the faster the jet flies: slow down. The shake is the only warning, for the real jet has no tone or voice for speed (inferred). Further past it #sym.arrow.r *the structure is damaged:* the master caution, more drag, and from then on it fails sooner. Further still #sym.arrow.r *the structure fails (flutter), and the jet is lost.* The margins are 10~% over the limit to damage and 15~% to flutter, inferred.
+  - *Gear.* Moved or flown down past 300 KCAS or Mach 0.65, or past 250 KCAS with a tank, a pod or a bomb aboard, #sym.arrow.r *the gear is damaged and stays where it is.*
   - *Flaps.* Selected down above 250 KCAS they stay up; down, they blow up past 250 KCAS and come down again below 240 KCAS.
   - *Tyres.* A main tyre bursts above 225~kt over the ground (inferred from the F-16's limit; @emergency-blown-tyres).
   - *Canopy.* The canopy opens and closes with #row("CANOPY") in flight too; the sim gives an open canopy no airload.
-  - #term("Not modelled"): the lower limits with the conformal tanks, wing tanks or stores, the gear's 250 KCAS with stores, the gear's and flaps' load-factor limits, the afterburner's regions, the intakes.
+  - #term("Not modelled"): the gear's and flaps' load-factor limits, the afterburner's regions.
 ]

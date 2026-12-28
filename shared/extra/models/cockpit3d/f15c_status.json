@@ -236,12 +236,12 @@
 "note": "AUTO follows the schedule; EMERG locks the roll ratio mid-range and takes the mechanical ARI off; it matters with the roll CAS off."
 },
 "RAMP_L": {
-"status": "moves",
-"note": "The sim's engine has no inlet ramps."
+"status": "works",
+"note": "AUTO the inlet controller; EMERG locks the left ramps up (the panel has no lamp behind its L INLET legend): below Mach 1.0 no harm, above it less thrust, and a stall under MIL."
 },
 "RAMP_R": {
-"status": "moves",
-"note": "The sim's engine has no inlet ramps."
+"status": "works",
+"note": "AUTO the inlet controller; EMERG locks the right ramps up (the panel has no lamp behind its R INLET legend): below Mach 1.0 no harm, above it less thrust, and a stall under MIL."
 },
 "ANTI_SKID": {
 "status": "works",

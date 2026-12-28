@@ -16,7 +16,7 @@ A failed transfer from the forward fuselage tank, while the wing tanks feed, mov
 
 === Stores
 
-Only the loads that the flight manual's external stores chart lists may be carried, each with its own limits of speed, Mach and g; where the chart gives the basic aircraft's limits, those of this chapter hold. The #term("OWS") knows only the basic limits#to[section V, "External stores limitations", page 5-10]. The limits of the stores the #jet.short carries are open. How an asymmetric load flies is in @handling-stores.
+Only the loads that the flight manual's external stores chart lists may be carried, each with its own limits of speed, Mach and g; where the chart gives the basic aircraft's limits, those of this chapter hold. The #term("OWS") knows only the basic limits#to[section V, "External stores limitations", page 5-10]. The limits of the Israeli stores are open; the sim's by kind of store are in @limits-airspeed. How an asymmetric load flies is in @handling-stores.
 
 === Landing
 
@@ -29,5 +29,5 @@ Only the loads that the flight manual's external stores chart lists may be carri
   - *Touchdown.* Sinking faster than 3 m/s (10 ft/s) #then[the gear is damaged.] Faster than 4 m/s, too much bank or the nose too low #then[the jet is lost.] Above 15° of pitch #then[a tail strike, and the jet is lost.]
   - *Brakes.* They take up the braking's energy and cool over about 15 minutes. Past 48 million ft-lb a brake they fade, and soon after they are gone. The figures are inferred.
   - *Centre of gravity.* The fuselage fuel moves the c.g. as it burns, in two groups, forward and aft, as on the F-16 (inferred for the #jet.short: its tanks' arms are not public); the conformal and external tanks and the stores sit at the reference c.g.
-  - #term("Not modelled"): the centre-of-gravity limits, the stores chart's limits, the holding brake's limit, the tyres' damage on rough ground.
+  - #term("Not modelled"): the centre-of-gravity limits, the stores chart's g limits, the holding brake's limit, the tyres' damage on rough ground.
 ]

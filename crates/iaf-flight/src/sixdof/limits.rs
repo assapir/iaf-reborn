@@ -36,6 +36,58 @@ pub const ROLLING_DEG_S: f64 = 20.0;
 /// stores supplement, not public). Category I loads keep the symmetric limit while rolling (inferred).
 pub const CAT3_ROLLING: f64 = 0.8;
 
+/// The limits a jet's load adds to its own, its aircraft definition's `carriage` (the F-15s': TO 1F-15E-1 figures 5-3,
+/// 5-4, 5-7 and 5-9, TO 1F-15A-1 figures 5-3A to 5-6); each speed: calibrated airspeed, kt, and Mach.
+#[derive(Clone, Copy, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Carriage {
+    /// The conformal tanks and pods a jet always carries (the Ra'am's); None: on the jet's own limits when it has them on.
+    pub cft: Option<[f64; 2]>,
+    /// The AIM-7 on the conformal tanks; None: no limit of its own.
+    pub aim7: Option<[f64; 2]>,
+    /// An external fuel tank (a pod too, inferred), a bomb.
+    pub tank: [f64; 2],
+    pub bomb: [f64; 2],
+    /// The gear moving or down with either aboard, kt calibrated.
+    pub gear_kcas: f64,
+    /// The rolling g limit × the symmetric one: with missiles or nothing, with bombs.
+    pub rolling: [f64; 2],
+}
+
+/// The limits the load aboard adds now ([`Carriage::of`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Load {
+    pub kcas: f64,
+    pub mach: f64,
+    pub gear_kcas: f64,
+    pub rolling: f64,
+}
+
+/// The weapon types of a load (`iaf_tools::sim` `KINDS`): a tank or pod, the bombs, the AIM-7.
+const TANK: i32 = 660;
+const BOMBS: [i32; 3] = [500, 510, 650];
+const AIM7: i32 = 610;
+
+impl Carriage {
+    /// The limits with a store of each weapon type in `types` aboard (0: an empty station): the lowest of each.
+    pub fn of(&self, types: &[i32]) -> Load {
+        let (tank, bomb) = (types.contains(&TANK), types.iter().any(|t| BOMBS.contains(t)));
+        let speeds = [
+            self.cft,
+            self.aim7.filter(|_| types.contains(&AIM7)),
+            tank.then_some(self.tank),
+            bomb.then_some(self.bomb),
+        ];
+        let low = |k: usize| speeds.iter().flatten().map(|v| v[k]).fold(f64::INFINITY, f64::min);
+        Load {
+            kcas: low(0),
+            mach: low(1),
+            gear_kcas: if tank || bomb { self.gear_kcas } else { f64::INFINITY },
+            rolling: self.rolling[usize::from(bomb)],
+        }
+    }
+}
+
 /// One jet's limits.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Limits {
@@ -81,8 +133,21 @@ pub const G550: Limits = Limits { kcas: 340.0, mach: 0.885, categories: false, .
 /// Yak-130"; as placards inferred); the gear, the tyres and the brakes the F-16's (inferred); no load categories.
 pub const YAK130: Limits = Limits { kcas: 572.0, mach: 0.93, categories: false, ..F16 };
 
+impl Limits {
+    /// These limits with `load` aboard: the lower of each.
+    pub fn with(self, load: Option<Load>) -> Limits {
+        let Some(l) = load else { return self };
+        Limits {
+            kcas: self.kcas.min(l.kcas),
+            mach: self.mach.min(l.mach),
+            gear: (self.gear.0.min(l.gear_kcas), self.gear.1),
+            ..self
+        }
+    }
+}
+
 /// How hard a load or a speed has used the structure.
-#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Stress {
     #[default]
     None,
@@ -109,9 +174,21 @@ pub fn g_stress(n: f64, (max, min): (f64, f64), k: f64, weakened: bool) -> Stres
     }
 }
 
+/// The speed as a share of the limit it is nearest to.
+fn speed_share(cas_kt: f64, mach: f64, l: &Limits) -> f64 {
+    (cas_kt / l.kcas).max(mach / l.mach)
+}
+
+/// The airframe's shake past the speed limit, as a share of the full buffet: none to the limit, 1 there, 2.5 where
+/// damage begins (inferred: the TOs' warnings, OWS and voice list hold no speed warning).
+pub fn overspeed_shake(cas_kt: f64, mach: f64, l: &Limits) -> f64 {
+    let r = speed_share(cas_kt, mach, l);
+    if r > 1.0 { 1.0 + 1.5 * ((r - 1.0) / (SPEED_DAMAGE - 1.0)).min(1.0) } else { 0.0 }
+}
+
 /// The stress of calibrated airspeed `cas_kt` at `mach` on a jet of limits `l`.
 pub fn speed_stress(cas_kt: f64, mach: f64, l: &Limits) -> Stress {
-    let r = (cas_kt / l.kcas).max(mach / l.mach);
+    let r = speed_share(cas_kt, mach, l);
     if r >= FLUTTER {
         Stress::Failure
     } else if r >= SPEED_DAMAGE {
@@ -224,6 +301,28 @@ mod tests {
         assert!(gear_over(310.0, 0.5, &F16));
         assert!(gear_over(280.0, 0.7, &F16));
         assert!(gear_over(310.0, 0.5, &F15));
+    }
+
+    #[test]
+    fn the_f15s_load_lowers_their_limits() {
+        let of = |id: &str, types: &[i32]| crate::airframe::get(id).unwrap().carriage.as_ref().unwrap().of(types);
+        // The Ra'am with its CFTs; AIM-9s; AIM-7s; tanks; bombs (the lowest of each).
+        let clean = F15.with(Some(of("f15i", &[0, 570, 0])));
+        assert_eq!((clean.kcas, clean.mach, clean.gear.0), (700.0, 1.8, 300.0));
+        let l = F15.with(Some(of("f15i", &[610])));
+        assert_eq!((l.kcas, l.mach, l.gear.0), (650.0, 1.4, 300.0));
+        let l = F15.with(Some(of("f15i", &[660, 600])));
+        assert_eq!((l.kcas, l.mach, l.gear.0), (660.0, 1.5, 250.0));
+        assert_eq!(of("f15i", &[660, 500, 600]).mach, 1.4);
+        assert!(of("f15i", &[500]).rolling < of("f15i", &[600]).rolling);
+        // The Baz clean keeps its own; with a tank the TO's.
+        assert_eq!(F15C.with(Some(of("f15c", &[570, 600]))), F15C);
+        let l = F15C.with(Some(of("f15c", &[660])));
+        assert_eq!((l.kcas, l.mach, l.gear.0), (660.0, 1.5, 250.0));
+        // A bomb alone, and beside a tank.
+        assert_eq!((of("f15c", &[500]).kcas, of("f15c", &[500]).mach), (700.0, 1.4));
+        assert_eq!((of("f15c", &[500, 660]).kcas, of("f15c", &[500, 660]).mach), (660.0, 1.4));
+        assert_eq!(F15.with(None), F15);
     }
 
     #[test]

@@ -32,6 +32,19 @@ pub struct Spec {
     pub start: start_faults::Spec,
     /// A CC RESET works this long after the central computer failed.
     pub cc_fault_s: f64,
+    pub inlet: Inlet,
+}
+
+/// An inlet off its schedule: above `mach` its engine loses `loss` of its thrust per Mach and stalls after `stall_s`
+/// with its throttle under military; above `g_mach` the jet's load factor is limited to `g` (max, min).
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Inlet {
+    pub mach: f64,
+    pub loss: f64,
+    pub stall_s: f64,
+    pub g_mach: f64,
+    pub g: [f64; 2],
 }
 
 /// The AMAD fire: the extinguisher's time to put it out; a fire the generator feeds comes back this long after; left
@@ -135,6 +148,9 @@ pub struct Accumulator {
 pub struct Inputs {
     pub on_ground: bool,
     pub cas_kt: f64,
+    pub mach: f64,
+    /// The INLET RAMP switches at EMERG.
+    pub ramp_emerg: [bool; 2],
     pub alt_ft: f64,
     pub g: f64,
     /// Each engine's own throttle (0 idle … 1), its throttle off OFF, running, its RPM (the model's own, %).
@@ -197,6 +213,12 @@ struct Engine {
     /// Short of fuel for this long; flamed out by it.
     dry_s: f64,
     flamed: bool,
+    /// The inlet's controller failed; its caution (the ramp switch at AUTO); off its schedule; the time its throttle has
+    /// been under military above the limit Mach.
+    inlet: bool,
+    inlet_light: bool,
+    off_schedule: bool,
+    low_s: f64,
 }
 
 /// The emergencies now.
@@ -240,6 +262,11 @@ pub struct Emergencies {
     pub ins: bool,
     pub adc: bool,
     pub pitot: bool,
+    /// The Mach number now.
+    mach: f64,
+    /// The smoke's source (0 oil in the bleed air, 1 electrical), and the cockpit's smoke now ([`super::ecs::Ecs`]).
+    pub smoke: Option<u8>,
+    pub smoky: bool,
 }
 
 impl Emergencies {
@@ -276,12 +303,15 @@ impl Emergencies {
             Failure::Attitude => self.ins = true,
             Failure::AirData(0) => self.adc = true,
             Failure::AirData(_) => self.pitot = true,
+            Failure::Inlet(i) => self.e[side(i)].inlet = true,
+            Failure::Smoke(n) => (self.smoke, self.smoky) = (Some(n.min(1)), true),
             _ => {}
         }
     }
 
     /// A frame of `dt` s.
     pub fn step(&mut self, p: &Spec, i: &Inputs, dt: f64) {
+        self.mach = i.mach;
         self.amad_step(p, i, dt);
         for k in 0..2 {
             self.engine_step(p, i, k, dt);
@@ -349,6 +379,16 @@ impl Emergencies {
         let e = &mut self.e[k];
         let ab = running && lever > MIL;
         e.running = running;
+        // The switch at EMERG locks the ramps up: the light goes out (TO 1F-15A-1 p. 1-6A).
+        e.inlet_light = e.inlet && !i.ramp_emerg[k];
+        e.off_schedule = e.inlet || i.ramp_emerg[k];
+        let low = e.off_schedule && running && i.mach > p.inlet.mach && lever < MIL - 0.01;
+        e.low_s = if low { e.low_s + dt } else { 0.0 };
+        if e.low_s >= p.inlet.stall_s && e.surge == Surge::None {
+            e.surge = Surge::Stalled { s: 0.0, lever: f64::NAN, chopped_s: 0.0 };
+            e.low_s = 0.0;
+            self.bangs += 1;
+        }
         if let Some(b) = p.burn_through.filter(|_| self.burn[k]) {
             if ab {
                 (e.burn, e.burn_out) = (true, 0.0);
@@ -436,6 +476,8 @@ impl Emergencies {
             Failure::GearLeg(_) => self.leg.is_some(),
             Failure::Start(n) => self.start.now(n),
             Failure::CentralComputer => self.cc_s.is_some(),
+            Failure::Inlet(i) => e(i).inlet_light || e(i).inlet && self.mach > 1.0,
+            Failure::Smoke(_) => self.smoky,
             _ => return None,
         })
     }
@@ -456,6 +498,25 @@ impl Emergencies {
     /// Engine `k` failed for good.
     pub fn dead(&self, k: usize) -> bool {
         self.e[k].dead || self.start.dead(k)
+    }
+
+    /// The L / R INLET cautions (index right, left).
+    pub fn inlet_lights(&self) -> [bool; 2] {
+        self.e.map(|e| e.inlet_light)
+    }
+
+    /// The share of its thrust each engine loses with its inlet off its schedule.
+    pub fn inlet_loss(&self, p: &Spec) -> [f64; 2] {
+        self.e.map(|e| if e.off_schedule { (p.inlet.loss * (self.mach - p.inlet.mach)).clamp(0.0, 1.0) } else { 0.0 })
+    }
+
+    /// The jet's g limits (max, min) with an inlet off its schedule at the Mach that has them.
+    pub fn inlet_g(&self, p: &Spec, (max, min): (f64, f64)) -> (f64, f64) {
+        if self.mach > p.inlet.g_mach && self.e.iter().any(|e| e.off_schedule) {
+            (max.min(p.inlet.g[0]), min.max(p.inlet.g[1]))
+        } else {
+            (max, min)
+        }
     }
 
     /// The central computer failed.

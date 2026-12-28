@@ -1000,6 +1000,10 @@ before. The autopilot drives either through the `autopilot::Host` trait (the `Ai
   only on the emergency power (`start.rs` `gens_failed`); the standby gains give the control system the air data of
   sea level at 600 kt (gear handle up) or 230 kt (down) and fix the leading-edge flaps at 0° or 15°
   (`fcs.rs` `Sensors::standby_gains`, T.O. GR1F-16CJ-1 p. 3-108). Tests `failures::*` in `crates/iaf-flight/tests/sixdof.rs`.
+* **The F-15s' fuel difference** (`Tanks::f15_moment`): the internal wing tanks' and the conformal tanks' right less left,
+  × 7.5 and 5.6 ft (TO 1F-15E-1 fig. 6-1A), adds to the stores' moment. The tanks burn and fill evenly, so a normal flight has none; the dump
+  (390 lb/min right, 260 left), a pump failed on one side and the CFT emergency transfer make one: after 4 minutes of dumping the jet rolls 2° in 5 s
+  hands-off, and the attitude hold carries it.
 * **Asymmetric stores and roll trim** (2026-11-14): the game's stores moment (`stores.rs` `roll_moment`, kg·m, the
   same call reborn's Better physics "Asymmetric stores" takes; a fuel tank × the external fuel left,
   `aircraft::tank_share`, as reborn's) rolls the jet with its weight × the load factor; the
@@ -1394,7 +1398,7 @@ original model never reaches these rules.
 | limit | Barak, Sufa | Adir | Ra'am | source |
 |---|---|---|---|---|
 | g, symmetric | +9 / −3 | +9 / −3 | +8.1 / −2 | `Jet::g_limits` (§9.11) |
-| speed | 800 KCAS, Mach 2.05 | 700 KCAS, Mach 1.6 | 800 KCAS, Mach 2.5 | F-16: the flight manual p. 5-2[^to-f16cj]; Adir: the F-35A placard (inferred, §9.9) and Lockheed Martin's top speed[^lm-f35]; Ra'am: inferred |
+| speed | 800 KCAS, Mach 2.05 | 700 KCAS, Mach 1.6 | 800 KCAS, Mach 2.5; by its load less (below) | F-16: the flight manual p. 5-2[^to-f16cj]; Adir: the F-35A placard (inferred, §9.9) and Lockheed Martin's top speed[^lm-f35]; Ra'am: inferred |
 | gear down or moving | 300 KCAS, Mach 0.65 | the F-16's | the F-16's | F-16: figure 5-6[^to-f16cj]; Ra'am: the F-16's (inferred, below)[^bms-f15]; the one source is the aircraft definition's `gear_limit` (`airframe.json`), which the 6-DoF and the game's gear damage both read |
 | main tyres | 225 kt ground speed | the F-16's | the F-16's | F-16: p. 5-2[^to-f16cj]; others inferred |
 | brakes | a stop from 150 kt at 1.4 × the reference weight | the F-16's | from 161 kt, 48 million ft-lb a brake (§9.24) | inferred: the brake energy charts are in a supplement, not public |
@@ -1422,6 +1426,32 @@ the 0.8 is inferred, the real figures are in the stores supplement). Past about 
 also takes the jet's directional stability away: ΔCn = −0.1 × (α − the CAT III line's α at the jet's load factor) × β (rad), inferred, so
 at the CAT I limiter's 25° the jet yaws off within seconds; at CAT III the limiter keeps it near the CAT III line, as the manual's
 warning says ("the limiter then gives no protection against a departure", p. 5-4[^to-f16cj]).
+
+**The F-15s' load limits** (`limits.rs` `Carriage`, the definition's `carriage`). The lowest limit of what is aboard holds,
+for the player's jet (`SixDof::set_load`, from the stations' weapon types); an AI jet keeps the table's.
+
+| aboard | the Ra'am (TO 1F-15E-1 figs. 5-3, 5-4, 5-7 to 5-9) | the Baz (TO 1F-15A-1 figs. 5-3A to 5-6) |
+|---|---|---|
+| conformal tanks | 700 KCAS, Mach 1.8 (always on, with the two LANTIRN pods: fig. 5-8, read off the chart; the tanks alone Mach 2.0) | 700 KCAS, Mach 2.0 (`BAZ_CFT`) |
+| AIM-7 | 650 KCAS, Mach 1.4 | — |
+| a fuel tank (a pod: inferred) | 660 KCAS, Mach 1.5 | 660 KCAS, Mach 1.5 |
+| a bomb | 660 KCAS, Mach 1.4 | 700 KCAS, Mach 1.4 (with a tank 660) |
+| the gear with a tank, a pod or a bomb | 250 KCAS | 250 KCAS |
+| rolling faster than 20°/s, × the symmetric g | 0.91; with bombs 0.82 | 0.8 |
+
+The GBU-10's Mach 1.2 and the AGM-65's 1.1 are taken with the other stores' 1.4; the AIM-120 has no line of its own. The built-in pods count as no store for the gear (inferred). The rolling
+limit is counted as an over-g and damages nothing: the control system's full pull in a roll passes it (the Baz at 450 kt: 9.4 g). The OWS
+does not take the roll: its pages give no roll term. The autopilot's landing waits for the lower gear speed
+(`SixDof::gear_wait`). At full afterburner low down the clean Ra'am passes 1.1 × its 700 KCAS within 4 minutes and
+damages itself.
+
+**The F-15s' speed warning.** Past its speed limit the player's F-15 shakes: the high-angle-of-attack buffet's shake of the
+cockpit's view (§9.28) at its full strength from the limit, rising to 2.5 times it at 1.1 × the limit, where the
+damage begins (`limits.rs` `overspeed_shake`, inferred). The real jet gives the airspeed and the Mach number on the
+HUD and the Mach / airspeed indicator only: neither TO's overload warning system (g) nor its voice warnings (TO
+1F-15E-1 pp. 1-35, 1-39) hold a speed warning. The F-16s and the F-35I give none here either. Every stored mission and lesson
+stays under the limits: the fastest leg is 900 km/h (486 kt) against 650 KCAS, the lowest limit, and the scripted flights
+of eight F-15 lessons reached 590 KCAS and Mach 1.02 at most, 240 KCAS with the gear out.
 
 **Gear, tyres and brakes.** The gear down or moving past its speed is damaged (flag 7: it stays where it is,
 docs/damage.md §5.2), from the 6-DoF itself; the game's own Real gear limit (`player_damage.gd` `gear_overspeed`)
@@ -1628,7 +1658,7 @@ Ra'am until its own tables replace them (inferred: the lift factor's fit takes t
 | inertia | TP-1538's × weight × (42.8 / 30)² (§9.9) | inferred; within 10 % of the FlightGear F-15's 28,700 / 165,100 / 187,900 slug-ft² at 28,000 lb scaled to the same weight (second-hand[^fg-f15]), so kept |
 | tail strike | 15° pitch, the tail 7.3 m behind the main wheels | sourced: "Limit pitch attitude to 15° to avoid dragging the tail" (TO, landing); inferred: the length, off the model's bounds |
 | brakes | a stop from 161 kt at 1.4 × 59,665 lb (§9.20's measure): 48 million ft-lb on each of the two | sourced: the TO's warning for "brake energies in excess of 48 million foot pounds" (hot brakes from 23 million, not modelled); inferred: the fade past it (§9.20). Tried first (2026-12-14): the fade from 23 million; the Ra'am at full fuel then ran off the end of Ramat David's 2.9 km runway in `landing_circuit_on_the_sixdof` |
-| gear limit | 300 KCAS | sourced: the gear extended, clean or missiles only, with or without CFTs (TO fig. 5-3; 250 KCAS with other stores, not modelled) |
+| gear limit | 300 KCAS | sourced: the gear extended, clean or missiles only, with or without CFTs (TO fig. 5-4); 250 KCAS with other stores (§9.20) |
 | nose-wheel steering | ±45° | the F-15C row's (open: the TO's normal range is ±15°, its manoeuvring range was cut off in the scan's text) |
 
 **The fit** (`fit_raam`, an ignored test in `crates/iaf-flight/tests/sixdof.rs`; 2026-12-16). The TO's appendix A
@@ -1751,7 +1781,7 @@ Open:
   on-speed index only; a second forum gives an offset of about 10° (units = α + 10) that varies over the envelope
   (second-hand)[^pprune-aoa]. That offset matches the fit at on-speed (21 units) and departs from it above: 3.9 units
   apart at 33, 5.4 at 38. The fit stays (open: no primary source).
-- The gear's 250 KCAS with stores, and the CFT speed limit (600 KCAS above Mach 1.8, TO) as a placard.
+- The CFT speed limit of 600 KCAS above Mach 1.8 (TO).
 - The drawn flaps follow the flap key (`Fm::tef_deg` gives none on a flap-switch jet): blown up above 250 KCAS, the
   model still shows them down.
 
@@ -2134,7 +2164,7 @@ sourced. The gauge's units are the second-hand fit of §9.20's tones (0.7728 · 
 units" is read as degrees: in the gauge's units it would be −87°.
 
 **The view shakes** with the buffet: `IafFlight.state()` `buffet_level` (0 to 1, more with stores) moves the cockpit's
-camera by 0.12° at most at full strength (`terrain_view.gd` `BUFFET_DEG`, inferred).
+camera by 0.12° at most at full strength (`terrain_view.gd` `BUFFET_DEG`, inferred). Past the speed limit it shakes the same way (§9.20).
 
 **Not modelled:** the autoroll (a rudder roll at 20 to 30 units that goes on with the controls neutral), the low-rate spin
 mode, the gauge's lag in a manoeuvre.
@@ -2175,12 +2205,20 @@ jet without the table (every other jet) cannot be given one: `Failure::allowed` 
 | central computer | the HUD and the displays in backup, no AIM-120 | the same | CC RESET (the Baz: the test panel's button) after 30 s | 3-28 to 3-28B; 3-28 |
 | attitude (INS) | ATTITUDE, no velocity vector, the ADI's X | the attitude hold lets go; the PP source at A/D | none; the AHRS and the standby indicator | 3-27; 3-26, 3-27 |
 | air data computer | the main airspeed, altitude and vertical speed stand still, the gear's light and tone | the HUD's ladder and heading only | none; the standby instruments | 3-26, 3-27; 3-26, 3-27 |
+| air inlet | L or R INLET with ENGINE | above Mach 1.0 less thrust and, with the throttle under MIL for 2 s, a compressor stall; above Mach 0.95 past +4 / −1 g the over-g is counted and from 1.15 × it the structure is damaged | the INLET RAMP switch at EMERG (the light goes out), and the speed below Mach 1.0 | 3-17; 3-14 |
+| smoke in the cockpit, from oil in the bleed air or electrical | a haze over the view, no light | the view goes in 25 s; the crew without 100 % or EMERGENCY oxygen blacks out in about 3 minutes | the emergency vent (15 s) or the canopy jettisoned (at once); the source off: the cockpit's air for the oil, both main generators for the electrical. The smoke comes back when the vent is closed or the generators are on again while its source lasts | 3-19; 3-18 |
 | blocked pitot probes | every airspeed too high in a climb, too low in a descent; LAT STK LMT | the same | none; attitude and power | the sim's own |
 
 **The start faults** (`sixdof/start_faults.rs`) wait for the next start on the ground and show on the engine it turns. The JFS
 starts on one of its two accumulators; with both empty it does not start until a running engine or the ground crew's hand
 pump (3 minutes for one, inferred) fills one. The brakes share them. Inferred: the hung start's RPM, the hot start's 850 °C and its 30 s, the
 CC's 30 s, the Baz's reset button, and the blocked probes, which hold the pressure they had.
+
+**The inlet ramps** (`emergencies.rs` `Inlet`). The INLET RAMP switches (`twin.rs` `ramp_emerg`) lock an intake's ramps up
+and shut its bypass door, whatever its controller does, so a healthy jet with a switch at EMERG has the same limits as a
+failed one. The +4 / −1 g, the Mach 0.95 and 1.0 and the throttle at MIL are the TOs'; the thrust lost (0.3 of it per
+Mach above 1.0) and the 2 s to the stall are inferred. The Baz's caution panel has no lamp behind its two INLET legends:
+MASTER CAUTION lights alone.
 
 **What is inferred.** The TOs give the signs, the steps, the burn-through's 30 s, the pumps' 3 minutes, 30 s and 15,000 ft (the 30,000 ft is TO 1F-15E-1's; TO 1F-15A-1 says only a lower altitude, so the Baz's is inferred), the
 ram air's speeds and the overtemperature's limits. The times to a failed engine, the RPM and FTIT of a stagnated one, the

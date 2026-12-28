@@ -750,7 +750,7 @@ conformal tanks: STOP / NORM, and an emergency transfer switch L / NORM / R. A s
 | air start, PW-220 | 30–50 % rpm, FTIT below 800 °C; at least 12 % rpm (up to 450 kt to regain it) | 3-12, 3-13 |
 | both engines out | 350 kt keeps 12 % rpm; 210 kt glide with the JFS | 3-12, 3-13 |
 | air start on the JFS | begin below 45 % rpm, at 200 kt or more, the centreline store dropped; engage the JFS only below 30 % rpm (above, its shaft may shear) | 3-13 |
-| INLET light | EMERG, below Mach 1.0, +4 / −1 g above Mach 0.95 | 3-14 |
+| INLET light | EMERG, throttle not below MIL above Mach 1.0, below Mach 1.0, +4 / −1 g above Mach 0.95 | 3-14 |
 | smoke | 100 % oxygen, the vent handle below 25,000 ft, generators off with EMER GEN at MAN | 3-18 |
 | oil pressure | below 8 psi: IDLE; 0 or 100 psi: OFF | 3-19 |
 | boost pump failure | descend; military power for 3 minutes at least | 3-20 |

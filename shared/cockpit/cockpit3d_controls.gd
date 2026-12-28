@@ -698,6 +698,10 @@ static func _system_states() -> Dictionary:
 	d["cipher_text"] = func(tv, name, now, memo):
 		if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
 			return 1.0 if tv.cockpit.ufc.comms_state().only else 0.0
+	# the F-15I's MIC switch: 0 OFF, 1 ON, 2 RAD ORIDE (TO 1F-15E-1 p. 1-118)
+	d["mic"] = func(tv, name, now, memo):
+		if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
+			return float(tv.cockpit.ufc.comms_state().mic)
 	var f_iff_m4 := func(tv, name, now, memo):
 		if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
 			var at := int(tv.cockpit.ufc.f15_iff_state(name.trim_prefix("iff_")))
@@ -1030,8 +1034,8 @@ func _system_put(name: String, v: float, was := NAN) -> void:
 		"nav_flir_gain":  # the F-15I's NAV FLIR GAIN knob (the knob keeps its own turn): the FLIR's gain step over it
 			if tv.weapons.nav != null:
 				tv.weapons.nav.gain_i = roundi(v * (tv.weapons.nav.GAINS.size() - 1))
-		"ics_vol", "wpn_vol", "tacan_vol", "ils_vol", "uhf1_vol", "uhf2_vol", "cipher_text":
-			# The F-15I's intercom panel (docs/f15i.md §4.5): its volumes, the KY-58's cipher text selector.
+		"ics_vol", "wpn_vol", "tacan_vol", "ils_vol", "uhf1_vol", "uhf2_vol", "cipher_text", "mic":
+			# The F-15I's intercom panel (docs/f15i.md §4.5): its volumes, MIC, the KY-58's cipher text selector.
 			if tv.cockpit.ufc != null and tv.cockpit.mpd != null:
 				tv.cockpit.ufc.set_level("only" if name == "cipher_text" else name.trim_suffix("_vol"), v)
 		"vw_silence":  # the F-15I's voice warning silence pushbutton (the key Ctrl + Alt + Q's, command 307)

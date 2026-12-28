@@ -20,7 +20,7 @@ The limits are a chart of the weight, for each of six loads, A to F#to[section V
   [C and D], [about +8.1~g], [about +4.1~g], [C: −2.0~g, less at heavier weights],
   [E and F], [about +7.5~g], [about +3.8~g], [E: −2.0~g, less at heavier weights],
 )
-The values are read off the chart. In a rolling manoeuvre the limits are lower: sheet 2 of the figure gives them#to[section V, figure 5-7, sheet 2, "Asymmetrical maneuvering", page 5-13]\; its values are open (the scan's chart cannot be read). With load A the negative limit falls from −3~g at 750 KCAS to −1~g at 800 KCAS#to[figure 5-7, sheet 1, note 1, page 5-12].
+The values are read off the chart. In a rolling manoeuvre the limits are lower: sheet 2 of the figure gives them#to[section V, figure 5-7, sheet 2, "Asymmetrical maneuvering", page 5-13]\; read off the scan, about +7.4~g with no bombs and +6.2~g with bombs on the conformal tanks, at the lighter weights. With load A the negative limit falls from −3~g at 750 KCAS to −1~g at 800 KCAS#to[figure 5-7, sheet 1, note 1, page 5-12].
 
 === Prohibited manoeuvres
 
@@ -36,6 +36,7 @@ The list is the flight manual's#to[section V, "Prohibited maneuvers", pages 5-8 
 
 #in-sim[
   - *Load factor.* The #jet.short's limits are +8.1 and −2.0 g, the manual's with the OWS off at the operating weight, at every weight and load. The control system flies the F-16's laws (inferred for the #jet.short), so it holds the jet near those limits. Past them the over-g is counted. Further past them #then[the structure is damaged:] the master caution and more drag; from then on it fails sooner. Further still #then[the airframe fails, and the jet is lost.] The margins are 1.15 × the limit to damage and 1.5 × to failure (1.3 × once damaged), inferred.
+  - *Rolling.* While the jet rolls faster than 20° a second, the limits are 0.91 × those with no bomb aboard and 0.82 × with one; past them the over-g is counted and nothing breaks. The OWS does not take the roll into account.
   - *The OWS* (@ows). It computes the allowed g from the gross weight, the Mach number and the stores, by the flight manual's charts, 9~g at most. The HUD shows the present g beside it. A tone beeps from 85~% of the allowed g, faster from 92~%, and the voice calls "Over G" from 100~%. Menu 1's OWS format (button 16, @displays) stores each overload from 85~% of the allowed g with ACC, OVL and severity codes; CLR (button 15) clears it on the ground.
-  - #term("Not modelled"): the OWS's failures, the rolling limits, the chart's loads, the prohibited manoeuvres' consequences.
+  - #term("Not modelled"): the OWS's failures, the chart's loads, the prohibited manoeuvres' consequences.
 ]

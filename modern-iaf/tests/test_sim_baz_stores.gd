@@ -3,7 +3,8 @@
 # the air.
 # - the load hangs on the engine's pylons as the Baz's record says;
 # - the release sequence drops each GBU-31, the jet lighter by them;
-# - the emergency jettison ejects the AIM-7Ms and keeps the Python 5s, the AIM-120 and the pod.
+# - the emergency jettison ejects the AIM-7Ms and keeps the Python 5s, the AIM-120 and the pod;
+# - the gear lowered at 280 kt is damaged with bombs aboard and sound with missiles alone (IafFlight.set_load).
 # The Baz's own gun rounds, tanks and AIM-7 waiver: loadout::tests::baz_* and test_sim_baz.gd (the Rust rule and the
 # flight model), test_f15c_avionics.gd (in the Baz itself).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
@@ -54,6 +55,7 @@ func run() -> void:
 			break
 		tv._unhandled_input(_key(KEY_BRACKETLEFT))
 		await frames(3)
+	var bomb: Dictionary = w.stores.stations[1].duplicate()
 	var gone := []
 	for k in 3:
 		for i in w.stores.real_pulse(false):
@@ -70,8 +72,44 @@ func run() -> void:
 		counts.call() == [2, 0, 0, 1, 0, 1, 0, 0, 2],
 		"emergency jettison keeps Python, AIM-120, pod (%s)" % [counts.call()]
 	)
+	check(Array(w.stores.types()).max() == 660, "the pod counts as a store (%s)" % [w.stores.types()])
+	w.stores.stations.erase(3)
+	check(not await _gear_hurt(tv, pos), "missiles alone: the gear down at 280 kt is sound")
+	bomb.count = 1.0
+	w.stores.stations[1] = bomb
+	check(await _gear_hurt(tv, pos), "a bomb aboard: 280 kt is past the gear's 250")
+	await _speed(tv, pos, 640.0)
+	check(tv.flight.state().buffet_level < 0.5, "a bomb aboard, 640 kt: no shake")
+	await _speed(tv, pos, 740.0)
+	var st: Dictionary = tv.flight.state()
+	check(
+		st.buffet_level >= 1.0 and st.structure < 2,
+		"740 kt, about 694 KCAS, past the Ra'am's 660: the airframe shakes, unhurt"
+	)
+	w.stores.stations.erase(1)
 	tv.queue_free()
 	await frames(5)
+
+
+## The gear lowered at 280 kt true low down, held a few frames: over its load's limit.
+func _gear_hurt(tv: Node, pos: Vector3) -> bool:
+	await _speed(tv, pos, 280.0)
+	tv.gear_down = true
+	await frames(10)
+	var hurt := bool(tv.flight.state().gear_overspeed)
+	tv.gear_down = false
+	tv.player_damage.flags.fill(false)
+	await frames(3)
+	return hurt
+
+
+## The jet at `pos` flying at `kt` true, a few frames on.
+func _speed(tv: Node, pos: Vector3, kt: float) -> void:
+	var fwd: Vector3 = tv.flight.state().forward
+	var vel: Vector3 = (fwd * Vector3(1, 0, 1)).normalized() * kt * 0.514444
+	var own: String = tv.get_node("/root/Settings").own_dir()
+	tv.flight.start(own, tv.player.fm_section, pos, Vector3.ZERO, vel, airborne_flags())
+	await frames(3)
 
 
 func _key(k: Key) -> InputEventKey:

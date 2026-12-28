@@ -76,6 +76,9 @@ pub struct TwinSystems {
     /// DISCHARGE (TO pp. 1-8B, 1-9).
     pub amad_push: bool,
     pub discharge: bool,
+    /// The INLET RAMP switches at EMERG: the ramps up and the bypass door closed whatever the air inlet controller says
+    /// (TO section I, "Engine Air Induction System").
+    pub ramp_emerg: [bool; 2],
     /// The ENG CONTR switches: ON the primary mode (the IDEEC), OFF the secondary mode (TO section I, "Engine").
     pub contr: [bool; 2],
     /// GEN L / GEN R (index [`RIGHT`], [`LEFT`]): ON brings the generator on line once its engine is at speed.
@@ -122,6 +125,7 @@ impl Default for TwinSystems {
             fire_push: [false; 2],
             amad_push: false,
             discharge: false,
+            ramp_emerg: [false; 2],
             contr: [true; 2],
             gens: [true; 2],
             emer_gen: 0,
@@ -250,6 +254,9 @@ impl TwinSystems {
             self.amad_push = flip(self.amad_push);
         } else if name == "discharge" {
             self.discharge = flip(self.discharge);
+        } else if let Some(s) = name.strip_prefix("ramp_") {
+            let i = side(s)?;
+            self.ramp_emerg[i] = flip(self.ramp_emerg[i]);
         } else if let Some(s) = name.strip_prefix("eng_contr_") {
             let i = side(s)?;
             self.contr[i] = flip(self.contr[i]);
@@ -294,6 +301,8 @@ impl TwinSystems {
             i8::from(self.amad_push)
         } else if name == "discharge" {
             i8::from(self.discharge)
+        } else if let Some(s) = name.strip_prefix("ramp_") {
+            i8::from(self.ramp_emerg[side(s)?])
         } else if let Some(s) = name.strip_prefix("eng_contr_") {
             i8::from(self.contr[side(s)?])
         } else if let Some(s) = name.strip_prefix("gen_") {

@@ -672,3 +672,80 @@ fn the_air_data_and_the_ins_take_their_instruments() {
         assert!(h.caution("ATTITUDE") && !h.f.f15_ap_on(), "{jet}: attitude hold lets go");
     }
 }
+
+/// The Mach that `kt` true makes at 30,000 ft.
+const KT_PER_MACH_30: f64 = 589.3;
+
+#[test]
+fn an_inlet_off_its_schedule_costs_thrust_and_stalls_under_mil() {
+    for jet in F15S {
+        // Subsonic: the light, no harm; the ramp switch puts the light out and ends it.
+        let mut h = Held::new(jet, 0.8 * KT_PER_MACH_30, 30_000.0);
+        let thrust = h.f.state().thrust_n;
+        h.f.failures.start(Failure::Inlet(1));
+        h.run(1.0);
+        assert!(h.caution("L INLET") && h.caution("ENGINE") && !h.caution("R INLET"), "{jet}");
+        assert!((h.f.state().thrust_n - thrust).abs() < 0.01 * thrust, "{jet}: subsonic");
+        h.set("ramp_l", 1);
+        h.run(1.0);
+        assert!(!h.caution("L INLET") && !h.now(Failure::Inlet(1)), "{jet}");
+        // Supersonic: the thrust falls, that side alone; the switch does not end it before Mach 1.0.
+        let mut h = Held::new(jet, 1.5 * KT_PER_MACH_30, 30_000.0);
+        let thrust = h.f.state().thrust_n;
+        h.f.failures.start(Failure::Inlet(1));
+        h.set("ramp_l", 1);
+        h.run(1.0);
+        assert!((0.9..0.97).contains(&(h.f.state().thrust_n / thrust)), "{jet}");
+        assert!(h.now(Failure::Inlet(1)), "{jet}: still above Mach 1.0");
+        assert_eq!(h.f.failures.em.bangs(), 0);
+        // The throttle under MIL stalls that engine alone; MIL never does.
+        h.throttle(0.4);
+        h.run(4.0);
+        assert!(h.f.failures.em.bangs() > 0, "{jet}");
+        // Below Mach 1.0, the throttle at IDLE for 1.5 s: the engine is back.
+        h.b.vel.x *= 0.5;
+        h.throttle(0.0);
+        h.run(3.0);
+        let bangs = h.f.failures.em.bangs();
+        h.throttle(MILITARY);
+        h.run(12.0);
+        assert!(h.f.failures.em.bangs() == bangs && !h.now(Failure::Inlet(1)), "{jet}");
+        assert!(h.engine(LEFT).0 > 85.0 && h.engine(LEFT).1, "{jet}: {:?}", h.engine(LEFT));
+        // A healthy jet with the switch at EMERG has the same limits; at AUTO none.
+        let mut h = Held::new(jet, 1.5 * KT_PER_MACH_30, 30_000.0);
+        h.throttle(0.4);
+        h.run(4.0);
+        assert_eq!(h.f.failures.em.bangs(), 0, "{jet}: healthy");
+        h.set("ramp_r", 1);
+        h.run(4.0);
+        assert!(h.f.failures.em.bangs() > 0 && !h.caution("R INLET"), "{jet}");
+    }
+}
+
+#[test]
+fn smoke_fills_the_cockpit_until_the_vent_or_the_canopy_clears_it() {
+    for jet in F15S {
+        for source in [0, 1] {
+            let mut h = Held::new(jet, 350.0, 10_000.0);
+            h.f.failures.start(Failure::Smoke(source));
+            h.run(30.0);
+            assert!(h.f.ecs().unwrap().smoke > 0.9 && h.now(Failure::Smoke(source)), "{jet} {source}");
+            // Breathed through the mask it takes the crew; 100 % oxygen keeps them.
+            h.run(60.0);
+            let choked = h.f.ecs().unwrap().hypoxia;
+            assert!(choked > 0.1, "{jet} {source}: {choked}");
+            h.set("oxy_100", 1);
+            h.run(60.0);
+            assert!(h.f.ecs().unwrap().hypoxia < choked, "{jet} {source}");
+            h.set("emer_vent", 1);
+            h.run(20.0);
+            assert!(h.f.ecs().unwrap().smoke == 0.0 && !h.now(Failure::Smoke(source)), "{jet} {source}: vented");
+        }
+        let mut h = Held::new(jet, 300.0, 10_000.0);
+        h.f.failures.start(Failure::Smoke(1));
+        h.run(30.0);
+        h.set("canopy_jett", 1);
+        h.run(1.0);
+        assert!(h.f.ecs().unwrap().smoke == 0.0 && !h.now(Failure::Smoke(1)), "{jet}: the canopy gone");
+    }
+}
