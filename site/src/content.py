@@ -105,8 +105,9 @@ ALT = {
         "ירושלים בלילה תחת חצי ירח, מתא הטייס: חשכת הלילה לפי מופע הירח האמיתי בתאריך."),
     "moon_dusk": ("A crescent moon at dusk over the coast.",
         "ירח חרמש בשעת דמדומים מעל החוף."),
-    "ramatdavid_air": ("A jet flying towards Ramat David air base.",
-        "מטוס בטיסה אל בסיס רמת דוד."),
+    "hatzerim_raam": ("A Ra'am banks low over Hatzerim air base in the late afternoon sun: the runway, the taxiways and the "
+        "rows of sunshades below, the Negev behind.",
+        "רעם בפנייה נמוכה מעל בסיס חצרים באור אחר הצהריים: המסלול, מסלולי ההסעה ושורות סככות הצל מתחתיו, הנגב ברקע."),
     "bases_ramon_shelter_day": ("Inside a shelter at Ramon: the Sufa under the dark steel arch and its hanging lamps.",
         "בתוך דת\"ק ברמון: סופה מתחת לקשת הפלדה הכהה ולמנורות התלויות."),
     "bases_ramon_shelter_night": ("A Ramon shelter at night, its door open and lit.",
@@ -327,7 +328,7 @@ SECTIONS = [
             ),
         ],
         "figs": [
-            ("ramatdavid_air", "Ramat David", "רמת דוד (כנף 1)"),
+            ("hatzerim_raam", "Hatzerim", "חצרים"),
             ("bases_ramon_shelter_day", "Shelter, Ramon", "דת\"ק, רמון"),
         ],
     },
