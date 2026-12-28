@@ -1815,7 +1815,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `sim_bases::tests::the_departure_is_paved`.
 - **The F-15C Baz's 3D cockpit, the model (2026-12-23, [research/f15baz.md](research/f15baz.md) §3.3):** today's
   upgraded front cockpit, ours (`tools/f15c/cockpit3d.py`, `shared/extra/models/cockpit3d/f15c.glb`): real moving
-  instruments, both consoles, the HUD on its braced plates, the Israeli stick grip, worn paint, pedals, the
+  instruments, both consoles, the HUD on its braced plates, the later F-15C's stick grip, worn paint, pedals, the
   seat's green cushion, the light through the canopy ([cockpit.md](cockpit.md) §5.5). `f15c_status.json` says what each control does;
   `test_f15c_inside.gd` holds every part inside the jet.
 - **The F-15C Baz's displays and avionics (2026-12-24, [research/f15baz.md](research/f15baz.md) §11):** the radar scope,
@@ -1840,8 +1840,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15s' inlets, load limits, smoke and fuel balance (2026-12-28; [flight-model.md](flight-model.md) §9.20, §9.29,
   [training.md](training.md) §15):** the inlet ramp switches and the inlet failure, the speed, gear and rolling g limits by
   the load (past the speed limit the airframe shakes before it is damaged), smoke in the cockpit with the vent and the canopy to clear it, the roll of a fuel difference, and in the Ra'am
-  RAD ORIDE. The F-16s' idle thrust in SEC is twice the normal one with the wheels down. Open: a lamp behind the Baz's
-  two INLET legends (a rebuild of its cockpit model) and the F-15s' higher idle thrust in their secondary mode.
+  RAD ORIDE. The F-16s' idle thrust in SEC is twice the normal one with the wheels down. The Baz's L INLET and R INLET lamps light with it.
+  Open: the F-15s' higher idle thrust in their secondary mode.
 - **The F-15s' start faults, computers and headset (2026-12-28; [flight-model.md](flight-model.md) §9.29,
   [training.md](training.md) §15, [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the JFS on its two accumulators, six
   start faults, the central computer's failure with the backup formats and CC RESET, the attitude and air data failures,

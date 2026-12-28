@@ -1,6 +1,6 @@
 #import "../src.typ": *
 
-The switches on the stick and the throttles work the radar, the weapons, the radios and the decoys, so that the hands stay on the controls in a fight. The upgraded Baz has an Israeli stick grip and the later F-15C's throttle grips#twz-cockpit. The tables give the flight manual's use of each switch, and the notes at the end give the sim's#to[pages 1-6 and 1-27].
+The switches on the stick and the throttles work the radar, the weapons, the radios and the decoys, so that the hands stay on the controls in a fight. The upgraded Baz has the stick and throttle grips of the later F-15C#twz-cockpit. The tables give the flight manual's use of each switch, and the notes at the end give the sim's#to[pages 1-6 and 1-27].
 
 === The stick
 
@@ -46,6 +46,6 @@ The switches on the stick and the throttles work the radar, the weapons, the rad
       [Dispenser], [#key("CMS forward: run the CMDS program") (@ew).],
     )
   - *Auto acquisition.* One key does all its work: in search it steps the search mode, and in close combat the scan (@radar).
-  - *The upper hat*, #row("hotas_castle"), has no public description. In the sim it steps the pages of the colour display (@displays).
+  - *The castle switch*, #row("hotas_castle"), has no public description for this jet. In the sim it steps the pages of the colour display (@displays).
   - *#term("Not modelled").* The HUD camera, the pitch trim, the multi-function switch inboard, and #row("hotas_laser").
 ]

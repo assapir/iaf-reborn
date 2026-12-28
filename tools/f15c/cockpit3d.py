@@ -757,10 +757,10 @@ def low_left(mats):
 # The caution panel's words, three columns (TO 1F-15A-1 PDF p. 397): the sim's lamp of a light, None where it has none.
 CAUTIONS = (
     ((1058, "SPD BK OUT", None), (1070.1, "RUD LMTR", None), (1082.2, "BST SYS MAL", "jet_bst_sys_mal"), (1094.3, "TOT TEMP HI", None),
-     (1106.4, "L BST PMP", "jet_l_bst_pump"), (1118.5, "L INLET", None), (1130.6, "IFF MODE 4", "jet_mode4"), (1142.7, "L GEN OUT", "jet_l_gen"),
+     (1106.4, "L BST PMP", "jet_l_bst_pump"), (1118.5, "L INLET", "jet_l_inlet"), (1130.6, "IFF MODE 4", "jet_mode4"), (1142.7, "L GEN OUT", "jet_l_gen"),
      (1154.8, "HYDRAULIC", "jet_hyd"), (1166.9, "PITCH RATIO", "jet_pitch_ratio"), (1179, "L ENG CONTR", "jet_l_eng_contr"),
      (1191.1, "CAS YAW", "jet_cas_yaw"), (1203.2, "L BLEED AIR", "jet_l_bleed_air"), (1215.3, "FUEL LOW", "jet_fuel_low"), (1227.4, "ECS", "jet_ecs")),
-    ((1082.2, "ATTITUDE", None), (1094.3, "JFS LOW", "jet_jfs_low"), (1106.4, "R BST PMP", "jet_r_bst_pump"), (1118.5, "R INLET", None),
+    ((1082.2, "ATTITUDE", None), (1094.3, "JFS LOW", "jet_jfs_low"), (1106.4, "R BST PMP", "jet_r_bst_pump"), (1118.5, "R INLET", "jet_r_inlet"),
      (1130.6, "AV BIT", "av_bit"), (1142.7, "R GEN OUT", "jet_r_gen"), (1154.8, "OIL PRESS", "jet_oil_press"), (1166.9, "ROLL RATIO", "jet_roll_ratio"),
      (1179, "R ENG CONTR", "jet_r_eng_contr"), (1191.1, "CAS ROLL", "jet_cas_roll"), (1203.2, "R BLEED AIR", "jet_r_bleed_air"),
      (1215.3, "BINGO FUEL", "jet_bingo"), (1227.4, "HOOK", "jet_hook")),
@@ -1198,44 +1198,12 @@ def walls(mats):
 # --- the stick ----------------------------------------------------------------------------------------------------------
 
 def stick(mats):
-    """The stick with the Israeli grip the photos show: a square column out of its floor box, a smooth black neck, a wide
-    flat head turned to the pilot with two hats, the red release button at its left, the trigger ahead, the paddle low."""
+    """The stick: a square column out of its floor box and the grip both F-15s have (r.eagle_grip)."""
     sx, sy, sz = r.STICK_FOOT
     r.stick_box(mats)
-    kit.box("stickm_column", (sx, sy, sz + 0.150 + STICK_UP / 2), (0.046, 0.044, 0.180 + STICK_UP), mats.heel, bevel=0.005)
-    sz += STICK_UP
-    kit.box("stickm_joint", (sx, sy, sz + 0.232), (0.052, 0.050, 0.014), mats.strip_grey, bevel=0.003)
-    kit.cyl("stickm_collar", (sx, sy, sz + 0.248), 0.0275, 0.018, mats.alu, rot=(0, 0, 0), verts=32)
-    kit.cyl("stickm_collar2", (sx, sy, sz + 0.260), 0.0245, 0.010, mats.dial, rot=(0, 0, 0), verts=32)
-    # the smooth waisted neck, a raised pad at its left for the thumb's switch
-    sec = [(0.000, 4, 0.024, 0.026, 0.026, 0), (0.025, 4, 0.0215, 0.024, 0.025, 0), (0.065, 8, 0.0185, 0.023, 0.025, 0), (0.105, 12, 0.0190, 0.024, 0.024, 0),
-           (0.135, 18, 0.0225, 0.026, 0.022, 0), (0.155, 26, 0.030, 0.026, 0.020, 0)]
-    f35.grip("stickm_grip", (sx, sy, sz + 0.262), sec, mats.grip, n=28)
-    # The head: a tilted kidney plate 100 mm wide, its left lobe hanging with the red button, leaning back to the pilot;
-    # its top face a separate inlay inside a raised rim.
-    c = Vector((sx + 0.002, sy + 0.010, sz + 0.425))
-    head = Matrix.Translation(c) @ Matrix.Rotation(math.radians(34), 4, "X") @ Matrix.Rotation(math.radians(8), 4, "Z")
-    rnd = [(0.050 * math.copysign(abs(math.cos(a)) ** 0.80, math.cos(a)), 0.030 * math.copysign(abs(math.sin(a)) ** 0.85, math.sin(a))
-            - 0.008 * math.cos(a) ** 2 - (0.005 if math.cos(a) < -0.5 else 0.0) * (-math.cos(a) - 0.5) * 2) for a in np.linspace(0, 2 * math.pi, 44, endpoint=False)]
-    f35.placed(head, lambda: (kit.sweep("stickm_head", mats.grip, [(-x, y) for x, y in rnd], [(0, 0, -0.036), (0, 0, -0.001)], bevel=0.007, ref=(0, 1, 0)),
-                              kit.sweep("stickm_head_rim", mats.grip, [(0.0012 * math.cos(t), 0.0012 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 6, endpoint=False)],
-                                        [(x * 0.90, y * 0.88, -0.0006) for x, y in rnd + rnd[:2]], ref=(0, 0, 1)),
-                              kit.cyl("stickm_castle_pod", (0.029, -0.004, -0.001), 0.0165, 0.005, mats.grip, rot=(0, 0, 0), verts=28),
-                              kit.cyl("stickm_trim_pod", (0.004, 0.006, -0.001), 0.0115, 0.004, mats.grip, rot=(0, 0, 0), verts=24),
-                              kit.box("stickm_head_seam", (-0.016, -0.003, -0.0006), (0.0010, 0.044, 0.0008), mats.dial, rot=(0, 0, -22), bevel=0)))
-    nrm = (head.to_3x3() @ Vector((0, 0, 1))).normalized()
-    for name, x, y, rad, four in (("trim", 0.004, 0.006, 0.0075, True), ("castle", 0.029, -0.004, 0.0070, True),
-                                  ("auto_acq", -0.016, 0.014, 0.0045, False)):
-        r.hotas_hat("stick", name, head @ Vector((x, y, 0.0)), nrm, rad, mats, four_way=four)
-    f35.placed(head, lambda: (kit.cyl("stickm_pickle_seat", (-0.034, -0.010, 0.001), 0.0095, 0.004, mats.bezel, rot=(0, 0, 0), verts=24),
-                              kit.cyl("stickh_pickle", (-0.034, -0.010, 0.004), 0.0072, 0.006, mats.pickle, rot=(0, 0, 0), verts=24)))
-    r.hotas_reg("stick", "pickle", -nrm)
-    kit.box("stickh_trigger", (sx, sy + 0.050, sz + 0.375), (0.010, 0.012, 0.030), mats.hatg, rot=(-18, 0, 0), bevel=0.004)
-    r.hotas_reg("stick", "trigger", Vector((0, -1, 0)))
-    kit.box("stickh_paddle", (sx, sy + 0.040, sz + 0.290), (0.022, 0.008, 0.030), mats.hatg, rot=(-20, 0, 0), bevel=0.002)
-    r.hotas_reg("stick", "paddle", Vector((0, -1, 0)))
-    f35.placed(Matrix.Translation((sx - 0.024, sy - 0.006, sz + 0.330)), lambda: kit.cyl("stickh_nws", (0, 0, 0), 0.0065, 0.008, mats.pickle, rot=(0, 90, 0), verts=20))
-    r.hotas_reg("stick", "nws", Vector((1, 0, 0)))
+    base = (sx, sy, sz + STICK_UP + 0.262)
+    r.stick_post(mats, sz + 0.060, base)
+    r.eagle_grip(mats, base)
 
 
 def tub(mats):

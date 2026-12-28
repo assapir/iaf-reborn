@@ -341,7 +341,7 @@ foldouts give their places and words[^to-a1], a public domain photo of an F-15A'
 | seat | a green padded cushion with a cut-out that clears the stick by 1 cm over its whole travel, piping, lap belts, a yellow ejection handle each side | 2005 |
 | left console | the F-15C's MISC, FUEL, RADAR, IFF, AAI, ILS / TACAN, CAS and throttle panels; new: a blank strip, a four-switch panel with a red guard, a six-switch DATA LINK / RECORDER / POWER panel, an audio panel, a panel with a big knob and a FREQ window | 2005, TO |
 | right console | the F-15C's oxygen, engine, ECS, temperature and interior light panels; new: a dark window and a keypad of grey keys with a square button (the navigation panel), a block of eight brown caps, a panel with three windows and knobs, a mostly blank panel | 2005, TO |
-| stick | an Israeli grip: a wide flat head with two hats, a red button at its left, trigger and paddle | 2023, 2005 |
+| stick | the later F-15C's grip[^c-stick], the F-15E's front one too (TO 1F-15E-1 Figs 1-6 and 1-13): a wide flat head with the red weapon release at its left, the castle in the middle and the trim switch at its right, a pod with the auto acquisition switch on the stem's left, a red nosewheel steering button low at the front, the paddle ahead of it | 2023, 2005 |
 | throttles | the F-15C's two grips | TO |
 | HUD | the F-15A's: two flat braced plates that hold a tall glass with cut corners and a lower flat one, on a tray; a camera at the tray's right, a ribbed hose from its left | 2024, 2023, 2005 |
 | hood | a thin sheet with a sharp edge, in three pieces; the black box of 2005 left of the HUD is gone | 2024 (the edge, the box), 2005 (the three pieces) |
@@ -993,6 +993,8 @@ Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`.
 [^c-raam232]: O. Rozen, "Hatzerim 240613 Raam.jpg", June 2013, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Hatzerim_240613_Raam.jpg
 [^ufcd]: Astronautics Corporation of America, "Up Front Control Display", product page, picture and sheet, read
     23 December 2026. Copyright: a reference only: https://www.astronautics.co.il/up-front-control-display-ufcd
+[^c-stick]: Senior Airman J. Linzmeier, USAF, photo 160422-F-GR156-141, an F-15C's cockpit over the left sill, Kadena,
+    22 April 2016, public domain: https://commons.wikimedia.org/wiki/File:44th_FS,_18th_OSS_provide_STEM_education_160422-F-GR156-141.jpg
 [^c-nmusaf]: USAF, photo 150817-F-IO108-010, the F-15A cockpit at the National Museum of the United States Air Force,
     17 August 2015, public domain (a US government work), as carried by TWZ:
     https://www.twz.com/wp-content/uploads/2024/01/11/150817-F-IO108-010.jpg

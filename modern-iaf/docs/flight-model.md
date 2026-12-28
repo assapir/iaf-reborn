@@ -2217,8 +2217,7 @@ CC's 30 s, the Baz's reset button, and the blocked probes, which hold the pressu
 **The inlet ramps** (`emergencies.rs` `Inlet`). The INLET RAMP switches (`twin.rs` `ramp_emerg`) lock an intake's ramps up
 and shut its bypass door, whatever its controller does, so a healthy jet with a switch at EMERG has the same limits as a
 failed one. The +4 / −1 g, the Mach 0.95 and 1.0 and the throttle at MIL are the TOs'; the thrust lost (0.3 of it per
-Mach above 1.0) and the 2 s to the stall are inferred. The Baz's caution panel has no lamp behind its two INLET legends:
-MASTER CAUTION lights alone.
+Mach above 1.0) and the 2 s to the stall are inferred. The Baz's caution panel has a lamp for each side.
 
 **What is inferred.** The TOs give the signs, the steps, the burn-through's 30 s, the pumps' 3 minutes, 30 s and 15,000 ft (the 30,000 ft is TO 1F-15E-1's; TO 1F-15A-1 says only a lower altitude, so the Baz's is inferred), the
 ram air's speeds and the overtemperature's limits. The times to a failed engine, the RPM and FTIT of a stagnated one, the

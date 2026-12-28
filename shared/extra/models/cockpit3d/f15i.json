@@ -3734,14 +3734,27 @@
     "offset": 40.0
    }
   ],
+  "hotas_castle": [
+   {
+    "prop": "f15i/hotas/castle",
+    "type": "translate",
+    "axis": [
+     0.17114,
+     -0.7154,
+     -0.67743
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
   "hotas_trim": [
    {
     "prop": "f15i/hotas/trim",
     "type": "translate",
     "axis": [
-     -0.0,
-     -0.88295,
-     0.46947
+     0.17114,
+     -0.7154,
+     -0.67743
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -3752,35 +3765,9 @@
     "prop": "f15i/hotas/pickle",
     "type": "translate",
     "axis": [
-     0.85594,
-     -0.18744,
-     0.4819
-    ],
-    "factor": 0.00075,
-    "offset": 0.0
-   }
-  ],
-  "hotas_castle": [
-   {
-    "prop": "f15i/hotas/castle",
-    "type": "translate",
-    "axis": [
-     0.90125,
-     -0.42847,
-     -0.06455
-    ],
-    "factor": 0.00075,
-    "offset": 0.0
-   }
-  ],
-  "hotas_nws": [
-   {
-    "prop": "f15i/hotas/nws",
-    "type": "translate",
-    "axis": [
-     0.0,
-     -0.59486,
-     -0.80383
+     0.17114,
+     -0.7154,
+     -0.67743
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -3791,9 +3778,9 @@
     "prop": "f15i/hotas/auto_acq",
     "type": "translate",
     "axis": [
-     0.58397,
-     -0.59569,
-     -0.55148
+     0.51834,
+     -0.82952,
+     0.20791
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -3804,9 +3791,22 @@
     "prop": "f15i/hotas/trigger",
     "type": "translate",
     "axis": [
-     -0.0,
-     0.46947,
-     0.88295
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_nws": [
+   {
+    "prop": "f15i/hotas/nws",
+    "type": "translate",
+    "axis": [
+     0.60222,
+     0.02229,
+     0.79802
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -3817,9 +3817,9 @@
     "prop": "f15i/hotas/paddle",
     "type": "translate",
     "axis": [
-     -0.0,
-     0.46947,
-     0.88295
+     0.0,
+     0.0,
+     1.0
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -4015,6 +4015,15 @@
    ],
    "turn": false
   },
+  "hotas_castle": {
+   "prop": "f15i/hotas/castle",
+   "held": [
+    [
+     240
+    ]
+   ],
+   "turn": false
+  },
   "hotas_trim": {
    "prop": "f15i/hotas/trim",
    "held": [
@@ -4033,25 +4042,6 @@
    ],
    "turn": false
   },
-  "hotas_castle": {
-   "prop": "f15i/hotas/castle",
-   "held": [
-    [
-     240
-    ]
-   ],
-   "turn": false
-  },
-  "hotas_nws": {
-   "prop": "f15i/hotas/nws",
-   "held": [
-    [
-     280,
-     0
-    ]
-   ],
-   "turn": false
-  },
   "hotas_auto_acq": {
    "prop": "f15i/hotas/auto_acq",
    "held": [
@@ -4066,6 +4056,16 @@
    "held": [
     [
      66
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_nws": {
+   "prop": "f15i/hotas/nws",
+   "held": [
+    [
+     280,
+     0
     ]
    ],
    "turn": false

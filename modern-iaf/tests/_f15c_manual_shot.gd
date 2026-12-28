@@ -355,7 +355,7 @@ func _ew() -> void:
 func _night() -> void:
 	tv._press([200, 0, 0])
 	Engine.time_scale = 8.0
-	await fly(tv, 90.0)
+	await fly(tv, 180.0)
 	Engine.time_scale = 1.0
 	_across(80.0)
 	tv.views.snap = Vector2(0.0, deg_to_rad(-20.0))

@@ -50,8 +50,8 @@ The display keeps up to three pages in turn, and each can open by itself with a 
 + Press PROG again to end.
 
 #in-sim[
-  - *At the start.* The map shows first. ARMT opens in the air-to-air and air-to-ground master modes. The stick's upper hat then steps to the HSI and the ADI.
-  - *Next page.* #key("DMS down (SOI to an MFD; F-15I: the castle aft, the MPCD)"), the stick's upper hat aft.
+  - *At the start.* The map shows first. ARMT opens in the air-to-air and air-to-ground master modes. The stick's castle switch then steps to the HSI and the ADI.
+  - *Next page.* #key("DMS down (SOI to an MFD; F-15I: the castle aft, the MPCD)"), the stick's castle switch aft.
   - *Map.* #key("TSD page on MFD") opens it.
   - *Drawings.* The pages' layouts are the F-15E's or inferred.
   - *#term("Not modelled").* The page for weapons with a camera: the jet carries none. The three rockers on the frame only move.

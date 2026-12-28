@@ -237,11 +237,11 @@
 },
 "RAMP_L": {
 "status": "works",
-"note": "AUTO the inlet controller; EMERG locks the left ramps up (the panel has no lamp behind its L INLET legend): below Mach 1.0 no harm, above it less thrust, and a stall under MIL."
+"note": "AUTO the inlet controller; EMERG locks the left ramps up and puts L INLET out: below Mach 1.0 no harm, above it less thrust, and a stall under MIL."
 },
 "RAMP_R": {
 "status": "works",
-"note": "AUTO the inlet controller; EMERG locks the right ramps up (the panel has no lamp behind its R INLET legend): below Mach 1.0 no harm, above it less thrust, and a stall under MIL."
+"note": "AUTO the inlet controller; EMERG locks the right ramps up and puts R INLET out: below Mach 1.0 no harm, above it less thrust, and a stall under MIL."
 },
 "ANTI_SKID": {
 "status": "works",
@@ -1081,8 +1081,8 @@
 "note": "Caution light: L BST PMP."
 },
 "caution_0_5": {
-"status": "none",
-"note": "Caution light: L INLET. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: L INLET."
 },
 "caution_0_6": {
 "status": "works",
@@ -1133,8 +1133,8 @@
 "note": "Caution light: R BST PMP."
 },
 "caution_1_3": {
-"status": "none",
-"note": "Caution light: R INLET. Printed only, no lamp behind it."
+"status": "works",
+"note": "Caution light: R INLET."
 },
 "caution_1_4": {
 "status": "works",

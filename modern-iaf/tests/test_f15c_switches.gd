@@ -23,6 +23,7 @@ func run() -> void:
 	await _holds(tv)
 	await _gear_warning(tv)
 	await _lights(tv)
+	await _inlets(tv)
 	tv.addon.result = {"pass": true}
 
 
@@ -46,6 +47,30 @@ func _rule(tv: Node, n: String) -> Dictionary:
 			return e[1]
 	check(false, "%s: clickable" % n)
 	return {}
+
+
+## A failed inlet lights its own lamp on the caution panel and MASTER CAUTION; its ramp switch at EMERG puts it out.
+func _inlets(tv: Node) -> void:
+	var c3d = tv.cockpit_3d
+	for side: String in ["l", "r"]:
+		var other := "r" if side == "l" else "l"
+		await _air(tv, Vector3(0, 0, -200))
+		check(tv.addon.start_failure("inlet_" + side) == "", "inlet_%s: started" % side)
+		await fly(tv, 0.5)
+		check(
+			(
+				c3d._lamp_on("jet_%s_inlet" % side)
+				and not c3d._lamp_on("jet_%s_inlet" % other)
+				and tv.cockpit.indicators[0]
+			),
+			"inlet_%s: its INLET lamp alone, MASTER CAUTION" % side
+		)
+		await _throw(tv, "RAMP_" + side.to_upper(), 1.0)
+		check(not c3d._lamp_on("jet_%s_inlet" % side), "inlet_%s: out with its ramp switch at EMERG" % side)
+		await _throw(tv, "RAMP_" + side.to_upper(), 0.0)
+	var node: Dictionary = c3d.meta.lamps
+	for n: String in ["caution_0_5", "caution_1_3"]:
+		check(node.has(n) and c3d.find_child(n, true, false) != null, "%s: a lamp of the model" % n)
 
 
 func _throw(tv: Node, n: String, to: float) -> void:

@@ -23,14 +23,17 @@
  "scale": 0.5,
  "day_fill": 0.6,
  "day_fills": {
-  "f15e_panel_face": 1.85,
-  "f15e_console_face": 1.85,
-  "f15e_console_legend": 1.85,
   "cockpit_baked": 0.65,
+  "f15e_console_legend": 1.85,
   "jett_yellow": 0.4,
   "jett_yellow_dim": 0.4,
   "jett_yellow_top": 0.4
  },
+ "canopy_light": [
+  0.65,
+  0.75
+ ],
+ "baked_fill": "cockpit_baked",
  "night_flood": [
   0.368,
   0.384,
@@ -44,6 +47,9 @@
   "card_white": 0.35,
   "seat_webbing": 0.35
  },
+ "pixel_lit": [
+  "cockpit_baked"
+ ],
  "night_glow": {
   "label": [
    0.18,
@@ -264,6 +270,24 @@
     0.0
    ]
   },
+  "caution_0_5": {
+   "key": "jet_l_inlet",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_0_5": {
+   "key": "jet_l_inlet_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
   "caution_0_6": {
    "key": "jet_mode4",
    "hide": false,
@@ -455,6 +479,24 @@
   },
   "unlit_caution_1_2": {
    "key": "jet_r_bst_pump_unlit",
+   "hide": false,
+   "colour": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "caution_1_3": {
+   "key": "jet_r_inlet",
+   "hide": false,
+   "colour": [
+    1.0,
+    0.62,
+    0.05
+   ]
+  },
+  "unlit_caution_1_3": {
+   "key": "jet_r_inlet_unlit",
    "hide": false,
    "colour": [
     0.0,
@@ -5385,40 +5427,27 @@
     "offset": 20.0
    }
   ],
-  "hotas_trim": [
-   {
-    "prop": "f15i/hotas/trim",
-    "type": "translate",
-    "axis": [
-     -0.0,
-     -0.82904,
-     -0.55919
-    ],
-    "factor": 0.00075,
-    "offset": 0.0
-   }
-  ],
   "hotas_castle": [
    {
     "prop": "f15i/hotas/castle",
     "type": "translate",
     "axis": [
-     -0.0,
-     -0.82904,
-     -0.55919
+     0.17114,
+     -0.7154,
+     -0.67743
     ],
     "factor": 0.00075,
     "offset": 0.0
    }
   ],
-  "hotas_auto_acq": [
+  "hotas_trim": [
    {
-    "prop": "f15i/hotas/auto_acq",
+    "prop": "f15i/hotas/trim",
     "type": "translate",
     "axis": [
-     -0.0,
-     -0.82904,
-     -0.55919
+     0.17114,
+     -0.7154,
+     -0.67743
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5429,9 +5458,22 @@
     "prop": "f15i/hotas/pickle",
     "type": "translate",
     "axis": [
-     -0.0,
-     -0.82904,
-     -0.55919
+     0.17114,
+     -0.7154,
+     -0.67743
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
+  "hotas_auto_acq": [
+   {
+    "prop": "f15i/hotas/auto_acq",
+    "type": "translate",
+    "axis": [
+     0.51834,
+     -0.82952,
+     0.20791
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5450,6 +5492,19 @@
     "offset": 0.0
    }
   ],
+  "hotas_nws": [
+   {
+    "prop": "f15i/hotas/nws",
+    "type": "translate",
+    "axis": [
+     0.60222,
+     0.02229,
+     0.79802
+    ],
+    "factor": 0.00075,
+    "offset": 0.0
+   }
+  ],
   "hotas_paddle": [
    {
     "prop": "f15i/hotas/paddle",
@@ -5458,19 +5513,6 @@
      0.0,
      0.0,
      1.0
-    ],
-    "factor": 0.00075,
-    "offset": 0.0
-   }
-  ],
-  "hotas_nws": [
-   {
-    "prop": "f15i/hotas/nws",
-    "type": "translate",
-    "axis": [
-     1.0,
-     0.0,
-     -0.0
     ],
     "factor": 0.00075,
     "offset": 0.0
@@ -5654,15 +5696,6 @@
    ],
    "turn": false
   },
-  "hotas_trim": {
-   "prop": "f15i/hotas/trim",
-   "held": [
-    [
-     230
-    ]
-   ],
-   "turn": false
-  },
   "hotas_castle": {
    "prop": "f15i/hotas/castle",
    "held": [
@@ -5672,11 +5705,11 @@
    ],
    "turn": false
   },
-  "hotas_auto_acq": {
-   "prop": "f15i/hotas/auto_acq",
+  "hotas_trim": {
+   "prop": "f15i/hotas/trim",
    "held": [
     [
-     222
+     230
     ]
    ],
    "turn": false
@@ -5690,20 +5723,20 @@
    ],
    "turn": false
   },
+  "hotas_auto_acq": {
+   "prop": "f15i/hotas/auto_acq",
+   "held": [
+    [
+     222
+    ]
+   ],
+   "turn": false
+  },
   "hotas_trigger": {
    "prop": "f15i/hotas/trigger",
    "held": [
     [
      66
-    ]
-   ],
-   "turn": false
-  },
-  "hotas_paddle": {
-   "prop": "f15i/hotas/paddle",
-   "held": [
-    [
-     293
     ]
    ],
    "turn": false
@@ -5714,6 +5747,15 @@
     [
      280,
      0
+    ]
+   ],
+   "turn": false
+  },
+  "hotas_paddle": {
+   "prop": "f15i/hotas/paddle",
+   "held": [
+    [
+     293
     ]
    ],
    "turn": false
@@ -7632,14 +7674,6 @@
    "modelled": 0.0
   }
  },
- "canopy_light": [
-  0.65,
-  0.75
- ],
- "baked_fill": "cockpit_baked",
- "pixel_lit": [
-  "cockpit_baked"
- ],
  "ufc_keys": {
   "1": [
    -0.5575,

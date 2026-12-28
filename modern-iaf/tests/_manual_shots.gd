@@ -36,6 +36,8 @@ const WIDTH_OF := {
 ## stick from its side, the whole cockpit from as high and far back as the head goes.
 const LEAN := {
 	"f35i/p_lights": Vector3(-0.12, 0.0, 0.0),  # past the right front panel, which hides ENG FIRE's end
+	"f15c/p_stick": Vector3(-0.26, -0.06, -0.04),  # from the left: the trigger and the paddle ahead of the stem
+	"f15i/p_stick": Vector3(-0.26, -0.06, -0.04),
 	"p_stick": Vector3(-0.15, 0.1, 0.1),
 	"overview_all": Vector3(0.0, 0.1, 0.1),
 }
@@ -243,6 +245,9 @@ const MARK_ON := {
 	"f35i/p_lights": {"lamp_eng_fire_0": [-1.4, 0.0, -0.4, 1.0]},
 	"f35i/p_canopy": {"DEFOG": [0.0, 0.0, 1.6, 1.0]},  # and its scale's MAX, and AUTO REC's name, whole in the picture
 	"f35i/p_right_strips": {"AUTO_RECOVERY": [0.0, -0.6, 1.0, 1.0]},
+	"f15c/p_stick":  # the stem, and the parts of the trigger and the paddle that show below the head and the button
+	{"side_stick": [0.6, 0.6, 0.9, 0.8], "hotas_trigger": [0.0, 0.5, 0.5, 1.0], "hotas_paddle": [0.0, 0.55, 0.6, 1.0]},
+	"f15i/p_stick": {"side_stick": [0.0, 0.0, 1.0, 1.0, 0.76, 0.7]},
 	"f15i/p_displays": {"emis_lmt": [0.0, 0.0, 0.1, 1.0], "lamp_master_caution_0": [1.0, 0.6, 3.0, 1.0]},
 	"f15i/p_right_instruments": {"FUEL_QTY_SEL": [0.0, 0.0, 1.0, 0.6]},
 	"f15i/p_gear": {"gear_handle": [0.05, 0.2, 0.4, 0.5]},

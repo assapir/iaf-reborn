@@ -213,6 +213,8 @@ class Mats(f35.Mats):
         self.sill_lip = m("sill_lip", (0.09, 0.09, 0.09), roughness=0.6)  # P1's pale lip along the left sill (100-120)
         self.sill_dark = m("sill_dark", (0.013, 0.013, 0.014), roughness=0.6)  # P1's sill under the lip (45-55)
         self.arch_paint = arch.paint_material()  # the windscreen's arch and the canopy's front frame (arch.py)
+        self.heel, self.strip_grey = m("stick_column", (0.030, 0.034, 0.040), roughness=0.62, wear=0.6), m("stick_joint", (0.0276, 0.0313, 0.0368), roughness=0.55, wear=0.6)
+        self.pickle = m("pickle_red", (0.42, 0.012, 0.010), roughness=0.45)  # the grip's red buttons (a Baz's photos of 2005)
         self.bow_seal = m("bow_seal", (0.30, 0.28, 0.23), roughness=0.8)  # the canopy's front seal: P4's pale beige
         self.bow_print = m("bow_print", (0.35, 0.35, 0.33), roughness=0.6)  # the compass card's and READY's white print
         self.bow_black = m("bow_black", (0.014, 0.014, 0.014), roughness=0.8)  # the frame's parts: black in P4
@@ -1641,34 +1643,125 @@ def throttles(mats):
     box("throttlem_lift1", at(1140, 621, 0.088), (0.022, 0.012, 0.005), mats.alu, bevel=0.0015)
 
 
+# The grip's head seen square from its face (mm; right, up the face), clockwise from the right: the wide kidney of the
+# photos of 2005, its lower edge drawn out into a tongue that runs down the stem.
+GRIP_HEAD = [(49, 0), (46, -13), (36, -24), (25, -28), (18, -35), (10, -43), (2, -36), (-7, -30), (-20, -29), (-36, -26), (-47, -15), (-49, -2),
+             (-44, 12), (-32, 23), (-12, 29), (10, 30), (30, 25), (43, 14)]
+GRIP_CLEAR = 0.146  # m, the stem from the collar to the head
+
+
+def eagle_grip(mats, base):
+    """The front stick's grip, the same in both F-15s: TO 1F-15E-1 Figs 1-6 and 1-13 and USAF photos of an F-15E's and an
+    F-15C's, and the photos of a Baz of 2005 (modern-iaf/docs/research/f15baz.md §3.3). A stem leaning forward; the wide
+    flat head, its face turned up to the pilot, in three fields: the weapon release (left), the castle and the trim
+    switch (right); on the stem's left a pod with the auto acquisition switch, the trigger ahead under the head, the nosewheel steering button low at the
+    front with the paddle ahead of it. `base`: the collar's top. Sizes inferred from the photos (the stem 32 mm)."""
+    base = Vector(base)
+    sec = [(0.000, 0, 0.0215, 0.023, 0.0215, 0), (0.014, 0, 0.0215, 0.028, 0.0215, 0), (0.045, 2, 0.0200, 0.029, 0.0205, 0), (0.075, 6, 0.0178, 0.025, 0.0190, 0),
+           (0.105, 14, 0.0162, 0.021, 0.0175, 0), (0.132, 24, 0.0155, 0.019, 0.0165, 0), (GRIP_CLEAR, 30, 0.0120, 0.012, 0.0050, 0)]
+    g = f35.grip("stickm_grip", base, sec, mats.grip, n=28)
+    top = g[-1][0]
+    seam = [tuple(f35.on_grip(g, 3.4, a, -0.0002)[0]) for a in range(0, 375, 15)]  # the joint across the stem
+    kit.sweep("stickm_seam", mats.dial, [(0.0006, 0), (0, 0.0006), (-0.0006, 0), (0, -0.0006)], seam)
+    # The head: its left end lower and further ahead, its face 44 degrees from level.
+    head = (Matrix.Translation(top + Vector((0.001, 0.009, 0.022))) @ Matrix.Rotation(math.radians(-8), 4, "Z") @ Matrix.Rotation(math.radians(6), 4, "Y").inverted()
+            @ Matrix.Rotation(math.radians(44), 4, "X"))
+    line = f35.spline([(*p, 0.0) for p in GRIP_HEAD[-1:] + GRIP_HEAD + GRIP_HEAD[:2]], 4 * (len(GRIP_HEAD) + 2) + 1)[4:-8]  # (closed: a round start)
+    ring = [Vector((x, y)) * 0.001 for x, y, _ in line]
+    neck = head.inverted() @ (top - Vector((0, 0.002, 0.012)))
+    bm = bmesh.new()
+
+    def loop(scale, n, at=(0.0, 0.0)):  # the outline drawn in by `scale` (m, or a share under the head)
+        out = []
+        for k, p in enumerate(ring):
+            t = (ring[(k + 1) % len(ring)] - ring[k - 1]).normalized()
+            q = p + Vector((t.y, -t.x)) * scale
+            out.append(bm.verts.new((q.x + at[0], q.y + at[1], n)))
+        return out
+
+    stem = [bm.verts.new((neck.x + 0.015 * math.cos(a), neck.y + 0.017 * math.sin(a), neck.z)) for a in (math.atan2(p.y, p.x) for p in ring)]
+    mid = [bm.verts.new((neck.x * 0.3 + p.x * 0.62, neck.y * 0.3 + p.y * 0.70, -0.0330)) for p in ring]
+    rings = [stem, mid, loop(-0.0050, -0.0260), loop(-0.0006, -0.0185), loop(0.0, -0.0050), loop(-0.0012, -0.0012), loop(-0.0032, 0.0), loop(-0.0052, -0.0003), loop(-0.0062, -0.0016)]
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(len(ring)):
+            bm.faces.new((r0[k], r0[(k + 1) % len(ring)], r1[(k + 1) % len(ring)], r1[k]))
+    bmesh.ops.triangulate(bm, faces=[bm.faces.new(rings[-1])])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = True
+    f35._mesh("stickm_head", bm, mats.grip).matrix_world = head
+    face = -0.0016  # the face's height under its rim
+
+    def groove(name, a, b):  # the line between two fields
+        a, b = Vector((*a, 0)) * 0.001, Vector((*b, 0)) * 0.001
+        return kit.box(name, ((a.x + b.x) / 2, (a.y + b.y) / 2, face + 0.0001), ((b - a).length, 0.0011, 0.0007), mats.dial, rot=(0, 0, math.degrees(math.atan2(b.y - a.y, b.x - a.x))), bevel=0)
+
+    f35.placed(head, lambda: (
+        groove("stickm_line0", (-35, 18), (-23, -24)), groove("stickm_line1", (12, 25), (10, -36)),
+        kit.cyl("stickm_castle_pod", (-0.009, -0.005, face + 0.0008), 0.0150, 0.0030, mats.grip, rot=(0, 0, 0), verts=36),
+        kit.cyl("stickm_castle_well", (-0.009, -0.005, face + 0.0021), 0.0112, 0.0008, mats.dial, rot=(0, 0, 0), verts=32),
+        kit.cyl("stickm_trim_pod", (0.028, -0.004, face + 0.0008), 0.0155, 0.0032, mats.grip, rot=(0, 0, 0), verts=36),
+        kit.cyl("stickm_trim_well", (0.028, -0.004, face + 0.0022), 0.0138, 0.0008, mats.dial, rot=(0, 0, 0), verts=36),
+        kit.cyl("stickm_head_screw0", (0.003, 0.014, face + 0.0006), 0.0032, 0.0016, mats.alu, rot=(0, 0, 0), verts=16),
+        kit.cyl("stickm_head_screw1", (0.022, 0.017, face + 0.0004), 0.0018, 0.0010, mats.dial, rot=(0, 0, 0), verts=12),
+        kit.cyl("stickm_pickle_seat", (-0.0375, -0.006, face + 0.0006), 0.0072, 0.0018, mats.dial, rot=(0, 0, 0), verts=24),
+        kit.cyl("stickh_pickle", (-0.0375, -0.006, face + 0.0032), 0.0052, 0.0058, mats.pickle, rot=(0, 0, 0), verts=24)))
+    nrm = (head.to_3x3() @ Vector((0, 0, 1))).normalized()
+    # The castle: a stalk and a thick cap with four teeth; the trim switch: a wide stepped cone (the photos).
+    f35.placed(head @ Matrix.Translation((-0.009, -0.005, face)), lambda: (
+        kit.cyl("stickh_castle", (0, 0, 0.0070), 0.0046, 0.0100, mats.dial, rot=(0, 0, 0), verts=20),
+        kit.cyl("stickh_castle_cap", (0, 0, 0.0115), 0.0076, 0.0040, mats.hatg, rot=(0, 0, 0), verts=24),
+        *(kit.box(f"stickh_castle_tooth{k}", (0.0058 * math.cos(a), 0.0058 * math.sin(a), 0.0142), (0.0034, 0.0052, 0.0030), mats.hatg, rot=(0, 0, math.degrees(a)), bevel=0.0007)
+          for k, a in enumerate(math.radians(90 * q) for q in range(4)))))
+    hotas_reg("stick", "castle", -nrm)
+    f35.placed(head @ Matrix.Translation((0.028, -0.004, face)), lambda: [
+        kit.cyl("stickh_trim" + (f"_{k}" if k else ""), (0, 0, z), rad, 0.0030, mats.hatg, rot=(0, 0, 0), verts=32)
+        for k, (rad, z) in enumerate(((0.0128, 0.0040), (0.0104, 0.0058), (0.0080, 0.0076), (0.0056, 0.0094), (0.0034, 0.0112)))])
+    hotas_reg("stick", "trim", -nrm)
+    hotas_reg("stick", "pickle", -nrm)
+    # The pod on the left of the stem, a web under it, the auto acquisition switch on its flat top.
+    pod = Matrix.Translation(base + Vector((-0.0270, 0.0130, 0.1000))) @ Matrix.Rotation(math.radians(-32), 4, "Y") @ Matrix.Rotation(math.radians(-12), 4, "X")
+    lid = [pod @ Vector((x, y, z)) for x, y, z in ((-0.010, -0.011, 0), (0.014, -0.012, 0), (0.014, 0.011, 0), (-0.010, 0.010, 0), (-0.010, -0.011, -0.010), (-0.010, 0.010, -0.010))]
+    f35.hull("stickm_pod", [*lid, *(base + Vector(p) for p in ((-0.012, -0.008, 0.108), (-0.010, 0.020, 0.104), (-0.016, -0.004, 0.046), (-0.014, 0.018, 0.046)))], mats.grip, bevel=0.0035)
+    up = (pod.to_3x3() @ Vector((0, 0, 1))).normalized()
+    f35.placed(pod, lambda: (kit.cyl("stickm_auto_acq_collar", (0, 0, 0.0010), 0.0068, 0.0030, mats.dial, rot=(0, 0, 0), verts=24),
+                             kit.cyl("stickh_auto_acq", (0, 0, 0.0065), 0.0046, 0.0090, mats.hatg, rot=(0, 0, 0), verts=20),
+                             kit.box("stickh_auto_acq_tip", (0, 0, 0.0115), (0.0082, 0.0062, 0.0030), mats.hatg, bevel=0.0009)))
+    hotas_reg("stick", "auto_acq", -up)
+    p, nrm_ = f35.on_grip(g, 4.6, 90)
+    blade = [tuple(p + Vector((0, y, z))) for y, z in ((-0.004, 0.004), (0.009, 0.001), (0.0125, -0.010), (0.0105, -0.021), (0.0125, -0.028))]
+    kit.sweep("stickh_trigger", mats.hatg, kit.rounded_rect(0.006, 0.011, 0.002), f35.spline(blade, 12), ref=(1, 0, 0))
+    hotas_reg("stick", "trigger", Vector((0, -1, 0)))
+    p, nrm_ = f35.on_grip(g, 1.8, 118)
+    rot = [math.degrees(a) for a in Vector((0, 0, 1)).rotation_difference(nrm_).to_euler()]
+    kit.cyl("stickm_nws_seat", p + nrm_ * 0.0015, 0.0082, 0.0170, mats.dial, rot=rot, verts=20)
+    kit.cyl("stickh_nws", p + nrm_ * 0.0125, 0.0058, 0.0060, mats.pickle, rot=rot, verts=20)
+    hotas_reg("stick", "nws", -nrm_)
+    lever = [tuple(base + Vector((0, y, z))) for y, z in ((0.034, -0.034), (0.036, -0.020), (0.043, 0.000), (0.043, 0.018), (0.038, 0.030))]
+    kit.sweep("stickh_paddle", mats.strip_grey, kit.rounded_rect(0.0025, 0.020, 0.001), f35.spline(lever, 12), ref=(1, 0, 0))
+    hotas_reg("stick", "paddle", Vector((0, -1, 0)))
+    kit.box("stickm_paddle_block", base + Vector((0, 0.034, -0.036)), (0.034, 0.026, 0.018), mats.strip_grey, bevel=0.002)
+
+
+def stick_post(mats, foot, base):
+    """What carries the grip: a square column up from `foot`, a joint, the bare metal collar under `base`."""
+    x, y, z = base
+    kit.box("stickm_column", (x, y, (foot + z - 0.032) / 2), (0.042, 0.040, z - 0.032 - foot), mats.heel, bevel=0.005)
+    kit.box("stickm_joint", (x, y, z - 0.030), (0.047, 0.045, 0.012), mats.strip_grey, bevel=0.003)
+    kit.cyl("stickm_collar", (x, y, z - 0.014), 0.0225, 0.017, mats.alu, rot=(0, 0, 0), verts=32)
+    kit.cyl("stickm_collar_ring", (x, y, z - 0.021), 0.0240, 0.003, mats.alu, rot=(0, 0, 0), verts=32)
+    kit.cyl("stickm_collar2", (x, y, z - 0.003), 0.0215, 0.008, mats.dial, rot=(0, 0, 0), verts=32)
+
+
 def stick(mats):
-    """The centre stick (inferred shape after the photos: a long column from a boot in the floor, the grip with its
-    trigger, weapon release and hats); its parts stickm_* (joined into `side_stick`, tilted about its foot)."""
+    """The centre stick: a long column from a boot in the floor and the grip (eagle_grip); its parts stickm_* (joined
+    into `side_stick`, tilted about its foot)."""
     sx, sy, sz = STICK_FOOT
     for i, (r, dz) in enumerate(((0.034, 0.062), (0.031, 0.072), (0.027, 0.082), (0.022, 0.092))):  # on its housing (stick_box)
         kit.cyl(f"stick_boot{i}", (sx, sy, sz + dz), r, 0.012, mats.boot, rot=(0, 0, 0), verts=24)
-    kit.cyl("stickm_column", (sx, sy, sz + STICK_LEN / 2), 0.011, STICK_LEN - 0.12, mats.knob, rot=(0, 0, 0),
-            verts=16)
-    sec = [(0.000, 0, 0.016, 0.018, 0.020, 0), (0.030, 4, 0.018, 0.022, 0.024, 0), (0.070, 10, 0.019, 0.024, 0.026, 0),
-           (0.100, 18, 0.019, 0.026, 0.025, 0), (0.125, 28, 0.017, 0.026, 0.020, 0),
-           (0.138, 36, 0.012, 0.018, 0.012, 0)]
-    g = f35.grip("stickm_grip", (sx, sy, sz + STICK_LEN - 0.14), sec, mats.grip, n=20)
-    top = len(sec) - 2
-    c, up, fwd = g[top][0], g[top][1], g[top][2]
-    hotas_hat("stick", "trim", c + up * 0.004, up, 0.005, mats, four_way=True)
-    for name, s, a, r, four in (("pickle", top - 0.4, 150, 0.0045, False), ("castle", top - 0.6, 200, 0.0045, True),
-                                ("nws", top - 1.6, 270, 0.0040, False), ("auto_acq", top - 0.9, 240, 0.0040, True)):
-        p, nrm = f35.on_grip(g, s, a)
-        hotas_hat("stick", name, p, nrm + up * 0.4, r, mats, four_way=four)
-    p, _ = f35.on_grip(g, 2.6, 90)
-    blade = [tuple(p + fwd * df - up * du) for df, du in ((-0.006, 0.0), (0.004, 0.004), (0.006, 0.014),
-                                                         (0.004, 0.022), (-0.005, 0.026))]
-    kit.sweep("stickh_trigger", mats.hatg, kit.rounded_rect(0.006, 0.012, 0.002), f35.spline(blade, 10), ref=(1, 0, 0))
-    hotas_reg("stick", "trigger", -fwd)
-    # The paddle switch: a lever across the grip's front below the trigger (TO Fig 1-13), pressed toward the grip.
-    p, _ = f35.on_grip(g, 1.4, 90)
-    kit.box("stickh_paddle", p + fwd * 0.012, (0.024, 0.004, 0.010), mats.hatg, bevel=0.0015)
-    hotas_reg("stick", "paddle", -fwd)
+    base = (sx, sy + 0.003, sz + STICK_LEN - 0.175)  # (3 mm ahead: past the cushion's cut-out at full aft stick)
+    stick_post(mats, sz + 0.085, base)
+    eagle_grip(mats, base)
 
 
 def tub(mats):

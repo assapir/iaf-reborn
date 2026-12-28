@@ -28,7 +28,6 @@ The panels follow photographs of two upgraded jets, one of about 2005#isradecal 
 #block(sticky: true)[*The real use is known; the sim has no system for it:*]
 
 #facts(
-  [#row("RAMP_L"), #row("RAMP_R")], [Lock the inlets' ramps (@engine).],
   [#row("ANTI_ICE_WSHLD"), #row("ANTI_ICE_PITOT"), #row("ANTI_ICE_ENG")], [Keep ice off the windshield, the pitot probes and the engines (@ecs).],
   [#row("PEDAL_ADJ")], [Frees the rudder pedals to fit the pilot.],
   [#row("UHF_ANT")], [Selects the radio's antenna.],
