@@ -1,6 +1,6 @@
 #import "src.typ": *
 
-This section gives the cockpit steps for the bombs that fly to coordinates, and for the gun against the ground. The real jet's weapon formats and its helmet's bombing symbols are not public; the sim's cues are the F-16's, which stand in (inferred).
+This section gives the cockpit steps for the bombs that fly to coordinates, and for the gun against the ground. The real jet's weapon formats and its helmet's bombing symbols are not public, so they are #nis: the sim's cues are the F-16's, which stand in (inferred).
 
 === The bombs <ag-bombs>
 

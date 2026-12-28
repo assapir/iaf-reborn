@@ -27,7 +27,7 @@ A stall that does not clear can become a *stagnation*: the RPM stays below 60~% 
 #in-sim[One engine lost #then[it gives no thrust, and the other's thrust yaws the jet toward it.] The rudder holds it. A simulated flame-out stops the right engine.]
 
 === Both engines fail <emergency-double-engine>
-#state("full")
+#state("part")
 
 #idx("Double engine failure")Both engines stop when every boost pump is off, when the feed tanks are empty, or when both fail. Lower the nose at once to hold 350~kt: the engines then turn at 12~% RPM or more. Both engines at 12~%, or one at about 18~%, drive the flight controls and the emergency generator. A dive of 10° or less holds the speed#to[pages 3-11 and 3-12].
 
@@ -49,7 +49,7 @@ If the emergency generator drops to its ISOLATE functions, gain speed and cycle 
 ]
 
 === Restart <emergency-restart>
-#state("full")
+#state("part")
 
 #idx("Air start")A restart is possible down to 12~% RPM. The best conditions are 30 to 50~% RPM with the FTIT below 800~°C#to[page 3-12].
 
@@ -91,7 +91,7 @@ Keep one engine at 18~% RPM or more for the flight controls#to[page 3-13].
 #in-sim[The JFS turns an engine in flight as on the ground, inside the limits above.]
 
 === Air inlet malfunction <emergency-inlet>
-#state("part")
+#state("full")
 
 An INLET light means that an intake's ramps do not follow the Mach number#to[page 3-14].
 
@@ -116,7 +116,7 @@ The ENG CONTR light shows a lost Mach signal, a fault of the afterburner's signa
 #in-sim[#row("ENG_CONTR_L") or #row("ENG_CONTR_R") at OFF #then[that engine in the secondary mode: no afterburner and about 80~% of military thrust.] ON gives the primary mode back. #term("Not modelled"): the faults themselves, the nozzle's faults.]
 
 === Engine fire in flight <emergency-fire>
-#state("full")
+#state("part")
 
 #idx("Engine fire")The engine's fire light and the voice warning show a fire in the engine bay. A fire in the afterburner or at the nozzle gives no light: the throttle at IDLE should put it out within 30 seconds#to[page 3-17].
 

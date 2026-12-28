@@ -48,4 +48,5 @@ The steering mode chosen on the HSI (NAV, TACAN, ILS, ground track and others) d
   - *TACAN.* The TACAN submenu and its PROGRAM work, with twelve stations, the bases' five loaded. The TACAN shows on the HSI.
   - *ILS and ADF.* ILS (MENU 2) drives the localizer and glideslope scales and steering bars on the HUD and the ADI, and the localizer CDI on the HSI (ILST / ILSN) with the gear handle down. ADF (UHF 1 submenu) shows a bearing symbol on the HSI's card toward the transmitter on UHF 1's frequency within line of sight.
   - *AHRS.* The compass control panel works: #row("COMPASS_SLAVE") selects COMP, DG or SLAVED, #row("COMPASS_NS") and #row("COMPASS_LAT") set the earth-rate correction, and #row("COMPASS_SYNC") synchronises the heading on the HSI (@instruments).
+  - #term("Not modelled"): the TACAN's distance to another aircraft (the submenu's A/A mode gives none).
 ]

@@ -7,7 +7,7 @@
   front: [MASTER ARM, the fire panel and MASTER CAUTION, main instrument panel.],
 )
 
-This section takes the #jet.name from the descent to the end of the landing roll. The sim models it in part: the jet, its speeds, its gear and flaps are modelled; the radio calls of the pattern are in the #other("game", "tower").
+This section takes the #jet.name from the descent to the end of the landing roll. In the sim the jet, its speeds, its gear and flaps are modelled; the radio calls of the pattern are in the #other("game", "tower").
 
 === The pattern <landing-pattern>
 
@@ -58,6 +58,7 @@ Advance the power as needed and close the speed brake. Raise the gear and the fl
   - *Controls.* #key("Flaps up / down") moves the flaps and #key("Landing gear up / down") the gear. #key("Wheel brakes (hold)") held brakes the wheels.
   - *Touchdown.* The tail strikes the runway past 15° of pitch. The gear breaks above 3~m/s (10~ft/s) of sink (@limits-weight).
   - *Fog.* A descent into warm air fogs the windshield when no warm air reaches it: with #row("ANTI_FOG") at COLD and the temperature knob in its lower half, or with the air source OFF. HOT clears it fastest (@ecs).
+  - *#term("Not modelled").* The aircraft symbol that flashes at 13° of pitch.
 ]
 
 === If the landing goes wrong <landing-faults>
@@ -71,5 +72,4 @@ Advance the power as needed and close the speed brake. Raise the gear and the fl
   [A green gear light stays out.], [Gear damaged, or the utility system's circuit A lost.], [Pull #row("ALT_GEAR") below 250~kt; follow @emergency-gear-extension.],
   [The brakes do not stop the jet.], [Brakes damaged, or circuit A lost.], [Aerobrake above 90~kt; pull #row("EMER_BRAKE") or lower #row("HOOK") for an arrestment (@emergency-brakes).],
   [The jet floats down the runway.], [The approach was faster than 20 to 22 units.], [Go around and fly the approach again, on speed (@landing-go-around).],
-  [The aircraft symbol flashes on the HUD after the touchdown.], [The pitch is at 13° or more.], [Hold the pitch below 15°.],
 )

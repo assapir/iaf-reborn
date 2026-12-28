@@ -37,7 +37,7 @@ If the fire goes on, the ground crew's extinguishers are needed.
 
 On a start from the jet's own power, the emergency generator comes on line within 30 seconds of raising the finger lift for the first engine: the RPM starts to show on the engine display. It stays on line for 30 seconds after the first main generator. If it is not on line in 30 seconds: cycle the emergency generator switch through ISOLATE; if it still does not come on line, engine master switches OFF, JFS OFF, and abort the start. If it drops off line early, the RPM and #term("FTIT") go blank: throttles OFF and engine master switches OFF#to[section III, "Emergency generator not on line on start", page 3-3].
 
-#in-sim[#row("EMER_GEN") at AUTO runs the emergency generator in the start until 30 seconds after the first main generator comes on line (@electrical).]
+#in-sim[#row("EMER_GEN") at AUTO runs the emergency generator in the start until 30 seconds after the first main generator comes on line (@electrical). #term("Not modelled"): an emergency generator that does not come on line in the start.]
 
 === Abnormal engine start <emergency-abnormal-start>
 #state("part")
@@ -115,6 +115,7 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 #in-sim[
   - The wheel brakes go with damage to the brakes. #row("ANTI_SKID") at PULSER brakes less, at OFF a hard pedal locks the wheels; #row("EMER_BRAKE") keeps the brakes and the steering on the #term("JFS") accumulator without the utility pressure.
   - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with half of it gone (the number is inferred).
+  - #term("Not modelled"): the paddle switch's part.
 ]
 
 === Loss of directional control <emergency-directional>
@@ -134,7 +135,7 @@ On the ground the jet can veer with a blown tyre, nose gear shimmy, a steering f
 
 A pressure fault is felt in the ears and read on the cabin altimeter. On the ground, if the cabin altimeter does not read the field's elevation, turn the emergency vent handle before you open the canopy: a canopy opened under pressure can tear off#to[section III, "Cabin pressurization malfunction", page 3-6].
 
-#in-sim[The cabin's pressure follows its schedule while an engine supplies the air; #row("EMER_VENT") pulled dumps it and shuts off the cockpit's ECS air (@ecs).]
+#in-sim[The cabin's pressure follows its schedule while an engine supplies the air; #row("EMER_VENT") pulled dumps it and shuts off the cockpit's ECS air (@ecs). #term("Not modelled"): a pressure fault, and a canopy torn off by the pressure.]
 
 === Ground egress <emergency-egress>
 #state("part")

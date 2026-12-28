@@ -48,7 +48,7 @@ from it (`main.typ`), so the contents page of each PDF is the outline.
 |---|---|
 | `id` | the section's label: the target of cross-references, and of links from the other manuals |
 | `title` | the heading |
-| `sim` | `full` (modelled), `part` (partly modelled), `none` (not modelled: the real jet's content, for reference). A section whose functions all work in the sim is `full`, with the details that are missing named after "Not modelled"; it is `part` when a function is missing |
+| `sim` | `full` (modelled), `part` (partly modelled), `none` (not modelled: the real jet's content, for reference). One rule sets it in every jet manual: "The state chips" below |
 | `covers`, `not` | a planned section: what it will cover, and what of it the sim does not model |
 | `file` | a written section: its text file under `text/en/` |
 | `see` | links to the other manuals' sections, `[manual, section id]` |
@@ -148,11 +148,29 @@ that differ (engine, fuel, weights).
 Sites that refused automated access and were left alone (18 November 2026): af.mil, e-publishing.af.mil,
 prattwhitney.com, keymilitary.com.
 
+**The state chips.** One rule sets `sim` in the outlines and `state()` in chapter 3, the same in every jet manual.
+
+- `part`: something the section describes, and the pilot uses, is missing or works only in part:
+  - a control, light, tone, page, symbol or weapon mode;
+  - a limit or a behaviour the pilot flies by;
+  - a failure. A failure counts at its own item in chapter 3, or in the system's section when chapter 3 has none.
+- `full`: all of that works. Only details are missing, and the section still names them after "Not modelled":
+  - the ground crew's and maintenance steps;
+  - the rear seat, whose work the pilot does from the front;
+  - inner workings with nothing to see in the cockpit;
+  - a control that is dead in the real jet, or whose use no public source gives;
+  - a fine effect that changes no step.
+- `none`: the sim has none of it.
+- A procedure (chapter 2) is `full` when the pilot can take the jet through it with its card. A step the sim does not
+  check carries ○.
+- A section of chapter 3 is `full` when all its emergencies are.
+- In doubt the state is `part`. A change to `full` needs the code that does it.
+
 **Chapter 2** (`text/en/f16/ch2/`, `text/en/f35i/ch2/`, and `cold-start.typ`). Every step table is drawn from the
 checklist card (`steps("<card section>")`); the text files hold only the reactions and notes by item id, so a change of
 the card's wording or items shows in the next build, and a note for an item the card no longer has stops it. The
 pictures are the cold start's, drawn again with each section's step numbers. Section 2.1 gives the real jet's
-content only (`sim: none`); section 2.6 "Air refuelling" is partly modelled (`sim: part`) in all four jet manuals.
+content only (`sim: none`); section 2.6 "Air refuelling" is partly modelled (`sim: part`) in all five jet manuals.
 
 | jet | chapter 2's sources |
 |---|---|

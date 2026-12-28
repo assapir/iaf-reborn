@@ -102,7 +102,9 @@ A failed AMAD shows as the loss, at once, of one flight-control hydraulic system
   - #row("HYD_PC1"), #row("HYD_PC2") and #row("HYD_UTL") read their own systems' pressures, each on its engine's pump; the damage empties #term("PC1").
   - A utility pump low lights L PUMP or R PUMP, and a pump low the HYD light, with MASTER CAUTION (@hydraulic).
   - A simulated hydraulic emergency takes PC1, or shuts utility circuit A: the gear by #row("ALT_GEAR"), the brakes and steering by #row("EMER_BRAKE").
+  - *A simulated loss of the whole utility system* leaves the brakes on what the #term("JFS") accumulators hold (@emergency-brakes).
   - A course's check ride can give a hydraulic leak in PC1 A or B, PC2 A or B, or UTL B #sym.arrow.r *the reservoir level sensing shuts the circuit and its caution lights; no action.* A leak in a B circuit shuts its A circuit first, for a few seconds.
+  - #term("Not modelled"): circuit A of the utility system and circuit A of PC2 lost together, with the ratio cautions.
 ]
 
 === Flight control failures <emergency-flight-controls>

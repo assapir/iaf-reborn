@@ -10,7 +10,7 @@ chapters:
   title: Description and systems
   intro: What the jet is and how each system works, with every control and indicator of the cockpit.
   sections:
-  - {id: aircraft, title: The aircraft, sim: part, file: f16/ch1/aircraft.typ}
+  - {id: aircraft, title: The aircraft, sim: full, file: f16/ch1/aircraft.typ}
   - {id: cockpit, title: Cockpit arrangement, sim: part, file: f16/cockpit.typ}
   - {id: engine, title: Engine, sim: part, file: f16/ch1/engine.typ}
   - {id: fuel, title: Fuel system, sim: part, file: f16/ch1/fuel.typ}
@@ -27,16 +27,16 @@ chapters:
   intro: Each phase of a flight as a procedure, in the order of the jet's checklist card.
   sections:
   - {id: preflight, title: Preflight and cockpit entry, sim: none, file: f16/ch2/preflight.typ}
-  - {id: cold-start, title: Cold start to take-off, sim: part, file: f16/cold-start.typ}
+  - {id: cold-start, title: Cold start to take-off, sim: full, file: f16/cold-start.typ}
   - {id: climb-cruise, title: "Climb, cruise and descent", sim: part, file: f16/ch2/climb-cruise.typ}
-  - {id: landing, title: Approach and landing, sim: part, file: f16/ch2/landing.typ}
-  - {id: shutdown, title: After landing and engine shutdown, sim: part, file: f16/ch2/shutdown.typ}
+  - {id: landing, title: Approach and landing, sim: full, file: f16/ch2/landing.typ}
+  - {id: shutdown, title: After landing and engine shutdown, sim: full, file: f16/ch2/shutdown.typ}
   - {id: air-refuelling, title: Air refuelling, sim: part, file: f16/ch2/air-refuelling.typ}
 - id: emergency
   title: Emergency procedures
   intro: The real jet's emergencies by phase of flight. Each item says whether the sim can produce it.
   sections:
-  - {id: emergency-general, title: How an emergency shows, sim: part, file: f16/ch3/general.typ}
+  - {id: emergency-general, title: How an emergency shows, sim: full, file: f16/ch3/general.typ}
   - {id: emergency-ground, title: Ground emergencies, sim: part, file: f16/ch3/ground.typ}
   - {id: emergency-takeoff, title: Take-off emergencies, sim: part, file: f16/ch3/takeoff.typ}
   - {id: emergency-engine, title: Engine emergencies in flight, sim: part, file: f16/ch3/engine.typ}
@@ -60,7 +60,7 @@ chapters:
   - {id: handling-takeoff-landing, title: "Take-off and landing characteristics", sim: part, file: f16/ch5/takeoff-landing.typ}
   - {id: handling-high-aoa, title: "High angle of attack and departures", sim: part, file: f16/ch5/high-aoa.typ}
   - {id: handling-stores, title: "Flight with stores", sim: part, file: f16/ch5/stores.typ}
-  - {id: handling-performance, title: "Performance", sim: part, file: f16/ch5/performance.typ}
+  - {id: handling-performance, title: "Performance", sim: full, file: f16/ch5/performance.typ}
 - id: avionics
   title: Weapons and avionics
   intro: "Every display and mode, then each weapon's employment procedure and how weapons and countermeasures behave in the sim."
@@ -74,7 +74,7 @@ chapters:
   - {id: radar-aa, title: "Radar: air-to-air", sim: part, file: f16/ch6/radar-aa.typ}
   - {id: radar-ag, title: "Radar: air-to-ground", sim: part, file: f16/ch6/radar-ag.typ}
   - {id: tgp, title: The targeting pod, sim: part, file: f16/ch6/tgp.typ}
-  - {id: nav-pod, title: The navigation pod, sim: part, file: f16/ch6/nav-pod.typ}
+  - {id: nav-pod, title: The navigation pod, sim: full, file: f16/ch6/nav-pod.typ}
   - {id: ew, title: "Threat warning and countermeasures", sim: part, file: f16/ch6/ew.typ}
   - {id: stores, title: "Stores management, master arm and jettison", sim: part, file: f16/ch6/stores.typ}
   - {id: aa-weapons, title: "Air-to-air employment: missiles and gun", sim: part, file: f16/ch6/aa-weapons.typ}

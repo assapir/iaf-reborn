@@ -23,4 +23,5 @@ If the canopy does not go, it is jettisoned by its own handle; if the seat does 
 #in-sim[
   - #key("Eject (press 3 times)"): three presses, each within a second of the one before. #sym.arrow.r *The canopy goes, the rear seat fires, then yours 0.4 seconds later, and the parachutes open.* The engine winds down as after a flameout, with the ENGINE and HYD/OIL PRESS warning lights on, and the controls are dead.
   - The height and the speed at ejection make no difference in the sim: the seat works from any height. Three pulls of #row("EJECT_HANDLE"), each within a second of the one before, eject as the key does.
+  - #term("Not modelled"): a canopy that does not go, a seat that does not fire.
 ]

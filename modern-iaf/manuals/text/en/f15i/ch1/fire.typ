@@ -27,7 +27,7 @@ A fire in a bay can reach the fuel, the hydraulic lines and the flight controls 
   - *A fire.* A hit can set either engine on fire. #then[That engine's fire light: #row("lamp_eng_fire_0") or #row("lamp_eng_fire_1") lights; the voice says "Warning, engine fire left" or "right", and that engine gives no thrust: the jet keeps half its thrust.]
   - *The extinguisher.* #key("Extinguish engine fire") puts the fire out once a flight. #then[The fire goes out and the engine's thrust comes back; its afterburner stays lost.] With both afterburners lost, the throttle stops at military power. #row("FIRE_EXT") at DISCH does the same.
   - *The fire light's push.* Pressing an engine's fire light shuts off that engine's fuel and bleed air. #then[The engine winds down at once, and the #term("JFS") does not turn it.] An engine fire started as a failure goes out with it; a fire from a hit needs the extinguisher. Pressed again, the light gives the engine its fuel back.
-  - *The test.* #row("FIRE_EXT") held at TEST. #then[The fire lights and the burn-through lights come on and the voice calls each fire and burn-through in turn.]
+  - *The test.* #row("FIRE_EXT") held at TEST. #then[The fire lights and the burn-through lights come on and the voice calls each fire and burn-through in turn.] While the starter alone gives power, only the AMAD light tests.
   - *An AMAD fire or a burn-through* comes as a simulated failure (@emergency-amad-flight, @emergency-burn-thru). The AMAD light can be pressed: it arms the bottle for that bay. *An overtemperature* does too (@emergency-stall).
-  - *#term("Not modelled").* The AMAD light's own test on the starter's power, the 120 seconds an engine runs on after its light is pressed, the fire sensor's failure.
+  - *#term("Not modelled").* The 120 seconds an engine runs on after its light is pressed, the fire sensor's failure.
 ]

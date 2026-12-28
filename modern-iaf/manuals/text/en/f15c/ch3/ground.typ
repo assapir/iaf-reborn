@@ -100,7 +100,7 @@ The jet then shuts its avionics down by itself, and OFF flags show on the airspe
 #in-sim[#term("Not modelled"): a cooling failure on the ground. One in flight is in @emergency-ecs.]
 
 === Loss of brakes <emergency-brakes>
-#state("full")
+#state("part")
 
 #idx("Loss of brakes")The brakes can fail with the anti-skid, with the brakes themselves, or with the loss of the utility system's circuit A. The ANTI-SKID light may stay off with an anti-skid fault. Above 100~kt little deceleration is felt even with good brakes, so aerobrake first#to[page 3-6].
 

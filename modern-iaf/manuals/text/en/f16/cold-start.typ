@@ -27,7 +27,7 @@
 
 This procedure takes the #jet.name from a cold, dark jet on its parking spot to a climb with the gear up. It follows the jet's checklist card, which keeps the sections and the order of the real F-16C/D normal procedures#haf. The start takes about four minutes; most of that is the #term("INS") alignment.
 
-The sim models this procedure in part. It ticks the steps it can check. A step marked ○ is one it does not check, in most cases because the system is #term("not modelled"): read it and go on.
+The sim ticks the steps it can check. A step marked ○ is one it does not check, in most cases because the system is #term("not modelled"): read it and go on.
 
 === Before you begin <cold-start-before>
 

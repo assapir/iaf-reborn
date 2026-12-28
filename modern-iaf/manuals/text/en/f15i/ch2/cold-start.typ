@@ -20,7 +20,7 @@
 
 This procedure takes the #jet.name from a cold, dark jet on its parking spot to a climb with the gear up. It follows the jet's checklist card, which keeps the sections and the order of the F-15E's normal procedures#to[section II, "Starting engines" to "Before takeoff", pages 2-6 to 2-12C]. The engines take about two minutes to start. The #term("INS") then aligns for 90 seconds with STOR, or for 8 minutes with GC.
 
-The sim models this procedure in part. It ticks the steps it can check. A step marked ○ is one it does not check, in most cases because the system is #term("not modelled"): read it and go on.
+The sim ticks the steps it can check. A step marked ○ is one it does not check, in most cases because the system is #term("not modelled"): read it and go on.
 
 === Before you begin <cold-start-before>
 

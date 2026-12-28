@@ -5,7 +5,7 @@
   flap: [The FLAP switch, beside the throttles.],
 )
 
-This section takes the #jet.name from the descent to the end of the landing roll. The sim models it in part: the jet, its speeds, its gear and flaps are modelled; the radio calls of the pattern are the #other("game", "tower")'s.
+This section takes the #jet.name from the descent to the end of the landing roll. In the sim the jet, its speeds, its gear and flaps are modelled; the radio calls of the pattern are the #other("game", "tower")'s.
 
 === The pattern <landing-pattern>
 
@@ -58,7 +58,7 @@ Advance the power as needed and close the speed brake. Raise the gear and the fl
   - *Flaps:* #row("FLAP") or #key("Flaps up / down"). *Gear:* #key("Landing gear up / down"). *Wheel brakes:* #key("Wheel brakes (hold)").
   - The tail strikes the runway past 15° of pitch; the gear breaks above 3 m/s (10 ft/s) of sink (@limits-weight).
   - A descent into warm air fogs the windshield when no warm anti-fog air reaches it: #row("ANTI_FOG") at COLD with the temperature knob in its lower half, or the air source OFF. NORMAL keeps the glass clear; HOT clears it fastest (@ecs).
-  - #term("Not modelled"): the weight-off-wheels switch's loss of the brakes.
+  - #term("Not modelled"): the weight-off-wheels switch's loss of the brakes, the aircraft symbol that flashes at 13° of pitch.
 ]
 
 === If the landing goes wrong <landing-faults>
@@ -72,5 +72,4 @@ Advance the power as needed and close the speed brake. Raise the gear and the fl
   [A green gear light stays out.], [Gear damaged or utility A pressure lost.], [Pull #row("ALT_GEAR") below 250 kt; follow @emergency-gear-extension.],
   [The brakes do not stop the jet.], [Anti-skid fault, overheated brakes, or utility A lost.], [Aerobrake above 90 kt, pull #row("EMER_BRAKE") or lower #row("HOOK") for an arrestment (@emergency-brakes).],
   [The jet floats down the runway.], [Approach flown faster than 20 to 22 units AOA.], [Go around and re-fly the approach on speed (@landing-go-around).],
-  [The HUD flashes after touchdown.], [Pitch is at or above 13°.], [Hold pitch below 15° to avoid a tail strike; lower the nose at 80 to 90 kt.],
 )

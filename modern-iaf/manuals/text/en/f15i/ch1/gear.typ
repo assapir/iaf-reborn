@@ -38,4 +38,5 @@ A hook under the rear fuselage stops the jet on a runway's arresting cable. Its 
   - *A hit.* It can damage the gear: #sym.arrow.r *a leg stays where it is.*
   - *Emergency gear.* #row("ALT_GEAR") pulled lowers the gear, also with the utility system's circuit A lost (@hydraulic). A second click is its RESET: the gear handle moves the gear again. On the ground, or with circuit A lost, the gear stays down.
   - *Cautions.* ANTI-SKID out of NORM with the gear down, and the hook down, light their cautions and MASTER CAUTION (@warnings).
+  - *#term("Not modelled").* The low tone of a gear that is not down 10 seconds after the handle; the holding brake that switches itself off: set #row("BRAKE_HOLD") to OFF before you taxi.
 ]

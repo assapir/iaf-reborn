@@ -23,4 +23,5 @@ One engine gives enough power to fly. What is lost is the second source of elect
   - *Negative g.* The control system stops a full push at −3~g, the jet's limit.
   - *One engine.* With one engine damaged or shut down #then[the jet keeps the other's thrust and yaws toward the dead engine:] hold it with the rudder. Both lost #then[no thrust.]
   - *Gusts.* They come with the wind of the day (inferred).
+  - *#term("Not modelled").* The rudder that rolls the jet the other way below about −0.5~g.
 ]

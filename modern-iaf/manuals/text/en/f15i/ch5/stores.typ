@@ -31,5 +31,5 @@ Stores and wing tanks lower the stability in pitch, the centreline tank alone in
   - *Rolling moment.* A load heavier on one side, the stores' and the tanks' fuel included, rolls the jet towards the heavy side by its moment, more as the g rises; the stick holds it up. Stores' drag on one side yaws it.
   - *A fuel difference.* The internal wing tanks and the conformal tanks burn evenly in normal flight. They part when the dump runs (the right wing empties faster), when a transfer or boost pump fails on one side, or with the conformal tank emergency transfer at L or R: #then[the jet rolls slowly towards the heavy side.] Hold it with the roll trim; the autopilot holds it by itself.
   - *The loads.* Above 7,000 ft-lb (968 kg·m) of lateral weight asymmetry, the sim shows a warning (not a hard block): the jet may still be loaded and flown, and an uneven load rolls it toward the heavy side.
-  - #term("Not modelled"): the lower departure resistance with an asymmetric load, the roll away from the heavy wing at high angle of attack.
+  - *At high angle of attack.* The jet resists a departure less as the asymmetry grows, from about 5,000 ft-lb (@handling-high-aoa). From about 30 units it yaws and rolls away from the heavy side, less at low height. How strongly it turns is inferred.
 ]

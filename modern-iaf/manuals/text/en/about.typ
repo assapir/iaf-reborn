@@ -12,8 +12,8 @@
     stroke: none,
     inset: (x: 0pt, y: 4pt),
     column-gutter: 10pt,
-    sim-chip("full"), [The sim does what the section describes.],
-    sim-chip("part"), [The sim does part of it. The section names what is missing.],
+    sim-chip("full"), [You can fly the section as it is written. Small details may be missing; the section names them.],
+    sim-chip("part"), [A control, a mode, a limit or a failure that the section describes is missing or works only in part. The section names it.],
     sim-chip("none"), [The real jet's content, for reference. The sim does not do it.],
   )
 

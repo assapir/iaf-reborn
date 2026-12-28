@@ -22,5 +22,5 @@ The terrain-following radar flies the jet automatically at a set height above th
   - *Fly-up.* #row("FLYUP_ENABLE") on the left wall, its guard lifted, arms the automatic flyup in terrain following flown by hand (#key("MANUAL TF FLYUP switch") too); at OFF the TF format shows MAN FLYUP OFF.
   - *Polarity.* The UFC's NAV FLIR submenu sets the navigation FLIR to operate or stand by, and to white hot or black hot (@ufc).
   - *The picture* shows heat, by night as by day: the ground, buildings, trees, lamps and aircraft each have their own warmth, and water shows as water. With volumetric clouds on, a cloud hides what is behind it.
-  - #term("Not modelled"): the rear cockpit and its pod controls.
+  - #term("Not modelled"): the bell tone when automatic terrain following goes to manual, the rear cockpit and its pod controls.
 ]

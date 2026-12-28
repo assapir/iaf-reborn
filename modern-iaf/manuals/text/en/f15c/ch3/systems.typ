@@ -102,7 +102,7 @@ A failed gearbox shows as the loss of one flight control system, one utility pum
 #in-sim[#term("Not modelled"): the gearboxes' failures.]
 
 === Hydraulic failure <emergency-hydraulic>
-#state("full")
+#state("part")
 
 #idx("Hydraulic failure")The systems back each other up, and the reservoir level sensing (#term("RLS")) shuts off a leaking circuit (@hydraulic). The loss of the utility system's circuit A is the only single failure that needs action#to[page 3-30].
 
@@ -123,6 +123,7 @@ What each circuit drives is on the flow diagram#to[figure 3-2, page 3-31]:
   - *A simulated failure* takes PC1 (its gauge falls to 0 and the jet flies on), or circuit A of the utility system: the gear by #row("ALT_GEAR"), the brakes and the steering by #row("EMER_BRAKE"). The speed brake closes.
   - *A simulated leak* in PC1, PC2 or the utility system's circuit B #then[the level sensing shuts the circuit and HYDRAULIC comes on.] Take no action, and land.
   - *A hit* on the hydraulics #then[the stick moves the jet a quarter as much in pitch and roll.] The pedals keep their effect.
+  - #term("Not modelled"): circuit A of the utility system and circuit A of PC2 lost together, with the ratio cautions.
 ]
 
 === Flight control failures <emergency-flight-controls>

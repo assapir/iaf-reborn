@@ -45,6 +45,6 @@ The three gauges read 2,750 to 3,250~psi with nothing moving, and 2,000 to 2,750
 
 #in-sim[
   - *The start.* It has one limit: the throttle leaves OFF at 18~% RPM or more. Below it the start is a hot start (@emergency-hot-start).
-  - *The gauges.* No temperature, RPM or oil-pressure limit has a consequence.
+  - *The gauges.* An engine passes its temperature limit or loses its oil pressure only as a simulated failure or in a start (@emergency-stall, @emergency-oil, @emergency-hot-start). Flying alone passes no temperature, RPM or oil-pressure limit.
   - #term("Not modelled"): the starter's time limits, the negative-g limit, the kinds of fuel, nozzle failures.
 ]

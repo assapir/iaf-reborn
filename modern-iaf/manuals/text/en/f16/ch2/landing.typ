@@ -2,7 +2,7 @@
 #let caps = (gear: [The gear panel, left of the front panel.])
 #let base-speed = if sufa { 137 } else { 138 }
 
-This section takes the #jet.name from the pattern to the end of the landing roll. The sim models it in part: the jet, its speeds and its gear are modelled; the radio calls of the pattern are not.
+This section takes the #jet.name from the pattern to the end of the landing roll. In the sim the jet, its speeds and its gear are modelled; the radio calls of the pattern are in the #other("game", "tower").
 
 === Before you begin <landing-before>
 

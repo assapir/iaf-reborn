@@ -1,7 +1,7 @@
 #import "src.typ": *
 
 === Engine fire <emergency-fire>
-#state("part")
+#state("full")
 
 #idx("Engine fire")*You recognise it by #row("lamp_eng_fire_0")* and an ICAWS message. #open-proc
 

@@ -14,7 +14,7 @@
 #in-sim[The check flies as the real one does; read the angle of attack on #row("AOA").]
 
 === Landing on one engine <emergency-single-engine-landing>
-#state("full")
+#state("part")
 
 One engine gives enough power to land. Reduce the weight, and plan the approach so that no high thrust is needed. A windmilling engine's hydraulic pressure rises and falls: the controls can jerk, the flaps can split and the #term("CAS") can drop off until the pressure is near zero. Avoid the region of 800 to 2,000~psi#to[page 3-28].
 
@@ -55,13 +55,14 @@ The ANTI-SKID light means that the anti-skid may be lost. The pulser comes on by
 #in-sim[#row("ANTI_SKID") out of NORM lights ANTI-SKID with the gear handle down. PULSER brakes less; at OFF a hard pedal locks the wheels (@gear). *A simulated anti-skid failure* #then[ANTI-SKID with the gear handle down, and the pulser at NORM.]]
 
 === Landing gear unsafe <emergency-gear-unsafe>
-#state("full")
+#state("part")
 
 Have another aircraft or the ground look at the gear. If every leg is down, set #row("ANTI_SKID") to OFF or PULSER and land normally. If a leg is not down, use the emergency extension#to[page 3-32].
 
 #in-sim[
   - *Damage* to the gear #then[a leg stays where it is.] The green lights show which.
   - *A hard touchdown* above 3~m/s (10~ft/s) of sink damages the gear.
+  - *#term("Not modelled").* A leg that is down and shows unsafe.
 ]
 
 === Emergency gear extension <emergency-gear-extension>
@@ -95,7 +96,7 @@ Fly a flat approach at 18 units to the runway's centre line. For an arrestment t
 #in-sim[A touchdown with the gear up #then[the jet is destroyed.] *A landing on two legs* #then[the jet comes to rest on the wing or the nose, without a crash if the wing is held up to the last.]]
 
 === Arrested landing <emergency-arrestment>
-#state("full")
+#state("part")
 
 *At the approach end*, touch down at least 800~ft before the cable#to[page 3-33]:
 

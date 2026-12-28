@@ -27,16 +27,16 @@ chapters:
   intro: Each phase of a flight as a procedure, in the order of the jet's checklist card.
   sections:
   - {id: preflight, title: Preflight and cockpit entry, sim: none, file: f35i/ch2/preflight.typ}
-  - {id: cold-start, title: Cold start to take-off, sim: part, file: f35i/cold-start.typ}
+  - {id: cold-start, title: Cold start to take-off, sim: full, file: f35i/cold-start.typ}
   - {id: climb-cruise, title: "Climb, cruise and descent", sim: part, file: f35i/ch2/climb-cruise.typ}
-  - {id: landing, title: Approach and landing, sim: part, file: f35i/ch2/landing.typ}
-  - {id: shutdown, title: After landing and engine shutdown, sim: part, file: f35i/ch2/shutdown.typ}
+  - {id: landing, title: Approach and landing, sim: full, file: f35i/ch2/landing.typ}
+  - {id: shutdown, title: After landing and engine shutdown, sim: full, file: f35i/ch2/shutdown.typ}
   - {id: air-refuelling, title: Air refuelling, sim: part, file: f35i/ch2/air-refuelling.typ}
 - id: emergency
   title: Emergency procedures
   intro: The real jet's emergencies by phase of flight, as far as public sources give them. Each item says whether the sim can produce it.
   sections:
-  - {id: emergency-general, title: How an emergency shows, sim: part, file: f35i/ch3/general.typ}
+  - {id: emergency-general, title: How an emergency shows, sim: full, file: f35i/ch3/general.typ}
   - {id: emergency-ground, title: Ground emergencies, sim: part, file: f35i/ch3/ground.typ}
   - {id: emergency-takeoff, title: Take-off emergencies, sim: part, file: f35i/ch3/takeoff.typ}
   - {id: emergency-engine, title: Engine emergencies in flight, sim: part, file: f35i/ch3/engine.typ}
@@ -60,7 +60,7 @@ chapters:
   - {id: handling-takeoff-landing, title: "Take-off and landing characteristics", sim: part, file: f35i/ch5/takeoff-landing.typ}
   - {id: handling-high-aoa, title: "High angle of attack", sim: part, file: f35i/ch5/high-aoa.typ}
   - {id: handling-stores, title: "Flight with stores", sim: part, file: f35i/ch5/stores.typ}
-  - {id: handling-performance, title: "Performance", sim: part, file: f35i/ch5/performance.typ}
+  - {id: handling-performance, title: "Performance", sim: full, file: f35i/ch5/performance.typ}
 - id: avionics
   title: Weapons and avionics
   intro: Every display and mode, then each weapon's employment procedure. This chapter describes cockpit procedure only. The real formats are public only in part; inferred layouts are marked.
@@ -74,6 +74,6 @@ chapters:
   - {id: radar-ag, title: "Radar: air-to-ground", sim: full, file: f35i/ch6/radar-ag.typ}
   - {id: tflir, title: The TFLIR, sim: part, file: f35i/ch6/tflir.typ}
   - {id: ew, title: "Threat warning and countermeasures", sim: part, file: f35i/ch6/ew.typ}
-  - {id: stores, title: "Stores management, master arm and jettison", sim: part, file: f35i/ch6/stores.typ}
+  - {id: stores, title: "Stores management, master arm and jettison", sim: full, file: f35i/ch6/stores.typ}
   - {id: aa-weapons, title: "Air-to-air employment: missiles and gun", sim: part, file: f35i/ch6/aa-weapons.typ}
   - {id: ag-weapons, title: "Air-to-ground employment: bombs and gun", sim: part, file: f35i/ch6/ag-weapons.typ}

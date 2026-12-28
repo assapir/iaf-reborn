@@ -31,5 +31,5 @@ The centreline tank alone lowers the stability in roll and yaw; stores on the wi
   - *Rolling moment.* A load heavier on one side, the external tanks' fuel included, rolls the jet towards the heavy side, more as the g rises; the stick holds it up. The stores' drag on one side yaws it.
   - *The loads.* Above 7,000 ft-lb the load screen shows a warning; the jet may still fly.
   - *A fuel difference.* The wing tanks burn evenly in normal flight. They part when the dump runs (the right wing empties faster) or a pump fails on one side: #then[the jet rolls slowly towards the heavy side.] Hold it with the roll trim; the autopilot holds it by itself.
-  - #term("Not modelled"): the lower departure resistance with an asymmetric load, the roll away from the heavy wing.
+  - *At high angle of attack.* The jet resists a departure less as the asymmetry grows, from about 5,000 ft-lb (@handling-high-aoa). From about 30 units it yaws and rolls away from the heavy side, less at low height. How strongly it turns is inferred.
 ]

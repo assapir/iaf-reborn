@@ -29,4 +29,5 @@ From 85~% of the design limit, each overload is stored: the g, the percentage of
   - *Over-g.* Past 8.55 or −2.13 g the over-g is counted; past 9.3 or −2.3 g the structure is damaged; past 12.15 or −3.0 g the airframe fails (10.5 or −2.6 g once damaged). The margins over the limits are inferred. Past the damage load #then[the structure is damaged: the master caution and more drag;] past the failure load the airframe fails.
   - *Tones and voice.* The 900 Hz tone from 85~% of the allowed g (or 1 g below it), beeping 4 times a second, 10 times from 92~%, and "Over G" from 100~%, as above.
   - *Overloads.* The OWS format lists the stored overloads (@displays).
+  - #term("Not modelled"): the system's own failures. It goes on working with a CAS axis off or the air data computer failed.
 ]

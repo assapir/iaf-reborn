@@ -50,7 +50,7 @@ Before landing with a tyre known to be blown: jettison the stores but keep empty
 #in-sim[The switch lights the HOOK caution only; the sim's #jet.short has no hook. The cables across some runways do not stop it.]
 
 === Landing with damage <emergency-damage-landing>
-#state("part")
+#state("full")
 
 After damage to the structure or the controls, the real pilot tries the jet at a safe height in the landing configuration, slowing only as far as it still handles well; if it cannot be controlled down to a reasonable landing speed, ejection is advised#fm[section III, "Controllability check", pages 3-133 and 3-134].
 

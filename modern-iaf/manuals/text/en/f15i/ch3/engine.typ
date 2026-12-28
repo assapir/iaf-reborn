@@ -47,7 +47,7 @@ The first task is to keep enough hydraulic power to fly while one engine is brou
 
 #in-sim[
   - Both engines lost to damage, or both tanks dry #then[no thrust:] the jet glides. At 45,000 lb, clean, the best glide is at 240 KCAS: a glide ratio of about 8.4 (1.4 NM for each 1,000 ft of height), sinking 3,400 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
-  - The flight controls keep working with both engines out.
+  - The flight controls keep working with both engines out. #term("Not modelled"): the loss of control as the hydraulics fall.
   - The hydraulic pressures fall with the RPM; the windmilling engines keep the emergency generator running from 12~% RPM.
 ]
 
@@ -119,7 +119,7 @@ The ENG CONTR caution comes on with a failed electrical signal of the afterburne
 #in-sim[#row("ENG_CONTR_L") or #row("ENG_CONTR_R") at OFF: that engine in the secondary mode, no afterburner and about 70~% of military thrust. #term("Not modelled"): the nozzle's faults.]
 
 === Engine fire in flight <emergency-fire>
-#state("part")
+#state("full")
 
 #idx("Engine fire")A fire shows as *that engine's fire light* (#row("lamp_eng_fire_0"), #row("lamp_eng_fire_1"))
 with the voice "Warning, engine fire, left" (or right), or as signs of a fire seen in the engine bay or the rear fuselage. A fire in the afterburner section or by the nozzle does not light the FIRE light: it lights the BURN THRU light of its side, with the voice "AB burn thru, left" (or right), and the throttle to IDLE should put it out within 30 seconds (@emergency-burn-thru). If the first throttle reduction puts the light out or ends the signs, and the fire detector tests good, keep that engine's thrust low. If the light comes with other signs (smoke, control difficulties, a bleed air light, hydraulic or electrical faults), complete the procedure; with an explosion or a failing engine, shut it down at once, so the fuel stops before the fire feeds itself. Once the light is pushed and the fuel cut off, do not press it again unless the engine must be restarted; after the extinguisher has worked, restart the engine only if there is no other way#to[section III, "Engine fire inflight", page 3-19].
@@ -136,7 +136,7 @@ Pushing an engine's fire light cuts that engine's bleed air and fuel and arms th
   - #key("Extinguish engine fire") or #row("FIRE_EXT") at DISCH puts out the fires of both engines, once a flight. #then[The fire lights go out and the engine's thrust comes back.] Its afterburner stays lost. The extinguisher's single charge is the sim's own.
   - Pressing the fire light shuts off that engine's fuel and bleed air: the engine winds down. An engine fire started as a failure goes out with it; a fire from a hit needs the extinguisher (@fire).
   - An engine fire started as a failure goes out about 15 seconds after its throttle comes back to a quarter of its travel or less, or its fuel is cut. Kept above that, after 60 seconds it takes #term("PC1"), and after 120 seconds the engine fails for good.
-  - #term("Not modelled"): a fire from a hit that spreads, the afterburner fire.
+  - #term("Not modelled"): a fire from a hit that spreads.
 ]
 
 === Afterburner burn-through <emergency-burn-thru>

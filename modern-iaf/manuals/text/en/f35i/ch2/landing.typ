@@ -1,7 +1,7 @@
 #import "/modern-iaf/manuals/text/en/f35i/ch2/src.typ": *
 #let caps = (gear_panel: [The gear panel, left of the display.])
 
-This section takes the #jet.name from the pattern to the end of the landing roll. The sim models it in part: the jet and its gear are modelled; the radio calls of the pattern are in the #other("game", "tower"). The F-35's approach speeds and landing technique are in its flight manual, which is not public: open. The rules here are the United States Air Force's for the F-35A; the technique is inferred.
+This section takes the #jet.name from the pattern to the end of the landing roll. In the sim the jet and its gear are modelled; the radio calls of the pattern are in the #other("game", "tower"). The F-35's approach speeds and landing technique are in its flight manual, which is not public: open. The rules here are the United States Air Force's for the F-35A; the technique is inferred.
 
 === Before you begin <landing-before>
 

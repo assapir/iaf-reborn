@@ -68,7 +68,7 @@ With the #term("CAS") on, the take-off may go on. With the CAS off, the stick fo
 #in-sim[The pitch ratio and the CAS work as in @flight-controls. A simulated failure of the ratio is in @emergency-flight-controls.]
 
 === Tyre failure on take-off <emergency-tyre-takeoff>
-#state("full")
+#state("part")
 
 A blown tyre is hard to notice in the cockpit. If you go on with the take-off, do not raise the gear, and follow @emergency-blown-tyres#to[page 3-9].
 

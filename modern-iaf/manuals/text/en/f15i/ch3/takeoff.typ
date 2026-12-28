@@ -16,14 +16,14 @@
 ]
 
 === External stores jettison <emergency-jettison>
-#state("part")
+#state("full")
 
 Two controls jettison the stores: the emergency jettison button on the front instrument panel and the select jettison control on the armament control panel. The emergency jettison button drops the pylons of stations 2, 5 and 8 and every store on the conformal tanks (#term("CFT")). In the air a wing store can hit a store on a conformal tank, and then the jet; on the ground a store or pylon can hit the ground before the pylon's rear lets go, and the centreline pylon almost certainly hits the gear. Air-to-ground stores on the conformal tanks go before those on the wings. Do not use the emergency jettison on the ground, or with AIM-7 missiles aboard, except as a last resort#to[section III, "External stores jettison", pages 3-7 and 3-8].
 
 #in-sim[The stores jettison: #row("EMER_JETT"). #term("Not modelled"): a store that hits another or the jet.]
 
 === Engine failure on take-off <emergency-engine-takeoff>
-#state("part")
+#state("full")
 
 #idx("Engine failure on take-off")With one engine lost, military power on the other may hold the jet in the air, depending on the failure and the jet's state; it accelerates better at a lower angle of attack. If the afterburner is needed, use only as much as keeps the flight safe#to[section III, "Engine failure on takeoff", page 3-8]. To go on with the take-off, put in half aft stick at the rotation speed for a continued take-off of the take-off charts (with or without the conformal tanks) and rotate to 10° of pitch: the later rotation gives a better climb on one engine. With the conformal tanks, check the charts for the climb rate on one engine at that speed. With runway to spare, rotate later still, up to the runway's or the tyres' limit speed#to[section III, "Engine failure on takeoff", pages 3-8 and 3-9].
 
@@ -56,7 +56,7 @@ When an afterburner does not light, or blows out, the engine's control relights 
 ]
 
 === Engine fire on take-off <emergency-fire-takeoff>
-#state("part")
+#state("full")
 
 To abort:
 
@@ -85,12 +85,12 @@ A blown tyre is hard to notice in the cockpit. If you suspect it or know it:
 #in-sim[As @emergency-blown-tyres.]
 
 === Landing gear fails to retract <emergency-gear-retract>
-#state("part")
+#state("full")
 
 If the light in the gear handle stays on after the handle goes up, or comes on in flight, the gear or its doors are out of sequence. Slow below 250 kt, check the gear circuit breaker in, and lower the gear. If it comes down normally, try to raise it once more; if the light is still on, lower the gear, reduce the weight and land#to[section III, "Landing gear fails to retract", page 3-9].
 
 #in-sim[
-  - Damage to the gear #then[the gear stays where it is; the gear handle does not move it.]
+  - *A simulated gear failure* on the take-off roll, or damage to the gear #then[the gear stays where it is, and the light in #row("gear_handle") stays on with the handle at UP.] Keep below the gear's limit speed, set the handle to DN and land.
   - The gear down past its limit speed #then[gear damage] (@limits-airspeed).
-  - #term("Not modelled"): the gear handle's light for a gear out of sequence, the circuit breaker.
+  - #term("Not modelled"): the gear's doors out of sequence, the circuit breaker.
 ]

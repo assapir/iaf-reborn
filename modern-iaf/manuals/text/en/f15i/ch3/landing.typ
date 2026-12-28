@@ -65,6 +65,7 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 #in-sim[
   - Damage to the gear #sym.arrow.r *the console says "Gear damage", and the gear stays where it is.* The gear lights show where each leg is.
   - A touchdown that sinks faster than 10 ft a second #sym.arrow.r *gear damage.*
+  - #term("Not modelled"): a leg that is down and shows unsafe, the circuit breaker.
 ]
 
 === Landing gear emergency extension <emergency-gear-extension>
@@ -98,6 +99,7 @@ Before landing with a gear fault: jettison the stores (consider keeping the rack
 #in-sim[
   - A touchdown with the gear up #sym.arrow.r *the jet is destroyed.*
   - *A landing on two legs* #then[the jet comes to rest on the wing or the nose, without a crash if the wing is held up to the last.]
+  - #term("Not modelled"): a leg broken to a stub, a wheel or a brake stack gone.
 ]
 
 === Arrested landing <emergency-arrestment>

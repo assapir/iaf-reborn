@@ -17,7 +17,7 @@ This procedure takes the #jet.name from a cold, dark jet on its parking spot to 
 
 #idx("Self test")#idx("Checklist card, sources")#note[No F-35 checklist is public. The one public description of the start gives three switch selections, battery, #term("IPP") and engine, and a 90-second self test#ayton. Those four steps of the card follow it. Every other step, and the order of the sections, is inferred from the F-16's normal procedures and from this cockpit.]
 
-The sim models this procedure in part. It ticks the steps it can check. A step marked ○ is one it does not check, in most cases because the system is #term("not modelled"): read it and go on.
+The sim ticks the steps it can check. A step marked ○ is one it does not check, in most cases because the system is #term("not modelled"): read it and go on.
 
 === Before you begin <cold-start-before>
 
