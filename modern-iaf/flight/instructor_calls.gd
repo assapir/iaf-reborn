@@ -20,6 +20,8 @@ var done: Array[String] = []
 ## Each line said, its English and Hebrew, in order (tests).
 var lines: Array = []
 var _t := 0.0
+## By call id: the clip of its last line while it waits its turn or plays, then the sim time it ended.
+var _heard := {}
 
 
 ## Lesson `lesson` in jet `jet` from runway end `runway` ("": the base's main end); `startup_known`: no start-up calls.
@@ -124,6 +126,19 @@ func _kills() -> int:
 	return n
 
 
+## The time since each call said was heard out, s, by id; -1 while it waits its turn or plays.
+func heard() -> Dictionary:
+	var out := {}
+	for id in _heard:
+		out[id] = host._sim_time - _heard[id] if _heard[id] is float else -1.0
+	return out
+
+
+func _on_heard(id: String, clip: Node) -> void:
+	if _heard[id] is Node and _heard[id] == clip:  # not a call said again meanwhile
+		_heard[id] = host._sim_time
+
+
 ## One frame of the flight (`now`: IafCalls.tick's): says the lines that come now; their calls' ids, one a line.
 func tick(now: Dictionary) -> Array:
 	var out: Array = []
@@ -145,6 +160,9 @@ func tick(now: Dictionary) -> Array:
 			host.radio.play_wav(GAP)
 		if snd != null:
 			snd.phrase_group(false)
+		_heard[String(s.call)] = host._sim_time if clip == null else clip
+		if clip != null:
+			clip.tree_exiting.connect(_on_heard.bind(String(s.call), clip))
 		host.radio.cue_subtitle(he if Settings.language == "he" else en, [clip])
 		if done.is_empty() or done[-1] != String(s.call):
 			done.append(String(s.call))

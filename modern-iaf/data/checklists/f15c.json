@@ -55,7 +55,7 @@
   {"id": "altimeter", "en": "Altimeter – set and check, within 60 ft of the HUD", "he": "מד גובה – כיוון ובדיקה, עד 60 רגל מה־HUD"},
   {"id": "seat_arm_taxi", "en": "Ejection controls safety lever – ARMED", "he": "ידית הנצירה של כיסא המפלט – ‏ARMED"},
   {"id": "taxi_light", "en": "LDG/TAXI light – TAXI", "he": "LDG/TAXI – ‏TAXI", "check": {"set": {"LAND_TAXI": 1}}, "control": ["LAND_TAXI"]},
-  {"id": "chocks", "en": "Chocks – out", "he": "סדי הגלגלים – הוסרו", "how": {"en": "the Baz has no parking brake switch: in the sim the Parking brake key holds the jet on its spot and lets it go", "he": "לבז אין מתג בלם חניה: בסימולטור מקש Parking brake מחזיק את המטוס בעמדה ומשחרר אותו"}, "key": 208}
+  {"id": "chocks", "en": "Chocks – out", "he": "סדי הגלגלים – הוסרו", "how": {"en": "once the tower clears the taxi: the jet rolls at idle; the Baz has no parking brake switch: in the sim the Parking brake key holds the jet on its spot and lets it go", "he": "אחרי אישור ההסעה מהמגדל: בסרק המטוס זז; לבז אין מתג בלם חניה: בסימולטור מקש Parking brake מחזיק את המטוס בעמדה ומשחרר אותו"}, "key": 208}
 ]},
 {"id": "taxi", "en": "TAXIING", "he": "הסעה", "items": [
   {"id": "brakes_nws", "en": "Brakes and nose wheel steering – check", "he": "בלמים והיגוי גלגל האף – בדיקה", "how": {"en": "brakes first, then nose wheel steering, then the flight instruments in a turn", "he": "קודם הבלמים, אחר כך היגוי גלגל האף, ואז מכשירי הטיסה בפנייה"}}

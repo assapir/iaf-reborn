@@ -33,6 +33,8 @@ const MARGIN := Vector2(26, 18)
 ## An outline: this far (px) outside the part's shape on the screen; the board keeps GAP px off it. (Until 2026-11-15 a
 ## circle round the part's box, 6 px out with a 14 px glow: the user found it too big to show the part.)
 const RING_PAD := 3.0
+## The cards' items that release the parking brake (data/checklists; the Baz's has no switch to ring).
+const BRAKE_OFF := ["parking_brake_off", "brake_hold_off", "park_brake_off"]
 ## A gauge's dial outline: this many points round it.
 const DIAL_POINTS := 32
 const GAP := 18.0
@@ -237,10 +239,18 @@ func checklist() -> Array:
 	return flight.card.flat
 
 
-## A start-up lesson's tower call before its checklist (the rules' `steps`, training.md §3.3): first on the START-UP
-## page; [] in any other flight.
+## The tower's start-up call before the checklist: a start-up mission's own (the rules' `steps`, training.md §3.3), the
+## same one in a course lesson that asks for the call; first on the START-UP page. [] in any other flight and in a
+## check ride.
 func calls() -> Array:
-	return flight.rules.get("steps", []) if is_startup() else []
+	if String(flight.rules.get("kind", "")) != "lesson":
+		return flight.rules.get("steps", []) if is_startup() else []
+	if flight.check_ride or not "startup" in flight.rules.get("calls", []):
+		return []
+	for m in _missions.values():
+		if String(m.get("training", {}).get("kind", "")) == "startup":
+			return m.training.steps
+	return []
 
 
 ## The start-up call still to make: the tower has not cleared the start (its answer ACFT_CLEAR_TO_START).
@@ -499,6 +509,9 @@ func _marks() -> Array:
 		return out
 	var it: Dictionary = list[i]
 	var id := String(it.id)
+	# The jet rolls at idle: the brake's release is ringed only once the tower clears the taxi the lesson asks for.
+	if id in BRAKE_OFF and "taxi" in flight.rules.get("calls", []) and not "ACFT_TAXI_TO_RUNWAY" in flight.answers:
+		return out
 	var check: Dictionary = it.get("check", {})
 	var parts := []
 	for node in it.get("control", []):

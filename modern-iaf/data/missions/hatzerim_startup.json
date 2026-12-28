@@ -69,7 +69,7 @@
           "avionics"
         ],
         "en": "AFTER ENGINE START: BRAKE HOLD at HOLD, then the three displays' power rockers to ON (each at its display's top right corner) and the HUD's BRT knob out of OFF ({key:122} throws them on together with the sensors: the F-15 has no avionics master switch), the INS knob one click to STOR (SENSOR panel, left console), NAV FLIR, RADAR, RDR ALT and TF RADAR on, T/O TRIM pressed until its light, the cautions read and MASTER CAUTION out. TGT FLIR to STBY is the rear cockpit's: the instructor in the back seat sets it.",
-        "he": "יש לבצע את AFTER ENGINE START: להעביר את BRAKE HOLD ל-HOLD, ואז להעביר את מתגי ההפעלה של שלוש התצוגות ל-ON (כל אחד בפינה הימנית העליונה של התצוגה שלו) ולהוציא את בורר BRT של ה-HUD מ-OFF ({key:122} מפעיל אותם יחד עם החיישנים: ב-F-15 אין מתג אוויוניקה ראשי), להעביר את בורר ה-INS בלחיצה אחת ל-STOR (לוח SENSOR, הקונסולה השמאלית), להפעיל את NAV FLIR, ‏RADAR, ‏RDR ALT ו-TF RADAR, ללחוץ על T/O TRIM עד שנורית שלו נדלקת, לבדוק את נוריות האזהרה והזהירות ולכבות את MASTER CAUTION. את TGT FLIR ל-STBY מכוונת המדריכה במושב האחורי, בלוח של התא האחורי."
+        "he": "יש לבצע את AFTER ENGINE START: לוודא ש-BRAKE HOLD ב-HOLD, ואז להעביר את מתגי ההפעלה של שלוש התצוגות ל-ON (כל אחד בפינה הימנית העליונה של התצוגה שלו) ולהוציא את בורר BRT של ה-HUD מ-OFF ({key:122} מפעיל אותם יחד עם החיישנים: ב-F-15 אין מתג אוויוניקה ראשי), להעביר את בורר ה-INS בלחיצה אחת ל-STOR (לוח SENSOR, הקונסולה השמאלית), להפעיל את NAV FLIR, ‏RADAR, ‏RDR ALT ו-TF RADAR, ללחוץ על T/O TRIM עד שנורית שלו נדלקת, לבדוק את נוריות האזהרה והזהירות ולכבות את MASTER CAUTION. את TGT FLIR ל-STBY מכוונת המדריכה במושב האחורי, בלוח של התא האחורי."
       },
       {
         "switches": [

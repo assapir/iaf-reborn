@@ -290,6 +290,9 @@ pub struct Lesson {
     pub kind: Kind,
     /// Flown at night: the night lesson, and the check rides that say so.
     pub night: bool,
+    /// A new pilot's first starts and taxis (course.json `forgives`): a switch that did nothing does not fail it, and a
+    /// phase without clearance waits for the instructor's warning (training.md §3.3).
+    pub forgives: bool,
     pub title: Value,
     /// What it trains, one line for the lesson list.
     pub line: Value,
@@ -689,6 +692,7 @@ impl Course {
                 lessons.push(Lesson {
                     jets: strings(&l["jets"], &key)?,
                     night: kind == Kind::Night || l["night"] == true,
+                    forgives: l["forgives"] == true,
                     title: label(&l["title"], &key)?,
                     line: label(&l["line"], &format!("{key}: \"line\""))?,
                     lines,
@@ -747,6 +751,11 @@ impl Course {
     /// (training.md §18.2.5); false for a key that is no lesson.
     pub fn is_check_ride(&self, key: &str) -> bool {
         self.find(key).is_some_and(|(p, l)| self.phases[p].lessons[l].kind == Kind::Check)
+    }
+
+    /// Lesson `key` forgives (`Lesson::forgives`); false for a key that is no lesson.
+    pub fn forgives(&self, key: &str) -> bool {
+        self.find(key).is_some_and(|(p, l)| self.phases[p].lessons[l].forgives)
     }
 
     /// The lesson the mission `mission` (its readable id) flies in jet `jet`'s course, by key.

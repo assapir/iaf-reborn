@@ -1221,8 +1221,8 @@
           "jets": [
             "f15i"
           ],
-          "en": "AFTER ENGINE START: BRAKE HOLD, the displays, the HUD, INS – STOR, the sensors",
-          "he": "יש לבצע את AFTER ENGINE START: ‏BRAKE HOLD, התצוגות, ה-HUD, ‏INS – ‏STOR, החיישנים",
+          "en": "AFTER ENGINE START: BRAKE HOLD left at HOLD, the displays, the HUD, INS – STOR, the sensors",
+          "he": "יש לבצע את AFTER ENGINE START: ‏BRAKE HOLD נשאר ב-HOLD, התצוגות, ה-HUD, ‏INS – ‏STOR, החיישנים",
           "wait": {
             "en": "aligned: 90 s",
             "he": "יישור: 90 שנ'"
@@ -1560,8 +1560,8 @@
           ],
           "lines": [
             {
-              "en": "Generators are in. BRAKE HOLD, front panel, lower right; then the displays, each by its top right corner.",
-              "he": "הגנרטורים עובדים. BRAKE HOLD, בלוח הקדמי למטה מימין; ואז התצוגות, כל אחת בפינה הימנית העליונה שלה."
+              "en": "Generators are in. BRAKE HOLD is on already, and it stays on. Then the displays, each by its top right corner.",
+              "he": "הגנרטורים עובדים. BRAKE HOLD כבר מופעל, ונשאיר אותו כך. נעבור לתצוגות, כל אחת בפינה הימנית העליונה שלה."
             }
           ]
         },
@@ -1684,8 +1684,8 @@
           ],
           "lines": [
             {
-              "en": "Ready to taxi, but not today. BRAKE HOLD on, the SENSOR panel off, left console, then the throttles to OFF.",
-              "he": "המטוס מוכן להסעה, אבל לא היום. BRAKE HOLD, אחר כך נכבה את לוח SENSOR, בקונסולה השמאלית, ואז המצערות ל-OFF."
+              "en": "Ready to taxi, but not today. BRAKE HOLD stays on. The SENSOR panel off, left console, then the throttles to OFF.",
+              "he": "המטוס מוכן להסעה, אבל לא היום. BRAKE HOLD נשאר מופעל. נכבה את לוח SENSOR, בקונסולה השמאלית, ואז המצערות ל-OFF."
             }
           ]
         },
@@ -1775,8 +1775,8 @@
           ],
           "lines": [
             {
-              "en": "Ready to taxi, but not today. Parking brake on, on the gear panel left of the front panel, then the throttle to OFF.",
-              "he": "המטוס מוכן להסעה, אבל לא היום. בלם חניה בלוח כן הנסע, משמאל ללוח הקדמי, ואז המצערת ל-OFF."
+              "en": "Ready to taxi, but not today. The parking brake stays on; the throttle to OFF.",
+              "he": "המטוס מוכן להסעה, אבל לא היום. בלם החניה נשאר מופעל; המצערת ל-OFF."
             }
           ]
         },
@@ -1922,6 +1922,32 @@
               "he": "החשמל כבה, ועוד לא סיימנו. נחזיר את הגנרטורים, בקונסולה הימנית."
             }
           ]
+        },
+        {
+          "id": "early_start",
+          "when": [
+            "starting"
+          ],
+          "before": "cleared:startup",
+          "lines": [
+            {
+              "en": "The tower hasn't cleared us yet. Before the starter, let's ask for start-up: in the radio menu, Tower.",
+              "he": "עוד אין לנו אישור מהמגדל. לפני שנפעיל את המתנע נבקש אישור התנעה: בתפריט הקשר, מגדל."
+            }
+          ]
+        },
+        {
+          "id": "rolling_early",
+          "when": [
+            "rolling"
+          ],
+          "before": "item:throttle_off",
+          "lines": [
+            {
+              "en": "We're rolling. Parking brake back on; today we stay on the spot.",
+              "he": "אנחנו זזים. נפעיל שוב את בלם החניה; היום נשארים בעמדה."
+            }
+          ]
         }
       ]
     },
@@ -2019,23 +2045,23 @@
               "f35i"
             ],
             "at": "start",
-            "en": "Ready to taxi: the taxi light on, the parking brake off. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
-            "he": "לפני ההסעה יש להדליק את אור ההסעה ולשחרר את בלם החניה, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול."
+            "en": "Ready to taxi: the taxi light on, the parking brake still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then the parking brake off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להדליק את אור ההסעה ולהשאיר את בלם החניה מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את בלם החניה; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
             "jets": [
               "f15i"
             ],
             "at": "start",
-            "en": "Ready to taxi: the LDG/TAXI light to TAXI, BRAKE HOLD off. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
-            "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את BRAKE HOLD. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול."
+            "en": "Ready to taxi: the LDG/TAXI light to TAXI, BRAKE HOLD still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then BRAKE HOLD off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להעביר את LDG/TAXI ל-TAXI ולהשאיר את BRAKE HOLD מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את BRAKE HOLD; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "Ready to taxi: the LDG/TAXI light to TAXI, and the jet let go with the Parking brake key ({key:208}): the Baz has no parking brake switch, and on the ground it stands on chocks. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
-            "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את המטוס במקש Parking brake ‏({key:208}): לבז אין מתג בלם חניה, ובעמדה הוא עומד על סדי גלגלים. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול.",
+            "en": "Ready to taxi: the LDG/TAXI light to TAXI, the jet still held on its spot. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then let the jet go with the Parking brake key ({key:208}): the Baz has no parking brake switch, and on the ground it stands on chocks; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להעביר את LDG/TAXI ל-TAXI ולהשאיר את המטוס מוחזק בעמדה, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את המטוס במקש Parking brake ‏({key:208}): לבז אין מתג בלם חניה, ובעמדה הוא עומד על סדי גלגלים; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול.",
             "at": "start"
           },
           {
@@ -2125,22 +2151,22 @@
             "f16i",
             "f35i"
           ],
-          "en": "Taxi light on; parking brake off",
-          "he": "יש להדליק את אור ההסעה ולשחרר את בלם החניה"
+          "en": "Taxi light on; the parking brake stays on",
+          "he": "יש להדליק את אור ההסעה; בלם החניה נשאר מופעל"
         },
         {
           "jets": [
             "f15i"
           ],
-          "en": "LDG/TAXI – TAXI; BRAKE HOLD – OFF",
-          "he": "LDG/TAXI – ‏TAXI; ‏BRAKE HOLD – ‏OFF"
+          "en": "LDG/TAXI – TAXI; BRAKE HOLD stays on",
+          "he": "LDG/TAXI – ‏TAXI; ‏BRAKE HOLD נשאר מופעל"
         },
         {
           "jets": [
             "f15c"
           ],
-          "en": "LDG/TAXI – TAXI; Parking brake off",
-          "he": "LDG/TAXI – ‏TAXI; שחרור Parking brake"
+          "en": "LDG/TAXI – TAXI; the Parking brake key not yet",
+          "he": "LDG/TAXI – ‏TAXI; עדיין לא Parking brake"
         },
         {
           "wait": {
@@ -2149,6 +2175,29 @@
           },
           "en": "Tower: request taxi",
           "he": "יש לבקש הסעה מהמגדל"
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
+          "en": "Cleared: parking brake off; the jet rolls at idle",
+          "he": "אחרי האישור יש לשחרר את בלם החניה; בסרק המטוס זז"
+        },
+        {
+          "jets": [
+            "f15i"
+          ],
+          "en": "Cleared: BRAKE HOLD – OFF; the jet rolls at idle",
+          "he": "אחרי האישור: ‏BRAKE HOLD – ‏OFF; בסרק המטוס זז"
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Cleared: Parking brake off; the jet rolls at idle",
+          "he": "אחרי האישור: שחרור Parking brake; בסרק המטוס זז"
         },
         {
           "en": "Taxi below 20 kt, slower in the turns, to the holding point of runway {runway}",
@@ -2188,8 +2237,42 @@
           "startup": true,
           "lines": [
             {
-              "en": "Let's start up like last time. The tower first.",
-              "he": "נתניע כמו בפעם הקודמת. קודם נבקש מהמגדל אישור התנעה."
+              "en": "Let's start up like last time. The tower first: in the radio menu, Tower, then Request start-up. Nothing turns before they clear us.",
+              "he": "נתניע כמו בפעם הקודמת. קודם המגדל: בתפריט הקשר, מגדל, ואז בקשת התנעה. בלי אישור לא מתניעים."
+            }
+          ]
+        },
+        {
+          "id": "rpm",
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "when": [
+            "item:starter"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "At twenty percent, not before, the throttle comes up to idle.",
+              "he": "בעשרים אחוז, לא לפני, נעביר את המצערת לסרק."
+            }
+          ]
+        },
+        {
+          "id": "rpm_f15",
+          "jets": [
+            "f15i",
+            "f15c"
+          ],
+          "when": [
+            "item:starter"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "FIRE EXT to TEST. Then at eighteen percent, not before, the throttles to idle.",
+              "he": "נעביר את FIRE EXT ל-TEST. בשמונה עשר אחוז, לא לפני, נעביר את המצערות לסרק."
             }
           ]
         },
@@ -2207,8 +2290,8 @@
           ],
           "lines": [
             {
-              "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
+              "en": "We're ready to taxi. Taxi light on, and let's ask the tower. The brake stays on until they clear us.",
+              "he": "מוכנים להסעה. נדליק את אור ההסעה ונבקש מהמגדל הסעה. בלם החניה נשאר מופעל עד האישור."
             }
           ]
         },
@@ -2223,8 +2306,8 @@
           ],
           "lines": [
             {
-              "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
+              "en": "We're ready to taxi. Taxi light on, and let's ask the tower. The brake stays on until they clear us.",
+              "he": "מוכנים להסעה. נדליק את אור ההסעה ונבקש מהמגדל הסעה. בלם החניה נשאר מופעל עד האישור."
             }
           ]
         },
@@ -2235,8 +2318,8 @@
           ],
           "lines": [
             {
-              "en": "We're cleared to runway {rwy}. A touch of power to get rolling, then back to idle. Nice and slow on the line, slower still in the turns.",
-              "he": "קיבלנו הסעה למסלול {rwy}. קצת מצערת כדי לזוז, ואז בחזרה לסרק. לאט על הקו, ובפניות עוד יותר לאט."
+              "en": "We're cleared to runway {rwy}. Brake off, a touch of power to get rolling, then back to idle. Nice and slow on the line, slower still in the turns.",
+              "he": "קיבלנו אישור הסעה למסלול {rwy}. נשחרר את בלם החניה, קצת מצערת כדי לזוז, ואז בחזרה לסרק. לאט על הקו, ובפניות עוד יותר לאט."
             }
           ]
         },
@@ -2323,6 +2406,32 @@
             {
               "en": "We're dark. Good taxiing. Next time the same, at night.",
               "he": "המטוס כבוי. הסעה יפה. בפעם הבאה אותו דבר, בלילה."
+            }
+          ]
+        },
+        {
+          "id": "early_start",
+          "when": [
+            "starting"
+          ],
+          "before": "cleared:startup",
+          "lines": [
+            {
+              "en": "The tower hasn't cleared us yet. Before the starter, let's ask for start-up: in the radio menu, Tower.",
+              "he": "עוד אין לנו אישור מהמגדל. לפני שנפעיל את המתנע נבקש אישור התנעה: בתפריט הקשר, מגדל."
+            }
+          ]
+        },
+        {
+          "id": "rolling_early",
+          "when": [
+            "rolling"
+          ],
+          "before": "cleared:taxi",
+          "lines": [
+            {
+              "en": "We're rolling, and the tower hasn't cleared us. Brake on, and let's ask for taxi.",
+              "he": "אנחנו זזים בלי אישור מהמגדל. נפעיל את בלם החניה ונבקש הסעה."
             }
           ]
         }
@@ -2451,23 +2560,23 @@
               "f35i"
             ],
             "at": "start",
-            "en": "Ready to taxi: the taxi light on, the parking brake off. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
-            "he": "לפני ההסעה יש להדליק את אור ההסעה ולשחרר את בלם החניה, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול."
+            "en": "Ready to taxi: the taxi light on, the parking brake still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then the parking brake off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להדליק את אור ההסעה ולהשאיר את בלם החניה מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את בלם החניה; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
             "jets": [
               "f15i"
             ],
             "at": "start",
-            "en": "Ready to taxi: the LDG/TAXI light to TAXI, BRAKE HOLD off. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
-            "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את BRAKE HOLD. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול."
+            "en": "Ready to taxi: the LDG/TAXI light to TAXI, BRAKE HOLD still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then BRAKE HOLD off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להעביר את LDG/TAXI ל-TAXI ולהשאיר את BRAKE HOLD מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את BRAKE HOLD; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "Ready to taxi: the LDG/TAXI light to TAXI, and the jet let go with the Parking brake key ({key:208}): the Baz has no parking brake switch, and on the ground it stands on chocks. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". A move off the spot before the clearance ends the lesson.",
-            "he": "מוכנים להסעה: להעביר את LDG/TAXI ל-TAXI ולשחרר את המטוס במקש Parking brake ‏({key:208}): לבז אין מתג בלם חניה, ובעמדה הוא עומד על סדי גלגלים. יש לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". תזוזה מהעמדה לפני האישור מסיימת את התרגול.",
+            "en": "Ready to taxi: the LDG/TAXI light to TAXI, the jet still held on its spot. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then let the jet go with the Parking brake key ({key:208}): the Baz has no parking brake switch, and on the ground it stands on chocks; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להעביר את LDG/TAXI ל-TAXI ולהשאיר את המטוס מוחזק בעמדה, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את המטוס במקש Parking brake ‏({key:208}): לבז אין מתג בלם חניה, ובעמדה הוא עומד על סדי גלגלים; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול.",
             "at": "start"
           },
           {
@@ -2590,22 +2699,22 @@
             "f16i",
             "f35i"
           ],
-          "en": "Taxi light on; parking brake off",
-          "he": "יש להדליק את אור ההסעה ולשחרר את בלם החניה"
+          "en": "Taxi light on; the parking brake stays on",
+          "he": "יש להדליק את אור ההסעה; בלם החניה נשאר מופעל"
         },
         {
           "jets": [
             "f15i"
           ],
-          "en": "LDG/TAXI – TAXI; BRAKE HOLD – OFF",
-          "he": "LDG/TAXI – ‏TAXI; ‏BRAKE HOLD – ‏OFF"
+          "en": "LDG/TAXI – TAXI; BRAKE HOLD stays on",
+          "he": "LDG/TAXI – ‏TAXI; ‏BRAKE HOLD נשאר מופעל"
         },
         {
           "jets": [
             "f15c"
           ],
-          "en": "LDG/TAXI – TAXI; Parking brake off",
-          "he": "LDG/TAXI – ‏TAXI; שחרור Parking brake"
+          "en": "LDG/TAXI – TAXI; the Parking brake key not yet",
+          "he": "LDG/TAXI – ‏TAXI; עדיין לא Parking brake"
         },
         {
           "wait": {
@@ -2614,6 +2723,29 @@
           },
           "en": "Tower: request taxi",
           "he": "יש לבקש הסעה מהמגדל"
+        },
+        {
+          "jets": [
+            "f16d",
+            "f16i",
+            "f35i"
+          ],
+          "en": "Cleared: parking brake off; the jet rolls at idle",
+          "he": "אחרי האישור יש לשחרר את בלם החניה; בסרק המטוס זז"
+        },
+        {
+          "jets": [
+            "f15i"
+          ],
+          "en": "Cleared: BRAKE HOLD – OFF; the jet rolls at idle",
+          "he": "אחרי האישור: ‏BRAKE HOLD – ‏OFF; בסרק המטוס זז"
+        },
+        {
+          "jets": [
+            "f15c"
+          ],
+          "en": "Cleared: Parking brake off; the jet rolls at idle",
+          "he": "אחרי האישור: שחרור Parking brake; בסרק המטוס זז"
         },
         {
           "en": "Taxi below 20 kt, slower in the turns, to the holding point of runway {runway}",
@@ -2706,6 +2838,40 @@
           ]
         },
         {
+          "id": "rpm",
+          "jets": [
+            "f16d",
+            "f16i"
+          ],
+          "when": [
+            "item:starter"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "At twenty percent, not before, the throttle comes up to idle.",
+              "he": "בעשרים אחוז, לא לפני, נעביר את המצערת לסרק."
+            }
+          ]
+        },
+        {
+          "id": "rpm_f15",
+          "jets": [
+            "f15i",
+            "f15c"
+          ],
+          "when": [
+            "item:starter"
+          ],
+          "startup": true,
+          "lines": [
+            {
+              "en": "FIRE EXT to TEST. Then at eighteen percent, not before, the throttles to idle.",
+              "he": "נעביר את FIRE EXT ל-TEST. בשמונה עשר אחוז, לא לפני, נעביר את המצערות לסרק."
+            }
+          ]
+        },
+        {
           "id": "taxi",
           "jets": [
             "f16d",
@@ -2719,8 +2885,8 @@
           ],
           "lines": [
             {
-              "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
+              "en": "We're ready to taxi. Taxi light on, and let's ask the tower. The brake stays on until they clear us.",
+              "he": "מוכנים להסעה. נדליק את אור ההסעה ונבקש מהמגדל הסעה. בלם החניה נשאר מופעל עד האישור."
             }
           ]
         },
@@ -2735,8 +2901,8 @@
           ],
           "lines": [
             {
-              "en": "We're ready to taxi. Taxi light on, brake off, and let's ask the tower.",
-              "he": "מוכנים להסעה. אור הסעה דולק, בלם חניה משוחרר, ונבקש מהמגדל הסעה."
+              "en": "We're ready to taxi. Taxi light on, and let's ask the tower. The brake stays on until they clear us.",
+              "he": "מוכנים להסעה. נדליק את אור ההסעה ונבקש מהמגדל הסעה. בלם החניה נשאר מופעל עד האישור."
             }
           ]
         },
@@ -2747,8 +2913,8 @@
           ],
           "lines": [
             {
-              "en": "We're cleared to runway {rwy}. A touch of power, then back to idle, nice and slow.",
-              "he": "קיבלנו הסעה למסלול {rwy}. קצת מצערת, ואז בחזרה לסרק, לאט ובנחת."
+              "en": "We're cleared to runway {rwy}. Brake off, a touch of power, then back to idle, nice and slow.",
+              "he": "קיבלנו אישור הסעה למסלול {rwy}. נשחרר את בלם החניה, קצת מצערת, ואז בחזרה לסרק, לאט ובנחת."
             },
             {
               "en": "At night the taxi light is our eyes. Let's take the turns slowly; the edge lights show us the pavement.",
@@ -2839,6 +3005,32 @@
             {
               "en": "We're dark. That was the night taxi. Next comes check ride one.",
               "he": "המטוס כבוי. זאת הייתה הסעת לילה. הבא בתור: טיסת מבחן 1."
+            }
+          ]
+        },
+        {
+          "id": "early_start",
+          "when": [
+            "starting"
+          ],
+          "before": "cleared:startup",
+          "lines": [
+            {
+              "en": "The tower hasn't cleared us yet. Before the starter, let's ask for start-up: in the radio menu, Tower.",
+              "he": "עוד אין לנו אישור מהמגדל. לפני שנפעיל את המתנע נבקש אישור התנעה: בתפריט הקשר, מגדל."
+            }
+          ]
+        },
+        {
+          "id": "rolling_early",
+          "when": [
+            "rolling"
+          ],
+          "before": "cleared:taxi",
+          "lines": [
+            {
+              "en": "We're rolling, and the tower hasn't cleared us. Brake on, and let's ask for taxi.",
+              "he": "אנחנו זזים בלי אישור מהמגדל. נפעיל את בלם החניה ונבקש הסעה."
             }
           ]
         }

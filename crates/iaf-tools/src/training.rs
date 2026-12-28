@@ -173,6 +173,14 @@ pub const ENGINE_TURNING_RPM: f64 = 5.0;
 /// The jet has left its parking spot once its centre is this far from where it stood at the start (m, inferred: two
 /// thirds of an F-16's length, far more than brake creep or the jolt of the engine start).
 pub const TAXI_MOVED_M: f64 = 10.0;
+/// A lesson's jet has left its spot without clearance once it is this far from it (m). The jet rolls at idle with the
+/// brake off, 30 m in about 8 s: twice that leaves the time to hear the instructor's call and find the brake.
+pub const LESSON_MOVED_M: f64 = 60.0;
+/// The reasons the instructor warns of in a lesson that forgives, each with the id of its call (lessons/ground.json).
+pub const WARNINGS: [(Why, &str); 2] =
+    [(Why::NoStartClearance, "early_start"), (Why::NoTaxiClearance, "rolling_early")];
+/// Such a fail comes at the earliest this long after its warning has been heard out, s: the time to act on it.
+pub const WARNED_S: f64 = 5.0;
 /// Lined up on a runway: the jet's heading within this of the runway end's (deg, inferred: a jet turning onto it
 /// from a taxiway at 90° is not yet lined up; a backtrack on it is).
 pub const LINED_UP_DEG: f64 = 30.0;
@@ -379,6 +387,26 @@ const STRINGS: &[(&str, &str, &str)] = &[
     ),
     ("next_clearance", "Wait for the tower's answer before each phase.", "להמתין לתשובת המגדל לפני כל שלב."),
     (
+        "next_start_clearance",
+        "Before the starter, ask for start-up (radio menu, Tower) and wait for \"cleared to start\".",
+        "לפני הפעלת המתנע יש לבקש התנעה (תפריט הקשר, מגדל) ולהמתין ל\"אישור התנעה\".",
+    ),
+    (
+        "next_taxi_clearance",
+        "At idle the jet rolls by itself: ask for taxi (radio menu, Tower) and leave the parking brake on until the tower answers.",
+        "בסרק המטוס זז מעצמו: יש לבקש הסעה (תפריט הקשר, מגדל) ולהשאיר את בלם החניה מופעל עד לתשובת המגדל.",
+    ),
+    (
+        "next_hot_start",
+        "Leave the throttle at OFF until the RPM reads 20 % (the F-15: 18 %), then move it to idle.",
+        "להשאיר את המצערת ב־OFF עד שהסל\"ד מגיע ל־20% (ב־F-15: ‏18%), ורק אז להעביר אותה לסרק.",
+    ),
+    (
+        "next_shutdown",
+        "Leave the throttle out of OFF until the checklist comes to the shutdown.",
+        "לא להעביר את המצערת ל־OFF עד שהבד\"ח מגיע לכיבוי.",
+    ),
+    (
         "next_liftoff",
         "Open the throttle to full on the runway and raise the nose as the speed nears the reference.",
         "לפתוח מצערת מלאה על המסלול ולהרים את האף כשהמהירות מתקרבת למהירות המומלצת.",
@@ -424,7 +452,31 @@ pub struct Rules {
     pub checklist: Vec<String>,
     /// The phases that need the tower's clearance first (ids of CLEARANCES, training.md §3.3); empty: none.
     pub clearances: Vec<&'static str>,
+    /// The course lesson forgives (course.json `forgives`): a switch that did nothing (REFUSED) does not fail it, it has
+    /// room to stop a roll without clearance (LESSON_MOVED_M), and a fail the instructor warns of waits for the warning
+    /// (WARNED_S).
+    pub forgives: bool,
 }
+
+impl Rules {
+    /// The fault or reason `why` fails the flight.
+    fn fails(&self, why: Why) -> bool {
+        !(self.forgives && REFUSED.contains(&why))
+    }
+}
+
+/// The start-up faults of a step that did nothing (start.rs `press`): the switch or handle stays as it was, and the
+/// step is taken again in its order.
+pub const REFUSED: [Why; 8] = [
+    Why::NoPower,
+    Why::JfsSwitch,
+    Why::JfsAccumulator,
+    Why::StarterHigh,
+    Why::NoIpp,
+    Why::IppNotReady,
+    Why::AvionicsEarly,
+    Why::InsNoPower,
+];
 
 /// Every phase a mission's `clearances` may name: the engine start, leaving the parking spot, entering the runway
 /// and the take-off roll ("takeoff": both).
@@ -583,7 +635,9 @@ pub fn rules(mission: &Value) -> Result<Option<Rules>> {
         "training: a take-off clearance needs the mission's \"runway\""
     );
     let (time_budget_s, end_hold_s) = (num("time_budget_s")?, num("end_hold_s")?);
-    Ok(Some(Rules { kind, time_budget_s, end_hold_s, goals, checklist, clearances }))
+    let forgives =
+        matches!(kind, Kind::Lesson { .. }) && mission["lesson"].as_str().is_some_and(|k| course::course().forgives(k));
+    Ok(Some(Rules { kind, time_budget_s, end_hold_s, goals, checklist, clearances, forgives }))
 }
 
 /// The rules' figures, each needing a source in the mission file (data-formats.md §1).
@@ -1058,6 +1112,10 @@ impl Debrief {
                 "wrong_runway" => return Some(("next_runway", runway())),
                 "no_liftoff" => return Some(("next_liftoff", vec![])),
                 "no_start" => return Some(("next_start", vec![])),
+                "no_start_clearance" => return Some(("next_start_clearance", vec![])),
+                "no_taxi_clearance" => return Some(("next_taxi_clearance", vec![])),
+                "hot_start" => return Some(("next_hot_start", vec![])),
+                "shutdown" => return Some(("next_shutdown", vec![])),
                 r if r.starts_with("no_") && r.ends_with("_clearance") => return Some(("next_clearance", vec![])),
                 _ => {}
             }
@@ -1118,7 +1176,8 @@ pub fn score(flight: &Flight, mission: &Value, airbases: &[Value]) -> Result<Deb
     let id = mission["id"].as_str().unwrap_or("?").to_string();
     ensure!(!flight.samples.is_empty(), "the recording has no samples");
     let r = rules(mission)?.with_context(|| format!("{id}: no \"training\" rules"))?;
-    let failed = hard_fail(&flight.events);
+    let fails = |e: &Value| hard_fail(std::slice::from_ref(e)).filter(|w| r.fails(*w));
+    let failed = flight.events.iter().find_map(fails);
     let mut d = match &r.kind {
         Kind::Startup => {
             let mut d = startup(flight, id, r.time_budget_s);
@@ -1162,14 +1221,14 @@ pub fn score(flight: &Flight, mission: &Value, airbases: &[Value]) -> Result<Deb
         Kind::Range { air_kills, ground_kills } => range(flight, id, [*air_kills, *ground_kills], r.time_budget_s),
         Kind::Lesson { calls, .. } => lesson(flight, id, mission, airbases, &r, calls)?,
     };
-    d.goals = r.goals;
+    d.goals = r.goals.clone();
     d.combat = combat_log::count(&flight.events);
     if let Some(reason) = failed {
         d.fail_first(reason);
     }
     let s = &flight.samples;
     for e in &flight.events {
-        let Some(id) = hard_fail(std::slice::from_ref(e)) else { continue };
+        let Some(id) = fails(e) else { continue };
         d.faults.push(fault(s, sample_of(s, e), id));
     }
     // Each fault once, at its first time.
@@ -1214,6 +1273,8 @@ pub struct Now {
     pub heading: f64,
     /// The tower's clearances so far.
     pub cleared: Cleared,
+    /// The time since each of WARNINGS was heard out, s: None not said, below 0 while it waits its turn or is spoken.
+    pub warned: [Option<f64>; WARNINGS.len()],
 }
 
 /// The tower's clearances a flight holds: each stays valid once given. A call asked and answered "hold position"
@@ -1290,22 +1351,32 @@ impl Watch {
 
     /// The fail reason of this moment, or None: ejected, crashed, any damage (0..1), on the ground off the
     /// pavement at the jet's centre (`x`, `y` in the engine frame), or a phase of the rules' `clearances` without
-    /// the tower's clearance (`clearance`).
+    /// the tower's clearance (`clearance`). A lesson that forgives waits WARNED_S from the end of the reason's warning;
+    /// what was put right by then (cleared, the engine off) fails nothing.
     pub fn check(&mut self, s: &Now) -> Option<Why> {
+        let why = self.broken(s)?;
+        let warned = WARNINGS.iter().position(|w| w.0 == why).and_then(|i| s.warned[i]);
+        (!self.rules.forgives || warned.is_none_or(|t| t >= WARNED_S)).then_some(why)
+    }
+
+    /// The rule broken at this moment (`check`).
+    fn broken(&mut self, s: &Now) -> Option<Why> {
         let Now { on_ground, x, y, crashed, damage, ejected, .. } = *s;
         if on_ground && self.spot.is_none() {
             self.spot = Some([x, y]);
         }
         if ejected {
             Some(Why::Ejected)
-        } else if s.fault.is_some() {
-            s.fault
+        } else if let Some(fault) = s.fault.filter(|f| self.rules.fails(*f)) {
+            Some(fault)
         } else if crashed {
             Some(Why::Crash)
         } else if damage > 0.0 {
             Some(Why::Damage)
         } else if on_ground && !self.base.paved([x, y], sim_bases::PAVEMENT_MARGIN_M) {
-            Some(Why::OffPavement)
+            // A forgiving lesson's jet that rolled off its stand without taxi clearance: the clearance is what it lacked.
+            let uncleared = self.rules.forgives && self.rules.clearances.contains(&"taxi") && !s.cleared.taxi;
+            Some(if uncleared { Why::NoTaxiClearance } else { Why::OffPavement })
         } else if self.wrong_roll(s) {
             Some(Why::WrongRunway)
         } else {
@@ -1357,13 +1428,14 @@ impl Watch {
     }
 
     /// The phase done without its clearance (training.md §3.3): the engine turning (ENGINE_TURNING_RPM) without
-    /// start-up clearance; on the ground TAXI_MOVED_M from the spot without taxi clearance; on the mission's runway
-    /// end's heading (`aligned`, anywhere along it) past the holding point without line-up or take-off clearance; so
-    /// faster than ROLL_START_KT without take-off clearance.
+    /// start-up clearance; on the ground TAXI_MOVED_M (a lesson: LESSON_MOVED_M) from the spot without taxi clearance; on
+    /// the mission's runway end's heading (`aligned`, anywhere along it) past the holding point without line-up or
+    /// take-off clearance; so faster than ROLL_START_KT without take-off clearance.
     fn clearance(&self, s: &Now) -> Option<Why> {
         let need = |k: &str| self.rules.clearances.contains(&k);
         let c = s.cleared;
-        let moved = self.spot.is_some_and(|p| (s.x - p[0]).hypot(s.y - p[1]) > TAXI_MOVED_M);
+        let limit = if self.rules.forgives { LESSON_MOVED_M } else { TAXI_MOVED_M };
+        let moved = self.spot.is_some_and(|p| (s.x - p[0]).hypot(s.y - p[1]) > limit);
         // Entered: lined up on the mission's end and past the holding point, HOLDING_POINT_MARGIN_M short of the
         // lineup point at most (Nevatim's holding point is the runway's end itself, on the centreline).
         let on_runway = self.runway.is_some_and(|(i, k)| {
@@ -3262,6 +3334,7 @@ mod tests {
             goals: vec![],
             checklist: vec![],
             clearances: vec![],
+            forgives: true,
         };
         let calls = vec!["fingertip:0".to_string(), "line_abreast:0".to_string(), "startup".to_string()];
         // 40 s at 10 m, 40 s at 30 m (after the turn), 30 s at 600 m in trail (in position never: none counted after
@@ -4590,6 +4663,125 @@ mod tests {
         assert_eq!(bare.runs.iter().map(|r| PHASES[r.0]).next_back(), Some("airborne"));
     }
 
+    /// A lesson that forgives takes a switch that did nothing and has LESSON_MOVED_M to stop a roll without
+    /// clearance; a hot start fails it, and a check ride fails on each.
+    #[test]
+    fn a_lesson_forgives_a_refused_switch_and_a_short_roll() {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
+        let open = |m: &str| Watch::open(&data.join(format!("missions/{m}.json")), &data.join("airbases")).unwrap();
+        for jet in ["f16d", "f16i", "f35i", "f15i", "f15c"] {
+            let (lesson, ride) = (format!("{jet}_ground_taxi"), format!("{jet}_ground_check"));
+            let (mut w, mut c) = (open(&lesson), open(&ride));
+            assert!(w.rules.forgives && !c.rules.forgives, "{jet}");
+            let path = w.base.runways[0].clone();
+            let p = [path.ends[0][0] + 200.0 * path.dir(0)[0], path.ends[0][1] + 200.0 * path.dir(0)[1]];
+            // Across the runway's heading, so no line-up rule plays: the pavement under the jet is all that matters.
+            let heading = path.heading(0) + 90.0;
+            let start = Cleared { start: true, ..Cleared::default() };
+            let at = |m: f64| Now {
+                on_ground: true,
+                x: p[0] + m * path.dir(0)[0],
+                y: p[1] + m * path.dir(0)[1],
+                heading,
+                rpm: 60.0,
+                cleared: start,
+                ..Default::default()
+            };
+            assert_eq!((w.check(&at(0.0)), c.check(&at(0.0))), (None, None));
+            for f in REFUSED {
+                let fault = Some(f);
+                assert_eq!(w.check(&Now { fault, ..at(0.0) }), None, "{jet} {f:?}");
+                assert_eq!(c.check(&Now { fault, ..at(0.0) }), fault, "{ride} {f:?}");
+            }
+            let hot = Now { fault: Some(Why::HotStart), ..at(0.0) };
+            assert_eq!(w.check(&hot), Some(Why::HotStart));
+            assert_eq!(w.check(&at(55.0)), None, "{jet}: room to stop");
+            assert_eq!(c.check(&at(25.0)), Some(Why::NoTaxiClearance));
+            assert_eq!(w.check(&at(61.0)), Some(Why::NoTaxiClearance));
+            // Off the pavement: for want of the clearance until it is given, then for the pavement.
+            let sand = Now { x: p[0] + 1.0e5, ..at(0.0) };
+            assert_eq!((w.check(&sand), c.check(&sand)), (Some(Why::NoTaxiClearance), Some(Why::OffPavement)));
+            let cleared = Cleared { taxi: true, ..start };
+            assert_eq!(w.check(&Now { cleared, ..sand }), Some(Why::OffPavement));
+            // The fail waits for its warning: queued or spoken, then WARNED_S; put right by then, it fails nothing.
+            let (roll, turn) = (at(61.0), Now { cleared: Cleared::default(), ..at(0.0) });
+            for (t, waits) in [(-1.0, true), (WARNED_S - 0.1, true), (WARNED_S, false)] {
+                let warned = [Some(t); WARNINGS.len()];
+                for (s, why) in
+                    [(&roll, Why::NoTaxiClearance), (&sand, Why::NoTaxiClearance), (&turn, Why::NoStartClearance)]
+                {
+                    assert_eq!(w.check(&Now { warned, ..*s }), (!waits).then_some(why), "{jet} {t}");
+                }
+                assert_eq!(w.check(&Now { warned, cleared, ..roll }), None);
+                assert_eq!(c.check(&Now { warned, ..roll }), Some(Why::NoTaxiClearance), "{ride} waits for nothing");
+                assert_eq!(
+                    w.check(&Now { warned, crashed: true, ..roll }),
+                    Some(Why::Crash),
+                    "a crash waits for nothing"
+                );
+            }
+        }
+    }
+
+    /// Only lessons 1.2 to 1.4 forgive (course.json `forgives`); every other lesson fails at once, warned or not: on a
+    /// refused switch, TAXI_MOVED_M from the spot, the engine turning, and off the pavement for the pavement.
+    #[test]
+    fn the_other_lessons_forgive_nothing() {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
+        let mut forgiving = vec![];
+        let mut judged = 0;
+        for (p, phase) in course::course().phases.iter().enumerate() {
+            for (l, lesson) in phase.lessons.iter().enumerate() {
+                let key = course::course().key(p, l);
+                if lesson.forgives {
+                    forgiving.push(key);
+                    continue;
+                }
+                for m in lesson.missions.values().filter_map(Value::as_str) {
+                    let mut w = Watch::open(&data.join(format!("missions/{m}.json")), &data.join("airbases")).unwrap();
+                    assert!(!w.rules.forgives, "{m}");
+                    let r = w.base.runways[0].clone();
+                    let at = |d: f64| Now {
+                        on_ground: true,
+                        x: r.ends[0][0] + (200.0 + d) * r.dir(0)[0],
+                        y: r.ends[0][1] + (200.0 + d) * r.dir(0)[1],
+                        heading: r.heading(0) + 90.0,
+                        cleared: Cleared { start: true, ..Cleared::default() },
+                        warned: [Some(-1.0); WARNINGS.len()],
+                        ..Default::default()
+                    };
+                    assert_eq!(w.check(&at(0.0)), None, "{m}");
+                    for f in REFUSED {
+                        assert_eq!(w.check(&Now { fault: Some(f), ..at(0.0) }), Some(f), "{m}");
+                    }
+                    let sand = Now { x: 0.0, y: 0.0, ..at(0.0) };
+                    assert_eq!(w.check(&sand), Some(Why::OffPavement), "{m}");
+                    if w.rules.clearances.contains(&"startup") {
+                        let turn = Now { rpm: ENGINE_TURNING_RPM, cleared: Cleared::default(), ..at(0.0) };
+                        assert_eq!(w.check(&turn), Some(Why::NoStartClearance), "{m}");
+                    }
+                    if w.rules.clearances.contains(&"taxi") {
+                        assert_eq!(w.check(&at(TAXI_MOVED_M + 1.0)), Some(Why::NoTaxiClearance), "{m}");
+                        judged += 1;
+                    }
+                }
+            }
+        }
+        assert_eq!(forgiving, ["ground.engine", "ground.taxi", "ground.night"]);
+        assert!(judged > 0);
+    }
+
+    /// The recording of a lesson scores as its live check: a refused switch is no fail reason.
+    #[test]
+    fn a_lessons_score_forgives_a_refused_switch() {
+        let press = |f: &str| json!({"t": 5.0, "event": "checklist", "step": "avionics", "fault": f});
+        let text = |f: &str| with(&takeoff(CLEAN).0, &[press(f)]);
+        let d = scored(&text("avionics_early"), "f16i_ground_taxi");
+        assert!(!d.reasons.contains(&Why::AvionicsEarly) && d.faults.iter().all(|f| f.id != Why::AvionicsEarly));
+        assert_eq!(scored(&text("hot_start"), "f16i_ground_taxi").reasons[0], "hot_start");
+        assert_eq!(scored(&text("avionics_early"), "f16i_ground_check").reasons[0], "avionics_early");
+    }
+
     #[test]
     fn next_time_names_the_step_never_reached() {
         let d = |reason: &'static str| Debrief {
@@ -4602,7 +4794,10 @@ mod tests {
         };
         assert_eq!(d("no_liftoff").next().map(|n| n.0), Some("next_liftoff"));
         assert_eq!(d("no_start").next().map(|n| n.0), Some("next_start"));
-        assert_eq!(d("no_taxi_clearance").next().map(|n| n.0), Some("next_clearance"));
+        assert_eq!(d("no_start_clearance").next().map(|n| n.0), Some("next_start_clearance"));
+        assert_eq!(d("no_taxi_clearance").next().map(|n| n.0), Some("next_taxi_clearance"));
+        assert_eq!(d("no_runway_clearance").next().map(|n| n.0), Some("next_clearance"));
+        assert_eq!(d("hot_start").next().map(|n| n.0), Some("next_hot_start"));
     }
 
     /// A lesson's item below average carries the course's comment, tip and place; one above average its comment only.

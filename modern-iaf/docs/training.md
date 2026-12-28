@@ -134,9 +134,16 @@ answers so far (`Cleared::of`, the same state the radio menu lists its calls fro
 | phase | detected when | cleared by | reason | the tower |
 |---|---|---|---|---|
 | `startup` | the engine turning: RPM 5 % or more (`ENGINE_TURNING_RPM`; a cold engine reads 0, the starter cranks it to 20 %) | "cleared to start" | `no_start_clearance` | "Kidon 1, engine start without clearance" / "כידון 1, התנעה ללא אישור" |
-| `taxi` | on the ground, the jet's centre more than 10 m from where it first stood (`TAXI_MOVED_M`, inferred: more than brake creep or the start's jolt) | "taxi to runway …" | `no_taxi_clearance` | "Kidon 1, taxi without clearance" / "כידון 1, הסעה ללא אישור" |
+| `taxi` | on the ground, the jet's centre more than 10 m from where it first stood (`TAXI_MOVED_M`, inferred: more than brake creep or the start's jolt); in lessons 1.2 to 1.4, 60 m (`LESSON_MOVED_M`): a jet with its brake off rolls at idle, 30 m in about 8 s, and the instructor's call to brake needs its time (rolled off the pavement before that, it fails with this reason too) | "taxi to runway …" | `no_taxi_clearance` | "Kidon 1, taxi without clearance" / "כידון 1, הסעה ללא אישור" |
 | `takeoff`: entering the runway | on the ground, the centre within half the width of the mission's runway's centreline (the airbase file) | "line up …" or "cleared for take-off" | `no_runway_clearance` | "Kidon 1, runway entry without clearance" / "כידון 1, כניסה למסלול ללא אישור" |
 | `takeoff`: the roll | on that runway faster than 30 kt (`ROLL_START_KT`, the roll's start in §3.2) | "cleared for take-off" | `no_takeoff_clearance` | "Kidon 1, take-off without clearance" / "כידון 1, המראה ללא אישור" |
+
+Each reason has its own "Next time" in the debrief (`Debrief::next`): the start-up and the taxi say which call to make
+and that the parking brake stays on until the answer.
+
+Lessons 1.2 to 1.4 carry `"forgives": true` in `course.json`: they alone have the 60 m, go on after a switch that did
+nothing (§7.1), and wait with `no_start_clearance` and `no_taxi_clearance` until 5 s (`WARNED_S`) after the instructor's
+warning (`WARNINGS`, §16.4) has been heard out. Cleared by then, nothing fails. Every other lesson fails at once.
 
 A call asked and answered "hold position" clears nothing; the answer is decided at the pick, so no call is pending.
 A clearance stays valid afterwards (a restart needs no new start-up call). The player reads each clearance back in the
@@ -331,11 +338,15 @@ briefing's How and the Keys screen list the keys. The F-16s' canopy step is its 
 commands 210, 211 and 213–215; `iaf-sim own` refuses a key bound twice) and a click on its switch in the 3D cockpit
 ([cockpit.md](cockpit.md) §5.2). The flight model takes each step
 (`Start::press` in `crates/iaf-flight/src/sixdof/start.rs`, `IafFlight.start_step`); a step out of order has its
-consequence and returns a fault, which ends the mission at once as a Fail with that fault first (§3.0).
+consequence and returns a fault, which ends the mission at once as a Fail with that fault first (§3.0). Lessons
+1.2 to 1.4 go on after a step that did nothing (`training::REFUSED`: no power for the starter, the avionics
+or the INS, the F-15s' JFS handle with its switch off or its accumulators empty, the starter above 20 % RPM, the
+F-35I's engine before the IPP): the switch goes back, the notebook shows the fault until the next switch that works.
+A hot start fails them, and every other lesson fails on every fault.
 
 The idle step has no key (the user, 2026-11-09): moving the throttle up from OFF, by its keys or the axis, is the step,
 as the real throttle's idle-cutoff detent, once the starter step (JFS / IPP) is done (before it the throttle moves
-alone and starts nothing). OFF is the throttle's bottom (2 % allowed for a lever's noise); a lever already up goes to OFF first. The briefing's How names the Throttle idle key (record 7, the 1 key) on that line (the user, 2026-11-09: "we have 1 for throttle"); the axis, the 0 key (Throttle up 5 %) and the 1 key all make the step (the 1 key sets the throttle to idle, which is OFF, so the key itself takes the step at OFF);
+alone and starts nothing). OFF is the throttle's bottom (2 % allowed for a lever's noise), and the step is taken past 5 %, so a lever that jitters at the bottom takes none; a lever already up goes to OFF first, also one left up by the flight before: a ground start reads it anew. The briefing's How names the Throttle idle key (record 7, the 1 key) on that line (the user, 2026-11-09: "we have 1 for throttle"); the axis, the 0 key (Throttle up 5 %) and the 1 key all make the step (the 1 key sets the throttle to idle, which is OFF, so the key itself takes the step at OFF);
 The step reaches the flight model and the recording as the key did (`sim_flight.gd _throttle_step`), so the scorer
 reads the same `checklist` event. The throttle goes back to OFF by its own key, Throttle OFF (§7.2).
 
@@ -633,7 +644,7 @@ edge, the text right to left.
 | tab (English / Hebrew) | the page | from |
 |---|---|---|
 | LESSON / תרגול (a course lesson only, its first tab; Approvals A134) | "LESSON 1.2 · F-16I": the lesson's steps in order, each with what to wait for in grey; each diagram a step names drawn in the notebook's ink (`menu/diagram.gd`, §16.5) with its points' table; then the lesson's graded items with their standards. No current-step band; a start-up lesson opens on CHECKLIST, the tab after it | the lesson file's `lesson_tab` and `diagrams` (§16), the course's items (§13), through `IafTraining.course` |
-| CHECKLIST / בד"ח | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged until its section opens in its phase, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); a start-up lesson's tower call above it |
+| CHECKLIST / בד"ח | the jet's checklist card (§12), section by section: each item's line, how to do it (`how`: the clicks, the waits), its switch and place (`where`); the items whose check holds ticked (a switch back off unticks its item, [cockpit.md](cockpit.md) "Both ways"), ○ on an item read and acknowledged until its section opens in its phase, the item to do now on a yellow band with ▶ (◀ in Hebrew), a refused step's fault in red under it | the jet's card, `data/checklists` (§12); the tower's start-up call above it in a start-up mission and in a course lesson that asks for it |
 | TAXI / T-O / הסעה / המראה | the radio calls, the taxi and the take-off as numbered steps, the runway's designator, heading, length and elevation | the take-off mission's `training.steps` (§8) of the flight's base (else its jet); the base's airbase file |
 | RADIO / קשר | the callsign, the base's frequencies (name, MHz, VHF / UHF), the five calls with the frequency to call on and the tower's answer | `data/notebook.json` `radio` and `calls`; the call names are the radio menu's (`sim_flight.gd` `ITEMS`) |
 | LANDING / נחיתה | the call, the gear, the final's AOA, the touchdown, the throttle to OFF on the spot | `data/notebook.json` `pages.<f16 / f35i / f15i / f15c>.landing` |
@@ -1336,6 +1347,8 @@ engine (§17.2, with its figures).
 | `climb_out` | in the air past the threshold, climbing |
 | `slowed` | on the ground on the runway, slowed to taxi speed |
 | `parked` | on the ground, stopped at the spot the flight started from |
+| `rolling` | on the ground, moving (1 kt or more) |
+| `starting` | the card's main power ticked, or the engine turning at 1 % RPM or more (the F-15s' JFS turns it with the generators off) |
 | `engine_off` | the engine stopped (below 1 % RPM) |
 | `power_off` | no electrical power: the jet dark |
 | `item:<id>` | the checklist card's item `<id>` ticked (§12) |
@@ -1384,6 +1397,13 @@ spot, the wind calm, the sky clear:
 | 1.3 Taxi and radio | 08:00 | the start-up, BEFORE TAXI, AFTER LANDING and the shutdown | start-up, taxi | `parked`, `engine_off`, `power_off` |
 | 1.4 At night | 21:00 | 1.3's with the night lighting (F-16s and F-15I: `interior_lights`; F-35I: `hmd_night` in place of `hmd`) | start-up, taxi | `parked`, `engine_off`, `power_off` |
 | 1.5 Check ride 1 | 08:00 | 1.3's with BEFORE TAKEOFF | start-up, taxi, line-up | `parked`, `engine_off`, `power_off` |
+
+In 1.2 to 1.4 the instructor warns before a clearance rule ends the lesson, each time (`before`, §17.1): with the main
+power on or the engine turning and no start-up clearance (`early_start`), and as the jet starts to roll without the taxi clearance
+(`rolling_early`). The jet starts with its parking brake on (the F-15I's BRAKE HOLD) and rolls at idle without it, so
+the order everywhere, in the calls, the briefing, the Lesson tab and the card's lines, is the taxi light, the tower,
+then the brake; the notebook rings the brake only once the tower has cleared the taxi. 1.3 and 1.4 name the light-off
+RPM again. The notebook's CHECKLIST page opens with the tower's start-up call, as in the start-up missions.
 
 Lesson 1.2's briefing (a ground lesson's eight sections) and its calls (each naming the next card step and how it is
 done) are as built (Approvals A142; the user, 29 November 2026).

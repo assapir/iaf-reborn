@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Lessons 1.2 to 1.4 warn before they fail (2026-12-28; [training.md](training.md) §3.3, §7.1, §16.4):** the taxi call
+  comes before the brake's release in every text, as the jet rolls at idle; the instructor warns of a start or a roll
+  without clearance and the fail waits until 5 s after that warning, a roll has 60 m to stop, a switch that did nothing
+  ends nothing, and the debrief says what to do next time. `test_taxi_lesson.gd` flies lesson 1.3 to the instructor's
+  word in each jet.
 - **The F-16s' wingtip missiles on their rails (2026-12-28; [data-formats.md](data-formats.md) §3):** on the Barak and
   the Sufa the missiles of stations 1 and 9 ride the outer side of the wingtip rail, level with the wing, in flight, on
   the AI's jets, in the Hangar and on the Loadout screen. The F-35I's AIM-9X on 1 / 11 hangs under its pylon by its

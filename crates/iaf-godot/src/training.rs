@@ -58,7 +58,7 @@ impl IafTraining {
     /// nothing failed: `now` = {on_ground, x, y (the jet's centre in the engine frame, m), crashed, damage (0..1),
     /// ejected, fault (a start-up checklist step's fault id, IafFlight.start_step), rpm (%), speed_kt, heading (deg,
     /// the engine frame's), answers (the tower's answer templates so far), hot (the flight started with the engine
-    /// running)}. The first reason sticks.
+    /// running), heard (instructor_calls.gd heard)}. The first reason sticks.
     #[func]
     fn check(&mut self, now: VarDictionary) -> GString {
         let n = now_of(&now);
@@ -255,6 +255,7 @@ fn list(now: &VarDictionary, key: &str) -> Vec<String> {
 fn now_of(now: &VarDictionary) -> Now {
     let f = |k: &str| now.get(k).and_then(|v| v.try_to::<f64>().ok()).unwrap_or(0.0);
     let b = |k: &str| now.get(k).and_then(|v| v.try_to::<bool>().ok()).unwrap_or(false);
+    let heard = now.get("heard").and_then(|v| v.try_to::<VarDictionary>().ok()).unwrap_or_default();
     Now {
         on_ground: b("on_ground"),
         x: f("x"),
@@ -267,6 +268,7 @@ fn now_of(now: &VarDictionary) -> Now {
         speed_kt: f("speed_kt"),
         heading: f("heading"),
         cleared: training::Cleared::of(&list(now, "answers"), b("hot")),
+        warned: training::WARNINGS.map(|(_, call)| heard.get(call).and_then(|v| v.try_to::<f64>().ok())),
     }
 }
 

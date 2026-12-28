@@ -35,6 +35,8 @@ const LOW_FT: f64 = 300.0;
 const CLIMB_FPM: f64 = 300.0;
 /// Slowed on the runway: at most this, kt (inferred: taxi speed plus a margin).
 const SLOWED_KT: f64 = 40.0;
+/// The engine turns: 1 % RPM, which the F-15s' JFS reaches about 3 s before ENGINE_TURNING_RPM (training.rs).
+const STARTING_RPM: f64 = 1.0;
 /// At a steerpoint: within 1 NM of it, m (inferred: the HUD's steering turns the jet to the next leg about there).
 const STEER_M: f64 = 1_852.0;
 
@@ -69,6 +71,11 @@ pub enum Test {
     Slowed,
     /// On the ground, stopped at the spot the flight started from.
     Parked,
+    /// On the ground, moving.
+    Rolling,
+    /// The start-up begun: the main power on, or the engine turning (an F-15's JFS turns it with the generators off),
+    /// from STARTING_RPM, before the clearance rule (training.rs ENGINE_TURNING_RPM).
+    Starting,
     /// The engine stopped.
     EngineOff,
     /// No electrical power: the jet dark.
@@ -126,6 +133,8 @@ impl Test {
             "climb_out" => Test::ClimbOut,
             "slowed" => Test::Slowed,
             "parked" => Test::Parked,
+            "rolling" => Test::Rolling,
+            "starting" => Test::Starting,
             "engine_off" => Test::EngineOff,
             "power_off" => Test::PowerOff,
             "airborne" => Test::Airborne,
@@ -508,6 +517,8 @@ impl Calls {
             Test::Parked => {
                 s.on_ground && stopped && self.spot.is_some_and(|p| (s.x - p[0]).hypot(s.y - p[1]) <= PARKED_M)
             }
+            Test::Rolling => s.on_ground && !stopped,
+            Test::Starting => s.rpm >= STARTING_RPM || s.items.iter().any(|i| i == "main_power"),
             Test::EngineOff => !s.engine_on,
             Test::PowerOff => s.power == 0,
             Test::Item(id) => s.items.contains(id),
@@ -1081,6 +1092,37 @@ mod tests {
                 assert_eq!(early(&off), 1, "off again");
                 assert_eq!(early(&Now { power: 1, on_ground: true, ..step.clone() }), 0);
                 assert_eq!(early(&off), 0, "{jet} {lesson}: after the step the power off is the lesson's");
+            }
+        }
+    }
+
+    /// Phase 1's warnings before a clearance rule ends the lesson: the power on without the start-up clearance, a roll
+    /// without the taxi's (each time it starts to roll); none once the tower has cleared it.
+    #[test]
+    fn a_lesson_warns_before_a_phase_without_clearance() {
+        use crate::training::Cleared;
+        for jet in ["f16d", "f16i", "f35i", "f15i", "f15c"] {
+            for lesson in ["ground.engine", "ground.taxi", "ground.night"] {
+                let mut c = Calls::open(lesson, jet, &ramon(), "", false).unwrap();
+                let mut said = |n: &Now, id: &str| c.tick(n).iter().filter(|s| s.call == id).count();
+                let cold = Now { on_ground: true, ..Now::default() };
+                let power = Now { items: vec!["main_power".into()], ..cold.clone() };
+                let roll = Now { speed_kt: 3.0, ..power.clone() };
+                assert_eq!(said(&cold, "early_start"), 0);
+                assert_eq!(said(&power, "early_start"), 1, "{jet} {lesson}");
+                let mut dark = Calls::open(lesson, jet, &ramon(), "", false).unwrap();
+                let turns = Now { rpm: STARTING_RPM, ..cold.clone() };
+                let early = |s: Vec<Said>| s.iter().filter(|s| s.call == "early_start").count();
+                assert_eq!((early(dark.tick(&cold)), early(dark.tick(&turns))), (0, 1), "{jet} {lesson}: no power on");
+                assert_eq!(said(&roll, "rolling_early"), 1, "{jet} {lesson}");
+                assert_eq!(said(&roll, "rolling_early"), 0, "once a roll");
+                assert_eq!(said(&power, "rolling_early"), 0);
+                assert_eq!(said(&roll, "rolling_early"), 1, "rolling again");
+                if lesson != "ground.engine" {
+                    let cleared = Cleared { start: true, taxi: true, ..Cleared::default() };
+                    assert_eq!(said(&Now { cleared, ..power.clone() }, "rolling_early"), 0);
+                    assert_eq!(said(&Now { cleared, ..roll.clone() }, "rolling_early"), 0, "{jet} {lesson}: cleared");
+                }
             }
         }
     }

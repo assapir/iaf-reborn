@@ -285,6 +285,8 @@ const INS_NAV := 3
 ## §7.1). The briefing names the Throttle idle key (record 7, the 1 key); OFF is the throttle's bottom, a lever's noise
 ## allowed.
 const THROTTLE_OFF := 0.02
+## Out of OFF past this: a lever resting near OFF that jitters by a percent takes no step (inferred).
+const THROTTLE_UP := 0.05
 ## The throttle last frame (-1 before the first: a lever already up at the start is no step).
 var _throttle_was := -1.0
 ## The 3D cockpit's start-up switches as last set from the flight model (_sync_switches): step id -> on.
@@ -320,6 +322,8 @@ static func create(h: Node) -> Node:
 
 func _ready() -> void:
 	host.radio.menu = true
+	if not host.start_airborne:
+		Joystick.last_throttle = 0  # a ground start's: a lever left forward by the flight before is read at once
 	var files: Array = MissionRuntime.mission_files(host.mission_id)
 	if not files.is_empty():
 		var sim: Dictionary = files[0].data.get("sim", {})
@@ -1093,6 +1097,7 @@ func _process(delta: float) -> void:
 			"heading": float(st.get("heading", 0.0)),
 			"answers": answers,
 			"hot": host.start_engine_on and not host.start_airborne,
+			"heard": instructor.heard() if instructor != null else {},
 		}
 		_wrong_runway(String(trainer.wrong_runway(now)))
 		_why = trainer.check(now)
@@ -1392,9 +1397,9 @@ func _set_switch(sw: String, want: int, id: String) -> void:
 	if fault != "":
 		e["fault"] = fault
 		_fault = fault
-		_fault_shown = fault
 	elif not on:
 		e["on"] = false
+	_fault_shown = fault  # a refused step's line goes with the next switch that works
 	if fault != "" or on != was or turned:
 		host._log_event(host._log_st, e)
 	if id == "canopy":
@@ -1612,10 +1617,12 @@ static func _has_glass(mi: MeshInstance3D) -> bool:
 
 
 ## The throttle up from OFF (its keys or the axis) takes the checklist's engine step once the starter step (JFS / IPP)
-## is done; before it the throttle moves alone.
+## is done; before it the throttle moves alone. Between THROTTLE_OFF and THROTTLE_UP it has not moved.
 func _throttle_step() -> void:
 	var thr := float(host.throttle)
-	var up := _throttle_was >= 0.0 and _throttle_was <= THROTTLE_OFF and thr > THROTTLE_OFF
+	if thr > THROTTLE_OFF and thr <= THROTTLE_UP:
+		return
+	var up := _throttle_was >= 0.0 and _throttle_was <= THROTTLE_OFF and thr > THROTTLE_UP
 	_throttle_was = thr
 	if up and _idle_step_due():
 		start_step(STEP_IDS.find("engine"), 1)
