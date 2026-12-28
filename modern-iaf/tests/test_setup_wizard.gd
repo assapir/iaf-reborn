@@ -130,7 +130,9 @@ func run() -> void:
 	w._on_back()
 	check(w.page == 0, "Back goes to Welcome")
 	w.show_page(2)
-	check(w.next_button.text == "התקנה" and not w.next_button.disabled, "Install waits for the button")
+	# Install is off while the steps do not fit the scratch folder's disk.
+	var fits: bool = w.room_low(w.free_gb(assets)) == ""
+	check(w.next_button.text == "התקנה" and w.next_button.disabled != fits, "Install waits for the button")
 	check(
 		(
 			w.rows.keys()
@@ -155,6 +157,7 @@ func run() -> void:
 		await process_frame
 	check(w.rows["sim-terrain"].state.text == "ירוץ", "an empty root: the terrain will run (the preview)")
 	await _include(w, assets)
+	_room(w)
 	# Two checks at once: the first is abandoned, and both answers are fetched (IafSetup keeps no stale job).
 	w._preview_sim()
 	w._preview_sim()
@@ -421,6 +424,14 @@ func _ready_made(w: Control) -> void:
 	check(not w._gb(w.S2_GB) in text, "and no Sentinel-2 download")
 	check(w._gb(all.need / 1e9) in w.room_low(6.0), "6 GB free: Install names the space: %s" % w.room_low(6.0))
 	check(w.room_low(all.need / 1e9) == "" and w.room_low(-1.0) == "", "enough, or not known: no line")
+	# A run that stopped: what it left on the disk is not asked for again.
+	for f in [
+		"converted/terrain/israel/.package_israel/part",
+		"converted/terrain/israel/.package_scenery/part",
+		"thirdparty/ambientcg/part"
+	]:
+		var left: float = all.need / 1e9 - _need_with(w, f, 100_000_000)
+		check(is_equal_approx(left, 0.1), "0.1 GB there already in %s: %.2f GB less" % [f, left])
 	var was_out: Array = w.excluded
 	w.excluded = was_out + ["sim-scenery", "sim-textures"]
 	w._show_facts()
@@ -443,6 +454,65 @@ func _ready_made(w: Control) -> void:
 	check(r.title.text == w.s("step_mapi2015-fetch") and "17.3" in r.sizes.text, "then the sheets' name and size")
 	w.ground = was
 	w.show_page(1)
+
+
+## Install is off only while the ticked steps do not fit: on with the space not known, for the front end's Update and
+## after a finished run; the window's focus checks again and keeps a line about something else and a run's end.
+func _room(w: Control) -> void:
+	var need: float = w.need_gb()
+	w._check_room(need - 0.1)
+	check(w.next_button.disabled and w.install_note.text == w.room_low(need - 0.1), "too little space: Install off")
+	for free in [need, -1.0]:
+		w._check_room(free)
+		check(not w.next_button.disabled and w.install_note.text == "", "%.1f GB free: Install on" % free)
+	w.then_front = true
+	w._check_room(0.0)
+	check(not w.next_button.disabled, "the front end's Update: no check here, also after it failed")
+	w.then_front = false
+	var fits: bool = w.room_low(w.free_gb(w.assets)) == ""
+	var on: Array = w.rows.keys().filter(func(id): return w.rows[id].include and w.rows[id].include.button_pressed)
+	w.log_view.text = "log"
+	w._check_room(0.0)
+	w.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(w.next_button.disabled != fits and (w.install_note.text == "") == fits, "focus: Install is checked again")
+	w._check_room(-1.0)
+	w._note("another line")
+	w.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(w.install_note.text == ("another line" if fits else w.room_low(w.free_gb(w.assets))), "focus: the line")
+	w._check_room(-1.0)
+	for why in ["", "sim-db: failed"]:
+		w.failed = why
+		w.finished = true
+		w._note("the run's end")
+		w.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+		check(w.finished and w.install_note.text == "the run's end", "focus: a run's end stays (%s)" % why)
+		check(not w.next_button.disabled, "a run's end: the button is on (%s)" % why)
+	w.failed = ""
+	w.finished = true
+	w.room_ok = false
+	w._update()
+	check(not w.next_button.disabled, "a finished run: Next is on without space")
+	w.finished = false
+	check(
+		(
+			w.log_view.text == "log"
+			and on == w.rows.keys().filter(func(id): return w.rows[id].include and w.rows[id].include.button_pressed)
+		),
+		"focus: the log and the ticks stay"
+	)
+	w.log_view.text = ""
+	w._check_room()
+
+
+## `path` under the scratch assets as a file of `size` bytes (sparse), the need without it, and the file gone again.
+func _need_with(w: Control, path: String, size: int) -> float:
+	var file: String = w.assets.path_join(path)
+	DirAccess.make_dir_recursive_absolute(file.get_base_dir())
+	FileAccess.open(file, FileAccess.WRITE).resize(size)
+	var need: float = w.need_gb()
+	DirAccess.remove_absolute(file)
+	DirAccess.remove_absolute(file.get_base_dir())
+	return need
 
 
 ## The Include ticks: a required row has none (an empty slot keeps the names in line), optional ones are on by default

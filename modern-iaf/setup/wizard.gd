@@ -60,6 +60,8 @@ var req_ok := false
 ## The Imagery page's free-space line, and whether the imagery fits (Next waits while it does not).
 var space_note: Label
 var space_ok := true
+## Whether the included steps fit (_check_room); Install is off while they do not.
+var room_ok := true
 ## The whole run's time left, under the status line while it runs ("all steps", or the step count unmeasured).
 var total_label: Label
 ## The Attributions, a modal dialog opened from Welcome (Esc or Close closes it).
@@ -347,8 +349,13 @@ func _show_facts() -> void:
 	)
 
 
+## IafSetup.sim_sizes for the steps included now. With everything built its estimate leaves a few MB: below 50 MB
+## nothing is needed, so that a full disk does not stop a finished setup.
 func _sizes() -> Dictionary:
-	return IafSetup.sim_sizes(assets, repo, SURVEY_ID, PackedStringArray(excluded))
+	var z := IafSetup.sim_sizes(assets, repo, SURVEY_ID, PackedStringArray(excluded))
+	for k in ["need", "need_required"]:
+		z[k] = 0 if z[k] < 50_000_000 else z[k]
+	return z
 
 
 ## What setup downloads for the imagery, in a card: the Survey of Israel over Israel, Sentinel-2 elsewhere, its sizes,
@@ -388,6 +395,24 @@ func need_gb(required := false) -> float:
 func room_low(free: float) -> String:
 	var need := need_gb()
 	return "" if free < 0 or free >= need else s("room_low") % [_gb(free), _gb(need)]
+
+
+## The Install page's room_low line for `free` GB, and Install off with it. Not for a run nobody chose the steps of
+## here (--install, the front end's Update): each step checks its own room.
+func _check_room(free := free_gb(assets)) -> void:
+	var low := "" if unattended or then_front else room_low(free)
+	room_ok = low == ""
+	_note(low)
+	_update()
+
+
+## Space freed outside the wizard: back in its window, Install is checked again. A line about something else stays.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and at() == "install" and not running and not finished:
+		var was := install_note.text if room_ok else ""
+		_check_room()
+		if room_ok:
+			_note(was)
 
 
 ## The Imagery page checks the free space (Welcome's free_low line; Next waits while short).
@@ -504,7 +529,7 @@ func _on_page(id: String) -> void:
 		_check_space()
 	if id == "install" and not running and not finished:
 		_plan_rows()
-		_note(room_low(free_gb(assets)))
+		_check_room()
 		_preview_sim()
 	if id == "done" and Settings.menu_entry and not Settings.bundled():
 		await get_tree().process_frame  # the page first: the script takes a moment
@@ -525,7 +550,7 @@ func _update() -> void:
 			next_button.disabled = not space_ok
 		"install":
 			next_button.text = s("next") if finished and failed == "" else s("install")
-			next_button.disabled = running
+			next_button.disabled = running or not (room_ok or (finished and failed == ""))
 			for id in rows:
 				rows[id].redo.disabled = running or id in excluded
 				rows[id].retry.disabled = running
@@ -823,7 +848,7 @@ func _on_include(id: String, on: bool) -> void:
 		excluded.append(id)
 	IafSetup.sim_save_excluded(assets, PackedStringArray(excluded))
 	_forget_run()
-	_note(room_low(free_gb(assets)))
+	_check_room()
 	rows[id].state.text = s("state_will_run") if on else s("state_excluded")
 	_update()
 	if not on and optional.get(id, {}).get("built", false):
@@ -869,9 +894,12 @@ func _remove_dialog() -> ConfirmationDialog:
 func remove_data(id: String, downloads: bool) -> void:
 	var res: Dictionary = IafSetup.sim_remove(assets, id, downloads)
 	var ok: bool = res.error == ""
-	_note(s("removed") % [s("step_" + id), _gb(res.freed / 1e9)] if ok else s("not_removed") % res.error)
 	_load_optional()
 	_show_sizes(id)
+	# What it freed may be enough for the other steps.
+	_check_room()
+	var line: String = s("removed") % [s("step_" + id), _gb(res.freed / 1e9)] if ok else s("not_removed") % res.error
+	_note(line if room_ok else line + "\n" + install_note.text)
 
 
 ## A ticked "Run again" makes a finished run installable again (the Install button comes back).
@@ -879,8 +907,7 @@ func _forget_run() -> void:
 	if finished and not running:
 		run = Run.IDLE
 		failed = ""
-		_note("")
-		_update()
+		_check_room()
 
 
 ## A failed step's "Report a problem": the crash page's prefilled GitHub issue (menu/crash_page.gd issue_link, the
@@ -893,10 +920,9 @@ func report_url(id: String) -> String:
 
 
 func _run(redo: PackedStringArray) -> String:
-	# Not for a run nobody chose the steps of here (--install, the front end's Update): each step checks its own room.
-	var low := "" if unattended or then_front else room_low(free_gb(assets))
-	if low != "":
-		return low
+	_check_room()
+	if not room_ok:
+		return install_note.text
 	# A run asks the package's server first again, also after one that went on to the sheets.
 	_load_ground()
 	for id in rows:

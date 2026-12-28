@@ -94,8 +94,10 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
    built, so a code change rebuilds the theatre with no download; the test `a_built_theatre_fetches_nothing`).
    The check only looks at files: it reads the airbases' layouts in the checkout the wizard runs from, whatever the
    working folder (`terrain_fetch_reads_the_repo_given_and_writes_nothing`).
-   When the steps included do not fit the free space, a line says how much setup needs, Install does not start, and
-   unticking an optional step (or freeing space) lets it. The front end's Update and `--setup --install` skip this check.
+   When the steps included do not fit the free space, a line says how much setup needs, Install is off, and
+   unticking an optional step (or freeing space, then coming back to the window) turns it on.
+   The space counts only what is still missing: what a stopped run left on the disk, and a built step, need none. With the
+   free space not known Install stays on. The front end's Update and `--setup --install` skip this check.
    Under an optional step's name are its sizes: what it downloads ("Nothing to download"
    when `assets/source` already holds its files) and what it takes on disk (measured when built, else about a full
    build's size). The choice is remembered at once in `assets/converted/modern-iaf/setup.json` (`{"excluded":
