@@ -5,7 +5,7 @@
 # shoot cue; the WARNING CAUTION knob's day and night modes; LT TEST; the BIT
 # indicator with the HUD failed; READY out with the utility system's circuit A lost; LOW ALT by the LAW height, CAN
 # UNLKD, AMAD FIRE and BURN THRU by FIRE EXT's TEST, the FLAP lights by the flaps; the oxygen gauge and OXY LOW;
-# the canopy bow's mirrors.
+# the canopy bow's mirrors; the painted parts' own baked light and the round gauges' glass.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_f15i_lights.gd --log-file <temp>
 extends "res://tests/test_mvp.gd"
@@ -38,6 +38,7 @@ func run() -> void:
 	w = tv.weapons
 	check(c.mpd != null and c3d != null and c.power == 2, "the 3D cockpit, powered, with its displays")
 	if c.mpd != null and c3d != null:
+		_finish()
 		_bow_mirrors()
 		await _panel()
 		await _ready_light()
@@ -48,6 +49,22 @@ func run() -> void:
 		await _oxygen()
 		await _failures()
 	s.mpd_frame = false
+
+
+## The finish (docs/f15i.md §4.1): the painted parts take their baked light and not the canopy's; the gauges' glasses.
+func _finish() -> void:
+	var glasses := 0
+	var painted := 0
+	for mi: MeshInstance3D in c3d.find_children("*", "MeshInstance3D", true, false):
+		for k in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(k) as BaseMaterial3D
+			if mat != null and mat.resource_name == "cockpit_baked":
+				painted += 1
+				check(mi.layers & c3d.CANOPY_LAYER == 0, "%s: no canopy light on the baked paint" % mi.name)
+				check(mat.emission_texture != mat.albedo_texture, "%s: its fill is its own picture" % mi.name)
+			elif mat != null and mat.resource_name == "gauge_glass":
+				glasses += mi.mesh.surface_get_arrays(k)[Mesh.ARRAY_INDEX].size() / 3 / 120
+	check(painted > 5 and glasses == 12, "%d painted parts, %d gauge glasses" % [painted, glasses])
 
 
 ## The bow's mirrors: the jet's picture taken from the middle mirror looks aft (the head behind it in the picture, its

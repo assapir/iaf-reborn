@@ -231,7 +231,7 @@ func _probe(tv: Node, dir: String) -> void:
 	)
 	var face: BaseMaterial3D = null
 	for m in c3d._night_mats:
-		if m.resource_name == "f15e_panel_face":
+		if m.resource_name == "cockpit_baked":
 			face = m
 	print("PROBE face albedo ", face.albedo_color, " emission ", face.emission, " op ", face.emission_operator)
 	var e := face.emission

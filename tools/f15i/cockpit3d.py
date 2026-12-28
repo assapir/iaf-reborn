@@ -38,6 +38,9 @@ _spec.loader.exec_module(f35)  # its builders only: its main() runs as a script 
 
 # What tools/f15c/cockpit3d.py (the F-15C Baz: this module with its own panel, consoles and places) sets for its jet.
 NAME, SHELL = "f15i", "cockpit_fg.glb"
+f35.ATLAS_GAIN = 2.2  # its paints reach the panel's mid grey (PAINT)
+f35.ROUGH_PX = 1024  # at 512 the glareshield's narrowest faces took their neighbours' gloss in the atlas: a blue glint of sky
+kit.FILL_SOFT = 0.5  # the shade stays in the corners and under the glareshield: at the Baz's 0.8 it lay over whole consoles
 OUT_DIR = sys.argv[sys.argv.index("--") + 1]
 PREVIEW = os.environ.get("PREVIEW", "")
 PRESENT_SCALE = f35.PRESENT_SCALE  # the cockpit-view model's half size about the eye (tools/f35i/bc.py)
@@ -146,26 +149,15 @@ STICK_DEG = 9.0  # its tilt at full deflection (inferred: the F-15's long-throw 
 THROTTLE_X = (-0.359, -0.285)
 THROTTLE_Y = 0.209
 THROTTLE_AFT, THROTTLE_AB = 0.051, 0.062
-DAY_FILL = 0.9
-# The main panel's face (build.py's FO-3 texture, under the glareshield where the sun does not reach) is lit by its own
-# fill: its texture is a PNG (glb_ktx2 keep_mats; as KTX2 the game loaded it as BC1 of dark linear texels, speckled
-# green), under a base colour factor FACE_FACTOR (linear) that keeps the night flood's level, and a day fill of
-# FACE_FACTOR's sRGB 0.33 × 1.85: its plain grey then 70 / 71 / 68 of 255 in the photo view, P1's 75th percentile
-# in the same regions within 5 (docs/f15i.md §4.1). The consoles' atlas (cockpit_baked), in the sun, at DAY_FILL
-# read pale grey with faint legends: the sun lights it already. The canopy jettison grip, in the shade under the left
-# sill, read a pale cream (146 / 127 / 90 of 255) at DAY_FILL (the tonemapper whitens a bright yellow); at 0.4 its
-# yellow has P1's hue (120 / 94 / 42, P1 220 / 182 / 78 in the sun).
+# The day's light (cockpit3d.gd _setup_canopy_light, _setup_light): the plain parts' fill, most of it through the canopy, and
+# the painted parts' baked with its shade (bake_fill). The canopy jettison grip, in the shade under the left sill, reads
+# a pale cream at the plain parts' (the tonemapper whitens a bright yellow); at 0.4 its yellow has P1's hue.
+DAY_FILL, CANOPY_LIGHT = 0.9, [0.2, 0.75]
+# The consoles' white print is a second layer over their faces, f15e_console_legend (console_legends; console_legend.png), so
+# that at night it glows (CONSOLE_GLOW x its texels) and the grey under it does not. FACE_FACTOR its base colour (linear).
 FACE_FACTOR = 0.09
-# The consoles' faces (panel/consoles.py's texture, a PNG as the main panel's, under FACE_FACTOR) in the sun: their own
-# day fill. At night only their legends glow (CONSOLE_GLOW × the white texels): a second layer over the faces,
-# f15e_console_legend (console_legends), draws the white print alone (console_legend.png); with the
-# glow on the faces themselves the panel grey glowed green too (26 / 63 / 35 of 255, the main panel 12 / 14 / 15).
-CONSOLE_FILL = 1.85  # the main panel's (one paint, inferred): at 0.6 the plain grey read 24-32 of 255, the panel 56-62
 CONSOLE_GLOW = [0.18, 0.6, 0.25]
-DAY_FILLS = {"f15e_panel_face": 1.85, "f15e_console_face": CONSOLE_FILL, "f15e_console_legend": CONSOLE_FILL,
-             "cockpit_baked": 0.5, "jett_yellow": 0.4,
-             "jett_yellow_dim": 0.4,
-             "jett_yellow_top": 0.4}
+DAY_FILLS = {"cockpit_baked": 0.95, "f15e_console_legend": 1.85, "jett_yellow": 0.4, "jett_yellow_dim": 0.4, "jett_yellow_top": 0.4}
 NIGHT_FLOOD = 0.4
 FLOOD_RGB = (0.92, 0.96, 1.0)  # as the F-35I's neutral white (MIL-STD-3009's white; the F-15I's own tint open)
 
@@ -245,13 +237,18 @@ class Mats(f35.Mats):
 
 
 def jet_materials(m, flat):
-    """The seat's and the footwell's (the Baz has its own): all in the well's own bake."""
+    """The seat's and the footwell's, and the round gauges' glass (the Baz has its own)."""
     k = 1.0 if PREVIEW else PRESENT_SCALE  # the export bakes the model at half size
+    m.gauge_glass = kit.material("gauge_glass", (0.0, 0.0, 0.0), roughness=0.06, alpha=0.02)
+    # The fasteners and the switches' levers as dull bare metal: a mirror of metal takes the sky's blue in the shade.
+    m.alu = kit.material("fastener", (0.072, 0.074, 0.078), roughness=0.34)
+    m.metal = kit.material("switch", (0.16, 0.16, 0.165), roughness=0.34)
     for name, colour, rough, wear, blotch in (
-            ("strip_grey", (0.0276, 0.0313, 0.0368), 0.50, 0.8, 0.5), ("heel", (0.050, 0.056, 0.064), 0.62, 1.0, 0.25),
+            ("strip_grey", (0.0116, 0.0131, 0.0155), 0.50, 0.8, 0.25), ("heel", (0.021, 0.0235, 0.027), 0.62, 1.0, 0.25),
+            ("wall_black", (0.018, 0.019, 0.021), 0.55, 1.0, 0.6),  # the side walls and sills (wall_lining)
             # the F-15's pan cushion: dark grey-green coated cloth; the webbing grey, the buckles
             # bare metal (docs/f15i.md §4.1)
-            ("cushion", (0.021, 0.026, 0.023), 0.62, 0.12, 0.35), ("webbing", (0.046, 0.048, 0.044), 0.90, 0.10, 0.3),
+            ("cushion", (0.0105, 0.013, 0.0115), 0.62, 0.12, 0.35), ("webbing", (0.028, 0.029, 0.027), 0.90, 0.10, 0.3),
             ("buckle", (0.110, 0.112, 0.115), 0.35, 0.4, 0.2)):
         setattr(m, name, painted_metal("well_" + name, colour, rough, wear, k, blotch))
 
@@ -283,9 +280,27 @@ def gauge(name, m, r, mats, ticks=12, needle=True, case=True):
     return parts
 
 
-KEEP_PNG = ("f15e_panel_face", "f15e_console_face", "f15e_console_legend", "f15e_glareshield_rim_lit", "f15e_mpd_top_lit",
-            "f15e_arch", "lever_grey", "well_baked")
+KEEP_PNG = ("f15e_console_legend", "f15e_arch", "lever_grey", "cockpit_baked")  # (BC1 shows its blocks in the dark paint)
 BAKE_ALSO = ()  # further materials (Mats' names) whose look goes into the atlas: a jet's own (the Baz's)
+GLASSES = []  # the round instruments' glasses: (name, frame, radius, height over the face), built last (glasses)
+
+
+def glasses(mats):
+    """A slightly domed glass on each round instrument: the game draws only what it reflects (cockpit3d.gd _setup_light)."""
+    n, rings = 24, (1.0, 0.72, 0.38)
+    for name, m, rad, d in GLASSES:
+        bm = bmesh.new()
+        top = bm.verts.new((0, 0, d + 0.10 * rad))
+        rows = [[bm.verts.new((q * rad * math.cos(2 * math.pi * k / n), q * rad * math.sin(2 * math.pi * k / n), d + 0.10 * rad * (1 - q * q)))
+                 for k in range(n)] for q in rings]
+        for a, b in zip(rows, rows[1:]):
+            for k in range(n):
+                bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])).smooth = True
+        for k in range(n):
+            bm.faces.new((rows[-1][k], rows[-1][(k + 1) % n], top)).smooth = True
+        f35._mesh("gglass_" + name, bm, mats.gauge_glass).matrix_world = m
+
+
 ANIMS = {}  # node -> [its parts, pivot (Blender, full size), the animation records (their axes glTF)]
 
 
@@ -449,6 +464,12 @@ def main_panel(mats):
            table=[[-100, 88], [-66.7, 122], [-33.3, 162], [-16.7, 200], [-8.33, 236], [0, 270], [8.33, 304],
                   [16.7, 340], [33.3, 378], [66.7, 418], [100, 452]], case=False)  # 1000 ft/min = 16.7 ft/s
     adi(fo3(308, 962, 0.012, "L"), 34 * px, mats, case=False)
+    # The round gauges' glasses, over their needles, as wide as the dials (build.py ROUND, DISCS).
+    for name, x, y, r, g, d in (("ASI", 234.5, 961, 24.8, "L", 0.012), ("ALT", 396, 960, 31, "L", 0.012), ("AOA", 232, 1038, 27, "L", 0.012),
+                                ("VVI", 312, 1038, 29.9, "L", 0.012), ("ADI", 308, 962, 27, "L", 0.0155), ("CLOCK", 734, 960, 32.7, "R", 0.012),
+                                ("CABIN", 741.5, 1048, 30.4, "R", 0.012), ("UTL", 979, 785, 16.3, "M0", 0.004), ("PC1", 959, 837, 14.6, "M0", 0.004),
+                                ("PC2", 1001, 837, 14.6, "M0", 0.004)):
+        GLASSES.append((name, fo3(x, y, d, g), r * px, 0.0038))
     # The right side: the clock (item 15), the cabin pressure altimeter (16), the engine monitor display (17, a lit
     # blank: its formats are not built), the fuel quantity indicator (18), the hydraulic pressure gauges (12).
     clock_m = fo3(734, 960, 0.012, "R")
@@ -882,6 +903,11 @@ def cast_rows(name, fname, band_mats, key="rows"):
         me.materials.append(mt)
     for f, k in zip(me.polygons, mat_ix):
         f.material_index = k
+    bm = bmesh.new()  # each paint an island of its own in the atlas: their border the mesh's, not a stair of texels
+    bm.from_mesh(me)
+    bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len({f.material_index for f in e.link_faces}) > 1])
+    bm.to_mesh(me)
+    bm.free()
     kit.scene().collection.objects.link(bpy.data.objects.new(name, me))
 
 
@@ -1399,7 +1425,7 @@ def consoles(mats):
             m = cpage(side, px, py, HOUSING_H if on_x else 0.0)  # (a control on a housing: on its top)
             if node and node in WIRED:
                 _wired(node, m, mats)
-            elif node and kind != "d":
+            elif node and kind != "d":  # (a dial: _part)
                 _control(node, kind, m, mats)
             else:
                 n += 1
@@ -1412,6 +1438,8 @@ def consoles(mats):
                 else:
                     bpy.context.view_layer.update()
                     printed(at, px, py, c[4], 4 * CS, mats.bow_print, "lbl_lens", tol=0.01)
+            if kind == "d":
+                GLASSES.append((node or f"sp{n}", m, c[5] * CS, 0.0056))
         if side == "right":  # the VTRS panel's MIN REMAIN window: its figures the game's
             readout("vtrs_min", cpage(side, 132, 517, 0.0032))
         bpy.context.view_layer.update()
@@ -1785,7 +1813,7 @@ def cushion(mats):
 
 def well(mats):
     """The seat's cushion and what closes the cockpit under the panel: the footwells, the floor between them, the stick's
-    housing and the lining of the seat's opening for it. A bake of their own (WELL, export)."""
+    housing and the lining of the seat's opening for it."""
     cushion(mats)
     footwells(mats)
     stick_box(mats)
@@ -1802,6 +1830,26 @@ def well(mats):
 
 
 painted_metal = kit.painted_metal
+
+
+# The side walls between the consoles and the sills, flat plates of ours by a few places measured in the shell (|x|, z m about
+# the eye, abeam it; the left wall's), the right wall's 8 mm nearer; the shell's own frames stand through them.
+WALL = ((0.5040, -0.395), (0.5115, -0.430), (0.5675, -0.525), (0.5980, -0.645))
+
+
+def wall_lining(mats):
+    """The side walls and the sills' tops in the atlas's worn black paint (P2: the tub and the sill black, scuffed), 2.5 mm in
+    front of the shell's, which carry FlightGear's photo, without shade."""
+    ahead = ((0.5260, -0.455, 0.018), (*WALL[2], 0.016), (*WALL[3], 0.007))  # past the canopy lower, and nearer toward the nose
+    for s, near in ((-1, 0.0), (1, 0.008)):
+        at = lambda x, z, y, dx=0.0: (s * (x - near + 0.007 * y - dx - 0.0025), y, z)
+        for k, (p, q) in enumerate(zip(WALL, WALL[1:])):
+            f35.sheet(f"lining{s}{k}", [at(*p, -0.62), at(*p, 0.42), at(*q, 0.42), at(*q, -0.62)][::s], mats.wall_black, 0.001)
+        for k, (p, q) in enumerate(zip(ahead, ahead[1:])):
+            f35.sheet(f"lining_ahead{s}{k}", [at(*p[:2], 0.42), at(*p[:2], 0.66, p[2]), at(*q[:2], 0.66, q[2]), at(*q[:2], 0.42)][::s],
+                      mats.wall_black, 0.001)
+        top = lambda y, d: (s * (0.463 - near + 0.045 * y + d), y, -0.368 - 0.074 * y + 0.35 * d)  # over the shut canopy's flange
+        f35.sheet(f"sill_cap{s}", [top(-0.42, 0.0), top(0.42, 0.0), top(0.42, 0.043), top(-0.42, 0.043)][::-s], mats.wall_black, 0.001)
 
 
 def bake_fill(objs):
@@ -1854,6 +1902,8 @@ def build_all(mats):
     stick(mats)
     tub(mats)
     well(mats)
+    wall_lining(mats)
+    glasses(mats)
     # The legends' text meshes: their coplanar fill triangles dissolved into ngons (the export triangulates them
     # again with fewer): the letters keep their shape at about half the triangles.
     import bmesh
@@ -1892,20 +1942,113 @@ def preview(path, mats):
     bpy.ops.render.render(write_still=True)
 
 
-# The parts (by their names) baked into an atlas of their own, with their shade in the fill (bake_fill); (): none (the Baz
-# bakes all its parts so).
-WELL = ("heel_", "rib_cover", "pedal", "stick_box", "seat_", "well_")
-WELL_PX, WELL_FILL = 1024, 0.7
+# The parts left nodes of their own: the stick's clearance is measured on the cushion (test_cockpit_view.gd).
+OWN_NODES = ("seat_cushion",)
+# The paint of each material in the atlas (kit.painted_metal, in its own colour): roughness, wear, how far its patches differ.
+# The wear stays light and the greys the photo's (docs/f15i.md §4.1 "The finish").
+_FACE, _HOOD, _DARK, _WALL = (0.60, 0.7, 0.25), (0.93, 0.25, 0.5), (0.55, 0.5, 0.4), (0.62, 0.9, 0.5)
+WEAR = {"f15e_panel_face": _FACE, "f15e_console_face": _FACE, "f15e_panel_side": (0.55, 0.9, 0.4), "f15e_screen": _DARK, "f15e_ufc_bar": _DARK,
+        "f15e_ufc_lip": _DARK, "f15e_mpd_top_lit": _HOOD, "f15e_hud_base": (0.80, 0.5, 0.4),
+        "f15e_hud_lower_bars": (0.60, 0.7, 0.4), "f15e_hud_panel": _DARK, "sill_plate": _WALL, "sill_lip": _WALL, "sill_dark": _WALL, "wall_r": _WALL,
+        "box_r": _WALL, "panel_grey": (0.62, 0.9, 0.5), "housing_grey": (0.55, 0.9, 0.5), "insert_grey": (0.55, 0.8, 0.5), "stick_boot": (0.92, 0.1, 0.5),
+        "bezel": (0.42, 0.9, 0.5), "canopy_frame": (0.55, 0.9, 0.6), "canopy_seal": (0.85, 0.1, 0.5), "tub_floor_grey": (0.85, 0.8, 0.15),
+        "rubber": (0.92, 0.2, 0.6), "grip": (0.50, 0.45, 0.4), "glareshield_dark": _HOOD} | {
+            "f15e_glareshield" + n: _HOOD for n in ("", "_shade", "_lit", "_mid", "_lobe1", "_lobe1_l", "_lobe2", "_lobe4", "_lobe5", "_lobe_end", "_rim_lit")}
+# Paint over a material's colour (a drawn face's texels): the panel's and consoles' mid grey of P1 under the baked shade, the
+# grips and the housings near black (P2).
+PAINT = {"f15e_panel_face": 0.42, "f15e_console_face": 0.34, "sill_plate": 2.2, "wall_r": 2.2, "sill_lip": 1.4, "box_r": 1.5, "grip": 0.16, "housing_grey": 0.2, "bezel": 0.6}
 
 
-def bake_well(objs):
-    """The seat's and the footwell's bake: the paint's atlas (f35.bake_atlas) and its fill (bake_fill)."""
-    kept = f35.ATLAS_PX, f35.AO_FLOOR
-    f35.ATLAS_PX, f35.AO_FLOOR = WELL_PX, 0.6  # (the fill has its own shade)
-    f35.bake_atlas(objs, list({m for o in objs for m in o.data.materials}))
-    objs[0].data.materials[0].name = "well_baked"
+def unprinted(image):
+    """The consoles' picture `image` with the ground's colour in place of its white print, which is drawn over the faces
+    (console_legends): baked into the atlas as well it stood blurred round the sharp words."""
+    w, h = image.size
+    px, mark = (np.array(i.pixels[:], dtype=np.float32).reshape(h, w, 4) for i in (image, bpy.data.images.load(CONSOLE_LEGEND)))
+    mark, ground = mark[:, :, 3] > 0.01, px[:, :, :3].copy()
+    for axis in (0, 1):  # the darkest texel within 7: the ground round a stroke
+        ground = np.min([np.roll(ground, d, axis) for d in range(-7, 8)], axis=0)
+        mark = np.any([np.roll(mark, d, axis) for d in range(-2, 3)], axis=0)
+    px[:, :, :3][mark] = ground[mark]
+    out = bpy.data.images.new("console_plain", w, h)
+    out.pixels.foreach_set(px.ravel())
+    return out
+
+
+def own_part(objs, name):
+    """The faces of material `name` cut out of `objs` into parts of their own, which wear() leaves plain: the up-front
+    control's top edge, open to the whole sky, glowed at night on the atlas."""
+    before = set(kit.scene().objects)
+    for o in objs:
+        if len(o.data.materials) > 1 and any(m.name.split(".")[0] == name for m in o.data.materials):
+            kit.deselect()
+            o.select_set(True)
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.mesh.separate(type='MATERIAL')
+    return [o for o in kit.scene().objects if o not in before]
+
+
+def wear(objs):
+    """The materials of WEAR on `objs` turned into worn paint; what the atlas takes: the painted materials and the well's. A
+    part with a material of neither stays plain."""
+    made = {}
+    for o in objs:
+        if not all(m.name.split(".")[0] in WEAR or m.name.startswith("well_") for m in o.data.materials):
+            continue
+        for i, m in enumerate(o.data.materials):
+            name = m.name.split(".")[0]
+            if name not in WEAR:
+                continue
+            if m not in made:
+                b = m.node_tree.nodes["Principled BSDF"]
+                image = next((n.image for n in m.node_tree.nodes if n.type == "TEX_IMAGE"), None)
+                colour = tuple(PAINT.get(name, 1.0) * c for c in ((1, 1, 1) if image else b.inputs["Base Color"].default_value[:3]))
+                if name == "f15e_console_face":
+                    image = unprinted(image)
+                rough, wear_, blotch = WEAR[name]
+                made[m] = kit.painted_metal("worn_" + name, colour, rough, wear_, PRESENT_SCALE, blotch, image)
+            o.data.materials[i] = made[m]
+    return list(made.values()) + [m for m in bpy.data.materials if m.name.startswith("well_")]
+
+
+def WORTH(o, island):
+    """The drawn panel's share of the atlas over the grips' and the seat's, the plain consoles' and the bare walls'."""
+    name = o.data.materials[island[0].material_index].name
+    return 1.0 if name.startswith("worn_f15e_panel_face") else 0.4 if name.startswith(("worn_grip", "worn_f15e_console_face", "well_cushion")) else 0.25
+
+
+def bake_joined(objs, baked):
+    """The atlas baked on few objects (Cycles loads the scene anew for each): the parts that end in the body joined."""
+    own = {p for rec in REG.values() for p in rec["parts"]} | {p.name for a in ANIMS.values() for p in a[0]}
+    own |= set(OWN_NODES) | {o.name for o in [*SCREENS.values(), *PRINTS.values(), *(lamp[0] for lamp in LAMPS.values())]}
+    still = [o for o in objs if o.name not in own and o.name not in HOTAS and o.name not in RIDES
+             and not o.name.startswith(("stick", "throttle", "eject", "bow_", "compass_card", "HUD_glass"))]
+    for o in still:  # what faces the nose is never seen (the HUD and the hood are, through the windscreen)
+        if not o.name.startswith(("hud_", "hood_", "arch", "glareshield", "item4_")):
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > 0.6], context='FACES')
+            bm.to_mesh(o.data)
+            bm.free()
+    rest = [o for o in objs if o not in still]
+    f35.AO_FLOOR = 0.6  # the fill has its own shade (bake_fill): the paint keeps most of its colour for the sun
+    objs = rest + [kit.join(still, "body_baked")]
+    f35.bake_atlas(objs, baked, lambda o: kit.spread(o, WORTH))
     bake_fill(objs)
-    f35.ATLAS_PX, f35.AO_FLOOR = kept
+
+
+FLAT = ("fastener", "label", "bow_print", "needle", "fg_photo", "fg_photo_dim", "gauge_glass", "f15e_console_legend")
+TWO_SIDED = ("cockpit_baked", "dial", "label", "f15e_yellow")
+
+
+def split_glb(out, flat, two_sided):
+    """The glb's nodes and faces for cockpit3d.gd's light: the baked faces in nodes of their own (the light through the canopy
+    leaves them out), the thin parts too (no shadow of theirs), and front faces only but for sheets and prints seen from
+    behind too (1 ms on the Iris Xe)."""
+    doc, blob = glb_ktx2.read_glb(out)
+    kit.own_node(doc, ("cockpit_baked",), "_baked")
+    kit.one_sided(doc, two_sided)
+    kit.own_node(doc, flat, "_flat", "_body")
+    glb_ktx2.write_glb(out, doc, [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in doc["bufferViews"]])
 
 
 def export(out):
@@ -1920,20 +2063,18 @@ def export(out):
     bpy.ops.object.convert(target='MESH')
     eye = Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))  # Blender: Z up, +Y nose
     k = Matrix.Translation(eye) @ Matrix.Scale(1.0 / PRESENT_SCALE, 4)
-    well_ = [o for o in objs if WELL and o.name.startswith(WELL)]
     for o in objs:
         o.matrix_world = k @ o.matrix_world
     kit.bake_transforms(objs)
     baked = [mats.panel, mats.housing, mats.rubber, mats.hood, mats.bezel, mats.frame, mats.grip, mats.seal,
              mats.floor] + [getattr(mats, n) for n in BAKE_ALSO]
     if not os.environ.get("NO_BAKE"):
-        for o in well_:  # (it neither shades the approved panel's bake nor shares its atlas)
-            o.hide_render = True
-        f35.bake_atlas([o for o in objs if o not in well_ and o.data.materials and o.data.materials[0] in baked], baked)
-        if well_:
-            for o in well_:
-                o.hide_render = False
-            bake_well(well_)
+        screens = list(SCREENS.values())
+        if WEAR:
+            objs += own_part(objs, "f15e_ufc_top")
+            baked = wear([o for o in objs if o not in screens])
+        mine = [o for o in objs if o not in screens and o.data.materials and all(m in baked for m in o.data.materials)]
+        bake_joined(mine, [m for m in baked if any(m in list(o.data.materials) for o in mine)])
     swap = {getattr(mats, a): getattr(flat, a) for a in vars(mats) if a != "lens"}
     swap.update({mats.lens[key]: flat.lens[key] for key in mats.lens})
     for o in [o for o in kit.scene().objects if o.type == 'MESH']:
@@ -1964,8 +2105,7 @@ def export(out):
     bow = kit.join([o for o in kit.scene().objects if o.type == 'MESH' and o.name.startswith("bow_")], "bow_items")
     card = bpy.data.objects["compass_card"]
     pivots.update({stick_o: k @ Vector(STICK_FOOT)})
-    if well_:  # a node of its own: the stick's clearance is measured on it (test_cockpit_view.gd)
-        moving.append(bpy.data.objects["seat_cushion"])
+    moving += [bpy.data.objects[n] for n in OWN_NODES]
     moving += [stick_o, throttle, throttle_l, eject, bow] + [o for o in pivots if o not in moving and o is not stick_o]
     moving = list(dict.fromkeys(moving))
     for o in list(named.values()) + moving:
@@ -2002,9 +2142,9 @@ def export(out):
                               export_apply=True, export_lights=False, export_cameras=False, export_image_format='AUTO')
     doc, blob = glb_ktx2.read_glb(tmp)
     for m in doc["materials"]:
-        if m["name"] in ("cockpit_baked", "well_baked"):
+        if m["name"] == "cockpit_baked":
             m["pbrMetallicRoughness"]["baseColorFactor"] = [1 / f35.ATLAS_GAIN] * 3 + [1.0]
-        if m["name"] in ("f15e_panel_face", "f15e_console_face", "f15e_console_legend"):
+        if m["name"] == "f15e_console_legend":
             m["pbrMetallicRoughness"]["baseColorFactor"] = [FACE_FACTOR] * 3 + [1.0]
         if m["name"] == "f15e_arch":
             m["pbrMetallicRoughness"]["baseColorFactor"] = [arch.TEX_FACTOR] * 3 + [1.0]
@@ -2018,7 +2158,6 @@ def export(out):
     if os.environ.get("NO_BAKE"):
         os.replace(tmp, out)
     else:
-        # (the face's and the hood's dark tone images stay PNG: see FACE_FACTOR's note)
         glb_ktx2.convert(tmp, out, uastc_all=True,
                          keep_mats=KEEP_PNG)
         os.remove(tmp)
@@ -2031,11 +2170,12 @@ def export(out):
             # Looking back (terrain_view.gd LOOK_BACK_LEAN): aside past the headrest (FlightGear's, its front 4 to 14 cm
             # behind the eye), up and forward, m.
             "lean_forward": [-0.10, -0.30], "look_back": [0.15, 0.1, -0.1], "scale": 1.0 / PRESENT_SCALE,
-            "day_fill": DAY_FILL, "day_fills": DAY_FILLS,
+            "day_fill": DAY_FILL, "day_fills": DAY_FILLS, "canopy_light": CANOPY_LIGHT, "baked_fill": "cockpit_baked",
             "night_flood": [round(c * NIGHT_FLOOD, 3) for c in FLOOD_RGB],
             "night_atlas": f35.NIGHT_ATLAS,
             # the arch and the fuel selector as the plain colours beside them (at NIGHT_ATLAS they outshone them)
-            "night_fills": {"f15e_arch": 1.2, "lever_grey": 1.2},
+            "night_fills": {"f15e_arch": 1.2, "lever_grey": 1.2, "cockpit_baked": 2.2},
+            "pixel_lit": ["cockpit_baked", "m0", "m1"],  # the large faces and the shell (its seat); the rest is lit per vertex
             "night_glow": {"label": [0.18, 0.6, 0.25], "f15e_console_legend": CONSOLE_GLOW},
             "lamps": {node: {"key": key, "hide": key == "hud_bit", "colour": lens(colour)}
                       for node, (o, key, colour) in LAMPS.items()},
@@ -2051,11 +2191,7 @@ def export(out):
                                      [0.75, THROTTLE_AB * 0.4 / PRESENT_SCALE],
                                      [1.0, THROTTLE_AB / PRESENT_SCALE]]}]
                    for node, side in (("throttle", "r"), ("throttle_l", "l"))}}}
-    if WELL:
-        meta["baked_fill"] = "well_baked"
-        meta["vertex_lit"] = ["well_baked"]  # it fills the picture looking down (cockpit.md §5.5)
-        meta["day_fills"] = DAY_FILLS | {"well_baked": WELL_FILL}
-        meta["night_fills"]["well_baked"] = 1.0
+    if SHELL_CUT:
         ex, ey, ez = EYE_G  # the box in the shell's frame (glTF)
         (x0, y0, z0), (x1, y1, z1) = SHELL_CUT
         meta["shell_cut"] = [[round(v, 4) for v in (ex + x0, ey + z0, ez - y1)], [round(v, 4) for v in (ex + x1, ey + z1, ez - y0)]]
@@ -2098,6 +2234,8 @@ def export(out):
     meta["controls"]["EJECT_HANDLE"] = {"prop": "f15i/seat/eject", "mode": "push", "press": 1.0, "rest": 0.0,
                                         "modelled": 0.0}
     json.dump(meta, open(os.path.splitext(out)[0] + ".json", "w"), indent=1)
+    if NAME == "f15i" and not os.environ.get("NO_BAKE"):
+        split_glb(out, FLAT, TWO_SIDED)
     tris = sum(len(p.vertices) - 2 for o in kit.scene().objects if o.type == 'MESH' for p in o.data.polygons)
     print("COCKPIT3D", out, "triangles", tris, "bytes", os.path.getsize(out), "materials", len(body.data.materials))
 

@@ -713,16 +713,14 @@ func _setup_light(model: Node3D) -> void:
 	_setup_canopy_light(model, baked)
 	for mi: MeshInstance3D in model.find_children("*_flat", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # printed words, screw heads: too thin for one
-	# <model>.json `pixel_lit`: every other material's lights per vertex (small parts, many corners to each);
-	# `vertex_lit`: these materials' only.
-	if meta.has("pixel_lit") or meta.has("vertex_lit"):
+	# <model>.json `pixel_lit`: every other material's lights per vertex (small parts, many corners to each).
+	if meta.has("pixel_lit"):
 		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			for k in mi.mesh.get_surface_count():
 				var part := mi.get_active_material(k) as BaseMaterial3D
 				if part == null:
 					continue
-				var name := part.resource_name
-				if not name in meta.vertex_lit if meta.has("vertex_lit") else name in meta.pixel_lit:
+				if part.resource_name in meta.pixel_lit:
 					continue
 				if part.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL:
 					part.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX

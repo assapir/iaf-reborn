@@ -245,7 +245,8 @@ const MARK_ON := {
 	"f35i/p_right_strips": {"AUTO_RECOVERY": [0.0, -0.6, 1.0, 1.0]},
 	"f15i/p_displays": {"emis_lmt": [0.0, 0.0, 0.1, 1.0], "lamp_master_caution_0": [1.0, 0.6, 3.0, 1.0]},
 	"f15i/p_right_instruments": {"FUEL_QTY_SEL": [0.0, 0.0, 1.0, 0.6]},
-	"f15i/p_gear": {"gear_handle": [0.0, 0.0, 0.4, 0.35]},
+	"f15i/p_gear": {"gear_handle": [0.05, 0.2, 0.4, 0.5]},
+	"f15i/p_canopy": {"CANOPY": [0.6, 0.0, 1.0, 0.9]},
 	"f15i/p_jfs_panel": {"JFS_HANDLE": [0.0, 0.0, 0.4, 0.3]},
 	"f15i/p_pedestal": {"EMER_BRAKE": [0.0, 0.0, 0.2, 1.0], "PEDAL_ADJ": [0.8, 0.0, 1.0, 1.0]},
 	"f15i/p_sensor": {"NAV_FLIR_GAIN": [0.2, 0.0, 0.8, 0.44]},
@@ -796,13 +797,15 @@ func _shot(tv: Node, parts: Array, names: Array, file: String, wide := false) ->
 
 ## `img` as a JPEG with its colours at full size (4:4:4, ImageMagick): Godot's own halves them, which smears thin
 ## coloured lines and legends. Quality 92, but the F-16s' (whose figures are printed whole, `wide_figures`) are no
-## bigger than their print shows: quality 82 but for the HUD's thin lines, a step's picture (no `p_`) 1120 px wide.
+## bigger than their print shows: quality 82 but for the HUD's thin lines, a step's picture (no `p_`) 1120 px wide. The
+## F-15I's, whose worn paint takes more bytes, quality 82 too.
 func _jpeg(img: Image, file: String) -> bool:
 	var png := OS.get_temp_dir().path_join("manual_shot_%d.png" % OS.get_process_id())
 	img.save_png(png)
 	var shot := file.get_file().get_basename()
-	var small := file.get_base_dir().get_file() in ["f16", "f16d"] and shot != "p_hud"
-	var args := [png, "-strip", "-sampling-factor", "4:4:4", "-quality", "82" if small else "92"]
+	var jet := file.get_base_dir().get_file()
+	var small := jet in ["f16", "f16d"] and shot != "p_hud"
+	var args := [png, "-strip", "-sampling-factor", "4:4:4", "-quality", "82" if small or jet == "f15i" else "92"]
 	if small and not shot.begins_with("p_") and not shot.begins_with("overview"):
 		args += ["-resize", "1120x>"]
 	args.append(file)

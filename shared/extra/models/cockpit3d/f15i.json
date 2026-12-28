@@ -23,15 +23,17 @@
  "scale": 0.5,
  "day_fill": 0.9,
  "day_fills": {
-  "f15e_panel_face": 1.85,
-  "f15e_console_face": 1.85,
+  "cockpit_baked": 0.95,
   "f15e_console_legend": 1.85,
-  "cockpit_baked": 0.5,
   "jett_yellow": 0.4,
   "jett_yellow_dim": 0.4,
-  "jett_yellow_top": 0.4,
-  "well_baked": 0.7
+  "jett_yellow_top": 0.4
  },
+ "canopy_light": [
+  0.2,
+  0.75
+ ],
+ "baked_fill": "cockpit_baked",
  "night_flood": [
   0.368,
   0.384,
@@ -41,8 +43,13 @@
  "night_fills": {
   "f15e_arch": 1.2,
   "lever_grey": 1.2,
-  "well_baked": 1.0
+  "cockpit_baked": 2.2
  },
+ "pixel_lit": [
+  "cockpit_baked",
+  "m0",
+  "m1"
+ ],
  "night_glow": {
   "label": [
    0.18,
@@ -3884,10 +3891,6 @@
    }
   ]
  },
- "baked_fill": "well_baked",
- "vertex_lit": [
-  "well_baked"
- ],
  "shell_cut": [
   [
    -0.19,

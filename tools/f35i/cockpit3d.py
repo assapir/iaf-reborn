@@ -1619,9 +1619,13 @@ def bake_atlas(objs, baked, spread=None):
     sc.render.bake.margin = 4
     kit.deselect()
     for o in objs:
-        while o.data.uv_layers:
-            o.data.uv_layers.remove(o.data.uv_layers[0])
-        o.data.uv_layers.new(name="UVMap")
+        uvs = o.data.uv_layers
+        while len(uvs) > 1:
+            uvs.remove(uvs[-1])
+        if uvs:
+            uvs[0].name = "page"  # a drawn panel's own (kit.painted_metal `image`), until the bake is done
+        uvs.active = uvs.new(name="UVMap")
+        uvs.active.active_render = True
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.mode_set(mode='EDIT')
@@ -1674,6 +1678,8 @@ def bake_atlas(objs, baked, spread=None):
     nt.links.new(sep.outputs["Green"], b.inputs["Roughness"])
     b.inputs["Metallic"].default_value = 0.0
     for o in objs:
+        if "page" in o.data.uv_layers:
+            o.data.uv_layers.remove(o.data.uv_layers["page"])
         o.data.materials.clear()
         o.data.materials.append(m)
 

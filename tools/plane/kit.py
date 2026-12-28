@@ -373,10 +373,11 @@ def material(name, colour, metallic=0.0, roughness=0.5, image=None, clip=False, 
     return m
 
 
-def painted_metal(name, colour, rough, wear, k, blotch=0.6):
+def painted_metal(name, colour, rough, wear, k, blotch=0.6, image=None):
     """A cockpit's worn paint for a baked atlas: black-grey paint in patches of more and less wear, fine scratches, the edges
     rubbed to the metal, dust on what faces up; `blotch` how
-    far the patches differ. `k` the model's scale to its real size under the baking."""
+    far the patches differ. `k` the model's scale to its real size under the baking. `image`: the paint is this picture (a
+    drawn panel, on the UV layer f35i/cockpit3d.py bake_atlas keeps as "page") times `colour`."""
     m = material(name, colour, roughness=rough)
     nt = m.node_tree
     new, link, bsdf = nt.nodes.new, nt.links.new, nt.nodes["Principled BSDF"]
@@ -433,7 +434,20 @@ def painted_metal(name, colour, rough, wear, k, blotch=0.6):
     scratch = op('MULTIPLY', op('MULTIPLY', ramp(noise(1.0, 2.0, (900 * k, 60 * k, 130 * k)), 0.70, 0.78), ramp(patch, 0.50, 0.66)), 0.45)
     chips = ramp(noise(160 * k, 3.0), 0.735, 0.76)
     bare = op('MULTIPLY', op('MAXIMUM', op('MAXIMUM', edge, scratch), op('MULTIPLY', chips, 0.5)), wear)
-    paint = mix(ramp(patch, 0.32, 0.68), tuple(c * (1 - 0.35 * blotch) for c in colour), tuple(c * (1 + 0.45 * blotch) for c in colour))
+    lo, hi = (tuple(c * (1 + q * blotch) for c in colour) for q in (-0.35, 0.45))
+    if image is not None:
+        tex, page = new("ShaderNodeTexImage"), new("ShaderNodeUVMap")
+        tex.image, tex.extension, page.uv_map = image, 'EXTEND', "page"
+        link(page.outputs["UV"], tex.inputs["Vector"])
+        tones = []
+        for tone in (lo, hi):
+            v = new("ShaderNodeVectorMath")
+            v.operation = 'MULTIPLY'
+            v.inputs[1].default_value = tone
+            link(tex.outputs["Color"], v.inputs[0])
+            tones.append(v.outputs["Vector"])
+        lo, hi = tones
+    paint = mix(ramp(patch, 0.32, 0.68), lo, hi)
     sep = new("ShaderNodeSeparateXYZ")
     link(geo.outputs["Normal"], sep.inputs["Vector"])
     dust = op('MULTIPLY', op('MULTIPLY', ramp(sep.outputs["Z"], 0.2, 1.0, 0.25, 1.0), ramp(noise(26 * k), 0.45, 0.72)), 0.28 * wear * blotch)
@@ -505,9 +519,9 @@ def bake_canopy_fill(objs, px, k):
     sc.world = world_
 
 
-def spread(objs):
-    """More of the atlas for what the pilot faces: each island whose faces look aft or up keeps its scale, the others
-    get 0.4 of it."""
+def spread(objs, worth=lambda o, island: 1.0):
+    """More of the atlas for what the pilot faces: each island whose faces look aft or up takes the scale `worth` gives it
+    (its own by default), the others get 0.4 of it."""
     for o in objs:
         bm = bmesh.new()
         bm.from_mesh(o.data)
@@ -524,10 +538,11 @@ def spread(objs):
                             left.remove(b.face)
                             todo.append(b.face)
             seen = sum(f.calc_area() * (f.normal.y < -0.4 or f.normal.z > 0.6) for f in island)
-            if seen < 0.5 * sum(f.calc_area() for f in island):
+            q = 0.4 if seen < 0.5 * sum(f.calc_area() for f in island) else worth(o, island)
+            if q != 1.0:
                 for f in island:
                     for a in f.loops:
-                        a[uv].uv *= 0.4
+                        a[uv].uv *= q
         bm.to_mesh(o.data)
         bm.free()
 

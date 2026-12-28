@@ -439,7 +439,7 @@ November 2026), with the battery on and the lamp test held, so every lamp and le
   behind the throttle or beside the seat have a camera of their own (`PLACE`), and its small panels are cut to their
   marks by the layout. The running jet lights the display's and the front panel's (`RUNNING`).
 - The PDFs are committed, so the F-16s' pictures are no bigger than their print shows: JPEG 4:4:4, quality 82 (`p_hud`
-  92), a procedure's picture 1,120 px wide (`_jpeg`). The game manuals' cockpit pictures (`flight_*`, `notebook_*`) are
+  92), a procedure's picture 1,120 px wide (`_jpeg`). The F-15I's are quality 82 too, at their full width. The game manuals' cockpit pictures (`flight_*`, `notebook_*`) are
   saved the same way, at 1,600 px (`magick <png> -sampling-factor 4:4:4 -quality 82 <jpg>`).
 - The F-16's overview and HUD pictures are 2,560 px wide (`WIDTH_OF`). All are taken with `SHOT_NO_EXTERIOR=1` (the Barak's: `SHOT_JETS=f16d`). The panels
   with a display or a gauge have the jet running (`RUNNING`), and hydraulic system A fails for the pilot fault list's

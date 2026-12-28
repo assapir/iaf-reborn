@@ -217,4 +217,8 @@ func _view(name: String) -> void:
 func _keep(name: String, img: Image) -> void:
 	img.convert(Image.FORMAT_RGB8)
 	print("SHOT ", name, " ", img.get_size(), " ", w.stores.current_name(), " ", w.hud_mode)
-	check(img.save_jpg(dir.path_join("d_%s.jpg" % name), 0.88) == OK, "saved d_%s" % name)
+	var png := dir.path_join("d_%s.png" % name)
+	img.save_png(png)
+	var args := [png, "-strip", "-sampling-factor", "4:4:4", "-quality", "82", png.get_basename() + ".jpg"]
+	check(OS.execute("magick", args) == 0, "saved d_%s" % name)  # (Godot's own JPEG halves the colours)
+	DirAccess.remove_absolute(png)

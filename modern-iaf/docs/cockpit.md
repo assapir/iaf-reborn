@@ -948,17 +948,16 @@ sun's patches barely show.
 | a material named `gauge_glass` | a round instrument's glass: it adds what it reflects and draws nothing else |
 | `glass_edge`: [width, darkness] | the bezel's shadow round a display's glass, over its picture; the width is a share of the glass |
 | a node named `…_flat` | printed words, screw heads and glasses: too thin to shade anything, so they cast no shadow and the sun's shadow map draws fewer triangles |
-| `pixel_lit`: [material names] | the large faces, lit per pixel; every other material, the shell's too, is lit per vertex (the knobs, switches, words and dials have more corners than they need). Without it the Baz's cockpit takes about 1.6 ms more looking ahead and 0.9 ms more to the left on the Iris Xe |
-| `vertex_lit`: [material names] | in place of `pixel_lit`: only these materials are lit per vertex. The F-15I's seat and footwell, which fill the picture looking down, cost about 0.8 ms less so on the Iris Xe |
+| `pixel_lit`: [material names] | the large faces, lit per pixel; every other material, the shell's too, is lit per vertex (the knobs, switches, words and dials have more corners than they need). The F-15I lists its shell too: lit per vertex, the seat's few large faces lose the sun. Without it the Baz's cockpit takes about 1.6 ms more looking ahead and 0.9 ms more to the left on the Iris Xe |
 
-The Baz sets all of them but `shell_cut` and `vertex_lit` ([research/f15baz.md](research/f15baz.md) §3.3); the F-15I sets
-`shell_cut`, and `baked_fill` and `vertex_lit` for its seat and footwell ([../../docs/f15i.md](../../docs/f15i.md) §4.1).
+The Baz sets all of them but `shell_cut` ([research/f15baz.md](research/f15baz.md) §3.3); the F-15I sets all but
+`glass_edge` ([../../docs/f15i.md](../../docs/f15i.md) §4.1 "The finish").
 The F-35I sets `canopy_light`, `baked_fill`, `pixel_lit` and the `…_flat` node, for its whole cockpit
 ([../../docs/f35i.md](../../docs/f35i.md) §4.6).
 
 **Tested without a baked fill, 24 December 2026:** `canopy_light` at 0.45 to 0.5 on the F-15I, the F-16I and the F-35I.
 The pictures before and after differ little: flat plates of one atlas, which the light does not shape by itself. The
-F-15I and the F-16I keep the fill as it is.
+F-16I keeps the fill as it is.
 
 Test: `modern-iaf/tests/test_canopy_light.gd`.
 

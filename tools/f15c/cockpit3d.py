@@ -24,7 +24,6 @@ kit, f35 = r.kit, r.f35
 F = json.load(open(os.path.join(HERE, "front.json")))
 S = F["scale"]
 CON = json.load(open(os.path.join(HERE, "consoles.json")))
-r.KEEP_PNG += ("cockpit_baked",)  # (BC1 shows its blocks in the dark paint)
 r.SHELL_TINT = [0.26, 0.235, 0.22]
 r.BAKE_ALSO = ("plate", "strip_grey", "heel")
 r.NAME, r.SHELL = "f15c", "cockpit_fg.glb"
@@ -37,7 +36,7 @@ r.CUSHION_CUT = (0.090, 0.320)  # clears the stick by 1 cm over its whole travel
 r.WINGS = [(0.385, 0.712, -0.300), (0.385, 0.712, -0.720), (0.600, 0.712, -0.720), (0.588, 0.712, -0.668), (0.546, 0.712, -0.565),
            (0.490, 0.712, -0.464)]
 r.DAMPER = True
-r.WELL, r.SHELL_CUT = (), ()  # its seat and footwell are in the one atlas; its stick stands ahead of the shell's cut-out
+r.OWN_NODES, r.SHELL_CUT = (), ()  # its stick stands ahead of the shell's cut-out
 # The canopy frame's parts as the photo of January 2024 shows them (arch.py): the mirrors long and hanging clear of the
 # frame, the hand grips low, the lock / shoot lights on the windscreen's arch (windscreen()); its paint black, worn to
 # the metal at the edges, its outer edge a rust-brown sealant line and the jet's grey.
@@ -124,7 +123,7 @@ def photo(name, m, rad, at, half, ring=0.0):
     return o
 
 
-GLASSES = []  # the round instruments' glasses: (name, frame, radius, height over the face), built last (glasses)
+GLASSES, glasses = r.GLASSES, r.glasses
 
 
 def screw_head(name, centre, r, rot, m):
@@ -145,22 +144,6 @@ def screw_head(name, centre, r, rot, m):
 
 
 f35.screw_head = screw_head
-
-
-def glasses(mats):
-    """A slightly domed glass on each round instrument: the game draws only what it reflects (cockpit3d.gd _setup_light)."""
-    n, rings = 24, (1.0, 0.72, 0.38)
-    for name, m, rad, d in GLASSES:
-        bm = bmesh.new()
-        top = bm.verts.new((0, 0, d + 0.10 * rad))
-        rows = [[bm.verts.new((q * rad * math.cos(2 * math.pi * k / n), q * rad * math.sin(2 * math.pi * k / n), d + 0.10 * rad * (1 - q * q)))
-                 for k in range(n)] for q in rings]
-        for a, b in zip(rows, rows[1:]):
-            for k in range(n):
-                bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])).smooth = True
-        for k in range(n):
-            bm.faces.new((rows[-1][k], rows[-1][(k + 1) % n], top)).smooth = True
-        f35._mesh("gglass_" + name, bm, mats.gauge_glass).matrix_world = m
 
 
 def rim(name, m, rad, mats, d=0.0025):
@@ -1391,33 +1374,11 @@ def build_all(mats):
 r.build_all = build_all
 
 
-_bake_atlas = f35.bake_atlas
-
-
-def bake_atlas(objs, baked):
-    """The atlas baked on few objects (Cycles loads the scene anew for each): the parts that end in the body joined."""
-    own = {p for rec in r.REG.values() for p in rec["parts"]} | {p.name for a in r.ANIMS.values() for p in a[0]}
-    own |= {o.name for o in [*r.SCREENS.values(), *r.PRINTS.values(), *(lamp[0] for lamp in r.LAMPS.values())]}
-    still = [o for o in objs if o.name not in own and o.name not in r.HOTAS and o.name not in r.RIDES
-             and not o.name.startswith(("stick", "throttle", "eject", "bow_", "compass_card", "HUD_glass"))]
-    for o in still:  # what faces the nose is never seen (the HUD and the hood are, through the windscreen)
-        if not o.name.startswith(("hud_", "hood_", "arch")):
-            bm = bmesh.new()
-            bm.from_mesh(o.data)
-            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > 0.6], context='FACES')
-            bm.to_mesh(o.data)
-            bm.free()
-    rest = [o for o in objs if o not in still]
-    f35.AO_FLOOR = 0.6  # the fill has its own shade (bake_fill): the paint keeps most of its colour for the sun
-    objs = rest + [kit.join(still, "body_baked")]
-    _bake_atlas(objs, baked, spread)
-    r.bake_fill(objs)
-
-
-spread = kit.spread
-
-
-f35.bake_atlas = bake_atlas
+r.WEAR = {}  # (extra_materials paints its parts)
+r.WORTH = lambda o, island: 1.0
+f35.ATLAS_PX, f35.ROUGH_PX, f35.ATLAS_GAIN = 2048, 512, 8.0
+r.kit.FILL_SOFT, r.DAY_FILL, r.CANOPY_LIGHT = 0.8, 0.6, [0.65, 0.75]
+r.DAY_FILLS = r.DAY_FILLS | {"cockpit_baked": 0.65}
 
 
 FLAT = ("fastener", "label", "bow_print", "needle", "mpd_glass", "fg_photo", "fg_photo_dim", "gauge_glass")
@@ -1425,13 +1386,6 @@ FLAT = ("fastener", "label", "bow_print", "needle", "mpd_glass", "fg_photo", "fg
 
 # Sheets and prints seen from behind too; every other material draws its front faces only (1 ms on the Iris Xe).
 TWO_SIDED = ("cockpit_baked", "hood_edge", "dial", "label", "f15e_yellow")
-
-
-def one_sided(doc):
-    kit.one_sided(doc, TWO_SIDED)
-
-
-own_node = kit.own_node
 
 
 def finish(out):
@@ -1444,11 +1398,7 @@ def finish(out):
     meta["emer_gen_lit"] = ["UFC_LCD"]
     # (at NIGHT_ATLAS the baked frames glowed grey round the plain black panel)
     meta["night_fills"] |= {"cockpit_baked": 1.0, "card_white": 0.35, "seat_webbing": 0.35}
-    # The day's light (cockpit3d.gd _setup_canopy_light, _setup_light): most of the plain parts' fill comes through the
-    # canopy, the painted ones' is baked with its shade (bake_fill).
-    meta["day_fill"], meta["canopy_light"], meta["baked_fill"] = 0.6, [0.65, 0.75], "cockpit_baked"
-    meta["day_fills"] |= {"cockpit_baked": 0.65}
-    meta["pixel_lit"] = ["cockpit_baked"]  # the large faces; the rest is lit per vertex
+    meta["pixel_lit"] = ["cockpit_baked"]
     meta["ufc_keys"] = UFC_AT
     meta["glass_edge"] = [0.07, 0.75]  # the bezels' shadow on the displays
     ex, ey, ez = meta["eye"]
@@ -1456,11 +1406,7 @@ def finish(out):
                        for n, p in MFD_AT.items()}
     json.dump(meta, open(path, "w"), indent=1)
     if not os.environ.get("NO_BAKE"):
-        doc, blob = r.glb_ktx2.read_glb(out)
-        own_node(doc, ("cockpit_baked",), "_baked")  # the light through the canopy leaves them out by the node
-        one_sided(doc)
-        own_node(doc, FLAT, "_flat", "_body")  # too thin to shade anything: no shadow (cockpit3d.gd)
-        r.glb_ktx2.write_glb(out, doc, [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in doc["bufferViews"]])
+        r.split_glb(out, FLAT, TWO_SIDED)
 
 
 def main():
