@@ -10,10 +10,11 @@ const TITLE := "Jane's IAF (reborn) — Setup"
 const PAGES := ["Welcome", "Requirements", "Your CD", "Optional", "Extras", "Summary", "Install", "Done"]
 ## Sizes on disk (GB), measured with du on the developer's Linux laptop (2026-10-22) unless said: the install,
 ## the conversions without imagery or scenery (with the theatre's pre-compressed tiles, 1.64 GB; docs/setup.md bc1),
-## the ambientCG materials (thirdparty/, downloaded); the game is their sum.
+## the ambientCG materials (the zips kept in source/ambientcg/, and packed in thirdparty/); the game is their sum.
 const INSTALL_GB := 0.69
 const CONVERTED_GB := 4.3
-const TEXTURES_GB := 0.26
+const TEXTURES_DOWNLOAD_GB := 0.5
+const TEXTURES_GB := TEXTURES_DOWNLOAD_GB + 0.31
 const BASE_GB := INSTALL_GB + CONVERTED_GB + TEXTURES_GB
 ## Imagery (GB), read from the sources (`_photo_gb` has a ready-made photo's sizes): the Survey's kept sheet downloads
 ## and its conversion (1998 and modern looks, with the pre-compressed
@@ -866,9 +867,9 @@ func _expected() -> Dictionary:
 	var parts := [
 		[
 			BASE_GB,
-			TEXTURES_GB,
+			TEXTURES_DOWNLOAD_GB,
 			(
-				here.call(["install", "thirdparty", "converted"])
+				here.call(["install", "thirdparty", "source/ambientcg", "converted"])
 				- here.call(["converted/imagery", "converted/scenery", "converted/roads", "converted/guides"])
 			)
 		]

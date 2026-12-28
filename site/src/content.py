@@ -9,18 +9,18 @@ _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 def _setup_gb():
     """A new player's setup, in GB: (its download, the free disk to ask for), from the pins the game itself downloads by
-    (modern-iaf/docs/ground-package.md): the ground and the scenery. Beside them the textures (310 MB) and the F-15's
-    model (18 MB). The optional Epic Fury map, off at first, is not counted."""
+    (modern-iaf/docs/ground-package.md): the ground and the scenery. Beside them the textures (497 MB) and the F-15's
+    model (34 MB). The optional Epic Fury map, off at first, is not counted."""
     pins = []
     for name in ("israel", "scenery"):
         with open(os.path.join(_REPO, "crates/iaf-tools/data/ground", name + ".json")) as f:
             pins.append(json.load(f))
     if not all(pins):  # an empty pin: setup builds from the original sources (docs/release.md "Disk space")
         return "27", "35"
-    # The free disk: also the game with its download (up to 2 GB), the other data (0.9 GB), the room setup keeps for the
+    # The free disk: also the game with its download (up to 2 GB), the other data (1.1 GB), the room setup keeps for the
     # packages' parts (1.3 GB).
-    return (f"{sum(p['bytes'] for p in pins) / 1e9 + 0.33:.1f}",
-            str(math.ceil(sum(p["unpacked"] for p in pins) / 1e9 + 4.2)))
+    return (f"{sum(p['bytes'] for p in pins) / 1e9 + 0.53:.1f}",
+            str(math.ceil(sum(p["unpacked"] for p in pins) / 1e9 + 4.4)))
 
 
 SETUP_GB, DISK_GB = _setup_gb()

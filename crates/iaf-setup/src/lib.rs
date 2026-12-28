@@ -26,9 +26,9 @@ pub use checks::{CdKind, PackInfo, Tools, check_cd, check_pack, check_patch, sca
 pub use guides::{Game, Options as GuideOptions, Part as GuidePart, make as make_guides};
 pub use saved::{from_json, inputs_file, load_inputs, save_inputs, to_json};
 pub use sim::{
-    DEFAULT_OFF, Ground, IRAN, Optional, SimCtx, SimInputs, THEATRE, save_sim_excluded, sim_adopt, sim_excluded,
-    sim_expected, sim_ground, sim_optional, sim_plan, sim_preview, sim_remove, sim_run, sim_terrain_fetch,
-    survey_sheets,
+    DEFAULT_OFF, Ground, IRAN, Optional, SimCtx, SimInputs, SimSizes, THEATRE, save_sim_excluded, sim_adopt,
+    sim_excluded, sim_expected, sim_ground, sim_optional, sim_plan, sim_preview, sim_remove, sim_run, sim_sizes,
+    sim_terrain_fetch, survey_sheets,
 };
 pub use steps::{
     COCKPITS, KEPT, OUTPUTS, SIM_CONVERTED, disk_bytes, imagery_stale, photo_size, scenery_download, uninstall,
@@ -128,7 +128,7 @@ pub fn plan(inputs: &Inputs) -> Vec<Step> {
     add("launcher", "desktop launcher", false, &["icon"]);
     add(
         "textures",
-        "textures: ambientCG CC0 materials for Ground textures and Model detail (download, about 310 MB)",
+        "textures: ambientCG CC0 materials for Ground textures and Model detail (download, about 497 MB)",
         false,
         &[],
     );

@@ -116,10 +116,10 @@ pub struct Optional {
 }
 
 /// A full build's outputs (2026-11-12, the 21-node theatre): the scenery 1,056 MB plus the roads 118 MB; the
-/// ambientCG materials 313 MB, downloaded as about 310 MB of zips.
+/// ambientCG materials 313 MB, downloaded as 497 MB of zips (19 files, measured 2026-12-28).
 const SCENERY_DISK: u64 = 1_174_000_000;
 const TEXTURES_DISK: u64 = 313_000_000;
-const TEXTURES_DOWNLOAD: u64 = 310_000_000;
+const TEXTURES_DOWNLOAD: u64 = 496_592_700;
 /// The Epic Fury map's first build (modern-iaf/docs/terrain.md §18): its downloads (the Microsoft footprints' 290 MB
 /// included) and its tree with its buildings.
 const IRAN_DOWNLOAD: u64 = 15_140_000_000;
@@ -164,6 +164,33 @@ fn scenery_download(assets: &Path) -> u64 {
     own.chain(roads).filter(|(d, dir)| !iaf_tools::thirdparty::file_done(dir, d)).map(|(d, _)| d.bytes).sum()
 }
 
+/// The Epic Fury map's own downloads on the disk (`iran::own_sources`). Finding them takes seconds (the map's cells are
+/// worked out) and every size on the wizard asks, so the list is kept while the download folders stay as they were (a
+/// file added or removed changes its folder's time).
+fn iran_own(assets: &Path) -> Vec<PathBuf> {
+    use iaf_tools::imagery_run::{DEM_CACHE, S2_CACHE};
+    type Key = (PathBuf, [Option<std::time::SystemTime>; 4]);
+    static LAST: std::sync::Mutex<Option<(Key, Vec<PathBuf>)>> = std::sync::Mutex::new(None);
+    let dirs = [S2_CACHE, DEM_CACHE, "source/roads", "source/scenery"].map(|d| filled_since(&assets.join(d)));
+    if dirs.iter().all(Option::is_none) {
+        return Vec::new();
+    }
+    let key = (assets.to_path_buf(), dirs);
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, v)) = last.as_ref().filter(|(k, _)| *k == key) {
+        return v.clone();
+    }
+    let v = sim_terrain::iran::own_sources(assets);
+    *last = Some((key, v.clone()));
+    v
+}
+
+/// The folder's own time; None when it holds nothing.
+fn filled_since(dir: &Path) -> Option<std::time::SystemTime> {
+    std::fs::read_dir(dir).ok()?.next()?.ok()?;
+    std::fs::metadata(dir).ok()?.modified().ok()
+}
+
 /// What the Epic Fury map downloads and what its tree then takes: from the package `ready`, or None built here.
 fn iran_sizes(assets: &Path, ready: Option<Pin>) -> (u64, u64) {
     use sim_terrain::iran;
@@ -185,7 +212,7 @@ fn iran_sizes(assets: &Path, ready: Option<Pin>) -> (u64, u64) {
     if let Some(p) = ready {
         return (p.bytes, p.unpacked);
     }
-    let sources: u64 = iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+    let sources: u64 = iran_own(assets).iter().map(|p| crate::disk_bytes(p)).sum();
     (IRAN_DOWNLOAD.saturating_sub(sources), IRAN_DISK)
 }
 
@@ -230,7 +257,7 @@ pub fn sim_optional(assets: &Path, repo: &Path) -> Vec<Optional> {
         {
             let built = sim_terrain::iran::built(&assets.join(sim_terrain::iran::THEATRE));
             let (download, disk) = iran_sizes(assets, pin(Kind::Iran));
-            let sources = sim_terrain::iran::own_sources(assets).iter().map(|p| crate::disk_bytes(p)).sum();
+            let sources = iran_own(assets).iter().map(|p| crate::disk_bytes(p)).sum();
             // Its downloads are its own (files of their own names in the shared caches): freed with it.
             Optional { id: IRAN, built, download, disk, sources, shared: false }
         },
@@ -346,10 +373,115 @@ pub fn sim_ground(ctx: &SimCtx) -> Ground {
 /// (the wizard's `need_gb`). Sentinel-2 tiles with no room are read online.
 const DEM_BYTES: u64 = 627_000_000;
 const THEATRE_BYTES: u64 = 3_570_000_000;
-const DATA_BYTES: u64 = 20_000_000;
+const DATA_BYTES: u64 = 200_000_000;
 const SHEET_BYTES: u64 = 17_270_000_000 / 79;
 /// All the theatre's Sentinel-2 tiles, kept when the disk has room (the wizard's `S2_GB`).
 const S2_BYTES: u64 = 8_280_000_000;
+
+/// The room a package's download takes beside its files: the parts under way and what `iaf_tools::ground` keeps free.
+const PARTS_BYTES: u64 = 1_300_000_000;
+
+/// What setup still downloads and takes on the disk for a run's choices (the wizard's Welcome page), in bytes. A step
+/// that is done and a file that is on the disk already add no download.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SimSizes {
+    pub download: u64,
+    /// The data once the run is done: the built files and the downloads it keeps.
+    pub disk: u64,
+    /// The free space the run needs at its peak.
+    pub need: u64,
+    /// The same without the optional steps: less than this and no run can start.
+    pub need_required: u64,
+    /// For a ground built here, the sources still to download: heights, Sentinel-2 and the Survey's sheets.
+    pub dem: u64,
+    pub s2: u64,
+    pub sheets: u64,
+}
+
+/// The F-15's sources for the Ra'am and the Baz (step `sim-models`): (all of them, those not on the disk).
+pub(crate) fn f15_bytes(assets: &Path) -> (u64, u64) {
+    let src = assets.join("source/f15");
+    let all = || iaf_tools::f15::SOURCE.iter().chain(iaf_tools::raam::COCKPIT_SOURCE);
+    let missing = all().filter(|d| !iaf_tools::thirdparty::file_done(&src, d));
+    (all().map(|d| d.bytes).sum(), missing.map(|d| d.bytes).sum())
+}
+
+/// [`SimSizes`] for `ctx`'s choices, from the packages' pins, the sources' sizes and what is on the disk.
+// ponytail: an update of a package counts all of it, though only the changed parts download; reading its manifest
+// before the run would give the exact figure.
+pub fn sim_sizes(ctx: &SimCtx) -> SimSizes {
+    let (assets, inputs) = (ctx.assets.as_path(), ctx.inputs);
+    let on = |p: PathBuf| crate::disk_bytes(&p);
+    let mut z = SimSizes::default();
+    let (f15_all, f15_missing) = f15_bytes(assets);
+    z.download = f15_missing;
+    z.disk = f15_all + DATA_BYTES;
+    z.need_required = f15_missing;
+    let mut package = false;
+    match sim_ground(ctx) {
+        Ground::Here => {
+            z.disk += THEATRE_BYTES;
+            z.need_required += DATA_BYTES.saturating_sub(on(assets.join("converted/own")));
+        }
+        Ground::Package(p) => {
+            let staged = on(ground::staging(Kind::Israel, assets));
+            z.download += p.bytes.saturating_sub(staged);
+            z.disk += p.unpacked;
+            z.need_required += p.unpacked.saturating_sub(staged);
+            z.need_required += DATA_BYTES.saturating_sub(on(assets.join("converted/own")));
+            z.need_required += PARTS_BYTES;
+            package = true;
+        }
+        Ground::Local { sheets } => {
+            let kept = sim_terrain::s2_cached_bytes(&assets.join(iaf_tools::imagery_run::S2_CACHE));
+            z.dem = DEM_BYTES.saturating_sub(on(assets.join(iaf_tools::imagery_run::DEM_CACHE)));
+            z.s2 = S2_BYTES.saturating_sub(kept);
+            z.sheets = sheets as u64 * SHEET_BYTES;
+            let extracts = iaf_tools::sim_coast::water_extracts(iaf_tools::sim_bases::theatre_geo(sim_terrain::BOX));
+            z.disk += DEM_BYTES + S2_BYTES + THEATRE_BYTES + ground::SHEETS as u64 * SHEET_BYTES;
+            z.disk += extracts.iter().map(|(d, _)| d.bytes).sum::<u64>();
+            z.download += z.dem + z.s2 + z.sheets;
+            // The scenery built here downloads the same extracts among its sources: counted once, with it.
+            if !inputs.scenery || Pin::of(Kind::Scenery).is_some() {
+                let missing =
+                    extracts.iter().filter(|(d, dir)| !iaf_tools::thirdparty::file_done(&assets.join(dir), d));
+                z.download += missing.map(|(d, _)| d.bytes).sum::<u64>();
+            }
+            // Sentinel-2 is left out: a tile with no room on the disk is read online.
+            z.need_required += ground_need(assets, sheets);
+        }
+    }
+    let mut extra = 0;
+    for o in sim_optional(assets, &ctx.repo) {
+        let ticked = match o.id {
+            "sim-scenery" => inputs.scenery,
+            "sim-textures" => inputs.textures,
+            _ => inputs.iran,
+        };
+        if !ticked {
+            continue;
+        }
+        // The textures' zips are kept; a package's parts go once they are unpacked.
+        let zips = if o.id == "sim-textures" { o.download } else { 0 };
+        z.download += o.download;
+        z.disk += o.disk + o.sources + zips;
+        if !o.built {
+            let made: u64 = optional_outputs(assets, o.id).into_iter().map(on).sum();
+            extra += o.disk.saturating_sub(made) + zips;
+        }
+        let kind = match o.id {
+            "sim-scenery" => Some(Kind::Scenery),
+            IRAN => Some(Kind::Iran),
+            _ => None,
+        };
+        if !package && o.download > 0 && kind.and_then(Pin::of).is_some() {
+            extra += PARTS_BYTES;
+            package = true;
+        }
+    }
+    z.need = z.need_required + extra;
+    z
+}
 
 /// The player's line when the server fails; the wizard says it in its language by this start (wizard.gd `reason`).
 pub const NOT_READY_MADE: &str = "ready-made data unavailable";
@@ -491,7 +623,7 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     add("sim-own", "sounds, voices, keys and effects art", &[]);
     add(
         "sim-models",
-        "the F-15I Ra'am and the F-15C Baz: the FlightGear F-15 in our paint (download, about 18 MB)",
+        "the F-15I Ra'am and the F-15C Baz: the FlightGear F-15 in our paint (download, about 34 MB)",
         &[],
     );
     add("sim-airbases", "airbases: Ramon, Hatzerim, Nevatim, Ramat David, Tel Nof", &["sim-terrain"]);
@@ -509,7 +641,7 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     if inputs.textures {
         v.push(Step {
             id: "sim-textures",
-            title: "textures: ambientCG CC0 materials for the ground, the models and the trees (download, about 310 MB)",
+            title: "textures: ambientCG CC0 materials for the ground, the models and the trees (download, about 497 MB)",
             required: false,
             after: vec![],
         });
@@ -518,7 +650,7 @@ pub fn sim_plan(inputs: &SimInputs) -> Vec<Step> {
     if inputs.iran {
         v.push(Step {
             id: IRAN,
-            title: "Epic Fury map: Jordan, Iraq and Iran (Copernicus GLO-30 / GLO-90, Sentinel-2, OpenStreetMap, Microsoft building footprints; download, about 15 GB)",
+            title: "Epic Fury map: Jordan, Iraq and Iran (Copernicus GLO-30 / GLO-90, Sentinel-2, OpenStreetMap, Microsoft building footprints; download, about 0.7 GB ready-made)",
             required: false,
             after: vec![],
         });

@@ -498,6 +498,7 @@ pub fn setup_stale(assets: &Path, repo: &Path, sim: bool) -> Vec<Stale> {
                 Ok(v) if v.is_empty() => 0,
                 _ => -1,
             },
+            "sim-models" => crate::sim::f15_bytes(assets).1 as i64,
             _ => optional.iter().find(|o| o.id == id).map_or(0, |o| o.download as i64),
         };
         let mut stale: Vec<Stale> = with_bytes(stamped, &steps, &bytes);

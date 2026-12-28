@@ -610,6 +610,20 @@ impl IafSetup {
         vdict! { "from" => from, "download" => download, "disk" => disk, "sheets" => sheets }
     }
 
+    /// What setup still downloads and takes on the disk without the optional steps `excluded` (`iaf_setup::sim_sizes`):
+    /// {download, disk, need, need_required, dem, s2, sheets}, bytes.
+    #[func]
+    fn sim_sizes(assets: GString, repo: GString, survey: GString, excluded: PackedStringArray) -> VarDictionary {
+        let out: Vec<String> = excluded.as_slice().iter().map(|s| s.to_string()).collect();
+        let inputs = SimInputs::default()
+            .with_survey(&survey.to_string())
+            .without(&out.iter().map(String::as_str).collect::<Vec<_>>());
+        let (assets, repo) = (PathBuf::from(assets.to_string()), PathBuf::from(repo.to_string()));
+        let z = iaf_setup::sim_sizes(&iaf_setup::SimCtx { assets, repo, inputs });
+        vdict! { "download" => z.download as i64, "disk" => z.disk as i64, "need" => z.need as i64,
+        "need_required" => z.need_required as i64, "dem" => z.dem as i64, "s2" => z.s2 as i64, "sheets" => z.sheets as i64 }
+    }
+
     /// Starts Modern IAF's setup (`iaf_setup::sim_run`) on its own thread, as `start` does the original's, without the
     /// optional steps `excluded` (remembered: `sim_excluded`); `poll` and `cancel` serve both.
     #[func]

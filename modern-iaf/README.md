@@ -47,14 +47,15 @@ and `iaf-sim` rename it on their first run, with no rebuild and no download.
 
    The wizard's window opens after the build. Choose the language, then Next, Next, Install, and wait for Done.
 
-What setup downloads, once (a later run reuses the files):
+What setup downloads, once (a later run reuses the files): about 4.8 GB with the steps on at first. The data then takes
+about 6.0 GB, and setup asks for about 7.3 GB free.
 
 | what | size | kept in |
 |---|---|---|
 | the ready-made ground: heights and imagery | 3.7 GB | `assets/converted/terrain/israel/` |
 | the ready-made buildings, trees and roads (optional, on at first) | 0.5 GB | the same folder |
-| the ambientCG textures (optional, on at first) | 0.3 GB | `assets/source/ambientcg/` |
-| the FlightGear F-15, for the Ra'am and the Baz | 18 MB | `assets/source/f15/` |
+| the ambientCG textures (optional, on at first) | 0.5 GB | `assets/source/ambientcg/` |
+| the FlightGear F-15, for the Ra'am and the Baz | 34 MB | `assets/source/f15/` |
 | the ready-made Epic Fury map (optional, off at first) | 0.7 GB | `assets/converted/terrain/iran/` |
 
 When the download server does not answer, setup builds the ground on your computer and downloads its sources instead:

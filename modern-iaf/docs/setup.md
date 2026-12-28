@@ -94,6 +94,8 @@ moderniaf.fly/privacy/ or privacy/he.html). A test run never shows it.
    built, so a code change rebuilds the theatre with no download; the test `a_built_theatre_fetches_nothing`).
    The check only looks at files: it reads the airbases' layouts in the checkout the wizard runs from, whatever the
    working folder (`terrain_fetch_reads_the_repo_given_and_writes_nothing`).
+   When the steps included do not fit the free space, a line says how much setup needs, Install does not start, and
+   unticking an optional step (or freeing space) lets it. The front end's Update and `--setup --install` skip this check.
    Under an optional step's name are its sizes: what it downloads ("Nothing to download"
    when `assets/source` already holds its files) and what it takes on disk (measured when built, else about a full
    build's size). The choice is remembered at once in `assets/converted/modern-iaf/setup.json` (`{"excluded":
@@ -213,12 +215,12 @@ dependency graph as the original game's setup: independent steps run at once, a 
 | `sim-db` | `iaf-sim db`: the units and weapons ([data-formats.md](data-formats.md)) | — |
 | `sim-fm` | `iaf-sim fm` (`crates/iaf-tools/src/sim_fm0.rs`): the jets' `bd.ibx` and envelopes ([flight-model.md](flight-model.md)) | — |
 | `sim-own` | `iaf-sim own`: the sounds, the voices, the keys and the effects' art ([sound.md](sound.md)) | — |
-| `sim-models` | `iaf-sim models` (`crates/iaf-tools/src/raam.rs`): the F-15I Ra'am made from the FlightGear F-15 (GPL-2.0-only, downloaded into `assets/source/f15/`, about 18 MB; reborn's setup fetches the same files) in our paint, gear and pods, with its descriptor, tail numbers, Arming art, front drawing and Hangar still in `assets/converted/own/planes/f15i/` ([../../docs/f15i.md](../../docs/f15i.md) §7.1), and the F-15C Baz the same way in `f15c/`, its canopy rail lowered (`baz_rail.rs`; [research/f15baz.md](research/f15baz.md) §3.3, §6); about 20 s; skipped offline without the files | the FlightGear F-15's 11 files |
+| `sim-models` | `iaf-sim models` (`crates/iaf-tools/src/raam.rs`): the F-15I Ra'am made from the FlightGear F-15 (GPL-2.0-only, downloaded into `assets/source/f15/`, about 34 MB with the cockpit's files; reborn's setup fetches the model's, about 19 MB) in our paint, gear and pods, with its descriptor, tail numbers, Arming art, front drawing and Hangar still in `assets/converted/own/planes/f15i/` ([../../docs/f15i.md](../../docs/f15i.md) §7.1), and the F-15C Baz the same way in `f15c/`, its canopy rail lowered (`baz_rail.rs`; [research/f15baz.md](research/f15baz.md) §3.3, §6); about 20 s; skipped offline without the files | the FlightGear F-15's 11 files |
 | `sim-airbases` | `iaf-sim airbases`: the five bases (Ramon, Hatzerim, Nevatim, Ramat David, Tel Nof) on the terrain ([airbases.md](airbases.md) §9) | `sim-terrain` |
 | `sim-missions` | `iaf-sim missions`: the training missions on the bases ([training.md](training.md)) | `sim-airbases`, `sim-db` |
 | `sim-scenery` (optional) | `iaf-sim scenery`: the buildings, trees, roads and city lights ([scenery.md](scenery.md)); skipped without GDAL's `ogr2ogr`, or offline with a file still to download; the sim flies without it; built without some optional files (their server is down, or the 15 minutes for them are up; [scenery.md](scenery.md) §1) it is done and stamped, the row says in one line that a later run adds them, and every later run asks for them and then builds the scenery alone again (`missing` in its `manifest.json`) | `sim-airbases` |
-| `sim-textures` (optional) | the ambientCG CC0 materials (the original game's `textures` step, shared): the zips (about 310 MB) kept in `assets/source/ambientcg`, packed into `assets/thirdparty/ambientcg`: the Ground textures, the Model detail and the scenery trees' foliage; the zips' unpacked pictures are deleted once the foliage is made (not those whose zip is not kept); skipped offline, and up to date when the original game's setup already fetched them | — |
-| `sim-terrain-iran` (optional, off until ticked) | `iaf-sim terrain-iran`: the Epic Fury map east of the theatre, Jordan, Iraq and Iran ([terrain.md](terrain.md) §18): about 15 GB of downloads (range reads of the overviews, the GLO-30 and GLO-90 tiles, two OpenStreetMap extracts, Microsoft's building footprints over the target areas), kept in `assets/source`, and 0.81 GB on disk (the ground and the target areas' buildings). Unticked by default: a player who never flies the campaign downloads nothing for it; the choice file (`setup.json`) lists it under "included" once ticked, and `iaf-sim terrain-iran` ticks it. A map built on another machine and copied in is up to date (terrain.md §18.5) | — |
+| `sim-textures` (optional) | the ambientCG CC0 materials (the original game's `textures` step, shared): the zips (about 497 MB) kept in `assets/source/ambientcg`, packed into `assets/thirdparty/ambientcg`: the Ground textures, the Model detail and the scenery trees' foliage; the zips' unpacked pictures are deleted once the foliage is made (not those whose zip is not kept); skipped offline, and up to date when the original game's setup already fetched them | — |
+| `sim-terrain-iran` (optional, off until ticked) | `iaf-sim terrain-iran`: the Epic Fury map east of the theatre, Jordan, Iraq and Iran ([terrain.md](terrain.md) §18): 0.68 GB ready-made; built here from about 15 GB of downloads (range reads of the overviews, the GLO-30 and GLO-90 tiles, two OpenStreetMap extracts, Microsoft's building footprints over the target areas), kept in `assets/source`, and 0.81 GB on disk (the ground and the target areas' buildings). Unticked by default: a player who never flies the campaign downloads nothing for it; the choice file (`setup.json`) lists it under "included" once ticked, and `iaf-sim terrain-iran` ticks it. A map built on another machine and copied in is up to date (terrain.md §18.5) | — |
 
 The same steps from a terminal, from the repo root. `iaf-sim <step>` runs that step through the same graph and stamps
 (the steps it waits for first, when they are not up to date), so a step built here is "up to date" in the wizard
@@ -288,7 +290,19 @@ On each start the game offers to run the steps whose stamps no longer hold and t
 
 ## 4. Sizes and times
 
-Measured on the developer's Linux laptop (Intel i7-1185G7, 8 threads), 3 November 2026 ([terrain.md](terrain.md) §7); the
+A new player's setup, with the ready-made packages and the steps on at first:
+
+| | size |
+|---|---|
+| download, once | 4.8 GB: the ground 3.75 GB, the buildings, trees and roads 0.52 GB, the textures 497 MB, the F-15 34 MB |
+| disk use | 6.0 GB, the textures' and the F-15's downloads included |
+| free space asked for | 7.3 GB: the disk use and 1.3 GB for the packages' parts while they download |
+| with the Epic Fury map | 0.68 GB more to download, 0.85 GB more on the disk |
+
+The first page shows these figures for the steps included, without what is on the disk already
+(`iaf_setup::sim_sizes`; the test `the_stated_sizes_are_the_pins` holds them to the packages' pins).
+
+For a ground built on this computer, measured on the developer's Linux laptop (Intel i7-1185G7, 8 threads), 3 November 2026 ([terrain.md](terrain.md) §7); the
 Sentinel-2 column 8 November 2026 (§7).
 
 | | size or time |
@@ -296,12 +310,12 @@ Sentinel-2 column 8 November 2026 (§7).
 | download, once | GLO-30: 627 MB, kept in `assets/source/dem/`; the Sentinel-2 tiles: 8.28 GB (the 14 under the 8 m nodes), kept in `assets/source/imagery/sentinel2/`, with the edge tiles' 20 m extracts (about 0.34 GB, estimated) ([terrain.md](terrain.md) §1.1); the Survey's sheets not yet there, kept in `assets/source/imagery/mapi2015/`: 17.3 GB for all 79 (data.gov.il's sizes) |
 | theatre on disk | 3.57 GB |
 | the OpenStreetMap extracts, for a ground built on this computer | 450 MB, kept in `assets/source/scenery/` and `assets/source/roads/`: the coastline, the inland water and the scenery are cut from them. With the ready-made ground none is downloaded: the game carries its cut ([terrain.md](terrain.md) §12) |
-| the other steps | about 20 MB |
+| the other steps | about 200 MB |
 | disk use in all | about 30 GB: 12.6 GB and the sheets' 17.3 GB; during the build up to 24 GB more for the unpacked sheets, only from space beyond 35 GB free ([terrain.md](terrain.md) §4) |
 | time on the laptop | 1 h 42 min (measured before the sheets were unpacked); of it the Sentinel-2 part of the terrain about 17 min: the tiles' download about 10 min (8.28 GB at 13.8 MB/s, inferred), Sentinel-2 at 32 m and 8 m about 2 min, the coarser levels about 1 min, the DEM's 2 min beside them; a run with nothing changed takes seconds |
 | time on a faster PC | measured on 22 December 2026 on a Windows PC with 24 threads, the sources already on the disk and room to unpack every sheet: the terrain 38 min, the airbases 1 min; with less than about 59 GB free the terrain takes longer, because sheets are read from their ZIPs |
 
-The other five steps take seconds together. The first page shows these figures.
+The other five steps take seconds together.
 
 ## 5. Checks
 

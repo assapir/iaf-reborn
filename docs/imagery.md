@@ -678,7 +678,7 @@ download a manual browser step.
 - **Access**: direct, unauthenticated URLs, e.g.
   `https://data.gov.il/dataset/dc0b20a2-…/resource/0d1f45b4-…/download/bqt.zip`.
   - Sizes measured by range request: bqt 249 MB, hzf 240 MB, hmr 201 MB, bsh 328 MB → **~79 × ~250 MB ≈ 20 GB** for
-    the country (estimate).
+    the country (estimate; all 79 together are 17.3 GB).
   - The site is behind CloudFront + AWS WAF. The first few `curl` range requests returned 206; after that every
     request got **HTTP 202 with a JavaScript challenge** (also for the HTML pages; the CKAN `/api/3/` JSON stayed
     open). So a plain scripted bulk download is unreliable.
@@ -929,7 +929,7 @@ Gpx = gigapixels).
 
 | source | native | best game level it can feed | theatre part | download | on disk (converted) |
 |---|---|---|---|---|---|
-| Survey of Israel 2015 | 2 m | **L1 (2.5 m)** | Israel, WB, Golan (~28 000 km²) | ~20 GB (79 ZIPs, estimate) | estimated L1 ≈ 4.5 Gpx → ~1.2–1.5 GB JPEG nodes, + L2/L3 ≈ 0.4 GB; measured ≈ 2.4 GB per look (§8) |
+| Survey of Israel 2015 | 2 m | **L1 (2.5 m)** | Israel, WB, Golan (~28 000 km²) | 17.3 GB (79 ZIPs) | estimated L1 ≈ 4.5 Gpx → ~1.2–1.5 GB JPEG nodes, + L2/L3 ≈ 0.4 GB; measured ≈ 2.4 GB per look (§8) |
 | SPOT 5 pan-sharpened | 5 m | **L2 (5 m)** / L3 | rest of the land (~600 000 km²) | ~20–40 GB (est., per pass) | L3 everywhere ≈ 2.5 GB; L2 everywhere ≈ 10 GB (or L2 only within ~30 km of bases) |
 | SPOT 2/4 (1997–98) | 10 m pan / 20 m colour | L3 | whole theatre | ~20 GB | ~2.5 GB |
 | WorldCover / EOX | 10 m | L3 | whole theatre | 11–43 GB (COG ranges) | 0.8–3 GB |

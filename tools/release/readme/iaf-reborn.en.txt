@@ -8,8 +8,8 @@ disc-imaging program.
 What setup needs
 - The English CD image (.iso) of Jane's IAF.
   Optional: the v1.1 patch, and the Hebrew CD or its Hebrew packs.
-- About 5 GB of free disk space for the game's data.
-- A small download: textures (about 250 MB) and a jet model
+- About 6 GB of free disk space for the game's data.
+- A small download: textures (about 500 MB) and a jet model
   (about 20 MB).
 - The optional extras on the Extras page need more. Each shows its
   download and disk size there; with every extra it is about 44 GB.

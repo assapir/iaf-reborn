@@ -44,7 +44,7 @@ The full terms and credits are in `crates/iaf-tools/data/ground/LICENCE_survey.t
 |---|---|
 | the built imagery layers, the scenery's cells, the roads, the city lights, the compressed tiles (`.dds`), the airbases, the guides | made with the 1998 game's art, terrain or missions |
 | the Survey's sheets as they come | we share only converted data of the Survey (its [ground-package.md](../modern-iaf/docs/ground-package.md) §4) |
-| the detailed F-15's files (20 MB, GPL-2.0-only) and the ambientCG textures (310 MB, CC0) | their own servers are fast (ambientCG: 14 MB/s measured) |
+| the detailed F-15's files (20 MB, GPL-2.0-only) and the ambientCG textures (497 MB, CC0) | their own servers are fast (ambientCG: 14 MB/s measured) |
 
 The licences' own texts were read again on 24 December 2026, and each allows the files to be passed on: the data.gov.il terms of
 use, WorldCover's data page and the composites' entry in AWS's registry of open data (CC BY 4.0), OpenStreetMap's

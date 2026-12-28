@@ -23,7 +23,7 @@ Setup downloads all its data once, under open licences. The sources and their li
 
 On Windows, Rust also needs the C++ workload of Microsoft's Visual Studio Build Tools. Windows must also allow the first step's script to run.
 
-#note[On Windows the setup steps that use GDAL (the imagery and the buildings, trees and roads) are not yet tested.]
+#note[On Windows, building the buildings, trees and roads on your computer is not yet tested. Setup builds them there only when the download server does not answer, or when their sources are on the disk already.]
 
 === Disk space and downloads <requirements-disk>
 
@@ -32,10 +32,10 @@ On Windows, Rust also needs the C++ workload of Microsoft's Visual Studio Build 
 #grid-table(
   (auto, 1fr),
   ([], [Size or time]),
-  [Download, once], [The ready-made ground: 3.7 GB.],
-  [Download time], [About 5 minutes at 100 Mbit/s for the ready-made ground.],
-  [Disk use], [About 3.8 GB],
-  [Free space the first setup needs], [About 5.1 GB],
+  [Download, once], [About 4.8 GB: the ready-made ground 3.7 GB, the buildings, trees and roads 0.52 GB, the textures 497 MB and the F-15's model 34 MB.],
+  [Download time], [About 6 minutes at 100 Mbit/s.],
+  [Disk use], [About 6.0 GB],
+  [Free space the first setup needs], [About 7.3 GB],
   [Download when the ground is built on your computer], [Terrain heights: 627 MB. Satellite imagery: 8.3 GB. The Survey of Israel's sheets not on the disk yet: up to 17 GB (@setup-imagery).],
   [Disk use then], [About 30 GB: 12.6 GB, and the sheets' 17 GB],
   [Time of the first setup then], [About 1 hour 42 minutes],
@@ -43,7 +43,7 @@ On Windows, Rust also needs the C++ workload of Microsoft's Visual Studio Build 
 
 Setup builds the ground on your computer when the game's download server does not answer; the other cases are in @setup-imagery. The times were measured on a laptop with 8 processor threads. Before the first setup, the game's program is built once; that took about 6.5 minutes on the same laptop.
 
-The optional steps download more: #stp("step_sim-scenery") 0.52 GB and #stp("step_sim-textures") about 310 MB. #stp("step_sim-models") downloads about 18 MB. The wizard shows each optional step's download and disk use under the step's name (@setup-steps).
+These sizes are for the steps included at first. #stp("step_sim-terrain-iran"), off until its box is ticked, adds 0.68 GB of download and about 0.85 GB on the disk. The wizard's first page shows the sizes for the steps included, without the files already on the disk. The wizard shows each optional step's download and disk use under the step's name (@setup-steps).
 
 When the free space is too small for every imagery file, setup reads a part of them online during the build and keeps the rest. The first page then says how much it reads online.
 

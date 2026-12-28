@@ -42,8 +42,8 @@ Modern IAF (in Hebrew: הזרוע הארוכה) is a flight sim of today's Israe
 Barak, F-35I Adir, F-15I Ra'am, F-15C Baz), 3D cockpits, Israel at full scale, a training course, in Hebrew and English. Pictures from the sim: the
 [showcase page](https://moderniaf.fly/) (its source: `site/`, built by `python3 site/src/build.py`).
 
-**It needs no data from the original game.** Setup downloads open data once, about 4.6 GB: the ready-made ground (3.7 GB
-of heights and imagery), its buildings, trees and roads (0.5 GB) and close-up textures (0.3 GB). When the download server
+**It needs no data from the original game.** Setup downloads open data once, about 4.8 GB: the ready-made ground (3.7 GB
+of heights and imagery), its buildings, trees and roads (0.5 GB) and close-up textures (0.5 GB). When the download server
 does not answer, it builds the ground from the sources (0.6 GB of heights, 8.3 GB of satellite colour tiles and the
 Survey of Israel's 17.3 GB of aerial photo sheets).
 

@@ -48,7 +48,7 @@ func run() -> void:
 	check(get_root().title == "Modern IAF — Setup", "the window title")
 	_data_folder_rule(w, assets + "-folders")
 	var tools: Dictionary = IafSetup.tools()
-	var room: bool = w.free_gb(assets) < 0 or w.free_gb(assets) >= w.need_gb()
+	var room: bool = w.free_gb(assets) < 0 or w.free_gb(assets) >= w.need_gb(true)
 	check(w.req_ok == (tools.gdal and tools.curl and room), "Next waits for GDAL, curl and the space (%s)" % tools)
 	check(w.next_button.disabled != w.req_ok, "Next follows the requirements")
 	check(w.find_child("Requirements", true, false) != null, "the requirements box")
@@ -365,8 +365,8 @@ func _survey(w: Control, assets: String) -> void:
 	check(w.pages[1].find_children("*", "BaseButton", true, false).size() == 1, "no choice: the sheet link alone")
 	var free: float = w.free_gb(assets)
 	check(
-		w.space_ok == (free < 0 or free >= w.need_gb()) and w.space_note.visible != w.space_ok,
-		"the Imagery page checks the free space (%.1f GB free, %.1f needed)" % [free, w.need_gb()]
+		w.space_ok == (free < 0 or free >= w.need_gb(true)) and w.space_note.visible != w.space_ok,
+		"the Imagery page checks the free space (%.1f GB free, %.1f needed)" % [free, w.need_gb(true)]
 	)
 	check(w.need_gb() > w.SURVEY_ALL_GB, "the space counts the whole Survey")
 	w.space_ok = false
@@ -410,12 +410,25 @@ func _survey(w: Control, assets: String) -> void:
 func _ready_made(w: Control) -> void:
 	var was: Dictionary = w.ground
 	w.ground = {"from": "package", "download": 3_700_000_000, "disk": 3_760_000_000, "sheets": 0}
-	check(w.need_gb() < 7.0, "the space for a ready-made ground: %.1f GB" % w.need_gb())
-	var welcome: Control = w._page_welcome()
-	var text := " ".join(welcome.find_children("*", "Label", true, false).map(func(l): return l.text))
-	check(w._gb(3.7) in text and w.s("ground_package") in text, "Welcome shows the ready-made ground's download")
+	# The sizes come from this version's packages: nothing runs, so nothing is asked of their server.
+	OS.unset_environment("IAF_GROUND_URL")
+	var all: Dictionary = w._sizes()
+	check(all.download > 4.5e9 and all.download < 5.0e9, "a new player's download: %d" % all.download)
+	check(all.need > all.disk and all.need < 7.5e9 and all.need_required < all.need, "its space: %s" % all)
+	w._show_facts()
+	var text := " ".join(w.pages[0].find_children("*", "Label", true, false).map(func(l): return l.text))
+	check(w._gb(all.download / 1e9) in text and w.s("ground_package") in text, "Welcome shows the whole download")
 	check(not w._gb(w.S2_GB) in text, "and no Sentinel-2 download")
-	welcome.free()
+	check(w._gb(all.need / 1e9) in w.room_low(6.0), "6 GB free: Install names the space: %s" % w.room_low(6.0))
+	check(w.room_low(all.need / 1e9) == "" and w.room_low(-1.0) == "", "enough, or not known: no line")
+	var was_out: Array = w.excluded
+	w.excluded = was_out + ["sim-scenery", "sim-textures"]
+	w._show_facts()
+	check(w.room_low(6.0) == "", "6 GB free is enough without the optional steps")
+	var less: Dictionary = w._sizes()
+	check(all.download - less.download > 8e8 and w.dl_label.text == w._gb(less.download / 1e9), "unticked: %s" % less)
+	w.excluded = was_out
+	OS.set_environment("IAF_GROUND_URL", "off")
 	for id in w.rows:
 		w.rows_box.remove_child(w.rows[id].box)
 		w.rows[id].box.queue_free()

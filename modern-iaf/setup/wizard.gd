@@ -14,20 +14,13 @@ const TITLE := "Modern IAF"
 ## The logo's height in the top bar (px at a UI scale of 1).
 const LOGO_H := 52.0
 const PAGES := ["welcome", "imagery", "install", "done"]
-const DEM_GB := 0.627
 ## The Sentinel-2 / WorldCover tiles under the 8 m nodes (14 of the theatre's 21), downloaded once into
 ## assets/source/imagery/sentinel2; the other 7 are cut once into kept 20 m extracts (modern-iaf/docs/terrain.md §1.1).
 const S2_GB := 8.28
 ## The free space the tiles' download leaves (iaf_tools::imagery_run::S2_KEEP_FREE): a tile past it is read online.
 const KEEP_FREE_GB := 5.0
 const THEATRE_SURVEY_GB := 3.57
-## The rest: the compiled data; and for a ground built here the OpenStreetMap extracts its coastline is cut from (Israel
-## and Palestine, Lebanon, Syria, Jordan, Egypt; iaf_tools::sim_coast::water_extracts), downloaded once.
-const OTHER_GB := 0.02
-const EXTRACTS_GB := 0.45
 const TIME_SURVEY_MIN := 102
-## What a ready-made ground's download needs beside its files (iaf_tools::ground: the parts under way, KEEP_FREE).
-const PARTS_GB := 1.3
 ## The Survey of Israel's sheet ZIPs (tools/imagery/mapi2015_sheets.tsv; kept in assets/source/imagery/mapi2015): all
 ## of Israel, sizes from data.gov.il. Setup always downloads the missing ones (step mapi2015-fetch).
 const SURVEY_SHEETS := 79
@@ -42,6 +35,12 @@ var s2_cached := 0.0
 ## Where the ground comes from (IafSetup.sim_ground): from "here" (built), "package" (ready-made, `download` and `disk`
 ## bytes) or "local" (built here: `sheets` still to download). Only "local" asks for the Survey's sheets.
 var ground := {}
+## Welcome's figures (_show_facts).
+var dl_label: Label
+var disk_label: Label
+var dl_note: Label
+var free_note: Label
+var online_note: Label
 ## The optional steps the player left out (unticked Include; remembered by IafSetup.sim_save_excluded).
 var excluded: Array = []
 ## The optional steps' sizes by id (IafSetup.sim_optional: built, download, disk, sources, shared).
@@ -281,24 +280,23 @@ func _page_welcome() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	v.add_child(row)
-	var dl := _gb(DEM_GB + S2_GB + SURVEY_ALL_GB)
-	var disk := _gb(DEM_GB + S2_GB + EXTRACTS_GB + OTHER_GB + THEATRE_SURVEY_GB + SURVEY_ALL_GB)
-	var time := _duration(TIME_SURVEY_MIN * 60)
-	var dl_note := s("download_note") % [_gb(DEM_GB), _gb(S2_GB), _gb(SURVEY_ALL_GB)]
-	var facts := [[s("download"), dl, dl_note], [s("disk"), disk, s("disk_note")], [s("time"), time, s("time_note")]]
-	if ground.from != "local":
-		# The time is the connection's: no figure.
-		var pack: bool = ground.from == "package"
-		facts = [
-			[s("download"), _gb(ground.download / 1e9), s("ground_package" if pack else "ground_here")],
-			[s("disk"), _gb((ground.disk / 1e9 if pack else THEATRE_SURVEY_GB) + OTHER_GB), s("disk_note")]
-		]
+	# Their figures come from _show_facts: they follow the Include ticks and what is on the disk.
+	var local: bool = ground.from == "local"
+	var facts := [[s("download"), ""], [s("disk"), s("disk_note")]]
+	if local:
+		# The time is the connection's for a ready-made ground: no figure.
+		facts.append([s("time"), s("time_note")])
+	var values: Array[Label] = []
+	var notes: Array[Label] = []
 	for box in facts:
 		var c := _vbox(4)
 		_label(c, box[0], "Muted")
-		_label(c, box[1], "Readout")
-		_text(c, box[2], "Note")
+		values.append(_label(c, _duration(TIME_SURVEY_MIN * 60) if box[0] == s("time") else "", "Readout"))
+		notes.append(_text(c, box[1], "Note"))
 		_card(row, c).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dl_label = values[0]
+	dl_note = notes[0]
+	disk_label = values[1]
 	# What this computer needs: GDAL and curl (a bundle ships them: not listed) and the space.
 	var req := _vbox(4)
 	req.name = "Requirements"
@@ -312,26 +310,45 @@ func _page_welcome() -> Control:
 		_text(req, "%s: %s" % [t[1], s("found") if here else s("missing")], "Note")
 	if not req_ok:
 		_text(req, hint, "Note")
-	var free := free_gb(assets)
-	# The space the build needs (with the Survey's sheets still to download), and the Sentinel-2 tiles still to
-	# download; tiles with no room are read online (docs/imagery.md §2).
-	var need := need_gb()
-	var tiles := maxf(S2_GB - s2_cached, 0.0) if ground.from == "local" else 0.0
 	var credits_row := HBoxContainer.new()
 	credits_row.add_theme_constant_override("separation", 14)
 	v.add_child(credits_row)
 	_button(credits_row, s("credits"), func(): credits_dialog.popup_centered(Vector2i(900, 560))).name = "Credits"
-	if free >= 0:
-		var t := (s("free") % _gb(free)) if free >= need else (s("free_low") % [_gb(free), _gb(need + tiles)])
-		_text(req, t, "Note")
-		req_ok = req_ok and free >= need
-		if free >= need and tiles > 0 and free < need + tiles + KEEP_FREE_GB:
-			var online := _text(
-				credits_row, s("free_online") % _gb(minf(need + tiles + KEEP_FREE_GB - free, tiles)), "Note"
-			)
-			online.name = "Online"
+	free_note = _text(req, "", "Note")
+	online_note = _text(credits_row, "", "Note")
+	online_note.name = "Online"
+	_show_facts()
 	_data_folder_row(v)
 	return v
+
+
+## Welcome's download, disk use and free space, for the steps included now (IafSetup.sim_sizes); Next waits while
+## GDAL, curl or the required steps' space is missing.
+func _show_facts() -> void:
+	var z := _sizes()
+	dl_label.text = s("dl_none") if z.download == 0 else _gb(z.download / 1e9)
+	if ground.from == "local":
+		dl_note.text = s("download_note") % [_gb(z.dem / 1e9), _gb(z.s2 / 1e9), _gb(z.sheets / 1e9)]
+	else:
+		dl_note.text = s("ground_package" if ground.from == "package" else "ground_here")
+	disk_label.text = _gb(z.disk / 1e9)
+	# The space the run needs, and the Sentinel-2 tiles still to download; tiles with no room are read online
+	# (docs/imagery.md §2).
+	var free := free_gb(assets)
+	var need: float = z.need / 1e9
+	var tiles := maxf(S2_GB - s2_cached, 0.0) if ground.from == "local" else 0.0
+	var fits: bool = free < 0 or free >= z.need_required / 1e9
+	req_ok = fits and (Settings.ships_tools() or (tools.get("gdal", false) and tools.get("curl", false)))
+	free_note.visible = free >= 0
+	free_note.text = (s("free") % _gb(free)) if free >= need else (s("free_low") % [_gb(free), _gb(need + tiles)])
+	online_note.visible = free >= need and tiles > 0 and free < need + tiles + KEEP_FREE_GB
+	online_note.text = (
+		s("free_online") % _gb(minf(need + tiles + KEEP_FREE_GB - free, tiles)) if online_note.visible else ""
+	)
+
+
+func _sizes() -> Dictionary:
+	return IafSetup.sim_sizes(assets, repo, SURVEY_ID, PackedStringArray(excluded))
 
 
 ## What setup downloads for the imagery, in a card: the Survey of Israel over Israel, Sentinel-2 elsewhere, its sizes,
@@ -361,19 +378,24 @@ func _hint(parent: Control, t: String) -> Label:
 	return _text(parent, t, "Note")
 
 
-## The space the build needs (GB): a ready-made ground's files and the room its parts take (iaf_tools::ground), or the
-## heights, the theatre and the Survey's sheets still to download (by the sheets' mean size); and the rest.
-func need_gb() -> float:
-	if ground.from != "local":
-		return OTHER_GB + (ground.disk / 1e9 + PARTS_GB if ground.from == "package" else 0.0)
-	return DEM_GB + THEATRE_SURVEY_GB + EXTRACTS_GB + OTHER_GB + ground.sheets * SURVEY_ALL_GB / SURVEY_SHEETS
+## The free space the run needs (GB); `required`: without the optional steps.
+func need_gb(required := false) -> float:
+	var z := _sizes()
+	return (z.need_required if required else z.need) / 1e9
+
+
+## The Install page's line when the steps included do not fit in `free` GB (below 0: not known); "" when they do.
+func room_low(free: float) -> String:
+	var need := need_gb()
+	return "" if free < 0 or free >= need else s("room_low") % [_gb(free), _gb(need)]
 
 
 ## The Imagery page checks the free space (Welcome's free_low line; Next waits while short).
 func _check_space() -> void:
 	var free := free_gb(assets)
-	space_ok = free < 0 or free >= need_gb()
-	space_note.text = "" if space_ok else s("free_low") % [_gb(free), _gb(need_gb())]
+	var need := need_gb(true)
+	space_ok = free < 0 or free >= need
+	space_note.text = "" if space_ok else s("free_low") % [_gb(free), _gb(need)]
 	space_note.visible = not space_ok
 	_update()
 
@@ -476,11 +498,13 @@ func _on_page(id: String) -> void:
 	title_label.text = s("page_" + ("welcome" if id == "consent" else id))
 	page_label.text = "%d / %d" % [page + 1, ids.size()]
 	lang_pick.get_parent().visible = page == 0
+	if id == "welcome":
+		_show_facts()  # the ticks on Install may have changed
 	if id == "imagery":
 		_check_space()
 	if id == "install" and not running and not finished:
 		_plan_rows()
-		_note("")
+		_note(room_low(free_gb(assets)))
 		_preview_sim()
 	if id == "done" and Settings.menu_entry and not Settings.bundled():
 		await get_tree().process_frame  # the page first: the script takes a moment
@@ -799,6 +823,7 @@ func _on_include(id: String, on: bool) -> void:
 		excluded.append(id)
 	IafSetup.sim_save_excluded(assets, PackedStringArray(excluded))
 	_forget_run()
+	_note(room_low(free_gb(assets)))
 	rows[id].state.text = s("state_will_run") if on else s("state_excluded")
 	_update()
 	if not on and optional.get(id, {}).get("built", false):
@@ -868,6 +893,10 @@ func report_url(id: String) -> String:
 
 
 func _run(redo: PackedStringArray) -> String:
+	# Not for a run nobody chose the steps of here (--install, the front end's Update): each step checks its own room.
+	var low := "" if unattended or then_front else room_low(free_gb(assets))
+	if low != "":
+		return low
 	# A run asks the package's server first again, also after one that went on to the sheets.
 	_load_ground()
 	for id in rows:
