@@ -2466,6 +2466,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   F-35I's own IPP.
 - **The cockpit sound model's open points** ([sound.md](sound.md) §1.9): the canopy's measured transmission loss, the
   helmet in flight, the air-conditioning hiss, the engine and wind levels by ear.
+- **The afterburner's flame** (`shared/aircraft/afterburner.gd` `PLUME_SHADER`): a pale translucent plume about 11 m long
+  on the F-16 with a row of shock diamonds, its length and light by the stage; the spacing, lengths and colours measured
+  on a photograph of an F-16I's take-off. In the sun it is faint and short (`DAY_GAIN`, `DAY_REACH`), as on photographs of F-16s, F-15s and
+  F-35s. Every Modern jet has it; it starts and stops at once with the stage. Open: its GPU time
+  measured on an idle Iris Xe.
 - **The afterburner's open points** ([sound.md](sound.md) §1.2): the light-off delay after the detent, the level in
   the cockpit, FlightGear's F-16 sounds not compared, the F-35I's own burner.
 - **Keys and Joystick's open points** ([front-end.md](front-end.md) §9): maps for more sticks than the Hotas X; the

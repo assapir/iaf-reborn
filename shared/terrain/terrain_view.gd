@@ -147,6 +147,7 @@ const Views := preload("res://shared/terrain/views.gd")
 const RenderOptions := preload("res://shared/terrain/render_options.gd")
 const Airbases := preload("res://shared/terrain/airbases.gd")
 const GroundRoads := preload("res://shared/terrain/ground_roads.gd")
+const Afterburner := preload("res://shared/aircraft/afterburner.gd")
 const TimeOfDay := preload("res://shared/terrain/time_of_day.gd")
 const Weather := preload("res://shared/terrain/weather.gd")
 const VolumetricClouds := preload("res://shared/terrain/volumetric_clouds.gd")
@@ -943,6 +944,7 @@ func _update_time_of_day(cam: Camera3D) -> void:
 		if Settings.real_sun():
 			_light = TimeOfDay.scene_light(t)
 			scene_lux = _light.lux
+			Afterburner.scene_lux = scene_lux
 			if _goggles != null and _helmet_mode == 1:  # the goggles' or the night camera's tubes, not the DAS's infrared
 				_goggles.get_child(0).material.set_shader_parameter("lux", scene_lux)
 		cockpit.daylight = Hud.daylight(_tod_sun)
@@ -961,6 +963,7 @@ func _update_time_of_day(cam: Camera3D) -> void:
 			DirectionalLight3D.SKY_MODE_LIGHT_ONLY if _tod_sun.night else DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 		)
 		sun.shadow_enabled = Settings.shadows and _tod_sun.shadows
+		sun.shadow_opacity = 1.0
 		var atmo: bool = Settings.sky != "original" and not _tod_sun.night
 		# Atmospheric: the ambient from that sky and the ground's bounce (render_options.gd); else the original's factor.
 		env.ambient_light_energy = RenderOptions.SKY_AMBIENT if atmo else float(_tod_sun.ambient) / 0.6
@@ -984,6 +987,12 @@ func _update_time_of_day(cam: Camera3D) -> void:
 		_levant_fog = Color(0, 0, 0, 0)
 		if atmo:
 			var b := RenderOptions.bounce(sun.light_color, float(sun.get_meta("dry_energy", sun.light_energy)), -d.z)
+			if Settings.real_sun():
+				# The low sun's sky lights the ground too: up to the twilight glow's light on level ground at the horizon,
+				# so the ground dims through sunset and does not go dark before it.
+				var low := 1.0 - smoothstep(0.0, LOW_SUN_DEG, float(_light.sun_el))
+				b += TWILIGHT_GLOW * (low * sun.light_energy * sin(deg_to_rad(TWILIGHT_GLOW_DEG)))
+				b.a = 1.0
 			Weather.set_dry_ambient(env, b)
 			if Settings.sky == "levant":
 				_levant_fog = RenderOptions.levant_fog(b)
@@ -1060,6 +1069,13 @@ func _night_detailed(sun: DirectionalLight3D, env: Environment, night: bool) -> 
 ## night).
 const NIGHT_CURVE := 0.4
 const NIGHT_AMBIENT := 0.12
+## The twilight glow's middle over the horizon (°) and its light with the sun on the horizon (inferred from twilight
+## photographs: the sand and the walls that face it are about as bright as the sky opposite).
+const TWILIGHT_GLOW_DEG := 50.0
+const TWILIGHT_SHADOW := 0.85  # its shadows' depth: a wide light's are soft
+const TWILIGHT_GLOW := Color(0.46, 0.34, 0.26)
+const TWILIGHT_FALL := 1.6  # its light's power of the share of civil twilight left (1 at sunset, 0 at 6° down)
+const LOW_SUN_DEG := 8.0  # by day the glow's light comes in from this height of the sun (°) down
 ## Modern IAF: the scene's light (TimeOfDay.scene_light, refreshed once a sim second), the one value the night's
 ## look and the night-vision goggles' picture follow (lux; -1: the 1998 game, none).
 var scene_lux := -1.0
@@ -1075,7 +1091,17 @@ func _real_night(sun: DirectionalLight3D, env: Environment) -> void:
 	env.ambient_light_energy = minf(NIGHT_AMBIENT * level, 0.2 / 0.6)
 	sun.basis = Basis.looking_at(-md, Vector3.UP if absf(md.y) < 0.99 else Vector3.FORWARD)
 	sun.light_color = NightLights.MOON_LIGHT * pow(nl.moon_lux / TimeOfDay.FULL_MOON_LUX, NIGHT_CURVE)
-	sun.shadow_enabled = false  # no moon shadows: their cost is the day's, beyond the night's budget (terrain.md §17.1)
+	# Civil twilight: the glow over the place the sun is under lights what faces it, warm, more than the moon does.
+	var glow := pow(smoothstep(-6.0, 0.0, float(nl.sun_el)), TWILIGHT_FALL)
+	if glow > 0.0:
+		var az := deg_to_rad(float(_tod_sun.sun_az))
+		var el := deg_to_rad(TWILIGHT_GLOW_DEG)
+		sun.basis = Basis.looking_at(-Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el)), Vector3.UP)
+		sun.light_color = sun.light_color.lerp(TWILIGHT_GLOW, glow)
+	# The glow's shadows, fading out with it; no moon shadows: their cost is the day's, beyond the night's budget
+	# (terrain.md §17.1).
+	sun.shadow_enabled = Settings.shadows and glow > 0.3
+	sun.shadow_opacity = smoothstep(0.3, 1.0, glow) * TWILIGHT_SHADOW
 	var stars: float = smoothstep(-4.0, -12.0, float(nl.sun_el)) / (1.0 + float(nl.moon_lux) / 0.1)
 	NightLights.sky_at(
 		_night_sky, TimeOfDay.sidereal(TimeOfDay.j2000_days(time_of_day())), md, g.call(m.sun), float(m.phase), stars

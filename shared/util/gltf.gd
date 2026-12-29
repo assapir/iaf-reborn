@@ -586,7 +586,7 @@ enum { MESH_SPACE, NODE_SPACE, GLOBAL_SPACE }
 
 
 ## The merged bounds of every mesh under `node`, each in `space` (the mesh's own frame when the node is
-## outside the tree); AABB() when it has none.
+## outside the tree), but Modern IAF's afterburner flames; AABB() when it has none.
 static func model_aabb(node: Node3D, space := NODE_SPACE) -> AABB:
 	var inv := (
 		node.global_transform.affine_inverse()
@@ -596,7 +596,7 @@ static func model_aabb(node: Node3D, space := NODE_SPACE) -> AABB:
 	var box := AABB()
 	var first := true
 	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null:
+		if mi.mesh == null or mi.has_meta("plume"):
 			continue
 		var b := (
 			mi.get_aabb()

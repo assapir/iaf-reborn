@@ -61,14 +61,22 @@ static func apply_season() -> void:
 ## night) once the sun is below the horizon (°): the Atmospheric sky's own twilight is one flat brown.
 const NIGHT_ELEV := 0.0
 ## Modern IAF's own colours by the sun's height (ours, inferred from twilight photographs): [elevation °, sky (top),
-## light (the sun's, k = 0), horizon B toward the sun, C across, D away]. The sky and the horizons show at night (the
+## light (the sun's, k = 0), horizon B toward the sun, C across, D away (round sunset pink-lilac, the Belt of
+## Venus)]. The sky and the horizons show at night (the
 ## gradient sky); by day the Atmospheric sky draws its own and only the light counts: white high up, orange low.
 const OWN_ROWS := [
 	[-18.0, Color8(3, 5, 12), Color8(0, 0, 0), Color8(8, 10, 19), Color8(7, 9, 17), Color8(6, 8, 15)],
 	[-10.0, Color8(5, 8, 20), Color8(0, 0, 0), Color8(22, 22, 38), Color8(12, 14, 28), Color8(9, 11, 23)],
 	[-6.0, Color8(10, 17, 40), Color8(0, 0, 0), Color8(70, 48, 52), Color8(28, 32, 55), Color8(18, 23, 44)],
-	[-2.0, Color8(35, 55, 100), Color8(0, 0, 0), Color8(190, 105, 65), Color8(85, 85, 115), Color8(55, 65, 100)],
-	[0.0, Color8(50, 80, 140), Color8(255, 135, 75), Color8(225, 135, 80), Color8(130, 130, 150), Color8(90, 100, 130)],
+	[-2.0, Color8(35, 55, 100), Color8(0, 0, 0), Color8(190, 105, 65), Color8(110, 95, 118), Color8(84, 80, 106)],
+	[
+		0.0,
+		Color8(70, 85, 140),
+		Color8(255, 135, 75),
+		Color8(225, 135, 80),
+		Color8(165, 140, 155),
+		Color8(134, 120, 142)
+	],
 	[
 		5.0,
 		Color8(56, 95, 165),

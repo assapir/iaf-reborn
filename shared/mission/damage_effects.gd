@@ -724,7 +724,7 @@ func _shatter_model(model: Node3D, pos: Vector3, flags: int, scale: float, durat
 	if model is MeshInstance3D:
 		meshes.append(model)
 	# Only array meshes (the model's polygons): an ImmediateMesh (e.g. the jet's drawn lines) has none.
-	meshes = meshes.filter(func(mi): return mi.mesh is ArrayMesh)
+	meshes = meshes.filter(func(mi): return mi.mesh is ArrayMesh and not mi.has_meta("plume"))
 	for mi in meshes:
 		if _shown_in(mi, model):
 			for si in mi.mesh.get_surface_count():

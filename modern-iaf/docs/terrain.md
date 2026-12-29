@@ -911,6 +911,11 @@ darker [...] real dark based on the moon phase based on date". The code is in `s
   (tried and dropped, below). So the ambient light under a full moon at the zenith is about a quarter of the
   old fixed night's, and on a moonless night about 3 %. The Volumetric clouds' night light follows the same level: grey under a full moon,
   near black on a moonless night, so a clear night's thin cloud no longer veils the stars.
+- **Civil twilight** (the sun 0° to 6° down): the glow over the sunset lights what faces it, warm, from 50° up on the
+  sun's side (`TWILIGHT_GLOW`; a wide source drawn as one light), fading out with the twilight; its shadows are soft
+  in depth (`TWILIGHT_SHADOW`) and end about 3° down. With the sun up but under 8° the same light comes in as ambient
+  light (`LOW_SUN_DEG`), so the ground dims evenly through sunset. Opposite the sun the horizon is pink-lilac, the Belt of Venus
+  (`OWN_ROWS`). The values are inferred from twilight photographs.
 - **The stars**: the 5,080 stars of the Yale Bright Star Catalogue to magnitude 6.0[^bsc5] (`shared/terrain/
   stars_bsc5.json`, made by `tools/stars/bsc5_stars.py`; docs/credits.md), at their real places turned with the
   sidereal time, their brightness and size by magnitude (full to magnitude 2, then 10^(−0.2 a magnitude); inferred) and their colour by the B−V

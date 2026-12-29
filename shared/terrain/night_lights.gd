@@ -43,6 +43,8 @@ uniform float pull = -1.0;
 // root of its share (as the night sky's stars are drawn compressed; inferred), its size growing slowly with it
 // (LAMP_PX at Sirius's: a star's point; the night sky's brightest star is 3.8 px with a fainter falloff).
 uniform float lamp_cd = 0.0;
+// The white in a point's middle: little keeps a position light's red and green (Modern IAF).
+uniform float white = 1.2;
 const float LAMP_PX = 2.2;
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 varying float fade;
@@ -86,7 +88,7 @@ void fragment() {
 	float r = length(c);
 	float core = smoothstep(0.6, 0.0, r);
 	float halo = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0) * 1.5;
-	ALBEDO = (col * (core * 3.0 + halo) + vec3(core * 1.2)) * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = (col * (core * 3.0 + halo) + vec3(core * white)) * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
 }
 """
 
@@ -248,6 +250,8 @@ static func panel_glow(level: float) -> ShaderMaterial:
 		_navs[k].set_shader_parameter("lamp_cd", 0.0)
 		_navs[k].set_shader_parameter("min_px", 3.0)
 		_navs[k].set_shader_parameter("max_px", 20.0)
+		if not Settings.original_art():
+			_navs[k].set_shader_parameter("white", 0.15)
 		_dimmed(k)
 	return _navs[k]
 

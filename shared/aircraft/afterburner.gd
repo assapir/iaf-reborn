@@ -19,6 +19,7 @@ const Img := preload("res://shared/util/img.gd")
 
 var _mesh := ArrayMesh.new()
 var _material: ShaderMaterial
+var _plume := false
 ## Heat haze (Detailed effects, Preferences > Graphics > MORE): a refracting cone behind the nozzle, a sibling so it
 ## shows while the flame is off. null = the original look.
 var haze: MeshInstance3D
@@ -39,6 +40,75 @@ void fragment() {
 	vec4 c = textureGrad(tex, vec2(fract(UV.x), UV.y), dFdx(UV), dFdy(UV)) * albedo;
 	ALBEDO = c.rgb;
 	ALPHA = c.a * clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX));
+}
+"""
+
+## Modern IAF's flame (ours; the 1998 game keeps its cones): a pale translucent plume PLUME_R nozzle radii long with a
+## row of shock diamonds along its axis, closer together toward the tail, summed along each ray through its cylinder so
+## it holds from every side. The lengths, the spacing and the colours follow photographs of an F-16I's take-off.
+const PLUME_R := 31.0
+## The scene's light (lux; terrain_view.gd sets it; -1: none, as at dusk): the flame's own light is the same all day,
+## so in the sun it is a faint one: DAY_GAIN of its brightness at dusk (on photographs of F-16, F-15 and F-35 take-offs
+## and passes in the sun: hardly more than the diamonds shows).
+static var scene_lux := -1.0
+const DAY_GAIN := 0.28
+const DAY_REACH := 0.3  # and this share of its length shows
+const DUSK_LUX := 400.0
+const SUN_LUX := 40000.0
+const PLUME_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_front, shadows_disabled, fog_disabled;
+#include "res://shared/terrain/clouds_behind.gdshaderinc"
+const float LONG = 31.0;  // PLUME_R
+const float WIDE = 1.3;  // the cylinder's radius; all in nozzle radii, z aft from the nozzle
+const int STEPS = 32;
+uniform float len = 1.0;  // the plume's length, a share of the whole
+uniform float reach = 1.0;  // the share of it that shows (the faint tail is lost in daylight)
+uniform float gain = 1.0;
+uniform vec3 body : source_color = vec3(0.65, 0.51, 0.59);
+uniform vec3 rim : source_color = vec3(0.57, 0.47, 0.82);
+uniform vec3 mouth : source_color = vec3(1.0, 0.6, 0.35);  // the orange just behind the nozzle
+uniform vec3 shock : source_color = vec3(1.0, 0.62, 0.5);
+varying vec3 at;
+varying flat vec3 eye;
+void vertex() {
+	at = VERTEX;
+	eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+}
+vec3 glow_at(vec3 p) {
+	float z = p.z / len;
+	float wide = mix(0.94, 0.7, smoothstep(5.0, 22.0, z));
+	float r = length(p.xy) / wide;
+	float soft = mix(0.05, 0.45, smoothstep(3.0, 18.0, z));
+	float inside = 1.0 - smoothstep(1.0 - soft, 1.0 + soft * 0.4, r);
+	float fade = 1.0 - smoothstep(12.0 * reach, 30.0 * reach, z);
+	vec3 c = body * inside + rim * 3.0 * inside * smoothstep(0.7, 0.97, r) * (1.0 - smoothstep(4.0, 16.0, z));
+	c += mouth * inside * exp(-z * 0.8);
+	// The diamonds: the n-th at 1.17 + 2.17 n - 0.0585 n^2 radii (a flame seen from the side), n from z.
+	float n = (2.17 - sqrt(max(4.709 - 0.234 * (z - 1.17), 0.0))) / 0.117;
+	float d = (n - round(n)) * (2.17 - 0.117 * n);  // from the nearest one, in radii
+	float at_axis = 1.0 - smoothstep(0.1, 0.8, r + abs(d) * 0.3);
+	c += shock * 5.5 * at_axis * exp(-d * d / 0.03) * step(-0.4, n) * exp(-max(n, 0.0) * 0.16);
+	return c * fade * fade;
+}
+void fragment() {
+	vec3 dir = normalize(at - eye);
+	// The ray's way through the cylinder: this fragment is where it leaves.
+	float a = max(dot(dir.xy, dir.xy), 1e-6);
+	float b = dot(eye.xy, dir.xy);
+	float h = max(b * b - a * (dot(eye.xy, eye.xy) - WIDE * WIDE), 0.0);
+	float t0 = (-b - sqrt(h)) / a;
+	float t1 = length(at - eye);
+	float ends = dir.z > 0.0 ? -eye.z / dir.z : (dir.z < 0.0 ? (LONG - eye.z) / dir.z : 0.0);
+	t0 = clamp(max(t0, ends), 0.0, t1);
+	float dt = (t1 - t0) / float(STEPS);
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < STEPS; i++) {
+		sum += glow_at(eye + dir * (t0 + (float(i) + 0.5) * dt));
+	}
+	// Seen along its axis the plume's own gas hides what lies deeper: no brighter than two of its widths.
+	ALBEDO = sum * min(dt, 4.0 / float(STEPS)) * 0.33 * gain;
+	ALPHA = clouds_through(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX));
 }
 """
 
@@ -99,13 +169,30 @@ static func prefetch() -> void:
 
 
 func _init() -> void:
-	mesh = _mesh
+	_plume = not Settings.original_art()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _flame_shader == null:
-		_flame_shader = ShaderWarmup.shader(FLAME_SHADER)
+		_flame_shader = ShaderWarmup.shader(PLUME_SHADER if _plume else FLAME_SHADER)
 	_material = ShaderMaterial.new()
 	_material.shader = _flame_shader
-	if _tex == null:
+	mesh = _mesh
+	if _plume:
+		var tube := CylinderMesh.new()
+		tube.top_radius = 1.3
+		tube.bottom_radius = 1.3
+		tube.height = PLUME_R
+		tube.radial_segments = 24
+		(
+			_mesh
+			. add_surface_from_arrays(
+				Mesh.PRIMITIVE_TRIANGLES,
+				_aft(tube.get_mesh_arrays()),
+			)
+		)
+		_mesh.surface_set_material(0, _material)
+		visible = false  # until its first frame says it is lit
+		set_meta("plume", true)  # no part of the jet's body: Gltf.model_aabb and the wreck's pieces leave it out
+	if _tex == null and not _plume:
 		_tex = Img.load_texture(_path())
 	if _tex != null:
 		_material.set_shader_parameter("tex", _tex)
@@ -130,7 +217,16 @@ func _init() -> void:
 		haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## A cylinder's arrays turned from its own axis (Y, about its middle) to aft (+Z) of the nozzle.
+static func _aft(arrays: Array) -> Array:
+	var turn := Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, PLUME_R * 0.5))
+	arrays[Mesh.ARRAY_VERTEX] = turn * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	return arrays
+
+
 func _ready() -> void:
+	if _plume:
+		transform = Transform3D(Basis.from_scale(Vector3.ONE * radius), nozzle)
 	if haze != null:
 		# Along +Z from the nozzle: radius r at the nozzle widening to 2.2 r, 8 r long.
 		var length := radius * 8.0
@@ -150,6 +246,11 @@ func _process(_delta: float) -> void:
 	rebuild()
 
 
+## The day's share of the scene's light: 0 from sunset on, 1 in the sun.
+static func _daylight() -> float:
+	return smoothstep(log(DUSK_LUX), log(SUN_LUX), log(maxf(scene_lux, 1.0)))
+
+
 ## One frame of the flame (fresh random numbers, as the original draws it every frame).
 func rebuild() -> void:
 	if haze != null:
@@ -157,8 +258,15 @@ func rebuild() -> void:
 		var lv := clampi(level, 0, 100)
 		haze.visible = lv > 30
 		haze.get_active_material(0).set_shader_parameter("strength", lv / 100.0 * (1.6 if lv > 74 else 1.0))
-	_mesh.clear_surfaces()
 	visible = lit()
+	if _plume:
+		var k := (level - 75) / 25.0  # the stage: 0.5 the first, 1 full
+		var day := _daylight()
+		_material.set_shader_parameter("len", (0.35 + 0.65 * k) * randf_range(0.98, 1.02))
+		_material.set_shader_parameter("reach", lerpf(1.0, DAY_REACH, day))
+		_material.set_shader_parameter("gain", (0.5 + 0.5 * k) * lerpf(1.0, DAY_GAIN, day) * randf_range(0.92, 1.08))
+		return
+	_mesh.clear_surfaces()
 	if not visible:
 		return
 	var j := (randi() % 21 - 10) * 0.01

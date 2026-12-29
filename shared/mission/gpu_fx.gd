@@ -635,7 +635,7 @@ func contrail(model: Node3D, state := {}) -> void:
 	vapour.update(model, state)
 	var flames: Array = model.get("flames") if model.get("flames") != null else []
 	for i in flames.size():
-		var pos: Vector3 = to_local(flames[i].global_transform * flames[i].nozzle)
+		var pos: Vector3 = to_local(flames[i].get_parent().global_transform * flames[i].nozzle)
 		var owner = model
 		var key = [owner, i]
 		if pos.y < CONTRAIL_ALT:

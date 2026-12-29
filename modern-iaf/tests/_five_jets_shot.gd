@@ -5,15 +5,21 @@
 # five_jets_scenes.json, rendered and graded by tools/five_jets.sh. SCENES: a JSON file, a list of
 #   {name, at: [E, N] (UTM 36N, m), agl (m; or alt, m above sea level), heading (deg), day (of year), hour (local),
 #   host (HOSTS), clouds, night (the jets' lights on), ground (parked on the ground, gear down), settle (frames),
+#   taxi_lights (false: the airbases' blue taxiway lights off), gpu (frames: each view's GPU time over them is printed),
 #   mps + fly_s + flares {every (s), from: [jet indexes], start (s)}: the jets fly on for fly_s s releasing flares,
 #   tanker (kc46, reem: at the point, the player's F-15I on its boom; the other jets are placed from the tanker),
 #   jets: [{unit, load: a ready-made load's id or {station: weapon}, p: [right, up, forward] (m), roll, pitch, turn
 #     (deg), burner (0 to 2), glow (a lamp of this energy staged in each flame, lighting the jet: the game's flames
 #     cast no light), flood (the tail floods' knob, 0 to 1),
-#     lamp (1 landing, -1 taxi), canopy}],
+#     lamp (1 landing, -1 taxi), canopy, gear (0 down to 1 up) and nose_gear (the nose leg's own, a take-off's legs
+#     fold at their own pace), marks: {name: point of the model (m)}: their places in the picture are printed,
+#     lights: the position lights alone on, by day too, at this level (0 to 1), inlet_only: of them the intake's}],
 #   views: [{name, eye: [right, up, forward], at: [...], fov (vertical, deg), near (the camera's near plane, m, 0.5:
 #     farther, up to the first thing seen, sharpens the jets' shadows), sky ([x, z] m: the clouds' drift, which picks
-#     the clouds over the place)}]}
+#     the clouds over the place), ev (the exposure, x), hour and place ([E, N]), burner and night (in place of the
+#     jets' and the scene's), pan: {n, m, toward (deg)}: n
+#     pictures <name>_<view>_000.png … of an exposure in
+#     which the first jet flies m metres toward that heading, the camera standing and following it}]}
 # Writes SHOT_DIR/<name>_<view>.png at the window's size. A real render (tools/five_jets.sh has the whole command).
 extends "res://../tests/godot/base.gd"
 
@@ -36,6 +42,7 @@ var _jets: Array = []  # [model, its record]
 var _view: Dictionary = {}
 var _h := 0.0  # the formation's heading, rad
 var _tk: Node
+var _moved := Vector3.ZERO  # the pan: the jets' way from its middle (scene)
 
 
 func run() -> void:
@@ -136,22 +143,53 @@ func _scene(sc: Dictionary) -> void:
 		await _fly_on()
 		paused = true  # as the game's own pause: the smoke does not age during the shots
 	tv.frozen = true
+	if not sc.get("taxi_lights", true) and tv.get("_airbase_lights") != null:
+		_taxi_lights_off()
 	var dir := OS.get_environment("SHOT_DIR")
 	DirAccess.make_dir_recursive_absolute(dir)
 	for v: Dictionary in sc.views:
 		_view = v
+		if v.has("hour"):
+			tv.runtime.misc["0x460"] = float(v.hour) * 3600.0 - tv.runtime.now
+		if v.has("place"):
+			var q: Vector3 = tv.world_to_scene(Vector3(v.place[0], v.place[1], 0))
+			var h = tv.terrain.height_at(q)
+			tv.rig.position = Vector3(q.x, (float(h) if h != null else 0.0) + float(sc.get("agl", 0.0)), q.z)
 		if v.has("sky") and tv.vclouds != null:
 			tv.vclouds._wind = Vector3(v.sky[0], 0, v.sky[1]) - tv.vclouds.shift
 		await frames(10)
 		if not paused:
 			await ground_streamed(tv, 60000, 10)
 		await frames(int(sc.get("settle", 40)))
-		await save_shot(dir.path_join("%s_%s.png" % [sc.name, v.name]))
+		if sc.has("gpu"):
+			await _gpu(v.name, int(sc.gpu))
+		if not v.has("pan"):
+			await save_shot(dir.path_join("%s_%s.png" % [sc.name, v.name]))
+			_marks()
+			continue
+		var to := deg_to_rad(float(v.pan.toward))
+		for i in int(v.pan.n):
+			_moved = Vector3(sin(to), 0, -cos(to)) * float(v.pan.m) * ((i + 0.5) / float(v.pan.n) - 0.5)
+			await frames(2)
+			await save_shot(dir.path_join("%s_%s_%03d.png" % [sc.name, v.name, i]))
+			_marks()
+		_moved = Vector3.ZERO
 	paused = false
 	_view = {}
 	_tk = null
 	tv.queue_free()
 	await frames(3)
+
+
+## Where the first jet's `marks` lie in the picture (its width = 1).
+func _marks() -> void:
+	var w := root.get_visible_rect().size.x
+	for k: String in _jets[0][1].get("marks", {}):
+		var p: Array = _jets[0][1].marks[k]
+		var q: Vector2 = tv.chase.unproject_position(
+			_jets[0][0].root_frame.global_transform * Vector3(p[0], p[1], p[2])
+		)
+		print("MARK %s %.5f %.5f" % [k, q.x / w, q.y / w])
 
 
 ## The jets flown straight on for fly_s s (the smoke of their flares needs the sim's clock), flares behind them.
@@ -225,7 +263,7 @@ func _base() -> Transform3D:
 ## Jet `j`'s place in the scene; parked (`ground`): on its wheels on the ground under it.
 func _pose(j: Dictionary) -> Transform3D:
 	var b := _base()
-	var x := Transform3D(b.basis, b * Vector3(j.p[0], j.p[1], -j.p[2]))
+	var x := Transform3D(b.basis, b * Vector3(j.p[0], j.p[1], -j.p[2]) + _moved)
 	var turn := Vector3(
 		deg_to_rad(float(j.get("pitch", 0.0))),
 		-deg_to_rad(float(j.get("turn", 0.0))),
@@ -258,10 +296,16 @@ func _pre_draw() -> void:
 		var j: Dictionary = m[1]
 		if not n.is_inside_tree():
 			continue
-		n.update(_input(j), 1.0 / 30.0)
+		if j.has("nose_gear"):
+			n.update(_input(j).merged({"gear": float(j.nose_gear) * 1.569}, true), 0.0)
+			var leg: Transform3D = n.part_node("LdgF").transform
+			n.update(_input(j), 1.0 / 30.0)
+			n.part_node("LdgF").transform = leg
+		else:
+			n.update(_input(j), 1.0 / 30.0)
 		for l in n._lights:
-			if l.name == "NavLights" and not _s.get("night", false):
-				l.visible = true
+			if l.name == "NavLights" and not _night():
+				l.visible = not j.get("inlet_only", false)
 		var x := _pose(j)
 		if _s.get("ground", false):
 			var g = tv.terrain.height_at(x.origin)
@@ -270,8 +314,9 @@ func _pre_draw() -> void:
 		n.transform = x
 	var b := _base()
 	var eye: Vector3 = tv.global_transform * (b * Vector3(_view.eye[0], _view.eye[1], -_view.eye[2]))
-	var at: Vector3 = tv.global_transform * (b * Vector3(_view.at[0], _view.at[1], -_view.at[2]))
+	var at: Vector3 = tv.global_transform * (b * Vector3(_view.at[0], _view.at[1], -_view.at[2]) + _moved)
 	var xf := Transform3D(Basis.looking_at(at - eye, Vector3.UP), eye)
+	(tv.get_node("WorldEnvironment") as WorldEnvironment).environment.tonemap_exposure = float(_view.get("ev", 1.0))
 	var cam: Camera3D = tv.chase
 	cam.global_transform = xf
 	RenderingServer.camera_set_transform(cam.get_camera_rid(), xf)
@@ -281,26 +326,65 @@ func _pre_draw() -> void:
 	tv._update_time_of_day(cam)  # the twilight horizon follows the camera's heading: this one's, not the chase view's
 
 
+## The built airbases' light points without the blue ones.
+func _taxi_lights_off() -> void:
+	for mi: MeshInstance3D in tv._airbase_lights.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			continue
+		var a: Array = mi.mesh.surface_get_arrays(0)
+		if a[Mesh.ARRAY_COLOR] == null:
+			continue
+		var at := PackedVector3Array()
+		var cols := PackedColorArray()
+		for i in a[Mesh.ARRAY_VERTEX].size():
+			var c: Color = a[Mesh.ARRAY_COLOR][i]
+			if c.b <= c.r:
+				at.append(a[Mesh.ARRAY_VERTEX][i])
+				cols.append(c)
+		mi.mesh = load("res://shared/terrain/night_lights.gd").point_mesh(at, cols) if not at.is_empty() else null
+
+
+## The view's GPU time over `n` frames (ms), the median.
+func _gpu(view: String, n: int) -> void:
+	var vp := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	await frames(5)
+	var ms: Array[float] = []
+	for i in n:
+		await process_frame
+		ms.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+	RenderingServer.viewport_set_measure_render_time(vp, false)
+	ms.sort()
+	print("GPU %s %.2f ms" % [view, ms[n >> 1]])
+
+
+func _night() -> bool:
+	return _view.get("night", _s.get("night", false))
+
+
 func _input(j: Dictionary) -> Dictionary:
 	var parked: bool = _s.get("ground", false)
 	var i := {
 		"gear_down": parked,
 		"on_ground": parked,
 		"rpm": 0.0 if parked else 0.95,
-		"afterburner": int(j.get("burner", 0)),
+		"afterburner": int(_view.get("burner", j.get("burner", 0))),
 		"stick_x": float(j.get("stick_x", 0.0)),
 		"stick_y": float(j.get("stick_y", 0.0)),
 	}
-	if _s.get("night", false):
+	if j.has("gear"):
+		i.gear = float(j.gear) * 1.569
+	if _night() or j.has("lights"):
 		i.ext_lights = {
-			"wing": 1.0,
+			"wing": float(j.get("lights", 1.0)),
 			"flash": false,
 			"anti_coll": true,
-			"form": 1.0,
+			"strobe": not j.has("lights"),
+			"form": 0.0 if j.has("lights") else 1.0,
 			"flood": float(j.get("flood", 1.0)),
 			"land": int(j.get("lamp", 0)),
-			"form_tips": 1.0,
-			"fuselage": 1.0,
+			"form_tips": 0.0 if j.has("lights") else 1.0,
+			"fuselage": 0.0 if j.has("lights") else 1.0,
 			"ar": 0.0
 		}
 		if not str(j.unit).begins_with("f16"):

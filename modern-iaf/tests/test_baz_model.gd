@@ -26,6 +26,42 @@ const KILLS := {
 }
 
 
+## The flames (afterburner.gd's plume): unseen until lit, by the engine's stage, no part of the jet's bounds, at the
+## nozzles, where the contrails start.
+func _flames(m: Node3D) -> void:
+	var gltf: GDScript = load("res://shared/util/gltf.gd")
+	check(m.flames.all(func(f): return not f.visible), "a new jet's flames are out")
+	root.add_child(m)
+	var box: AABB = gltf.model_aabb(m)
+	check(box.size.z < 22.0, "the jet's bounds are its body's (%.1f m long)" % box.size.z)
+	m.update({"rpm": 1.0, "afterburner": 2, "twin_ab": PackedInt32Array([1, 2])}, 0.1)
+	for f in m.flames:
+		f.rebuild()
+		var at: Vector3 = f.get_parent().global_transform * f.nozzle
+		check(f.visible and f.global_position.distance_to(at) < 0.01, "%s: lit, at its nozzle" % f.name)
+	var full: Array = m.flames.map(func(f): return f._material.get_shader_parameter("len"))
+	check(full[0] < 0.75 and full[1] > 0.95, "the first stage's flame shorter than the full one's (%s)" % [full])
+	m.update({"rpm": 1.0, "afterburner": 2, "ab_damage": [true, false]}, 0.1)
+	for f in m.flames:
+		f.rebuild()
+	check(not m.flames[0].visible and m.flames[1].visible, "a damaged afterburner stays out, the other burns")
+	var fx: Node3D = load("res://shared/mission/gpu_fx.gd").new()
+	root.add_child(fx)
+	m.position.y = fx.CONTRAIL_ALT + 500.0
+	fx.contrail(m)
+	for i in m.flames.size():
+		var f: Node3D = m.flames[i]
+		check(fx._contrail_last[[m, i]].distance_to(f.global_position) < 0.01, "%s: its contrail's start" % f.name)
+	fx.free()
+	m.position = Vector3.ZERO
+	m.update({"rpm": 0.5}, 0.1)
+	for f in m.flames:
+		f.rebuild()
+	check(m.flames.all(func(f): return not f.visible), "cut off: out at once")
+	await frames(1)
+	root.remove_child(m)
+
+
 func run() -> void:
 	# Loaded here: a preload compiles them before the Settings autoload exists (-s).
 	var AircraftModel: GDScript = load("res://shared/aircraft/aircraft_model.gd")
@@ -49,6 +85,7 @@ func run() -> void:
 		check(m.root_frame.get_node_or_null(NodePath(p)) != null or p.begins_with("Engine"), "part %s" % p)
 	check(m.root_frame.get_node_or_null("pilotB") == null, "one seat")
 	check(m.flames.size() == 2, "two afterburner flames")
+	await _flames(m)
 	var tanks: Node3D = m.root_frame.get_node_or_null("conformal_tanks")
 	check(tanks != null and not tanks.visible, "the conformal tanks are off")
 	m.show_conformal_tanks(true)
