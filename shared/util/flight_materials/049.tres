@@ -119,7 +119,7 @@ void vertex() {
 	float s = CUSTOM0.w;
 	v_parapet = step(s, -0.5);
 	v_normal = NORMAL;
-	v_shade = wall_shade(mat3(MODEL_MATRIX) * NORMAL);
+	v_shade = wall_shade(mat3(MODEL_MATRIX) * NORMAL, v_wall);
 	v_street = vec2(floor(s / 1024.0), mod(s, 1024.0) / 10.0);
 	v_dist = d;
 	// Walls are upright and their UV.x runs along them: the tangent is up × the outward normal (view space).

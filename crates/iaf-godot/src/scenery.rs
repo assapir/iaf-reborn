@@ -11,6 +11,7 @@ use std::sync::{LazyLock, Mutex, RwLock};
 use godot::classes::mesh::ArrayType;
 use godot::prelude::*;
 use iaf_avionics::Vec3;
+use iaf_avionics::scenery::base_buildings::{self, Site};
 use iaf_avionics::scenery::{self, Cell, Colours, Mesh, Model, Scenery};
 
 use crate::heights::FIELD;
@@ -242,6 +243,27 @@ impl IafScenery {
             }
             return d;
         }
+    }
+
+    /// A base's buildings and hangars (airbases.json `furniture`; `base_buildings`) as one mesh in the towns' format
+    /// (`take_next`), for the towns' material, relative to the world point (`ox`, `oy`). `kinds`: each one's kind and
+    /// OpenStreetMap tag ("building house"); `rows`: 6 numbers each: world X, Y, the ground's height at its middle, grid
+    /// heading (degrees), length along it and across (m). `detailed`: Scenery = Detailed.
+    #[func]
+    fn base_buildings(
+        kinds: PackedStringArray,
+        rows: PackedFloat64Array,
+        ox: f64,
+        oy: f64,
+        detailed: bool,
+    ) -> VarArray {
+        let sites: Vec<Site> = kinds
+            .as_slice()
+            .iter()
+            .zip(rows.as_slice().as_chunks::<6>().0)
+            .map(|(k, r)| Site::new(&k.to_string(), [r[0], r[1]], r[2], r[3], [r[4], r[5]]))
+            .collect();
+        arrays(&base_buildings::mesh(&sites, [ox, oy], detailed, &ground))
     }
 
     /// The scenery's height above ground (m) at a world point; 0 where none stands.

@@ -1036,6 +1036,7 @@ func _night_detailed(sun: DirectionalLight3D, env: Environment, night: bool) -> 
 	var rows := get_viewport().get_visible_rect().size.y * get_viewport().scaling_3d_scale
 	NightLights.set_gain(night, env.fog_density, rows)
 	Scenery.night = night  # the scenery's lit windows
+	Airbases.BaseFurniture.set_night(night)
 	if _night_sky == null:
 		_night_sky = NightLights.sky(Settings.real_sun())
 		add_child(_night_sky)

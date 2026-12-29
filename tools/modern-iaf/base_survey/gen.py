@@ -1,7 +1,7 @@
 """A base's furniture rows from its survey folder (prep.py): OpenStreetMap's buildings inside the outline and the
 airbase file's hangars and shelters, Sentinel-2's bright roofs at the taxiways' dead ends, the home jets in the
 shelters, the ramp vehicles at the player's spot, the fence. Same rules as Ramon's (modern-iaf/docs/base-furniture.md
-§2). usage: BASE=<icao> D=<folder> [THR=700 MAXPX=60] gen.py OUT_JSON JET|- [blobs|roofs]
+§2). usage: BASE=<icao> D=<folder> [THR=700 MAXPX=60] gen.py OUT_JSON JET[,JET...]|- [blobs|roofs]
 blobs: Sentinel-2's bright roofs at the taxiways' dead ends are shelters; roofs: also its other bright roofs by the
 pavement (where OpenStreetMap maps few buildings)."""
 import json
@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo_any import D, ICAO, R, base, extra, layers, to_ll  # noqa: E402
 
 OUT, JET = sys.argv[1], sys.argv[2]
+JETS = JET.split(",")  # a base of several types: in turn
 USE_BLOBS = len(sys.argv) > 3 and sys.argv[3] in ("blobs", "roofs")
 USE_ROOFS = len(sys.argv) > 3 and sys.argv[3] == "roofs"
 PIX, SRCKEY = "Sentinel-2 pixels", "s2"
@@ -129,7 +130,7 @@ for oid, r, tag, other in X["building"]:
             "by the pavement (inferred); doors toward the pavement", "osm", (lng, sh), osm=f"way/{oid}")
     else:
         add("building", c, ax, f"OSM building={tag} {lng:.0f} × {sh:.0f} m (way/{oid})", "osm",
-            (max(lng, 6), max(sh, 6)), osm=f"way/{oid}")
+            (max(lng, 6), max(sh, 6)), osm=f"way/{oid}", **({"tag": tag} if tag != "yes" else {}))
 
 
 # 3. Sentinel-2's bright roofs (blobs.py's rule: brighter than the ground within 90 m, inside the outline).
@@ -224,8 +225,8 @@ if JET != "-":
     cand = [r for r in rows if r["kind"] == "shelter" and not r.get("store") and min(r["size_m"]) >= 16
             and nearest((r["e"], r["n"]), TAXI)[0] < 70]
     cand.sort(key=lambda r: nearest((r["e"], r["n"]), TAXI)[0])
-    for r in cand[::2][:12]:
-        add(JET, (r["e"], r["n"]), r["heading"], f"in a shelter by the taxiway, nose out at the door (inferred)",
+    for k, r in enumerate(cand[::2][:12]):
+        add(JETS[k % len(JETS)], (r["e"], r["n"]), r["heading"], f"in a shelter by the taxiway, nose out at the door (inferred)",
             "inferred", shelter=id(r))
 # 6. Ramp vehicles beside the player's first spot (left of it, clear of its way out).
 sp, hdg = L["parking"][0], (L["parking_hdg"][0] - GAMMA)
@@ -294,12 +295,13 @@ for r, f in left:
         print("left out:", r["kind"], round(r["e"]), round(r["n"]), f)
 rows = [r for r in rows if id(r) not in gone]
 
-PREFIX = {"shelter": "S", "hangar": "H", "building": "B", "tower": "T", "sunshade": "U", JET: "J", "gpu": "G", "fuel_truck": "FT",
+PREFIX = {"shelter": "S", "hangar": "H", "building": "B", "tower": "T", "sunshade": "U", **dict.fromkeys(JETS, "J"), "gpu": "G", "fuel_truck": "FT",
           "extinguisher": "X", "tug": "TG", "fence": "FN"}
 cnt = {}
 for r in rows:
-    cnt[r["kind"]] = cnt.get(r["kind"], 0) + 1
-    r["ref"] = f"{PREFIX[r['kind']]}{cnt[r['kind']]}"
+    p = PREFIX[r["kind"]]
+    cnt[p] = cnt.get(p, 0) + 1
+    r["ref"] = f"{p}{cnt[p]}"
 by_id = {id(r): r for r in rows}
 for r in rows:
     if "shelter" in r:
@@ -311,7 +313,7 @@ out_rows = []
 for r, (la, lo) in zip(rows, lls):
     o = {"ref": r["ref"], "kind": r["kind"], "lat": round(la, 7), "lon": round(lo, 7),
          "heading": round(r["heading"] + GAMMA) % 360}
-    for k in ("size_m", "along", "osm"):
+    for k in ("tag", "size_m", "along", "osm"):
         if k in r:
             o[k] = r[k]
     o["source"], o["note"] = r["source"], r["note"]

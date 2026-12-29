@@ -276,6 +276,8 @@ static func _update_signs(best: int, o: Vector2, terrain: Node, at_once: bool) -
 		if fence != null:
 			_furniture.add_child(fence)
 			_fence_waiting = []
+	if is_instance_valid(_furniture) and Engine.get_process_frames() % 15 == 0:
+		BaseFurniture.light_insides(_furniture)
 	if _signs_waiting.is_empty() or not is_instance_valid(_signs):
 		return
 	var left := []

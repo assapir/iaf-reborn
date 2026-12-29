@@ -84,7 +84,7 @@ void vertex() {
 	float v_building = UV2.x;
 	float v_roof = UV2.y < -0.5 ? 1.0 : 0.0;
 	float v_wall = floor(COLOR.a * 255.0 + 0.5);
-	float v_shade = wall_shade(mat3(MODEL_MATRIX) * NORMAL);
+	float v_shade = wall_shade(mat3(MODEL_MATRIX) * NORMAL, v_wall);
 	float fb = float(int(v_building + 0.5));
 	vec3 photo = srgb_to_linear(COLOR.rgb);
 	vec3 v_base;

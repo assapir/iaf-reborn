@@ -1,6 +1,7 @@
 {
   "number": "802",
   "others": ["658", "663", "667", "673", "678", "681", "686", "689", "692", "695", "698", "848", "505", "519", "525", "530", "541", "552", "560", "575", "583", "810", "812", "818", "828", "832", "840"],
+  "bases": { "LLEK": ["698", "840", "695", "832", "692", "828", "689"] },
   "marks": [
     { "foot": [0.56, 6.67], "height": 0.33, "pitch": 0.204, "x": [1.6, 2.0], "colour": [0.09, 0.09, 0.1], "atlas": "res://shared/extra/planes/f15c/digits_fin.png" },
     { "foot": [0.02, -6.82], "height": 0.2, "pitch": 0.104, "x": [0.35, 0.85], "colour": [0.1, 0.3, 0.55], "atlas": "res://shared/extra/planes/f15c/digits_nose.png" }
@@ -132,6 +133,7 @@
     "": "The Baz's tail numbers and squadron art (shared/aircraft/tail_number.gd, docs/aircraft-models.md §1.6): setup copies this file beside the f15c.glb it makes (crates/iaf-tools/src/raam.rs), whose paint holds what every jet wears.",
     "number": "F-15C 802 of 133 Squadron, \"Panther\", as the free photos show it (Commons, 2 May 2017 and PikiWiki 77274; modern-iaf/docs/research/f15baz.md §2.4)",
     "others": "the single-seat Baz jets whose name a source proves, 133 Squadron's (the player's), then 106's, in number order (modern-iaf/docs/research/f15baz.md §2.6): F-15As fly beside the F-15Cs with the same upgrade and the same outside",
+    "bases": "the parked jets of Tel Nof: 133 Squadron's and 106's in turn, none of them the player's flight (modern-iaf/docs/research/f15baz.md §2.6)",
     "jets": "each jet's own name and kill marks, on the left side alone as in the photos: written by tools/f15baz/names.py, which draws names.png",
     "marks": "traced and measured by tools/f15baz/trace.py: the fin's block digits 0.33 m tall, the nose's narrow blue ones 0.2 m; 133's red badge on the outer face and its black band with the eagle's head on the inner one (802); 106's badge, two red stripes and dark radome (818)"
   }

@@ -496,6 +496,7 @@
   {
    "ref": "B12",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2075491,
    "lon": 35.0541043,
    "heading": 78,
@@ -510,6 +511,7 @@
   {
    "ref": "B13",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2073788,
    "lon": 35.0537028,
    "heading": 78,
@@ -524,6 +526,7 @@
   {
    "ref": "B14",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2072708,
    "lon": 35.054306,
    "heading": 78,
@@ -538,6 +541,7 @@
   {
    "ref": "B15",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2070994,
    "lon": 35.0539119,
    "heading": 78,
@@ -552,6 +556,7 @@
   {
    "ref": "B16",
    "kind": "building",
+   "tag": "house",
    "lat": 31.206833,
    "lon": 35.0540993,
    "heading": 78,
@@ -566,6 +571,7 @@
   {
    "ref": "B17",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2067253,
    "lon": 35.0545745,
    "heading": 78,
@@ -580,6 +586,7 @@
   {
    "ref": "B18",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2065477,
    "lon": 35.0541718,
    "heading": 78,
@@ -594,6 +601,7 @@
   {
    "ref": "B19",
    "kind": "building",
+   "tag": "house",
    "lat": 31.206235,
    "lon": 35.0541514,
    "heading": 78,
@@ -608,6 +616,7 @@
   {
    "ref": "B20",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2064364,
    "lon": 35.054648,
    "heading": 78,
@@ -622,6 +631,7 @@
   {
    "ref": "B21",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2062347,
    "lon": 35.0535501,
    "heading": 78,
@@ -636,6 +646,7 @@
   {
    "ref": "B22",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2065182,
    "lon": 35.0534807,
    "heading": 78,
@@ -650,6 +661,7 @@
   {
    "ref": "B23",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2068124,
    "lon": 35.0534156,
    "heading": 78,
@@ -664,6 +676,7 @@
   {
    "ref": "B24",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2070746,
    "lon": 35.0532051,
    "heading": 78,
@@ -678,6 +691,7 @@
   {
    "ref": "B25",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2073302,
    "lon": 35.0530134,
    "heading": 78,
@@ -692,6 +706,7 @@
   {
    "ref": "B26",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2064378,
    "lon": 35.0552336,
    "heading": 78,
@@ -706,6 +721,7 @@
   {
    "ref": "B27",
    "kind": "building",
+   "tag": "house",
    "lat": 31.20676,
    "lon": 35.0552846,
    "heading": 78,
@@ -720,6 +736,7 @@
   {
    "ref": "B28",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2077153,
    "lon": 35.0548288,
    "heading": 78,
@@ -734,6 +751,7 @@
   {
    "ref": "B29",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2078943,
    "lon": 35.0553123,
    "heading": 78,
@@ -748,6 +766,7 @@
   {
    "ref": "B30",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2080229,
    "lon": 35.0559542,
    "heading": 78,
@@ -762,6 +781,7 @@
   {
    "ref": "B31",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2074022,
    "lon": 35.0550036,
    "heading": 78,
@@ -776,6 +796,7 @@
   {
    "ref": "B32",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2075239,
    "lon": 35.0555132,
    "heading": 78,
@@ -790,6 +811,7 @@
   {
    "ref": "B33",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2070686,
    "lon": 35.0551035,
    "heading": 78,
@@ -804,6 +826,7 @@
   {
    "ref": "B34",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2071381,
    "lon": 35.0556129,
    "heading": 78,
@@ -818,6 +841,7 @@
   {
    "ref": "B35",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2075436,
    "lon": 35.0560866,
    "heading": 78,
@@ -832,6 +856,7 @@
   {
    "ref": "B36",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2070442,
    "lon": 35.0562353,
    "heading": 78,
@@ -846,6 +871,7 @@
   {
    "ref": "B37",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2067138,
    "lon": 35.0557475,
    "heading": 78,
@@ -860,6 +886,7 @@
   {
    "ref": "B38",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2063453,
    "lon": 35.0558287,
    "heading": 78,
@@ -874,6 +901,7 @@
   {
    "ref": "B39",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2065595,
    "lon": 35.0563717,
    "heading": 78,
@@ -888,6 +916,7 @@
   {
    "ref": "B40",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2060938,
    "lon": 35.0565012,
    "heading": 78,
@@ -902,6 +931,7 @@
   {
    "ref": "B41",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2053438,
    "lon": 35.0566959,
    "heading": 76,
@@ -916,6 +946,7 @@
   {
    "ref": "B42",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2051276,
    "lon": 35.0561686,
    "heading": 76,
@@ -930,6 +961,7 @@
   {
    "ref": "B43",
    "kind": "building",
+   "tag": "house",
    "lat": 31.205132,
    "lon": 35.0556083,
    "heading": 76,
@@ -944,6 +976,7 @@
   {
    "ref": "B44",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2048645,
    "lon": 35.0558124,
    "heading": 76,
@@ -958,6 +991,7 @@
   {
    "ref": "B45",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2048339,
    "lon": 35.0562599,
    "heading": 76,
@@ -972,6 +1006,7 @@
   {
    "ref": "B46",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2050718,
    "lon": 35.0568947,
    "heading": 76,
@@ -986,6 +1021,7 @@
   {
    "ref": "B47",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2050611,
    "lon": 35.0573373,
    "heading": 76,
@@ -1000,6 +1036,7 @@
   {
    "ref": "B48",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2047928,
    "lon": 35.0573084,
    "heading": 76,
@@ -1014,6 +1051,7 @@
   {
    "ref": "B49",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2047882,
    "lon": 35.0569746,
    "heading": 76,
@@ -1028,6 +1066,7 @@
   {
    "ref": "B50",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2044822,
    "lon": 35.057267,
    "heading": 76,
@@ -1042,6 +1081,7 @@
   {
    "ref": "B51",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2044686,
    "lon": 35.0569341,
    "heading": 76,
@@ -1056,6 +1096,7 @@
   {
    "ref": "B52",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2041762,
    "lon": 35.0572237,
    "heading": 76,
@@ -1070,6 +1111,7 @@
   {
    "ref": "B53",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2041582,
    "lon": 35.0568875,
    "heading": 76,
@@ -1084,6 +1126,7 @@
   {
    "ref": "B54",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2039303,
    "lon": 35.0562424,
    "heading": 76,
@@ -1098,6 +1141,7 @@
   {
    "ref": "B55",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2039311,
    "lon": 35.0557996,
    "heading": 76,
@@ -1112,6 +1156,7 @@
   {
    "ref": "B56",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2042235,
    "lon": 35.056296,
    "heading": 76,
@@ -1126,6 +1171,7 @@
   {
    "ref": "B57",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2045396,
    "lon": 35.0563333,
    "heading": 76,
@@ -1140,6 +1186,7 @@
   {
    "ref": "B58",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2045728,
    "lon": 35.0558911,
    "heading": 76,
@@ -1154,6 +1201,7 @@
   {
    "ref": "B59",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2042569,
    "lon": 35.0558455,
    "heading": 76,
@@ -1168,6 +1216,7 @@
   {
    "ref": "B60",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2037076,
    "lon": 35.055164,
    "heading": 76,
@@ -1182,6 +1231,7 @@
   {
    "ref": "B61",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2040208,
    "lon": 35.0552107,
    "heading": 76,
@@ -1196,6 +1246,7 @@
   {
    "ref": "B62",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2037293,
    "lon": 35.0547091,
    "heading": 76,
@@ -1210,6 +1261,7 @@
   {
    "ref": "B63",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2040477,
    "lon": 35.0547684,
    "heading": 76,
@@ -1224,6 +1276,7 @@
   {
    "ref": "B64",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2043547,
    "lon": 35.0548034,
    "heading": 76,
@@ -1238,6 +1291,7 @@
   {
    "ref": "B65",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2046167,
    "lon": 35.0551774,
    "heading": 76,
@@ -1252,6 +1306,7 @@
   {
    "ref": "B66",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2046482,
    "lon": 35.0547258,
    "heading": 76,
@@ -1266,6 +1321,7 @@
   {
    "ref": "B67",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2049084,
    "lon": 35.0550977,
    "heading": 76,
@@ -1280,6 +1336,7 @@
   {
    "ref": "B68",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2044175,
    "lon": 35.0540922,
    "heading": 76,
@@ -1294,6 +1351,7 @@
   {
    "ref": "B69",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2041106,
    "lon": 35.0541643,
    "heading": 76,
@@ -1308,6 +1366,7 @@
   {
    "ref": "B70",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2037945,
    "lon": 35.0541291,
    "heading": 76,
@@ -1322,6 +1381,7 @@
   {
    "ref": "B71",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2034841,
    "lon": 35.0540836,
    "heading": 76,
@@ -1336,6 +1396,7 @@
   {
    "ref": "B72",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2036738,
    "lon": 35.0537812,
    "heading": 76,
@@ -1350,6 +1411,7 @@
   {
    "ref": "B73",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2033534,
    "lon": 35.0537386,
    "heading": 76,
@@ -1364,6 +1426,7 @@
   {
    "ref": "B74",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2039843,
    "lon": 35.0538247,
    "heading": 76,
@@ -1378,6 +1441,7 @@
   {
    "ref": "B75",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2042775,
    "lon": 35.0537659,
    "heading": 76,
@@ -1392,6 +1456,7 @@
   {
    "ref": "B76",
    "kind": "building",
+   "tag": "house",
    "lat": 31.2046938,
    "lon": 35.0540163,
    "heading": 76,

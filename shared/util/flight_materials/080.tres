@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_lis3y"]
+code = "
+shader_type spatial;
+render_mode ambient_light_disabled, specular_disabled;
+uniform vec3 daylight = vec3(0.0);
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+	// An infrared camera (heat.gdshaderinc: no visible light's layer; nor a probe's, INDOOR_LAYER) has its own light.
+	bool infrared = (CAMERA_VISIBLE_LAYERS & 0x140000u) == 0u;
+	EMISSION = COLOR.rgb * (COLOR.a < 0.25 ? vec3(3.0) : infrared ? vec3(1.0) : daylight);
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_lis3y")
+shader_parameter/daylight = null

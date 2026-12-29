@@ -170,10 +170,11 @@ pub struct Spot {
 }
 
 /// One thing standing on a base (base-furniture.md §3): its kind, place, grid heading and footprint (m, along the
-/// heading × across), or for a fence the line it runs along.
+/// heading × across), or for a fence the line it runs along; `tag`: a building's OpenStreetMap value beyond `yes`.
 #[derive(Debug, Clone)]
 pub struct Item {
     pub kind: String,
+    pub tag: Option<String>,
     pub at: [f64; 2],
     pub heading: f64,
     pub size: Option<[f64; 2]>,
@@ -408,7 +409,14 @@ pub fn base(v: &Value, what: &str) -> Result<Base> {
     for r in v["furniture"].as_array().into_iter().flatten() {
         let kind = r["kind"].as_str().with_context(|| format!("{what}: a furniture row needs a kind"))?.to_string();
         if r["along"] == "boundary" {
-            furniture.push(Item { kind, at: [0.0; 2], heading: 0.0, size: None, line: line(&v["boundary"]) });
+            furniture.push(Item {
+                kind,
+                tag: None,
+                at: [0.0; 2],
+                heading: 0.0,
+                size: None,
+                line: line(&v["boundary"]),
+            });
             continue;
         }
         let (lat, lon) = (r["lat"].as_f64(), r["lon"].as_f64());
@@ -421,7 +429,8 @@ pub fn base(v: &Value, what: &str) -> Result<Base> {
         if kind != "shelter" && parking.iter().any(|s| dist(s.at, at) < SPOT_CLEAR_M) {
             continue;
         }
-        furniture.push(Item { kind, at, heading: grid_heading(lon, lat, h), size, line: vec![] });
+        let tag = r["tag"].as_str().map(str::to_string);
+        furniture.push(Item { kind, tag, at, heading: grid_heading(lon, lat, h), size, line: vec![] });
     }
     // A shelter's pad and the concrete before its door are paved (the mask draws them as an apron).
     let mut shelters = polys("shelters");
@@ -462,9 +471,53 @@ pub fn base(v: &Value, what: &str) -> Result<Base> {
         furniture,
         main: (0, 0),
     };
+    for f in b.furniture.iter_mut().filter(|f| ["building", "hangar"].contains(&f.kind.as_str())) {
+        clear_of_taxiways(f, &b.taxiways);
+    }
     b.main = b.end(main).with_context(|| format!("{what}: no runway end {main}"))?;
     ensure!(!b.parking.is_empty(), "{what}: no parking spot");
     Ok(b)
+}
+
+/// The room between a taxi `path` and furniture `f` (m): to its footprint where it has a size, else to its place.
+fn room(f: &Item, path: &[[f64; 2]]) -> f64 {
+    let Some([l, w]) = f.size else {
+        return path.windows(2).map(|q| seg_dist(f.at, q[0], q[1])).fold(f64::MAX, f64::min);
+    };
+    let d = [f.heading.to_radians().sin(), f.heading.to_radians().cos()];
+    let n = [d[1], -d[0]];
+    let at = |a: f64, c: f64| [f.at[0] + d[0] * a + n[0] * c, f.at[1] + d[1] * a + n[1] * c];
+    let box_ = [at(-l / 2.0, -w / 2.0), at(l / 2.0, -w / 2.0), at(l / 2.0, w / 2.0), at(-l / 2.0, w / 2.0)];
+    let mut best = f64::MAX;
+    for q in path.windows(2) {
+        for k in 0..4 {
+            let (a, b) = (box_[k], box_[(k + 1) % 4]);
+            let gap = if cross_at(q[0], q[1], a, b).is_some() {
+                0.0
+            } else {
+                [seg_dist(a, q[0], q[1]), seg_dist(b, q[0], q[1]), seg_dist(q[0], a, b), seg_dist(q[1], a, b)]
+                    .into_iter()
+                    .fold(f64::MAX, f64::min)
+            };
+            best = best.min(gap);
+        }
+    }
+    best
+}
+
+/// Cuts a building or hangar back, half a metre at a time off the side that gains most, until it stands clear of the
+/// taxiways' width: a row's footprint is the rectangle round OpenStreetMap's outline, and reaches over some.
+fn clear_of_taxiways(f: &mut Item, taxiways: &[(Vec<[f64; 2]>, f64)]) {
+    let gap = |f: &Item| taxiways.iter().map(|(l, w)| room(f, l) - w / 2.0).fold(f64::MAX, f64::min);
+    let (s, c) = f.heading.to_radians().sin_cos();
+    while let Some([l, w]) = f.size.filter(|s| s[0].min(s[1]) > 5.0 && gap(f) < 0.0) {
+        let cuts = [(0.5, 0.0, 1.0), (0.5, 0.0, -1.0), (0.0, 0.5, 1.0), (0.0, 0.5, -1.0)].map(|(a, b, side)| Item {
+            at: [f.at[0] + (s * a + c * b) * side / 2.0, f.at[1] + (c * a - s * b) * side / 2.0],
+            size: Some([l - a, w - b]),
+            ..f.clone()
+        });
+        *f = cuts.into_iter().max_by(|x, y| gap(x).total_cmp(&gap(y))).unwrap();
+    }
 }
 
 /// The base a mission names (`start.base`: its English name without " Airbase", e.g. "Ramat David").
@@ -2058,6 +2111,9 @@ pub fn airbases(data: &Path, assets: &Path, pr: &dyn Progress, cancel: &AtomicBo
                 if let Some(s) = f.size {
                     o["size"] = json!(s);
                 }
+                if let Some(t) = &f.tag {
+                    o["tag"] = json!(t);
+                }
                 if !f.line.is_empty() {
                     o["line"] = f.line.iter().map(|p| pt(*p)).collect();
                 }
@@ -3209,32 +3265,6 @@ mod tests {
         }
     }
 
-    /// The room between a taxi `path` and furniture `f` (m): to its footprint where it has a size, else to its place.
-    fn room(f: &Item, path: &[[f64; 2]]) -> f64 {
-        let Some([l, w]) = f.size else {
-            return path.windows(2).map(|q| seg_dist(f.at, q[0], q[1])).fold(f64::MAX, f64::min);
-        };
-        let d = [f.heading.to_radians().sin(), f.heading.to_radians().cos()];
-        let n = [d[1], -d[0]];
-        let at = |a: f64, c: f64| [f.at[0] + d[0] * a + n[0] * c, f.at[1] + d[1] * a + n[1] * c];
-        let box_ = [at(-l / 2.0, -w / 2.0), at(l / 2.0, -w / 2.0), at(l / 2.0, w / 2.0), at(-l / 2.0, w / 2.0)];
-        let mut best = f64::MAX;
-        for q in path.windows(2) {
-            for k in 0..4 {
-                let (a, b) = (box_[k], box_[(k + 1) % 4]);
-                let gap = if cross_at(q[0], q[1], a, b).is_some() {
-                    0.0
-                } else {
-                    [seg_dist(a, q[0], q[1]), seg_dist(b, q[0], q[1]), seg_dist(q[0], a, b), seg_dist(q[1], a, b)]
-                        .into_iter()
-                        .fold(f64::MAX, f64::min)
-                };
-                best = best.min(gap);
-            }
-        }
-        best
-    }
-
     /// The least room between a taxi and a building's footprint (m; inferred: an F-15's 6.5 m half span and Annex 14's
     /// 7.5 m stand clearance), between a taxi and a parked jet or vehicle's middle (m; inferred: a span and margin), and
     /// between a taxi and a ramp prop (m). A sunshade, a roof on posts over a parking row, needs the half span only
@@ -3295,6 +3325,10 @@ mod tests {
                 assert!(b.runway_dist(f.at) - r > 40.0, "{icao}: {} at {:?} is on a runway's strip", f.kind, f.at);
                 if f.kind == "shelter" {
                     assert!(b.paved(f.at, 0.0), "{icao}: the shelter at {:?} has no pad", f.at);
+                }
+                if ["building", "hangar"].contains(&f.kind.as_str()) {
+                    let on = b.taxiways.iter().any(|(line, width)| room(f, line) < width / 2.0);
+                    assert!(!on, "{icao}: {} at {:?} is on a taxiway", f.kind, f.at);
                 }
                 // The spot's own shelter stands round its jet.
                 for s in b.parking.iter().filter(|s| dist(s.at, f.at) >= SPOT_CLEAR_M) {

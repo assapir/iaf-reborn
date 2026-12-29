@@ -19,6 +19,8 @@ use crate::heights::FxMap;
 use crate::Vec3;
 use iaf_formats::{Error, bytes::Cursor};
 
+pub mod base_buildings;
+
 pub const VERSION: u32 = 1;
 pub const SOURCE_OSM: u8 = 0;
 pub const SOURCE_MS: u8 = 1;

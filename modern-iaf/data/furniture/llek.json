@@ -875,6 +875,69 @@
    "note": "a bright roof in the technical area east of 15L/33R (placed by eye; kind and size inferred)"
   },
   {
+   "ref": "J1",
+   "kind": "f15c",
+   "lat": 31.8466657,
+   "lon": 34.8146939,
+   "heading": 115,
+   "source": "inferred",
+   "note": "a Baz of 133 or 106 Squadron in the shelter S1, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J2",
+   "kind": "f15c",
+   "lat": 31.8470143,
+   "lon": 34.8155461,
+   "heading": 99,
+   "source": "inferred",
+   "note": "a Baz of 133 or 106 Squadron in the shelter S2, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J3",
+   "kind": "f15c",
+   "lat": 31.8250146,
+   "lon": 34.814904,
+   "heading": 63,
+   "source": "inferred",
+   "note": "a Baz of 133 or 106 Squadron in the shelter S3, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J4",
+   "kind": "f15c",
+   "lat": 31.8450275,
+   "lon": 34.8157185,
+   "heading": 84,
+   "source": "inferred",
+   "note": "a Baz of 133 or 106 Squadron in the shelter S4, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J5",
+   "kind": "f15c",
+   "lat": 31.8349635,
+   "lon": 34.8092242,
+   "heading": 201,
+   "source": "inferred",
+   "note": "a Baz of 133 or 106 Squadron in the shelter S9, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J6",
+   "kind": "f15c",
+   "lat": 31.8347543,
+   "lon": 34.8099808,
+   "heading": 201,
+   "source": "inferred",
+   "note": "a Baz of 133 or 106 Squadron in the shelter S11, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J7",
+   "kind": "f15c",
+   "lat": 31.8345634,
+   "lon": 34.8107167,
+   "heading": 201,
+   "source": "inferred",
+   "note": "a Baz of 133 or 106 Squadron in the shelter S13, nose out at the door (inferred)"
+  },
+  {
    "ref": "G1",
    "kind": "gpu",
    "lat": 31.8382824,

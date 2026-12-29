@@ -468,6 +468,7 @@
   {
    "ref": "B1",
    "kind": "building",
+   "tag": "roof",
    "lat": 32.6701522,
    "lon": 35.1701084,
    "heading": 43,
@@ -1000,6 +1001,7 @@
   {
    "ref": "B39",
    "kind": "building",
+   "tag": "roof",
    "lat": 32.6692589,
    "lon": 35.1633474,
    "heading": 175,
@@ -1210,6 +1212,7 @@
   {
    "ref": "B54",
    "kind": "building",
+   "tag": "garage",
    "lat": 32.6693727,
    "lon": 35.1694456,
    "heading": 41,
@@ -6376,6 +6379,7 @@
   {
    "ref": "B399",
    "kind": "building",
+   "tag": "garage",
    "lat": 32.6692785,
    "lon": 35.1662341,
    "heading": 31,

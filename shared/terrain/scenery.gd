@@ -314,13 +314,13 @@ static func warm_up(camera: Camera3D, layers: Array) -> Node3D:
 	n.name = "SceneryWarmUp"
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.001, 0.001)
-	var mats: Array[Material] = [_building_material(PackedByteArray())]
-	var lit := _building_material(PackedByteArray())
+	var mats: Array[Material] = [building_material(PackedByteArray())]
+	var lit := building_material(PackedByteArray())
 	lit.shader = building_shader(true)
 	mats.append(lit)
 	if not Settings.extra_scenery_dirs().is_empty():
-		mats.append(_building_material(PackedByteArray(), true))  # the Epic Fury map's
-		var lit_iran := _building_material(PackedByteArray(), true)
+		mats.append(building_material(PackedByteArray(), true))  # the Epic Fury map's
+		var lit_iran := building_material(PackedByteArray(), true)
 		lit_iran.shader = building_shader(true, true)
 		mats.append(lit_iran)
 	for kind in KINDS.size():
@@ -362,7 +362,8 @@ static func building_shader(pixel := false, iran := false) -> Shader:
 	return _variants[key]
 
 
-static func _building_material(damage: PackedByteArray, iran := false) -> ShaderMaterial:
+## The buildings' material with their damage states (_set_damage); a base's buildings take it too (base_furniture.gd).
+static func building_material(damage: PackedByteArray, iran := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = building_shader(false, iran)
 	var w := walls()
@@ -1103,7 +1104,7 @@ func _start_cell(k: Vector2i) -> void:
 	var damage: PackedByteArray = IafScenery.damage_index(k.x, k.y)
 	c.mats = []
 	for far in [false, true]:
-		var mat := _building_material(damage, _cell_dirs.has(k))
+		var mat := building_material(damage, _cell_dirs.has(k))
 		mat.set_shader_parameter("parapet_m", _parapet_m)
 		mat.set_shader_parameter("far_model", far)
 		_materials.append(mat)

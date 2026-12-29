@@ -81,12 +81,14 @@ What it found, by base:
 
 | base | shelters | hangars | sunshades | buildings | parked jets | tower |
 |---|---|---|---|---|---|---|
-| Hatzerim | 14 | 4 | 14 (the long roofs between the taxiway stubs north of 10L/28R) | 5 | 6 Sufas | open |
+| Hatzerim | 14 | 4 | 14 (the long roofs between the taxiway stubs north of 10L/28R) | 5 | 4 Sufas, 5 Ra'ams | open |
 | Nevatim | 10 | 9 | 5 | 95 | 5 F-35I | the airbase file's |
 | Ramat David | 53 (22 of them munitions bunkers) | 4 | 6 | 399 | 4 Baraks | open |
-| Tel Nof | 13 | 7 | 0 | 47 | none (below) | open |
+| Tel Nof | 13 | 7 | 0 | 47 | 7 Bazes | open |
 
-No F-15 stands parked: Tel Nof's Baz and Hatzerim's Ra'am have no model built from Modern IAF's own data, so Tel Nof's shelters stand empty and Hatzerim parks Sufas.
+The squadrons are sourced ([airbases.md](airbases.md) §3): 69 flies the Ra'am from Hatzerim, 133 and 106 the Baz from
+Tel Nof. Which shelter holds which jet is inferred. The Bazes wear the two squadrons' own numbers in turn
+(`f15c.tail.json` `bases`). A jet whose shelter is a start spot gives way to it (§3).
 
 ## 3. The data: `modern-iaf/data/furniture/<icao>.json`
 
@@ -99,6 +101,7 @@ One file per base, `{"icao", "survey", "frame", "footnotes", "rows": [...]}`. Ea
 | `lat`, `lon`, `heading` | WGS-84, true heading in degrees: a shelter's door, a hangar's or building's long side, a jet's nose |
 | `size_m` | [along the heading, across] in metres |
 | `along` | `"boundary"` for the fence: it runs along the airbase file's `boundary` |
+| `tag` | a building's OpenStreetMap tag where it says more than `yes`: `house` (65 at Nevatim), `roof`, `garage` (2 each at Ramat David); compiled into `airbases.json` |
 | `source`, `osm`, `id`, `note` | `s2`, `soi` (the 2015 photo), `osm` or `inferred`; the OSM way; the survey's object; why it stands there |
 
 The folder is its own: `data/furniture` is an input of the `sim-terrain` stamp (the shelters' pads are graded flat
@@ -121,6 +124,10 @@ Nevatim, Ramat David and Tel Nof for their start shelters ([airbases.md](airbase
 `sim_bases::files` reads the furniture file beside the airbase file; `base` puts each row in the frame (UTM 36N, the
 grid heading) as `sim_bases::Item`. `airbases.json` gets each base's `furniture`: [{`kind`, `at`, `heading`, `size`}]
 or for the fence {`kind`, `line`} ([data-formats.md](data-formats.md) §12).
+
+A building or hangar whose rectangle reaches over a taxiway's width is cut back on that side until it is clear
+(`clear_of_taxiways`: at Ramat David one 138 × 46 m building, two hangars and two small buildings, at Hatzerim one
+hangar); the furniture file keeps OpenStreetMap's outline.
 
 Each shelter's pad and 20 m of concrete before its door join the base's shelters' pads (`SHELTER_APRON_M`): the mask
 draws them as apron and `terraintype.dat` flags them paved, so the door's apron meets the loop taxiway.
@@ -160,7 +167,12 @@ lamps glow):
   others[^bf2019][^nv2012][^nv2017][^idf2010][^has]), two rows of lamps hanging on cords under the roof, a shade
   lit beneath (lit: the shader's emission; pendant lamps in every photo), and two shadowless lights under the roof
   that reach the floor and the jet but not the ground beside the walls, shown within 90–110 m of the camera (in
-  practice the one shelter the camera is in or before). A sealed floor carries a red and white hatched band 3 m deep
+  practice the one shelter the camera is in or before). Under the roof the open sky's blue ambient light gives way to
+  a near-grey daylight of the hour (`light_insides`; its strength and colour are inferred): the walls and the floor
+  take it in their shader, and a reflection probe in each of the six shelters nearest the camera, within 400 m, gives
+  it to the jets there, whose shine mirrors the inside and a bright doorway. So the paint of a jet in a shelter,
+  parked or the player's, has its colours of the open air.
+  A sealed floor carries a red and white hatched band 3 m deep
   across the floor inside the door (Uvda's band across the door, Nevatim's hatched boxes by the nose
   wheel[^bf2019][^nv2017]), a yellow lead-in line from the back out 12 m over the door's apron, a nose wheel stop
   bar 4.5 m ahead of the middle and white lines for the wing tips' lane. By the walls stands the ground equipment: a
@@ -168,17 +180,45 @@ lamps glow):
   maintenance stand on the right; a fire-hose box each side on the headwall. The equipment, the lamps' places and the
   markings' sizes are inferred. The equipment stays out where the arch is under 2.6 m high 5.3 m from the middle
   (clear of the wing tips);
-- a hangar: walls to 10 m, a low gable roof to 13 m, a door in the front end; a building: a 6 m flat-roofed block;
+- a shelter leans with the plane of the ground under it, its floor 1.5 cm over the ground's highest point there
+  (`_on_ground`): the bases' ground is smooth, not level (it slopes by up to 3.5 % at Ramon, 1.4 % at the other
+  bases). So the floor covers the ground from wall to wall and meets the apron at the door within 8 cm. The jet
+  parked in it leans with it, its wheels on the floor;
+- the buildings and hangars (`crates/iaf-avionics/src/scenery/base_buildings.rs`): one mesh a base in the towns' format,
+  drawn by the towns' material with its wall textures and its windows lit at night. The footprint decides what a
+  building is, its place's seed chooses between likes, so a building always looks the same (all inferred: OpenStreetMap
+  gives a footprint and at most a tag):
+
+  | building | footprint | shape |
+  |---|---|---|
+  | hut | up to 60 m² | one storey |
+  | barrack | up to 10 m wide, twice as long | one storey, a tiled or sheet pitched roof |
+  | block (offices, quarters) | long, or up to 400 m² | 1–3 storeys, a flat roof with a parapet and its plant |
+  | workshop | from 250 m² | roller doors, a band of high windows, a low pitched roof |
+  | store | from 900 m² and 16 m wide | a sheet-metal hall with tall doors |
+  | house, garage, roof | by the `tag` | a family house, a garage, a roof on posts |
+  | hangar | the row's kind | walls to 10 m, a low gable to 13 m, a door in the front end |
+
+  Walls are weathered plaster, concrete or sheet metal; sheet metal is lighter than the towns' walls on its side away from
+  the sun (`sheet_light`). No open photo shows a base's buildings close by: the colours
+  follow distant views of Ramat David and a grey sheet-metal shed at Tel Nof[^rd2019][^tn2019];
 - the tower: a low building, a shaft and a glass cab at about 18 m (inferred);
 - the sunshade: a 5.5 m roof on posts every 15 m; the fence: 2.4 m of grey mesh on posts every 6 m, see-through;
 - the ramp vehicles: a yellow power-unit trailer, an olive fuel truck, a red extinguisher trolley, a yellow tug;
-- a parked jet (kind = an aircraft definition's id): the flying jet's model (`jet_model`: the definition's `model`, else its detailed model, else `<id>.gltf` in its folder) standing on its gear, each with its own tail number (docs/aircraft-models.md §1.6), every surface merged
-  into one in its material's colour (the texture's average), simplified to about 6,000 triangles, no shadow (§6); made
-  on a worker thread from the model file's data when the mission page aims the preload (docs/rendering.md §1.6).
+- a parked jet (kind = an aircraft definition's id): the flying jet's model (`jet_model`: the definition's `model`,
+  else its detailed model, else `<id>.gltf` in its folder), each with its own tail number (docs/aircraft-models.md §1.6).
+  Every surface is merged into one with one material a type. Its paint is one sheet: the picture that covers the most
+  of the model at 1,024 px, up to four others (the gear's, the F-35I's roundels) at 512 px; the rest is a colour per
+  vertex. The jet is pitched until its nose wheel and main wheels touch the floor, as the flying jet sits. It has two
+  copies: 14,700 to 20,900 triangles near, 4,100 to 5,500 from about 130 m, the wheels in both. The cockpit,
+  the seats and the pilot, hidden by the dark canopy, and the empty pylons are left out. It casts no shadow (§6); a
+  soft shade lies on the floor under it. Made on a worker thread from the model file's data when the mission page aims
+  the preload (docs/rendering.md §1.6).
 
-One MultiMesh per kind, and the shelters two per footprint size (the shell; the inside): the whole base is a few dozen
-draw calls (Ramon has 11 shelter sizes, Ramat David 13). The buildings show out to 15 km, the jets and
-vehicles to 4 km, the fence to 2.5 km. Nothing collides: the flight model does not know them.
+One MultiMesh per kind but the jets (a node each, so each takes its near or far copy), and the shelters two per
+footprint size (the shell; the inside): the whole base is a few dozen draw calls (Ramon has 11 shelter sizes, Ramat
+David 13). The buildings show out to 15 km, the jets and vehicles to 4 km, the fence to 2.5 km. Nothing collides: the
+flight model does not know them.
 
 At night (Night lights = Detailed, `airbase_lights.gd`) a sodium lamp shines over each shelter's door and a red
 obstruction light stands on the tower and on each hangar's ridge (inferred), with the base's other lights.
@@ -234,17 +274,30 @@ inside (the liner's ribs and walls, the hanging lamps), about 0.4 MB a size, 4.5
 
 Tried and dropped (2026-11-19): the parked jets as the full model (62k triangles each, with shadows) cost 11 ms more
 at both cameras (3.8 million more primitives a frame with the shadow passes). They are now the importer's simplified
-copy of about 6,000 triangles and cast no shadow (they stand in the shelters' shade).
+copies (§5) and cast no shadow (they stand in the shelters' shade).
+
+The buildings with walls and roofs (2026-12-28, Ramat David's 399 buildings and 4 hangars, 1600 × 900, the median of 8
+× 60 frames, one run each on a busy machine; a run on a quiet one is owed), against the plain blocks:
+
+| camera | blocks | buildings | triangles (with the shadow passes) | draw calls |
+|---|---|---|---|---|
+| 50 m up on the approach | 16.3 ms | 16.6 ms | 558,000 → 659,000 | 1,474 → 1,471 |
+| at the runway's edge | 14.4 ms | 14.8 ms | 567,000 → 665,000 | 361 → 357 |
+| 25 m over the barracks | 14.8 ms | 15.2 ms | 593,000 → 694,000 | 402 → 398 |
+
+The same frames with the buildings hidden vary by up to ±0.8 ms, more than the difference.
 
 ## 7. Open
 
-- Parked F-15s at Tel Nof and Hatzerim: they need an F-15 model of Modern IAF's own (§2.1).
+- The tower and the sunshades are plain shapes in vertex colours.
 - Nevatim's places come from OSM and the 2015 photo: the newer north-east hangars stand as OSM maps them; Sentinel-2's
   tile `N31E035`, on disk since 2026-11-25, shows them as they are in 2021 (a new survey of Nevatim from it is open).
 
 [^wc]: ESA WorldCover 2021 Sentinel-2 RGBNIR composite, "Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" (CC BY 4.0), https://esa-worldcover.org
 [^soi]: Survey of Israel orthophoto 2015 (2 m), the sheets in `assets/source/imagery/mapi2015/` ([airbases.md](airbases.md) §6)
 [^osm]: OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
+[^rd2019]: "2019-06-16 Ramat David Airbase" (CC BY-SA 4.0): the base from a distance, https://commons.wikimedia.org/wiki/File:2019-06-16_Ramat_David_Airbase.jpg (reference only)
+[^tn2019]: IDF Spokesperson's Unit, "Tel Nof change of command, September 2019, II" (CC BY-SA 3.0): a grey corrugated shed behind the parade, Wikimedia Commons (reference only)
 [^usace]: U.S. Army Corps of Engineers, "Building Air Bases in the Negev: The U.S. Army Corps of Engineers in Israel, 1979–1982" (a U.S. Government work, public domain), pp. 65, 69–70, 145–146: the shelters' design, their walls, arch, liner, earth cover, doors and exhaust flume, https://commons.wikimedia.org/wiki/File:Building_air_bases_in_the_Negev-_The_U.S._Army_Corps_of_Engineers_in_Israel,_1979-1982_-_USACE-p16021coll4-353.pdf (seen 2026-12-03)
 [^bf2019]: U.S. Air Force photos by A1C Kyle Cope, Blue Flag 2019 at Uvda (7 Nov 2019, 191107-F-YU906-0043 and -0091; public domain): the inside of a shelter, its walls, dark arch, hanging lamps, the back wall with an arched opening to one side, the red and white hatched floor, https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191107-F-YU906-0043).jpg and https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191107-F-YU906-0091).jpg (seen 2026-12-03; reference only)
 [^bf2017]: IDF Spokesperson's Unit, photo by Yuval Shmueli, Blue Flag 2017 at Uvda (7 Nov 2017; CC BY-SA 3.0): the front of two shelters, flat sand-coloured headwalls with rectangular openings, a red shelter number and a low building beside them, https://commons.wikimedia.org/wiki/File:Blue_Flag,_2017_(38300860496).jpg (seen 2026-12-03; reference only)

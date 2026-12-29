@@ -143,21 +143,29 @@ func run() -> void:
 	check(is_instance_valid(fur), "Ramon: its furniture stands on the ground")
 	if is_instance_valid(fur):
 		var sh := fur.get_node_or_null("shelter")
-		var jets := fur.get_node_or_null("f16i") as MultiMeshInstance3D
+		var jets := fur.get_node_or_null("f16i") as Node3D
 		var shells := 0
 		for m in sh.get_children() if sh != null else []:
 			shells += m.multimesh.instance_count if String(m.name).begins_with("shell") else 0
 		check(shells == 40, "Ramon: 40 shelters, a MultiMesh per size (%d)" % shells)
-		check(jets != null and jets.multimesh.mesh.get_surface_count() == 1, "Ramon: the parked Sufas, one surface")
+		var one := func(j: MeshInstance3D) -> bool: return j.mesh.get_surface_count() == 1
+		check(jets != null and jets.get_children().all(one), "Ramon: the parked Sufas, one surface")
 		# Each its own tail number, never the player's (docs/aircraft-models.md §1.6).
 		var tails := {}
 		for d: Decal in jets.find_children("tail_number_0L", "Decal", true, false) if jets != null else []:
 			tails[d.get_meta("tail")] = true
 		check(
-			jets != null and tails.size() == jets.multimesh.instance_count and not tails.has("846"),
+			jets != null and tails.size() == jets.get_child_count() and not tails.has("846"),
 			"Ramon: each parked Sufa its own tail number (%s)" % [tails.keys()]
 		)
 		check(fur.get_node_or_null("fence") != null, "Ramon: the fence")
+		# The shelters' own light: no blue of the open sky under the roof (base_furniture.gd light_insides).
+		load("res://shared/terrain/base_furniture.gd").light_insides(fur)
+		var probes := sh.find_children("*", "ReflectionProbe", false, false) if sh != null else []
+		check(
+			not probes.is_empty() and probes.all(func(p): return p.ambient_color.b <= p.ambient_color.r),
+			"Ramon: the light in the nearest shelters (%d) is not the sky's blue" % probes.size()
+		)
 	await _mouse_look(tv)
 	check(s.rejected.is_empty(), "no original data read (%s)" % [s.rejected])
 

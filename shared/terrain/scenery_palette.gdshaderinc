@@ -44,9 +44,14 @@ const float SPREAD = 0.85;
 const vec3 CLAY = vec3(0.28, 0.11, 0.06);
 const vec3 COATING = vec3(0.36, 0.36, 0.345);
 
+// How far corrugated sheet (wall material 3) is spared that shade: 0 as every wall, 1 none, above 1 lighter than none
+// (the bases' halls, base_furniture.gd).
+uniform float sheet_light = 0.0;
+
 // The wall's ambient factor for its world normal `n` (in vertex(): a wall is flat, its normal one per face).
-float wall_shade(vec3 n) {
-	return 1.0 - WALL_SHADE * 0.5 * (length(scenery_sun) - dot(normalize(vec3(n.x, 0.0, n.z) + 1e-5), scenery_sun));
+float wall_shade(vec3 n, float wall) {
+	float away = length(scenery_sun) - dot(normalize(vec3(n.x, 0.0, n.z) + 1e-5), scenery_sun);
+	return 1.0 - (wall > 2.5 && wall < 3.5 ? 1.0 - sheet_light : 1.0) * WALL_SHADE * 0.5 * away;
 }
 
 #ifdef SCENERY_ORTHO

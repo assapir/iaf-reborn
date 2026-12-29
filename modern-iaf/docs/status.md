@@ -1935,8 +1935,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **Hatzerim, Nevatim, Ramat David and Tel Nof filled (2026-11-19, the user's order "do it for all air bases"):** the
   same method and shapes as Ramon's: shelters, hangars, sunshades and buildings from OpenStreetMap, Sentinel-2 (the
   2015 photo at Nevatim) and roofs placed by eye; parked Sufas at Hatzerim, F-35Is at Nevatim, Baraks at Ramat David;
-  door lamps and obstruction lights; GPU up to +1 ms on the Iris Xe ([base-furniture.md](base-furniture.md) §2.1, §6). Open: no parked F-15 (no F-15 model
-  of our own), so Tel Nof's shelters stand empty.
+  door lamps and obstruction lights; GPU up to +1 ms on the Iris Xe ([base-furniture.md](base-furniture.md) §2.1, §6).
+- **The bases' buildings with walls, windows, doors and roofs, parked F-15s (2026-12-28; the user approved the
+  buildings the same day, the jets' paint on 2026-12-29):** barracks, offices, workshops, stores and hangars
+  chosen from each footprint, drawn with the towns' walls and lit windows; Ra'ams parked at Hatzerim, Bazes at Tel
+  Nof, every parked jet in its own paint ([base-furniture.md](base-furniture.md) §2.1, §5). The shelters lean with the
+  ground, so their floors run from wall to wall.
+  Needs a Rust build and the steps `sim-terrain`, `sim-airbases`,
+  `sim-missions` and `sim-models` (nothing to download).
 - **Shelters open at the back (2026-11-20, the user's order: "completely open in the back, not like now"):** every
   shelter's back is open, as wide and high as its door, with the same concrete lip ([base-furniture.md](base-furniture.md)
   §5). The shape is built in the game: no rebuild, nothing to download.

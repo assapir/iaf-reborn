@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_7b1qd"]
+code = "
+shader_type spatial;
+render_mode cull_disabled;  // the models' skins are double-sided
+uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+void vertex() {
+	COLOR.rgb = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb));
+}
+void fragment() {
+	vec4 t = texture(paint, UV);
+	bool painted = COLOR.a > 0.5;
+	ALBEDO = painted ? COLOR.rgb * t.rgb : COLOR.rgb;
+	ROUGHNESS = painted ? 0.6 : UV.x;
+	METALLIC = painted ? 0.0 : UV.y;
+	if (painted && t.a < 0.5) { discard; }
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_7b1qd")

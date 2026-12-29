@@ -952,8 +952,8 @@ mission page (`TerrainPreload.follow` from 5 s, as the front end does), then Fly
 - **Work moved out of single frames:**
   - the parked jets' merged mesh: made on a worker thread from the glTF file's own data (`BaseFurniture._jet_surface`,
     no scene, no GPU read), started when the mission page aims the preload (`Airbases.make_ahead`); the build adds
-    them once made. 1.2–1.6 s → 13 ms. The simplified copy is the importer's LOD nearest above 6,000 triangles (the
-    F-16I's: 7,300); seen from 20 m, the picture differs from the scene-made mesh's in 0.03 % of its pixels;
+    them once made. 1.2–1.6 s → 13 ms. The importer's simplified copies are drawn, one near and one far
+    (modern-iaf/docs/base-furniture.md §5);
   - the 3D cockpit's clickable controls: their hit areas 32 a frame (`Cockpit3d.setup_more`, each reads its mesh
     back from the GPU; all 169 in one frame took 0.35 s); its baked light's image decoded ahead by the mission page;
   - the jet's, the cockpit model's and the vapour's light spots (`NightLights.light_spots`): read from the model's

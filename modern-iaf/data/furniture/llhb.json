@@ -532,21 +532,21 @@
   },
   {
    "ref": "J4",
-   "kind": "f16i",
+   "kind": "f15i",
    "lat": 31.2397519,
    "lon": 34.6698579,
    "heading": 60,
    "source": "inferred",
-   "note": "in the shelter S13, nose out at the door (inferred)"
+   "note": "a Ra'am of 69 Squadron in the shelter S13, nose out at the door (inferred)"
   },
   {
    "ref": "J5",
-   "kind": "f16i",
+   "kind": "f15i",
    "lat": 31.2401569,
    "lon": 34.6664559,
    "heading": 253,
    "source": "inferred",
-   "note": "in the shelter S14, nose out at the door (inferred)"
+   "note": "a Ra'am of 69 Squadron in the shelter S14, nose out at the door (inferred)"
   },
   {
    "ref": "J6",
@@ -556,6 +556,33 @@
    "heading": 88,
    "source": "inferred",
    "note": "in the shelter S8, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J7",
+   "kind": "f15i",
+   "lat": 31.2435442,
+   "lon": 34.6556451,
+   "heading": 226,
+   "source": "inferred",
+   "note": "a Ra'am of 69 Squadron in the shelter S9, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J8",
+   "kind": "f15i",
+   "lat": 31.237683,
+   "lon": 34.6763308,
+   "heading": 350,
+   "source": "inferred",
+   "note": "a Ra'am of 69 Squadron in the shelter S10, nose out at the door (inferred)"
+  },
+  {
+   "ref": "J9",
+   "kind": "f15i",
+   "lat": 31.2401127,
+   "lon": 34.6698642,
+   "heading": 71,
+   "source": "inferred",
+   "note": "a Ra'am of 69 Squadron in the shelter S12, nose out at the door (inferred)"
   },
   {
    "ref": "G1",
