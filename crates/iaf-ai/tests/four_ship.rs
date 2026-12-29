@@ -1307,6 +1307,99 @@ fn close_shapes_changed_in_a_turn() {
     assert!(w.sep_air > 30.0, "separation {}", w.sep_air);
 }
 
+/// Shape changes in the player's turn (its autopilot on ALT HOLD and HDG SEL, up to 30° of bank either way), at 180 to
+/// 230 m/s, 0.1 s and 1/60 s frames: each wingman, once it has said "in position", holds within 60 m of its slot for
+/// 20 s by 80 s, and no two jets come within 50 m. By default the starts whose wingmen left their slots when the
+/// collision avoidance looked 4 s ahead ([`shape_change`]'s numbers); `SHAPE_STARTS` sets a number of delta to
+/// echelon left and of every close shape to every other (a sweep), from `SHAPE_FROM` on.
+#[test]
+fn shape_changes_settle_in_a_turn() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
+    let env = |k: &str| std::env::var(k).ok().and_then(|s| s.parse::<usize>().ok());
+    let starts: Vec<(usize, bool)> = match env("SHAPE_STARTS") {
+        Some(n) => {
+            let from = env("SHAPE_FROM").unwrap_or(0);
+            (from..from + n).flat_map(|i| [(i, false), (i, true)]).collect()
+        }
+        None => {
+            [(24, false), (39, false), (114, false), (156, false), (162, false), (203, false), (100, true), (421, true)]
+                .to_vec()
+        }
+    };
+    let (next, bad) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(Vec::new()));
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| {
+                while let Some(&(i, pairs)) = starts.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let (ok, line) = shape_change(&dir, i, pairs);
+                    println!("{line}");
+                    if !ok {
+                        bad.lock().unwrap().push(line);
+                    }
+                }
+            });
+        }
+    });
+    let bad = bad.into_inner().unwrap();
+    println!("{} of {} shape changes bad", bad.len(), starts.len());
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Start `i` of [`shape_changes_settle_in_a_turn`]: delta to echelon left, or with `pairs` the `i`-th change of one close
+/// shape to another; whether it settled, and how.
+fn shape_change(dir: &Path, i: usize, pairs: bool) -> (bool, String) {
+    let r = |k: u32| ((i as f64 * 12.9898 + k as f64 * 78.233).sin() * 43758.5453).rem_euclid(1.0);
+    let close: Vec<_> = SHAPES.iter().map(|s| s.0).filter(|s| !["line_abreast", "trail"].contains(s)).collect();
+    let k = i % 30;
+    let (from, to) = if pairs { (close[k / 5], close[(k / 5 + 1 + k % 5) % 6]) } else { ("delta", "echelon_left") };
+    let bug = [15.0, 22.0, 30.0, 30.0][(r(1) * 4.0) as usize] * if r(0) < 0.5 { -1.0 } else { 1.0 };
+    let (speed, delay) = (180.0 + 50.0 * r(2), 30.0 * r(3));
+    let mut w = airborne(dir, 0.0);
+    (w.dt, w.lead_steps) = if i % 3 < 2 { (0.1, 4) } else { (DT, 1) };
+    w.lead_speed = Some(speed);
+    let run = |w: &mut World, s: f64| {
+        for _ in 0..(s / w.dt).round() as usize {
+            let Fm::SixDof(l) = &mut w.jets[0].0 else { unreachable!() };
+            l.ap_panel.hdg_bug = Some((l.state().heading.to_degrees() as f64 + bug).rem_euclid(360.0));
+            w.frame();
+        }
+    };
+    if let Fm::SixDof(l) = &mut w.jets[0].0 {
+        l.ap_switch(1, HDG_SEL).unwrap();
+        l.ap_switch(0, ALT_HOLD).unwrap();
+    }
+    run(&mut w, 40.0);
+    assert!(w.flight.command(w.t, 0, from));
+    run(&mut w, 60.0 + delay);
+    let t0 = w.t;
+    assert!(w.flight.command(w.t, 0, to));
+    w.sep_air = f64::MAX;
+    let (mut said, mut since, mut held, mut worst) = (None, None, None, 0f32);
+    while w.t - t0 < 380.0 && held.is_none() {
+        let tick = w.dt;
+        run(&mut w, tick);
+        let e = (2..=4).map(|n| w.flight.member(n).unwrap().slot_error).fold(0.0, f32::max);
+        if said.is_none() && (2..=4).all(|n| w.said(n, "in_position").is_some_and(|t| t > t0)) {
+            said = Some(w.t);
+        }
+        if let Some(s) = said {
+            worst = worst.max(e);
+            since = if e < 60.0 { since.or(Some(w.t)) } else { None };
+            held = since.filter(|b| w.t - b >= 20.0).map(|_| w.t - s);
+        }
+    }
+    let ok = held.is_some_and(|h| h <= 80.0) && w.sep_air > 50.0;
+    let line = format!(
+        "{} {i} {from} to {to}: bug {bug}°, {speed:.0} m/s, {:.3} s frames: in position after {:.0?} s, held {held:.0?} s \
+         later, worst {worst:.0} m, nearest jets {:.1} m",
+        if ok { "ok" } else { "BAD" },
+        w.dt,
+        said.map(|t| t - t0),
+        w.sep_air
+    );
+    (ok, line)
+}
+
 /// Close up, step by step to the parade spacing (flight.rs `CLOSE_STEPS`), level and in another close shape; in the
 /// lead's 45° bank turn, past the parade's 30°, the flight holds the close step (`PARADE_LOOSE`); then spread out back
 /// to the standard. Each step answered, in position and held; no two jets nearer than 12 m (centres: an F-16's span is

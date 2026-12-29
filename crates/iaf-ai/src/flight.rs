@@ -56,8 +56,13 @@ const TRANSIT_STEP: f32 = 35.0;
 /// A wingman nearer another jet than the first steps down until clear of the second, m.
 const CLEAR_M: (f64, f64) = (50.0, 60.0);
 /// Collision avoidance: a jet whose closest approach to another within this time, s, comes nearer than this, m, pulls
-/// away (`Autopilot::avoid`), checked every frame.
-const AVOID_S: f64 = 4.0;
+/// away (`Autopilot::avoid`), checked every frame. (The present acceleration is taken to go on for this long: over 4 s
+/// a hard pull back to the slot foretold collisions with jets 160 m off, and in 1 of 8 changes from delta to echelon
+/// left in the lead's turn a wingman was thrown out, up to 480 m; four_ship `shape_changes_settle_in_a_turn`.)
+const AVOID_S: f64 = 3.0;
+/// The same in the closer steps of [`CLOSE_STEPS`], before the step's share: no wingman is thrown out there, and over
+/// 3 s the lead's hard breaks brought twice as many pairs within 15 m (17 against 8 of 564).
+const AVOID_CLOSE_S: f64 = 4.0;
 const AVOID_M: f64 = 60.0;
 const AVOID_STEP_S: f64 = 0.25;
 /// A jet's acceleration is smoothed over this, s (the frames' velocity steps are rough).
@@ -2311,18 +2316,20 @@ impl Flight {
         supports
     }
 
-    /// Member `i`, an AI jet in the air: the closest approach within [`AVOID_S`] to the jet it comes nearest to, m,
-    /// and the way away from it (straight at it: the higher number goes down). Both go on as they turn and speed up
-    /// now (their accelerations; in straight lines a jet released on afterburner from behind the lead was seen too
-    /// late, 13–29 m from it), sampled every [`AVOID_STEP_S`] and at the straight lines' closest approach; and
-    /// whether they still close (the closest approach later than now).
+    /// Member `i`, an AI jet in the air: the closest approach within [`AVOID_S`] (closed up [`AVOID_CLOSE_S`]) to the
+    /// jet it comes nearest to, m, and the way away from it (straight at it: the higher number goes down). Both go on as
+    /// they turn and speed up now (their accelerations; in straight lines a jet released on afterburner from behind the
+    /// lead was seen too late, 13–29 m from it), sampled every [`AVOID_STEP_S`] and at the straight lines' closest
+    /// approach; and whether they still close (the closest approach later than now).
     fn avoid(&self, i: usize) -> Option<(f64, Vec3, bool)> {
         let me = &self.members[i];
         if !me.flown() || !me.alive || me.v.on_ground {
             return None;
         }
         // (The look-ahead shrinks with the spacing: at the tight step, 0.8 s.)
-        let (h, dt) = (AVOID_S * self.guard(), AVOID_STEP_S * self.guard());
+        let guard = self.guard();
+        let ahead = if guard < 1.0 { AVOID_CLOSE_S } else { AVOID_S };
+        let (h, dt) = (ahead * guard, AVOID_STEP_S * guard);
         // (A lead keeps its line and leaves the room to its wingman: an AI lead takes no avoiding action from the
         // player flying on it.)
         let mine = |o: &Member| i == self.lead && !o.ai;

@@ -665,12 +665,17 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
 - **Collision avoidance** (`Autopilot::avoid`): every frame the flight (`crates/iaf-ai`) checks each of its AI jets in
   the air against every other jet of the flight: each jet goes on with its present acceleration (its turn and its
   speeding up, from its velocity over the last 0.3 s; held while it pulls away, or its own pull would clear the
-  prediction early), sampled every 0.25 s and at the straight lines' closest approach; when the closest approach within 4 s
+  prediction early), sampled every 0.25 s and at the straight lines' closest approach; when the closest approach within 3 s
   comes nearer than 60 m, the
   jet pulls away from it at 3 g (straight at it: the higher number goes down), in any loop, every 0.1 s, until the
   closest approach is 100 m, or, a jet in its slot (within 50 m of it), 70 m with the jets no longer closing (the
   closest approach is now);
-  below 150 m over the ground never down, and not once the landing's ground watch is off. Without it two wingmen in fingertip came within 4.5 m in the lead's 80° bank break.
+  below 150 m over the ground never down, and not once the landing's ground watch is off. The 3 s are how long a hard
+  pull back to the slot is taken to go on: over 4 s it foretells collisions with jets 160 m off and a wingman changing
+  slots is thrown out of the flight (`four_ship.rs shape_changes_settle_in_a_turn`; `SHAPE_STARTS` sweeps more starts).
+  Closed up (the close and tight steps) it stays 4 s times the step's share: no wingman is thrown out there, and with
+  3 s the lead's hard breaks brought more pairs within 15 m (17 against 8 of 564 breaks at the close step, 29 Dec 2026).
+  Without it two wingmen in fingertip came within 4.5 m in the lead's 80° bank break.
   A pull that stopped at 60 m (until 2026-11-19) left two AI jets 37 m apart. A pull that went on to 100 m in
   every case (until 2026-11-22), more than the slots' 84 m, never stopped in a slot: in the lead's 30° bank turn #3
   and #4, 69 m apart at the join-up, pulled on and scattered the flight 500 m (test_four_ship). Also tried and

@@ -25,6 +25,8 @@
 extends "res://../tests/godot/base.gd"
 
 const TIME_SCALE := 6.0
+## The dice's seed from the S-300 on (its decoy rolls), so that a run can be flown again.
+const DICE := 3
 ## The player's circle over the base: start this far north and this high over the shelter (m), the heading bug this
 ## far right of the heading (the autopilot's HDG SEL then banks 30°), the throttle.
 const ORBIT_N := 6000.0
@@ -322,6 +324,9 @@ func _lock(tv: Node) -> void:
 ## are shielded: the stand-in missiles hit.
 ## (At 25 km the envelope's edge: the beaming wingmen were out of it and the site fired only at the lead, 1 run in 2.)
 func _site(tv: Node) -> void:
+	var dice := OS.get_environment("DICE")
+	seed(int(dice) if dice != "" else DICE)
+	print("the dice's seed: %s (DICE=n sets another)" % (dice if dice != "" else str(DICE)))
 	settings().invulnerable = true
 	for e in _wing:
 		e.shield = true

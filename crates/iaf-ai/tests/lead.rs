@@ -161,7 +161,7 @@ fn tac_turn_and_in_place_turn_swap_the_sides() {
     }
     assert!(p.flight.shape().1, "three turns: mirrored");
     assert!(p.flight.lead_order(p.t, LeadStep::Shape(0)));
-    p.step(60.0);
+    p.step(90.0); // (it crosses under the lead at 55 to 65 s)
     println!("fingertip after three turns: #2 {:.0} m right", p.right());
     assert!(!p.flight.shape().1 && p.right() < 0.0, "fingertip as drawn: #2 on the left ({:.0} m)", p.right());
 }
