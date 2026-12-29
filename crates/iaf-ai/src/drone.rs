@@ -92,16 +92,15 @@ pub const PAVEH: Spec = Spec {
     rcs: Rcs { front_m2: 0.1, side_m2: 0.3, rear_m2: 0.1, bays_open_m2: 0.0, store_m2: 0.0 },
 };
 
+/// The types by their placed names (the model table's, `shared/util/gltf.gd` UNITS). The Quds flies as the Paveh
+/// (inferred: both small subsonic cruise missiles).
+pub const TYPES: [(&str, &Spec); 4] =
+    [("SHAHED-136", &SHAHED_136), ("SHAHED-238", &SHAHED_238), ("PAVEH", &PAVEH), ("QUDS", &PAVEH)];
+
 impl Spec {
-    /// A type by its placed name (the model table's, `shared/util/gltf.gd` UNITS); None for an unknown one. The Quds
-    /// flies as the Paveh (inferred: both small subsonic cruise missiles).
+    /// A type of [`TYPES`] by its name; None for an unknown one.
     pub fn named(name: &str) -> Option<&'static Spec> {
-        match name {
-            "SHAHED-136" => Some(&SHAHED_136),
-            "SHAHED-238" => Some(&SHAHED_238),
-            "PAVEH" | "QUDS" => Some(&PAVEH),
-            _ => None,
-        }
+        TYPES.iter().find(|t| t.0 == name).map(|t| t.1)
     }
 }
 

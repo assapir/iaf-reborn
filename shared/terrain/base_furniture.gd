@@ -37,6 +37,8 @@ const HEADWALL := 1.2
 const DOOR_W := 0.64
 const LEAF_T := 1.4
 const RIB := 0.6
+## A wall's overlap with the liner it ends on (m): no sky shows along the joint.
+const LAP := 0.03
 const LAMP_EVERY := 5.0
 ## The floor's markings (m, inferred): the lead-in line past the door, the nose wheel's stop bar ahead of the middle.
 const LEAD_OUT := 12.0
@@ -762,7 +764,7 @@ static func _shelter(l: float, w: float) -> Array:
 	var d := HEADWALL / 2
 	# The door: as wide as DOOR_W of the shelter, as high as the liner allows at its sides.
 	var ow := minf(maxf(w * DOOR_W / 2, DOOR_HALF_MIN), ai - 0.4)  # half the opening
-	var jh := _arch(ow, ai, hi, wi)  # the liner's height at the opening's sides
+	var jh := _liner(ow, ai, hi, wi)  # the liner's height at the opening's sides
 	var head := jh - 0.3 >= DOOR_HEAD_MIN
 	var oh := jh - 0.3 if head else jh  # the opening's sides' height
 	var lw := ow + 0.6  # a leaf's width
@@ -798,12 +800,12 @@ static func _shelter(l: float, w: float) -> Array:
 	var xb := []
 	for k in ARCH_STEPS * 2 + 1:
 		xb.append(-ea + 2 * ea * k / (ARCH_STEPS * 2))
-	xb.append_array([-ai, ai, ex0, ex1, px0, px1])
+	xb.append_array([-ai, ai, ex0, ex1, px0, px1] + _liner_xs(ai))
 	xb.sort()
 	for k in xb.size() - 1:
 		var x0: float = xb[k]
 		var x1: float = xb[k + 1]
-		if x1 - x0 < 0.01:
+		if x1 - x0 < 0.0001:
 			continue
 		var y := exh if x0 >= ex0 - 0.001 and x1 <= ex1 + 0.001 else -1.0
 		var t0 := _earth(x0, ea, eh)
@@ -819,8 +821,8 @@ static func _shelter(l: float, w: float) -> Array:
 			_quad(st, g1, g0, e0, e1, n if n.y > 0 else -n, EARTH * 0.85)
 		if x0 >= -ai - 0.001 and x1 <= ai + 0.001:
 			var y0 := maxf(y, 0.0)
-			var u0 := _arch(x0, ai, hi, wi)
-			var u1 := _arch(x1, ai, hi, wi)
+			var u0 := _liner(x0, ai, hi, wi) + LAP
+			var u1 := _liner(x1, ai, hi, wi) + LAP
 			_quad(
 				st,
 				Vector3(x0, y0, zb),
@@ -849,19 +851,19 @@ static func _shelter(l: float, w: float) -> Array:
 	var xs := []
 	for k in ARCH_STEPS * 2 + 1:
 		xs.append(-fa + 2 * fa * k / (ARCH_STEPS * 2))
-	xs.append_array([-ow, ow, -ai, ai])
+	xs.append_array([-ow, ow, -ai, ai] + _liner_xs(ai))
 	xs.sort()
 	for k in xs.size() - 1:
 		var x0: float = xs[k]
 		var x1: float = xs[k + 1]
-		if x1 - x0 < 0.01:
+		if x1 - x0 < 0.0001:
 			continue
 		var door := x0 >= -ow - 0.001 and x1 <= ow + 0.001
 		var y0 := oh if door else -0.3  # into the ground, which is not quite a plane
 		var y1 := y0
 		if door and not head:
-			y0 = _arch(x0, ai, hi, wi)
-			y1 = _arch(x1, ai, hi, wi)
+			y0 = _liner(x0, ai, hi, wi) - LAP
+			y1 = _liner(x1, ai, hi, wi) - LAP
 		_quad(
 			st, Vector3(x0, y0, zf), Vector3(x1, y1, zf), Vector3(x1, ft, zf), Vector3(x0, ft, zf), Vector3.BACK, SAND
 		)
@@ -981,6 +983,20 @@ static func _earth_normal(x: float, a: float, h: float) -> Vector3:
 ## The height at `x` of an arch of half width `a` and crown `h` on straight sides `wall` high.
 static func _arch(x: float, a: float, h: float, wall: float) -> float:
 	return wall + (h - wall) * sqrt(maxf(0.0, 1.0 - pow(x / a, 2)))
+
+
+## The liner's height at `x`: _arch between the corners the liner is drawn with (ARCH_STEPS), so a wall that ends on it
+## meets it.
+static func _liner(x: float, a: float, h: float, wall: float) -> float:
+	var i := clampi(int(acos(clampf(x / a, -1.0, 1.0)) * ARCH_STEPS / PI), 0, ARCH_STEPS - 1)
+	var x0 := a * cos(PI * i / ARCH_STEPS)
+	var x1 := a * cos(PI * (i + 1) / ARCH_STEPS)
+	return lerpf(_arch(x0, a, h, wall), _arch(x1, a, h, wall), clampf(inverse_lerp(x0, x1, x), 0.0, 1.0))
+
+
+## The liner's corners across a shelter whose liner is `a` wide each side.
+static func _liner_xs(a: float) -> Array:
+	return range(ARCH_STEPS + 1).map(func(i): return a * cos(PI * i / ARCH_STEPS))
 
 
 ## The ground equipment by the walls (inferred, as a maintenance shelter): a tool cabinet, a work bench, an

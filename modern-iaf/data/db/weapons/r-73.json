@@ -4,7 +4,7 @@
   "name": "R-73",
   "kind": "ir_missile",
   "generation": 4,
-  "model": "",
+  "model": "weapons/r73/r73_m.gltf",
   "kg": 105,
   "power": 400,
   "blast_m": 11,
@@ -60,6 +60,7 @@
     "motion._navConstant": "inferred"
   },
   "notes": {
+    "model": "the FlightGear MiG-29 9-12's R-73 (GPL-3.0) at the real 2.93 m, hung by its top: shared/extra/models/stores/r73.glb (SOURCES.md there; gltf.gd STORES)",
     "drag": "carriage drag: none until a source gives one",
     "generation": "4 (inferred): in service from 1984 (generation 3), but the AIM-9M holds section 3570, and its ±40° seeker lies between generation 3's 35° and generation 4's 70° cone (docs/weapons.md §5.1)",
     "power": "one hit destroys a fighter (inferred, as the AIM-9M)",

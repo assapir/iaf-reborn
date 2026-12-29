@@ -4,7 +4,7 @@
   "name": "R-27R",
   "kind": "semi_radar_missile",
   "generation": 3,
-  "model": "",
+  "model": "weapons/r27r/r27r_m.gltf",
   "kg": 253,
   "power": 400,
   "blast_m": 18,
@@ -60,6 +60,7 @@
     "motion._navConstant": "inferred"
   },
   "notes": {
+    "model": "the FlightGear MiG-29 9-12's R-27R (GPL-3.0) at the real 4.08 m, hung by its top: shared/extra/models/stores/r27r.glb (SOURCES.md there; gltf.gd STORES)",
     "drag": "carriage drag: none until a source gives one",
     "generation": "3: in service from 1987 (weapons.ibx's generation 3 = 1983–1995)",
     "power": "one hit destroys a fighter (inferred, as the AIM-9M)",

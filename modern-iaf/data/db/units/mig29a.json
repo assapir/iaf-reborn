@@ -19,27 +19,27 @@
     "flare": 60
   },
   "pylons": {
-    "A": {
-      "weapon": "r-73",
-      "count": 1
-    },
     "B": {
       "weapon": "r-73",
       "count": 1
     },
     "C": {
+      "weapon": "r-73",
+      "count": 1
+    },
+    "D": {
+      "weapon": "r-27r",
+      "count": 1
+    },
+    "F": {
       "weapon": "r-27r",
       "count": 1
     },
     "G": {
-      "weapon": "r-27r",
-      "count": 1
-    },
-    "H": {
       "weapon": "r-73",
       "count": 1
     },
-    "I": {
+    "H": {
       "weapon": "r-73",
       "count": 1
     }
@@ -65,7 +65,7 @@
     "strength": "our damage scale's fighter",
     "range_km": "combat range 700–900 km with 2 R-27 and 4 R-73: the low end",
     "radar_km": "open: the N019's range",
-    "pylons": "2 R-27R inboard and 4 R-73 (the combat-range load); the stations are inferred",
+    "pylons": "2 R-27R on the inner pylons and 4 R-73 on the middle and outer ones (the combat-range load; the real jet has three pylons a wing: the model's D / F, C / G and B / H, crates/iaf-tools/src/mig29.rs; A and I are stubs the real jet lacks and stay empty); which missile hangs where is inferred",
     "loadout.chaff": "no public count found; 60 held until one is (as the Sufa's)",
     "loadout.flare": "no public count found; 60 held until one is (as the Sufa's)"
   },

@@ -31,12 +31,19 @@ pub const LEG_M: f64 = 50_000.0;
 /// fight (m; inferred, the user 25 Nov 2026: "not directly in the middle of the flight").
 const BEHIND_M: f64 = 40_000.0;
 const SIDE_M: f64 = 30_000.0;
+/// Scramble's two stations (world m, UTM 36N; inferred): the enemy's S-300 stands at one of Israel's bases, so behind
+/// the player's base is inside its 200 km or over a neighbour. Each whole orbit lies on the map, over the sea or Israel:
+/// the sea about 165 km north-west of Haifa (for a fight at Tel Nof, Hatzerim, Nevatim or Ramon) and the southern Negev (for one
+/// at Ramat David).
+pub const TRACKS: [Orbit; 2] = [
+    // Its legs at 075° / 255°, square to the way from Tel Nof, the tightest.
+    Orbit { centre: Vec3::new(556_000.0, 3_732_000.0, ALT_M), along: Vec3::new(-0.965_926, -0.258_819, 0.0) },
+    Orbit { centre: Vec3::new(680_000.0, 3_380_000.0, ALT_M), along: Vec3::new(0.0, 1.0, 0.0) },
+];
 /// A hostile group inside this range and pointing at it (hot or flank), or inside the close range whatever it does,
 /// is a threat (m; inferred; NATO THREAT: "within a briefed range").
 const THREAT_M: f64 = 100_000.0;
 const CLOSE_M: f64 = 50_000.0;
-/// A retreat pulls the station back this far from the threat (m; inferred).
-pub const PULL_M: f64 = 60_000.0;
 /// It goes back on station after this long clear, and repeats its call for help this often while threatened (s;
 /// inferred).
 const CLEAR_S: f64 = 30.0;
@@ -56,13 +63,19 @@ fn unit_flat(v: Vec3) -> Vec3 {
 
 /// The station for a fight at `area` flown from `home` (the flight's base) and `start` (its start point): the
 /// rearmost of the two along the way to the fight, then [`BEHIND_M`] further back and [`SIDE_M`] to the left of that
-/// way, at [`ALT_M`]; the legs across the way.
+/// way, at [`ALT_M`]; the legs across the way. For a fight without long-range air defences (a drone night's patrol).
 pub fn station(area: Vec3, home: Vec3, start: Vec3) -> Orbit {
     let u = unit_flat(home - area);
     let back = flat(home, area).max((start - area).dot(u));
     let left = Vec3::new(-u.y, u.x, 0.0);
     let c = area + u * (back + BEHIND_M) + left * SIDE_M;
     Orbit { centre: Vec3::new(c.x, c.y, ALT_M), along: left }
+}
+
+/// The station for a Scramble at `area`, which an S-300 may hold: the farther of [`TRACKS`].
+pub fn clear_station(area: Vec3) -> Orbit {
+    let [a, b] = TRACKS;
+    if flat(a.centre, area) > flat(b.centre, area) { a } else { b }
 }
 
 /// A call the Eitam makes: the template, its particles (voices.json) and the group it names (for the flight's
@@ -104,8 +117,6 @@ pub struct Eitam {
     /// The autothrottle's sum, m/s.
     speed_i: f64,
     pub orbit: Orbit,
-    /// The planned station; a retreat's pull is measured from it, so pulls never add up.
-    pub base: Orbit,
     pub alive: bool,
     /// Retreating from the threat at this point.
     pub threat: Option<Vec3>,
@@ -148,7 +159,6 @@ impl Eitam {
             jet: Box::new((fm, ap)),
             speed_i: 0.0,
             orbit,
-            base: orbit,
             alive: true,
             threat: None,
             clear_since: f64::NEG_INFINITY,
@@ -185,11 +195,6 @@ impl Eitam {
         }
         match self.threat_of(contacts) {
             Some((at, top)) => {
-                if self.threat.is_none() {
-                    // A new threat pulls the station back from the planned one, away from it.
-                    let away = unit_flat(self.base.centre - at);
-                    self.orbit.centre = self.base.centre + away * PULL_M;
-                }
                 self.threat = Some(at);
                 self.clear_since = now;
                 if now - self.help_at >= HELP_REPEAT_S {

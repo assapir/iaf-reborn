@@ -70,6 +70,14 @@ func run() -> void:
 	check(jets != null and lean < 0.001, "the parked jets lean with their shelters (%.4f rad off)" % lean)
 	for kind in ["f15c", "f15i", "f16", "f16i", "f35i"]:
 		_wheels(furniture, kind)
+	var sizes := {}
+	for b in airbases.bases():
+		for f in b.get("furniture", []):
+			if f.get("kind") == "shelter":
+				sizes[furniture._shelter_kind(f.size)] = true
+	check(sizes.size() > 1, "the shelters' sizes: %s" % [sizes.keys()])
+	for kind in sizes:
+		_closed(furniture, kind)
 	node.free()
 	var tex: ImageTexture = null
 	if airbases._mask_ready(ramon[0], true):
@@ -80,6 +88,33 @@ func run() -> void:
 		"the mask is made with its mipmaps, in the GPU's own format"
 	)
 	ground.free()
+
+
+## The back wall of shelter `kind` reaches its liner all the way across: no sky between them.
+func _closed(furniture: GDScript, kind: String) -> void:
+	var lw := kind.split(" ")
+	var zb := -float(lw[1]) / 2.0
+	var meshes: Array = furniture._shelter(float(lw[1]), float(lw[2]))
+	var wall := {}  # the wall's top edge: x (mm) -> its height
+	var liner := {}
+	for p: Vector3 in meshes[0].surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(p.z - zb) < 0.001:
+			wall[roundi(p.x * 1000.0)] = maxf(p.y, wall.get(roundi(p.x * 1000.0), -INF))
+	for p: Vector3 in meshes[1].surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(p.z - zb) < 0.001:
+			liner[roundi(p.x * 1000.0)] = maxf(p.y, liner.get(roundi(p.x * 1000.0), -INF))
+	var gap := -INF
+	for x in range(liner.keys().min(), liner.keys().max() + 1, 5):
+		gap = maxf(gap, _height(liner, x) - _height(wall, x))
+	check(gap <= 0.0, "%s: the back wall closes on the liner (%.3f m open)" % [kind, gap])
+
+
+## The height at `x` of the edge through `points` (x -> height).
+static func _height(points: Dictionary, x: int) -> float:
+	var xs: Array = points.keys()
+	xs.sort()
+	var i := clampi(xs.bsearch(x), 1, xs.size() - 1)
+	return remap(x, xs[i - 1], xs[i], points[xs[i - 1]], points[xs[i]])
 
 
 ## The kinds in (the shelters of one size are one) and the parked jets with a tail number.

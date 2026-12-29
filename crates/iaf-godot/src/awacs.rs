@@ -81,10 +81,12 @@ impl IafAwacs {
 impl IafAwacs {
     /// The Eitam on its station for a fight at `area` flown from `home` (the flight's base) and `start` (its start
     /// point), all world points: behind the flight's way to the fight and to its side, at 41,000 ft; its 6-DoF and
-    /// autopilot from the sim's own data `own` (Settings.own_dir()). False, and none placed: that data has no G550.
+    /// autopilot from the sim's own data `own` (Settings.own_dir()). `sams`: the enemy may have an S-300 at `area`, so on
+    /// the track out of its reach (`eitam::clear_station`). False, and none placed: that data has no G550.
     #[func]
-    fn place_eitam(&mut self, area: Vector3, home: Vector3, start: Vector3, own: GString) -> bool {
-        let orbit = eitam::station(vec3(area), vec3(home), vec3(start));
+    fn place_eitam(&mut self, area: Vector3, home: Vector3, start: Vector3, sams: bool, own: GString) -> bool {
+        let area = vec3(area);
+        let orbit = if sams { eitam::clear_station(area) } else { eitam::station(area, vec3(home), vec3(start)) };
         match Eitam::new(orbit, std::path::Path::new(&own.to_string())) {
             Ok(e) => self.eitam = Some(e),
             Err(e) => {

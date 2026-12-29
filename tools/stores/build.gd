@@ -157,6 +157,11 @@ const STORES := {
 	"aa8": {"orig": "aa8/aa8_m.gltf", "dir": MIG29, "ac": ["R-60M/R-60M.ac"], "tint": PAINT_29},
 	"aa10": {"orig": "aa10/aa10_m.gltf", "dir": MIG29, "ac": ["R-27R/R-27R.ac"], "tint": PAINT_29},
 	"aa11": {"orig": "aa11/aa11_m.gltf", "dir": MIG29, "ac": ["R-73/R-73.ac"], "tint": PAINT_29},
+	# Modern IAF's R-73 and R-27R: the same at their real lengths, hung by the body's top under the pylon's foot.
+	"r73":
+	{"orig": "aa11/aa11_m.gltf", "dir": MIG29, "ac": ["R-73/R-73.ac"], "tint": PAINT_29, "len": 2.93, "dy": -0.1},
+	"r27r":
+	{"orig": "aa10/aa10_m.gltf", "dir": MIG29, "ac": ["R-27R/R-27R.ac"], "tint": PAINT_29, "len": 4.08, "dy": -0.135},
 	"mig29ftk":
 	{"orig": "../controllableplanes/mig29/mig29ftk_m.gltf", "dir": MIG29, "ac": ["PTB-1500/PTB-1500.ac"], "top": true},
 }

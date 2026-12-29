@@ -5,8 +5,11 @@
 use std::path::PathBuf;
 
 use iaf_ai::awacs::{self, Contact, Ident};
-use iaf_ai::eitam::{ALT_M, BANK_DEG, Eitam, LEG_M, ORBIT_MPS, PULL_M, RETREAT_MPS, station};
+use iaf_ai::eitam::{ALT_M, BANK_DEG, Eitam, LEG_M, ORBIT_MPS, Orbit, RETREAT_MPS, TRACKS, clear_station, station};
+use iaf_ai::free_combat;
+use iaf_ai::site::Kind;
 use iaf_avionics::fctrl;
+use iaf_avionics::frame::utm36n;
 use iaf_flight::Vec3;
 
 const KM: f64 = 1000.0;
@@ -75,6 +78,145 @@ fn the_station_stands_off_the_route_and_covers_the_fight() {
     }
 }
 
+/// The theatre's bases (iaf.ibx's lineup points: Ramon, Ramat David, Tel Nof, Hatzerim, Nevatim).
+const BASES: [Vec3; 5] = [
+    Vec3::new(660_563.2, 3_406_637.2, 632.8),
+    Vec3::new(705_360.1, 3_616_494.4, 54.4),
+    Vec3::new(673_421.9, 3_522_970.7, 60.0),
+    Vec3::new(659_816.8, 3_455_823.8, 222.8),
+    Vec3::new(693_191.3, 3_454_814.7, 401.2),
+];
+
+/// `p` on the map (`sim_terrain::BOX`) and over Israel, the territories or the sea: west of Jordan and Syria, east of
+/// Egypt, south of Lebanon or off its coast. The borders as (lon, lat) points, drawn on Israel's side of them
+/// (Natural Earth's Israel, 1:110 m; modern-iaf/data/campaigns' `border`); the sea's bounds inside OpenStreetMap's
+/// coastline.
+fn ours(p: Vec3) -> bool {
+    const EAST: [(f64, f64); 10] = [
+        (35.75, 33.2),
+        (35.75, 32.8),
+        (35.55, 32.65),
+        (35.52, 32.0),
+        (35.45, 31.5),
+        (35.40, 31.1),
+        (35.30, 30.8),
+        (35.17, 30.4),
+        (35.08, 30.1),
+        (34.96, 29.55),
+    ];
+    const EGYPT: [(f64, f64); 3] = [(34.265, 31.35), (34.265, 31.219), (34.823, 29.761)];
+    // The border's x at p's y (NaN, so not ours, beyond its ends).
+    let x = |line: &[(f64, f64)]| {
+        let at: Vec<[f64; 2]> = line.iter().map(|g| utm36n(g.0, g.1)).collect();
+        at.windows(2)
+            .find(|w| (w[1][1]..=w[0][1]).contains(&p.y))
+            .map_or(f64::NAN, |w| w[0][0] + (w[1][0] - w[0][0]) * (w[0][1] - p.y) / (w[0][1] - w[1][1]))
+    };
+    let map = (507_904.0..=855_040.0).contains(&p.x) && (3_255_296.0..=3_766_272.0).contains(&p.y);
+    let open_sea = p.y > 3_480_000.0 && p.x < 600_000.0 || p.y > 3_661_000.0 && p.x < 660_000.0;
+    let israel = p.y < 3_661_000.0 && p.x < x(&EAST) && (p.y > 3_466_000.0 || p.x > x(&EGYPT));
+    map && (open_sea || israel)
+}
+
+/// Every Scramble's station, for every pair of bases and enemy skill: the whole orbit on the map, over Israel or the sea,
+/// out of the reach of the S-300 where the plan puts it, off the flight's way, the fight in its radar. The orbit as a
+/// point flies it, its turns to either hand; the G550 flies the same two below.
+#[test]
+fn scrambles_stations_are_over_israel_or_the_sea_out_of_reach() {
+    let reach = Kind::S300.spec().missile.unwrap().range.0;
+    let (mut pairs, mut batteries) = (std::collections::BTreeSet::new(), 0);
+    let orbits: Vec<(f64, Vec<Vec3>)> = TRACKS.iter().map(|t| (t.centre.x, point_orbit(t))).collect();
+    for (h, &home) in BASES.iter().enumerate() {
+        for seed in 0..200u64 {
+            let a = free_combat::area(seed, home, &BASES).unwrap();
+            let area = BASES[a];
+            let centre = clear_station(area).centre;
+            let orbit = &orbits.iter().find(|o| o.0 == centre.x).unwrap().1;
+            for skill in 0..3 {
+                for s in free_combat::plan(&free_combat::roll(seed, skill).0, home, area) {
+                    let free_combat::Spawn::Site { kind: "s300", pos, .. } = s else { continue };
+                    batteries += 1;
+                    let near = orbit.iter().map(|p| flat(*p, pos)).fold(f64::MAX, f64::min);
+                    assert!(near > reach + 5.0 * KM, "{h} to {a}: {:.0} km from the battery", near / KM);
+                }
+            }
+            if pairs.insert((h, a)) {
+                for &p in orbit {
+                    assert!(ours(p), "{h} to {a}: over a neighbour or off the map: {p:?}");
+                    assert!(to_segment(p, home, area) > 30.0 * KM, "{h} to {a}: on the flight's way: {p:?}");
+                    // A contact 200 m up anywhere within 60 km of the fight.
+                    for d in 0..8 {
+                        let r = (f64::from(d) * 45.0).to_radians();
+                        let at = area + Vec3::new(r.sin() * 60.0 * KM, r.cos() * 60.0 * KM, 200.0);
+                        let c = Contact { ground: area.z, ..mig("low", at, 0.0) };
+                        assert!(awacs::sees(awacs::Sensor::Eitam(p), home, &c), "{h} to {a}: {at:?} from {p:?}");
+                    }
+                }
+            }
+        }
+    }
+    assert!(pairs.len() >= 14 && batteries > 500, "{pairs:?}, {batteries}");
+}
+
+/// The drone nights' stations (raid.gd: great_drone_night.json, epic_fury.json: the patrol and the base) are over Israel too.
+#[test]
+fn the_raids_stations_are_over_israel() {
+    for (at, home) in [((36.2, 31.5), (35.0123, 31.2083)), ((35.75, 33.0), (35.18, 32.665))] {
+        let [area, home] = [at, home].map(|g: (f64, f64)| utm36n(g.0, g.1)).map(|[x, y]| Vec3::new(x, y, 0.0));
+        for p in point_orbit(&station(area, home, home)) {
+            assert!(ours(p), "{p:?}");
+        }
+    }
+}
+
+/// An hour of [`Eitam`]'s racetrack flown by a point at its speed and bank, and its mirror image (turning to the other
+/// hand), every 10 s.
+fn point_orbit(o: &Orbit) -> Vec<Vec3> {
+    let rate = 9.81 * BANK_DEG.to_radians().tan() / ORBIT_MPS;
+    let (mut s, mut off, mut h, mut out) = (-LEG_M / 2.0, 0.0f64, 0.0f64, true);
+    let side = Vec3::new(-o.along.y, o.along.x, 0.0);
+    let mut path = vec![];
+    for i in 0..3600 {
+        out = if out { s < LEG_M / 2.0 } else { s <= -LEG_M / 2.0 };
+        let end = if out { LEG_M } else { -LEG_M };
+        let turn = (-off).atan2(end - s) - h;
+        h += turn.sin().atan2(turn.cos()).clamp(-rate, rate);
+        s += ORBIT_MPS * h.cos();
+        off += ORBIT_MPS * h.sin();
+        if i % 10 == 0 {
+            path.extend([1.0, -1.0].map(|m| o.centre + o.along * s + side * (m * off)));
+        }
+    }
+    path
+}
+
+/// The G550 on Scramble's two tracks, an hour each: over Israel or the sea and on the map.
+#[test]
+fn it_flies_its_tracks_over_israel_or_the_sea() {
+    let Some(dir) = own() else { return };
+    for area in [BASES[1], BASES[2]] {
+        // Every battery there: 12 km beyond the base, seen from the player's (within 180 km).
+        let every = free_combat::Setup { sam_net: true, ..Default::default() };
+        let mut batteries = vec![];
+        for home in BASES.into_iter().filter(|h| (1.0..180.0 * KM).contains(&flat(*h, area))) {
+            for s in free_combat::plan(&every, home, area) {
+                if let free_combat::Spawn::Site { kind: "s300", pos, .. } = s {
+                    batteries.push(pos);
+                }
+            }
+        }
+        let mut e = Eitam::new(clear_station(area), &dir).unwrap();
+        let mut near = f64::MAX;
+        for i in 0..(3600.0 / DT) as usize {
+            e.step(i as f64 * DT, DT, &[], "Alpha", area);
+            assert!(ours(e.pos), "{:?}", e.pos);
+            near = batteries.iter().map(|b| flat(e.pos, *b)).fold(near, f64::min);
+        }
+        println!("at least {:.0} km from a battery", near / KM);
+        assert!(batteries.len() >= 3 && near > 205.0 * KM, "{near} from {batteries:?}");
+    }
+}
+
 #[test]
 fn a_threat_sends_it_away_with_a_call_for_help() {
     let Some(dir) = own() else { return };
@@ -97,7 +239,6 @@ fn a_threat_sends_it_away_with_a_call_for_help() {
     assert_eq!(*t, "AWX_HELP");
     assert_eq!(args[0], "Alpha_r");
     assert_eq!(args[3], "AWX_ALT25");
-    assert!(flat(e.orbit.centre, at) > flat(o.centre, at) + PULL_M * 0.9, "the station pulled back");
     // It turns away (no harder than its bank) and runs; the call comes again only after a minute.
     let start = flat(e.pos, at);
     let mut bank = 0.0f64;
@@ -127,18 +268,17 @@ fn a_threat_sends_it_away_with_a_call_for_help() {
     // (The autothrottle overshoots by a few m/s as it reaches it; never past the G550's Mmo, Mach 0.885.)
     assert!(fastest > RETREAT_MPS - 3.0 && fastest < 0.885 * 295.07, "the high-speed cruise: {fastest}");
     assert!(ran > 15.0 * KM, "running away: {ran}");
-    // Clear for 30 s: back on (the pulled-back) station, at the long-range cruise.
+    // Clear for 30 s: back to its station, at the long-range cruise.
     let back = now + 120.0;
     while now < back {
         now += DT;
         e.step(now, DT, &[], "Alpha", player);
     }
     assert!((e.speed - ORBIT_MPS).abs() < 3.0, "back at the long-range cruise: {}", e.speed);
-    // A second threat: the station pulled from the planned one again, never further.
-    let pulled = e.orbit.centre;
+    // A second threat: a new call; the station stays the planned one (pulled back it could lie over a neighbour).
     let at2 = e.pos + Vec3::new(0.0, 40.0 * KM, 0.0);
     assert_eq!(e.step(now + 1.0, DT, &[mig("c", at2, 0.0)], "Alpha", player).len(), 1);
-    assert!((flat(e.orbit.centre, o.centre) - PULL_M).abs() < 1.0 && flat(pulled, o.centre) <= PULL_M + 1.0);
+    assert_eq!(e.orbit, o);
     // Down: no sensor, no calls.
     e.alive = false;
     assert_eq!(e.sensor(), awacs::Sensor::Lost);

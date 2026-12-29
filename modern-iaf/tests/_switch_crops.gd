@@ -6,7 +6,8 @@
 # throttle's, command 5), zoomed in, and the view around them is cropped with a ring round them, a dark view
 # brightened: data/switches/<unit>/<step>.webp, 300 × 200, the switches as a cold jet has them.
 # SHOT_OUT: another folder; SHOT_MISSIONS: other missions (comma-separated menu ids; a lesson's: its start-up steps,
-# the parts its card items name where no click sends the step's command: the F-15I's lesson 1.2, 3124).
+# the parts its card items name where no click sends the step's command: the F-15I's lesson 1.2, 3124;
+# the F-15C's, 3125, and for its canopy check ride 1's, 3155).
 #   flock -o ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 -- --log-file <t> \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_switch_crops.gd
 extends "res://tests/_switch_shot.gd"

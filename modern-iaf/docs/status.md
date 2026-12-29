@@ -1008,7 +1008,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   every flight and More stats / "סטטיסטיקה מפורטת"; a combat flight's debrief shows its four totals and its More
   stats. The weapons' verbs are the user's (missiles שוגרו, bombs הוטלו, the gun נורו). The same change makes the
   Pilot screen's form narrower with Choose a picture… as the picture's bottom (the user, 24 Nov), and the logbook
-  counts "1 flight" / "טיסה אחת" in the singular. Tests: `cargo test -p iaf-tools --lib combat_log pilot_log`,
+  counts "1 flight" / "טיסה אחת" in the singular. Every unit that can be shot or bombed has its name in both languages
+  (the strings `unit_<record>`; a Rust test fails on a missing one). Tests: `cargo test -p iaf-tools --lib combat_log pilot_log`,
   `modern-iaf/tests/test_combat_log.gd` (the events from a flight), `test_combat_screens.gd` (the screens, en + he).
   The unit names in Hebrew (משגר S-300, מכ"ם גילוי S-300, גרוטת F-16 …) are ours: the system names as Israeli press
   writes them with the Hebrew noun for the vehicle; an IAF source for each: no public source found (searched
@@ -1644,7 +1645,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Enemy skill rows went on the user's round-3 word (24 November). The AWACS gives the task by radio once the jet is in
   the air, in English and Hebrew ("Kidon 1, attack the convoy, bearing 040, 25 miles, free to engage"), and every minute
   while the target lives. Not scored. Scramble is a front-end screen. The AWACS has its radio
-  menu page, the controller's requests and the Eitam in the sky. The combat logbook
+  menu page, the controller's requests and the Eitam in the sky, which orbits outside the S-300's reach
+  ([../../docs/ai.md](../../docs/ai.md) §24.3). An AI fighter holds its gun while a jet of its own side is in the line
+  of fire (§18.2). The MiG-29s and the Yak-130 show their R-73s and R-27Rs, on the wing and in flight. The combat logbook
   is its own job.
 - **The Loadout screen (2026-11-14, the front-end finish list's F3, [front-end.md](front-end.md) §10.1):** Arming on
   the briefing opens a screen of its own: the jet seen from beneath (the Hangar's live model, the camera under it, the

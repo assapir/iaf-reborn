@@ -5,7 +5,7 @@ own (below):
 
 - the F-16's stores (most files): the **GNU GPL, version 2 or (at your option) any later version**; this repository
   distributes them under GPL-3.0-or-later;
-- the Soviet stores (`aa2`, `aa8`, `aa10`, `aa11`, `mig29ftk`): the **GNU GPL, version 3**, as the MiG-21bis and the
+- the Soviet stores (`aa2`, `aa8`, `aa10`, `aa11`, `r73`, `r27r`, `mig29ftk`): the **GNU GPL, version 3**, as the MiG-21bis and the
   MiG-29 9-12 are (their `License.txt` / `LICENSE`: the GPL 3.0 text).
 
 ## Source
@@ -58,6 +58,7 @@ Under `Models/` in the FlightGear F-16, unless the row names another aircraft.
 | `aa8.glb` | AA-8 | MiG-29 9-12: `Models/Submodels/R-60M/R-60M.ac`, `R-60M.png` |
 | `aa10.glb` | AA-10 | MiG-29 9-12: `Models/Submodels/R-27R/R-27R.ac`, `R-27R.png` |
 | `aa11.glb` | AA-11 | MiG-29 9-12: `Models/Submodels/R-73/R-73.ac`, `R-73.png` |
+| `r73.glb`, `r27r.glb` | Modern IAF's R-73 and R-27R (the MiG-29A's and the Yak-130's) | `aa11.glb` and `aa10.glb` at the missiles' real lengths, 2.93 m (Wikipedia, "R-73 (missile)", https://en.wikipedia.org/wiki/R-73_(missile)) and 4.08 m (Wikipedia, "R-27 (air-to-air missile)", https://en.wikipedia.org/wiki/R-27_(air-to-air_missile)), 0.10 m and 0.135 m lower, so the body's top is at the pylon's foot |
 | `mig29ftk.glb` | the MiG-29's 3500 lb centreline tank | MiG-29 9-12: `Models/Submodels/PTB-1500/PTB-1500.ac`, `PTB-1500.png` |
 
 ## Changes

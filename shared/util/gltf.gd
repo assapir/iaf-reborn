@@ -475,6 +475,8 @@ const STORES := {
 	"aa8_m.gltf": "aa8",
 	"aa10_m.gltf": "aa10",
 	"aa11_m.gltf": "aa11",
+	"r73_m.gltf": "r73",
+	"r27r_m.gltf": "r27r",
 	"mig29ftk_m.gltf": "mig29ftk",
 }
 

@@ -34,12 +34,12 @@ static func of(h: Node) -> Node:
 
 
 ## The Eitam on its station for a fight at `area` flown from `home` (the flight's base) and `start` (its start
-## point), all world points (IafAwacs.place_eitam); its entity.
-func place(area: Vector3, home: Vector3, start: Vector3) -> Dictionary:
+## point), all world points, out of the reach of an S-300 at `area` with `sams` (IafAwacs.place_eitam); its entity.
+func place(area: Vector3, home: Vector3, start: Vector3, sams := false) -> Dictionary:
 	var aw = host.radio.awacs
 	if aw == null:
 		return {}
-	if not aw.place_eitam(area, home, start, Settings.own_dir()):
+	if not aw.place_eitam(area, home, start, sams, Settings.own_dir()):
 		return {}
 	var d: Dictionary = aw.eitam()
 	var side := int(host.runtime.player_entity().get("side", 2))

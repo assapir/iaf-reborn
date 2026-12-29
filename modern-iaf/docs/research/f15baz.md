@@ -616,7 +616,7 @@ Every place of missions, Scramble, the campaign and the front end.
 | the tower by voice and name | the pilot's calls to "Hatzerim tower", the base's name in both languages | the calls to "Tel Nof tower" had no recording, and the Hebrew line named the base in English | the recordings (the player's two English voices, and the Hebrew ones) and the name added; the course uses them too |
 | notebook, checklist card, frequencies | Hatzerim's | Tel Nof's | none: built |
 | Controls screen, key table | the F-15 records | the same records | none: built |
-| the switches' pictures in the start-up briefing | `data/switches/f15i/` | none | none: only the start-up mission above shows them |
+| the switches' pictures in the start-up briefing | `data/switches/f15i/` | `data/switches/f15c/`, in lesson 1.2's briefing | none: built |
 | Manuals screen | the flight manual | the flight manual (§7) | built |
 | credits | in the credits roll and setup's Attributions | the same | none: built |
 

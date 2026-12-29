@@ -11,6 +11,8 @@ use iaf_flight::Vec3;
 
 use crate::site::{Channel, Site, Stage, Target, arrival};
 
+/// Its parts' names (the units placed): the search radar, the command post.
+pub const PARTS: [&str; 2] = ["64N6E2 RADAR", "54K6E2"];
 /// The 64N6E2's reach against `radar::REF_RCS` (m): "a maximum detection range of 300 km" (Wikipedia, the 64N6).
 pub const REACH: f64 = 300_000.0;
 /// One sweep (s): "a scan once every twelve seconds" (Wikipedia, the 64N6).

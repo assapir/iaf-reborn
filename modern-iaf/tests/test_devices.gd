@@ -109,29 +109,13 @@ func keys(fe: Control) -> void:
 	var listed := 0
 	for g in ks.GROUPS:
 		listed += ks.records_of(g).size()
-	# 99 until 2026-11-15, then the six lean commands (keys.json records 126-131, 4aad56fd); 105 until 2026-11-17,
-	# then the real FCR's eleven (records 132-142, docs/radar.md §9.4); 116 until slice 3, then its ground-map four
-	# (records 143-146, docs/radar.md §9.7); 120 until slice 4, then the modern MFDs' DMS and LASER ARM (records
-	# 147-151, docs/mfd.md §9 "Modern MFDs").
-	# 125 until slice 5, then the up-front controls, HUD panel and DGFT keys (records 152-178, modern-iaf/docs/ufc.md)
-	# and the EW and identification keys (records 179-190, modern-iaf/docs/ews.md); 164 until the IFF IDENT (record 191).
-	# 167 until the hide-body keys and the HUD panel's four (records 192-197; the count stayed 167 here and failed);
-	# 171 until 2026-11-18, then the full MFD views (records 198 / 199, modern-iaf/docs/cockpit.md §2); 173 until the
-	# drag chute's row went (record 23: no jet has one) and the SPD BRK switch's two, the roll trim's two, MPO, STORES
-	# CONFIG and the GPS bomb's two came (records 200-207, until then keys with no row); 180 until the fuel switches,
-	# DRIFT C/O, the display knobs, the Ctrl + F-keys and the notebook's pages (records 208-223; the count stayed 180
-	# here), 196 until avionics slices 8 (the seeker's two, records 224 / 225) and 9 (the bombs' submode, fuze, arming
-	# delay and RET DEPR, 226-230); 203 until the autopilot and later key merges (210), then the navigation pod's
-	# ADV MODE and MANUAL TF FLYUP (records 238-239; 212), then avionics slice 7: the F-35I's panoramic display keys
-	# and bay doors (records 241-250, docs/f35i.md §4.3; record 240 an empty slot): 222; then its FLC and helmet
-	# picture (records 251-254): 226; then the F-16s' night-vision goggles (record 255): 227; then the flight's
-	# commands sort, attack my target, cover me, weapons free and low level (records 98, 99, 101, 256, 257,
-	# docs/ai.md), the F-35I's Lights Master (258), air refuelling's door and A/R DISC (259 / 260) and the training
-	# fight's knock it off (261; docs/controls.md): 236 (the count stayed 227 here); then the MFDs' SYM (262 / 263):
-	# 238. Then the F-15I's and later keys (the count stayed 238 here), and the pilot's body off took its two keys
-	# (records 192 / 193) out of the list: 284.
-	# The F-15s' CAS and gear panels (320-322), the pitch trim, the seat lever and the standby cage (323-326): 287.
-	check(listed == 287, "keys: 287 commands listed, one head-look set (%d)" % listed)
+	# Every command of the authored table that has a group and a label has its row (modern-iaf/data/keys.json, compiled by
+	# iaf-sim own): fewer or more is a compiled table older than the authored one, or a row lost on the screen.
+	var authored: Array = s.load_json("res://data/keys.json").get("records", [])
+	var want := authored.filter(func(r): return str(r.get("group", "")) in ks.GROUPS and str(r.label.en) != "").size()
+	check(want > 200 and listed == want, "keys: every command of the table listed (%d of %d)" % [listed, want])
+	var rows := authored.filter(func(r): return str(r.get("group", "")) != "" and str(r.label.en) == "")
+	check(rows.is_empty(), "keys: no command of a group without its label (%s)" % [rows.map(func(r): return r.index)])
 	check(
 		not ks.records_of("flight").has(23) and ks.records_of("flight").has(200) and ks.records_of("weapons").has(206),
 		"keys: no drag chute; the speedbrakes and the GPS bomb's keys listed"

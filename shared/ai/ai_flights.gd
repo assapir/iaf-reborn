@@ -922,7 +922,7 @@ func _fire(ai, n: int, ent: Dictionary, t: Dictionary) -> String:
 		var u = combat.units.get(ent.key)
 		var type: int = int(u.w.get("type", 0)) if u != null and u.cur >= 0 else 0
 		return FOX.get(type, "") if combat.combat(ent, "300", t) else ""
-	if ai.gun(n):
+	if ai.gun(n) and not _mate_in_line(ent):
 		var gu = combat.units[ent.key]
 		var gi: float = gu.gate_interval
 		if combat.combat(ent, "370", {}):
@@ -931,6 +931,17 @@ func _fire(ai, n: int, ent: Dictionary, t: Dictionary) -> String:
 			gu.gate_interval = gi
 			return "guns" if fired else ""
 	return ""
+
+
+## Another jet of `ent`'s side in the air is in its gun's line of fire (IafAi.mate_in_line).
+func _mate_in_line(ent: Dictionary) -> bool:
+	var at := PackedVector3Array()
+	for e in runtime.entities.values():
+		if is_same(e, ent) or int(e.state) >= 3 or not int(e.get("klass", 0)) in host.radio.AIRCRAFT:
+			continue
+		if int(e.side) == int(ent.side):
+			at.append(runtime._world_of(e))
+	return IafAi.mate_in_line(runtime._world_of(ent), ent.vel, at)
 
 
 ## Ours (Modern IAF, the radio menu's "engage my target", modern-iaf/docs/ai-plan.md F5, F15, docs/ai.md §8.11): the

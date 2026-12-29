@@ -77,8 +77,8 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 		host.radio.hold_calls(true)
 	if fc.get("start", "air") == "runway":
 		host.ai.flight_pairs(true)
-	# The Eitam on its station behind the flight's way to the fight (docs/ai.md §24.3).
-	Eitam.of(host).place(Fly._lineup(ibx, area), Fly._lineup(ibx, home), host.player_world())
+	# The Eitam on its station out of the S-300's reach (docs/ai.md §24.3).
+	Eitam.of(host).place(Fly._lineup(ibx, area), Fly._lineup(ibx, home), host.player_world(), true)
 	var ad: Node = AirDefence.of(host)
 	var plan: Array = IafFreeCombat.plan(setup, Fly._lineup(ibx, home), Fly._lineup(ibx, area))
 	for s in plan:

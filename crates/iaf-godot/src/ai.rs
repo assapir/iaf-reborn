@@ -443,6 +443,12 @@ impl IafAi {
         self.flight.member(number.clamp(0, 255) as u8).is_some_and(|m| m.order.gun)
     }
 
+    /// One of the jets `mates` (world) is in the line of fire of a jet at `pos` flying `vel`: it holds its burst.
+    #[func]
+    fn mate_in_line(pos: Vector3, vel: Vector3, mates: PackedVector3Array) -> bool {
+        iaf_ai::bfm::mate_in_line(vec3(pos), vec3(vel), mates.as_slice().iter().map(|&m| vec3(m)))
+    }
+
     /// An AWACS contact call at `now` (IafFlightController.scan's {bearing, miles, code}): an AI jet holding it in its
     /// radar reports "contact". Returns its number, 0 for none.
     #[func]
@@ -1055,11 +1061,11 @@ impl IafNet {
     fn parts() -> VarArray {
         let s = Kind::S300.spec();
         let radar = vdict! {
-            "name" => "64N6E2 RADAR", "type_code" => s.type_code, "klass" => s.class, "search" => true,
+            "name" => net::PARTS[0], "type_code" => s.type_code, "klass" => s.class, "search" => true,
             "track" => false, "rounds" => 0, "reach_km" => net::REACH / 1000.0,
         };
         let post = vdict! {
-            "name" => "54K6E2", "type_code" => s.type_code, "klass" => s.class, "search" => false, "track" => false,
+            "name" => net::PARTS[1], "type_code" => s.type_code, "klass" => s.class, "search" => false, "track" => false,
             "rounds" => 0, "reach_km" => 0.0,
         };
         varray![&radar, &post]

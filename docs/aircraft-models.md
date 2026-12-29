@@ -622,6 +622,7 @@ authors and changes in `SOURCES.md` there). They show on every jet that carries 
 | AA-8 | R-60M (MiG-29 9-12) | 1 601 |
 | AA-10 | R-27R (MiG-29 9-12) | 1 050 |
 | AA-11 | R-73 (MiG-29 9-12) | 1 160 |
+| R-27R, R-73 (Modern IAF's) | the same two at their real 4.08 m and 2.93 m, hung by the body's top | 1 050, 1 160 |
 | 3500LB (the MiG-29's tank) | PTB-1500 (MiG-29 9-12) | 640 |
 
 Kept original: the Hawk SAM's missile (it shares the AGM-88's model; `weapon_db.gd` marks it `detailed: false`),

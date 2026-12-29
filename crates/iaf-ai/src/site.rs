@@ -616,19 +616,26 @@ impl Kind {
         }
     }
 
+    /// Every kind by the name a mission gives it.
+    pub const NAMES: [(&str, Kind); 9] = [
+        ("s300", Kind::S300),
+        ("tor", Kind::Tor),
+        ("zsu", Kind::Zsu),
+        ("strela", Kind::Strela),
+        ("igla", Kind::Igla),
+        ("arrow3", Kind::Arrow3),
+        ("arrow2", Kind::Arrow2),
+        ("davids_sling", Kind::DavidsSling),
+        ("iron_dome", Kind::IronDome),
+    ];
+
     pub fn from_name(name: &str) -> Option<Kind> {
-        match name {
-            "s300" => Some(Kind::S300),
-            "tor" => Some(Kind::Tor),
-            "zsu" => Some(Kind::Zsu),
-            "strela" => Some(Kind::Strela),
-            "igla" => Some(Kind::Igla),
-            "arrow3" => Some(Kind::Arrow3),
-            "arrow2" => Some(Kind::Arrow2),
-            "davids_sling" => Some(Kind::DavidsSling),
-            "iron_dome" => Some(Kind::IronDome),
-            _ => None,
-        }
+        Kind::NAMES.iter().find(|k| k.0 == name).map(|k| k.1)
+    }
+
+    /// One of Israel's batteries.
+    pub fn is_battery(self) -> bool {
+        matches!(self, Kind::Arrow3 | Kind::Arrow2 | Kind::DavidsSling | Kind::IronDome)
     }
 }
 

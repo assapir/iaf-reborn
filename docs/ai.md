@@ -1142,7 +1142,7 @@ wingman" (modern-iaf/docs/ai-plan.md F15, K15). Our wingmen and the enemy fighte
   The enemy's calls are not heard.
 - **The MiG-29A's strike load:** the MiG-29 (9.12) carries "4 × FAB-500-M62 500kg general purpose bomb" (Wikipedia,
   "Mikoyan MiG-29", Specifications, read 23 Nov 2026); the sim has no FAB record, so the generic MK-83 (447 kg)
-  stands in, on pylons B, C, G and H with the R-73s kept outboard (the pylons inferred). The dev hook `spawn(unit,
+  stands in, on pylons C, D, F and G with the R-73s kept outboard on B and H (the pylons inferred). The dev hook `spawn(unit,
   at, heading, route, side, arm)` replaces pylons of the record's load.
 - **Tried and dropped (23 Nov 2026):** the original's own bombing manoeuvres (§13.3) as the run: on the 6-DoF
   DiveBomb ran in at 357 m/s, overshot its dive and flew into the ground without a release; LevelBomb's release (the
@@ -2077,7 +2077,10 @@ MiG-29 first (modern-iaf/docs/ai-plan.md K2–K4). Step 1 (K2, 2026-11-22): the 
   (modern-iaf/docs/flight-model.md §9.21). The 1998 MiG-29 (type 180) keeps its tables.
 - **Its record and model.** `modern-iaf/data/db/units/mig29a.json` (with its 30 mm, R-73 and R-27R records) names the
   original MiG-29's model file; the sim's own plane `mig29a` (`iaf-sim own`, from our `mig29.glb`) has that file, so
-  `ai_flights.gd` finds the plane as for any mission aircraft and Models: Detailed draws our model.
+  `ai_flights.gd` finds the plane as for any mission aircraft and Models: Detailed draws our model. Its missiles hang
+  on the real jet's three pylons a wing: the R-27Rs on the inner ones (D, F), the R-73s on the middle and outer ones
+  (B, C, G, H; which hangs where is inferred); the Yak-130's two R-73s on its outer underwing pylons (B, H). They and
+  the missiles in flight are drawn at their real lengths (`r73.glb`, `r27r.glb`; docs/aircraft-models.md §5).
 - **The flight.** It flies under the shared autopilot's loops (§7–§8): start-up, taxi, take-off, the route, the
   landing, the taxi in and parking, on the 6-DoF. Its final approach flies its own α (`Jet::final_alpha`, 10°).
 - **The dev hook.** Scramble's MiG-29 pairs on CAP use it (§23), and a campaign day's enemy patrol flies on it
@@ -2183,6 +2186,9 @@ are ours (inferred). The skill's tactics (§17) pick the branches:
   each level closes on afterburner, throttles back from about 1.3 km and settles 480 m behind (the speed law's offset
   from 600), firing; with full power it passed the jet at 400 m/s and lost it (`dogfight.rs`
   `closure_control_settles_behind`). All figures inferred.
+- **The line of fire** (`bfm::mate_in_line`, `ai_flights.gd` `_fire`): no burst while another jet of the shooter's side
+  (another pair's, or the player's for the wingmen) is within 2 km ahead and 50 m of the gun's line, 5° more with the
+  distance (inferred).
 - **The level moves** (the plain tactics' break and turn) fly the steer loop with the fighter's turn laws (§8.8) at the
   height the move began at: the BFM loop's turn toward a point behind took the path's own pitch for its plane (the
   shortest rotation onto a line behind is undefined in the plane, so the trim's and the climb's pitch picked it), and
@@ -2773,27 +2779,31 @@ speed changes are the G550's.
 | speed | the steer loop's speed law at military power at most, its error summed into the asked speed (0.15 /s, while the lever is inside its travel): the loop's own law alone held it 12–15 m/s fast | inferred |
 | fuel on station | 12,000 kg | inferred |
 
-- **The station** (`eitam::station`): the user's "not directly in the middle of the flight". Along the line from the
-  fight's area to the flight's home base, the rearmost of the base and the flight's start (an air start beyond the
-  base), then 40 km further back and 30 km to the left of that line, at 41,000 ft. So it never flies on the flight's
-  way to the fight nor over it, and the fight stays well inside its radar (Scramble's area is within 180 km of the
-  base: at most about 230 km). The orbit is a racetrack of 50 km legs across the axis to the fight, flown out and
-  back, the turns at 25° of bank (about a 12 km radius).
+- **The station on Scramble** (`eitam::clear_station`): one of two fixed tracks, the farther from the fight's base. The
+  enemy's S-300 (200 km, §15.1) stands at one of Israel's bases there, so a place behind the player's base is inside its
+  reach or over a neighbour. A fight at Tel Nof, Hatzerim, Nevatim or Ramon: over the sea, about 165 km north-west of
+  Haifa. A fight at Ramat David: over the southern Negev. The whole orbit is on the map, over the sea or Israel, more
+  than 205 km from the battery and 30 km off the flight's way, and its radar holds the fight (at most about 375 km off,
+  of its 450 km). `crates/iaf-ai/tests/eitam.rs` checks every pair of bases and enemy skill.
+- **The station on a drone night** (`eitam::station`; no S-300 there): the user's "not directly in the middle of the
+  flight". Along the line from the patrol's station to the flight's home base, the rearmost of the base and the
+  flight's start, then 40 km further back and 30 km to the left of that line: over Israel for both nights.
+- **The orbit**: at 41,000 ft, a racetrack of 50 km legs flown out and back, the turns at 25° of bank (about a 12 km
+  radius).
 - **The threat** (NATO THREAT, "Untargeted HOSTILE, BANDIT, or BOGEY is within a briefed range of a FRIENDLY
   aircraft"[^brevity]): a hostile group its own radar sees within 100 km pointing at it (hot or flank), or within 50
   km whatever it does.
 - **The retreat** (RETROGRADE, "Withdraw(ing) while executing defensive procedures in response to a threat"
-  [^brevity]): it turns away from the threat at Mach 0.85; the threat's start moves its station to 60 km from the
-  planned one, away from the threat (always from the planned one, so two threats never add up). 30 s clear, it goes
-  back on that station at Mach 0.80.
+  [^brevity]): it turns away from the threat at Mach 0.85, whatever lies below. 30 s clear, it goes back to its
+  station at Mach 0.80.
 - **The call for help**, at the threat's start and every 60 s while it lasts, to the player's flight with the threat
   as BRAA from the player: "Kidon 1, threat, group bearing 040, 30 miles, 25 thousand, Eitam retrograding, commit."
   (COMMIT: "Intercept the GROUP(S) of interest"[^brevity]). The player sends the flight with the Wingmen page
   (engage, weapons free); the AI jets holding the group report "contact" (§24.2).
 - **A target.** It is a friendly aircraft in the world: the enemy fighters, the network and the sites see and attack
   it as any of ours; shot down, the controller's service ends (§24.1).
-- **Where it flies**: on Scramble (§23), placed with the flight (`free_combat.gd place`, `shared/ai/eitam.gd`).
-  Other flights (the training missions) have none: the virtual AWACS serves them.
+- **Where it flies**: on Scramble (§23), placed with the flight (`free_combat.gd place`, `shared/ai/eitam.gd`), and on
+  the drone nights (`raid.gd`). Other flights (the training missions) have none: the virtual AWACS serves them.
 - **In the game** (`shared/ai/eitam.gd`): a mission entity `eitam` of the player's side, class 3 (a fixed-wing
   mover), strength 300 (our damage scale's fighter: one missile brings it down; inferred), its half span 14.25 m for
   the gun's hit test, its radar cross-section 10 m² from the front, 40 m² from the side, 15 m² from behind (a

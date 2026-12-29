@@ -89,12 +89,12 @@ Your wingmen hear the answers too: a wingman whose radar holds a group the AWACS
 
 === The Eitam <awacs-eitam>
 
-#idx("Eitam")In a #scr("sec_fly_now") flight the AWACS is the Eitam, the air force's Gulfstream G550 with its radar. It flies a long oval at 41,000 ft behind your way to the fight and to one side of it, so it is never on your route, and its radar covers the fight. In the other flights the AWACS has no aircraft in the sky.
+#idx("Eitam")In a #scr("sec_fly_now") flight the AWACS is the Eitam, the air force's Gulfstream G550 with its radar. It flies a long oval at 41,000 ft far from the fight, out of the reach of the enemy's S-300: over the sea north-west of Haifa, or over the southern Negev when the fight is at Ramat David. It is never on your route, and its radar covers the fight. In the other flights the AWACS has no aircraft in the sky.
 
 The enemy can attack the Eitam. When enemy aircraft come close to it, it turns away at full speed and calls you for help:
 
 "Kidon 1, threat, group bearing 040, 30 miles, 25 thousand, Eitam retrograding, commit"
 
-The group is given from you, as in a picture: fly to it, or send your wingmen (@radio-flight). The call comes again every minute while the enemy is near the Eitam. Once it is clear, the Eitam goes back to an oval a little further back.
+The group is given from you, as in a picture: fly to it, or send your wingmen (@radio-flight). The call comes again every minute while the enemy is near the Eitam. Once it is clear, the Eitam goes back to its oval.
 
 If the Eitam is shot down, the AWACS is gone for the rest of the flight: no more calls, every request dimmed, and the jets' data link shows no more of its aircraft.

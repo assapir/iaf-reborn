@@ -148,7 +148,7 @@ func _migs(tv: Node) -> void:
 	var ours: Array = ad.spawn_net(Vector3(j.x + 60000, j.y, 0), Vector3(j.x + 63000, j.y, 0), [], 0.0, mine)
 	var radar: Dictionary = ours[0]
 	check(not tv.enemy_of_player(radar), "a 64N6E2 of our side 60 km east")
-	var arm := {1: ["MK-83", 1], 2: ["MK-83", 1], 6: ["MK-83", 1], 7: ["MK-83", 1]}
+	var arm := {2: ["MK-83", 1], 3: ["MK-83", 1], 5: ["MK-83", 1], 6: ["MK-83", 1]}
 	var migs: Array = []
 	for x in [0.0, 1500.0]:
 		var at := Vector3(j.x + 60000 + x, j.y - 30000, 5000.0)

@@ -203,6 +203,33 @@ mod tests {
         count(v)
     }
 
+    /// Every unit the player can shoot or bomb has its name on the logbook's pages (menu/combat_page.gd `_unit_name`),
+    /// in English and Hebrew: the unit records, the enemy sites' and the network's parts, the drones, the cruise and
+    /// the ballistic missiles (their records are their placed names in lower case: drones.gd, ballistic.gd).
+    #[test]
+    fn every_unit_that_can_be_killed_has_its_name() {
+        use iaf_ai::{ballistic, drone, net, site::Kind};
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf");
+        let mut units: Vec<String> = std::fs::read_dir(root.join("data/db/units"))
+            .unwrap()
+            .filter_map(|f| f.unwrap().file_name().to_str()?.strip_suffix(".json").map(String::from))
+            .collect();
+        assert!(units.len() > 10, "the unit records: {units:?}");
+        for (_, kind) in Kind::NAMES.iter().filter(|k| !k.1.is_battery()) {
+            units.extend(kind.spec().parts.iter().map(|p| p.name.to_string()));
+        }
+        units.extend(net::PARTS.map(String::from));
+        units.extend(drone::TYPES.map(|t| t.0.to_lowercase()));
+        units.extend(ballistic::TYPES.map(|t| t.0.to_lowercase()));
+        for lang in ["en", "he"] {
+            let file = root.join(format!("menu/strings_{lang}.json"));
+            let strings: Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+            let unnamed = |u: &&String| strings[format!("unit_{u}")].as_str().is_none_or(|s| s.trim().is_empty());
+            let missing: Vec<&String> = units.iter().filter(unnamed).collect();
+            assert!(missing.is_empty(), "strings_{lang}.json has no unit_… for {missing:?}");
+        }
+    }
+
     #[test]
     fn kills_shared_and_ground_by_type() {
         let r = ev(&[

@@ -34,6 +34,9 @@ const ROUND_V: f64 = 860.0;
 const GUN_DEG: f64 = 2.0;
 /// combat.gd's gun cone (`CONE_GUN`, deg): the launch's check on the bogey itself.
 const GUN_CONE_DEG: f64 = 5.0;
+/// The line of fire kept clear of the jets of the shooter's side: this far ahead (m: the rounds fly on past the bogey) and this
+/// far to its sides, more by [`GUN_CONE_DEG`] with the distance (m; the burst lasts 1 s; inferred).
+const LINE_OF_FIRE: (f64, f64) = (2_000.0, 50.0);
 /// Offensive: the bogey within this angle off the nose and this angle off its tail (deg).
 const OFFENSIVE_DEG: (f64, f64) = (90.0, 90.0);
 /// Defensive: the bogey behind its own beam with its nose within this angle of us (deg), this near (m).
@@ -268,6 +271,16 @@ pub fn fighting(m: &Member) -> bool {
     near && e.committed && (e.armed || e.in_air)
 }
 
+/// One of the jets of its own side `mates` is in the line of fire of a jet at `p` flying `vel` ([`LINE_OF_FIRE`]): no burst.
+pub fn mate_in_line(p: Vec3, vel: Vec3, mates: impl IntoIterator<Item = Vec3>) -> bool {
+    let nose = vel.try_normalize().unwrap_or(Vec3::NORTH);
+    mates.into_iter().any(|m| {
+        let ahead = (m - p).dot(nose);
+        let off = (m - p - nose * ahead).length();
+        (0.0..LINE_OF_FIRE.0).contains(&ahead) && off < LINE_OF_FIRE.1 + ahead * GUN_CONE_DEG.to_radians().tan()
+    })
+}
+
 /// The leaf: the move ([`choose`]) flown by the BFM loop, its point at the bogey now ([`aim_point`], the gun's laying
 /// error on the lead point), and the gun's burst when the gun's lead point is on the nose inside the gun's range.
 pub fn fight(m: &mut Member) -> Status {
@@ -370,6 +383,15 @@ mod tests {
         let slow = jet(0.0, 0.0, 0.3, 0.0, 150.0);
         let mv = choose(&slow, &head, 220.0, 9.0, &s(1), 0.0);
         assert_eq!((mv.name, mv.g), ("rate", UNLOAD.1));
+    }
+
+    #[test]
+    fn a_mate_in_the_line_of_fire() {
+        let (p, vel) = (Vec3::new(0.0, 0.0, 5000.0), Vec3::new(0.0, 250.0, 0.0));
+        let line = |x: f64, y: f64| mate_in_line(p, vel, [Vec3::new(x, y, 5000.0)]);
+        // Crossing ahead before or past the bogey; behind, well to the side, far beyond, and alone: clear.
+        assert!(line(0.0, 300.0) && line(60.0, 600.0) && line(-80.0, 1500.0));
+        assert!(!line(0.0, -300.0) && !line(150.0, 600.0) && !line(0.0, 2500.0) && !mate_in_line(p, vel, []));
     }
 
     #[test]

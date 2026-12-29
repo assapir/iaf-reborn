@@ -1,10 +1,11 @@
 # The modern weapons (ours; docs/weapons.md §13): the Arming lists per jet. Extras "Weapons" on Original: the Barak's
-# and the F-15's lists are the original's, the Sufa has all seven, the F-35I its AIM-9X, GBU-31, GBU-32, GBU-39 with a
-# GBU-31 in each bay by default. On Modern: the jets a source shows carrying them list them (modern_weapons.gd LOADS),
-# the others none. Mission 231 flown in the F-15, frozen 3000 m up: an AIM-9X locks a MiG 70° off the nose through the
-# helmet (padlock view), the DASH draws its seeker diamond on the MiG and SHOOT, launches and kills it, and a second
-# round fired without a lock leaves lock-on after launch with the LOAL cue on; a GBU-31 in VIS released at a
-# radar-designated ground unit 6 km ahead, inside its launch acceptability region, flies to the point and destroys it.
+# and the F-15's lists are the original's, the Sufa has all seven, the F-35I its AIM-9X, GBU-31, GBU-31(V)3 (BLU109),
+# GBU-32, GBU-39 with a GBU-31 in each bay by default. On Modern: the jets a source shows carrying them list them
+# (modern_weapons.gd LOADS), the others none. Mission 231 flown in the F-15, frozen 3000 m up: an AIM-9X locks a MiG
+# 70° off the nose through the helmet (padlock view), the DASH draws its seeker diamond on the MiG and SHOOT, launches
+# and kills it, and a second round fired without a lock leaves lock-on after launch with the LOAL cue on; a GBU-31 in
+# VIS released at a radar-designated ground unit 6 km ahead, inside its launch acceptability region, flies to the point
+# and destroys it.
 # PRE (docs/weapons.md §13.2): a target
 # clicked for station 5 on the briefing TSD is stored; in flight the unit stands there, 50° off the nose with the
 # radar designating elsewhere: 20 km out the HUD shows the time to max range, 6 km out IN RNG, and the bomb flies to
@@ -30,7 +31,7 @@ const JETS := [
 	[4, -1, "barak", 140, []],
 	[5, -1, "barak", 130, []],
 	[6, -1, "barak", 190, []],
-	[4, 4, "barak", 1000, ["AIM-9X", "GBU-31", "GBU-32", "GBU-39"]],
+	[4, 4, "barak", 1000, ["AIM-9X", "GBU-31", "BLU109", "GBU-32", "GBU-39"]],
 ]
 
 ## Weapon data Real moves each GPS bomb's aim by a random miss of its CEP (JDAM 5 m, docs/real-weapons.md §1.6): an

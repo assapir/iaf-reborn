@@ -47,16 +47,14 @@ impl Spec {
         }
     }
 
-    /// A type by its placed name (the model table's, `shared/util/gltf.gd` UNITS); None for an unknown one.
+    /// A type of [`TYPES`] by its name; None for an unknown one.
     pub fn named(name: &str) -> Option<&'static Spec> {
-        match name {
-            "EMAD" => Some(&EMAD),
-            "GHADR-1" => Some(&GHADR),
-            "KHEIBAR SHEKAN" => Some(&KHEIBAR_SHEKAN),
-            _ => None,
-        }
+        TYPES.iter().find(|t| t.0 == name).map(|t| t.1)
     }
 }
+
+/// The types by their placed names (the model table's, `shared/util/gltf.gd` UNITS).
+pub const TYPES: [(&str, &Spec); 3] = [("EMAD", &EMAD), ("GHADR-1", &GHADR), ("KHEIBAR SHEKAN", &KHEIBAR_SHEKAN)];
 
 /// The re-entering missile's cross-section: open; a slim cone seen nose-on, a long body side-on (inferred).
 const RV_RCS: Rcs = Rcs { front_m2: 0.1, side_m2: 2.0, rear_m2: 0.3, bays_open_m2: 0.0, store_m2: 0.0 };

@@ -1420,6 +1420,27 @@ mod tests {
         ride("control.check", &[GROUND, SORTIE, &["steerpoint_miss"], &control]);
     }
 
+    /// Each switch a lesson's briefing shows has its picture from the jet's cockpit (data/switches, front-end.md §10).
+    #[test]
+    fn every_switch_in_a_briefing_has_its_picture() {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
+        let file = std::fs::read(data.join("training/lessons/ground.json")).unwrap();
+        let ground: Value = serde_json::from_slice(&file).unwrap();
+        let mut seen = std::collections::BTreeSet::new();
+        for lesson in ground["lessons"].as_object().unwrap().values() {
+            for p in lesson["briefing"]["execution"].as_array().unwrap() {
+                for sw in strings(&p["switches"], "switches").unwrap() {
+                    for jet in strings(&p["jets"], "jets").unwrap() {
+                        let pic = data.join(format!("switches/{jet}/{sw}.webp"));
+                        assert!(pic.is_file(), "no picture {}", pic.display());
+                        seen.insert(jet);
+                    }
+                }
+            }
+        }
+        assert_eq!(seen.len(), 5, "the five jets' lessons: {seen:?}");
+    }
+
     /// A systems failure in check ride 6 brings the altitude held after it, though the ride's route has no level leg.
     #[test]
     fn a_failure_brings_its_lessons_items_without_their_occasion() {

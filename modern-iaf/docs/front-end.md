@@ -1065,7 +1065,7 @@ pilot's notebook, H):
 The switch pictures are the switch cut from the jet's own 3D cockpit: as the cold jet has it, a ring in the accent
 colour round it. They are `modern-iaf/data/switches/<unit>/<step>.webp` (300 × 200, the step ids of `sim_flight.gd`
 `STEP_IDS`), committed and made by `modern-iaf/tests/_switch_crops.gd` (its header) from each
-jet's start-up mission: for each step the head turns to the clickable controls whose command is the step's
+jet's start-up mission (the F-15s': lesson 1.2's): for each step the head turns to the clickable controls whose command is the step's
 ([cockpit.md](cockpit.md) §5.2; the F-16's four AVIONIC POWER switches in one ring, the F-35I's engine step its ENGINE
 switch, the F-16's its throttle). No body shows in them ([cockpit.md](cockpit.md) §5.3).
 A step without a picture has none under its paragraph. The F-16s' canopy picture shows its switch and lock lever

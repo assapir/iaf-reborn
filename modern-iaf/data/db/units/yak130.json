@@ -18,11 +18,11 @@
     "flare": 60
   },
   "pylons": {
-    "A": {
+    "B": {
       "weapon": "r-73",
       "count": 1
     },
-    "I": {
+    "H": {
       "weapon": "r-73",
       "count": 1
     }
@@ -47,7 +47,7 @@
     "radius_m": "half the span, 9.84 m",
     "strength": "our damage scale's fighter",
     "range_km": "its range, 2,100 km",
-    "pylons": "two R-73s, the infrared missile the Yak-130 carries, on the outer underwing stations (its wingtips take only chaff and flare dispensers); Iran's jets on patrol were armed with air-to-air missiles (unconfirmed reports); the count is inferred; no gun: its gun is a pod that no source shows on Iran's jets",
+    "pylons": "two R-73s, the infrared missile the Yak-130 carries, on the outer underwing stations (B and H; A and I are its wingtips, which take only chaff and flare dispensers); Iran's jets on patrol were armed with air-to-air missiles (unconfirmed reports); the count is inferred; no gun: its gun is a pod that no source shows on Iran's jets",
     "loadout.chaff": "no public count found; 60 held until one is (as the MiG-29A's)",
     "loadout.flare": "no public count found; 60 held until one is (as the MiG-29A's)"
   },
