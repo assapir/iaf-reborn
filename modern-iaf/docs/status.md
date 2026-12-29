@@ -1137,8 +1137,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   parked in a base's shelters, engines off, starts on the S-300 network's vector after the lead's reaction time, taxies
   and takes off by the autopilot's ground loops, intercepts, and after the sortie goes home, lands and parks in its
   shelters (`crates/iaf-ai/tests/scramble.rs`, `modern-iaf/tests/test_enemy_scramble.gd` through the dev hook
-  `ai_flights.gd` `enemy_base`). The sim has no enemy base, so any base stands in by the hook's argument; no mission
-  places one. The Tor-M1's search radar turns while it searches, its turret and tracking radar lay on the track and its
+  `ai_flights.gd` `enemy_base`). The sim has no enemy base, so any base stands in by the hook's argument; only
+  tests use it: every enemy aircraft in the game starts in the air. The Tor-M1's search radar turns while it searches, its turret and tracking radar lay on the track and its
   cell covers open at a launch (`modern-iaf/tests/test_enemy_sites.gd`). Every AI jet has its ground wherever the
   player is, flares over the runway's height with a lead on its sink and ends GoHome when it passes near its waypoint
   ([../../docs/ai.md](../../docs/ai.md) §18.4; `crates/iaf-ai/tests/landing.rs`, `modern-iaf/tests/test_ai_far_landing.gd`).
@@ -1636,10 +1636,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   sun's path, the day's length and the moon follow the date (the temperature and the weather stay the same in every
   season). Both start at Random on each opening of the screen (0800 today under it), never stored. Fly draws the
   fight's area (another base within 180 km of the home base, `iaf_ai::free_combat::area`) and the enemy round it
-  (`roll`: the task, its target and one to three more threats by the skill, from MiG-29 pairs on CAP and on alert,
+  (`roll`: the task, its target and one to three more threats by the skill, from MiG-29 pairs on CAP and pairs that come late,
   the S-300 network, short-range air
   defence, Shahed-136 drones and a convoy; since 25 November the battery has its own Tor-M1 beside it and the ZSU-23-4s
-  go in a pair, as in reality: [research/enemies.md](research/enemies.md) §2.7); the air start puts the flight 60 km from the area at 6,000 m. The Area and
+  go in a pair, as in reality: [research/enemies.md](research/enemies.md) §2.7); the air start puts the flight 60 km from the area at 6,000 m. Every MiG starts in the air, the late pairs far out
+  to the north-east, and flies away there when out of fuel or missiles; none uses a base (`test_scramble_airborne.gd`). The Area and
   Enemy skill rows went on the user's round-3 word (24 November). The AWACS gives the task by radio once the jet is in
   the air, in English and Hebrew ("Kidon 1, attack the convoy, bearing 040, 25 miles, free to engage"), and every minute
   while the target lives. Not scored. Scramble is a front-end screen. The AWACS has its radio

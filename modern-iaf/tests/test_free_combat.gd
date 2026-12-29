@@ -78,7 +78,7 @@ func _screen(lang: String) -> void:
 	check(fe.page == "free", "%s: Scramble opens its screen (%s)" % [lang, fe.page])
 	for row in ["flight", "start"]:
 		check(fe.find_child("Row_" + row, true, false) != null, "%s: the row %s" % [lang, row])
-	for row in ["area", "skill", "cap_pairs", "based_pairs", "sam_net", "shorad", "drones", "convoy"]:
+	for row in ["area", "skill", "cap_pairs", "late_pairs", "sam_net", "shorad", "drones", "convoy"]:
 		check(fe.find_child("Row_" + row, true, false) == null, "%s: no row %s" % [lang, row])
 	for k in ["air", "runway", "ground"]:
 		check(_b("start_" + k) != null, "%s: the start %s" % [lang, k])
@@ -242,8 +242,9 @@ func _air() -> void:
 	var sites := (2 if roll.sam_net else 0) + (4 if roll.shorad else 0)  # the S-300 with its Tor; Tor, two ZSUs, Igla
 	check(p.sites.size() == sites, "air: %d sites (%d)" % [sites, p.sites.size()])
 	check(p.net.is_empty() != bool(roll.sam_net), "air: the network as rolled")
-	var pairs := int(roll.cap_pairs) + int(roll.based_pairs)
-	check(p.flights.size() == pairs, "air: %d enemy pairs (%d)" % [pairs, p.flights.size()])
+	var pairs := int(roll.cap_pairs) + int(roll.late_pairs)
+	var here: int = p.flights.size() + p.late.size()
+	check(here == pairs, "air: %d enemy pairs, in the air or to come (%d)" % [pairs, here])
 	check(p.convoy.get("ents", []).size() == (4 if roll.convoy else 0), "air: the convoy as rolled")
 	check(p.salvo.is_empty() != bool(roll.drones), "air: the drones as rolled")
 	check(not p.targets.is_empty(), "air: the task's targets (%s)" % p.task)

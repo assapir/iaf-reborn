@@ -1289,6 +1289,29 @@ impl Flight {
         }
     }
 
+    /// The enemy pair's own side lies on the heading `out` (rad): a jet at bingo, or with nothing left to shoot, flies
+    /// out on it, a leaving lead takes its wingman along. Its bingo is reckoned to where it leaves the world
+    /// ([`Flight::left`]), not to a base. After [`Flight::enemy`].
+    pub fn leaves(&mut self, out: f64) {
+        self.home = self.station.map(|s| s + Vec3::new(out.sin(), out.cos(), 0.0) * fighter::ABORT_M);
+        for m in &mut self.members {
+            m.enemy.out = Some(out);
+        }
+    }
+
+    /// Enemy jet `number` has left the fight ([`Flight::leaves`]): on its way out, past [`fighter::ABORT_M`] from its
+    /// station with no hostile jet inside a radar's reach of it and no missile flying at it. The host takes it out of
+    /// the world.
+    pub fn left(&self, number: u8) -> bool {
+        self.member(number).is_some_and(|m| {
+            m.alive
+                && m.enemy.leaving
+                && !m.threat.is_some_and(|t| t.launch)
+                && flat(m.v.pos, m.enemy.station) > fighter::ABORT_M
+                && self.bandits.iter().all(|b| flat(b.pos, m.v.pos) > RADAR.0)
+        })
+    }
+
     /// An enemy pair's vector this frame: the ground's track as the network reckons it and the id of the jet it tracks
     /// (0 unknown); None, none. Its lead fights that jet, else the bandit nearest the pair; a jet knows a bandit as it
     /// is only while its radar holds it ([`RADAR`], through its jammer) or its pilot sees it.
@@ -1804,6 +1827,7 @@ impl Flight {
         });
         (self.members[lead_i].flight_wait, self.members[lead_i].leads_player) = (waiting, led_player);
         let committed = self.members[self.lead].enemy.committed;
+        let lead_leaving = self.members[self.lead].enemy.leaving;
         let lead_striking = matches!(self.members[self.lead].strike.phase, Phase::Run | Phase::Egress);
         // The bandits: the flight's picture; our flight's orders kept up (and its contact calls), an enemy pair's share.
         let picture: Vec<u32> =
@@ -1891,6 +1915,7 @@ impl Flight {
                 know(m, st, known, find(id), now);
                 if i != self.lead {
                     m.enemy.committed = committed;
+                    m.enemy.leaving |= lead_leaving;
                 }
             } else {
                 // One of our wingmen (an AI lead, promoted, has none): its order's bandit (a holding wingman only once

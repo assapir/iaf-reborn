@@ -2,9 +2,11 @@
 # docs/ai.md §23): a child of sim_flight.gd on a Scramble start (category fly_now). Once the ground under the jet is
 # loaded it draws the enemy (IafFreeCombat.roll from Settings.free_combat's seed at the pilot's enemy skill) and places
 # it where IafFreeCombat.plan lays it out round the fight's base, through the AI's hooks: the sites and the network
-# (air_defence.gd), the MiG-29A pairs on CAP and parked at the fight's base (ai_flights.gd `spawn`, `enemy_flight`,
-# `enemy_base`: the sim has no enemy base, so that base stands in), the convoy (convoys.gd, on the roads nearest its
-# ends), the drones (drones.gd). Then the AWACS gives the task the roll was built round (IafFreeCombat.task_call:
+# (air_defence.gd), the MiG-29A pairs (ai_flights.gd `cap_pair`), the convoy (convoys.gd, on the roads nearest its
+# ends), the drones (drones.gd). Every MiG starts in the air: the pairs on CAP at once, a late pair far out on the
+# enemy's side once the player is in the air and the network has a vector for it (`_late`); out of fuel or missiles they
+# fly away to that side and leave the world (IafAi.leaves). Then the AWACS gives the task the roll was built round
+# (IafFreeCombat.task_call:
 # "Kidon 1, attack the convoy, bearing 040, 25 miles, free to engage") once the player's jet is in the air, and again
 # while its target is alive (IafFreeCombat.task_due). On the air start the flight's own calls wait for the first task
 # call (radio.gd hold_calls), so the AWACS speaks first.
@@ -23,9 +25,9 @@ const CONVOY := ["target_t72", "target_ural", "target_ural", "target_t72"]
 var host: Node  # terrain_view.gd
 ## The player's base: the Scramble start's (its iaf.ibx section).
 var home := ""
-## What was placed (tests): {sites [site records], net {} or the network, flights [the enemy pairs' IafAi], convoy {},
-## salvo {}, setup (the roll), task (its name), targets [the task's entities; a drone's null before its launch],
-## tanker (its node, on the flights that have one)}; {} before.
+## What was placed (tests): {sites [site records], net {} or the network, flights [the enemy pairs' IafAi], late [the
+## plan's late pairs still to come], convoy {}, salvo {}, setup (the roll), task (its name), targets [the task's
+## entities; a drone's null before its launch], tanker (its node, on the flights that have one)}; {} before.
 var placed := {}
 ## The task call's clock (the runtime's): when the player's jet first left the ground, the last call (-INF: none).
 var _airborne_at := -1.0
@@ -43,6 +45,7 @@ func _process(_delta: float) -> void:
 		var fc: Dictionary = Settings.free_combat
 		place(fc, IafFreeCombat.roll(int(fc.get("seed", 0)), int(Settings.enemy_skill())))
 	elif not placed.is_empty():
+		_late()
 		_task()
 
 
@@ -56,6 +59,7 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 		"sites": [],
 		"net": {},
 		"flights": [],
+		"late": [],
 		"convoy": {},
 		"salvo": {},
 		"setup": setup,
@@ -88,15 +92,11 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 			"net":
 				placed.net = ad.net_of(ad.spawn_net(s.radar, s.post, placed.sites, s.heading)[0])
 			"cap":
-				var pair: Array = host.ai.cap_pair(MIG, s.jets, s.heading, s.station, placed.net)
-				if pair[1] != null:
-					placed.flights.append(pair[1])
+				var pair: Array = _pair(s.jets, s.heading, s.station)
 				if placed.task == "cap":
 					placed.targets += pair[0]
-			"based":
-				var f = host.ai.enemy_base(MIG, area, 2, s.station, placed.net, -1, int(s.first))
-				if f != null:
-					placed.flights.append(f)
+			"late":
+				placed.late.append(s)
 			"convoy":
 				placed.convoy = Convoys.of(host).spawn(CONVOY, _road(s.from), _road(s.to))
 				if placed.task == "convoy":
@@ -111,11 +111,47 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 		placed.tanker = Tanker.place(host, String(tk.kind), tk.anchor, float(tk.course))
 	print(
 		(
-			"scramble: %d sites, %d enemy pairs at %s, task %s, tanker %s"
-			% [placed.sites.size(), placed.flights.size(), area, placed.task, String(tk.get("kind", "none"))]
+			"scramble: round %s: %d sites, %d enemy pairs in the air, %d to come, task %s, tanker %s"
+			% [
+				area,
+				placed.sites.size(),
+				placed.flights.size(),
+				placed.late.size(),
+				placed.task,
+				String(tk.get("kind", "none"))
+			]
 		)
 	)
 	return placed
+
+
+## A MiG-29A pair in the air at `jets` (world) for `station`, on the network; out of fuel or missiles it leaves to the
+## enemy's side. As ai_flights.gd `cap_pair`: [the jets, the pair's IafAi or null].
+func _pair(jets: Array, heading: float, station: Vector3) -> Array:
+	var pair: Array = host.ai.cap_pair(MIG, jets, heading, station, placed.net)
+	if pair[1] != null:
+		pair[1].leaves(IafFreeCombat.enemy_side())
+		placed.flights.append(pair[1])
+	return pair
+
+
+## The late pairs: each starts in the air (IafFreeCombat.late_start) once the player has taken off and the network, its
+## radar and command post alive, has a vector for its station.
+func _late() -> void:
+	var net: Dictionary = placed.net
+	if (
+		_airborne_at < 0.0
+		or placed.late.is_empty()
+		or net.is_empty()
+		or net.ents.any(func(e): return int(e.state) >= 3)
+	):
+		return
+	for s in placed.late.duplicate():
+		if net.gci.vector(host.runtime.now, s.station).is_empty():
+			continue
+		placed.late.erase(s)
+		var at: Dictionary = IafFreeCombat.late_start(int(s.n), s.station, host.player_world())
+		_pair(at.jets, at.heading, s.station)
 
 
 ## The AWACS's task call (IafFreeCombat.task_due, task_call) to the player about the task's target nearest the jet,

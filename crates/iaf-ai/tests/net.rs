@@ -302,8 +302,13 @@ fn gci_vectors_the_nearest_sweep_track() {
     // Lost: no picture; restored, it sweeps at once.
     gci.tick(13.0, false, std::slice::from_ref(&b), &flat);
     assert!(gci.tracks.is_empty());
-    gci.tick(13.5, true, &[b], &flat);
+    gci.tick(13.5, true, std::slice::from_ref(&b), &flat);
     assert_eq!(gci.tracks.len(), 1);
+    // A jet parked or taxiing is no track, whoever reports it.
+    let mut gci = Gci::new(radar);
+    gci.shared = vec!["b".into()];
+    gci.tick(0.0, true, &[Target { vel: Vec3::new(0.0, 10.0, 0.0), ..b }], &flat);
+    assert!(gci.tracks.is_empty());
 }
 
 #[test]

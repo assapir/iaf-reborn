@@ -1138,6 +1138,20 @@ func _step_enemy(f: Dictionary, now: float) -> void:
 		# Its radar's contact shared with the network (docs/ai.md §15.5): it cues the sites and the GCI.
 		if alive and not n.is_empty() and not foe.is_empty() and f.ai.radar_track(m[0]) & 1:
 			n.get_or_add("contacts", {})[String(foe.key)] = now
+		if alive and f.ai.left(m[0]):
+			_radar_lock(f.ai, m[0], ent, {}, f.locks)
+			_leave_world(ent)
+
+
+## Ours, Modern IAF (docs/ai.md §23): an enemy jet that flew away from the fight (IafAi.left) leaves the world: no kill,
+## no wreck, gone for whoever still holds it (as drones.gd `_impact`).
+func _leave_world(ent: Dictionary) -> void:
+	print("%s left the fight at %s" % [ent.name, ent.world])
+	_splashed[_bandit_id(ent)] = true  # nobody's splash
+	ent.state = DamageModel.EXPLODED
+	runtime._set_visible(ent, false)
+	runtime.entities.erase(ent.key)
+	release(ent)
 
 
 ## Jet `n`'s radar lock on `t` (combat.gd on_lock: the target's RWR) while its radar holds it (IafAi state "contact")

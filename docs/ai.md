@@ -2103,7 +2103,8 @@ opportune time"; Iran's fighter control sits in the KADHQ's radar network
 (modern-iaf/docs/research/enemies.md §5.1). So the network's 64N6E2 and 54K6E2 (§15.5) vector the pair: `IafGci`
 (`net::Gci`) keeps a picture of the jets the radar's sweeps see (every 12 s, the sites' radar rule) and of the jets the
 network's sites track and its fighters hold in their radars (`Gci::shared`, refreshed each tick; §15.5), reckons each
-track on at its last velocity between sweeps, and gives the pair the track nearest its station inside the commit range. With
+track on at its last velocity between sweeps, and gives the pair the track nearest its station inside the commit range.
+A jet slower than 30 m/s (parked, taxiing) is no track: no pair is sent to a base over a jet in its shelter. With
 the radar or the post out of action, or with no network, the pair has only its own radar: the host gives the nearest
 hostile jet, which the pair knows only while its radar holds it.
 
@@ -2116,6 +2117,7 @@ hostile jet, which the pair knows only while its radar holds it.
 | crank | its missile flying, the radar holding the bogey: the bogey 50° off the nose on the side it is on (tactics 1 and up) | 250 m/s |
 | defence | a missile at it, after its reaction (a lock alone does not stop the attack): an infrared one the break into it; a radar one the beam at its height (tactics 0), the notch down into the look-down, the missile beamed (1), the drag, a 4 g turn away then full power going down, while the missile is farther than 20 km, inside that the notch (2); chaff or flares each decision while the missile is within 6 s, the 5 s clear (§8.8) | the descent: the steer point 500 m below, near 10°, down to 500 m above the ground; drag 400 m/s |
 | back | the bogey lost, past 150 km from the station, or nothing left to shoot with none flying: back to the CAP | 150 km |
+| leave | a pair with its own side to go to (`IafAi.leaves`: Scramble's, §23): out of missiles and rounds with none flying, at bingo, or with its lead leaving, a jet flies straight out on that side's bearing, not below the station's height, and still defends itself. Past 150 km from the station with no hostile jet within 74 km and no missile flying at it, it leaves the world (`IafAi.left`, `ai_flights.gd _leave_world`): no kill, no wreck. Its bingo is reckoned to there | 300 m/s; the wingmen's bingo rule |
 
 - **The host** (`ai_flights.gd` `_step_enemy`, each frame after every jet's step): the bogey (`IafAi.set_gci`: the
   network's or the vector's track, the jet as it is), each jet's threat (its RWR's locks and the missiles at it, as the wingmen's, now by side),
@@ -2243,8 +2245,9 @@ are ours (inferred). The skill's tactics (§17) pick the branches:
 ### 18.3 The scramble from a base (K3)
 
 2026-11-22. A pair can start parked at an airbase and scramble from there. The sim has no enemy airbase in its data
-(the user, 22 Nov: no enemy airbases yet), so any base in `iaf.ibx` stands in, named by the dev hook's argument. No
-mission places one; Scramble's pairs on alert use it (§23).
+(the user, 22 Nov: no enemy airbases yet), so any base in `iaf.ibx` stands in, named by the dev hook's argument. Only
+tests use the hook: in the game every enemy aircraft starts in the air (the user, 29 Dec 2026, on Scramble's MiGs: "SO
+THEY SHOULD ALWAYS START FROM THE AIR"), and no mission, campaign day or Scramble places a based pair.
 
 - **The dev hook.** `ai_flights.gd` `enemy_base(unit, base, count, station, net)` spawns up to `count` jets of the
   bdb unit in the base's shelters (`HangarPt*`), engines off, and makes them an enemy pair by `enemy_flight`. Their
@@ -2574,8 +2577,9 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
 ## 23. Modern IAF's Scramble: the player's quick fight (ours)
 
 Scramble (Hebrew הזנקה) is the front end's quick fight: the player's flight takes off, or starts in the air, against
-an enemy drawn at random, and the AWACS gives the task by radio. It is the player's own scramble; an enemy pair's
-alert launch from its base is the enemy's scramble of §18.3, a separate thing that Scramble's roll may include.
+an enemy drawn at random, and the AWACS gives the task by radio. It is the player's own scramble. Every enemy
+aircraft in it starts in the air and none uses a base of Israel's (the user, 29 December 2026: "SO THEY SHOULD ALWAYS
+START FROM THE AIR").
 
 The user, 22 November 2026, approving the order of the AI jobs ("Ok follow your suggested order"), whose last item was
 free combat: a small front-end setup, then fly; not a mission.
@@ -2597,8 +2601,7 @@ start; the area is drawn, the skill is the Pilot screen's. Every distance and ti
   - `roll(seed, skill)`: the task first, each of the four alike: intercept the MiG-29 pair on CAP, intercept the
     drones, attack the convoy, attack the S-300 battery; then the task's target; then one more threat per enemy skill
     level (§17: low one, medium two, high three), each drawn alike from those with room: a MiG-29 pair on CAP (two at
-    most), a pair on alert in the area's shelters (two at most; it brings the S-300 network, whose vector scrambles it,
-    §18.3), the network, the short-range sites, the drones, the convoy. Fly draws a new seed (`Settings.free_combat`
+    most), a late pair (two at most; it brings the S-300 network, whose vector calls it in: `late_start`), the network, the short-range sites, the drones, the convoy. Fly draws a new seed (`Settings.free_combat`
     `seed`); the same seed and skill draw the same enemy.
   - `area(seed, home, bases)`: the fight's base A, drawn at Fly from the same seed, alike among the theatre's bases
     other than the home base within 180 km of it (a short sortie; every base has at least two in reach), the nearest
@@ -2608,10 +2611,18 @@ start; the area is drawn, the skill is the Pilot screen's. Every distance and ti
     missile system at its site: modern-iaf/docs/research/enemies.md §2.7), its 83M6E2 network's 64N6E2 8 km beyond and 3
     km aside, the 54K6E2 beside it; the short-range sites (a Tor-M1, a pair of ZSU-23-4s 200 m apart, an Igla team) at
     the convoy's middle, else 4 km aside of A, all in the network when there is one; each MiG-29A pair on CAP 25 km from
-    A towards H, 12 km to either side, 6,000 m above A (the second pair 1,000 m higher), facing H; each pair on alert in
-    A's shelters (the first pair in the first two, the second in the next two: `enemy_base`'s `first`), its station 15
-    km from A towards H; a convoy of two T-72s and two Ural-4320s 12 to 4 km from A towards H, 6 km aside, on the roads
-    nearest its ends; a salvo of four Shahed-136s from 80 km beyond A over A to H, 10 s apart.
+    A towards H, 12 km to either side, 6,000 m above A (the second pair 1,000 m higher), facing H; each late pair's
+    station 15 km from A towards H, 6,000 m above A; a convoy of two T-72s and two Ural-4320s 12 to 4
+    km from A towards H, 6 km aside, on the roads nearest its ends; a salvo of four Shahed-136s, in cruise from 80 km
+    out of A on the enemy's side (bearing 060), over A to H, 10 s apart.
+  - `late_start(n, station, player)`: where a late pair starts. It is not in the world until the player has taken
+    off and the network's vector has a jet within 90 km of its station (§18.1); then it is in the air, 80 km out from
+    the station on the enemy's side, the bearing 060 (`ENEMY_SIDE_DEG`: over the Dead Sea, Jordan or Syria), further out until 80 km from the player
+    (beyond its radar), the second pair 8 km beside the first, at the station's height and 283 m/s, heading for the
+    station. The 80 km are four and a half minutes at the intercept's 300 m/s, what an alert launch takes from the vector
+    to the station (three to the take-off in `crates/iaf-ai/tests/scramble.rs`, then the climb).
+  - The fighters' end: every pair leaves to that same side when it is out of missiles and rounds or at bingo (§18.1
+    "leave"); until then a pair whose bogey is gone goes back to its station.
   - `air_start(home, area, bases, count)`: the lead 60 km from A on the line towards H (beyond H when H is nearer),
     moved out in 2 km steps until 8 km clear of every base (the start rule takes a start within 5 km of a base for a
     ground start), 6,000 m up, heading for A; each wingman 150 m further back per place and 150 m to alternate sides
@@ -2642,8 +2653,8 @@ start; the area is drawn, the skill is the Pilot screen's. Every distance and ti
     random"), 0800 today under them.
 - **In flight** (`modern-iaf/flight/free_combat.gd`, a child of `sim_flight.gd` on a Scramble start): once the ground
   under the jet is loaded it rolls the enemy at the pilot's enemy skill and places the plan in order (the sites, the
-  network, the fighters vectored by it, the convoy, the drones), all at that skill (§17). A based pair stands in the
-  area's base, as `enemy_base` allows (the sim has no enemy base). Then it says the task calls through the radio
+  network, the fighters vectored by it, the convoy, the drones), all at that skill (§17). A late pair is placed
+  once the player is in the air and the network, its search radar and command post alive, has a vector for it. Then it says the task calls through the radio
   (`radio.gd say`, subtitled). On the air start the flight's own calls (contact, spike: `radio.gd flight_call`) wait
   until the first task call is said (`radio.gd hold_calls`), then follow it in order, so the AWACS speaks first
   (2026-11-24: the wingman's contact calls came before it and its subtitle waited behind theirs, about 15 s in).
@@ -2653,10 +2664,13 @@ start; the area is drawn, the skill is the Pilot screen's. Every distance and ti
 - **Tests:** `cargo test -p iaf-ai --lib free_combat` (the area: never home, in reach, every base in reach drawn; the
   runway start's places; the start time: HHMM, the steps round the clock, Random by seed over every hour, the day of the
   year, Israel's summer time; the date: month and day, the steps round the year, the month's last day, Random by seed
-  over every month; the roll: a seed draws the same enemy, the task's target always there, alert pairs with the network,
+  over every month; the roll: a seed draws the same enemy, the task's target always there, late pairs with the network,
   the threats by skill, every task drawn; the air start clear of the bases, the wingmen's places; the call's words and
-  timing; the layout faces the player, the order, the battery's Tor at its site, the ZSU pair, the second alert pair's
-  shelters); `modern-iaf/tests/test_free_combat.gd` (the screen en + he; Ramon's start in the air round Hatzerim with
+  timing; the layout faces the player, the order, the battery's Tor at its site, the ZSU pair;
+  over every home base, area and skill, every enemy aircraft starting high in the air, a late pair on the enemy's side);
+  `cargo test -p iaf-ai --test intercept own_side` (a pair leaves when out of missiles and at
+  bingo); `modern-iaf/tests/test_scramble_airborne.gd` (a fight at each skill with a late pair: every MiG's start in
+  the air, none ever low, each one's way out north-east and out of the world); `modern-iaf/tests/test_free_combat.gd` (the screen en + he; Ramon's start in the air round Hatzerim with
   the roll placed and the task call said before the flight's calls; the area drawn from Ramon; the runway start lined up
   with both engines running; the same start on the ground, cold at Ramon; the Time and Date rows en + he: 0800 today
   first, the steps, Random, 0800 today again on the next opening, nothing stored; a 2200 start at night on 21 December,

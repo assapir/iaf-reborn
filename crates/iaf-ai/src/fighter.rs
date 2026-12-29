@@ -7,8 +7,9 @@
 //! on the lead and shoots at the same bogey once its own radar holds it. A pair parked at a base ([`Enemy::based`])
 //! scrambles on the ground's vector: the lead starts its engine after its reaction time, the wingman after the
 //! clearance, both taxi and take off under the autopilot's ground loops, then the intercept; done (the bogey gone,
-//! nothing left to shoot, or bingo) it goes home and lands, the wingman in the flight's landing sequence. Every figure
-//! here is inferred: no open source gives the opposing force's numbers (modern-iaf/docs/research/enemies.md §5.1).
+//! nothing left to shoot, or bingo) it goes home and lands, the wingman in the flight's landing sequence. A pair with
+//! its own side to go to ([`Enemy::out`]) flies out on it instead and leaves the world far off. Every figure here is
+//! inferred: no open source gives the opposing force's numbers (modern-iaf/docs/research/enemies.md §5.1).
 
 use iaf_flight::Vec3;
 use iaf_flight::autopilot::{MODE_GO_HOME, MODE_HOLD, MODE_STEER, MODE_TAKE_OFF, Steer};
@@ -64,6 +65,11 @@ pub struct Enemy {
     pub station: Vec3,
     /// It started parked at a base ([`crate::Flight::enemy`]): it scrambles from there and lands there after.
     pub based: bool,
+    /// The heading its own side lies on (rad; [`crate::Flight::leaves`]): its fight over, it flies out on it and
+    /// never lands. None: it stays on its station (a based jet goes home).
+    pub out: Option<f64>,
+    /// It is leaving ([`leave`]); once so it stays so, and a lead takes its wingman along.
+    pub leaving: bool,
     /// A based jet's sortie is over (its intercept ended): it goes home.
     pub(crate) done: bool,
     /// The host's, this frame: the selected missile's envelope against the bogey (m: max, min; 0 none), a missile left,
@@ -118,12 +124,15 @@ pub enum DefPhase {
     Drag,
     Break,
     Home,
+    /// Out to its own side ([`leave`]).
+    Leave,
     /// A dogfight's move ([`crate::bfm`]'s `Move::name`).
     Bfm(&'static str),
 }
 
 impl DefPhase {
-    /// For tests and logs: cap, intercept, crank, slot, beam, notch, drag, break, home, or the move's name ("" none).
+    /// For tests and logs: cap, intercept, crank, slot, beam, notch, drag, break, home, leave, or the
+    /// move's name ("" none).
     pub fn name(self) -> &'static str {
         match self {
             DefPhase::None => "",
@@ -136,6 +145,7 @@ impl DefPhase {
             DefPhase::Drag => "drag",
             DefPhase::Break => "break",
             DefPhase::Home => "home",
+            DefPhase::Leave => "leave",
             DefPhase::Bfm(n) => n,
         }
     }
@@ -349,6 +359,23 @@ fn home(m: &mut Member) -> Status {
     set_mode(m, MODE_GO_HOME)
 }
 
+/// A jet with an own side to go to ([`Enemy::out`]) leaves: nothing left to shoot with none of its missiles flying, or
+/// at bingo; or its lead leaving.
+fn is_leaving(m: &Member) -> bool {
+    let e = &m.enemy;
+    e.out.is_some() && (e.leaving || !e.armed && !e.in_air || m.fuel_kg <= m.bingo_kg)
+}
+
+/// Out to its own side: straight along [`Enemy::out`] at the intercept's speed, not below its station's height; the
+/// host takes it out of the world far off ([`crate::Flight::left`]).
+fn leave(m: &mut Member) -> Status {
+    let Some(out) = m.enemy.out else { return Status::Failure };
+    (m.enemy.leaving, m.enemy.committed) = (true, false);
+    let to = m.v.pos + dir(out) * FAR;
+    let to = Vec3::new(to[0], to[1], to[2].max(m.enemy.station[2]));
+    steer(m, Steer { to, g: INTERCEPT.0, speed: INTERCEPT.1, thr_max: 1.0, fighter: true }, DefPhase::Leave)
+}
+
 /// On station: the CAP orbit ([`cap_point`]).
 fn cap(m: &mut Member) -> Status {
     let to = cap_point(m.v.pos, m.enemy.station);
@@ -371,6 +398,7 @@ pub fn lead() -> Node<Member> {
         ]),
         Seq(vec![Cond(|m| m.mode == MODE_TAKE_OFF && !m.airborne), Act(idle)]),
         Seq(vec![Cond(flying), Act(evade)]),
+        Seq(vec![Cond(is_leaving), Act(leave)]),
         Seq(vec![Cond(going_home), Act(home)]),
         Seq(vec![Cond(|m| m.mode == MODE_GO_HOME), Act(idle)]),
         Act(shoot),
@@ -390,6 +418,7 @@ pub fn wingman() -> Node<Member> {
         Seq(vec![Cond(|m| !m.alive), Act(idle)]),
         Seq(vec![Cond(|m| m.landed && !m.engine_on), Act(idle)]),
         Seq(vec![Cond(flying), Act(evade)]),
+        Seq(vec![Cond(is_leaving), Act(leave)]),
         Seq(vec![Cond(|m| m.mode == MODE_GO_HOME && m.released), Act(idle)]),
         before_takeoff(),
         Seq(vec![Cond(|m| m.released), Act(|m| set_mode(m, MODE_GO_HOME))]),

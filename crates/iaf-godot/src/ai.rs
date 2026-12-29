@@ -396,6 +396,19 @@ impl IafAi {
         self.flight.enemy(Skill::enemy(level), to_enu(station));
     }
 
+    /// The enemy pair's own side lies on the bearing `out_deg` (deg): at bingo or with nothing left to shoot it flies
+    /// out on it (`iaf_ai::Flight::leaves`); after `enemy`.
+    #[func]
+    fn leaves(&mut self, out_deg: f64) {
+        self.flight.leaves(out_deg.to_radians());
+    }
+
+    /// Enemy jet `number` has flown out of the fight (`iaf_ai::Flight::left`): out of the world with it.
+    #[func]
+    fn left(&self, number: i64) -> bool {
+        self.flight.left(number.clamp(0, 255) as u8)
+    }
+
     /// An enemy pair's vector this frame: the ground's track (`has`; scene position and velocity) as the network
     /// reckons it and the id of the bandit it tracks (0 unknown). Its lead fights that bandit, else the one nearest the
     /// pair (`set_bandits`); its wingmen their share once committed (`state` "foe").
@@ -1507,7 +1520,7 @@ impl IafTel {
 }
 
 /// `IafFreeCombat`: Scramble's rules (`iaf_ai::free_combat`, docs/ai.md §23) for the front end's Scramble screen,
-/// `modern-iaf/flight/fly.gd` and `modern-iaf/flight/free_combat.gd`. A setup is {cap_pairs, based_pairs (ints),
+/// `modern-iaf/flight/fly.gd` and `modern-iaf/flight/free_combat.gd`. A setup is {cap_pairs, late_pairs (ints),
 /// sam_net, shorad, drones, convoy (bools)}.
 #[derive(GodotClass)]
 #[class(no_init, base = RefCounted)]
@@ -1518,7 +1531,7 @@ fn free_setup(d: &VarDictionary) -> free_combat::Setup {
     let on = |k: &str| get::<bool>(d, k).unwrap_or(false);
     free_combat::Setup {
         cap_pairs: pairs("cap_pairs"),
-        based_pairs: pairs("based_pairs"),
+        late_pairs: pairs("late_pairs"),
         sam_net: on("sam_net"),
         shorad: on("shorad"),
         drones: on("drones"),
@@ -1560,7 +1573,7 @@ impl IafFreeCombat {
     fn roll(seed: i64, skill: i64) -> VarDictionary {
         let (s, task) = free_combat::roll(seed as u64, skill);
         vdict! {
-            "cap_pairs" => i64::from(s.cap_pairs), "based_pairs" => i64::from(s.based_pairs), "sam_net" => s.sam_net,
+            "cap_pairs" => i64::from(s.cap_pairs), "late_pairs" => i64::from(s.late_pairs), "sam_net" => s.sam_net,
             "shorad" => s.shorad, "drones" => s.drones, "convoy" => s.convoy, "task" => task.name()
         }
     }
@@ -1646,9 +1659,23 @@ impl IafFreeCombat {
         varray![template, &args]
     }
 
+    /// Where the late pair `n` for `station` starts with the player at `player` (world): {jets [2], heading}.
+    #[func]
+    fn late_start(n: i64, station: Vector3, player: Vector3) -> VarDictionary {
+        let (jets, heading) = free_combat::late_start(n.clamp(0, 255) as u8, vec3(station), vec3(player));
+        let j: VarArray = jets.iter().map(|&v| vector3(v).to_variant()).collect();
+        vdict! {"jets" => &j, "heading" => heading}
+    }
+
+    /// The bearing the enemy fighters come from and leave on (deg).
+    #[func]
+    fn enemy_side() -> f64 {
+        free_combat::ENEMY_SIDE_DEG
+    }
+
     /// The enemy of `setup` round the fight's base `area` facing the player's `home` (world, on the ground), in
     /// placing order: each {kind: site (kind, pos, heading), net (radar, post, heading), cap (jets [2], heading,
-    /// station), based (first, station), convoy (from, to), drones (route, count, interval)}.
+    /// station), late (n, station: `late_start`'s), convoy (from, to), drones (route, count, interval)}.
     #[func]
     fn plan(setup: VarDictionary, home: Vector3, area: Vector3) -> VarArray {
         use free_combat::Spawn;
@@ -1666,8 +1693,8 @@ impl IafFreeCombat {
                         let j: VarArray = jets.iter().map(|&v| vector3(v).to_variant()).collect();
                         vdict! {"kind" => "cap", "jets" => &j, "heading" => heading, "station" => vector3(station)}
                     }
-                    Spawn::Based { first, station } => {
-                        vdict! {"kind" => "based", "first" => i64::from(first), "station" => vector3(station)}
+                    Spawn::Late { n, station } => {
+                        vdict! {"kind" => "late", "n" => i64::from(n), "station" => vector3(station)}
                     }
                     Spawn::Convoy { from, to } => vdict! {"kind" => "convoy", "from" => vector3(from), "to" => vector3(to)},
                     Spawn::Drones { route, count, interval } => {

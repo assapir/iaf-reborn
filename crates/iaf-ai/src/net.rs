@@ -19,6 +19,9 @@ pub const SCAN: f64 = 12.0;
 pub const ANTENNA: f64 = 8.0;
 /// A track no radar has refreshed for two sweeps drops from the picture (s, inferred).
 const STALE: f64 = 2.0 * SCAN + 1.0;
+/// A jet slower than this (m/s, the ground clutter figure of the S-300's radars: docs/ai.md §15.3) is no track to
+/// vector fighters on: parked, taxiing or starting its take-off roll.
+const MOVING: f64 = 30.0;
 
 /// A site of the network this tick: the site, its parts alive, the hostile jets with its own envelope to each.
 pub struct Member<'a> {
@@ -165,7 +168,7 @@ impl Gci {
     /// One tick at `now`: with the search radar and the post alive (`up`), the jets of [`Gci::shared`] and a sweep
     /// every [`SCAN`] add or refresh the `jets` the radars see (the sites' rule: the cross-section, the terrain, the
     /// earth's curvature); a track not seen for two sweeps drops. Lost, the picture is cleared; restored, it sweeps at
-    /// once.
+    /// once. A jet on the ground ([`MOVING`]) is never one of them.
     pub fn tick(&mut self, now: f64, up: bool, jets: &[Target], terrain: &dyn Fn(Vec3) -> Option<f64>) {
         if !up {
             *self = Gci { shared: std::mem::take(&mut self.shared), ..Gci::new(self.radar) };
@@ -177,7 +180,8 @@ impl Gci {
         }
         let eye = self.radar.raised(ANTENNA);
         for t in jets {
-            if !(self.shared.contains(&t.id) || sweep && Site::sees(eye, REACH, t, terrain)) {
+            if t.vel.length() < MOVING || !(self.shared.contains(&t.id) || sweep && Site::sees(eye, REACH, t, terrain))
+            {
                 continue;
             }
             let track = Track { id: t.id.clone(), pos: t.pos, vel: t.vel, seen: now };

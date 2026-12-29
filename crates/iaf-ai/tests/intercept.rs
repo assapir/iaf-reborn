@@ -340,6 +340,55 @@ fn back_to_station_with_nothing_to_shoot() {
 }
 
 #[test]
+fn a_pair_leaves_to_its_own_side_and_never_lands() {
+    // Out of missiles or at bingo, both jets fly out on the bearing of their side, past 150 km from the station they
+    // have left. With missiles and fuel, the bogey gone, the pair goes back to its CAP.
+    let p = Vec3::new(0.0, 0.0, ALT);
+    let out = 60f64.to_radians();
+    for why in ["missiles", "bingo", "stays"] {
+        let Some(mut w) = Pair::new(p, p, Skill::MEDIUM) else { return };
+        w.flight.leaves(out);
+        w.bogey = Some(head_on(p, 80.0));
+        w.until(10.0, &|w| w.flight.members[0].enemy.committed).expect("commits");
+        w.run(10.0);
+        assert!((1..=2).all(|n| !w.flight.left(n)), "{why}: in the fight");
+        w.bogey = None;
+        match why {
+            "missiles" => w.armed = false,
+            "bingo" => {
+                for (fm, _) in &mut w.jets {
+                    fm.set_fuel(1000.0);
+                }
+            }
+            _ => {}
+        }
+        w.run(5.0);
+        if why == "stays" {
+            assert_eq!((w.phase(0), w.phase(1)), ("cap", "slot"), "{why}");
+            continue;
+        }
+        assert_eq!((w.phase(0), w.phase(1)), ("leave", "leave"), "{why}");
+        let gone = w.until(900.0, &|w| (1..=2).all(|n| w.flight.left(n))).unwrap_or_else(|| panic!("{why}: gone"));
+        // A missile flying at it keeps it in the world.
+        let pos = w.pos(0) - Vec3::new(20_000.0, 0.0, 0.0);
+        let vel = Vec3::new(900.0, 0.0, 0.0);
+        w.flight.threat(1, Some(Threat { pos, vel, launch: true, ir: false, ground: false }));
+        assert!(!w.flight.left(1) && w.flight.left(2), "{why}: a missile at #1");
+        for i in 0..2 {
+            let q = w.pos(i);
+            let brg = q.x.atan2(q.y).to_degrees();
+            println!(
+                "{why}: #{} left {gone:.0} s on, {:.0} km out on {brg:.0}°, {:.0} m up",
+                i + 1,
+                flat(q, p) / 1e3,
+                q.z
+            );
+            assert!((brg - 60.0).abs() < 10.0 && q.z > ALT - 500.0, "{why}: out to its side, high");
+        }
+    }
+}
+
+#[test]
 fn fighter_laws_only_when_asked() {
     // The steer loop's turn laws are the enemy fighter's alone (`Steer::fighter`). A 6.5 g turn 90° right to a point
     // at its height, and one to a point 500 m below. Without them the loop flies as before (the wingmen's: the 75°
