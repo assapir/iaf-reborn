@@ -38,15 +38,20 @@ impl IafTanker {
     }
 
     /// A tanker of `kind` ("kc46" the KC-46A Gideon, "reem" the 707 Re'em) on its racetrack: the inbound leg from the
-    /// scene point `anchor` (its height the track's, 30,000 ft) on `course` (deg from north); null for another kind.
+    /// scene point `anchor` (its height the track's, 30,000 ft) on `course` (deg from north), its legs `leg` m (0: the
+    /// standard 50 NM); null for another kind.
     #[func]
-    fn create(kind: GString, anchor: Vector3, course: f64) -> Option<Gd<Self>> {
+    fn create(kind: GString, anchor: Vector3, course: f64, leg: f64) -> Option<Gd<Self>> {
         let spec = match kind.to_string().as_str() {
             "kc46" => KC46,
             "reem" => REEM,
             _ => return None,
         };
-        Some(Gd::from_object(IafTanker { t: Tanker::new(spec, Track::new(to_enu(anchor), course.to_radians())) }))
+        let mut track = Track::new(to_enu(anchor), course.to_radians());
+        if leg > 0.0 {
+            track.leg = leg;
+        }
+        Some(Gd::from_object(IafTanker { t: Tanker::new(spec, track) }))
     }
 
     /// Its pose now: {position (scene), velocity, forward, right, up (scene unit vectors)}.

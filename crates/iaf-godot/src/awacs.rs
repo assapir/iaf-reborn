@@ -87,7 +87,11 @@ impl IafAwacs {
     #[func]
     fn place_eitam(&mut self, area: Vector3, home: Vector3, start: Vector3, sams: bool, own: GString) -> bool {
         let area = vec3(area);
-        let orbit = if sams { eitam::clear_station(area) } else { eitam::station(area, vec3(home), vec3(start)) };
+        let orbit = if sams {
+            eitam::clear_station(eitam::TRACKS, area)
+        } else {
+            eitam::station(area, vec3(home), vec3(start))
+        };
         match Eitam::new(orbit, std::path::Path::new(&own.to_string())) {
             Ok(e) => self.eitam = Some(e),
             Err(e) => {

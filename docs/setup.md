@@ -52,7 +52,7 @@ and each step uses every core inside.
 | `arm` | menu, menu_he, models | each menu set's `arm/jets/x_<plane>.png`: every extra plane's arming art, the F-15I's once `models` has made its front view |
 | `aircraft`, `objects` | missions | `assets/converted/planes`, `objects` |
 | `airbases` | theatre | `assets/converted/terrain/airbases.json`, `airbases/` |
-| `launcher` | icon | the desktop launcher (`tools/install-launcher.sh`) |
+| `launcher` | icon | the desktop launcher (`tools/install-launcher.sh`), its icon from this data folder; on Windows `assets/converted/iafjets.ico`, `setup.ico` |
 | `extras` | the install | `assets/converted/extras/cockpit`: Modern IAF's TSD map and ground-map picture compiled into the 1998 frame (the picture's terrain from the install's `isr.bmp`), its RWR symbols and ADI ball, for the Extras options (docs/deviations.md §2: Briefing map Modern, MFDs (F-16) Real); no stamp, it runs each time (about a second) |
 | `textures` | | `assets/source/ambientcg`: the zips; `assets/thirdparty/ambientcg`: the CC0 textures of Ground textures and Model detail (about 497 MB download; docs/rendering.md §1.4, §9) |
 | `models` | aircraft | `assets/source/f15` (the FlightGear F-15's files, ≈ 20 MB download, GPL-2.0-only), `assets/converted/models/f15/f15c.glb`, the detailed F-15, and `f15i.glb`, the F-15I Ra'am (reborn's), and Modern IAF's Ra'am with its pictures in `assets/converted/own/planes/f15i/` (its front view is the Ra'am's Arming art: docs/f15i.md §7.1; docs/aircraft-models.md §6, §6.7) |
@@ -254,7 +254,9 @@ game then quits; `./setup` installs again. The launcher's INSTALL button opens t
   the PATH (`Settings._use_bundled_tools`).
 - Firefox's data.gov.il token (optional; without it the sheets download through the browser's tabs): the Survey
   sheets (imagery.md §8), read only when the ready-made photo cannot be had.
-- `tools/install-launcher.sh`: the desktop launcher (its `XDG_DATA_HOME` can be set). Windows:
+- `tools/install-launcher.sh`: the desktop launcher (its `XDG_DATA_HOME` can be set). The game's icon is
+  `converted/icon.png` of the data folder setup fills, which setup names in `IAF_ASSETS_DIR` (`assets/` without it).
+  Windows:
   `tools/windows/install-launcher.ps1`, two Start Menu shortcuts (`-Menu` puts them under another folder; setup gives
   `<XDG_DATA_HOME>/Start Menu` when it has one). With `IAF_LAUNCHER_ROOT` set (the tests), both put every system's
   launchers under that folder. Both take Modern IAF's launchers too (`modern-iaf` / `-Game modern-iaf`, from its

@@ -6,8 +6,9 @@ use std::path::PathBuf;
 
 use iaf_ai::awacs::{self, Contact, Ident};
 use iaf_ai::eitam::{ALT_M, BANK_DEG, Eitam, LEG_M, ORBIT_MPS, Orbit, RETREAT_MPS, TRACKS, clear_station, station};
-use iaf_ai::free_combat;
+use iaf_ai::free_combat::{self, TANKER_LEG, TANKER_TRACKS};
 use iaf_ai::site::Kind;
+use iaf_ai::tanker::Track;
 use iaf_avionics::fctrl;
 use iaf_avionics::frame::utm36n;
 use iaf_flight::Vec3;
@@ -130,7 +131,7 @@ fn scrambles_stations_are_over_israel_or_the_sea_out_of_reach() {
         for seed in 0..200u64 {
             let a = free_combat::area(seed, home, &BASES).unwrap();
             let area = BASES[a];
-            let centre = clear_station(area).centre;
+            let centre = clear_station(TRACKS, area).centre;
             let orbit = &orbits.iter().find(|o| o.0 == centre.x).unwrap().1;
             for skill in 0..3 {
                 for s in free_combat::plan(&free_combat::roll(seed, skill).0, home, area) {
@@ -156,6 +157,41 @@ fn scrambles_stations_are_over_israel_or_the_sea_out_of_reach() {
         }
     }
     assert!(pairs.len() >= 14 && batteries > 500, "{pairs:?}, {batteries}");
+}
+
+/// Every Scramble's tanker, for every pair of bases and enemy skill: its whole loop on the map, over Israel or the sea,
+/// out of the reach of the S-300 where the plan puts it.
+#[test]
+fn scrambles_tanker_is_over_israel_or_the_sea_out_of_reach() {
+    let reach = Kind::S300.spec().missile.unwrap().range.0;
+    for t in TANKER_TRACKS {
+        let track = Track::round(t, TANKER_LEG);
+        let loop_: Vec<Vec3> = (0..400).map(|i| track.at(track.length() * f64::from(i) / 400.0).pos).collect();
+        let mid = loop_.iter().fold(Vec3::ZERO, |a, p| a + *p) / 400.0;
+        assert!(flat(mid, t.centre) < 100.0, "round its centre: {mid:?}");
+        assert!(loop_.iter().all(|p| ours(*p)), "over a neighbour or off the map: {t:?}");
+    }
+    let (mut pairs, mut batteries, mut nearest) = (std::collections::BTreeSet::new(), 0, f64::MAX);
+    for (h, &home) in BASES.iter().enumerate() {
+        for seed in 0..200u64 {
+            let a = free_combat::area(seed, home, &BASES).unwrap();
+            let Some((_, track)) = free_combat::tanker(seed, home, BASES[a]) else { continue };
+            pairs.insert((h, a));
+            for skill in 0..3 {
+                for s in free_combat::plan(&free_combat::roll(seed, skill).0, home, BASES[a]) {
+                    let free_combat::Spawn::Site { kind: "s300", pos, .. } = s else { continue };
+                    batteries += 1;
+                    for i in 0..200 {
+                        let near = flat(track.at(track.length() * f64::from(i) / 200.0).pos, pos);
+                        assert!(near > reach + 5.0 * KM, "{h} to {a}: {:.0} km from the battery", near / KM);
+                        nearest = nearest.min(near);
+                    }
+                }
+            }
+        }
+    }
+    println!("at least {:.0} km from a battery", nearest / KM);
+    assert!(pairs.len() >= 14 && batteries > 200, "{pairs:?}, {batteries}");
 }
 
 /// The drone nights' stations (raid.gd: great_drone_night.json, epic_fury.json: the patrol and the base) are over Israel too.
@@ -205,7 +241,7 @@ fn it_flies_its_tracks_over_israel_or_the_sea() {
                 }
             }
         }
-        let mut e = Eitam::new(clear_station(area), &dir).unwrap();
+        let mut e = Eitam::new(clear_station(TRACKS, area), &dir).unwrap();
         let mut near = f64::MAX;
         for i in 0..(3600.0 / DT) as usize {
             e.step(i as f64 * DT, DT, &[], "Alpha", area);

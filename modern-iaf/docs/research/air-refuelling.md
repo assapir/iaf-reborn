@@ -121,7 +121,9 @@ No iaf.org.il page came up for these (open). The radio calls' Hebrew (§8.4) is 
   the user, 25 November 2026). It flies a left-hand racetrack, legs 50 NM long and 20 NM apart (§4), at 30,000 ft and
   310 KCAS: 480 kt true (ISA; inferred conversion), so its turns are flown at 18.6° of bank, rolled in and out at 5° a
   second with the path's turn following the bank (inferred). The track is a path, not
-  the flight model: a tanker on the track flies its autopilot, a steady platform (inferred).
+  the flight model: a tanker on the track flies its autopilot, a steady platform (inferred). On Scramble the legs are
+  30 NM and the track lies out of the S-300's reach, over the sea or the southern Negev ([ai.md](../../../docs/ai.md)
+  §25).
 - **On the radar:** the tanker is a friendly aircraft contact, as the AI jets are.
 - **The boom:** a hinge under the tail, a fixed tube and a telescope. Its envelope (inferred from §3 where the KC-46's
   own figures are open):
@@ -186,10 +188,12 @@ The tanker is an addressee on the radio menu's first page only while the flight 
 6. Full: "Kidon 1, refuelling complete, cleared right wing"; the next receiver is cleared to pre-contact.
 7. A receiver that leaves in contact (ejected, fatally hit, or a wingman called back) is disconnected first:
    "disconnect", then the next receiver is cleared (`tanker.rs` `leave`).
-8. The first in the queue not cleared to contact within 5 minutes of its turn while others wait (it turned away to
-   fight, or is still far off) is told "stand by" and goes to the back; the next is cleared (`HEAD_WAIT_S`, inferred).
+8. The first in the queue not cleared to contact within 5 minutes of its turn while another waits within 15 km of
+   the tanker (it turned away to fight, or is still far off) is told "stand by" and goes to the back; the next is
+   cleared (`HEAD_WAIT_S`, inferred).
    An AI wingman makes its turn from about 10 km: it closes at 50 m/s at most (Mach 0.98 at the tanker's height), so
-   that far takes 200 s, and turning back, slowing down and settling the rest. From farther its turn lapses.
+   that far takes 200 s, and turning back, slowing down and settling the rest. From farther its turn lapses, except while
+   the whole flight is still on its way.
 
 The player's wingmen: the wingmen's command **Refuel** sends the AI wingmen addressed to the tanker; each asks in
 turn, waits on the tanker's left wing (the observation position), refuels, then waits on the right wing until the

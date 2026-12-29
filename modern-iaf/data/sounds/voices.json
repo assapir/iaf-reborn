@@ -6940,13 +6940,6 @@
       "note": "the prologue's pilot (raid.rs, docs/ai.md §28): the approved script's words (modern-iaf/docs/research/radio-terms.md)"
     },
     {
-      "file": "plt_raid_kidon1_airborne.ogg",
-      "voice": "pilot",
-      "say": "[Kidon](/kidˈOn/) one, airborne.",
-      "mode": "helmet",
-      "note": "the prologue's pilot's call, whole (raid.rs, docs/ai.md §28)"
-    },
-    {
       "file": "plt_raid_kidon1_on_patrol.ogg",
       "voice": "pilot",
       "say": "[Kidon](/kidˈOn/) one, on patrol.",
@@ -12379,11 +12372,6 @@
       "file": "plt_raid_on_patrol.ogg",
       "text": "on patrol",
       "text_he": "בפטרול"
-    },
-    "ALPHA_P+,+PLT_AIRBORNE": {
-      "file": "plt_raid_kidon1_airborne.ogg",
-      "text": "Kidon 1, airborne",
-      "text_he": "כידון 1, באוויר"
     },
     "ALPHA_P+,+PLT_ON_PATROL": {
       "file": "plt_raid_kidon1_on_patrol.ogg",

@@ -905,7 +905,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **Air refuelling (2026-11-25, the user: "Air refuelling", "it should be in coms, if available (not for every
   mission) and ask and get approval to start"; [research/air-refuelling.md](research/air-refuelling.md) §8,
   [../../docs/ai.md](../../docs/ai.md) §25):** a KC-46A Gideon or a 707 Re'em (our own models, `tools/tanker/`) on a
-  left-hand racetrack at 30,000 ft, on half of Scramble's flights, a mission's `tanker`, or `--tanker kc46|reem`; a
+  left-hand racetrack at 30,000 ft, on half of Scramble's flights (out of the S-300's reach, over the sea north-west of
+  Haifa or the southern Negev), a mission's `tanker`, or `--tanker kc46|reem`; a
   friendly contact on the radar. The radio menu's Tanker page (only with a tanker): "Request refuelling", then the
   boom operator's clearances; the door (Shift + F1: the F-16's AIR REFUEL switch, the F-35I's door on the PCD's FUEL
   portal), the boom flown into a receptacle held at the contact position, the pilot director lights, the fuel at

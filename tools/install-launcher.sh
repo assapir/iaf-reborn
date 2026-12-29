@@ -2,7 +2,8 @@
 # Desktop launchers for one game, per user: tools/install-launcher.sh [iaf-reborn|modern-iaf] [--remove]. Safe to
 # re-run; --remove takes the game's launchers away.
 # - iaf-reborn (the default; the original game's setup pipeline, its launcher step, docs/setup.md): "Jane's IAF
-#   (reborn)" runs ./iafjets, with the original icon (assets/converted/icon.png, extracted from iafjets.exe); "Jane's
+#   (reborn)" runs ./iafjets, with the original icon (converted/icon.png of the data folder: $IAF_ASSETS_DIR, which
+#   setup gives, else assets/; extracted from iafjets.exe); "Jane's
 #   IAF (reborn) — Setup" runs ./setup (the setup wizard), with ours (iaf-reborn/setup/icon.png: the IAF roundel with
 #   "REBORN").
 # - modern-iaf (Modern IAF's setup wizard, its Done page, modern-iaf/docs/setup.md "Applications menu"): "Modern IAF" runs
@@ -19,13 +20,14 @@ cd "$(dirname "$0")/.."
 root=$(pwd)
 game=${1:-iaf-reborn}
 remove=${2:-}
+assets=${IAF_ASSETS_DIR:-$root/assets}
 brand=$root/modern-iaf/branding
 # One launcher a line: file id | name | Hebrew name | comment | Hebrew comment | script | macOS bundle id | icon (a
 # file, or a hicolor name) | the window's class (the game's own launcher only).
 case $game in
 iaf-reborn)
 	launchers=(
-		"iaf-reborn|Jane's IAF (reborn)||Jane's IAF: Israeli Air Force (1998) on a new engine||iafjets|org.iaf-reborn.launcher|$root/assets/converted/icon.png|iaf-reborn"
+		"iaf-reborn|Jane's IAF (reborn)||Jane's IAF: Israeli Air Force (1998) on a new engine||iafjets|org.iaf-reborn.launcher|$assets/converted/icon.png|iaf-reborn"
 		"iaf-reborn-setup|Jane's IAF (reborn) — Setup||Set up Jane's IAF (reborn) from your CDs, or add an extra||setup|org.iaf-reborn.setup|$root/iaf-reborn/setup/icon.png|"
 	)
 	;;

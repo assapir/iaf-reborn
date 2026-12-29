@@ -493,7 +493,8 @@ fn of_with(step: &Step, ctx: &Ctx, quick: bool) -> Result<Option<Stamp>> {
     };
     let mut text = format!("iaf-setup {:016x}\nstep {}\n", code(step.id, SOURCES), step.id);
     if step.id == "launcher" {
-        text += &format!("repo {}\nxdg {:?}\n", ctx.repo.display(), std::env::var_os("XDG_DATA_HOME"));
+        let xdg = std::env::var_os("XDG_DATA_HOME");
+        text += &format!("repo {}\nassets {}\nxdg {xdg:?}\n", ctx.repo.display(), a.display());
     }
     // A file is known by its content, not by where it lies: input line k keeps the stamp's line k when that names the
     // same file under its input (a user's file by any name) with the same size and CRC-32, so the same CD image at

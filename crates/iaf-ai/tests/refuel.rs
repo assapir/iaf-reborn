@@ -256,6 +256,18 @@ fn a_test_pilots_lead_refuels() {
 /// refuels to full, all let go together; no two jets ever come within a collision's reach of each other.
 #[test]
 fn a_four_ship_refuels_without_a_collision() {
+    four_ship(2000.0, 1800.0);
+}
+
+/// The same from 200 km behind: each flies straight to the tanker, takes up its station there and refuels, the four
+/// done in the time of the way at 200 m/s more.
+#[test]
+fn a_four_ship_far_from_the_tanker_flies_to_it_and_refuels() {
+    four_ship(200_000.0, 1800.0 + 1000.0);
+}
+
+/// The four-ship `back` m behind the tanker sent to it, for at most `limit` s.
+fn four_ship(back: f64, limit: f64) {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/converted/own");
     if !dir.join("resource/md/bd.ibx").is_file() {
         println!("skipped: assets/converted/own not built");
@@ -265,13 +277,13 @@ fn a_four_ship_refuels_without_a_collision() {
     let mut tanker = Tanker::new(KC46, Track::new(Vec3::ZERO, 0.0));
     tanker.s = tanker.track.leg - tanker.track.speed * 300.0;
     let t0 = tanker.pose();
-    // The four-ship in its fingertip 2 km behind the tanker and 300 m below, on its route ahead.
+    // In its fingertip 300 m below the tanker, on its route ahead.
     let at = [(0.0, 0.0), (-150.0, -150.0), (150.0, -150.0), (300.0, -300.0)];
     let mut jets: Vec<(Fm, Autopilot)> = at
         .iter()
         .map(|&(x, y)| {
             let st = Start {
-                position: t0.pos + Vec3::new(x, y - 2000.0, -300.0),
+                position: t0.pos + Vec3::new(x, y - back, -300.0),
                 pitch: 0.0,
                 roll: 0.0,
                 heading: 0.0,
@@ -294,7 +306,7 @@ fn a_four_ship_refuels_without_a_collision() {
     let mut asked: Vec<u32> = vec![];
     let (mut t, mut closest, mut complete, mut done_at) = (0.0, f64::MAX, vec![], f64::MAX);
     // (On until 90 s after the last is done: the four let go together rejoin the flight.)
-    while t < 1800.0 && t < done_at + 90.0 {
+    while t < limit && t < done_at + 90.0 {
         for (i, (fm, ap)) in jets.iter().enumerate() {
             flight.sense(i as u8 + 1, true, fm, ap);
         }

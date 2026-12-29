@@ -592,6 +592,21 @@ mod tests {
         }
     }
 
+    /// The pilot's "Kidon 1, airborne": the callsign, a breath, the word, never one clip that runs them together.
+    #[test]
+    fn airborne_is_said_after_a_pause() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../modern-iaf/data/sounds/voices.json");
+        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let mut p = Phrases::default();
+        p.load_templates(&format!("RAID_AIRBORNE {}", v["templates"]["RAID_AIRBORNE"].as_str().unwrap()));
+        for (k, x) in v["particles"].as_object().unwrap() {
+            p.load_particles(&format!("{k} {} {}", x["file"].as_str().unwrap(), x["text"].as_str().unwrap()));
+        }
+        let r = p.expand("RAID_AIRBORNE", &["Alpha_P".into()], &[], false, &mut |_| true);
+        assert_eq!(r.text, "Kidon 1, airborne");
+        assert_eq!(r.wavs, ["plt_kidon1.ogg", "twr_pause.ogg", "plt_raid_airborne.ogg"]);
+    }
+
     #[test]
     fn speakers_and_guard() {
         let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();

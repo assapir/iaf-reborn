@@ -2888,6 +2888,12 @@ The tanker, its boom operator and the receivers are designed in
 [modern-iaf/docs/research/air-refuelling.md](../modern-iaf/docs/research/air-refuelling.md) §8 (sources there). The AI's
 part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
 
+- **On Scramble** (`free_combat::tanker`, on half the flights) it flies one of two fixed tracks with 30 NM legs
+  (`TANKER_TRACKS`), chosen by the Eitam's rule (`eitam::clear_station`, §24.3): about 165 km north-west of Haifa, or
+  over the southern Negev for a fight at Ramat David. The whole loop is on the map, over the sea or Israel, more than
+  205 km from the enemy's S-300 and 240 to 345 km from the fight's base; the standard 50 NM legs fit in neither place.
+  `crates/iaf-ai/tests/eitam.rs` checks every pair of bases and enemy skill. A mission's and the campaign's tanker fly
+  the track their data gives.
 - **The tanker** flies its racetrack as a path (`Track::at`: 480 kt true at 30,000 ft, 50 NM legs 20 NM apart, left
   turns at 18.6° of bank eased in and out at 5° a second, the path's turn following the bank). It flies a frame in the
   jets' steps, each at most 0.25 s (`tanker::frame`), so a long frame leaves both in place. It is a friendly entity of the mission runtime (key
@@ -2906,6 +2912,8 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
   the error 0.9 s ahead, as late as the jet's g follows its command. A jet turning back to the tanker keeps the
   tanker's speed (`Autopilot::to_tanker`).
   A trim takes out a height error that stays, and slow frames roll more gently.
+  From farther than 20 km it first flies straight to its station (the far rejoin's leg, `TANKER_FAR`) and takes up the
+  slot loop at 15 km.
   A jet already sent home for its fuel takes it too, until its gear is down.
   On the way out it fills its tanks. On the way home (300 km or more nearer home than it has been, inferred) it takes
   fuel up to twice the joker's margin over its bingo (`flight::refuel_room`; 4,100 kg at 650 km), so the last in the
@@ -3204,7 +3212,7 @@ The AWACS (Eitam) speaks, and the player's pilot makes two calls of their own in
 |---|---|
 | the start | "Kidon 1, scramble. Patrol east of the Dead Sea, bearing …, … miles, eighteen thousand." |
 | still on the ground 3 minutes in | "Kidon 1, scramble, scramble." |
-| the lift-off (the pilot) | "Kidon 1, airborne." |
+| the lift-off (the pilot) | "Kidon 1, airborne.": the callsign, 0.2 s of the open radio, the word (three clips) |
 | first within 30 km of the station, airborne (the pilot; twice the CAP orbit's radius, inferred) | "Kidon 1, on patrol." |
 | a minute after the lift-off, a group in the air | the picture: "Kidon 1, N groups" |
 | each group, again every 4 minutes while it flies | "Kidon 1, group, bearing …, … miles, low, hot, hostile, drones, free to engage" (aspect hot / flank / beam / drag) |

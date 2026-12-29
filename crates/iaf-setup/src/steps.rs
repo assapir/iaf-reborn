@@ -105,18 +105,28 @@ pub(crate) const LAUNCHER: &str = "tools/install-launcher.sh";
 #[cfg(windows)]
 pub(crate) const LAUNCHER: &str = r"tools\windows\install-launcher.ps1";
 
-/// The launcher step's command: tools/install-launcher.sh (it reads XDG_DATA_HOME itself).
-#[cfg(not(windows))]
-fn launcher(ctx: &Ctx) -> Command {
-    Command::new(ctx.repo.join(LAUNCHER))
+/// `p` from the root (the launcher scripts change their folder), as it is when the system cannot say.
+fn full_path(p: &Path) -> PathBuf {
+    std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
-/// The launcher step's command: Start Menu shortcuts (with XDG_DATA_HOME set: into a folder there instead).
+/// The launcher step's command: tools/install-launcher.sh (it reads XDG_DATA_HOME itself), with the data folder that
+/// holds the game's icon.
+#[cfg(not(windows))]
+fn launcher(ctx: &Ctx) -> Command {
+    let mut c = Command::new(ctx.repo.join(LAUNCHER));
+    c.env("IAF_ASSETS_DIR", full_path(&ctx.assets));
+    c
+}
+
+/// The launcher step's command: Start Menu shortcuts (with XDG_DATA_HOME set: into a folder there instead), with the
+/// data folder that holds the game's icon.
 #[cfg(windows)]
 fn launcher(ctx: &Ctx) -> Command {
     let script = plain_path(&ctx.repo.join(LAUNCHER));
     let mut c = Command::new("powershell");
     c.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", &script]);
+    c.env("IAF_ASSETS_DIR", plain_path(&full_path(&ctx.assets)));
     if let Some(x) = std::env::var_os("XDG_DATA_HOME") {
         c.args(["-Menu", &plain_path(&Path::new(&x).join("Start Menu"))]);
     }
@@ -807,6 +817,30 @@ mod tests {
         assert_eq!(disk_bytes(&a), 1, "ghidra/iafjets.c");
         assert_eq!(disk_bytes(&a.join("nothing")), 0);
         std::fs::remove_dir_all(&a).unwrap();
+    }
+
+    /// The launcher's icon is the one in the data folder setup fills, wherever that is.
+    #[test]
+    fn the_launchers_icon_comes_from_the_data_folder() {
+        let tmp = std::env::temp_dir().join(format!("iaf-launcher-{}", std::process::id()));
+        let repo = std::path::absolute(Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).unwrap();
+        let assets = tmp.join("elsewhere");
+        std::fs::create_dir_all(assets.join("converted")).unwrap();
+        std::fs::copy(repo.join("iaf-reborn/setup/icon.png"), assets.join("converted/icon.png")).unwrap();
+        let ctx = Ctx { assets: assets.clone(), repo, inputs: Default::default(), guides: None };
+        let out = launcher(&ctx).env("IAF_LAUNCHER_ROOT", tmp.join("menu")).output().unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        if cfg!(windows) {
+            assert!(assets.join("converted/iafjets.ico").is_file());
+        } else if cfg!(target_os = "macos") {
+            let app = tmp.join("menu/Applications/Jane's IAF (reborn).app");
+            assert!(app.join("Contents/Resources/icon.icns").is_file());
+        } else {
+            let entry = std::fs::read_to_string(tmp.join("menu/applications/iaf-reborn.desktop")).unwrap();
+            let icon = format!("Icon={}", assets.join("converted/icon.png").display());
+            assert!(entry.lines().any(|l| l == icon), "{entry}");
+        }
+        std::fs::remove_dir_all(&tmp).unwrap();
     }
 }
 

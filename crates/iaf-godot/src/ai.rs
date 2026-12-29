@@ -1561,12 +1561,13 @@ impl IafFreeCombat {
         free_combat::area(seed as u64, vec3(home), &bases).map_or(-1, |i| i as i64)
     }
 
-    /// Scramble's tanker drawn from `seed` between the player's base `home` and the fight's `area` (world): {kind (kc46,
-    /// reem), anchor (world, the inbound leg's start), course (deg)}; empty: no tanker on this flight.
+    /// Scramble's tanker drawn from `seed` for the player's base `home` and the fight's `area` (world): {kind (kc46,
+    /// reem), anchor (world, the inbound leg's start), course (deg), leg (m)}; empty: no tanker on this flight.
     #[func]
     fn tanker(seed: i64, home: Vector3, area: Vector3) -> VarDictionary {
-        free_combat::tanker(seed as u64, vec3(home), vec3(area)).map_or_else(VarDictionary::new, |(k, at, course)| {
-            vdict! {"kind" => k, "anchor" => vector3(at), "course" => course}
+        free_combat::tanker(seed as u64, vec3(home), vec3(area)).map_or_else(VarDictionary::new, |(k, t)| {
+            let anchor = Vector3::new(t.anchor.x as f32, t.anchor.y as f32, 0.0);
+            vdict! {"kind" => k, "anchor" => anchor, "course" => t.course.to_degrees(), "leg" => t.leg}
         })
     }
 

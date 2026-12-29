@@ -72,9 +72,10 @@ pub fn station(area: Vec3, home: Vec3, start: Vec3) -> Orbit {
     Orbit { centre: Vec3::new(c.x, c.y, ALT_M), along: left }
 }
 
-/// The station for a Scramble at `area`, which an S-300 may hold: the farther of [`TRACKS`].
-pub fn clear_station(area: Vec3) -> Orbit {
-    let [a, b] = TRACKS;
+/// The station for a Scramble at `area`, which an S-300 may hold: the farther of `tracks` (the Eitam's [`TRACKS`]; the
+/// tanker's `free_combat::TANKER_TRACKS`).
+pub fn clear_station(tracks: [Orbit; 2], area: Vec3) -> Orbit {
+    let [a, b] = tracks;
     if flat(a.centre, area) > flat(b.centre, area) { a } else { b }
 }
 

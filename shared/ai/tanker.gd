@@ -71,12 +71,13 @@ var _strobe: Node3D  # the anti-collision light (NightLights, with the navigatio
 var test_player_state = null
 
 
-## A tanker of `kind` (kc46, reem) on its track: the inbound leg from `anchor` (world, m) on `course` (deg); the node,
-## added to `h` and set as its tanker, or null when the extension or the kind is missing.
-static func place(h: Node, what: String, anchor: Vector3, course: float) -> Node:
+## A tanker of `kind` (kc46, reem) on its track: the inbound leg from `anchor` (world, m) on `course` (deg), its legs
+## `leg` m (0: the standard 50 NM); the node, added to `h` and set as its tanker, or null when the extension or the kind
+## is missing.
+static func place(h: Node, what: String, anchor: Vector3, course: float, leg := 0.0) -> Node:
 	if not ClassDB.class_exists("IafTanker") or not MODELS.has(what):
 		return null
-	var t: RefCounted = ClassDB.class_call_static("IafTanker", "create", what, h.world_to_scene(anchor), course)
+	var t: RefCounted = ClassDB.class_call_static("IafTanker", "create", what, h.world_to_scene(anchor), course, leg)
 	if t == null:
 		return null
 	var n := new()

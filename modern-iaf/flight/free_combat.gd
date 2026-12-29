@@ -105,10 +105,10 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 				placed.salvo = Drones.of(host).spawn(s.route, int(s.count), 0.0, float(s.interval))
 				if placed.task == "drones":
 					placed.targets = placed.salvo.get("ents", [])  # the salvo's own list: filled at each launch
-	# The tanker on half the flights (IafFreeCombat.tanker; modern-iaf/docs/research/air-refuelling.md §8.1).
+	# The tanker on half the flights, out of the S-300's reach (IafFreeCombat.tanker; docs/ai.md §25).
 	var tk: Dictionary = IafFreeCombat.tanker(int(fc.get("seed", 0)), Fly._lineup(ibx, home), Fly._lineup(ibx, area))
 	if not tk.is_empty() and host.get("tanker") == null:
-		placed.tanker = Tanker.place(host, String(tk.kind), tk.anchor, float(tk.course))
+		placed.tanker = Tanker.place(host, String(tk.kind), tk.anchor, float(tk.course), float(tk.leg))
 	print(
 		(
 			"scramble: round %s: %d sites, %d enemy pairs in the air, %d to come, task %s, tanker %s"

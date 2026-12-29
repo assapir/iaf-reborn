@@ -6,6 +6,8 @@
 
 The tanker is a KC-46A, called Gideon, or a Boeing 707, called Re'em. Its name is its callsign on the radio. It flies a left-hand racetrack at 30,000 ft and 310 knots indicated (480 knots true): two legs 50 nautical miles long and 20 nautical miles apart. It shows on your radar as a friendly aircraft. Find it there and fly to it, or ask the #term("AWACS") for its heading and distance (Vector to #term("tanker"), @awacs-requests). On a campaign flight the #term("AWACS") gives you this vector on its own, once, about 55 nautical miles before the tanker, when you are on the way home without the fuel to land.
 
+In a #scr("sec_fly_now") flight the tanker stays out of the reach of the enemy's S-300, 130 to 185 nautical miles from the fight: over the sea north-west of Haifa, or over the southern Negev when the fight is at Ramat David. Its legs there are 30 nautical miles long.
+
 === Asking for fuel <tanker-request>
 
 #idx("Request refuelling")

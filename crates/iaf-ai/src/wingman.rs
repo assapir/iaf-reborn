@@ -74,6 +74,16 @@ pub(crate) fn fly_task(m: &mut Member) -> Status {
     set_mode(m, MODE_STEER)
 }
 
+/// To the tanker: straight to it from far off (at its height, not the flight's low level), then the slot loop on its
+/// station.
+fn to_tanker(m: &mut Member) -> Status {
+    if m.to_tanker.is_none() {
+        return set_mode(m, MODE_SLOT);
+    }
+    (m.order.steer, m.order.follow) = (m.to_tanker, None);
+    set_mode(m, MODE_STEER)
+}
+
 /// In the air with the gear up: a threat on it is answered ([`defend`]).
 pub(crate) fn flying(m: &Member) -> bool {
     m.airborne && !m.v.on_ground && !m.v.gear_down
@@ -139,7 +149,7 @@ pub fn wingman() -> Node<Member> {
             Sel(vec![Act(fighter::shoot), Seq(vec![Cond(bfm::fighting), Act(bfm::fight)]), Act(press)]),
         ]),
         // On the tanker's station (tanker.rs): the slot loop on the tanker.
-        Seq(vec![Cond(|m| m.refuelling && m.refuel.is_some() && flying(m)), Act(|m| set_mode(m, MODE_SLOT))]),
+        Seq(vec![Cond(|m| m.refuelling && m.refuel.is_some() && flying(m)), Act(to_tanker)]),
         // Its air-to-ground attack (strike.rs): the slot until its turn, then the run, the egress and the rejoin.
         Seq(vec![Cond(strike::striking), Act(strike::fly)]),
         Seq(vec![Cond(|m| m.task.is_some()), Act(fly_task)]),
@@ -171,7 +181,7 @@ pub fn lead() -> Node<Member> {
         Seq(vec![Cond(|m| m.mode == MODE_TAKE_OFF && !m.airborne), Act(idle)]),
         Act(fuel_calls),
         // On the tanker's station (the player's jet under a test's pilot, `Flight::set_refuel`): the slot loop on it.
-        Seq(vec![Cond(|m| m.refuelling && m.refuel.is_some() && flying(m)), Act(|m| set_mode(m, MODE_SLOT))]),
+        Seq(vec![Cond(|m| m.refuelling && m.refuel.is_some() && flying(m)), Act(to_tanker)]),
         Seq(vec![Cond(|m| m.rtb || m.fuel_kg <= RESERVE_KG || m.wp_action == 7), Act(|m| set_mode(m, MODE_GO_HOME))]),
         Seq(vec![Cond(strike::striking), Act(strike::fly)]),
         // A tactical turn ([`crate::flight::LeadStep::Turn`]): its steer, then the route again.

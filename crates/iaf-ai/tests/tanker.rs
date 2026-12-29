@@ -215,4 +215,13 @@ fn a_first_receiver_that_never_comes_loses_its_turn() {
     t.leave(1);
     let (e, _) = run(&mut t, 2.0 * iaf_ai::tanker::HEAD_WAIT_S, |t| vec![far(t, 2)]);
     assert!(e.is_empty() && t.queue == vec![2], "{e:?}");
+    // Both still on their way from far off: the first keeps its turn, and its time counts once the other is there.
+    t.request(1);
+    let way = |t: &Tanker, id| at(t, id, [-100_000.0, 0.0, 0.0], 1000.0);
+    let (e, _) = run(&mut t, 4.0 * iaf_ai::tanker::HEAD_WAIT_S, |t| vec![way(t, 2), way(t, 1)]);
+    assert!(e.is_empty() && t.queue == vec![2, 1], "{e:?}");
+    let (e, _) = run(&mut t, iaf_ai::tanker::HEAD_WAIT_S - 1.0, |t| vec![way(t, 2), far(t, 1)]);
+    assert!(e.is_empty(), "{e:?}");
+    let (e, _) = run(&mut t, 2.0, |t| vec![way(t, 2), far(t, 1)]);
+    assert_eq!(e, vec![Event::StandBy(2), Event::ClearedPrecontact(1)]);
 }

@@ -173,6 +173,10 @@ const REJOIN: (f32, f32, f32, f32) = (6_000.0, 3_000.0, 3.0, 60.0);
 /// lead's fuel (`tests/lead.rs`, 28 Dec 2026); without it at all, a jet just off the runway stalled. (Inferred: at 260
 /// and 280 m/s Ramon's wingmen came home up to 81 s apart, over the 75 s of `tests/four_ship.rs`.)
 const REJOIN_MIL: (f32, f32) = (270.0, 0.74);
+/// A jet sent to the tanker flies the same leg to its station from farther than `.0` m off until nearer than `.1` m, where
+/// the station's guide takes it up (tanker.rs `GUIDE_TAKE`): with the slot loop all the way, Scramble's wingmen closed
+/// 10 km in five minutes on a tanker 345 km away (29 Dec 2026).
+const TANKER_FAR: (f64, f64) = (20_000.0, 15_000.0);
 /// An AI jet reports an AWACS contact inside its radar's reach, m, and this far off its nose, deg (a fighter radar's
 /// 40 NM and ±60°).
 const RADAR: (f64, f64) = (74_000.0, 60.0);
@@ -458,6 +462,8 @@ pub struct Member {
     pub(crate) report: bool,
     /// Flying the far rejoin ([`REJOIN`]) this decision.
     pub(crate) rejoining: bool,
+    /// Its leg to a tanker still far off ([`TANKER_FAR`]).
+    pub(crate) to_tanker: Option<Steer>,
     /// Pulling away from a jet ([`AVOID_CLEAR_M`]).
     avoiding: bool,
     /// The lead is low with the gear down, or on the ground again: no slot to keep on it.
@@ -828,6 +834,7 @@ impl Flight {
             transit: false,
             report: false,
             rejoining: false,
+            to_tanker: None,
             avoiding: false,
             lead_low: false,
             lead_striking: false,
@@ -1919,11 +1926,12 @@ impl Flight {
                 }
                 let far = if m.rejoining { REJOIN.1 } else { REJOIN.0 };
                 if m.slot_error > far && m.airborne && !m.v.on_ground && !m.v.gear_down {
-                    let speed = (ld.vel.length() as f32 + REJOIN.3).max(DEFEND_SPEED);
-                    let thr_max = if m.v.speed < REJOIN_MIL.0 { 1.0 } else { REJOIN_MIL.1 };
-                    rejoin = Some(Steer { to: s, g: REJOIN.2, speed, thr_max, fighter: false });
+                    rejoin = Some(far_leg(s, &ld, m.v.speed));
                 }
             }
+            let far = if m.to_tanker.is_some() { TANKER_FAR.1 } else { TANKER_FAR.0 };
+            let station = m.refuel.filter(|_| m.refuelling).map(|(ld, slot)| (autopilot::slot_point(&ld, slot), ld));
+            m.to_tanker = station.filter(|(s, _)| flat(*s, m.v.pos) > far).map(|(s, ld)| far_leg(s, &ld, m.v.speed));
             if !m.flown() {
                 continue;
             }
@@ -2011,7 +2019,7 @@ impl Flight {
             // (The lead's own task is its tactical turn only: a promoted lead keeps no wingman's orbit or split.)
             let own =
                 if i == self.lead { turn } else { turn.or(orbit).or(if m.number == 3 { self.split } else { None }) };
-            m.rejoining = own.is_none() && rejoin.is_some();
+            m.rejoining = own.is_none() && rejoin.is_some() || m.to_tanker.is_some();
             m.task = own.or(rejoin);
             if i == self.lead {
                 self.lead_tree.tick(m)
@@ -2490,6 +2498,13 @@ pub(crate) fn defend(m: &mut Member) -> Status {
     }
     m.order.mode = Some(autopilot::MODE_STEER);
     Status::Running
+}
+
+/// The straight leg of a jet at `speed` m/s to the point `to` of a far leader `ld` ([`REJOIN`]).
+fn far_leg(to: Vec3, ld: &Leader, speed: f32) -> Steer {
+    let thr_max = if speed < REJOIN_MIL.0 { 1.0 } else { REJOIN_MIL.1 };
+    let ask = (ld.vel.length() as f32 + REJOIN.3).max(DEFEND_SPEED);
+    Steer { to, g: REJOIN.2, speed: ask, thr_max, fighter: false }
 }
 
 /// A member's order to its autopilot and flight model (the tests and the Godot class alike).

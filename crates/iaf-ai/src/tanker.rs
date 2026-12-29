@@ -5,6 +5,7 @@
 //! (`flight`), flown by their own pilots. Frame: the world's (X east, Y north, Z up, m); a body frame is
 //! (forward, right, up). Every figure is the research page's, or inferred where it says so.
 
+use crate::eitam::Orbit;
 use iaf_flight::Vec3;
 use iaf_flight::aircraft::Euler;
 use iaf_flight::autopilot::Leader;
@@ -88,7 +89,8 @@ pub const CLOSURE: f64 = 2.5 * KT;
 /// §5; the engine burns while it takes fuel, so the room never stays at zero).
 pub const FULL_KG: f32 = 5.0;
 /// The first in the queue not cleared to contact this long after its turn came (it turned away to fight, or is still
-/// far off), s, while others wait: it goes to the back of the queue and the next is cleared (inferred).
+/// far off), s, while another waits near the tanker (`GUIDE_TAKE.0`; none does while a flight is still on its way
+/// together): it goes to the back of the queue and the next is cleared (inferred).
 /// An AI jet makes it from about 10 km: that far takes 200 s at [`GUIDE_CLOSE`] (Mach 0.98 up here), and turning back,
 /// slowing down and settling the rest.
 pub const HEAD_WAIT_S: f64 = 300.0;
@@ -192,6 +194,20 @@ impl Track {
         Track { anchor: Vec3::new(anchor.x, anchor.y, TRACK_ALT), course, leg: TRACK_LEG, radius, speed, bank }
     }
 
+    /// A track of `leg` m legs round `orbit` (its centre and its legs' line), its inbound leg along `orbit.along`.
+    pub fn round(orbit: Orbit, leg: f64) -> Self {
+        let u = orbit.along;
+        let t = Track { leg, ..Track::new(Vec3::ZERO, u.x.atan2(u.y).rem_euclid(std::f64::consts::TAU)) };
+        let right = Vec3::new(u.y, -u.x, 0.0);
+        let from = orbit.centre - u * (leg / 2.0) + right * (t.apart() / 2.0);
+        Track { anchor: Vec3::new(from.x, from.y, TRACK_ALT), ..t }
+    }
+
+    /// The distance between the legs as flown, m.
+    fn apart(&self) -> f64 {
+        2.0 * self.turned(self.turn() / 2.0).1
+    }
+
     /// The path of one roll in or out, m.
     fn ease(&self) -> f64 {
         self.speed * self.bank / TRACK_ROLL
@@ -233,7 +249,7 @@ impl Track {
         let left = |h: f64| Vec3::new(-h.cos(), h.sin(), 0.0);
         let half = leg + turn;
         // The loop's second half is its first turned about.
-        let apart = 2.0 * self.turned(turn / 2.0).1;
+        let apart = self.apart();
         let (from, c, d) = if s < half {
             (self.anchor, self.course, s)
         } else {
@@ -810,7 +826,11 @@ impl Tanker {
             return (ev, None);
         }
         let precontact = matches!(self.head, RxState::Precontact { .. });
-        if precontact && self.queue.len() > 1 && self.t - self.head_at > HEAD_WAIT_S {
+        let waits = |r: &Receiver| self.queue[1..].contains(&r.id) && r.receptacle.distance(pose.pos) < GUIDE_TAKE.0;
+        if !receivers.iter().any(waits) {
+            self.head_at = self.t;
+        }
+        if precontact && self.t - self.head_at > HEAD_WAIT_S {
             // Its turn lapsed: to the back of the queue, the next one cleared.
             self.queue.push(id);
             ev.push(Event::StandBy(id));

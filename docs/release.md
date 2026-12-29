@@ -157,6 +157,10 @@ compares the paths as written and with links and junctions resolved, without cas
 refuses such a folder with one line under the path, and shows the same line for a saved folder that is already inside;
 the game keeps using that folder, and nothing moves or deletes it.
 
+`$IAF_DATA_HOME` names another per-user folder on every system (tests): the default data folder and `data-folder.txt`
+are then in it. The shortcuts' icon does not depend on the data folder: the Windows installer takes it from the game's
+own `branding/icon.ico`.
+
 `$IAF_ASSETS_DIR` overrides both (tests). The settings, pilot records, flights and logs stay in Godot's
 user folder (`user://`, per game), in the checkout and in a bundle alike.
 
