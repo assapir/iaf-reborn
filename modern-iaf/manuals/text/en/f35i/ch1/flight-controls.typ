@@ -26,7 +26,7 @@ The F-35A has a system that takes the controls and pulls the jet up when it is a
   - *Flaps.* They move by themselves: down with the gear handle down, up as the speed rises between 240 and 370 kt.
   - *Speedbrakes.* #key("Speedbrakes open (hold)") opens the speedbrakes while held, and they stay where the key is let go; #key("Speedbrakes close") closes them.
   - *Autopilot.* #key("Autopilot: level / nav / off") steps through level flight, steering along the route, and off.
-  - *Trim.* The sim trims roll only.
+  - *Trim.* #key("Roll trim left") and #key("Roll trim right") trim the roll, #key("Pitch trim nose up") and #key("Pitch trim nose down") the pitch.
   - *Faults.* A set degraded control system or battle damage shows FCS DEGD on the ICAWS; heavy damage shows FCS FAIL (@emergency-systems).
   - *#term("Not modelled").* Random flight control faults; FCS RESET, #row("STICK_ACTIVE") and #row("THR_ACTIVE"), which move and do nothing; the automatic pull-up (the helmet shows a pull-up cue, @hmd). AUTO REC at OFF only silences the "Pull up" call.
 ]

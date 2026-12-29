@@ -23,7 +23,7 @@ With full or partly full conformal tanks the jet flies much as the basic jet at 
 
 #in-sim[
   - *The control system.* The #jet.short flies the F-16’s fly-by-wire control laws on its own lift, drag, span and inertia (inferred for the #jet.short's CAS): the stick commands g. Near and past the stall the jet has a handling of its own (@handling-high-aoa). Its full-stick roll is 90° in 1.4, 1.0 and 0.8 seconds and 360° in 3.4, 2.6 and 2.2 seconds at 250, 350 and 450 kt true at 10,000 ft (the manual gives no full-stick figure).
-  - *Trim.* The control laws hold the commanded g, so the jet needs little pitch trim; #key("Roll trim left") and #key("Roll trim right") trim the roll.
+  - *Trim.* The control laws hold the commanded g, so the jet needs little pitch trim; #key("Roll trim left") and #key("Roll trim right") trim the roll, #key("Pitch trim nose up") and #key("Pitch trim nose down") the pitch.
   - *CAS off.* With a CAS switch at OFF the jet flies on the mechanical controls: pitch slower and less damped, roll by the roll ratio with no rate damping, no yaw damping (@flight-controls); the ratios' EMERG lock them mid-range.
   - *Weight.* The heavier jet turns and climbs less, as the flight model's mass and inertia give.
   - #term("Not modelled"): the dead band, the inertial coupling of continuous rolls, the conformal tanks' later buffet.

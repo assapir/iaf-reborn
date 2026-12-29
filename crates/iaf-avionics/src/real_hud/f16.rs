@@ -503,9 +503,25 @@ fn delivery_cues(p: &mut Vec<Prim>, i: &Input, f: Field, d: DeliveryCue) {
     if !outside && i.target.is_none() {
         td_box(p, q, box_h);
     }
-    if let Some(s) = d.pull_up {
+    loft_cues(p, i, f, d);
+    if d.pull_up.is_some() {
         steering_line(p, i, f, t);
-        if let Some(fpm) = i.fpm.filter(|_| s <= CUE_MAX_S) {
+        return;
+    }
+    match d.ttr {
+        Some(ttr) => delayed_ccip(p, i, f, Delay { ttg: ttr + RELEASE_TTG, target: Some(t), designated: true }, t),
+        None => {
+            steering_line(p, i, f, t);
+        }
+    }
+}
+
+/// The loft's cues about the flight path marker: over the last 10 s before the pull-up the anticipation cue above it and
+/// the bar below it, meeting there at the pull-up; in LADD's climb the vertical steering bar at 45°.
+pub(super) fn loft_cues(p: &mut Vec<Prim>, i: &Input, f: Field, d: DeliveryCue) {
+    let Some(fpm) = i.fpm else { return };
+    if let Some(s) = d.pull_up {
+        if s <= CUE_MAX_S {
             let (w, off) = (i.mr(6.0), i.mr(CUE_MR_PER_S) * s);
             let (up, down) = (fpm.1 - i.mr(5.0) - off, fpm.1 + i.mr(5.0) + off);
             p.push(line((fpm.0 - w, up), (fpm.0 + w, up)));
@@ -513,20 +529,10 @@ fn delivery_cues(p: &mut Vec<Prim>, i: &Input, f: Field, d: DeliveryCue) {
         }
         return;
     }
-    if d.submode == Submode::Ladd
-        && let Some(fpm) = i.fpm
-    {
-        let climb = (i.vs_fpm * FT / 60.0 / i.tas_ms.max(1.0)).clamp(-1.0, 1.0).asin().to_degrees();
-        if climb < crate::delivery::LOFT_DEG {
-            let y = (fpm.1 - (crate::delivery::LOFT_DEG - climb) * i.px_per_deg).max(f.top);
-            p.push(line((fpm.0 - i.mr(12.0), y), (fpm.0 + i.mr(12.0), y)));
-        }
-    }
-    match d.ttr {
-        Some(ttr) => delayed_ccip(p, i, f, Delay { ttg: ttr + RELEASE_TTG, target: Some(t), designated: true }, t),
-        None => {
-            steering_line(p, i, f, t);
-        }
+    let climb = (i.vs_fpm * FT / 60.0 / i.tas_ms.max(1.0)).clamp(-1.0, 1.0).asin().to_degrees();
+    if d.submode == Submode::Ladd && climb < crate::delivery::LOFT_DEG {
+        let y = (fpm.1 - (crate::delivery::LOFT_DEG - climb) * i.px_per_deg).max(f.top);
+        p.push(line((fpm.0 - i.mr(12.0), y), (fpm.0 + i.mr(12.0), y)));
     }
 }
 

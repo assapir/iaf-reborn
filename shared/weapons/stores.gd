@@ -65,6 +65,10 @@ var player := true
 var weight_fix := false
 ## W+0x94 Unlimited ammo: no decrement, no weight / drag updates.
 var unlimited := false
+## Ours: the station of the hung store (hold), -1 none.
+var hung: int:
+	get:
+		return _st.get("hung", -1)
 var last_fired: int:
 	get:
 		return _st.last_fired
@@ -440,6 +444,14 @@ func set_order(letters: String) -> void:
 func fired(i: int) -> void:
 	_s.fired(i)
 	_sync()
+
+
+## Ours: whether the store about to leave station `i` hangs there instead (stores.rs `hold`): `hang` the flight's
+## release failure (IafFlight.failures `hang_store`), `jettison` a jettison's drop, which may free it.
+func hold(i: int, hang: int, jettison := false) -> bool:
+	var stays: bool = _s.hold(i, hang, jettison)
+	_sync()
+	return stays
 
 
 ## A tank jettisoned from station i (FUN_00458760): count −1 and the drag update only.

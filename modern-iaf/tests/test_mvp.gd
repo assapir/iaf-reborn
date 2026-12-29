@@ -570,7 +570,7 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 					var rpm := func() -> bool: return float(tv.flight.state().rpm) >= lo - 0.0005
 					check(await _until(tv, rpm, 60.0), "the JFS cranks to %d %%" % roundi(lo * 100.0))
 					await fly(tv, 1.0)  # within 0.05 % of it the throttle would come early: a hot start; the JFS holds there
-				tv._command([5, 0, 0])  # Throttle idle: no mouse on the throttle
+				_press(tv, KEY_1)  # the Throttle idle key: no mouse on the throttle
 				await fly(tv, 0.5)
 		"avionics":
 			if keys or ctl.is_empty():  # by keys, or a jet without avionics switches: the avionics key

@@ -99,12 +99,25 @@ impl IafFlightSounds {
             power: b("power"),
             jfs: b("jfs"),
             silence: b("silence"),
+            tf_auto: b("tf_auto"),
             f15c: b("f15c"),
             dt: f("dt"),
         });
         let (hz, rate) = o.tone.unwrap_or((0.0, 0.0));
         let call = o.call.map_or("", ows::Call::sub);
-        vdict! { "hz" => hz, "rate" => rate, "call" => call, "hush" => o.hush }
+        vdict! { "hz" => hz, "rate" => rate, "call" => call, "hush" => o.hush, "hushed" => o.hushed, "bell" => o.bell }
+    }
+
+    /// The LANTIRN's bell, 16-bit mono samples at `rate` a second (`ows::bell`).
+    #[func]
+    fn bell(rate: f64) -> PackedByteArray {
+        ows::bell(rate).iter().flat_map(|v| v.to_le_bytes()).collect()
+    }
+
+    /// The F-15E's gear warning tone, Hz (`ows::GEAR_HZ`).
+    #[func]
+    fn gear_hz() -> f64 {
+        ows::GEAR_HZ
     }
 
     /// The jet carries the Betty voice warnings.

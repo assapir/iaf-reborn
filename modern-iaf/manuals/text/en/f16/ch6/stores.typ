@@ -55,5 +55,6 @@ A laser-guided bomb needs the targeting pod on the jet to mark its target. The s
   - The SMS pages work as described. The entry of the spacing and the count by steps is the sim's: the real page takes typed values (inferred).
   - #row("alt-rel-button") #then[releases the selected weapon, and in selective jettison the selected store, as the stick's release button does]#d34[page 1-33].
   - #row("SW_GND_JETT") at ENABLE #then[allows emergency and selective jettison on the ground.]
+  - *A hung store.* In a check ride the first bomb released may stay on its station. #then[The SMS shows HUNG STORE, and the next press drops the rack's next bomb or another station's.] Set the master arm to SAFE and jettison it. If it stays, land with it: the jet is heavy on that side. The steps are inferred.
   - #term("Not modelled"): a station-by-station choice in selective jettison.
 ]

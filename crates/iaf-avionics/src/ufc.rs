@@ -49,6 +49,13 @@ pub const STATIONS: [Station; 5] = [
     Station { name: "TEL NOF", channel: 31, y_band: false, lat: 31.8395, lon: 34.8218, elev_ft: 194.0 },
 ];
 
+/// The TACAN channels to tune in A/A for the tanker and for the flight, each 63 from the other's own set (TO 1F-15E-1 p.
+/// 1-129; the pairs ours, inferred: the real ones are briefed for each flight).
+pub const TANKER_TCN: (u8, bool) = (29, true);
+pub const FLIGHT_TCN: (u8, bool) = (37, true);
+/// The flight's name on the TACAN page: its bearing is none ([`Ufc::tacan`]).
+pub const FLIGHT: &str = "FLIGHT";
+
 /// Who transmits on which UHF preset (ours, inferred: the IAF's frequencies are not public) is
 /// [`crate::comms::Agency::preset`]: presets 1–5 the bases' towers in [`STATIONS`]' order, 6 the Eitam, 7 the tanker, 8
 /// the flight's own frequency.
@@ -347,6 +354,8 @@ pub struct Nav {
     /// The airborne UHF transmitters the ADF can point at (UTM metres and altitude ft): the Eitam and the tanker.
     pub awacs_at: Option<[f64; 3]>,
     pub tanker_at: Option<[f64; 3]>,
+    /// The nearest other jet of the flight, whose TACAN gives its distance.
+    pub mate_at: Option<[f64; 3]>,
 }
 
 impl Nav {
@@ -752,6 +761,7 @@ impl Ufc {
                         self.show(2, format!("{:03}\u{b0}", self.ils_crs))
                     ),
                     match self.tacan(nav) {
+                        Some((FLIGHT, _, r)) if nav_ok => format!("{FLIGHT:<11}     {:>5.1}NM", r / NM),
                         Some((name, b, r)) if nav_ok => format!("{name:<11} {b:03.0}\u{b0}{:>5.1}NM", r / NM),
                         Some((name, ..)) => s(name),
                         None => String::new(),
@@ -1070,10 +1080,23 @@ impl Ufc {
     }
 
     /// The selected TACAN station in reach, (name, bearing °, slant range m): T/R gives both, REC the bearing only
-    /// (range 0), A/A TR no ground station. The line of sight limits it: 1.23 · (√h_jet + √h_station) NM (ft).
+    /// (range 0). A/A TR gives another aircraft's: the tanker's both, a jet of the flight's the range alone, the
+    /// bearing pointer turning clockwise at 30 °/s (TO 1F-15A-1 p. 1-68). The line of sight limits it: 1.23 · (√h_jet
+    /// + √h_station) NM (ft).
     pub fn tacan(&self, nav: &Nav) -> Option<(&'static str, f64, f64)> {
-        if self.tcn_mode == 2 || !self.tcn_on {
+        if !self.tcn_on {
             return None;
+        }
+        if self.tcn_mode == 2 {
+            let (name, [e, n, ft]) = match (self.tcn_chan, self.tcn_y) {
+                TANKER_TCN => ("TANKER", nav.tanker_at?),
+                FLIGHT_TCN => (FLIGHT, nav.mate_at?),
+                _ => return None,
+            };
+            let (b, d) = nav.to(e, n);
+            let reach = 1.23 * (nav.alt_ft.max(0.0).sqrt() + ft.max(0.0).sqrt()) * NM;
+            let b = if name == FLIGHT { (30.0 * nav.tod_s).rem_euclid(360.0) } else { b };
+            return (d <= reach.max(5.0 * NM)).then(|| (name, b, d.hypot((nav.alt_ft - ft) * FT)));
         }
         let s = STATIONS.iter().find(|s| s.channel == self.tcn_chan && s.y_band == self.tcn_y)?;
         let [e, n] = utm36n(s.lon, s.lat);
@@ -1571,6 +1594,25 @@ mod tests {
         n.fcr_at = Some([1.0, 2.0, 300.0]);
         let Effect::Mark(m) = keys(&mut u, &n, &[10]) else { panic!() };
         assert_eq!((m.e, m.n, m.elev_ft), (1.0, 2.0, 300.0));
+    }
+
+    #[test]
+    fn a_a_tacan_ranges_the_tanker_and_the_flight() {
+        let mut n = nav();
+        n.alt_ft = 20_000.0;
+        let mut u = Ufc { tcn_mode: 2, ..Ufc::default() };
+        assert!(u.tacan(&n).is_none(), "no ground station in A/A");
+        (u.tcn_chan, u.tcn_y) = TANKER_TCN;
+        assert!(u.tacan(&n).is_none(), "no tanker in the sky");
+        n.tanker_at = Some([n.e + 10.0 * NM, n.n, 20_000.0]);
+        let (name, b, r) = u.tacan(&n).unwrap();
+        assert!(name == "TANKER" && (b - 90.0).abs() < 1.5 && (r / NM - 10.0).abs() < 0.01, "{b} {r}");
+        (u.tcn_chan, u.tcn_y) = FLIGHT_TCN;
+        n.mate_at = Some([n.e, n.n + 2.0 * NM, 20_000.0]);
+        n.tod_s = 3_604.0;
+        assert_eq!(u.tacan(&n).map(|t| (t.0, t.1.round(), (t.2 / NM).round())), Some((FLIGHT, 120.0, 2.0)));
+        u.tcn_mode = 1;
+        assert!(u.tacan(&n).is_none(), "T/R: the ground's stations only");
     }
 
     #[test]

@@ -50,5 +50,5 @@ The rear cockpit's stick has a paddle switch, a weapon release button, a trim sw
     )
   - #key("Gun trigger"), #key("Release selected weapon"), #key("Speedbrakes open (hold)") and #key("Speedbrakes close") work the trigger, weapon release button and speed brake switch.
   - The pinky switch down, or the trim switch pressed, runs countermeasure program 1; the pinky switch up runs program 2. The gun trigger's first detent records the HUD while held.
-  - #term("Not modelled"): the trim switch up and down. The jet trims its pitch by itself (@flight-controls); the roll trim has its keys.
+  - #key("Roll trim left"), #key("Roll trim right"), #key("Pitch trim nose up") and #key("Pitch trim nose down") work the trim switch (@flight-controls).
 ]

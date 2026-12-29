@@ -130,7 +130,8 @@ func keys(fe: Control) -> void:
 	# fight's knock it off (261; docs/controls.md): 236 (the count stayed 227 here); then the MFDs' SYM (262 / 263):
 	# 238. Then the F-15I's and later keys (the count stayed 238 here), and the pilot's body off took its two keys
 	# (records 192 / 193) out of the list: 284.
-	check(listed == 284, "keys: 284 commands listed, one head-look set (%d)" % listed)
+	# The F-15s' CAS and gear panels (320-322), the pitch trim, the seat lever and the standby cage (323-326): 287.
+	check(listed == 287, "keys: 287 commands listed, one head-look set (%d)" % listed)
 	check(
 		not ks.records_of("flight").has(23) and ks.records_of("flight").has(200) and ks.records_of("weapons").has(206),
 		"keys: no drag chute; the speedbrakes and the GPS bomb's keys listed"

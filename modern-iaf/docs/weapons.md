@@ -573,7 +573,7 @@ a dud; a GBU-12 in CCRP with the Litening slaved and LASER ARM leaves by itself 
 
 ## 10. The F-15I Ra'am's stations and stores
 
-The F-15I uses §9's release computer under the F-15E's names (CDIP, AUTO, DIRECT, MANUAL) for its laser bomb
+The F-15I uses §9's release computer under the F-15E's names (CDIP, AUTO, DIRECT, MANUAL, LADD) for its laser bomb
 ([../../docs/f15i.md](../../docs/f15i.md) §4.5 "A/G delivery modes").
 
 The Ra'am's stores are data on its unit record (`data/db/units/f15i.json`) over the shared stores code, as the

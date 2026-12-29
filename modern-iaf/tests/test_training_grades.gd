@@ -48,7 +48,10 @@ func run() -> void:
 	check(course is Dictionary and course.phases.size() == 8, "the Sufa's course: eight phases")
 	check(JSON.parse_string(IafTraining.course("f15")) == null, "no course for a jet without one")
 	var e = JSON.parse_string(IafTraining.check_ride_emergency("f16i", "pattern.check", 5))
-	check(e is Dictionary and String(e.id) in ["engine_fire_roll", "engine_fire", "flameout"], "check ride 2: %s" % e)
+	check(
+		e is Dictionary and String(e.id) in ["engine_fire_start", "engine_fire_roll", "engine_fire", "flameout"],
+		"check ride 2: %s" % e
+	)
 	check(JSON.parse_string(IafTraining.check_ride_emergency("f16i", "ground.check", 5)) == null, "check ride 1: none")
 	# A lesson's record in the logbook: its best attempt, the next lesson.
 	var lesson := {"pass": true, "grade": "marginal", "lesson": "ground.cockpit", "plane": "f16i"}

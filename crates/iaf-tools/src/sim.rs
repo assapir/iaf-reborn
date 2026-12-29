@@ -981,7 +981,7 @@ fn mission_failures(f: &File, unit: &File) -> Result<()> {
         let on = x["on"].as_str().unwrap_or("time");
         ensure!(
             When::parse(on, x["value"].as_f64().unwrap_or(0.0)).is_some(),
-            "{}: failures[{k}]: \"on\" is \"time\", \"takeoff_roll\", \"takeoff_roll_s\" or \"airborne\", not \"{on}\"",
+            "{}: failures[{k}]: \"on\" is \"time\", \"takeoff_roll\", \"takeoff_roll_s\", \"engine_start\" or \"airborne\", not \"{on}\"",
             f.name
         );
         let systems = jet.map_or(iaf_flight::sixdof::jets::Systems::F16, |j| j.systems);

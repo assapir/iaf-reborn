@@ -2,7 +2,7 @@
 
 use crate::world::{get, num, vec3, vector3};
 use godot::prelude::*;
-use iaf_avionics::stores::{self, Category, STATIONS, Station, Stores, Weapon};
+use iaf_avionics::stores::{self, Category, Hang, STATIONS, Station, Stores, Weapon};
 
 /// A station index from GDScript (negative → none).
 fn idx(i: i64) -> usize {
@@ -156,6 +156,13 @@ impl IafStores {
         self.stores.order = order.as_slice().iter().filter_map(|&i| usize::try_from(i).ok()).collect();
     }
 
+    /// Whether the store about to leave station `i` stays on it, with the flight's release failure `hang`
+    /// (IafFlight.failures `hang_store`): 0 none, 1 a jettison frees it, 2 nothing does.
+    #[func]
+    fn hold(&mut self, i: i64, hang: i64, jettison: bool) -> bool {
+        self.stores.hold(idx(i), [Hang::No, Hang::Freed, Hang::Stuck][hang.clamp(0, 2) as usize], jettison)
+    }
+
     #[func]
     fn fired(&mut self, i: i64) {
         self.stores.fired(idx(i));
@@ -200,7 +207,7 @@ impl IafStores {
     }
 
     /// {counts [14] (−1 none), unlimited [14], last_fired, releases, unlimited_all, fm_mass, fm_di_left, fm_di_right,
-    /// has_tank, tank_fuel, tank_fuel_centre, roll_moment, tank_moment}.
+    /// has_tank, tank_fuel, tank_fuel_centre, roll_moment, tank_moment, hung (the station of a hung store, −1 none)}.
     #[func]
     fn state(&self) -> VarDictionary {
         let s = &self.stores;
@@ -212,7 +219,7 @@ impl IafStores {
             "releases" => s.releases() as i64, "unlimited_all" => s.unlimited(), "fm_mass" => load.mass,
             "fm_di_left" => load.di_left, "fm_di_right" => load.di_right, "has_tank" => s.has_tank(),
             "tank_fuel" => s.tank_fuel(), "tank_fuel_centre" => s.tank_fuel_centre(), "roll_moment" => s.roll_moment(),
-            "tank_moment" => s.tank_moment(),
+            "tank_moment" => s.tank_moment(), "hung" => s.hung().map_or(-1, |i| i as i64),
         }
     }
 }

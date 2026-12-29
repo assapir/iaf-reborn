@@ -1660,13 +1660,15 @@ func _drop_stations(list: Array, rack: bool) -> void:
 		var t: int = stores.type_of(i)
 		var is_tank: bool = "LB" in stores.name_of(i)
 		while stores.displayed(i) > 0:
+			if _hangs(i, true):
+				break
 			_drop_store(i, _jettison_aim(t), true)
 			if is_tank:
 				stores.jettisoned(i)
 				tank = true
 			else:
 				stores.fired(i)
-		if rack:
+		if rack and stores.hung != i:
 			stores.jettison_rack(i)
 			_racks_gone[i] = true
 	if tank:
@@ -1747,6 +1749,8 @@ func _jettison_bombs() -> void:
 		if not t in [500, 510, 650]:
 			continue
 		while stores.displayed(i) > 0:
+			if _hangs(i, true):
+				break
 			var n := [bombs.size(), guided.size(), gps_bombs.size()]
 			_drop_store(i, _jettison_aim(t))
 			# Jettisoned, not released: its burst is no hit in the combat logbook.
@@ -1759,6 +1763,21 @@ func _jettison_bombs() -> void:
 	bombs_jettisoned = true
 	_push_stores()
 	_update_store_nodes()
+
+
+## Ours: station i's store hangs (the flight's failure `hung_store`, failures.rs; training.md §15) and stays on the jet;
+## a `jettison` may free it.
+func _hangs(i: int, jettison := false) -> bool:
+	if host.flight == null or not host.flight.has_method("set_hung_store"):
+		return false
+	var was: int = stores.hung
+	var stays: bool = stores.hold(i, int(host.flight.failures().get("hang_store", 0)), jettison)
+	if stays and was < 0:
+		# The recording's `hung`, with the bombs of its name that can still leave (training.rs no_bomb_left).
+		var left: int = stores.total(stores.type_of(i), stores.name_of(i)) - 1
+		_combat_event({"event": "hung", "weapon": stores.name_of(i), "left": left})
+	host.flight.set_hung_store(stores.hung >= 0)
+	return stays
 
 
 ## FUN_004d7260: the store's _fireEndVec (0, 500, 0) in body axes from the jet, on the terrain.
@@ -2662,6 +2681,8 @@ func _ripple_tick() -> void:
 	# A pair leaves together: both counts drop before the one push, so the flight model sees no lopsided moment.
 	# Each GPS bomb of a pair gets its own coordinates (PRE: its own target, else its station's).
 	for k in pulse:
+		if t != 560 and _hangs(k):
+			continue
 		_drop_store(k, gps_aim(aim, k)[0] if gps else aim)
 		if delivery_on() and not f15e_delivery:
 			_arm_fuze(t)
@@ -4236,6 +4257,7 @@ func _publish() -> void:
 		"master": master,
 		"stations": list,
 		"selected": stores.cur,
+		"hung": stores.hung,
 		"name": stores.current_name(),
 		"type": t,
 		"total": stores.total(t, stores.current_name()),

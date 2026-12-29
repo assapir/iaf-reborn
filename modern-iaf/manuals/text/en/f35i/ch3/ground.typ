@@ -16,7 +16,12 @@ The #jet.short's start is three selections in order: battery, #term("IPP"), engi
 
 #open-proc The cockpit has the parts such a procedure would use: the #row("lamp_eng_fire_0") light, which is also a push-button, #row("IPP_EMER_OFF") under its #row("IPP_EMER_OFF_GUARD"), and #ctl("CANOPY") (their use is inferred from their names).
 
-#in-sim[A push on #row("lamp_eng_fire_0") #then[fires the extinguisher], as #key("Extinguish engine fire") does (one charge). #row("IPP_EMER_OFF"), its guard lifted by the first click #then[shuts the IPP down.]]
+#in-sim[
+  - A set engine fire can come once the engine runs on the ground #then[ENG FIRE lights on the panel and on the ICAWS format, and "Warning" sounds.] #key("Throttle OFF (engine shutdown)") #then[puts it out after 15 seconds.] At IDLE it burns on #then[and the engine fails after two minutes.] The times are the sim's own.
+  - A push on #row("lamp_eng_fire_0") #then[fires the extinguisher], as #key("Extinguish engine fire") does (one charge); it works on a fire after a hit.
+  - #row("IPP_EMER_OFF"), its guard lifted by the first click #then[shuts the IPP down.]
+  - #term("Not modelled"): leaving the jet.
+]
 
 === Ice at the intake <emergency-ice>
 #state("none")

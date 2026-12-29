@@ -5,7 +5,7 @@
 //! M5 the markpoints, B the base). `f15.rs` hands these pages here.
 
 use super::f15::{Air, F15Page, ROWS, row};
-use super::{Effect, FT, MARK_FIRST, NM, Nav, STATIONS, Stpt, Ufc, deg_min, parse_deg_min, parse_hms};
+use super::{Effect, FLIGHT, FT, MARK_FIRST, NM, Nav, STATIONS, Stpt, Ufc, deg_min, parse_deg_min, parse_hms};
 use crate::frame::{utm36n, utm36n_geo};
 use crate::ins::{Align, Fix, InsNav, PpSource, Truth, fix_text};
 
@@ -294,6 +294,9 @@ impl Ufc {
 
     /// The TACAN program's station for the channel tuned, with the true station's position (UTM m): (stored, true).
     fn tcn_station(&self) -> Option<(TcnStn, [f64; 2], [f64; 2])> {
+        if self.tcn_mode == 2 {
+            return None; // another aircraft gives no position
+        }
         let p = self.f15.nav.tcn.iter().flatten().find(|s| s.chan == self.tcn_chan && s.y == self.tcn_y)?;
         let s = STATIONS.iter().find(|s| s.channel == self.tcn_chan && s.y_band == self.tcn_y)?;
         Some((*p, utm36n(p.lon, p.lat), utm36n(s.lon, s.lat)))
@@ -463,7 +466,8 @@ impl Ufc {
                 if let Some((name, b, d)) = self.tacan(nav) {
                     let rng = if d > 0.0 { format!("/{:.1}", d / NM) } else { String::new() };
                     r[2] = row(&m(1, "T-R"), &name.chars().take(11).collect::<String>());
-                    r[3] = row(&m(0, "REC"), &format!("{:03}{rng}", b.round() as i64 % 360));
+                    let brg = if name == FLIGHT { "---".into() } else { format!("{:03}", b.round() as i64 % 360) };
+                    r[3] = row(&m(0, "REC"), &format!("{brg}{rng}"));
                 }
             }
             F15Page::TcnProg => {

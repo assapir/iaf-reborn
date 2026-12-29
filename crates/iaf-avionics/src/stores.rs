@@ -214,15 +214,58 @@ pub struct Stores {
     /// gauge shows at EXT CTR.
     tank_fuel_centre: f64,
     load: Load,
+    /// Ours: the station whose store hangs ([`Self::hold`]), and that this jet has had its hung store.
+    hung: Option<usize>,
+    hung_once: bool,
+}
+
+/// Ours: a release failure waiting for, or holding, a store (iaf-flight `Failure::HungStore`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Hang {
+    /// Every store leaves.
+    #[default]
+    No,
+    /// The next bomb hangs; a jettison frees it.
+    Freed,
+    /// The next bomb hangs, and no jettison frees it.
+    Stuck,
 }
 
 impl Stores {
+    /// Whether the store about to leave station `i` stays on it: with a release failure `hang` the first store released
+    /// hangs, once, until a jettison frees it ([`Hang::Freed`]); its rack's other stores still leave.
+    pub fn hold(&mut self, i: usize, hang: Hang, jettison: bool) -> bool {
+        if self.hung == Some(i) {
+            if jettison && hang != Hang::Stuck {
+                self.hung = None;
+            }
+            return self.hung.is_some() && self.displayed(i) <= 1;
+        }
+        if hang == Hang::No || jettison || self.hung_once {
+            return false;
+        }
+        (self.hung, self.hung_once) = (Some(i), true);
+        true
+    }
+
+    /// The station whose store hangs.
+    pub fn hung(&self) -> Option<usize> {
+        self.hung
+    }
+
+    /// Station `i` can release one more `w`.
+    fn has(&self, i: usize, w: &Weapon) -> bool {
+        let stays = i64::from(self.hung == Some(i));
+        self.station(i).is_some_and(|s| s.same_weapon(w) && s.displayed() > stays)
+    }
+
     /// The stations (`FUN_004b7ea3` → `FUN_0053b580` → `FUN_0053c1f0`): None = no station (a count of 0 or an unknown
     /// weapon).
     pub fn setup(&mut self, stations: [Option<Station>; STATIONS]) {
         self.stations = stations;
         self.cur = 0;
         self.just_fired = false;
+        self.hung = None;
         self.set_unlimited(self.unlimited);
         self.init_weight_drag();
     }
@@ -367,8 +410,11 @@ impl Stores {
         {
             return Some(best);
         }
-        if self.current().is_some() {
-            return Some(self.cur);
+        if let Some(s) = self.current() {
+            // Ours: past a hung store, another station of the same weapon.
+            let other =
+                (self.hung == Some(self.cur)).then(|| (0..STATIONS).find(|&i| self.has(i, &s.weapon))).flatten();
+            return Some(other.unwrap_or(self.cur));
         }
         (0..11).find(|&i| self.station(i).is_some())
     }
@@ -377,7 +423,7 @@ impl Stores {
     /// store, its mirror on the other wing instead when that holds rounds. None without a sequence.
     fn sequenced(&self, pairs: bool) -> Option<usize> {
         let w = &self.current()?.weapon;
-        let has = |i: usize| self.station(i).is_some_and(|s| s.same_weapon(w) && s.displayed() > 0);
+        let has = |i: usize| self.has(i, w);
         let first = *self.order.iter().find(|&&i| has(i))?;
         let last_same = self.just_fired && self.station(self.last_fired).is_some_and(|s| s.same_weapon(w));
         let mirror = (self.last_fired < PYLONS && self.last_fired != 4).then(|| PYLONS - 1 - self.last_fired);
@@ -388,7 +434,7 @@ impl Stores {
     fn farthest_same(&self) -> Option<usize> {
         let w = &self.current()?.weapon;
         (0..10)
-            .filter(|&i| self.station(i).is_some_and(|s| s.same_weapon(w) && s.displayed() > 0))
+            .filter(|&i| self.has(i, w))
             .filter(|&i| i != self.last_fired)
             .max_by_key(|&i| (i.abs_diff(self.last_fired), std::cmp::Reverse(i)))
     }
@@ -400,7 +446,7 @@ impl Stores {
     /// else the station whose store leaves the lateral moment nearest 0 (ties: the lowest index). Empty without rounds.
     pub fn real_pulse(&mut self, pairs: bool) -> Vec<usize> {
         let Some(w) = self.current().map(|s| s.weapon.clone()) else { return Vec::new() };
-        let has = |i: usize| self.station(i).is_some_and(|s| s.same_weapon(&w) && s.displayed() > 0);
+        let has = |i: usize| self.has(i, &w);
         let mirror = |i: usize| (i < PYLONS && i != 4).then(|| PYLONS - 1 - i);
         let last_same = |st: &Self| st.just_fired && st.station(st.last_fired).is_some_and(|s| s.same_weapon(&w));
         // The next station in the jet's sequence that holds rounds, with its mirror when that holds rounds too.
@@ -895,6 +941,44 @@ mod tests {
         };
         assert_eq!(run(&mut raam(), true), [vec![2, 6], vec![4], vec![3, 5], vec![1, 7]]);
         assert_eq!(run(&mut raam(), false), [[2], [6], [4], [3], [5], [1], [7]]);
+    }
+
+    #[test]
+    fn a_hung_store_is_passed_over_until_a_jettison_frees_it() {
+        for hang in [Hang::Freed, Hang::Stuck] {
+            let mut s = six_singles();
+            let before = s.stations().map(|(_, s)| s.count).sum::<f64>();
+            let first = s.real_pulse(false)[0];
+            assert!(!s.hold(first, Hang::No, false) && s.hung().is_none(), "no failure: it leaves");
+            assert!(s.hold(first, hang, false) && s.hung() == Some(first), "it hangs");
+            // Every other store leaves; the hung one is never picked, single or in a pair.
+            let mut left = 0;
+            while let Some(&i) = s.real_pulse(left % 2 == 0).first() {
+                assert!(i != first && s.next_station() != Some(first) && !s.hold(i, hang, false), "{i}");
+                s.fired(i);
+                left += 1;
+            }
+            assert_eq!(left as f64, before - 1.0);
+            assert!(s.roll_moment().abs() > 1.0, "its weight stays on its wing");
+            assert!(s.real_pulse(false).is_empty() && s.hold(first, hang, false), "another press leaves it there");
+            assert_eq!(s.hold(first, hang, true), hang == Hang::Stuck, "the jettison");
+            assert_eq!(s.hung().is_none(), hang == Hang::Freed);
+        }
+        // On a rack of three the two others leave, by the release or with a jettison that does not free it.
+        let mut s = Stores { player: true, ..Stores::default() };
+        s.setup(std::array::from_fn(|i| (i == 2).then(|| st(500, "MK-82", 3.0).unwrap())));
+        s.cur = 2;
+        assert!(s.hold(2, Hang::Stuck, false));
+        for jettison in [false, true] {
+            assert!(s.real_pulse(false) == [2] && !s.hold(2, Hang::Stuck, jettison));
+            s.fired(2);
+        }
+        assert!(s.real_pulse(false).is_empty() && s.hold(2, Hang::Stuck, true) && s.displayed(2) == 1);
+        // The plain release (no sequence): the selection's next station is another one of the same bomb.
+        let mut s = six_singles();
+        s.cur = 1;
+        assert!(s.hold(1, Hang::Stuck, false));
+        assert!(s.fire_station().is_some_and(|i| i != 1), "{:?}", s.next_station());
     }
 
     #[test]

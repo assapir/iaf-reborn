@@ -92,6 +92,8 @@ const JET_SWITCHES := [
 	["cc_reset", "", []],  # the F-15s' central computer
 	["ramp_l", "L INLET RAMP ", ["AUTO", "EMERG"]],
 	["ramp_r", "R INLET RAMP ", ["AUTO", "EMERG"]],
+	["seat_arm", "Seat safety lever ", ["LOCKED", "ARMED"]],  # the F-15s' (their models have no lever: keys only)
+	["sby_cage", "", []],  # their standby attitude's knob, held out
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the
@@ -2826,13 +2828,22 @@ var _route_offset := Vector2.ZERO
 ## along the flight path within 10 NM (inferred: the HUD mark cue starts on the flight path marker). Also the airborne
 ## UHF transmitters the F-15I's ADF points at (IafUfc.adf, docs/f15i.md §4.4): the Eitam and the tanker, while flying.
 func mark_points() -> Dictionary:
-	var out := {"fcr_at": null, "tgp_at": null, "hud_at": null, "awacs_at": null, "tanker_at": null}
+	var out := {"fcr_at": null, "tgp_at": null, "hud_at": null, "awacs_at": null, "tanker_at": null, "mate_at": null}
 	var to_ft := func(w: Vector3) -> Vector3: return Vector3(w.x, w.y, w.z / 0.3048)
 	var eitam: Node = ai.get_node_or_null("Eitam") if ai != null else null
 	if eitam != null and eitam.ent.get("world") is Vector3 and int(eitam.ent.get("state", 0)) < 3:
 		out.awacs_at = to_ft.call(eitam.ent.world)
 	if tanker != null and tanker.ent.get("world") is Vector3 and int(tanker.ent.get("state", 0)) < 3:
 		out.tanker_at = to_ft.call(tanker.ent.world)
+	# The nearest other jet of the flight: its TACAN's distance in A/A.
+	var here: Vector2 = cockpit.state.world
+	for m in ai.flight_members() if ai != null else []:
+		var e: Dictionary = m[1]
+		if e.get("world") is Vector3 and int(e.get("state", 0)) < 3 and not is_same(e, runtime.player_entity()):
+			var w: Vector3 = to_ft.call(e.world)
+			var was = out.mate_at
+			if was == null or here.distance_to(Vector2(w.x, w.y)) < here.distance_to(Vector2(was.x, was.y)):
+				out.mate_at = w
 	var rd: Dictionary = cockpit.radar
 	if rd.get("designated", false) and rd.get("desig") is Vector3:
 		out.fcr_at = to_ft.call(rd.desig)
@@ -3329,6 +3340,11 @@ func _update_indicators(delta: float) -> void:
 		if flaps_timer <= 0.0:
 			flaps_state = 2 if flaps > 0.0 else 0
 	cockpit.gear_legs = gear_legs
+	# A leg down and locked whose light says it is not (IafFlight.failures `unsafe_leg`).
+	var bad := int(flight.failures().get("unsafe_leg", -1)) if flight != null and flight.has_method("failures") else -1
+	if bad >= 0 and gear_legs[bad] == 2:
+		cockpit.gear_legs = gear_legs.duplicate()
+		cockpit.gear_legs[bad] = 1
 	cockpit.flaps_state = flaps_state
 	cockpit.gear_handle_down = gear_down
 	cockpit.indicators[5] = speed_brake_out()  # the air brake light
@@ -5896,12 +5912,15 @@ func _modes_text() -> String:
 	return "ORIGINAL" if t.is_empty() else " ".join(t)
 
 
-## Ours: the roll trim on the info line while it is off centre, e.g. "  TRIM L 20%".
+## Ours: the trims on the info line while they are off centre, e.g. "  TRIM L 20.0% UP 3.0%".
 func _trim_text() -> String:
-	var t: float = flight.roll_trim() if flight != null else 0.0
-	if absf(t) < 0.0005:
+	if flight == null:
 		return ""
-	return "  TRIM %s %.1f%%" % ["R" if t > 0.0 else "L", absf(t) * 100.0]
+	var out := ""
+	for t in [[flight.roll_trim(), "R", "L"], [flight.pitch_trim(), "UP", "DN"]]:
+		if absf(t[0]) >= 0.0005:
+			out += " %s %.1f%%" % [t[1] if t[0] > 0.0 else t[2], absf(t[0]) * 100.0]
+	return "" if out == "" else "  TRIM" + out
 
 
 ## Scripted stick / rudder for tests (held until changed).
@@ -5939,8 +5958,9 @@ var speed_brake_sw := 0
 var _speed_brake_deg := 0.0
 ## The 6-DoF speedbrakes' full opening, deg (crates/iaf-flight sixdof/fcs.rs: 0 to 60): the drawn model's full opening.
 const SPEED_BRAKE_FULL_DEG := 60.0
-## The roll trim key's way (-1 left, 1 right) and the MPO key held (commands 230 / 231).
+## The trim keys' way (roll -1 left, 1 right; pitch -1 nose down, 1 up) and the MPO key held (commands 230 / 231).
 var _trim_key := 0.0
+var _pitch_trim_key := 0.0
 var _mpo_key := false
 
 ## Ours, Modern IAF: the cockpit control a switch key works, by its "system" (cockpit3d_controls.gd has_system), as
@@ -5979,6 +5999,7 @@ func _switch_key(cmd: Array) -> void:
 				speed_brake_sw = p1
 		230:
 			_trim_key = p1
+			_pitch_trim_key = float(cmd[2])
 		231:
 			_mpo_key = p1 != 0
 		293:
@@ -6079,7 +6100,7 @@ func f15_ap_frame() -> void:
 	var lost := steer != 0 and steer != 2
 	if steer == 0 and cockpit.ufc != null:
 		var tcn: Dictionary = cockpit.ufc.tacan(cockpit.ufc_nav())
-		lost = tcn.is_empty()
+		lost = tcn.is_empty() or bool(tcn.get("aa", false))
 		if not lost:
 			bearing = fposmod(float(tcn.bearing) - north, 360.0)
 	if lost:
@@ -6193,6 +6214,8 @@ func _read_controls(delta: float) -> void:
 	var ap_on: bool = autopilot != null and autopilot.mode != 0
 	if trim != 0.0 and flight != null and not ap_on:
 		flight.trim_roll(trim, delta)
+	if _pitch_trim_key != 0.0 and flight != null and not ap_on:
+		flight.trim_pitch(_pitch_trim_key, delta)
 	# Ours, the 6-DoF only (the original model has neither; modern-iaf/docs/flight-model.md §9.11): Alt + M held is the
 	# MANUAL PITCH override, Alt + S flips the STORES CONFIG switch CAT I / CAT III. With the keys in the table
 	# (_own_keys_in_table) their records' keys do it, and the SPD BRK switch works the speed brakes (not while they
@@ -6304,6 +6327,10 @@ func _on_landed() -> void:
 ## Nothing is shown or said per press.
 func _eject_key() -> void:
 	if ejected or crashed or not _can_eject():
+		return
+	if flight != null and flight.switch("seat_arm") == 0:
+		var key: String = keys.record_key_name(325, Settings.key_bindings)
+		_cockpit_note("The seat's safety lever is LOCKED (%s)" % key)
 		return
 	var now := _sim_time
 	if now - _eject_last >= EJECT_KEY_WINDOW:

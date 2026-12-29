@@ -38,5 +38,6 @@ Later jets breathe from an oxygen concentrator (#term("MSOGS")), which takes the
   - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") forward closes and locks it, aft opens it. The CAN UNLKD light, over the right #term("MPD"), is on until the canopy is closed and locked. #row("CANOPY_JETT") pulled throws it off, only while it is closed and locked.
   - *Seat height.* #row("SEAT_ADJUST") held UP or DN moves the seat, and your eye with it, up or down: 5 inches in all, from the middle of the travel at the start.
   - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects both seats: the rear leaves first, the front 0.4 seconds later, as with the command selector valve at AFT INITIATION.
-  - *#term("Not modelled").* The seat's modes, its safety lever and the command selector valve's other positions; the canopy's seal and the accumulator. The oxygen system is in @ecs.
+  - *Safety lever.* #key("Seat safety lever LOCKED / ARMED (F-15C, F-15I)") moves it, and a note says where it stands. The jet starts cold with it at LOCKED #then[the ejection key and handles do nothing.] Set ARMED before the take-off and LOCKED after the landing. It is at ARMED when you start in flight or with the engines running, and after the start engine command.
+  - *#term("Not modelled").* The seat's modes and the command selector valve's other positions; the canopy's seal and the accumulator. The oxygen system is in @ecs.
 ]

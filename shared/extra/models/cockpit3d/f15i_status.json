@@ -179,7 +179,7 @@
 },
 "BRAKE_HOLD": {
 "status": "works",
-"note": "The parking brake."
+"note": "The holding brake: off by itself with a throttle above IDLE, the weight off the wheels or no electrical power (TO 1F-15E-1 p. 1-23)."
 },
 "FLAP": {
 "status": "works",
@@ -256,8 +256,8 @@
 "note": "SAM (the lower half): the RWR's SAM threat light. The legend's place is the DCS F-15E manual's (second-hand)."
 },
 "wca_2": {
-"status": "partly",
-"note": "OBST, the TO's obstacle caution (a spare in the DCS manual): it lights on the lamp test only."
+"status": "works",
+"note": "OBST, the TO's obstacle caution (a spare in the DCS manual): lit by the terrain following's obstacle fly-up (inferred)."
 },
 "wca_3": {
 "status": "works",
@@ -361,7 +361,7 @@
 },
 "TO_TRIM": {
 "status": "works",
-"note": "Held: the roll trim runs to the take-off position (the T/O TRIM light in the systems' data). The sim has no pitch trim."
+"note": "Held: the pitch, roll and rudder trims run to the take-off position (the T/O TRIM light in the systems' data)."
 },
 "FUEL_CFT": {
 "status": "works",

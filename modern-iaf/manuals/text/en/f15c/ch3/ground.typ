@@ -3,7 +3,7 @@
 The engines are started one at a time: the #term("JFS") turns the central gearbox, and the gearbox turns one engine through its #term("AMAD") (@secondary-power). The first part of this section is the start's emergencies, the second the ones on the ground with the engines running.
 
 === AMAD fire during start <emergency-amad-start>
-#state("none")
+#state("full")
 
 #idx("AMAD fire")The AMAD FIRE light comes on: steady for a fire, flashing for an overheat. The extinguisher's discharge also shuts the JFS down#to[page 3-2].
 
@@ -11,7 +11,7 @@ The engines are started one at a time: the #term("JFS") turns the central gearbo
 + Fire extinguisher: discharge.
 + Throttles: OFF#to[page 3-2].
 
-#in-sim[#term("Not modelled"): an AMAD fire in the start. One in flight is in @emergency-amad-flight.]
+#in-sim[*A simulated AMAD fire* can come once the first engine runs #then[AMAD FIRE lights and the voice calls it.] #row("lamp_amad_fire") pressed and the extinguisher at DISCHARGE put it out in 3 seconds and stop the JFS; the left generator feeds half of them, so set #row("GEN_L") to OFF if it comes back. One in flight is in @emergency-amad-flight.]
 
 === JFS faults <emergency-jfs>
 #state("part")
@@ -78,15 +78,15 @@ An early drop freezes the RPM and #term("FTIT") gauges at their last reading, wh
 
 
 === Engine fire during start <emergency-fire-start>
-#state("none")
+#state("full")
 
 + The engine's fire light (#row("lamp_eng_fire_0") or #row("lamp_eng_fire_1")): push.
 + If the light stays on: throttle OFF, fire extinguisher discharge, JFS switch OFF#to[page 3-4A].
 
-#in-sim[#term("Not modelled"): a fire in the start. A fire on the take-off roll or in flight is in @emergency-fire.]
+#in-sim[*A simulated fire* can come in the right engine once it runs #then[its fire light comes on and the voice calls it.] #row("lamp_eng_fire_1") pressed cuts its fuel, and the fire goes out 15 seconds after; with the extinguisher at DISCHARGE at once. At IDLE it burns on, and the engine fails after two minutes. A fire on the take-off roll or in flight is in @emergency-fire.]
 
 === Air conditioning on the ground <emergency-ecs-ground>
-#state("none")
+#state("part")
 
 The #term("ECS") light on the ground means that the avionics may lack cooling air. Raise the RPM a few per cent. If the light stays on#to[page 3-5]:
 
@@ -97,10 +97,10 @@ The #term("ECS") light on the ground means that the avionics may lack cooling ai
 
 The jet then shuts its avionics down by itself, and OFF flags show on the airspeed indicator, the altimeter and the vertical speed indicator. If they do not, shut down the other engine too#to[page 3-5].
 
-#in-sim[#term("Not modelled"): a cooling failure on the ground. One in flight is in @emergency-ecs.]
+#in-sim[*A simulated cooling failure* can come once an engine runs #then[ECS comes on, and after 5 minutes the radar fails for good.] One engine shut down #then[the avionics go off by themselves, the displays blank;] the other engine at 73~% RPM brings them back at once. Two minutes after the shutdown the ground crew has restored the cooling #then[ECS stays off, and the engine can be started again] (the two minutes and the repair are the sim's own). One in flight is in @emergency-ecs. #term("Not modelled"): the OFF flags on the instruments, and the few per cent of RPM that can end the light with both engines running.]
 
 === Loss of brakes <emergency-brakes>
-#state("part")
+#state("full")
 
 #idx("Loss of brakes")The brakes can fail with the anti-skid, with the brakes themselves, or with the loss of the utility system's circuit A. The ANTI-SKID light may stay off with an anti-skid fault. Above 100~kt little deceleration is felt even with good brakes, so aerobrake first#to[page 3-6].
 
@@ -118,7 +118,7 @@ The accumulator holds enough pressure to stop the jet. One steady pressure uses 
   - *Brakes damaged* by a hit #then[the wheel brakes do nothing.] With circuit A lost #then[the brakes and the steering work only with #row("EMER_BRAKE") pulled.]
   - *#row("ANTI_SKID")* at PULSER brakes less; at OFF a hard pedal locks the wheels.
   - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with half of it gone (the number is inferred).
-  - *#term("Not modelled").* The paddle switch's part.
+  - *The paddle switch.* #key("Paddle switch: autopilot interrupted (hold)") on the ground takes the nose wheel steering off; with #row("EMER_BRAKE") pulled it gives the steering all of the accumulator's pressure. The handle alone, without the utility pressure, steers at half (the share is inferred).
 ]
 
 === Loss of directional control <emergency-directional>

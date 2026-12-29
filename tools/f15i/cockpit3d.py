@@ -610,7 +610,7 @@ def main_panel(mats):
     # (430-452) of 1420 x 950), the first and third dark. P1's pitch, the row 2 px right of it to clear the UFC's side
     # plate. The words are FO-3's; AI over SAM is one split lens.
     for k, (x, lights) in enumerate(((732, (("rwr_ai", "AI"), ("rwr_sam", "SAM"))), (750.5, (("low_alt", "LOW|ALT"),)),
-                                     (769, (("wca_spare", "OBST"),)), (787.5, (("tf_fail", "TF|FAIL"),)),
+                                     (769, (("obst", "OBST"),)), (787.5, (("tf_fail", "TF|FAIL"),)),
                                      (806, (("canopy", "CAN|UNLKD"),)))):
         pbox(fo3(x, 604, 0.004, "M0"), f"wca_housing_{k}", 0, 0, 18.5 * px, 21 * px, 0.0, 0.004, mats.hatg, bevel=0.001)
         for half, (key, words) in enumerate(lights):
@@ -1024,9 +1024,9 @@ def adi(m, r, mats, case=True):
     kit.box("ADI_wings", tuple(m @ Vector((0, 0, 0.016))), (r * 1.1, 0.0016, 0.0016), mats.needle, bevel=0)
     f35.placed(m, lambda: kit.box("ADI_wings_dot", (0, 0, 0.0165), (0.003, 0.003, 0.0016), mats.needle, bevel=0))
     anim("ADI_ball", parts, c,
-         [{"prop": "orientation/roll-deg", "centre": [0, 0, 0], "axis": face_axis(m, (0, 0, -1)), "factor": 1.0,
+         [{"prop": "f15/standby/roll-deg", "centre": [0, 0, 0], "axis": face_axis(m, (0, 0, -1)), "factor": 1.0,
            "offset": 0.0},
-          {"prop": "orientation/pitch-deg", "centre": [0, 0, 0], "axis": face_axis(m, (1, 0, 0)), "factor": 1.0,
+          {"prop": "f15/standby/pitch-deg", "centre": [0, 0, 0], "axis": face_axis(m, (1, 0, 0)), "factor": 1.0,
            "offset": 0.0}])
 
 

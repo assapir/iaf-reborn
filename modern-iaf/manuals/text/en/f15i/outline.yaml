@@ -23,10 +23,10 @@ chapters:
   - {id: fuel, title: Fuel system, sim: full, file: f15i/ch1/fuel.typ}
   - {id: electrical, title: Electrical system, sim: part, file: f15i/ch1/electrical.typ}
   - {id: hydraulic, title: Hydraulic system, sim: full, file: f15i/ch1/hydraulic.typ}
-  - {id: gear, title: "Landing gear, brakes, steering and hook", sim: part, file: f15i/ch1/gear.typ}
-  - {id: flight-controls, title: "Flight controls, flaps and speed brake", sim: part, file: f15i/ch1/flight-controls.typ}
+  - {id: gear, title: "Landing gear, brakes, steering and hook", sim: full, file: f15i/ch1/gear.typ}
+  - {id: flight-controls, title: "Flight controls, flaps and speed brake", sim: full, file: f15i/ch1/flight-controls.typ}
   - {id: ows, title: Overload warning system, sim: part, file: f15i/ch1/ows.typ}
-  - {id: warnings, title: "Warning, caution and advisory lights", sim: part, file: f15i/ch1/warnings.typ}
+  - {id: warnings, title: "Warning, caution and advisory lights", sim: full, file: f15i/ch1/warnings.typ}
   - {id: avionics-core, title: "Central computer and built-in test", sim: full, file: f15i/ch1/avionics-core.typ}
   - {id: instruments, title: Flight instruments, sim: part, file: f15i/ch1/instruments.typ}
   - {id: lighting, title: Lighting, sim: part, file: f15i/ch1/lighting.typ}
@@ -69,21 +69,21 @@ chapters:
   - {id: handling-general, title: "Handling with the control augmentation system", sim: full, file: f15i/ch5/general.typ}
   - {id: handling-high-aoa, title: "Stalls, departures and spins", sim: part, file: f15i/ch5/high-aoa.typ}
   - {id: handling-stores, title: "Flight with asymmetric loads", sim: full, file: f15i/ch5/stores.typ}
-  - {id: handling-special, title: "Negative g, low-altitude high-speed and single-engine flight", sim: part, file: f15i/ch5/special.typ}
+  - {id: handling-special, title: "Negative g, low-altitude high-speed and single-engine flight", sim: full, file: f15i/ch5/special.typ}
   - {id: handling-performance, title: "Performance", sim: full, file: f15i/ch5/performance.typ}
 - id: avionics
   title: Weapons and avionics
   intro: "Each control and display, then each weapon's employment procedure. The controls, the displays, the HUD, the radios and the navigation are the F-15E's, from its public flight manual; that the Ra'am's are the same is inferred. The radar, the pods, the electronic warfare and the weapons are in the avionics manual, TO 1F-15E-34-1-1, which is not public: those sections hold what other sources say, and mark the rest open."
   sections:
-  - {id: hotas, title: The stick and throttle switches, sim: part, file: f15i/ch6/hotas.typ}
+  - {id: hotas, title: The stick and throttle switches, sim: full, file: f15i/ch6/hotas.typ}
   - {id: displays, title: The multipurpose displays, sim: part, file: f15i/ch6/displays.typ}
   - {id: ufc, title: The upfront controls, sim: full, file: f15i/ch6/ufc.typ}
   - {id: hud, title: The head-up display, sim: full, file: f15i/ch6/hud.typ}
-  - {id: navigation, title: "Navigation: INS, TACAN and ILS", sim: part, file: f15i/ch6/navigation.typ}
+  - {id: navigation, title: "Navigation: INS, TACAN and ILS", sim: full, file: f15i/ch6/navigation.typ}
   - {id: radios, title: "Radios, identification and the interference blanker", sim: part, file: f15i/ch6/radios.typ}
   - {id: radar, title: The radar, sim: part, file: f15i/ch6/radar.typ}
-  - {id: pods, title: The LANTIRN pods, sim: part, file: f15i/ch6/pods.typ}
+  - {id: pods, title: The LANTIRN pods, sim: full, file: f15i/ch6/pods.typ}
   - {id: ew, title: "Electronic warfare and countermeasures", sim: part, file: f15i/ch6/ew.typ}
-  - {id: stores, title: "Stores, master arm and jettison", sim: part, file: f15i/ch6/stores.typ}
+  - {id: stores, title: "Stores, master arm and jettison", sim: full, file: f15i/ch6/stores.typ}
   - {id: aa-weapons, title: "Air-to-air employment: missiles and gun", sim: full, file: f15i/ch6/aa-weapons.typ}
   - {id: ag-weapons, title: "Air-to-ground employment: bombs", sim: part, file: f15i/ch6/ag-weapons.typ}

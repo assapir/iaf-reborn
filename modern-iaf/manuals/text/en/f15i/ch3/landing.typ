@@ -65,7 +65,8 @@ If one or both main gear show unsafe but every leg is seen to be down and looks 
 #in-sim[
   - Damage to the gear #sym.arrow.r *the console says "Gear damage", and the gear stays where it is.* The gear lights show where each leg is.
   - A touchdown that sinks faster than 10 ft a second #sym.arrow.r *gear damage.*
-  - #term("Not modelled"): a leg that is down and shows unsafe, the circuit breaker.
+  - *A simulated unsafe indication* #then[one main leg's green light stays out and the handle's light and tone stay on, with the leg down.] Look at the jet from outside (#key("Chase view")) and pull 2~g with the gear down #then[the light may come: here it does.] Still out: a normal landing with #row("ANTI_SKID") at PULSER or OFF.
+  - #term("Not modelled"): the circuit breaker.
 ]
 
 === Landing gear emergency extension <emergency-gear-extension>

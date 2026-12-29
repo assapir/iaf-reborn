@@ -1563,9 +1563,88 @@ fn baz_holds_attitude_and_altitude() {
 }
 
 #[test]
-fn baz_gear_warning_tone() {
+fn the_ra_ams_holding_brake_lets_go_by_itself() {
+    let raam = jets::by_type("F-15I").unwrap();
+    let mut f = flight(raam, 0.0, 0.0, false);
+    let c = iaf_flight::Controls { throttle: 0.0, brakes: false, gear_down: true, ..f.controls() };
+    f.set_switch("parking_brake", 1);
+    fly_for(&mut f, 1.0, |_| c);
+    assert_eq!(f.switch("parking_brake"), 1, "held at IDLE");
+    fly_for(&mut f, 0.1, |_| iaf_flight::Controls { throttle: 0.1, ..c });
+    assert_eq!(f.switch("parking_brake"), 0, "a throttle above IDLE");
+    let mut f = flight(raam, 3048.0, 300.0 * KT, true);
+    f.set_switch("parking_brake", 1);
+    fly_for(&mut f, 0.1, |f| f.controls());
+    assert_eq!(f.switch("parking_brake"), 0, "the weight off the wheels");
+}
+
+#[test]
+fn the_ra_ams_holding_brake_holds_a_cold_jet_through_its_start() {
+    let mut f = flight(jets::by_type("F-15I").unwrap(), 0.0, 0.0, false);
+    f.start_step("cutoff").ok(); // it answers "shutdown"
+    fly_for(&mut f, 60.0, |f| iaf_flight::Controls { throttle: 0.0, brakes: false, ..f.controls() });
+    f.set_switch("gen_l", 0);
+    f.set_switch("gen_r", 0);
+    fly_for(&mut f, 1.0, |f| f.controls());
+    assert_eq!(f.power(), 0, "a cold jet");
+    f.set_switch("parking_brake", 1);
+    let at = f.body().pos;
+    f.start_engine();
+    fly_for(&mut f, 120.0, |f| iaf_flight::Controls { throttle: 0.0, brakes: false, ..f.controls() });
+    let moved = f.body().pos - at;
+    assert!(f.engines().iter().all(|e| e.running), "both engines run");
+    assert!(moved.x.hypot(moved.y) < 0.5, "{moved:?}");
+    assert_eq!(f.switch("parking_brake"), 1);
+}
+
+#[test]
+fn a_fire_at_the_start_burns_until_the_fuel_is_cut() {
+    for jet in ["F-16", "F-16I", "F-35I", "F-15I", "F-15C"] {
+        let idle = |f: &SixDof| iaf_flight::Controls { throttle: 0.0, brakes: true, ..f.controls() };
+        let mut f = flight(jets::by_type(jet).unwrap(), 0.0, 0.0, false);
+        fly_for(&mut f, 1.0, idle);
+        f.failures.start(Failure::EngineFire);
+        fly_for(&mut f, 60.0, idle);
+        assert!(f.failures.fire(), "{jet}: IDLE does not end it");
+        let mut f = flight(jets::by_type(jet).unwrap(), 0.0, 0.0, false);
+        fly_for(&mut f, 1.0, idle);
+        f.failures.start(Failure::EngineFire);
+        fly_for(&mut f, 3.0, idle);
+        f.start_step("cutoff").ok();
+        fly_for(&mut f, 16.0, idle);
+        assert!(!f.failures.fire(), "{jet}: the throttle at OFF does");
+    }
+}
+
+#[test]
+fn f15_gear_warning_tone() {
+    for jet in ["F-15I", "F-15C"] {
+        let jet = jets::by_type(jet).unwrap();
+        gear_warning_tone(jet);
+        // Low, slow, sinking with the handle up; the same with it down is an approach.
+        let mut f = flight(jet, 1500.0, 170.0 * KT, true);
+        let sink =
+            |f: &SixDof, gear_down| iaf_flight::Controls { throttle: 0.0, gear_down, stick_y: 0.0, ..f.controls() };
+        fly_for(&mut f, 6.0, |f| sink(f, false));
+        assert!(f.gear_warning() && f.gear_tone());
+        fly_for(&mut f, 1.0, |f| sink(f, true));
+        assert!(!f.gear_warning());
+    }
+    // Both generators lost, the Baz's handle up: the warning, level and fast.
     let baz = jets::by_type("F-15C").unwrap();
-    let fast = || flight(baz, 3048.0, 350.0 * KT, true);
+    for failure in [Failure::GenBoth, Failure::GenEpu] {
+        let mut f = flight(baz, 3048.0, 350.0 * KT, true);
+        let c = f.controls();
+        fly_for(&mut f, 1.0, |_| c);
+        assert!(!f.gear_warning());
+        f.failures.start(failure);
+        fly_for(&mut f, 1.0, |_| c);
+        assert!(f.gear_warning() && f.gear_tone(), "{failure:?}");
+    }
+}
+
+fn gear_warning_tone(jet: jets::Jet) {
+    let fast = || flight(jet, 3048.0, 350.0 * KT, true);
     // The handle down: a gear that locks gives no tone, a stuck one gives it after 10 s, until silenced.
     let mut f = fast();
     let down = iaf_flight::Controls { gear_down: true, ..f.controls() };
@@ -1578,16 +1657,6 @@ fn baz_gear_warning_tone() {
     fly_for(&mut f, 2.0, |_| down);
     assert!(f.gear_tone());
     assert!(f.set_switch("tone_sil", 1) && !f.gear_tone(), "silenced");
-    // Both generators lost, the handle up: the warning, level and fast.
-    for failure in [Failure::GenBoth, Failure::GenEpu] {
-        let mut f = fast();
-        let c = f.controls();
-        fly_for(&mut f, 1.0, |_| c);
-        assert!(!f.gear_warning());
-        f.failures.start(failure);
-        fly_for(&mut f, 1.0, |_| c);
-        assert!(f.gear_warning() && f.gear_tone(), "{failure:?}");
-    }
 }
 
 #[test]

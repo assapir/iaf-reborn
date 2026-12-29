@@ -376,12 +376,14 @@ impl CasPanel {
         }))
     }
 
-    /// A step of `dt` s: T/O TRIM held drives the roll trim (`roll_trim`, stick units) to the take-off position, 0, at
+    /// A step of `dt` s: T/O TRIM held drives the roll and pitch trims (stick units) to the take-off position, 0, at
     /// `trim_rate` per s; the BIT runs while its button is held on the ground with the holding brake on (the MPD's AFCS
     /// push left out: the displays are a later slice) and passes with every axis engaged.
-    pub fn step(&mut self, dt: f64, on_ground: bool, holding_brake: bool, roll_trim: &mut f64, trim_rate: f64) {
+    pub fn step(&mut self, dt: f64, on_ground: bool, holding_brake: bool, trims: [&mut f64; 2], trim_rate: f64) {
         if self.to_trim {
-            *roll_trim -= roll_trim.clamp(-trim_rate * dt, trim_rate * dt);
+            for t in trims {
+                *t -= t.clamp(-trim_rate * dt, trim_rate * dt);
+            }
             self.rudder_trim = 10;
         }
         if !on_ground {
@@ -411,8 +413,8 @@ impl CasPanel {
     }
 
     /// The T/O TRIM light: the button held with the trims at the take-off position (p. 1-25).
-    pub fn to_trim_light(&self, roll_trim: f64) -> bool {
-        self.to_trim && roll_trim.abs() < 1e-3
+    pub fn to_trim_light(&self, trims: [f64; 2]) -> bool {
+        self.to_trim && trims.iter().all(|t| t.abs() < 1e-3)
     }
 
     /// The control laws' view ([`Cas`]); `hyd_ok` the ratios' hydraulic pressure, `ari_off` the anti-skid's or the
@@ -784,23 +786,23 @@ mod tests {
         assert!(c.cas(true, false).pitch_emerg && c.cas(true, false).ari_off && c.get("pitch_ratio") == Some(0));
         assert!(CasPanel::default().cas(false, false).roll_emerg, "no hydraulics: mid-range");
         // T/O TRIM drives the roll trim to 0 and lights; the BIT on the ground with the holding brake.
-        let mut trim = 0.3;
+        let (mut trim, mut pitch) = (0.1, -0.3);
         c.set("to_trim", 1);
-        c.step(1.0, true, false, &mut trim, 0.2);
-        assert!((trim - 0.1).abs() < 1e-12 && !c.to_trim_light(trim));
-        c.step(1.0, true, false, &mut trim, 0.2);
-        assert!(c.to_trim_light(trim));
+        c.step(1.0, true, false, [&mut trim, &mut pitch], 0.2);
+        assert!((pitch + 0.1).abs() < 1e-12 && trim == 0.0 && !c.to_trim_light([trim, pitch]), "the pitch still off");
+        c.step(1.0, true, false, [&mut trim, &mut pitch], 0.2);
+        assert!(c.to_trim_light([trim, pitch]));
         c.set("rud_trim", 20);
         assert_eq!((c.get("rud_trim"), c.trim_pedal()), (Some(20), RUDDER_TRIM_PEDAL));
         c.set("to_trim", 1);
-        c.step(0.1, true, false, &mut trim, 0.2);
+        c.step(0.1, true, false, [&mut trim, &mut pitch], 0.2);
         assert_eq!(c.trim_pedal(), 0.0, "T/O TRIM centres it");
         c.set("cas_bit", 1);
-        c.step(0.1, true, false, &mut trim, 0.2);
+        c.step(0.1, true, false, [&mut trim, &mut pitch], 0.2);
         assert_eq!(c.bit, 0, "holding brake off");
-        c.step(0.1, true, true, &mut trim, 0.2);
+        c.step(0.1, true, true, [&mut trim, &mut pitch], 0.2);
         for _ in 0..300 {
-            c.step(0.1, true, true, &mut trim, 0.2);
+            c.step(0.1, true, true, [&mut trim, &mut pitch], 0.2);
         }
         assert_eq!(c.bit, 2);
     }

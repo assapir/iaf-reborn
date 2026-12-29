@@ -537,7 +537,7 @@
 },
 "TO_TRIM": {
 "status": "works",
-"note": "Held: the roll trim runs to the take-off position (the T/O TRIM light in the systems' data). The sim has no pitch trim."
+"note": "Held: the pitch, roll and rudder trims run to the take-off position (the T/O TRIM light in the systems' data)."
 },
 "BAZ_FREQ_KNOB": {
 "status": "moves",

@@ -323,6 +323,10 @@
     {"index": 319, "group": "flight", "label": {"en": "MASTER CAUTION (held; F-15I: with the castle switch, moves the MPD cautions)", "he": "MASTER CAUTION (בלחיצה; F-15I: יחד עם Castle, העברת התרעות ה-MPD)"}, "key": "Ctrl + Alt + A", "joystick": -1, "press": [327, 1, -1], "release": [327, 0, -1], "shown": true},
     {"index": 320, "group": "flight", "label": {"en": "ATT HOLD (F-15C: OFF / ON)", "he": "ATT HOLD (ב-F-15C: OFF / ON)"}, "key": "Ctrl + Shift + H", "joystick": -1, "press": [326, 40, -1], "release": [0, 0, 0], "shown": true},
     {"index": 321, "group": "flight", "label": {"en": "ALT HOLD (F-15C: OFF / ON)", "he": "ALT HOLD (ב-F-15C: OFF / ON)"}, "key": "Ctrl + Shift + L", "joystick": -1, "press": [326, 41, -1], "release": [0, 0, 0], "shown": true},
-    {"index": 322, "group": "flight", "label": {"en": "Gear warning tone silence (F-15C)", "he": "השתקת צליל אזהרת כני הנסע (F-15C)"}, "key": "Ctrl + Shift + W", "joystick": -1, "press": [326, 42, 1], "release": [0, 0, 0], "shown": true}
+    {"index": 322, "group": "flight", "label": {"en": "Gear warning tone silence (F-15C, F-15I)", "he": "השתקת צליל אזהרת כני הנסע (F-15C, F-15I)"}, "key": "Ctrl + Shift + W", "joystick": -1, "press": [326, 42, 1], "release": [0, 0, 0], "shown": true},
+    {"index": 323, "group": "flight", "label": {"en": "Pitch trim nose down", "he": "קיזוז עלרוד אף למטה"}, "key": "Ctrl + Shift + Up", "joystick": -1, "press": [230, 0, -1], "release": [230, 0, 0], "shown": true},
+    {"index": 324, "group": "flight", "label": {"en": "Pitch trim nose up", "he": "קיזוז עלרוד אף למעלה"}, "key": "Ctrl + Shift + Down", "joystick": -1, "press": [230, 0, 1], "release": [230, 0, 0], "shown": true},
+    {"index": 325, "group": "flight", "label": {"en": "Seat safety lever LOCKED / ARMED (F-15C, F-15I)", "he": "ידית הנצירה של כיסא המפלט: LOCKED / ARMED (F-15C, F-15I)"}, "key": "Ctrl + Shift + E", "joystick": -1, "press": [326, 49, -1], "release": [0, 0, 0], "shown": true},
+    {"index": 326, "group": "flight", "label": {"en": "Standby attitude knob pulled: cage (held) (F-15C, F-15I)", "he": "מד האופק לחירום: כליאה (בלחיצה) (F-15C, F-15I)"}, "key": "Ctrl + Shift + A", "joystick": -1, "press": [326, 50, 1], "release": [326, 50, 0], "shown": true}
   ]
 }

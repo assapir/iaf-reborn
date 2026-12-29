@@ -208,8 +208,9 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
     let ag = matches!(mode, 4..=8);
     let ils = i.ils.filter(|_| mode == 0 && i.gear_down);
     let gps = w.gps.filter(|_| matches!(mode, 5 | 6));
-    // The AUTO delivery's state (a bomb that does not guide itself).
-    let auto = w.delivery.filter(|d| matches!(mode, 5 | 6) && gps.is_none() && d.submode == Submode::Ccrp);
+    // The AUTO or LADD delivery's state (a bomb that does not guide itself).
+    let computed = |d: &DeliveryCue| matches!(d.submode, Submode::Ccrp | Submode::Ladd);
+    let auto = w.delivery.filter(|d| matches!(mode, 5 | 6) && gps.is_none() && computed(d));
     let fit =
         Fit { c: (0.5 * (f.left + f.right), f.centre_y()), hw: 0.5 * (f.right - f.left), hh: 0.5 * (f.bottom - f.top) };
     // The LANTIRN navigation pod's terrain following while its TFR works (`Panel::tf`, the F-16's cues: the pod's).
@@ -524,11 +525,11 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
         }
         5 | 6 if gps.is_some() => gps_cues(p, o, i, (f, held_in), (sx, sy, half), i.mr(4.0), false),
         4..=6 => {
-            // The reticle's place (p. 1-71): the impact point (CDIP, the gun), the velocity vector (AUTO), or the
+            // The reticle's place (p. 1-71): the impact point (CDIP, the gun), the velocity vector (AUTO, LADD), or the
             // pilot's depression under the gun cross (DIRECT, MANUAL), held on the field (inferred).
             let dv = w.delivery.filter(|_| mode != 4);
             let at = match dv.map(|d| d.submode) {
-                Some(Submode::Ccrp) => i.fpm,
+                Some(Submode::Ccrp | Submode::Ladd) => i.fpm,
                 Some(Submode::Direct | Submode::Man) => dv.and_then(|d| d.man_mr).map(|mr| {
                     let c = add(i.gun_cross, (0.0, i.mr(mr)));
                     within(held_in, i.mr(25.0)).clamp_from(i.gun_cross, c).0
@@ -543,6 +544,10 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
                     p.extend(box_poly(q.0 - h, q.1 - h, q.0 + h, q.1 + h));
                 }
                 f16::steering_line(p, i, f, t);
+            }
+            // LADD (inferred: the F-16's): the pull-up's cues and the climb's bar.
+            if let Some(d) = auto.filter(|d| d.submode == Submode::Ladd) {
+                f16::loft_cues(p, i, f, d);
             }
             if let Some(c) = at {
                 reticle(p, i, c);
@@ -1279,6 +1284,7 @@ mod tests {
         for (m, label, at) in [
             (Submode::Ccip, "CDIP   RALT", (0.0, 30.0)),
             (Submode::Ccrp, "AUTO   RALT", (10.0, 5.0)),
+            (Submode::Ladd, "LADD   RALT", (10.0, 5.0)),
             (Submode::Direct, "DIRECT RALT", (0.0, -20.0 + i.mr(40.0))),
             (Submode::Man, "MANUAL RALT", (0.0, -20.0 + i.mr(40.0))),
         ] {
@@ -1286,8 +1292,17 @@ mod tests {
             let fr = frame(FIELD, &i, false, false);
             assert!(texts(&fr.outer).contains(&label), "{label}: {:?}", texts(&fr.outer));
             assert!(circle(&fr, at), "{label}: the reticle at {at:?}");
-            assert_eq!(texts(&fr.outer).contains(&"0:09 TREL"), m == Submode::Ccrp, "{label}");
+            assert_eq!(texts(&fr.outer).contains(&"0:09 TREL"), matches!(m, Submode::Ccrp | Submode::Ladd), "{label}");
         }
+        // LADD 4 s before the pull-up: the cue's bars above and below the velocity vector.
+        i.weapons.delivery = Some(DeliveryCue { pull_up: Some(4.0), ..cue(Submode::Ladd) });
+        let bars = |fr: &Frame| {
+            fr.field.iter().filter(|p| matches!(p, Prim::Line { a, b } if a.1 == b.1 && (a.0 + b.0) == 20.0)).count()
+        };
+        let with = bars(&frame(FIELD, &i, false, false));
+        i.weapons.delivery = Some(DeliveryCue { pull_up: Some(4.0), ..cue(Submode::Ccrp) });
+        assert_eq!(with, bars(&frame(FIELD, &i, false, false)) + 2, "the pull-up cues");
+        i.weapons.delivery = Some(cue(Submode::Man));
         i.weapons.hat = "LAS".into();
         assert!(texts(&frame(FIELD, &i, false, false).outer).contains(&"MANUAL LAS"));
         i.weapons.guided = true;

@@ -66,7 +66,7 @@ chapters:
   - {id: handling-general, title: "Handling with the control augmentation system", sim: full, file: f15c/ch5/general.typ}
   - {id: handling-high-aoa, title: "Stalls, departures and spins", sim: part, file: f15c/ch5/high-aoa.typ}
   - {id: handling-stores, title: "Flight with asymmetric loads", sim: full, file: f15c/ch5/stores.typ}
-  - {id: handling-special, title: "Negative g, low-altitude high-speed and single-engine flight", sim: part, file: f15c/ch5/special.typ}
+  - {id: handling-special, title: "Negative g, low-altitude high-speed and single-engine flight", sim: full, file: f15c/ch5/special.typ}
   - {id: handling-performance, title: "Performance", sim: full, file: f15c/ch5/performance.typ}
 - id: avionics
   title: Weapons and avionics

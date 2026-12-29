@@ -564,10 +564,14 @@ impl Ufc {
                 }
                 F15Page::AgDlvry => {
                     // Only the submenu's name, HUD RET and the DIRECT / MANUAL modes are the TO's (pp. 1-65, 1-113);
-                    // its layout is inferred: the modes down the right, `*` the one in use.
+                    // its layout is inferred: the modes down the right and LADD on the left, `*` the one in use.
                     for (k, m) in DLVRY.into_iter().enumerate() {
                         let star = if m == air.dlvry { "*" } else { " " };
-                        let ret = if k == 1 { format!(" HUD RET {:.0}", air.ret_mr) } else { String::new() };
+                        let ret = match k {
+                            1 => format!(" HUD RET {:.0}", air.ret_mr),
+                            2 => format!("{}LADD", if air.dlvry == Submode::Ladd { "*" } else { " " }),
+                            _ => String::new(),
+                        };
                         r[k] = row(&ret, &format!("{star}{}", m.f15e_name()));
                     }
                 }
@@ -941,6 +945,7 @@ impl Ufc {
             }
             (F15Page::Menu2, 2) if blank => f.page = F15Page::AgDlvry,
             (F15Page::AgDlvry, 7..=10) if blank => return Some(Effect::Dlvry(DLVRY[usize::from(10 - pb)])),
+            (F15Page::AgDlvry, 3) if blank => return Some(Effect::Dlvry(Submode::Ladd)),
             (F15Page::AgDlvry, 2) if !blank => {
                 return num.filter(|v| *v <= RET_MAX_MR).map(|v| Effect::HudRet(f64::from(v)));
             }
@@ -1215,6 +1220,7 @@ mod tests {
         assert!(l[1].starts_with(" HUD RET 120") && l[1].ends_with(" AUTO"), "{l:?}");
         assert_eq!(keys(&mut u, &n, &[39]), Effect::Dlvry(Submode::Ccrp));
         assert_eq!(keys(&mut u, &n, &[37]), Effect::Dlvry(Submode::Man));
+        assert_eq!(keys(&mut u, &n, &[33]), Effect::Dlvry(Submode::Ladd));
         assert_eq!(keys(&mut u, &n, &[1, 5, 0, 32]), Effect::HudRet(150.0));
         assert_eq!(keys(&mut u, &n, &[2, 6, 1, 32]), Effect::None, "beyond the travel: refused");
         keys(&mut u, &n, &[12]);

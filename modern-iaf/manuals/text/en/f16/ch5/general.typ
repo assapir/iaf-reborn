@@ -41,6 +41,6 @@ How the thrust is used on the approach is in @handling-takeoff-landing.
   - The stick commands g and roll rate as above; with it free the jet holds 1 g. A full pull at 550 kt reaches 9 g in about 2 seconds. Full stick rolls at about 240° a second.
   - The stick grows no heavier above 15°: a keyboard or a spring stick cannot show it. The tone above about 27° is the cue.
   - *Engine.* Idle to military power takes about 3 seconds#if sufa [, to full afterburner about 3.5 seconds]#if not sufa [ (inferred from the F100's time)].
-  - *Trim.* Roll only.
-  - #term("Not modelled"): the change of gains with the gear down (the stick commands g there too), the stick's forces, the small oscillations and roll hesitations the manual lists, the pitch and yaw trim.
+  - *Trim.* Roll and pitch (@flight-controls).
+  - #term("Not modelled"): the change of gains with the gear down (the stick commands g there too), the stick's forces, the small oscillations and roll hesitations the manual lists, the yaw trim.
 ]

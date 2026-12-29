@@ -62,6 +62,14 @@ pub enum Failure {
     /// The F-15s: the pitch (0) or the roll ratio (1) fails: PITCH RATIO or ROLL RATIO; its switch at EMERG locks it
     /// mid-range (TO 1F-15E-1 pp. 3-9, 3-24).
     Ratio(u8),
+    /// The afterburner blows out (a twin's right engine's) while it burns: 0 the control's second recycle lights it, 1
+    /// none of the three does and the throttle has to come to MIL (TO 1F-15E-1 section III, "Afterburner failure"; TO
+    /// 1F-15A-1 the same; the other jets' inferred). Every jet.
+    AbBlowout(u8),
+    /// The first bomb released hangs on its station: 0 a jettison frees it, 1 nothing does and it is landed with
+    /// (inferred: the public flight manuals name the HUNG status, TO 1F-15E-1 p. 1-146, and leave its steps to the
+    /// delivery manuals). Every jet; the stores hold it (iaf-avionics `Stores::hold`).
+    HungStore(u8),
     /// The F-15s' own emergencies ([`super::emergencies`]; engines and sides 0 right, 1 left). A fire in the gearbox
     /// bay (AMAD FIRE; TO 1F-15E-1 p. 3-19): 0 the extinguisher puts it out, 1 the left generator feeds it.
     AmadFire(u8),
@@ -103,13 +111,16 @@ pub enum Failure {
     /// An air inlet's controller fails (0 right, 1 left): R / L INLET; its ramp switch to EMERG, below Mach 1.0
     /// (TO 1F-15E-1 p. 3-17, TO 1F-15A-1 p. 3-14).
     Inlet(u8),
+    /// A main gear leg (1 left, 2 right) down and locked whose indication says unsafe: its light out, the handle's lit
+    /// (TO 1F-15E-1 p. 3-32, "Landing gear unsafe"); ends by g loading.
+    GearUnsafe(u8),
     /// Smoke in the cockpit: 0 oil in the conditioned air, 1 electrical; the emergency vent handle clears it (TO
     /// 1F-15E-1 p. 3-19, TO 1F-15A-1 p. 3-18).
     Smoke(u8),
 }
 
 impl Failure {
-    pub const ALL: [Failure; 60] = [
+    pub const ALL: [Failure; 66] = [
         Failure::EngineFire,
         Failure::Flameout,
         Failure::HydA,
@@ -131,6 +142,10 @@ impl Failure {
         Failure::Cas(2),
         Failure::Ratio(0),
         Failure::Ratio(1),
+        Failure::AbBlowout(0),
+        Failure::AbBlowout(1),
+        Failure::HungStore(0),
+        Failure::HungStore(1),
         Failure::AmadFire(0),
         Failure::AmadFire(1),
         Failure::BurnThrough(0),
@@ -153,6 +168,8 @@ impl Failure {
         Failure::GearLeg(0),
         Failure::GearLeg(1),
         Failure::GearLeg(2),
+        Failure::GearUnsafe(1),
+        Failure::GearUnsafe(2),
         Failure::AntiSkid,
         Failure::Utility,
         Failure::SplitFlap,
@@ -196,6 +213,10 @@ impl Failure {
             Failure::Cas(_) => "cas_yaw",
             Failure::Ratio(0) => "pitch_ratio",
             Failure::Ratio(_) => "roll_ratio",
+            Failure::AbBlowout(0) => "ab_blowout",
+            Failure::AbBlowout(_) => "ab_no_relight",
+            Failure::HungStore(0) => "hung_store",
+            Failure::HungStore(_) => "hung_store_stuck",
             Failure::AmadFire(0) => "amad_fire",
             Failure::AmadFire(_) => "amad_fire_gen",
             Failure::BurnThrough(0) => "burn_through_r",
@@ -218,6 +239,8 @@ impl Failure {
             Failure::GearLeg(0) => "leg_nose",
             Failure::GearLeg(1) => "leg_left",
             Failure::GearLeg(_) => "leg_right",
+            Failure::GearUnsafe(1) => "gear_unsafe_l",
+            Failure::GearUnsafe(_) => "gear_unsafe_r",
             Failure::AntiSkid => "anti_skid",
             Failure::Utility => "utility",
             Failure::SplitFlap => "split_flap",
@@ -242,7 +265,7 @@ impl Failure {
         Failure::ALL.into_iter().find(|f| f.id() == id)
     }
 
-    pub fn bit(self) -> u64 {
+    pub fn bit(self) -> u128 {
         Failure::ALL.iter().position(|f| *f == self).map_or(0, |k| 1 << k)
     }
 
@@ -261,6 +284,9 @@ impl Failure {
         matches!(
             self,
             Failure::Oil(_)
+                | Failure::AbBlowout(_)
+                | Failure::HungStore(_)
+                | Failure::GearUnsafe(_)
                 | Failure::Tank1Pump
                 | Failure::GearLeg(_)
                 | Failure::AntiSkid
@@ -276,7 +302,9 @@ impl Failure {
     pub fn warning(self, systems: Systems) -> bool {
         match self {
             Failure::HydA | Failure::HydB => systems != Systems::F15,
-            Failure::Leak(_) | Failure::Cas(_) | Failure::Ratio(_) => false,
+            Failure::Leak(_) | Failure::Cas(_) | Failure::Ratio(_) | Failure::AbBlowout(_) | Failure::HungStore(_) => {
+                false
+            }
             Failure::AmadFire(_) | Failure::BurnThrough(_) | Failure::Overtemp(_) => true,
             _ if self.emergency() => false,
             _ => !matches!(
@@ -320,18 +348,21 @@ pub enum When {
     Roll(f64),
     /// On the take-off roll, this long after it began (ground speed past [`ROLL_START_KT`]), s.
     RollAfter(f64),
+    /// On the ground, this long after the first engine reached its idle, s.
+    EngineStart(f64),
     /// This long after lift-off, s.
     Airborne(f64),
 }
 
 impl When {
-    /// From a mission's `on` ("time", "takeoff_roll", "airborne") and its value (s, kt, s).
+    /// From a mission's `on` ("time", "takeoff_roll", "engine_start", "airborne") and its value (s, kt, s).
     pub fn parse(on: &str, value: f64) -> Option<When> {
         let v = value.max(0.0);
         match on {
             "time" | "" => Some(When::At(v)),
             "takeoff_roll" => Some(When::Roll(v)),
             "takeoff_roll_s" => Some(When::RollAfter(v)),
+            "engine_start" => Some(When::EngineStart(v)),
             "airborne" => Some(When::Airborne(v)),
             _ => None,
         }
@@ -342,14 +373,14 @@ impl When {
 pub const ROLL_START_KT: f64 = 40.0;
 
 /// A course's emergency (`modern-iaf/data/training/course.json` `emergencies`, the check ride's pick
-/// `course::Course::check_ride_emergency`: its id, its moment `at` "start", "roll" or "airborne", the time after it s) as the
+/// `course::Course::check_ride_emergency`: its id, its moment `at` "start", "engine_start", "roll" or "airborne", the time after it s) as the
 /// failure the flight starts. `seed` picks between the failures one emergency stands for (hydraulic system A or B; the
 /// EPU or the F-15's emergency generator starting by itself or not; the F-15's leaking circuit, its CAS axis or ratio). None: an unknown
 /// emergency.
 pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failure, When)> {
     let either = |a, b| if seed.is_multiple_of(2) { a } else { b };
     let f = match id {
-        "engine_fire_roll" | "engine_fire" => Failure::EngineFire,
+        "engine_fire_start" | "engine_fire_roll" | "engine_fire" => Failure::EngineFire,
         "flameout" => Failure::Flameout,
         "hydraulic" => either(Failure::HydA, Failure::HydB),
         "epu" | "emer_gen" => either(Failure::GenBoth, Failure::GenEpu),
@@ -361,7 +392,9 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
         "trim_runaway" => Failure::TrimRunaway,
         "xfer_pump" => Failure::XferPump,
         // Utility A's loss is "hydraulic"'s: the other five circuits.
-        "amad_fire" => either(Failure::AmadFire(0), Failure::AmadFire(1)),
+        "ab_blowout" => either(Failure::AbBlowout(0), Failure::AbBlowout(1)),
+        "hung_store" => either(Failure::HungStore(0), Failure::HungStore(1)),
+        "amad_fire" | "amad_fire_start" => either(Failure::AmadFire(0), Failure::AmadFire(1)),
         "burn_through" => either(Failure::BurnThrough(0), Failure::BurnThrough(1)),
         "oil" => either(Failure::Oil(0), Failure::Oil(1)),
         "overtemp" => either(Failure::Overtemp(0), Failure::Overtemp(1)),
@@ -369,10 +402,11 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
             [Failure::Stall(0), Failure::Stall(1), Failure::Stagnation(0), Failure::Stagnation(1)][(seed % 4) as usize]
         }
         "bleed_air" => either(Failure::BleedLeak(0), Failure::BleedLeak(1)),
-        "cooling" => Failure::Cooling,
+        "cooling" | "cooling_start" => Failure::Cooling,
         "boost_pump" => Failure::BoostPump((seed % 3) as u8),
         "tank1_pump" => Failure::Tank1Pump,
         "gear_leg" => Failure::GearLeg((seed % 3) as u8),
+        "gear_unsafe" => either(Failure::GearUnsafe(1), Failure::GearUnsafe(2)),
         "anti_skid" => Failure::AntiSkid,
         "utility" => Failure::Utility,
         "split_flap" => Failure::SplitFlap,
@@ -387,6 +421,7 @@ pub fn from_course(id: &str, at: &str, after_s: f64, seed: u64) -> Option<(Failu
     };
     let when = match at {
         "start" => When::At(after_s),
+        "engine_start" => When::EngineStart(after_s),
         "roll" => When::RollAfter(after_s),
         "airborne" => When::Airborne(after_s),
         _ => return None,
@@ -419,6 +454,21 @@ pub const GEN_FAULT_S: f64 = 30.0;
 /// not be possible to reengage", TO 1F-15E-1 p. 3-24).
 pub const CAS_FAULT_S: f64 = 30.0;
 
+/// The control recycles a blown-out afterburner every this many s: "a maximum of three times in approximately 12
+/// seconds" (TO 1F-15E-1 section III, "Afterburner failure").
+pub const AB_RECYCLE_S: f64 = 4.0;
+
+/// A blown-out afterburner ([`Failure::AbBlowout`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum Burner {
+    #[default]
+    Good,
+    /// It blows out once it burns; whether a recycle lights it.
+    Due(bool),
+    /// Out for this long, the throttle above MIL.
+    Out(f64, bool),
+}
+
 /// What the failures read from the flight each frame.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Inputs {
@@ -429,21 +479,26 @@ pub struct Inputs {
     pub lever: f64,
     /// The engine gets no fuel (the throttle at OFF, the engine stopped).
     pub fuel_cut: bool,
+    /// An engine runs.
+    pub running: bool,
 }
 
 /// The planned and the active failures.
 #[derive(Clone, Debug, Default)]
 pub struct Failures {
     plan: Vec<(Failure, When)>,
-    active: u64,
+    active: u128,
     /// Started since [`Failures::take_started`] (the 6-DoF's one-shot effects).
-    started: u64,
+    started: u128,
     t: f64,
     airborne_at: Option<f64>,
     /// When this take-off roll began (s of flight time).
     roll_at: Option<f64>,
     /// The fire: burning, time at minimum thrust, time above it.
     fire: bool,
+    /// The jet stands or taxies now; the fire began so: on the ground only the fuel cut or the extinguisher ends it.
+    standing: bool,
+    fire_standing: bool,
     fire_low_s: f64,
     fire_high_s: f64,
     /// The fire burnt through: hydraulic system A, the engine.
@@ -457,6 +512,11 @@ pub struct Failures {
     gen_fault: [Option<f64>; 2],
     /// When the CAS's pitch, roll and yaw axes failed.
     cas_at: [Option<f64>; 3],
+    burner: Burner,
+    /// A store hangs now (the stores say so: [`Failures::set_hung`]).
+    hung: bool,
+    /// When the first engine reached its idle on the ground (s of flight time).
+    started_at: Option<f64>,
     /// The F-15s' own emergencies.
     pub em: Emergencies,
 }
@@ -476,7 +536,10 @@ impl Failures {
         self.active |= f.bit();
         self.started |= f.bit();
         match f {
-            Failure::EngineFire => (self.fire, self.fire_low_s, self.fire_high_s) = (true, 0.0, 0.0),
+            Failure::EngineFire => {
+                (self.fire, self.fire_low_s, self.fire_high_s) = (true, 0.0, 0.0);
+                self.fire_standing = self.standing;
+            }
             Failure::HydB => self.accumulator_s = ACCUMULATOR_S,
             Failure::GenMain => self.gen_fault[0] = self.gen_fault[0].or(Some(self.t)),
             Failure::GenBoth | Failure::GenEpu => self.gen_fault = self.gen_fault.map(|g| g.or(Some(self.t))),
@@ -484,6 +547,8 @@ impl Failures {
             Failure::Cas(k) => self.cas_at[usize::from(k)] = Some(self.t),
             Failure::Utility => self.leak_at[5] = Some(self.t),
             Failure::SplitFlap => self.leak_at[1] = Some(self.t),
+            Failure::AbBlowout(n) => self.burner = Burner::Due(n == 0),
+            Failure::HungStore(_) => {}
             _ => self.em.start(f),
         }
     }
@@ -503,15 +568,21 @@ impl Failures {
         } else if self.airborne_at.is_none() {
             self.airborne_at = Some(self.t); // the lift-off came in this frame
             // A take-off roll's failure not come by the lift-off does not come on a later (landing) roll.
-            self.plan.retain(|(_, w)| !matches!(w, When::Roll(_) | When::RollAfter(_)));
+            // Nor does a start's.
+            self.plan.retain(|(_, w)| !matches!(w, When::Roll(_) | When::RollAfter(_) | When::EngineStart(_)));
             self.roll_at = None;
         }
         self.t += dt;
-        let (t, airborne_at, roll_at) = (self.t, self.airborne_at, self.roll_at);
+        self.standing = i.on_ground && self.roll_at.is_none();
+        if i.on_ground && i.running {
+            self.started_at = self.started_at.or(Some(self.t));
+        }
+        let (t, airborne_at, roll_at, started_at) = (self.t, self.airborne_at, self.roll_at, self.started_at);
         let is_due = |w: &When| match *w {
             When::At(s) => t >= s,
             When::Roll(kt) => i.on_ground && i.ground_kt >= kt,
             When::RollAfter(s) => roll_at.is_some_and(|r| t - r >= s),
+            When::EngineStart(s) => i.on_ground && started_at.is_some_and(|a| t - a >= s),
             When::Airborne(s) => airborne_at.is_some_and(|a| t - a >= s),
         };
         // Each plan comes once, on its own: a second plan of the same failure waits for its own moment.
@@ -520,8 +591,18 @@ impl Failures {
         for f in due {
             self.start(f);
         }
+        // The throttle at MIL or below resets the afterburner's control.
+        let above = i.lever > crate::aircraft::MILITARY as f64 && !i.fuel_cut;
+        self.burner = match self.burner {
+            Burner::Due(lights) if above => Burner::Out(0.0, lights),
+            Burner::Out(..) if !above => Burner::Good,
+            Burner::Out(s, true) if s >= 2.0 * AB_RECYCLE_S => Burner::Good,
+            Burner::Out(s, lights) => Burner::Out(s + dt, lights),
+            b => b,
+        };
         if self.fire {
-            if i.fuel_cut || i.lever <= FIRE_MIN_LEVER {
+            let low = i.lever <= FIRE_MIN_LEVER && !(self.fire_standing && i.on_ground);
+            if i.fuel_cut || low {
                 self.fire_low_s += dt;
                 if self.fire_low_s >= FIRE_OUT_S {
                     self.fire = false;
@@ -536,7 +617,7 @@ impl Failures {
     }
 
     /// The failures started since the last call (bits of [`Failure::bit`]).
-    pub fn take_started(&mut self) -> u64 {
+    pub fn take_started(&mut self) -> u128 {
         std::mem::take(&mut self.started)
     }
 
@@ -547,7 +628,32 @@ impl Failures {
 
     /// `f`'s sign shows now, so its steps are still to do; one that has no end in the air stays on.
     pub fn now(&self, f: Failure) -> bool {
-        self.on(f) && self.em.now(f).unwrap_or(f != Failure::EngineFire || self.fire)
+        let here = match f {
+            Failure::EngineFire => self.fire,
+            Failure::AbBlowout(_) => self.ab_out(),
+            Failure::HungStore(_) => self.hung,
+            _ => true,
+        };
+        self.on(f) && self.em.now(f).unwrap_or(here)
+    }
+
+    /// The afterburner has blown out.
+    pub fn ab_out(&self) -> bool {
+        matches!(self.burner, Burner::Out(..))
+    }
+
+    /// The release failure on: 0 none, 1 a jettison frees the store it holds, 2 nothing does.
+    pub fn hang_store(&self) -> u8 {
+        match [1, 0].map(|n| self.on(Failure::HungStore(n))) {
+            [true, _] => 2,
+            [_, true] => 1,
+            _ => 0,
+        }
+    }
+
+    /// Whether a store hangs now.
+    pub fn set_hung(&mut self, hung: bool) {
+        self.hung = hung;
     }
 
     /// The fire put out by the extinguisher.
@@ -649,7 +755,7 @@ mod tests {
     use super::*;
 
     fn air(lever: f64) -> Inputs {
-        Inputs { on_ground: false, ground_kt: 300.0, lever, fuel_cut: false }
+        Inputs { on_ground: false, ground_kt: 300.0, lever, fuel_cut: false, ..Inputs::default() }
     }
 
     #[test]
@@ -695,6 +801,21 @@ mod tests {
     }
 
     #[test]
+    fn a_hung_store_shows_while_it_hangs() {
+        for (seed, f, hang) in [(0, Failure::HungStore(0), 1), (1, Failure::HungStore(1), 2)] {
+            assert_eq!(from_course("hung_store", "airborne", 60.0, seed), Some((f, When::Airborne(60.0))));
+            let mut s = Failures::default();
+            assert_eq!(s.hang_store(), 0);
+            s.start(f);
+            assert!(s.hang_store() == hang && s.on(f) && !s.now(f), "nothing released yet");
+            s.set_hung(true);
+            assert!(s.now(f));
+            s.set_hung(false);
+            assert!(!s.now(f), "jettisoned");
+        }
+    }
+
+    #[test]
     fn a_cas_axis_resets_once_its_fault_is_over() {
         for (seed, f) in [(0, Failure::Cas(0)), (2, Failure::Cas(2)), (3, Failure::Ratio(0)), (9, Failure::Ratio(1))] {
             assert_eq!(from_course("cas", "airborne", 1.0, seed), Some((f, When::Airborne(1.0))));
@@ -713,7 +834,7 @@ mod tests {
         f.plan(Failure::GenMain, When::At(10.0));
         f.plan(Failure::EngineFire, When::Roll(100.0));
         f.plan(Failure::HydA, When::Airborne(5.0));
-        let roll = |kt| Inputs { on_ground: true, ground_kt: kt, lever: 1.0, fuel_cut: false };
+        let roll = |kt| Inputs { on_ground: true, ground_kt: kt, lever: 1.0, fuel_cut: false, ..Inputs::default() };
         f.step(&roll(90.0), 9.0);
         assert_eq!(f.active, 0);
         f.step(&roll(110.0), 2.0);
@@ -730,7 +851,7 @@ mod tests {
     fn a_roll_failure_comes_seconds_into_the_roll_and_never_on_the_landing() {
         let mut f = Failures::default();
         f.plan(Failure::EngineFire, When::RollAfter(5.0));
-        let ground = |kt| Inputs { on_ground: true, ground_kt: kt, lever: 1.0, fuel_cut: false };
+        let ground = |kt| Inputs { on_ground: true, ground_kt: kt, lever: 1.0, fuel_cut: false, ..Inputs::default() };
         f.step(&ground(10.0), 30.0); // taxi: no roll yet
         f.step(&ground(60.0), 4.0);
         assert!(!f.fire());
@@ -749,7 +870,7 @@ mod tests {
         let mut f = Failures::default();
         f.plan(Failure::EngineFire, When::Roll(100.0));
         f.plan(Failure::EngineFire, When::Airborne(60.0));
-        let ground = |kt, lever| Inputs { on_ground: true, ground_kt: kt, lever, fuel_cut: false };
+        let ground = |kt, lever| Inputs { on_ground: true, ground_kt: kt, lever, fuel_cut: false, ..Inputs::default() };
         f.step(&ground(110.0, 1.0), 1.0);
         assert!(f.fire(), "the roll's fire");
         f.take_started();
@@ -785,7 +906,10 @@ mod tests {
         // On the ground the throttle to OFF (the fuel cut) puts it out.
         let mut f = Failures::default();
         f.start(Failure::EngineFire);
-        f.step(&Inputs { on_ground: true, ground_kt: 0.0, lever: 0.0, fuel_cut: true }, FIRE_OUT_S);
+        f.step(
+            &Inputs { on_ground: true, ground_kt: 0.0, lever: 0.0, fuel_cut: true, ..Inputs::default() },
+            FIRE_OUT_S,
+        );
         assert!(!f.fire());
     }
 

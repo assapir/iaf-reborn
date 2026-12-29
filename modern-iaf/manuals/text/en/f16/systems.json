@@ -273,7 +273,7 @@
   "BRK": "Brake"
  },
  "words": [
-  "MIN",
+  "HUNG", "STORE", "MIN",
   "DEFOG",
   "MENU",
   "SET",

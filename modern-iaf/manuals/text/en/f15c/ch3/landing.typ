@@ -55,14 +55,14 @@ The ANTI-SKID light means that the anti-skid may be lost. The pulser comes on by
 #in-sim[#row("ANTI_SKID") out of NORM lights ANTI-SKID with the gear handle down. PULSER brakes less; at OFF a hard pedal locks the wheels (@gear). *A simulated anti-skid failure* #then[ANTI-SKID with the gear handle down, and the pulser at NORM.]]
 
 === Landing gear unsafe <emergency-gear-unsafe>
-#state("part")
+#state("full")
 
 Have another aircraft or the ground look at the gear. If every leg is down, set #row("ANTI_SKID") to OFF or PULSER and land normally. If a leg is not down, use the emergency extension#to[page 3-32].
 
 #in-sim[
   - *Damage* to the gear #then[a leg stays where it is.] The green lights show which.
   - *A hard touchdown* above 3~m/s (10~ft/s) of sink damages the gear.
-  - *#term("Not modelled").* A leg that is down and shows unsafe.
+  - *A simulated unsafe indication* #then[one main leg's green light stays out and the handle's light and tone stay on, with the leg down.] Look at the jet from outside (#key("Chase view")) and pull 2~g with the gear down #then[the light may come: here it does.] Still out: a normal landing with #row("ANTI_SKID") at PULSER or OFF.
 ]
 
 === Emergency gear extension <emergency-gear-extension>

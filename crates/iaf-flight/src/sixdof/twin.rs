@@ -31,6 +31,9 @@ pub const ATDPS_QBAR: f64 = 1_000.0 * 47.880_26;
 /// engine stall/stagnation/failure"). Its pumps' summed output, each pump's share of full pressure, at least
 /// [`EMER_GEN_UTL`] (one pump at 18 % RPM).
 pub const EMER_GEN_UTL: f32 = 0.18 / PUMP_FULL_RPM;
+/// The flight controls start to go where the emergency generator does ("Imminent loss of control is indicated by loss
+/// of the emergency generator", TO 1F-15E-1 p. 3-12) and are gone at this share of its flow (inferred).
+const CONTROLS_LOST: f32 = 0.6;
 /// On the ground in AUTO without external power the emergency generator shuts off this long after the first main
 /// generator comes on line, s (TO p. 1-18A).
 pub const EMER_GEN_GROUND_S: f64 = 30.0;
@@ -184,6 +187,9 @@ pub struct Hydraulics {
     pub utl: f32,
     /// The L PUMP / R PUMP cautions (index [`RIGHT`], [`LEFT`]): that utility pump's output low.
     pub pump_low: [bool; 2],
+    /// All the pumps' flow over what the flight controls (and the emergency generator, which goes first) need, 0…1
+    /// ([`EMER_GEN_UTL`]).
+    pub flow: f32,
     /// PC1 or PC2's pump low.
     pub pc_low: [bool; 2],
     /// The reservoir level sensing's circuits shut off (PC1 A, PC1 B, PC2 A, PC2 B, UTL A, UTL B): a leak in a circuit
@@ -335,6 +341,7 @@ impl TwinSystems {
             pc2: PC_PSI * kr,
             // Both pumps feed one system: the higher pressure reads (inferred).
             utl: utl_l.max(utl_r),
+            flow: (((kr + kl) / EMER_GEN_UTL - CONTROLS_LOST) / (1.0 - CONTROLS_LOST)).clamp(0.0, 1.0),
             pump_low: [utl_r < PUMP_LOW_PSI, utl_l < PUMP_LOW_PSI],
             pc_low: [pc1 < PUMP_LOW_PSI, PC_PSI * kr < PUMP_LOW_PSI],
             rls_off: i.rls_off,

@@ -46,7 +46,7 @@ A hook under the rear fuselage stops the jet on a runway's arresting cable. #row
 
 #in-sim[
   - *Gear.* #key("Landing gear up / down"). With the jet's weight on the gear it stays down: with the handle at UP it goes up at lift-off (inferred). The four lights follow the legs. Faster than 300 KCAS or Mach 0.65 with the gear down, the gear is damaged.
-  - *Gear warning.* The light and the tone work as in @gear-warning. With both main generators off line and the gear handle up, the warning is on too. #key("Gear warning tone silence (F-15C)") silences the tone until the next warning.
+  - *Gear warning.* The light and the tone work as in @gear-warning. With both main generators off line and the gear handle up, the warning is on too. #key("Gear warning tone silence (F-15C, F-15I)") silences the tone until the next warning.
   - *Brakes.* #key("Wheel brakes (hold)") brakes both wheels; #key("Parking brake (set / off)") holds them. The brakes fade when they get too hot (@limits-weight). #row("ANTI_SKID") (#key("ANTI-SKID: next position (NORM / OFF / PULSER)")): PULSER brakes less; OFF #then[a hard pedal locks the wheels and the tyres slide.]
   - *Emergency handles.* #row("EMER_BRAKE") (#key("Emergency brake / steering handle (pull / reset)")) keeps the brakes and the steering on the accumulator. #row("ALT_GEAR") lowers the gear, also with the utility system's circuit A lost. A second click is its RESET: the gear handle moves the gear again. On the ground, or with circuit A lost, the gear stays down.
   - *Steering.* The nose wheel steers with the rudder, 15° each side. #key("Missile seeker: UNCAGE / CAGE") on the ground, the steering button, gives 45° until the next press or the take-off.

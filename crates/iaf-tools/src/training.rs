@@ -1946,6 +1946,9 @@ fn lesson(
             if flown.is_none() && check_ride && c.emergency_only(p, &id) {
                 return None;
             }
+            if flown.is_none() && check_ride && no_bomb_left(f, &id) {
+                return None;
+            }
             let at = at.map(|k| [f.samples[k].x, f.samples[k].y]);
             Some(Graded { label: i.label.clone(), standard: i.standard(jet), flown, at, item: i.clone(), id })
         })
@@ -1963,6 +1966,13 @@ fn lesson(
         graded,
         ..Default::default()
     })
+}
+
+/// The bombs' item `id` could not be flown: the jet's last bomb of its kind hung on its station (the `hung` event's
+/// `left`: the ones of the same name that can still leave).
+fn no_bomb_left(f: &Flight, id: &str) -> bool {
+    ["bomb_hits", "dive_angle_error", "release_height_error", "guided_hits"].contains(&id)
+        && f.events.iter().any(|e| e["event"] == "hung" && e["left"].as_f64() == Some(0.0))
 }
 
 /// A lesson's targets to shoot down (training.md §16.11): its drones, and its aggressor round's engagements (one
@@ -2301,6 +2311,8 @@ const STBY_KT: [f64; 2] = [240.0, 650.0];
 /// lesson's cruise with the throttles brought back).
 const CAS_KT: f64 = 250.0;
 const CAS_SLOW_S: f64 = 120.0;
+/// A fire at the engine start: the engine off this soon after it, s (inferred).
+const FIRE_CUT_S: f64 = 60.0;
 
 /// A steerpoint of the mission's route: its place in the engine frame, its altitude (m), its planned speed (km/h),
 /// on a low-level leg the height above the ground it is flown at (`agl_ft`, ft), and whether it is the route's target
@@ -2564,6 +2576,8 @@ fn flown(
         r[down..].iter().position(|x| !x.on_ground && idle(x)).map(|k| down + k)
     };
     let lever = iaf_flight::sixdof::failures::FIRE_MIN_LEVER;
+    // A fire of the engine start or the taxi, not of the take-off roll.
+    let standing = |x: &Sample| x.on_ground && x.speed_kt < iaf_flight::sixdof::failures::ROLL_START_KT;
     let none = (None, None);
     match id {
         "max_centreline_offset" => {
@@ -2642,20 +2656,23 @@ fn flown(
             ((!v.is_empty()).then(|| v.iter().sum::<f64>() / v.len() as f64 - fig.corner_kt), None)
         }
         "abort_stopped" => {
-            // A fire on the take-off roll: stopped on the runway before any lift-off.
-            let Some(i) = after("engine_fire").find(|&i| s[i].on_ground) else { return none };
+            // A fire on the take-off roll (one at the engine start gives no abort): stopped on the runway before any lift-off.
+            let Some(i) = after("engine_fire").find(|&i| s[i].on_ground && !standing(&s[i])) else {
+                return none;
+            };
             let rest = &s[i..];
             let lift = rest.iter().position(|x| !x.on_ground).unwrap_or(rest.len());
             let stopped = rest[..lift].iter().any(|x| x.speed_kt < STOPPED_KT && field.on(x).is_some());
             at(Some(if stopped { 1.0 } else { 0.0 }), i)
         }
         "fire_throttle_time" => {
-            // Each fire, the worst: never throttled back counts to the recording's end.
+            // Each fire, the worst: never throttled back counts to the recording's end. One at the start: the engine off.
             let end = s[s.len() - 1].t;
-            worst(
-                after("engine_fire")
-                    .map(|i| (s[i..].iter().find(|x| x.throttle <= lever).map_or(end, |x| x.t) - s[i].t, i)),
-            )
+            worst(after("engine_fire").map(|i| {
+                let start = standing(&s[i]);
+                let back = |x: &&Sample| if start { !x.engine } else { x.throttle <= lever };
+                (s[i..].iter().find(back).map_or(end, |x| x.t) - s[i].t, i)
+            }))
         }
         "emergency_checklist" => {
             // The steps of each failure the recording shows, done after it (ponytail: the throttle, the stop, the
@@ -2664,6 +2681,10 @@ fn flown(
             for (id, i) in failures(f) {
                 let rest = &s[i..];
                 let steps: Vec<bool> = match id.as_str() {
+                    // At the start: the engine off soon, not at the parking.
+                    "engine_fire" if standing(&s[i]) => {
+                        vec![rest.iter().any(|x| !x.engine && x.t - s[i].t <= FIRE_CUT_S)]
+                    }
                     "engine_fire" if s[i].on_ground => vec![
                         rest.iter().any(|x| x.throttle <= lever),
                         rest.iter().any(|x| x.on_ground && x.speed_kt < STOPPED_KT),
@@ -2711,7 +2732,8 @@ fn flown(
                             .all(|x| field.gear_kcas.is_none_or(|g| kcas(x) <= g + 10.0)),
                         touchdowns().any(|(_, k, _)| k > i),
                     ],
-                    "hyd_a" | "hyd_b" | "gen_main" | "gen_both" | "trim_runaway" | "xfer_pump" => {
+                    "hyd_a" | "hyd_b" | "gen_main" | "gen_both" | "trim_runaway" | "xfer_pump" | "ab_blowout"
+                    | "ab_no_relight" | "hung_store" | "hung_store_stuck" | "gear_unsafe_l" | "gear_unsafe_r" => {
                         vec![touchdowns().any(|(_, k, _)| k > i)]
                     }
                     // The F-15s' emergencies (TO 1F-15E-1 section III): the steps that end one ended it (the
@@ -3756,6 +3778,17 @@ mod tests {
         assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(100.0));
         f5.events[1]["failure"] = json!("split_flap");
         assert_eq!(flown(&f5, "emergency_checklist", &field, None).0, Some(100.0));
+        // The fire at the start: the engine off soon after it, not at the parking.
+        let parked = Sample { engine: true, throttle: 0.0, speed_kt: 0.0, ..ground.clone() };
+        let samples = (0..200).map(|k| Sample { t: k as f64, engine: k < 190, ..parked.clone() }).collect();
+        let event = json!({"t": 5.0, "event": "failure", "failure": "engine_fire"});
+        let mut fire = Flight { samples, events: vec![event], ..Default::default() };
+        assert_eq!(flown(&fire, "emergency_checklist", &field, None).0, Some(0.0));
+        assert_eq!(flown(&fire, "fire_throttle_time", &field, None).0, Some(185.0));
+        assert_eq!(flown(&fire, "abort_stopped", &field, None).0, None);
+        fire.samples.iter_mut().skip(9).for_each(|x| x.engine = false);
+        assert_eq!(flown(&fire, "emergency_checklist", &field, None).0, Some(100.0));
+        assert_eq!(flown(&fire, "fire_throttle_time", &field, None).0, Some(4.0));
         // A twin's flameout: the other engine keeps the throttles up; the failed one's own throttle (not recorded)
         // cut and relit counts its OFF step. No relight: neither step, no air start.
         let mut f3 = Flight { samples: f.samples.clone(), ..Default::default() };
@@ -3838,6 +3871,14 @@ mod tests {
         for id in ["bomb_hits", "dive_angle_error", "guided_hits", "strafe_hits"] {
             assert_eq!(measure(&none, id, &json!({}), &r, &[]).0, None, "{id}: no release, not flown");
         }
+        // The Baz's one bomb hung: nothing to grade; with others left the item stays (Unsatisfactory when not flown).
+        let hung = |left: i64| Flight {
+            samples: f.samples.clone(),
+            events: vec![json!({"t": 5.0, "event": "hung", "weapon": "GBU-31", "left": left})],
+            ..Flight::default()
+        };
+        assert!(no_bomb_left(&hung(0), "guided_hits") && !no_bomb_left(&hung(2), "guided_hits"));
+        assert!(!no_bomb_left(&hung(0), "strafe_hits") && !no_bomb_left(&none, "guided_hits"));
     }
 
     /// The threat items (training.md §16.13) read the sites' events: the hits by a site's part (not another's), the

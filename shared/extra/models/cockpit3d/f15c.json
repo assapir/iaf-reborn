@@ -1680,7 +1680,7 @@
   ],
   "SBY_ADI_ball": [
    {
-    "prop": "orientation/roll-deg",
+    "prop": "f15/standby/roll-deg",
     "centre": [
      0,
      0,
@@ -1695,7 +1695,7 @@
     "offset": 0.0
    },
    {
-    "prop": "orientation/pitch-deg",
+    "prop": "f15/standby/pitch-deg",
     "centre": [
      0,
      0,
@@ -1712,7 +1712,7 @@
   ],
   "SBY_ADI_FLAG": [
    {
-    "prop": "f15c/hsi/flag",
+    "prop": "f15/standby/flag",
     "type": "translate",
     "axis": [
      0.0,

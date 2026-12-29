@@ -47,5 +47,6 @@ The switches on the stick and the throttles work the radar, the weapons, the rad
     )
   - *Auto acquisition.* One key does all its work: in search it steps the search mode, and in close combat the scan (@radar).
   - *The castle switch*, #row("hotas_castle"), has no public description for this jet. In the sim it steps the pages of the colour display (@displays).
-  - *#term("Not modelled").* The HUD camera, the pitch trim, the multi-function switch inboard, and #row("hotas_laser").
+  - *Trim.* #key("Roll trim left"), #key("Roll trim right"), #key("Pitch trim nose up") and #key("Pitch trim nose down") work the trim switch.
+  - *#term("Not modelled").* The HUD camera, the multi-function switch inboard, and #row("hotas_laser").
 ]

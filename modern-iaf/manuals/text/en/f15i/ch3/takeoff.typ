@@ -45,14 +45,14 @@ The #term("ATDPS") guards against the yaw of a large thrust loss on one engine a
 #in-sim[The ATDPS puts both engines in the secondary mode when one engine's thrust is lost with the other in afterburner at high speed, and gives primary back as the speed falls (its region inferred: the flight manual gives no figure). The ATDP caution lights the ENGINE light and MASTER CAUTION. The test works on the ground at taxi speed: with ATDP TEST selected on the ENG format (@displays), one ENG CONTR switch at OFF puts both engines in the secondary mode; both switches at ON and the test deselected give primary back.]
 
 === Afterburner failure <emergency-ab-takeoff>
-#state("part")
+#state("full")
 
 When an afterburner does not light, or blows out, the engine's control relights it by itself up to three times in about 12 seconds while the throttle stays above MIL. If it still does not light, bring the throttle to MIL or below before the next try. With the ENG CONTR caution on, the afterburner may not light or may light only its first and second segment; in the secondary mode it does not light, and about 80 to 85~% of the military thrust is left. Cycling the engine control switch ON, OFF, ON at MIL or below may bring the engine back to normal; if the caution comes on again with the afterburner, follow the engine control malfunction procedure (@emergency-engine-control)#to[section III, "Afterburner failure", pages 3-8 and 3-9].
 
 #in-sim[
   - Damage to one afterburner #then[that engine stays at military power while the other's afterburner works:] the jet yaws a little toward it, and at high speed the ATDPS puts both in the secondary mode.
   - Damage to both #then[the throttles stop at military power.]
-  - #term("Not modelled"): the afterburner's relight.
+  - *A simulated blow-out* #then[the right engine's afterburner goes out while it burns, and the thrust falls to military.] With the throttle above MIL the control tries again every 4 seconds: it lights on the second try, or on none of the three. Then bring the throttle to MIL and forward again.
 ]
 
 === Engine fire on take-off <emergency-fire-takeoff>

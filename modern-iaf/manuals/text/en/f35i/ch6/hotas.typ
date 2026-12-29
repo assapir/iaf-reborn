@@ -29,7 +29,7 @@ What each switch does in each format of the display is not public: open.
   [Expand], [#key("Radar expand (EXP)")], [Enlarges the radar's picture.],
   [Cage / uncage], [#key("Missile seeker: UNCAGE / CAGE")], [Uncages the AIM-9X's seeker so that it follows the target it hears; a second press cages it (@aa-short).],
   [CMS], [#key("CMS forward: run the CMDS program") #key("CMS aft: stop dispensing") #key("CMS right: consent (SEMI) / enable AUTO")], [Works the countermeasures dispenser (@ew).],
-  [Trim], [#key("Roll trim left") #key("Roll trim right")], [Trims the roll.],
+  [Trim], [#key("Roll trim left") #key("Roll trim right") #key("Pitch trim nose up") #key("Pitch trim nose down")], [Trims the roll and the pitch.],
   [Autopilot], [#key("Autopilot: level / nav / off")], [Steps the autopilot; the last press disconnects it.],
   [FLC turned], [#key("FLC: previous format in the cursor's portal") #key("FLC: next format in the cursor's portal")], [Steps the format of the portal with the cursor through the MENU grid's formats (@pcd). Inferred from the switch's name.],
   [FLC pushed], [#key("FLC push: the TSD's next layers")], [On a TSD, steps its layers: all; without the map and the route (LYR 1); the tracks only (LYR 2). On another format a notice says it has no layers. Inferred from the switch's name.],

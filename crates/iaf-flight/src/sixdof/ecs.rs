@@ -371,6 +371,11 @@ pub struct F15Systems {
     /// The latitude the AHRS's earth-rate drift takes, deg (31.5: the theatre's, Israel's centre, inferred; the game's
     /// world frame carries none).
     pub lat_deg: f64,
+    /// The standby attitude indicator.
+    pub standby: super::standby::Standby,
+    /// The ejection controls' safety lever at ARMED (TO 1F-15E-1 section I, "Ejection controls safety lever"); LOCKED
+    /// on a cold jet.
+    pub seat_armed: bool,
 }
 
 impl Default for F15Systems {
@@ -381,6 +386,8 @@ impl Default for F15Systems {
             cas: Default::default(),
             ahrs: Default::default(),
             lat_deg: 31.5,
+            standby: Default::default(),
+            seat_armed: true,
         }
     }
 }
@@ -393,6 +400,17 @@ impl F15Systems {
             || self.brakes.set(name, pos, on_ground)
             || self.cas.set(name, pos)
             || self.ahrs.set(name, pos)
+            || match name {
+                "seat_arm" => {
+                    self.seat_armed = if pos < 0 { !self.seat_armed } else { pos > 0 };
+                    true
+                }
+                "sby_cage" => {
+                    self.standby.caged = pos > 0;
+                    true
+                }
+                _ => false,
+            }
     }
 
     /// A switch's position by name; None for another name.
@@ -403,6 +421,11 @@ impl F15Systems {
             .or_else(|| self.brakes.get(name))
             .or_else(|| self.cas.get(name))
             .or_else(|| self.ahrs.get(name))
+            .or_else(|| match name {
+                "seat_arm" => Some(i8::from(self.seat_armed)),
+                "sby_cage" => Some(i8::from(self.standby.caged)),
+                _ => None,
+            })
     }
 }
 

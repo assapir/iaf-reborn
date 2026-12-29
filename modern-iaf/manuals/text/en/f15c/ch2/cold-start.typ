@@ -88,7 +88,7 @@ The jet fuel starter (#term("JFS")) is a small turbine. It is spun up by a hydra
   notes: (
     ins_align: [GC is the full alignment, STOR the stored-heading alignment; the real jet's times are in @navigation. The jet must not move while it aligns.],
     fuel: [On the real jet the pilot reads each tank, tests the gauge and sets the bingo index#to[page 2-7].],
-    to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the light comes on#to[page 2-7]. In the sim, held, the button runs the roll and the rudder trim to the take-off position; the sim has no pitch trim.],
+    to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the light comes on#to[page 2-7]. In the sim, held, the button runs the pitch, the roll and the rudder trim to the take-off position.],
     flight_controls: [The real check moves the stick to its corners. A stick moved too fast, or held in a corner for more than 3 seconds, may drop the #term("CAS"): reset it and repeat the check#to[page 2-7].],
   ),
 )
@@ -176,5 +176,5 @@ For the shortest run, hold full aft stick below the speed at which the nose whee
   - *The start.* One engine at a time, the right first. The JFS turns the engine to 18~% RPM in about 13.5 seconds. With its throttle out of OFF it lights 5 seconds later and reaches idle about 15 seconds after that; its generator comes on line at 44~%. Then the JFS turns the left engine and lights it the same way by itself, and stops once it runs. With the right engine running, #row("JFS_HANDLE") or #key("Starter (JFS / IPP)") turns the left one alone. These times are the sim's own (inferred).
   - *The throttles.* #key("Throttle idle") lifts the throttle of the engine the JFS turns; #key("Left throttle OFF / IDLE") and #key("Right throttle OFF / IDLE") move one throttle alone.
   - *Too early.* A throttle out of OFF below 18~% RPM is a #term("hot start"): that engine shuts down (@emergency-hot-start).
-  - *#term("Not modelled").* The pitch trim's part of the take-off trim, the seat's safety lever, the harness, and the pitot heat, which the real jet turns on before the take-off.
+  - *#term("Not modelled").* The harness and the pitot heat, which the real jet turns on before the take-off.
 ]

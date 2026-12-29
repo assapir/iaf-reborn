@@ -44,6 +44,7 @@ A fire in the engine bay shows as the red #row("lamp_eng_fire_0") warning light;
 #in-sim[
   - *The start.* The JFS turns the engine to 20~% RPM in 15 seconds and holds it there. With the throttle moved to idle (#key("Throttle idle")), the engine lights 5 seconds later and reaches its idle, 60~%, 15 seconds after that. #sym.arrow.r *At 52~% the generator comes on line and the JFS switch goes back to OFF.* #key("Throttle OFF (engine shutdown)") shuts the engine down.
   - *Power.* Military power is #key("Throttle military power")\; the afterburner has two steps, #key("Afterburner stage 1") and #key("Afterburner stage 2"). The engine takes about 3 seconds from idle to military power.
+  - *A simulated blow-out* #then[the afterburner goes out while it burns, and the thrust falls to military.] The control tries again every 4 seconds: it lights on the second try, or on none of the three; then bring the throttle to MIL and forward again.
   - *SEC.* #row("SW_ENG_CONT") at SEC #sym.arrow.r *the SEC caution and MASTER CAUTION light, the nozzle closes, the afterburner does not light and military power gives 75~% of its thrust.* PRI brings the engine back.
   - *SEC on the ground and the approach.* With the wheels down the nozzle stays closed, so the idle thrust is about twice the normal one#fm[page 1-42]: the jet taxis faster and slows less. Hold it with the brakes on the ground.
   - *Instruments.* All five are driven. The FTIT shows 450~°C at idle and 650~°C at military power, more in afterburner.

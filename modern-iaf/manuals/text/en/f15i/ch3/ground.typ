@@ -3,7 +3,7 @@
 The engines are started one at a time: the #term("JFS") turns the central gearbox, and the gearbox turns one engine through its #term("AMAD") (@secondary-power). A fault in this chain shows during the start. The first part of this section is the start's emergencies, the second the ones on the ground with the engines running.
 
 === AMAD fire during start <emergency-amad-start>
-#state("none")
+#state("full")
 
 #idx("AMAD fire")The AMAD bay holds each engine's gearbox, generator and hydraulic pumps, and the JFS beside them. A fire there shows as *the AMAD FIRE PUSH light*
 and the voice "Warning, AMAD fire", or a call from the ground crew. The extinguisher's discharge into the bay also shuts the JFS down#to[section III, "AMAD fire during start", page 3-2A]. With the light on steady:
@@ -14,7 +14,7 @@ and the voice "Warning, AMAD fire", or a call from the ground crew. The extingui
 
 If the fire goes on, the ground crew's extinguishers are needed.
 
-#in-sim[#term("Not modelled"): an AMAD fire in the start. One in flight is in @emergency-amad-flight.]
+#in-sim[*A simulated AMAD fire* can come once the first engine runs #then[AMAD FIRE lights and the voice calls it.] #row("lamp_amad_fire") pressed and the extinguisher at DISCHARGE put it out in 3 seconds and stop the JFS; the left generator feeds half of them, so set #row("GEN_L") to OFF if it comes back. One in flight is in @emergency-amad-flight.]
 
 === JFS faults <emergency-jfs>
 #state("part")
@@ -70,19 +70,19 @@ On a start from the jet's own power, the emergency generator comes on line withi
 
 
 === Engine fire during start <emergency-fire-start>
-#state("none")
+#state("full")
 
 + Fire warning light (#row("lamp_eng_fire_0") or #row("lamp_eng_fire_1")): push.
 + If the light stays on: throttle OFF, fire extinguisher discharge, JFS switch OFF#to[section III, "Engine fire during start", page 3-4].
 
-#in-sim[#term("Not modelled"): a fire in the start. A fire comes from a hit, or is the course's engine fire on the take-off roll or in flight (@emergency-fire).]
+#in-sim[*A simulated fire* can come in the right engine once it runs #then[its fire light comes on and the voice calls it.] #row("lamp_eng_fire_1") pressed cuts its fuel, and the fire goes out 15 seconds after; with the extinguisher at DISCHARGE at once. At IDLE it burns on, and the engine fails after two minutes. A fire on the take-off roll or in flight is in @emergency-fire.]
 
 === Air conditioning on the ground <emergency-ecs-ground>
-#state("none")
+#state("full")
 
 An #term("ECS") caution on the ground with both engines running means the cooling of the avionics has failed, and the avionics can be damaged by heat. Set the cockpit temperature control switch to AUTO and the air source knob to BOTH. If the caution stays on for 2 minutes, shut down either engine: the jet then shuts down its avionics by itself to protect them. If it does not, turn off every avionics set but the UHF radio and shut down the other engine as soon as practical#to[section III, "ECS malfunctions", page 3-4]. On one engine the cooling air can also run short; the jet's avionics then shut down, and the only sign is blank displays. Raise that engine to 73~% RPM: normal operation resumes within two minutes#to[section III, "Single engine operation (automatic avionics shutdown)", page 3-4].
 
-#in-sim[#term("Not modelled"): a cooling failure on the ground. One in flight is in @emergency-ecs.]
+#in-sim[*A simulated cooling failure* can come once an engine runs #then[ECS comes on, and after 5 minutes the radar fails for good.] One engine shut down #then[the avionics go off by themselves, the displays blank;] the other engine at 73~% RPM brings them back at once. Two minutes after the shutdown the ground crew has restored the cooling #then[ECS stays off, and the engine can be started again] (the two minutes and the repair are the sim's own). One in flight is in @emergency-ecs.]
 
 === Brake overheat <emergency-brake-overheat>
 #state("part")
@@ -100,7 +100,7 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 ]
 
 === Loss of brakes <emergency-brakes>
-#state("part")
+#state("full")
 
 #idx("Loss of brakes")The normal brakes can fail with the anti-skid, the brakes themselves, a strut that has lost its weight-on-wheels signal, or the loss of the utility A hydraulic system. Above 100 kt little deceleration is felt even with good brakes, so aerodynamic braking comes first on the landing roll#to[section III, "Loss of brakes", pages 3-5 and 3-6]. The emergency brake/steering handle gives the brakes and the nose wheel steering the JFS accumulators' pressure and bypasses the anti-skid; the accumulators hold enough to stop the jet, and a smooth, steady pressure uses them more slowly than repeated pressing. Do not pull the handle in flight: the nose wheel then follows the rudder pedals at the touchdown. With a brake failure on the landing roll, consider the hook before trying to get the brakes back.
 
@@ -115,7 +115,7 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 #in-sim[
   - The wheel brakes go with damage to the brakes. #row("ANTI_SKID") at PULSER brakes less, at OFF a hard pedal locks the wheels; #row("EMER_BRAKE") keeps the brakes and the steering on the #term("JFS") accumulator without the utility pressure.
   - *Simulated utility pressure loss* #then[the brakes work only with #row("EMER_BRAKE") pulled, on the accumulator:] about ten applications, or one long one; JFS LOW with half of it gone (the number is inferred).
-  - #term("Not modelled"): the paddle switch's part.
+  - *The paddle switch.* #key("Paddle switch: autopilot interrupted (hold)") on the ground takes the nose wheel steering off; with #row("EMER_BRAKE") pulled it gives the steering all of the accumulator's pressure. The handle alone, without the utility pressure, steers at half (the share is inferred).
 ]
 
 === Loss of directional control <emergency-directional>

@@ -178,6 +178,20 @@ impl IafFlight {
         }
     }
 
+    /// The stick's pitch trim switch, −1 nose down..1 nose up, held for `dt` s (the 6-DoF jets).
+    #[func]
+    fn trim_pitch(&mut self, rocker: f64, dt: f64) {
+        if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
+            s.trim_pitch(rocker as f32, dt as f32);
+        }
+    }
+
+    /// The pitch trim (stick units, nose up positive; 0 on the original model).
+    #[func]
+    fn pitch_trim(&self) -> f64 {
+        if let Some(Fm::SixDof(s)) = self.aircraft.as_ref() { s.pitch_trim() as f64 } else { 0.0 }
+    }
+
     /// The roll trim −1..1 (stick units; 0 without a jet).
     #[func]
     fn roll_trim(&self) -> f64 {
@@ -232,9 +246,17 @@ impl IafFlight {
         }
     }
 
+    /// The player's stores hold a hung store, or no longer (IafStores.hold; the failure `hung_store`).
+    #[func]
+    fn set_hung_store(&mut self, hung: bool) {
+        if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
+            s.failures.set_hung(hung);
+        }
+    }
+
     /// Plans a lesson's failure (modern-iaf/docs/training.md §15): `id` a `Failure` name ("engine_fire", "flameout",
     /// "hyd_a", "hyd_b", "gen_main", "gen_both", "gen_epu", "standby_gains"), `on` "time" (`value` s of flight time),
-    /// "takeoff_roll" (`value` kt), "takeoff_roll_s" (`value` s into the roll) or "airborne" (`value` s after lift-off). "" when planned, else why not:
+    /// "takeoff_roll" (`value` kt), "takeoff_roll_s" (`value` s into the roll), "engine_start" (`value` s after the first engine runs on the ground) or "airborne" (`value` s after lift-off). "" when planned, else why not:
     /// "unknown_failure", "unknown_when", "original_model", or the jet's refusal (`Failure::allowed`).
     #[func]
     fn plan_failure(&mut self, id: GString, on: GString, value: f64) -> GString {
@@ -303,7 +325,7 @@ impl IafFlight {
     /// light a warning light, `fire` (ENG FIRE lit), `seized`
     /// (the engine failed for good), `hyd` (systems A, B up; the F-15I's PC1 and the utility system's circuit A),
     /// `gens` (the main, the standby generator up; the F-15I's left and right), `epu_auto` (the EPU, or the F-15I's
-    /// emergency generator, gets its automatic start), `standby_gains`, `accumulator_s` (the brakes' application left), `gear_held` (the gear does not move). Empty on
+    /// emergency generator, gets its automatic start), `standby_gains`, `accumulator_s` (the brakes' application left), `gear_held` (the gear does not move), `hang_store` (the release failure: 0 none, 1 a jettison frees the hung store, 2 nothing does). Empty on
     /// the original model.
     #[func]
     fn failures(&self) -> VarDictionary {
@@ -335,8 +357,11 @@ impl IafFlight {
         d.set("amad_fire", em.amad_fire());
         d.set("burn_through", &varray![burn_l, burn_r]);
         d.set("leg_up", em.leg_up().map_or(-1, |n| n as i64));
+        // The leg down and locked whose light says unsafe (1 left, 2 right), -1 none.
+        d.set("unsafe_leg", em.unsafe_leg.map_or(-1, |n| n as i64));
         d.set("radar_hot", em.radar_hot());
         d.set("bangs", em.bangs());
+        d.set("hang_store", i64::from(f.hang_store()));
         let ([ha, hb], [gm, gs]) = (f.hyd_ok(), f.gens_ok());
         d.set("hyd", &varray![ha, hb]);
         d.set("gens", &varray![gm, gs]);
@@ -855,7 +880,8 @@ impl IafFlight {
     /// `anti_skid` (its caution with the gear down), `emer_brake`, `nws_high`, `hook` (0 up … 1 down), `hook_caution`;
     /// `cas_off` (pitch, roll, yaw disengaged), `pitch_ratio` (the indicator, 0…1), `pitch_ratio_caution`,
     /// `roll_ratio_caution`, `rudder_limited`, `to_trim_light`, `bit` (0 not run, 1 in test, 2 GO, 3 NO GO);
-    /// [`Self::cabin`]'s; `flaps` (the surfaces' travel, 0 up … 1 down); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`, the F-15C's `gear_warning`. Empty on
+    /// [`Self::cabin`]'s; `flaps` (the surfaces' travel, 0 up … 1 down); `ahrs_heading`, `ahrs_sync` (the sync meter, deg), `ahrs_mode`, the F-15C's `gear_warning`; `sby` the standby attitude's (roll,
+    /// pitch, OFF flag). Empty on
     /// another jet.
     #[func]
     fn f15_systems(&self) -> VarDictionary {
@@ -867,6 +893,8 @@ impl IafFlight {
         let gear_down = s.controls().gear_down;
         let [bingo, xfer] = s.fuel_cautions15();
         d.set("fuel_gauge", &PackedFloat32Array::from(&g.map(|x| x as f32)[..]));
+        let (roll, pitch, off) = r.standby.shown();
+        d.set("sby", Vector3::new(roll as f32, pitch as f32, f32::from(u8::from(off))));
         d.set("fuel_low", s.fuel_low().contains(&true));
         d.set("bingo", bingo);
         d.set("bingo_lb", r.fuel.bingo_lb);

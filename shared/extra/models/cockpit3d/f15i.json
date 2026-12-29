@@ -152,7 +152,7 @@
    ]
   },
   "wca_2": {
-   "key": "wca_spare",
+   "key": "obst",
    "hide": false,
    "colour": [
     1.0,
@@ -161,7 +161,7 @@
    ]
   },
   "unlit_wca_2": {
-   "key": "wca_spare_unlit",
+   "key": "obst_unlit",
    "hide": false,
    "colour": [
     0.0,
@@ -901,7 +901,7 @@
   ],
   "ADI_ball": [
    {
-    "prop": "orientation/roll-deg",
+    "prop": "f15/standby/roll-deg",
     "centre": [
      0,
      0,
@@ -916,7 +916,7 @@
     "offset": 0.0
    },
    {
-    "prop": "orientation/pitch-deg",
+    "prop": "f15/standby/pitch-deg",
     "centre": [
      0,
      0,

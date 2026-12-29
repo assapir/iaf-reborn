@@ -327,6 +327,9 @@ pub struct Emergency {
     pub label: Value,
     /// The jets it is taught in; empty: every jet.
     pub jets: Vec<String>,
+    /// Comes in this phase's check ride alone, the one whose flight gives its occasion (a hung store: the one that
+    /// drops bombs), without a lesson of its own; None: in every check ride after the lesson that teaches it.
+    pub check: Option<String>,
 }
 
 impl Emergency {
@@ -634,15 +637,20 @@ impl Course {
                 ensure!(w.len() == 2 && w[0] <= w[1], "emergency {id}: \"window_s\" must be [from, to]");
                 let at = e["at"].as_str().unwrap_or("");
                 ensure!(
-                    ["start", "roll", "airborne"].contains(&at),
-                    "emergency {id}: \"at\" must be \"start\", \"roll\" or \"airborne\""
+                    ["start", "engine_start", "roll", "airborne"].contains(&at),
+                    "emergency {id}: \"at\" must be \"start\", \"engine_start\", \"roll\" or \"airborne\""
                 );
                 let jets = strings(&e["jets"], id)?;
                 for j in &jets {
                     ensure!(v["jets"][j].is_object(), "emergency {id}: \"jets\" names {j}, no jet of the course");
                 }
                 let label = label(&e["label"], id)?;
-                Ok((id.clone(), Emergency { at: at.into(), window_s: [w[0], w[1]], label, jets }))
+                let check = e["check"].as_str().map(String::from);
+                if let Some(c) = &check {
+                    let phase = v["phases"].as_array().into_iter().flatten().any(|p| p["id"] == **c);
+                    ensure!(phase, "emergency {id}: \"check\" names {c}, no phase of the course");
+                }
+                Ok((id.clone(), Emergency { at: at.into(), window_s: [w[0], w[1]], label, jets, check }))
             })
             .collect::<Result<Vec<_>>>()?;
         let mut phases = vec![];
@@ -856,7 +864,7 @@ impl Course {
     }
 
     /// The emergencies jet `jet`'s course has taught by phase `phase`'s check ride: those of its lessons and the
-    /// earlier phases'.
+    /// earlier phases', and those of that check ride alone ([`Emergency::check`]).
     pub fn taught(&self, phase: usize, jet: &str) -> Vec<String> {
         let mut out: Vec<String> = vec![];
         for e in self.phases[..=phase]
@@ -869,6 +877,8 @@ impl Course {
                 out.push(e.clone());
             }
         }
+        let here = |e: &Emergency| e.check.as_ref() == Some(&self.phases[phase].id) && e.of(jet);
+        out.extend(self.emergencies.iter().filter(|(_, e)| here(e)).map(|(id, _)| id.clone()));
         out
     }
 
@@ -1092,7 +1102,11 @@ mod tests {
         for (jet, systems) in
             [("f15i", Systems::F15), ("f15c", Systems::F15), ("f16i", Systems::F16), ("f35i", Systems::None)]
         {
-            let taught = c.taught(c.phases.len() - 1, jet);
+            // The last check ride's, and those that come in one phase's check ride alone.
+            let mut taught = c.taught(c.phases.len() - 1, jet);
+            taught.extend((0..c.phases.len()).flat_map(|p| c.taught(p, jet)));
+            taught.sort();
+            taught.dedup();
             let starts: Vec<(Failure, &str, bool)> = taught
                 .iter()
                 .flat_map(|id| {
@@ -1548,14 +1562,17 @@ mod tests {
         let mut seen = vec![];
         for seed in 0..200 {
             let (id, at, t) = c.check_ride_emergency("f16i", "pattern.check", seed).unwrap();
-            assert!(["engine_fire_roll", "engine_fire", "flameout"].contains(&id.as_str()), "{id}: taught by phase 2");
+            assert!(
+                ["engine_fire_start", "engine_fire_roll", "engine_fire", "flameout"].contains(&id.as_str()),
+                "{id}: taught by phase 2"
+            );
             let e = &c.emergencies.iter().find(|e| e.0 == id).unwrap().1;
             assert!(at == e.at && t >= e.window_s[0] && t <= e.window_s[1]);
             if !seen.contains(&id) {
                 seen.push(id);
             }
         }
-        assert_eq!(seen.len(), 3, "every taught one can come");
+        assert_eq!(seen.len(), 4, "every taught one can come");
         assert_eq!(
             c.check_ride_emergency("f16i", "threats.check", 7),
             c.check_ride_emergency("f16i", "threats.check", 7)
@@ -1569,5 +1586,9 @@ mod tests {
         let later: Vec<String> =
             (0..200).filter_map(|s| c.check_ride_emergency("f16i", "threats.check", s)).map(|e| e.0).collect();
         assert!(later.iter().any(|e| e == "hydraulic"), "phase 3's are taught by then");
+        // A hung store comes where bombs are dropped.
+        let hangs =
+            |key: &str| (0..400).filter_map(|s| c.check_ride_emergency("f15i", key, s)).any(|e| e.0 == "hung_store");
+        assert!(hangs("ground_attack.check") && !hangs("air_to_air.check") && !hangs("navigation.check"));
     }
 }

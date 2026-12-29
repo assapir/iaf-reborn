@@ -2153,6 +2153,7 @@ keeps the F-16's limiter at 25.2° and never gets near the stall (inferred: the 
 | oscillatory spin, 60 to 90 deg/s | controls neutral end it in 1½ turns | the same |
 | flat spin, 75 to 135 deg/s at 70 to 90 units | only full lateral stick with the yaw ends it: 2½ turns, 11 s, 4,100 ft | 3,700 ft |
 | full ailerons at any fore and aft stick (the spin recovery mode) | 5 s after 41.5 deg/s, to 30 deg/s | above 60 deg/s, to 30 deg/s |
+| the rudder at negative g: from −0.5 g, in full from −0.8 (inferred), a full pedal rolls the jet away from it and swings the nose | yes (p. 6-9) | the same (inferred) |
 | inverted spin: full forward stick with full lateral stick or pedal | 42 deg/s; controls neutral end it | the same |
 
 With the stick held aft (full effect from 0.6 of its travel, inferred) and no heavy wing the jet does not spin, whatever the
@@ -2197,6 +2198,7 @@ jet without the table (every other jet) cannot be given one: `Failure::allowed` 
 | one leg up | that leg's light dark, the handle's light on | the jet lands on two legs and what the wing or the nose rests on | the emergency handle below 200 kt for 5 s; or the handle moved DOWN three times and 2 g | 3-32 to 3-36; 3-32 |
 | anti-skid | ANTI-SKID with the gear down | the brakes work as at PULSER | none; PULSER, OFF at taxi speed | 3-31, 3-32; 3-29 |
 | utility hydraulics | UTL A, UTL B | the brakes run on the accumulator: ten applications, or one long one (JFS LOW with half of it gone) | the emergency brake/steering handle, one steady application | 3-32; 3-30 |
+| a leg shows unsafe | a main leg's green light dark, the handle's light and tone on | none: the leg is down and locked | 2 g with the gear down (inferred), or a normal landing with ANTI-SKID at PULSER or OFF | 3-32; 3-32 |
 | split flap | a roll as the flaps move | one flap down, one up | the flaps up, or the stick against the roll | 3-31; 3-28 |
 | JFS does not start | the handle does nothing | no start | the JFS switch OFF for 30 s, then ON and the handle again | 3-2A; 3-2 |
 | JFS READY | its light dark, the JFS running | none | none; the start goes on | 3-2A; 3-2 |
@@ -2215,6 +2217,24 @@ jet without the table (every other jet) cannot be given one: `Failure::allowed` 
 starts on one of its two accumulators; with both empty it does not start until a running engine or the ground crew's hand
 pump (3 minutes for one, inferred) fills one. The brakes share them. Inferred: the hung start's RPM, the hot start's 850 °C and its 30 s, the
 CC's 30 s, the Baz's reset button, and the blocked probes, which hold the pressure they had.
+
+**At the start** (`failures.rs` `When::EngineStart`). The engine fire (every jet), the gearbox fire and the cooling
+failure can come once an engine runs on the ground. FIRE EXT at DISCHARGE into the gearbox's bay stops the JFS too. With
+the cooling failed on the ground and one engine under 73 % RPM the avionics shut down by themselves; 73 % brings them back
+(TO 1F-15E-1 p. 3-4; at once in the sim). An engine fire that began below 40 kt burns on at IDLE; the fuel cut for 15 s or the
+extinguisher ends it. The cooling is restored by the ground crew 2 minutes after one engine is shut down, or with the only
+running engine held at 73 % (ours, inferred: the TO ends with the shutdown).
+
+**Both engines out** (`flight.rs` `powered`). The windmilling pumps lose their flow with the airspeed: from about 240 KCAS the surfaces slow
+down and by about 135 KCAS stand still, and the stick kicks once as the first PC system falls to nothing (p. 3-12 of both TOs;
+the rates, the kick's size and the last speed inferred).
+
+**The paddle switch** on the ground takes the utility pressure off the nose wheel steering; with the emergency brake/steering
+handle pulled it gives the steering all of the accumulators' pressure, and the handle alone without circuit A steers at
+half ("sluggish", TO 1F-15E-1 p. 1-22; the half inferred).
+
+**The afterburner's blow-out** (every jet: `failures.rs` `Burner`). The control lights it again every 4 s while the throttle
+stays above MIL, three times at most (p. 3-8: up to three recycles in about 12 s).
 
 **The inlet ramps** (`emergencies.rs` `Inlet`). The INLET RAMP switches (`twin.rs` `ramp_emerg`) lock an intake's ramps up
 and shut its bypass door, whatever its controller does, so a healthy jet with a switch at EMERG has the same limits as a

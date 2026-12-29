@@ -293,8 +293,11 @@ impl Card {
             let items = self.items(s).to_vec();
             let empty = Map::new();
             for it in &items {
-                let now = on && self.holds(it["check"].as_object().unwrap_or(&empty), f, cockpit);
                 let id = text(it, "id");
+                // `keep`: what the pilot did stays done when the jet undoes it (the Ra'am's holding brake lets go as the
+                // engines stop).
+                let kept = truthy(it.get("keep")) && self.is_done(id);
+                let now = on && (kept || self.holds(it["check"].as_object().unwrap_or(&empty), f, cockpit));
                 if now != self.is_done(id) {
                     self.tick(id, now);
                     changed = true;
@@ -418,5 +421,13 @@ mod tests {
         assert!(!c.update(&f(1.0), &mut |_, _| true), "nothing changed");
         assert!(c.update(&f(1.0), &mut |_, _| false));
         assert_eq!((c.current(), c.ticks.clone()), (Some((0, 0)), vec![("off".to_string(), false)]));
+        // An item with `keep` stays done.
+        let kept = json!([{"id": "off", "items": [{"id": "off", "keep": true, "check": {"set": {"SW": 0}}}]}]);
+        let mut c = Card::new(kept.as_array().unwrap().clone(), true, false, 30.0);
+        c.update(&f(1.0), &mut |_, _| false);
+        assert!(c.done.is_empty());
+        c.update(&f(1.0), &mut |_, _| true);
+        c.update(&f(1.0), &mut |_, _| false);
+        assert_eq!((c.current(), c.done.clone()), (None, vec!["off".to_string()]));
     }
 }

@@ -39,13 +39,13 @@ Two controls drop the stores: the emergency jettison button and the selective je
 ]
 
 === Afterburner failure <emergency-ab-takeoff>
-#state("part")
+#state("full")
 
 When an afterburner blows out, the engine's control relights it up to three times in about 12 seconds while the throttle stays above MIL. After that, bring the throttle to MIL or below before the next try. With the ENG CONTR light on, the afterburner does not light, or only its first two segments do. Cycle the ENG CONTR switch ON, OFF, ON with the throttle at MIL or below#to[page 3-9].
 
 #in-sim[
   - *One afterburner damaged* #then[that engine stays at military power,] and the jet yaws a little toward it. Both damaged #then[the throttles stop at military power.]
-  - *#term("Not modelled").* A blow-out and the relights.
+  - *A simulated blow-out* #then[the right engine's afterburner goes out while it burns, and the thrust falls to military.] With the throttle above MIL the control tries again every 4 seconds: it lights on the second try, or on none of the three. Then bring the throttle to MIL and forward again.
 ]
 
 === Engine fire on take-off <emergency-fire-takeoff>

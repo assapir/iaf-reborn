@@ -68,6 +68,10 @@
           {"en": "Fire goes on (ENG FIRE stays, a hydraulic system or the FLCS lost): EJECT", "he": "האש נמשכת (ENG FIRE דולק, אובדן מערכת הידראולית או FLCS): נטישה"},
           {"en": "Fire out: LAND AS SOON AS POSSIBLE", "he": "האש כבתה: נחיתה בהקדם האפשרי"}
         ]},
+        {"title": {"en": "AFTERBURNER BLOW-OUT", "he": "כיבוי המבער"}, "steps": [
+          {"en": "It may light again by itself: wait 12 s", "he": "ייתכן שהמבער ייצת מעצמו: להמתין 12 שניות"},
+          {"en": "Not lit: THROTTLE — MIL or below, then forward again", "he": "לא ניצת: מצערת — MIL או פחות, ואז שוב קדימה"}
+        ]},
         {"title": {"en": "FLAMEOUT: AIR START", "he": "המנוע כבה באוויר: התנעה באוויר"}, "steps": [
           {"en": "Speed for height: ZOOM", "he": "החלפת מהירות בגובה: טיפוס"},
           {"en": "THROTTLE — OFF, then MIDRANGE", "he": "מצערת — OFF, ואז לאמצע המהלך"},
@@ -101,6 +105,11 @@
           {"en": "1 g, AOA 12° max, 240–650 kt with the gear up", "he": "1 g, זווית התקפה עד 12°, 240–650 קשר כשהכן למעלה"},
           {"en": "FLCS RESET — RESET", "he": "FLCS RESET — RESET"},
           {"en": "LAND AS SOON AS PRACTICAL; above 240 kt until the gear is down", "he": "נחיתה בהקדם המעשי; מעל 240 קשר עד הורדת הכן"}
+        ]},
+        {"title": {"en": "HUNG STORE", "he": "חימוש שלא השתחרר"}, "steps": [
+          {"en": "The other bombs still release. After the last: MASTER ARM — SAFE", "he": "שאר הפצצות עדיין משתחררות. אחרי האחרונה: MASTER ARM — SAFE"},
+          {"en": "Over open ground: jettison it", "he": "מעל שטח פתוח: שחרור חירום"},
+          {"en": "It stays: small stick moves, land straight-in", "he": "נשאר על המטוס: תנועות סטיק קטנות, נחיתה בגישה ישירה"}
         ]},
         {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
@@ -148,6 +157,10 @@
           {"en": "THROTTLE — MINIMUM PRACTICAL", "he": "מצערת — הדחף המזערי המעשי"},
           {"en": "Fire goes on: EJECT. Fire out: LAND STRAIGHT-IN", "he": "האש נמשכת: נטישה. האש כבתה: נחיתה בגישה ישירה"}
         ]},
+        {"title": {"en": "AFTERBURNER BLOW-OUT", "he": "כיבוי המבער"}, "steps": [
+          {"en": "It may light again by itself: wait 12 s", "he": "ייתכן שהמבער ייצת מעצמו: להמתין 12 שניות"},
+          {"en": "Not lit: THROTTLE — MIL or below, then forward again", "he": "לא ניצת: מצערת — MIL או פחות, ואז שוב קדימה"}
+        ]},
         {"title": {"en": "FLAMEOUT: AIR START", "he": "המנוע כבה באוויר: התנעה באוויר"}, "steps": [
           {"en": "THROTTLE — OFF, then ENGINE START", "he": "מצערת — OFF, ואז התנעת מנוע"},
           {"en": "The IPP holds the displays", "he": "ה־IPP מחזיק את התצוגות"},
@@ -164,6 +177,11 @@
         {"title": {"en": "GEAR FAIL", "he": "GEAR FAIL"}, "steps": [
           {"en": "The gear stays where it is: below 300 kt with it down", "he": "כן הנסע נשאר במקומו: מתחת ל־300 קשר כשהוא למטה"},
           {"en": "Hold, then a planned full-stop landing, straight in", "he": "המתנה, ואז נחיתה מתוכננת עד עצירה מלאה, בגישה ישירה"}
+        ]},
+        {"title": {"en": "HUNG STORE", "he": "חימוש שלא השתחרר"}, "steps": [
+          {"en": "The other bombs still release. After the last: MASTER ARM — SAFE", "he": "שאר הפצצות עדיין משתחררות. אחרי האחרונה: MASTER ARM — SAFE"},
+          {"en": "Over open ground: jettison it", "he": "מעל שטח פתוח: שחרור חירום"},
+          {"en": "It stays: small stick moves, land straight-in", "he": "נשאר על המטוס: תנועות סטיק קטנות, נחיתה בגישה ישירה"}
         ]},
         {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
@@ -216,21 +234,26 @@
       ],
       "emergency": [
         {"title": {"en": "ENGINE FIRE ON THE GROUND", "he": "אש במנוע על הקרקע"}, "steps": [
-          {"en": "THROTTLES — OFF", "he": "מצערות — OFF"},
+          {"en": "ENG FIRE light — PUSH", "he": "נורית ENG FIRE — לחיצה"},
+          {"en": "Light stays on: THROTTLES — OFF", "he": "הנורית דולקת: מצערות — OFF"},
           {"en": "FIRE EXT — DISCH", "he": "FIRE EXT — DISCH"},
-          {"en": "GEN L, R — OFF", "he": "GEN L, R — OFF"},
+          {"en": "JFS — OFF", "he": "JFS — OFF"},
           {"en": "Canopy open, leave the jet", "he": "פתיחת החופה ויציאה מהמטוס"}
         ]},
         {"title": {"en": "ENGINE FIRE ON TAKE-OFF", "he": "אש במנוע בהמראה"}, "steps": [
           {"en": "Runway left: ABORT — THROTTLES IDLE, full brakes", "he": "נותר מסלול: ביטול המראה — מצערות IDLE, בלימה מלאה"},
-          {"en": "Light stays on: THROTTLES — OFF, FIRE EXT — DISCH", "he": "הנורית דולקת: מצערות — OFF, FIRE EXT — DISCH"},
+          {"en": "ENG FIRE light — PUSH; stays on: its THROTTLE — OFF, FIRE EXT — DISCH", "he": "נורית ENG FIRE — לחיצה; עדיין דולקת: המצערת שלה — OFF, ‏FIRE EXT — DISCH"},
           {"en": "Take-off continued: one engine flies the jet; CLIMB to a safe height", "he": "המשך ההמראה: מנוע אחד מטיס את המטוס; טיפוס לגובה בטוח"}
         ]},
         {"title": {"en": "ENGINE FIRE IN FLIGHT", "he": "אש במנוע בטיסה"}, "steps": [
           {"en": "THROTTLES — IDLE", "he": "מצערות — IDLE"},
-          {"en": "Light stays on: FIRE EXT — DISCH", "he": "הנורית דולקת: FIRE EXT — DISCH"},
+          {"en": "Light stays on: ENG FIRE light — PUSH, THROTTLE — OFF, FIRE EXT — DISCH", "he": "הנורית דולקת: נורית ENG FIRE — לחיצה, מצערת — OFF, ‏FIRE EXT — DISCH"},
           {"en": "Fire goes on: EJECT", "he": "האש נמשכת: נטישה"},
           {"en": "Fire out: LAND AS SOON AS POSSIBLE", "he": "האש כבתה: נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "AFTERBURNER BLOW-OUT", "he": "כיבוי המבער"}, "steps": [
+          {"en": "It may light again by itself: wait 12 s", "he": "ייתכן שהמבער ייצת מעצמו: להמתין 12 שניות"},
+          {"en": "Not lit: THROTTLE — MIL or below, then forward again", "he": "לא ניצת: מצערת — MIL או פחות, ואז שוב קדימה"}
         ]},
         {"title": {"en": "FLAMEOUT: AIR START", "he": "המנוע כבה באוויר: התנעה באוויר"}, "steps": [
           {"en": "One engine out: the other flies the jet; hold 350 kt", "he": "מנוע אחד כבה: השני מטיס את המטוס; החזקת 350 קשר"},
@@ -275,6 +298,11 @@
           {"en": "The tone stops: stick to NEUTRAL, let the jet pick up speed", "he": "הצליל נפסק: סטיק למרכז, המטוס צובר מהירות"},
           {"en": "Still out of control at 10,000 ft above the ground: EJECT", "he": "עדיין אין שליטה ב־10,000 רגל מעל הקרקע: נטישה"}
         ]},
+        {"title": {"en": "HUNG STORE", "he": "חימוש שלא השתחרר"}, "steps": [
+          {"en": "The other bombs still release. After the last: MASTER ARM — SAFE", "he": "שאר הפצצות עדיין משתחררות. אחרי האחרונה: MASTER ARM — SAFE"},
+          {"en": "Over open ground: jettison it", "he": "מעל שטח פתוח: שחרור חירום"},
+          {"en": "It stays: small stick moves, land straight-in", "he": "נשאר על המטוס: תנועות סטיק קטנות, נחיתה בגישה ישירה"}
+        ]},
         {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
@@ -291,7 +319,8 @@
           {"en": "EMER GEN — MAN", "he": "EMER GEN — ‏MAN"},
           {"en": "L GEN — OFF; the fire comes back: R GEN — OFF too", "he": "L GEN — ‏OFF; האש חוזרת: גם R GEN — ‏OFF"},
           {"en": "The fire will not go out: EJECT", "he": "האש אינה נכבית: נטישה"},
-          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"},
+          {"en": "During the start: PUSH, DISCHARGE, both THROTTLES — OFF", "he": "בהתנעה: ללחוץ על הנורית, DISCHARGE, שתי המצערות — ‏OFF"}
         ]},
         {"title": {"en": "L OR R BURN THRU LIGHT", "he": "נורית L BURN THRU או R BURN THRU"}, "steps": [
           {"en": "THROTTLE (that side) — MIL or below", "he": "מצערת (אותו צד) — MIL או פחות"},
@@ -325,12 +354,19 @@
           {"en": "L BLEED AIR: AIR SOURCE — R ENG; R BLEED AIR: L ENG", "he": "L BLEED AIR: ‏AIR SOURCE — ‏R ENG; ‏R BLEED AIR: ‏L ENG"},
           {"en": "The light stays on: that THROTTLE — IDLE; both lights: AIR SOURCE — OFF", "he": "הנורית נשארת דולקת: המצערת של אותו צד — ‏IDLE; שתי הנוריות: AIR SOURCE — ‏OFF"},
           {"en": "ECS light: radar OFF, cockpit temperature switch OFF (ram air)", "he": "נורית ECS: מכ\"ם OFF, מתג הטמפרטורה בתא OFF (אוויר מהזרימה)"},
-          {"en": "Fly 250 to 450 kt, best 400 kt at 15,000 ft", "he": "לטוס ב־250 עד 450 קשר, הכי טוב 400 קשר ב־15,000 רגל"}
+          {"en": "Fly 250 to 450 kt, best 400 kt at 15,000 ft", "he": "לטוס ב־250 עד 450 קשר, הכי טוב 400 קשר ב־15,000 רגל"},
+          {"en": "On the ground, the light on for 2 minutes: one THROTTLE — OFF, the other engine at 73 %", "he": "על הקרקע, הנורית דולקת 2 דקות: מצערת אחת — ‏OFF, המנוע השני ב־73%"},
+          {"en": "2 minutes later the ground crew has restored the cooling: start the engine again", "he": "כעבור 2 דקות צוות הקרקע השיב את הקירור: להתניע שוב את המנוע"}
         ]},
         {"title": {"en": "FUEL BOOST PUMPS", "he": "משאבות הגברת הדלק"}, "steps": [
           {"en": "L or R BST PUMP light, EMER BST ON: below 30,000 ft, no afterburner", "he": "נורית L or R BST PUMP, ‏EMER BST ON: מתחת ל־30,000 רגל, בלי מבער"},
           {"en": "BST SYS MAL, no pump left: high power for 3 minutes, below 15,000 ft; low power may flame the engines out", "he": "BST SYS MAL ואין משאבה: כוח גבוה למשך 3 דקות, מתחת ל־15,000 רגל; בכוח נמוך המנועים עלולים לכבות"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "A LEG SHOWS UNSAFE, BUT IS DOWN", "he": "רגל למטה, והנורית מראה לא נעול"}, "steps": [
+          {"en": "Look at the gear from outside; all legs down: leave the handle DOWN", "he": "להסתכל על כן הנסע מבחוץ; כל הרגליים למטה: להשאיר את הידית למטה"},
+          {"en": "Yaw the jet or pull g: the light may come", "he": "להסיט את האף או למשוך g: הנורית עשויה להידלק"},
+          {"en": "ANTI-SKID — PULSER or OFF; a normal landing", "he": "ANTI-SKID — ‏PULSER או OFF; נחיתה רגילה"}
         ]},
         {"title": {"en": "ONE LEG STAYS UP", "he": "רגל אחת של כן הנסע נשארת למעלה"}, "steps": [
           {"en": "Below 250 kt: gear handle — DOWN; emergency gear handle — PULL", "he": "מתחת ל־250 קשר: ידית כן הנסע — למטה; ידית הורדת החירום — למשוך"},
@@ -434,6 +470,10 @@
           {"en": "Fire goes on: EJECT", "he": "האש נמשכת: נטישה"},
           {"en": "Fire out: FIRE EXT — TEST; LAND AS SOON AS POSSIBLE", "he": "האש כבתה: FIRE EXT — TEST; נחיתה בהקדם האפשרי"}
         ]},
+        {"title": {"en": "AFTERBURNER BLOW-OUT", "he": "כיבוי המבער"}, "steps": [
+          {"en": "It may light again by itself: wait 12 s", "he": "ייתכן שהמבער ייצת מעצמו: להמתין 12 שניות"},
+          {"en": "Not lit: THROTTLE — MIL or below, then forward again", "he": "לא ניצת: מצערת — MIL או פחות, ואז שוב קדימה"}
+        ]},
         {"title": {"en": "FLAMEOUT: AIR START", "he": "המנוע כבה באוויר: התנעה באוויר"}, "steps": [
           {"en": "One engine out: the other flies the jet; hold 350 kt or more", "he": "מנוע אחד כבה: השני מטיס את המטוס; החזקת 350 קשר לפחות"},
           {"en": "Its THROTTLE — OFF", "he": "המצערת שלו — OFF", "key": 301},
@@ -485,6 +525,11 @@
           {"en": "The tone stops: stick to NEUTRAL, let the jet pick up speed", "he": "הצליל נפסק: סטיק למרכז, המטוס צובר מהירות"},
           {"en": "Still out of control at 10,000 ft above the ground: EJECT", "he": "עדיין אין שליטה ב־10,000 רגל מעל הקרקע: נטישה"}
         ]},
+        {"title": {"en": "HUNG STORE", "he": "חימוש שלא השתחרר"}, "steps": [
+          {"en": "The other bombs still release. After the last: MASTER ARM — SAFE", "he": "שאר הפצצות עדיין משתחררות. אחרי האחרונה: MASTER ARM — SAFE"},
+          {"en": "Over open ground: jettison it", "he": "מעל שטח פתוח: שחרור חירום"},
+          {"en": "It stays: small stick moves, land straight-in", "he": "נשאר על המטוס: תנועות סטיק קטנות, נחיתה בגישה ישירה"}
+        ]},
         {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
           {"en": "There is control enough to land; PITCH and ROLL RATIO stay at AUTO", "he": "יש די שליטה לנחיתה; ‏PITCH RATIO ו־ROLL RATIO נשארים ב־AUTO"},
@@ -502,7 +547,8 @@
           {"en": "EMER GEN — MAN", "he": "EMER GEN — ‏MAN"},
           {"en": "L GEN — OFF; the fire comes back: R GEN — OFF too", "he": "L GEN — ‏OFF; האש חוזרת: גם R GEN — ‏OFF"},
           {"en": "The fire will not go out: EJECT", "he": "האש אינה נכבית: נטישה"},
-          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"},
+          {"en": "During the start: PUSH, DISCHARGE, both THROTTLES — OFF", "he": "בהתנעה: ללחוץ על הנורית, DISCHARGE, שתי המצערות — ‏OFF"}
         ]},
         {"title": {"en": "COMPRESSOR STALL, STAGNATION, OVERTEMPERATURE", "he": "הזדקרות מדחס, סטגנציה, התחממות יתר"}, "steps": [
           {"en": "Bangs, the thrust gone: THROTTLE (that side) — MIL if in afterburner, then IDLE", "he": "נפצים ואין דחף: מצערת (אותו צד) — ‏MIL אם במבער, ואז IDLE"},
@@ -531,12 +577,19 @@
           {"en": "L BLEED AIR: AIR SOURCE — R ENG; R BLEED AIR: L ENG", "he": "L BLEED AIR: ‏AIR SOURCE — ‏R ENG; ‏R BLEED AIR: ‏L ENG"},
           {"en": "The light stays on: that THROTTLE — IDLE; both lights: AIR SOURCE — OFF", "he": "הנורית נשארת דולקת: המצערת של אותו צד — ‏IDLE; שתי הנוריות: AIR SOURCE — ‏OFF"},
           {"en": "ECS light: radar OFF, cockpit temperature switch OFF (ram air)", "he": "נורית ECS: מכ\"ם OFF, מתג הטמפרטורה בתא OFF (אוויר מהזרימה)"},
-          {"en": "Fly 250 to 450 kt, best 400 kt at 15,000 ft", "he": "לטוס ב־250 עד 450 קשר, הכי טוב 400 קשר ב־15,000 רגל"}
+          {"en": "Fly 250 to 450 kt, best 400 kt at 15,000 ft", "he": "לטוס ב־250 עד 450 קשר, הכי טוב 400 קשר ב־15,000 רגל"},
+          {"en": "On the ground, the light on for 2 minutes: one THROTTLE — OFF, the other engine at 73 %", "he": "על הקרקע, הנורית דולקת 2 דקות: מצערת אחת — ‏OFF, המנוע השני ב־73%"},
+          {"en": "2 minutes later the ground crew has restored the cooling: start the engine again", "he": "כעבור 2 דקות צוות הקרקע השיב את הקירור: להתניע שוב את המנוע"}
         ]},
         {"title": {"en": "FUEL BOOST PUMPS", "he": "משאבות הגברת הדלק"}, "steps": [
           {"en": "L or R BST PMP light, EMER BST ON: below 30,000 ft, no afterburner", "he": "נורית L or R BST PMP, ‏EMER BST ON: מתחת ל־30,000 רגל, בלי מבער"},
           {"en": "BST SYS MAL, no pump left: high power for 3 minutes, below 15,000 ft; low power may flame the engines out", "he": "BST SYS MAL ואין משאבה: כוח גבוה למשך 3 דקות, מתחת ל־15,000 רגל; בכוח נמוך המנועים עלולים לכבות"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "A LEG SHOWS UNSAFE, BUT IS DOWN", "he": "רגל למטה, והנורית מראה לא נעול"}, "steps": [
+          {"en": "Look at the gear from outside; all legs down: leave the handle DOWN", "he": "להסתכל על כן הנסע מבחוץ; כל הרגליים למטה: להשאיר את הידית למטה"},
+          {"en": "Yaw the jet or pull g: the light may come", "he": "להסיט את האף או למשוך g: הנורית עשויה להידלק"},
+          {"en": "ANTI-SKID — PULSER or OFF; a normal landing", "he": "ANTI-SKID — ‏PULSER או OFF; נחיתה רגילה"}
         ]},
         {"title": {"en": "ONE LEG STAYS UP", "he": "רגל אחת של כן הנסע נשארת למעלה"}, "steps": [
           {"en": "Below 250 kt: gear handle — DOWN; emergency gear handle — PULL", "he": "מתחת ל־250 קשר: ידית כן הנסע — למטה; ידית הורדת החירום — למשוך"},

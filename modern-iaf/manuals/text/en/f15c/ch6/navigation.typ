@@ -59,5 +59,6 @@ The attitude heading reference set (AHRS) gives the magnetic heading, and the at
   - *Updates.* MENU 2's update pages show the difference between the kept position and a known point, and correct it.
   - *Landing data.* The ILS steering shows on the HUD with the landing gear down.
   - *Identification.* With an ILS steering mode the headset has the localizer's Morse letters every 10 seconds, within 18 NM of the runway, at the level of #row("RIC_ILS"); and the tuned TACAN station's every 30 seconds. The letters are the sim's own: the stations' are not public (inferred).
-  - *#term("Not modelled").* A TACAN range to another aircraft; the navigation keypad on the right console, which only moves.
+  - *TACAN to another aircraft.* A/A reads the distance to an aircraft whose set is 63 channels from yours#to[page 1-68]. The tanker answers channel 29Y, with its bearing too; the nearest jet of your flight answers 37Y, with the distance alone, and the bearing pointer then turns at 30° a second (the channels are the sim's own).
+  - *#term("Not modelled").* The navigation keypad on the right console, which only moves.
 ]

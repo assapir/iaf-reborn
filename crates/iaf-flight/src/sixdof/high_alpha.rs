@@ -34,6 +34,7 @@ pub struct HighAlpha {
     /// The lateral stick yaws the jet the other way from the first, in full from the second.
     pub adverse: [f64; 2],
     pub stable: Stable,
+    pub reversal: Reversal,
     pub unstable: Unstable,
     pub heavy_wing: HeavyWing,
     /// A centreline tank's factor on the instability and on the stick that drives a spin.
@@ -77,6 +78,17 @@ pub struct Rock {
 pub struct Stable {
     pub yaw_per_deg: f64,
     pub damping: f64,
+}
+
+/// The pedals at negative g: from the first load factor, in full from the second, a full pedal rolls the jet the other
+/// way, by this roll acceleration, and swings the nose by this pitch acceleration over a period, s.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Reversal {
+    pub g: [f64; 2],
+    pub roll: f64,
+    pub pitch: f64,
+    pub period_s: f64,
 }
 
 /// Where the jet is directionally unstable: a sideslip grows, by this yaw acceleration a degree of it.
@@ -137,6 +149,8 @@ pub struct Inputs {
     /// The stick (right, aft) and the right pedal, −1…1.
     pub stick: (f64, f64),
     pub pedal: f64,
+    /// The load factor.
+    pub g: f64,
     /// The stores' lateral asymmetry, lb·ft, positive with the right wing heavy.
     pub asym_ftlb: f64,
     pub tank: bool,
@@ -266,7 +280,12 @@ impl HighAlpha {
         let (s, c) = (om * i.t).sin_cos();
         roll += firm * self.rock.bank_deg * om * om * s;
         yaw += firm * self.rock.yaw_deg * om * om * c;
-        let mut out = m * (1.0 - w) + Vec3::new(af.ix * roll.to_radians(), 0.0, af.iz * yaw.to_radians());
+        // The pedals at negative g; centred, nothing of it is left.
+        let back = i.pedal * ramp(i.g, self.reversal.g) * (1.0 - w);
+        roll -= back * self.reversal.roll;
+        let nose = back * self.reversal.pitch * (std::f64::consts::TAU / self.reversal.period_s * i.t).sin();
+        let own = Vec3::new(af.ix * roll.to_radians(), af.iy * nose.to_radians(), af.iz * yaw.to_radians());
+        let mut out = m * (1.0 - w) + own;
         if w > 0.0 {
             let turn = table(&self.spin.yaw, r.abs()) * r.signum() + i.pedal * self.spin.rudder;
             let flat = ramp(r.abs(), [self.spin.flat_from, self.spin.flat_from + 10.0]);

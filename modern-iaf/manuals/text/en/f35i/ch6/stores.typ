@@ -86,4 +86,5 @@ Ensure the jet is airborne before jettisoning: jettison is refused on the ground
 #in-sim[
   - The jettison is refused on the ground.
   - #row("JETT_SEL") at ALL: #then[every station drops its store, except the air-to-air missiles.] At EXT: #then[only the external stations drop; the bay stores stay.] At SEL: #then[only the selected store's stations drop.]
+  - *A hung store.* In a check ride the first bomb released may stay on its station. #then[The SMS shows HUNG beside it, and the next press drops another station's bomb.] Set #row("MASTER_ARM") to SAFE and jettison it. If it stays, land with it: the jet is heavy on that side. The steps are inferred.
 ]

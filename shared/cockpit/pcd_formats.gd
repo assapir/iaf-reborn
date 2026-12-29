@@ -812,7 +812,9 @@ func sms(r: Rect2) -> Dictionary:
 		text(at + Vector2(-1.2, -9.5 * k), "%d" % STATION_OF[i], 3.6, GREY)
 		if n > 0 and t > 0:
 			_store(at, t, k)
-			if n > 1:
+			if int(wp.get("hung", -1)) == i:
+				text(at + Vector2(1.6 * k, 8.5 * k), "HUNG", 3.6, YELLOW)
+			elif n > 1:
 				text(at + Vector2(1.6 * k, 8.5 * k), "%d" % n, 3.6, GREEN)
 		else:
 			line(at + Vector2(-1.5, 0), at + Vector2(1.5, 0), DARK_GREY.lightened(0.3), THIN)

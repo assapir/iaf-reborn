@@ -8,6 +8,16 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   without clearance and the fail waits until 5 s after that warning, a roll has 60 m to stop, a switch that did nothing
   ends nothing, and the debrief says what to do next time. `test_taxi_lesson.gd` flies lesson 1.3 to the instructor's
   word in each jet.
+- **The F-15s' missing details (2026-12-28, the user: "btw why we are still 'partially modeled' everwheer in the
+  raam?"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the Ra'am's OBST light comes on with the terrain following's
+  obstacle fly-up, and a bell rings when automatic terrain following ends. It has the gear warning's light and low tone,
+  and its holding brake lets go by itself when a throttle leaves IDLE. In both F-15s: the controls stiffen and stop with
+  both engines out and the speed gone, the rudder rolls the jet the other way at negative g, a gear leg can show unsafe
+  while it is down, the paddle switch works the emergency steering, the seat has its safety lever and the standby
+  attitude its cage. TACAN reads the distance to the tanker and to the flight (the F-16s too). Every jet has a pitch trim, an
+  afterburner that can blow out and light again, an engine fire at the start, and a bomb that can hang on its station
+  until it is jettisoned, or for good ([training.md](training.md) §15); the F-15s a gearbox fire and a cooling
+  failure there ([flight-model.md](flight-model.md) §9.28, §9.29).
 - **The F-16s' wingtip missiles on their rails (2026-12-28; [data-formats.md](data-formats.md) §3):** on the Barak and
   the Sufa the missiles of stations 1 and 9 ride the outer side of the wingtip rail, level with the wing, in flight, on
   the AI's jets, in the Hangar and on the Loadout screen. The F-35I's AIM-9X on 1 / 11 hangs under its pylon by its
@@ -126,8 +136,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   downloaded or built again. The airbases' step downloads nothing: the coastline and the lakes it needs of OpenStreetMap's
   450 MB are in the game (0.57 MB). The packages are public at `data.moderniaf.fly` since 2026-12-23.
 - **The F-15I Ra'am's A/G delivery modes and HUD reticle setting (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there
-  should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.5 "A/G delivery modes"):** CDIP, AUTO, DIRECT and
-  MANUAL for the GBU-28 (Ctrl + G, or the UFC's A/G DLVRY submenu with HUD RET in mils), `GUIDED` for the GPS bombs and
+  should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md) §4.5 "A/G delivery modes"):** CDIP, AUTO, DIRECT,
+  MANUAL and LADD (the loft) for the GBU-28 (Ctrl + G, or the UFC's A/G DLVRY submenu with HUD RET in mils), `GUIDED` for the GPS bombs and
   the height above target sensor in HUD window 20. Tests: `delivery.rs`, `ufc/f15.rs`, `real_hud/f15e.rs`,
   `test_f15i_dlvry.gd`. Inferred: the list in that section.
 - **The F-15I Ra'am's HUD control panel and TF FAIL (2026-12-22, the user, 21 Dec: "FINISH THE F15I. there should be

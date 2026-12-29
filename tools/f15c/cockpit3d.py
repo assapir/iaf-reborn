@@ -273,7 +273,7 @@ def flag(name, m, at, size, turn, mats):
     """A red flag on the face at `at` (m), behind it while the jet has power."""
     p = []
     f35.placed(m, lambda: p.append(kit.box(name + "_flag", (*at, 0.0024), (*size, 0.0004), mats.flag, rot=(0, 0, turn), bevel=0)))
-    r.anim(name + "_FLAG", p, m @ Vector((*at, 0.0024)), [{"prop": "f15c/hsi/flag", "type": "translate", "axis": r.face_axis(m, (0, 0, 1)),
+    r.anim(name + "_FLAG", p, m @ Vector((*at, 0.0024)), [{"prop": "f15/standby/flag" if name == "SBY_ADI" else "f15c/hsi/flag", "type": "translate", "axis": r.face_axis(m, (0, 0, 1)),
                                                             "table": [[0, -0.006 / r.PRESENT_SCALE], [1, 0]]}])
 
 
@@ -317,6 +317,8 @@ def instruments(mats):
             r.ANIMS["SBY_ADI_ball"] = r.ANIMS.pop("ADI_ball")
         else:
             main_ball = r.ANIMS["ADI_ball"]
+            for a in main_ball[2]:  # the main ball is the jet's own attitude, not the standby gyro's
+                a["prop"] = a["prop"].replace("f15/standby", "orientation")
         mask("mask_" + name, m @ Matrix.Translation((0, 0, 0.0006)), rad * k * 0.70, rad * 1.02, mats.dial)
         attitude(name, m, rad * k, mats)
         photo("ring_" + name, m @ Matrix.Translation((0, 0, 0.0009)), rad * k * 0.76, (128, 3150), 38, ring=rad * k * 0.70)

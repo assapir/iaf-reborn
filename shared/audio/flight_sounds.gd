@@ -765,9 +765,10 @@ func radio_stop() -> void:
 	_channels.erase(101)
 
 
-## The LG warning horn on or off (a loop of our own tone: no file).
+## The LG warning horn on or off (a loop of our own tone: no file); the F-15E's a steady low tone, which VW SILENCE
+## quiets with the others.
 func gear_horn(on: bool) -> void:
-	on = on and not silenced
+	on = on and not silenced and not _hushed
 	if on == (_horn != null):
 		return
 	if not on:
@@ -776,7 +777,7 @@ func gear_horn(on: bool) -> void:
 		return
 	_horn = AudioStreamPlayer.new()
 	_horn.bus = SoundBuses.SFX
-	_horn.stream = horn_stream()
+	_horn.stream = tone_stream(IafFlightSounds.gear_hz(), 0.0) if _ows and not _f15c else horn_stream()
 	add_child(_horn)
 	_horn.play()
 
@@ -793,6 +794,8 @@ var _tone_now := Vector2.ZERO
 var _voice: Node
 ## VW SILENCE pressed (command 307, the RIC's VW SILENCE button): taken by the next frame's rule.
 var vw_silence := false
+## VW SILENCE's minute runs (iaf_flight::ows).
+var _hushed := false
 ## The voice calls' lamps (IafCockpit3d's lamp rules, the power aside: the rule gates the power).
 const VOICE_LAMPS := ["eng_fire_l", "eng_fire_r", "amad_fire", "burn_thru_l", "burn_thru_r"]
 
@@ -838,7 +841,11 @@ func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
 	var fly := String(ck.nav.get("fly_up", ""))
 	i.obstacle = fly == "OBSTACLE"
 	i.tf_fail = fly == "TF FAIL"
+	i.tf_auto = bool(ck.nav.get("active", false))
 	var o: Dictionary = rules.f15_warnings(i)
+	_hushed = o.hushed and not _f15c
+	if o.bell and not vms_inhibit:
+		_bell()
 	# The F-15I's VW silence (docs/f15i.md §6): the tones silenced with the voice warnings.
 	_warning_tone(Vector2.ZERO if vms_inhibit else Vector2(float(o.hz), float(o.rate)))
 	if o.hush and busy:
@@ -847,6 +854,21 @@ func _f15_warnings(st: Dictionary, inp: Dictionary, airborne: bool) -> void:
 		_voice = null
 	if String(o.call) != "":
 		_voice = _clip(String(o.call))
+
+
+## The LANTIRN's bell: automatic terrain following has gone back to manual (TO 1F-15E-1 p. 1-39).
+func _bell() -> void:
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = 22050
+	s.data = IafFlightSounds.bell(22050.0)
+	var p := AudioStreamPlayer.new()
+	p.bus = SoundBuses.SFX
+	p.stream = s
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.play()
+	played.append("TF_BELL")
 
 
 ## A Betty clip of the sim's table by its sub code, outside Real Betty's sets (the F-15I's OWS and LAW calls): Real
@@ -897,7 +919,7 @@ func _nav_tones(now: float) -> void:
 	var base := String(host.flight.localizer()) if live and ils and vol[0] > 0.0 else ""
 	_nav_tone("ILS", base, vol[0], _ident_stream.bind(base, true))
 	var tcn: Dictionary = ck.ufc.tacan(ck.ufc_nav()) if live and vol[1] > 0.0 else {}
-	base = String(tcn.get("name", ""))
+	base = "" if bool(tcn.get("aa", false)) else String(tcn.get("name", ""))
 	_nav_tone("TACAN", base, vol[1], _ident_stream.bind(base, false))
 
 

@@ -40,5 +40,6 @@ The pilot breathes from a liquid oxygen supply through a regulator on the right 
   - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") aft opens it, forward closes and locks it. #row("CANOPY_JETT") pulled throws a closed and locked canopy off.
   - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects. Three pulls of #row("EJECT_HANDLE") do the same.
   - *Oxygen.* The 5 litres are used faster at 100% and at EMERGENCY. With the supply at OFF and the cabin above 10,000 ft #then[the view narrows into a tunnel, then the pilot loses consciousness.]
-  - *#term("Not modelled").* The seat's three modes and its safety lever; the canopy's accumulator; the seat's oxygen bottle.
+  - *Safety lever.* #key("Seat safety lever LOCKED / ARMED (F-15C, F-15I)") moves it, and a note says where it stands. The jet starts cold with it at LOCKED #then[the ejection key and handles do nothing.] Set ARMED before the take-off and LOCKED after the landing. It is at ARMED when you start in flight or with the engines running, and after the start engine command.
+  - *#term("Not modelled").* The seat's three modes; the canopy's accumulator; the seat's oxygen bottle.
 ]

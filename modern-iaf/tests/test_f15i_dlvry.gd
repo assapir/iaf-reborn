@@ -1,6 +1,7 @@
 # The F-15I's A/G delivery modes (docs/f15i.md §4.3, §4.5), headless, its Scramble in the air with a GBU-28 and
 # GBU-31(V)3s: the auto acquisition switch aft (command 290) steps CDIP → AUTO → DIRECT, the UFC's A/G DLVRY submenu
-# picks the mode and takes the HUD RET depression, window 20 says the mode, a GPS bomb is GUIDED.
+# picks the mode and takes the HUD RET depression, window 20 says the mode, a GPS bomb is GUIDED; a hung store stays,
+# is passed over and leaves with the jettison.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_f15i_dlvry.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -47,6 +48,8 @@ func run() -> void:
 	check(c.depr_mr == 150.0 and c.ag_dlvry == "MAN", "HUD RET 150, MANUAL (%s %s)" % [c.depr_mr, c.ag_dlvry])
 	check(c.ufc15_lines()[1].begins_with(" HUD RET 150"), "the UFC shows it (%s)" % [c.ufc15_lines()])
 	await _window(tv, "MANUAL")
+	tv._command([250, 33, 0])
+	await _window(tv, "LADD")
 	tv._command([250, 38, 0])
 	await _window(tv, "DIRECT")
 	# DIRECT releases at once.
@@ -67,9 +70,33 @@ func run() -> void:
 		"a GPS bomb has no delivery mode (%s)" % w.stores.current_name()
 	)
 	await _window(tv, "GUIDED")
+	# A hung store (training.md §15): the first bomb stays, the next press drops the other, the jettison frees it.
+	check(tv.addon.start_failure("hung_store") in [null, ""], "hung_store starts")
+	w.release_pairs = false
+	w.ripple_qty = 1
+	n = w.stores.total(650, w.stores.current_name())
+	await _press(tv)
+	var hung: int = w.stores.hung
+	check(hung >= 0 and w.stores.total(650, w.stores.current_name()) == n, "the first hangs (station %d)" % hung)
+	check(int(c.weapons.get("hung", -1)) == hung and "hung_store" in tv.flight.failures().now, "the ARMT format has it")
+	await _press(tv)
+	check(
+		w.stores.hung == hung and w.stores.total(650, w.stores.current_name()) == n - 1, "the next press: another one"
+	)
+	w.emergency_jettison()
+	await frames(3)
+	check(w.stores.hung < 0 and w.stores.displayed(hung) == 0, "the jettison frees it")
 	s.mpd_frame = false
 	tv.queue_free()
 	await frames(3)
+
+
+## One press of the release button.
+func _press(tv: Node) -> void:
+	tv.weapons.releasing = true
+	tv.weapons._bomb_space()
+	await fly(tv, 0.3)
+	tv.weapons.releasing = false
 
 
 ## Window 20 of the drawn HUD begins with `mode`.

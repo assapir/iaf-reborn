@@ -749,3 +749,273 @@ fn smoke_fills_the_cockpit_until_the_vent_or_the_canopy_clears_it() {
         assert!(h.f.ecs().unwrap().smoke == 0.0 && !h.now(Failure::Smoke(1)), "{jet}: the canopy gone");
     }
 }
+
+/// A jet left to fly by itself from `kt`, `ft`.
+fn free(jet: &str, kt: f64, ft: f64) -> SixDof {
+    let mut h = Held::new(jet, kt, ft);
+    h.f.set_body(h.b);
+    h.f
+}
+
+#[test]
+fn the_controls_go_with_the_airspeed_with_both_engines_out() {
+    for jet in F15S {
+        // How far the ailerons go in 0.5 s of full stick to the right.
+        let moved = |kt: f64, stop: bool| {
+            let mut h = Held::new(jet, kt, 10_000.0);
+            if stop {
+                h.f.failures.start(Failure::Stagnation(0));
+                h.f.failures.start(Failure::Stagnation(1));
+                h.throttle(1.0);
+                h.run(150.0); // both destroyed, the engines down to the windmill's
+                assert!(!h.engine(LEFT).1 && !h.engine(RIGHT).1, "{jet}");
+            }
+            let was = h.f.surfaces().da;
+            let c = h.f.controls();
+            h.f.set_controls(Controls { stick_x: 1.0, ..c });
+            h.run(0.5);
+            (h.f.surfaces().da - was).abs()
+        };
+        let (fast, whole, slow) = (moved(420.0, true), moved(420.0, false), moved(120.0, true));
+        assert!(fast > 1.0, "{jet}: 350 KCAS keeps the pumps up, {fast} of {whole}");
+        assert!(slow < 0.1 && moved(120.0, false) > 1.0, "{jet}: too slow, nothing moves, {slow}");
+        // Flown: full aft stick at speed still pulls the nose up, at the same speed with the engines running too.
+        let pulled = |stop: bool| {
+            let mut h = Held::new(jet, 380.0, 10_000.0);
+            if stop {
+                h.f.failures.start(Failure::Stagnation(0));
+                h.f.failures.start(Failure::Stagnation(1));
+                h.throttle(1.0);
+                h.run(150.0);
+            }
+            let mut f = h.f;
+            f.set_body(h.b);
+            let c = f.controls();
+            f.set_controls(Controls { stick_y: 1.0, ..c });
+            (0..120).fold(0.0_f64, |g, _| {
+                f.step(1.0 / 60.0);
+                g.max(f64::from(f.state().g))
+            })
+        };
+        let (out, run) = (pulled(true), pulled(false));
+        assert!(out > 3.0, "{jet}: the engines out, {out} g of {run}");
+    }
+}
+
+#[test]
+fn an_unsafe_leg_shows_until_g_brings_its_light() {
+    let mut h = Held::new("F-15I", 200.0, 2_000.0);
+    let c = h.f.controls();
+    h.f.set_controls(Controls { gear_down: true, ..c });
+    h.f.failures.start(Failure::GearUnsafe(2));
+    h.run(20.0);
+    assert!(h.f.state().gear <= 0.0 && h.f.failures.em.unsafe_leg == Some(2) && h.f.failures.em.leg_up().is_none());
+    assert!(h.f.gear_tone(), "the handle's down for 10 s without three green");
+    let mut f = free("F-15I", 300.0, 5_000.0);
+    f.failures.start(Failure::GearUnsafe(1));
+    let c = f.controls();
+    f.set_controls(Controls { gear_down: true, stick_y: 0.6, ..c });
+    for _ in 0..180 {
+        f.step(1.0 / 60.0);
+    }
+    assert_eq!(f.failures.em.unsafe_leg, None, "g loading brings the locked indication");
+}
+
+#[test]
+fn an_afterburner_blows_out_and_the_control_or_the_throttle_lights_it_again() {
+    for jet in ["F-15I", "F-15C", "F-16", "F-16I", "F-35I"] {
+        let ab = |h: &Held| {
+            if jet.starts_with("F-15") { h.f.engines()[1].power } else { h.f.state().thrust_n as f64 / 1_000.0 }
+        };
+        for (n, back) in [(0, true), (1, false)] {
+            let mut h = Held::new(jet, 350.0, 10_000.0);
+            h.f.failures.start(Failure::AbBlowout(n));
+            h.run(2.0);
+            assert!(!h.now(Failure::AbBlowout(n)), "{jet}: no afterburner yet to blow out");
+            h.throttle(1.0);
+            h.run(6.0);
+            assert!(h.now(Failure::AbBlowout(n)) && h.f.state().rpm > 0.0, "{jet}");
+            let out = ab(&h);
+            h.run(14.0);
+            assert_eq!(h.now(Failure::AbBlowout(n)), !back, "{jet}: three recycles in 12 s");
+            h.throttle(MILITARY);
+            h.run(0.5);
+            h.throttle(1.0);
+            h.run(8.0);
+            assert!(!h.now(Failure::AbBlowout(n)) && ab(&h) > out + 10.0, "{jet}: MIL, then the afterburner again");
+        }
+    }
+}
+
+#[test]
+fn the_pitch_trim_flies_the_jet_and_t_o_trim_centres_it() {
+    let climb = |trim: f32| {
+        let mut f = free("F-15I", 400.0, 15_000.0);
+        f.trim_pitch(trim, 1.0);
+        for _ in 0..180 {
+            f.step(1.0 / 60.0);
+        }
+        f.state().pitch
+    };
+    assert!(climb(1.0) > climb(0.0) + 0.02 && climb(-1.0) < climb(0.0) - 0.02);
+    let mut h = Held::new("F-15I", 350.0, 10_000.0);
+    h.f.trim_pitch(-1.0, 1.0);
+    h.set("to_trim", 1);
+    h.run(3.0);
+    assert!(h.f.pitch_trim().abs() < 1e-3 && h.f.ratios15().unwrap().4, "the T/O TRIM light");
+}
+
+#[test]
+fn a_fire_or_a_cooling_failure_comes_at_the_start_and_ends_by_its_steps() {
+    use iaf_flight::sixdof::failures::{When, from_course};
+    for jet in F15S {
+        let started = |id: &str, seed: u64| {
+            let mut c = Cold::new(jet, None);
+            c.step("main_power");
+            let (f, when) = from_course(id, "engine_start", 5.0, seed).unwrap();
+            assert_eq!(when, When::EngineStart(5.0));
+            c.0.failures.plan(f, when);
+            c.run(30.0);
+            assert!(!c.0.failures.on(f), "{jet} {id}: not before the engine runs");
+            c.light();
+            c.run(40.0);
+            assert!(c.0.failures.on(f), "{jet} {id}");
+            (c, f)
+        };
+        // The engine's: IDLE is no step of it; its light pushed, the throttle OFF, the extinguisher (TO 1F-15E-1 p. 3-4).
+        let (mut c, f) = started("engine_fire_start", 0);
+        c.run(20.0);
+        assert!(c.0.failures.now(f), "{jet}: untouched it burns on");
+        c.0.set_switch("fire_push_r", 1);
+        let _ = c.0.start_step("cutoff_r"); // the push-light has cut the fuel already
+        c.0.set_switch("discharge", 1);
+        c.run(1.0);
+        assert!(!c.0.failures.now(f) && !c.right().1, "{jet}");
+        // The AMAD's: its light pushed, the extinguisher, which shuts the JFS down (p. 3-2A).
+        let (mut c, f) = started("amad_fire_start", 0);
+        c.step("starter_l");
+        c.run(2.0);
+        assert!(c.0.twin_sys.jfs_run);
+        c.0.set_switch("amad_push", 1);
+        c.0.set_switch("discharge", 1);
+        c.run(4.0);
+        assert!(!c.0.failures.now(f) && !c.0.twin_sys.jfs_run, "{jet}");
+        // The cooling's: with one engine the avionics shut down by themselves until it gives 73 % (p. 3-4).
+        let (mut c, f) = started("cooling_start", 0);
+        c.run(1.0);
+        assert!(c.0.failures.em.avionics_off && c.0.power() < 2 && c.0.failures.now(f), "{jet}");
+        let s = c.0.controls();
+        c.0.set_controls(Controls { throttle: MILITARY, brakes: true, ..s });
+        c.run(15.0);
+        let (off, power, rpm) = (c.0.failures.em.avionics_off, c.0.power(), c.right());
+        assert!(!off && power == 2, "{jet}: {off} {power} {rpm:?}");
+        assert!(!c.0.failures.em.uncooled(), "{jet}: one engine at that RPM cools them");
+        // The ground crew has restored it two minutes later: both engines up, the radar lasts.
+        c.run(120.0);
+        c.0.set_controls(Controls { throttle: 0.0, brakes: true, ..s });
+        c.run(10.0);
+        let ten_minutes = |c: &mut Cold| {
+            c.step("starter_l");
+            c.run(20.0);
+            c.step("engine_l");
+            c.run(600.0);
+            assert!(c.0.engines().iter().all(|e| e.running), "{jet}");
+            assert!(!c.0.failures.em.radar_hot() && !c.0.failures.now(f), "{jet}");
+        };
+        ten_minutes(&mut c);
+        // With both engines running it does not come back by itself; one shut down lets the ground crew at it.
+        let mut c = Cold::new(jet, None);
+        c.step("main_power");
+        c.0.set_controls(Controls { throttle: 0.0, brakes: true, ..s });
+        c.0.start_engine();
+        c.run(150.0);
+        assert!(c.0.engines().iter().all(|e| e.running), "{jet}");
+        c.0.failures.start(f);
+        c.run(130.0);
+        assert!(c.0.failures.em.uncooled(), "{jet}");
+        c.0.start_step("cutoff_l").ok(); // it answers "shutdown"
+        c.run(130.0);
+        assert!(!c.0.failures.now(f), "{jet}");
+        c.0.set_switch("jfs_switch", 1);
+        c.run(5.0);
+        ten_minutes(&mut c);
+    }
+}
+
+#[test]
+fn the_rudder_rolls_the_jet_the_other_way_at_negative_g() {
+    for jet in F15S {
+        // The roll and the greatest pitch rate of a full right pedal held 2 s after the stick has set the load factor,
+        // then the roll rate 1.5 s after the controls are let go.
+        let flown = |stick_y: f32| {
+            let mut f = free(jet, 400.0, 15_000.0);
+            let c = f.controls();
+            f.set_controls(Controls { stick_y, ..c });
+            (0..45).for_each(|_| f.step(1.0 / 60.0));
+            f.set_controls(Controls { stick_y, rudder: 1.0, ..c });
+            let (mut roll, mut q) = (0.0, 0.0_f64);
+            for _ in 0..120 {
+                f.step(1.0 / 60.0);
+                let o = f.body().omega;
+                roll += o.x.to_degrees() / 60.0;
+                q = q.max(o.y.to_degrees().abs());
+            }
+            f.set_controls(Controls { stick_y: 0.0, rudder: 0.0, ..c });
+            (0..90).for_each(|_| f.step(1.0 / 60.0));
+            (roll, q, f.body().omega.x.to_degrees())
+        };
+        let (up, _, _) = flown(0.35);
+        assert!(up > 20.0, "{jet}: at positive g it rolls with the pedal, {up}");
+        let (down, q, after) = flown(-0.6);
+        assert!(down < -30.0, "{jet}: at negative g the other way, {down}");
+        assert!(q > 6.0, "{jet}: the nose swings, {q}");
+        assert!(after.abs() < 15.0, "{jet}: let go it recovers, {after}");
+    }
+}
+
+#[test]
+fn the_seat_is_locked_on_a_cold_jet_and_the_standby_attitude_cages() {
+    for jet in F15S {
+        let mut c = Cold::new(jet, None);
+        assert_eq!(c.0.switch("seat_arm"), 0, "{jet}: cold and safe");
+        c.0.set_switch("seat_arm", -1);
+        assert_eq!(c.0.switch("seat_arm"), 1);
+        let mut c = Cold::new(jet, None);
+        c.0.start_engine();
+        assert_eq!(c.0.switch("seat_arm"), 1, "{jet}: the start engine command skips the checklist");
+        let mut h = Held::new(jet, 350.0, 10_000.0);
+        assert_eq!(h.f.switch("seat_arm"), 1, "{jet}: in the air");
+        h.set("sby_cage", 1);
+        h.run(0.1);
+        assert!(h.f.f15().unwrap().standby.shown().2, "{jet}: OFF");
+    }
+}
+
+#[test]
+fn the_paddle_switch_puts_the_steering_on_the_accumulator() {
+    // The heading a hard pedal gives in 4 s at 12 m/s, circuit A of the utility system failed or not.
+    let turned = |fail: bool, emer: i8, paddle: bool| {
+        let mut c = Cold::new("F-15I", None);
+        c.0.start_engine();
+        c.run(90.0);
+        if fail {
+            c.0.failures.start(Failure::HydB);
+        }
+        c.0.set_switch("emer_brake", emer);
+        c.0.set_switch("parking_brake", 0);
+        c.0.ap_panel.paddle = paddle;
+        let mut b = *c.0.body();
+        b.vel.x = 12.0;
+        c.0.set_body(b);
+        c.0.set_controls(Controls { rudder: 1.0, brakes: false, ..c.0.controls() });
+        c.run(4.0);
+        c.0.heading_deg().rem_euclid(360.0)
+    };
+    let normal = turned(false, 0, false);
+    assert!(normal > 10.0, "{normal}");
+    let off = turned(false, 0, true);
+    assert!(off < 0.3 * normal || off > 350.0, "the paddle alone: no steering, {off}");
+    let sluggish = turned(true, 1, false);
+    let full = turned(true, 1, true);
+    assert!(sluggish < 0.8 * full && full > 0.8 * normal, "{sluggish} {full} {normal}");
+}

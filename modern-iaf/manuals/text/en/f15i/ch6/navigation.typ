@@ -46,7 +46,7 @@ The steering mode chosen on the HSI (NAV, TACAN, ILS, ground track and others) d
     + Press push button 6, PVU, to return to the ground map.
     The MN's velocity error is on this page only: the sim's MN position stays exact. The page is not offered on the ground, and it closes when the radar leaves the air-to-ground modes or no display shows the air-to-ground radar. The 8 seconds and the MN's error are inferred#footnote[TO 1F-15E-1, figure 1-45 and pages 2-25, 2-26 and 2-100.].
   - *TACAN.* The TACAN submenu and its PROGRAM work, with twelve stations, the bases' five loaded. The TACAN shows on the HSI.
+  - *TACAN to another aircraft.* A/A on the submenu reads the distance to an aircraft whose set is 63 channels from yours#to[section I, "Tacan", page 1-129]. The tanker answers channel 29Y, with its bearing too; the nearest jet of your flight answers 37Y, with the distance alone, and the HSI's TACAN pointer then turns at 30° a second. The HUD and the ADI show neither (the channels are the sim's own).
   - *ILS and ADF.* ILS (MENU 2) drives the localizer and glideslope scales and steering bars on the HUD and the ADI, and the localizer CDI on the HSI (ILST / ILSN) with the gear handle down. ADF (UHF 1 submenu) shows a bearing symbol on the HSI's card toward the transmitter on UHF 1's frequency within line of sight.
   - *AHRS.* The compass control panel works: #row("COMPASS_SLAVE") selects COMP, DG or SLAVED, #row("COMPASS_NS") and #row("COMPASS_LAT") set the earth-rate correction, and #row("COMPASS_SYNC") synchronises the heading on the HSI (@instruments).
-  - #term("Not modelled"): the TACAN's distance to another aircraft (the submenu's A/A mode gives none).
 ]

@@ -174,6 +174,12 @@ pub struct Inputs {
     pub alt_gear: bool,
 }
 
+/// One engine at this RPM, %, gives the avionics enough cooling air on the ground (TO 1F-15E-1 p. 3-4).
+const AIR_RPM: f64 = 73.0;
+
+/// The ground crew restores the avionics' cooling in this long, once the pilot's steps are done, s (ours: the TO ends with
+/// the shutdown; its "within two minutes" is the avionics' return).
+const CREW_S: f64 = 120.0;
 /// The lever over which the afterburner is asked for.
 const MIL: f64 = crate::aircraft::MILITARY as f64;
 /// A throttle at or under this is at IDLE.
@@ -245,9 +251,16 @@ pub struct Emergencies {
     heat: f64,
     radar_hot: bool,
     uncooled: bool,
+    /// The cooling failed with both engines running, and the ground crew's time at it, s.
+    both_ran: bool,
+    crew_s: f64,
+    /// The avionics shut down by themselves for want of cooling air, on the ground.
+    pub avionics_off: bool,
     /// The leg that jams (0 nose, 1 left, 2 right), jammed up now, the handle's moves DOWN and the emergency handle's
     /// time.
     leg: Option<u8>,
+    /// The leg whose indication says unsafe (1 left, 2 right).
+    pub unsafe_leg: Option<u8>,
     jammed: bool,
     downs: u32,
     was_down: bool,
@@ -297,6 +310,7 @@ impl Emergencies {
             Failure::BoostPump(i) => self.pumps[side(i)] = true,
             Failure::Tank1Pump => self.tank1 = true,
             Failure::GearLeg(n) => self.leg = Some(n.min(2)),
+            Failure::GearUnsafe(n) => self.unsafe_leg = Some(n),
             Failure::AntiSkid => self.anti_skid = true,
             Failure::Start(n) => self.start.arm(n),
             Failure::CentralComputer => self.cc_s = Some(0.0),
@@ -324,12 +338,27 @@ impl Emergencies {
                 self.e[1 - k].leak = true;
             }
         }
+        // On the ground with one engine left the avionics without their cooling shut down by themselves, until that
+        // engine gives enough air (TO 1F-15E-1 p. 3-4).
+        let one = (0..2).filter(|k| i.running[*k]).map(|k| i.rpm[k]).collect::<Vec<_>>();
+        self.avionics_off = self.cooling && i.on_ground && one.len() == 1 && one[0] < AIR_RPM;
         // The avionics' cooling: their own air, or ram air at the right speed.
         let ram = (p.cooling.ram_kt[0]..=p.cooling.ram_kt[1]).contains(&i.cas_kt);
-        self.uncooled = i.running.contains(&true) && if i.ram_air { !ram } else { self.cooling };
+        // One engine on the ground cools them, or they are off.
+        let one_cools = i.on_ground && one.len() == 1;
+        self.uncooled = i.running.contains(&true) && if i.ram_air { !ram } else { self.cooling && !one_cools };
+        // The steps, one engine shut down or the only one at that RPM, let the ground crew at the fault.
+        self.both_ran = self.cooling && (self.both_ran || one.len() == 2);
+        let done = i.on_ground && one.len() < 2 && (self.both_ran || (one.len() == 1 && !self.avionics_off));
+        self.crew_s = if self.cooling && done { self.crew_s + dt } else { 0.0 };
+        self.cooling &= self.crew_s < CREW_S;
         let k = if self.uncooled { 1.0 } else { -1.0 };
         self.heat = (self.heat + k * dt / p.cooling.hot_s).clamp(0.0, 1.0);
         self.radar_hot |= self.heat >= 1.0;
+        // The g that shakes a leg loose brings the unsafe leg's indication too.
+        if i.gear_down && !i.on_ground && i.g >= p.leg.g {
+            self.unsafe_leg = None;
+        }
         // A leg jams as it comes up.
         self.jammed |= self.leg.is_some() && i.gear_up && !i.gear_down;
         if i.gear_down && !self.was_down {
@@ -472,8 +501,9 @@ impl Emergencies {
             Failure::Overtemp(i) => e(i).hot || e(i).dead,
             Failure::Stall(i) | Failure::Stagnation(i) => e(i).surge != Surge::None || e(i).dead,
             Failure::BleedLeak(_) => self.e.iter().any(|e| e.leaking),
-            Failure::Cooling => self.uncooled || self.radar_hot,
+            Failure::Cooling => self.uncooled || self.avionics_off || self.radar_hot,
             Failure::GearLeg(_) => self.leg.is_some(),
+            Failure::GearUnsafe(_) => self.unsafe_leg.is_some(),
             Failure::Start(n) => self.start.now(n),
             Failure::CentralComputer => self.cc_s.is_some(),
             Failure::Inlet(i) => e(i).inlet_light || e(i).inlet && self.mach > 1.0,

@@ -722,7 +722,7 @@ func real_hud() -> Dictionary:
 		var gs := float(st.get("ground_kt", 0.0)) / MS_TO_KT
 		steer = (
 			{}
-			if tcn.is_empty()
+			if tcn.is_empty() or bool(tcn.get("aa", false))
 			else {
 				"number": 0,
 				"bearing": float(tcn.bearing),

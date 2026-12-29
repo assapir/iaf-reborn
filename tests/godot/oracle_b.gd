@@ -170,7 +170,7 @@ class OldCard:
 			var on := _phase(String(s.get("when", "")), st)
 			var open := false
 			for it: Dictionary in s.items:
-				var now := on and holds(it.get("check", {}), st)
+				var now: bool = on and (it.get("keep", false) and done.has(it.id) or holds(it.get("check", {}), st))
 				if now != done.has(it.id):
 					_tick(String(it.id), now)
 					changed = true

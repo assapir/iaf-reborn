@@ -94,7 +94,7 @@ This section of the card gathers the items of the flight manual's "Before taxiin
     avionics: [The F-15 has no avionics master switch: each system has its own; each display has its own power rocker#to[section I, "Multi-purpose display", figure 1-24, page 1-84].],
     hud_on: [The BRT knob's detented OFF removes the HUD's power; turned clockwise it powers the HUD and sets the symbols' brightness#to[section I, "HUD controls", figure 1-21, page 1-68].],
     ins_align: [In the real jet GC, the full alignment, takes about 4 minutes and STOR, the stored-heading alignment, about 30 seconds; the INS may go to NAV once it reads OK#to[section II, "Before taxiing (front cockpit)", item 7e, page 2-8]. The alignment is in @navigation.],
-    to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the T/O trim light comes on#to[section II, "Before taxiing (front cockpit)", item 9, page 2-9]. The sim has no pitch trim: the button runs the roll trim only.],
+    to_trim: [In the real jet the stick and the rudders drive to the take-off trim and the T/O trim light comes on#to[section II, "Before taxiing (front cockpit)", item 9, page 2-9]. In the sim, held, the button runs the pitch, the roll and the rudder trim there.],
     flight_controls: [The real check is made twice, with the #term("CAS") off and on, and watches the stabilators and the rudders from the cockpit#to[section II, "Before taxiing (front cockpit)", items 8 and 25, pages 2-8 to 2-11].],
   ),
 )

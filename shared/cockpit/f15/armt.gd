@@ -6,7 +6,8 @@
 # CFTs' loading "in L/R CFT columns". Ours: each CFT's column at its side, its front and rear stations (LCT-3 / LCT-1,
 # their missile stations 3C / 4C) by PB3 / PB4 and PB13 / PB12; the selected weapon's station boxed; in the middle the
 # master mode, the selected weapon with its count and its status (RDY with the master arm on, as the F-16's SMS), and
-# the gun's rounds and the countermeasures at the foot. A store's push button selects its station.
+# the gun's rounds and the countermeasures at the foot. A store's push button selects its station. A hung store's
+# station shows HUNG in its count's place (the status word: TO p. 1-146; its place on this format inferred).
 #
 # The selective jettison (TO 1F-15E-1 figs. 1-55 to 1-57; jettison.rs holds its logic): CBT JETT on PB5 (inferred: the
 # figure's PB4 is the left CFT's here) and TRNG, the PACS training mode, on PB10 (inferred). The SELECT JETT knob at
@@ -92,6 +93,7 @@ func _stations_page(d, wp: Dictionary, j: Dictionary, ink: Color) -> void:
 	for k in 5:
 		var name := ""
 		var n := 0
+		var hung: bool = int(wp.get("hung", -1)) in JETT_TOP[k]
 		for i in JETT_TOP[k]:
 			var st: Dictionary = wp.stations[i] if i < wp.stations.size() else {}
 			if int(st.get("count", 0)) > 0:
@@ -104,7 +106,7 @@ func _stations_page(d, wp: Dictionary, j: Dictionary, ink: Color) -> void:
 		var label: String = CFT_NAME.get(k, "PYLON")
 		if n > 0:
 			label = "FUEL" if "LB" in name else name
-			_centred(d, x, y + SIZE * 1.3, str(n), ink)
+			_centred(d, x, y + SIZE * 1.3, "HUNG" if hung else str(n), ink)
 		_centred(d, x, y, label, ink)
 		if boxed:
 			var w: float = d.text_width(label, SIZE)
@@ -168,7 +170,8 @@ func _top(d, wp: Dictionary, pb: int, i: int, sel: int, ink: Color) -> void:
 		return
 	d.legend_pb(pb, "FUEL" if "LB" in String(st.name) else String(st.name), sel == i)
 	var c: Vector2 = d.pb_centre(pb)
-	_centred(d, c.x, 3.0 + SIZE * 0.8 + SIZE * 1.3, str(int(st.count)), ink)
+	var under := "HUNG" if int(wp.get("hung", -1)) == i else str(int(st.count))
+	_centred(d, c.x, 3.0 + SIZE * 0.8 + SIZE * 1.3, under, ink)
 
 
 ## A side push button's station: its store's name, and its count past one; boxed when selected.
@@ -176,7 +179,8 @@ func _side(d, wp: Dictionary, pb: int, i: int, sel: int) -> void:
 	var st: Dictionary = wp.stations[i] if i < wp.stations.size() else {}
 	var n := int(st.get("count", 0))
 	if n > 0:
-		d.legend_pb(pb, String(st.name) + ("" if n < 2 else " %d" % n), sel == i)
+		var after := " HUNG" if int(wp.get("hung", -1)) == i else ("" if n < 2 else " %d" % n)
+		d.legend_pb(pb, String(st.name) + after, sel == i)
 
 
 ## RDY / MAL / blank: as the F-16's SMS (f16_mfd.gd _status), the release needing the master arm and a store.

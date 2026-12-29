@@ -136,7 +136,7 @@ func _backup(d, st: Dictionary, ink: Color) -> void:
 	d.legend_pb(15, "▲")
 	d.legend_pb(13, "▼")
 	var tcn: Dictionary = c.ufc.tacan(c.ufc_nav()) if c.ufc != null else {}
-	if not tcn.is_empty():
+	if not tcn.is_empty() and not bool(tcn.get("aa", false)):  # TO p. 1-129
 		Hsi.block(d, Vector2(4.0, 106.0), "TCN %s" % String(tcn.name).left(6), tcn.bearing, float(tcn.range_m), ink)
 	var stp: Dictionary = c.steer_bearing()
 	if not stp.is_empty():

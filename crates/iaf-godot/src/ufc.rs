@@ -99,6 +99,7 @@ fn nav_of(d: &VarDictionary) -> Nav {
         zone: get::<GString>(d, "zone").map(|z| z.to_string()).filter(|z| !z.is_empty()),
         awacs_at: at("awacs_at"),
         tanker_at: at("tanker_at"),
+        mate_at: at("mate_at"),
     }
 }
 
@@ -297,11 +298,12 @@ impl IafUfc {
         self.ufc.lines(&nav_of(&nav)).iter().map(GString::from).collect()
     }
 
-    /// The selected TACAN station in reach: {name, bearing (°, grid), range_m (0 in REC)}, {} none.
+    /// The selected TACAN station in reach: {name, bearing (°, grid), range_m (0 in REC), aa (A/A: another aircraft, for
+    /// the HSI alone)}, {} none.
     #[func]
     fn tacan(&self, nav: VarDictionary) -> VarDictionary {
         self.ufc.tacan(&nav_of(&nav)).map_or_else(VarDictionary::new, |(name, b, r)| {
-            vdict! { "name" => name, "bearing" => b, "range_m" => r }
+            vdict! { "name" => name, "bearing" => b, "range_m" => r, "aa" => self.ufc.tcn_mode == 2 }
         })
     }
 

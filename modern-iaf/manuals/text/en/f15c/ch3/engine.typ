@@ -27,7 +27,7 @@ A stall that does not clear can become a *stagnation*: the RPM stays below 60~% 
 #in-sim[One engine lost #then[it gives no thrust, and the other's thrust yaws the jet toward it.] The rudder holds it. A simulated flame-out stops the right engine.]
 
 === Both engines fail <emergency-double-engine>
-#state("part")
+#state("full")
 
 #idx("Double engine failure")Both engines stop when every boost pump is off, when the feed tanks are empty, or when both fail. Lower the nose at once to hold 350~kt: the engines then turn at 12~% RPM or more. Both engines at 12~%, or one at about 18~%, drive the flight controls and the emergency generator. A dive of 10° or less holds the speed#to[pages 3-11 and 3-12].
 
@@ -45,7 +45,7 @@ If the emergency generator drops to its ISOLATE functions, gain speed and cycle 
 #in-sim[
   - *Both engines lost*, or every tank dry #then[no thrust:] the jet glides.
   - *The hydraulics* fall with the RPM. The windmilling engines keep the emergency generator running from 12~% RPM.
-  - *#term("Not modelled").* The loss of control as the hydraulics fall.
+  - *The flight controls* work on the windmilling engines' pumps. As the jet slows below about 240 KCAS the emergency generator drops off, and the controls answer slower and slower; the stick kicks once as the first PC system falls to nothing, and by about 135 KCAS the surfaces stand still. Keep the speed up, or eject before (the speeds follow the pumps; the last one is inferred).
 ]
 
 === Restart <emergency-restart>

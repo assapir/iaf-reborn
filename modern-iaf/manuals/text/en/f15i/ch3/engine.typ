@@ -32,7 +32,7 @@ After a stagnation the engine's figures at MIL are lower until its control has t
 ]
 
 === Both engines: stall, stagnation or failure <emergency-double-engine>
-#state("part")
+#state("full")
 
 #idx("Double engine failure")Three things flame out both engines: every boost pump off, empty feed tanks, or both engines failing. With both main boost pumps and the emergency boost pump off, a restart works only in a small part of the envelope. If height permits, lower the nose at once to hold 350 kt, and read the RPM and FTIT: flamed out or stagnated. A flame-out from a short loss of fuel may relight; a stagnated engine must be shut down and started again. Shut down the right engine first, unless one engine's overtemperature warning is on: then the one with the lower FTIT#to[section III, "Double engine stall/stagnation/failure", page 3-12].
 
@@ -47,7 +47,7 @@ The first task is to keep enough hydraulic power to fly while one engine is brou
 
 #in-sim[
   - Both engines lost to damage, or both tanks dry #then[no thrust:] the jet glides. At 45,000 lb, clean, the best glide is at 240 KCAS: a glide ratio of about 8.4 (1.4 NM for each 1,000 ft of height), sinking 3,400 ft a minute at 10,000 ft (the flight model's figures; the windmilling engines' drag is #term("not modelled")).
-  - The flight controls keep working with both engines out. #term("Not modelled"): the loss of control as the hydraulics fall.
+  - The flight controls work on the windmilling engines' pumps. As the jet slows below about 240 KCAS the emergency generator drops off, and the controls answer slower and slower; the stick kicks once as the first PC system falls to nothing, and by about 135 KCAS the surfaces stand still. Keep the speed up, or eject before (the speeds follow the pumps; the last one is inferred).
   - The hydraulic pressures fall with the RPM; the windmilling engines keep the emergency generator running from 12~% RPM.
 ]
 

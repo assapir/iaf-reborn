@@ -810,6 +810,8 @@ func sms_format() -> void:
 			_station_row(wp)
 		_:
 			_ag_page(wp)
+	if int(wp.get("hung", -1)) >= 0 and not sms_sub:
+		centred(66, 111, "HUNG STORE", c("caution"), SMALL)  # docs/real-mfd.md: at the bottom centre
 
 
 ## INV (figs. 1-48, 1-49): each station's count and store by its OSB (an empty one dashed), the selected boxed; the

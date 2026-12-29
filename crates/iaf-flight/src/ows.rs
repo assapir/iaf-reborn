@@ -32,6 +32,25 @@ pub const OVERTEMP_C: f64 = 1107.0;
 pub const OVERTEMP_F15C_C: f64 = 1000.0;
 /// VW SILENCE's hush (s).
 pub const SILENCE_S: f64 = 60.0;
+/// The gear warning tone's pitch in the F-15E, "a low pitch (250 Hz) warning tone" (TO p. 1-21).
+pub const GEAR_HZ: f64 = 250.0;
+/// The bell's pitch (Hz), its strokes and the time between them (s): inferred, the TO says "a bell tone".
+const BELL_HZ: f64 = 1200.0;
+const BELL_STROKES: usize = 3;
+const BELL_STROKE_S: f64 = 0.35;
+
+/// The LANTIRN's bell as mono 16-bit samples at `rate` a second: strokes that ring out.
+pub fn bell(rate: f64) -> Vec<i16> {
+    let stroke = (BELL_STROKE_S * rate) as usize;
+    (0..BELL_STROKES * stroke)
+        .map(|k| {
+            let t = (k % stroke) as f64 / rate;
+            let w = std::f64::consts::TAU * BELL_HZ * t;
+            (9000.0 * (-9.0 * t).exp() * (0.7 * w.sin() + 0.3 * (2.76 * w).sin())) as i16
+        })
+        .collect()
+}
+
 /// The structural ceiling, g.
 pub const G_MAX: f64 = 9.0;
 
@@ -264,6 +283,10 @@ pub struct Out {
     pub tone: Tone,
     pub call: Option<Call>,
     pub hush: bool,
+    /// VW SILENCE's minute runs: every other tone is quiet too (the gear's).
+    pub hushed: bool,
+    /// The LANTIRN's bell starts: automatic terrain following has reverted to manual (p. 1-39).
+    pub bell: bool,
 }
 
 /// The voice calls' lights and cautions this frame (TO p. 1-39: the voice comes with its warning light or caution).
@@ -305,6 +328,8 @@ pub struct In {
     pub jfs: bool,
     /// VW SILENCE pressed this frame.
     pub silence: bool,
+    /// Automatic terrain following flies the jet.
+    pub tf_auto: bool,
     /// The F-15C's smaller set ([`Call::f15c`]), its tones without the F-15E's high-AOA steps.
     pub f15c: bool,
     pub dt: f64,
@@ -362,6 +387,8 @@ pub struct Warnings {
     said: u16,
     /// VW SILENCE's time left (s).
     silence_s: f64,
+    /// Automatic terrain following flew last frame.
+    tf_auto: bool,
 }
 
 impl Warnings {
@@ -442,7 +469,10 @@ impl Warnings {
                 self.said = 0;
             }
         }
-        if self.silence_s > 0.0 {
+        out.hushed = self.silence_s > 0.0;
+        out.bell = self.tf_auto && !i.tf_auto && !out.hushed;
+        self.tf_auto = i.tf_auto;
+        if out.hushed {
             out.tone = None;
         } else if !i.voice_busy {
             out.call =
@@ -525,6 +555,20 @@ mod tests {
             at(&mut w, 9.5);
         }
         assert_eq!(at(&mut w, 9.5).call, None, "the voice shut down after 30 s");
+    }
+
+    #[test]
+    fn the_bell_rings_once_as_automatic_terrain_following_ends() {
+        let mut w = Warnings::default();
+        let auto = |on| In { tf_auto: on, ..flying() };
+        assert!(!w.step(&auto(false)).bell && !w.step(&auto(true)).bell);
+        assert!(w.step(&auto(false)).bell, "back to manual");
+        assert!(!w.step(&auto(false)).bell, "once");
+        w.step(&auto(true));
+        let o = w.step(&In { silence: true, ..auto(false) });
+        assert!(o.hushed && !o.bell, "VW SILENCE keeps it quiet");
+        let b = bell(22050.0);
+        assert!(b.iter().any(|s| *s > 4000) && b.last().is_some_and(|s| s.abs() < 1000), "it rings and dies away");
     }
 
     #[test]

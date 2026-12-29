@@ -2274,6 +2274,7 @@ func _inputs() -> PackedFloat64Array:
 	var to_trim := false
 	var pitch_ratio := 1.0
 	var gear_warning := false
+	var sby := Vector3.ZERO
 	var jfs_run := -1.0
 	var vtrs: Dictionary = cockpit.mpd.vtrs() if cockpit.mpd != null else {}
 	if _needs.has("flap_down") and tv != null and tv.get("flight") != null:  # the F-15I's cockpit
@@ -2281,6 +2282,7 @@ func _inputs() -> PackedFloat64Array:
 		av_bit = int(f15.get("bit", 0)) == 3
 		flaps = float(f15.get("flaps", 0.0))
 		to_trim = bool(f15.get("to_trim_light", false))
+		sby = f15.get("sby", sby)
 		pitch_ratio = float(f15.get("pitch_ratio", 1.0))
 		jfs_run = float(bool(tv.flight.twin_power().get("jfs_ready", false)))
 		gear_warning = cockpit.power >= 1 and bool(f15.get("gear_warning", false))
@@ -2437,6 +2439,10 @@ func _inputs() -> PackedFloat64Array:
 			float(s.get("main_ias_kt", 0.0)),
 			float(s.get("main_alt_ft", 0.0)),
 			float(bool(cockpit.ins15.get("m4_light", false))),
+			float(String(cockpit.nav.get("fly_up", "")) == "OBSTACLE"),
+			sby.x,
+			sby.y,
+			sby.z,
 		]
 	)
 

@@ -58,5 +58,6 @@ At COMBAT the first press of the knob's button drops the first program, the seco
   - *Programs.* Both are empty at the start of every flight. At A/G and COMBAT, STORE and RACK leave every missile on the jet. PYLON on a wing station takes the Pythons on its rails with it. A/A drops one fuselage missile or one wing pylon at a time.
   - *Ready loads.* Air patrol, interception, long range, and a strike with three GBU-31.
   - *Inferred.* The places of the buttons on the pages, and the Python 5 on the single-seat jet: a photograph cannot tell a Python 4 from a 5.
-  - *#term("Not modelled").* Stores that hang, and the switch beside the armament panel, which only moves.
+  - *A hung store.* In a check ride the first bomb released may stay on its station. #then[ARMT shows HUNG in place of its count, and the next press drops another station's bomb.] Set the master arm to SAFE and jettison it. If it stays, land with it: the jet is heavy on that side. The steps are inferred.
+  - *#term("Not modelled").* The switch beside the armament panel, which only moves.
 ]

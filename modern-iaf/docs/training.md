@@ -834,6 +834,7 @@ it:
 | `set` | each control is at its position (or within `[lo, hi]`) |
 | `test` | each control has been at its test position (a held test switch's moment: `cockpit3d_controls.gd` `moved`) |
 | `lamp_off` | that cockpit lamp is dark (MASTER CAUTION, CANOPY, ENGINE) |
+| `switch` | the flight model's switch is at its value, for one with no control in the cockpit model (the F-15s' seat safety lever, `seat_arm`) |
 | `state` | the flight state's values (the generators' power, the engine running, the F-35I's self test) |
 | `gear` | the gear handle up or down |
 | `throttle_off` | the throttle at OFF |
@@ -849,6 +850,7 @@ modelled in the sim". It is never the current item and never holds a section ope
 **How it runs.** The sections run in order. The current section is the first with a checked item still open, and its
 first open item is the current one: on a yellow band in the notebook and, in a Training lesson that starts cold, ringed
 in the 3D cockpit (§11). In the current section a switch put back unticks its item; the sections before it stay done.
+An item with `"keep": true` stays ticked (the Ra'am's BRAKE HOLD at the shutdown: the switch lets go as the engines stop).
 In a lesson on the ground the last section opens again when one of its items is undone.
 AFTER TAKEOFF waits for the air, BEFORE LANDING for the approach (airborne, below 3,000 ft above the ground, descending
 and more than 200 ft under the highest point since the take-off, so a dip in the climb-out does not open it,
@@ -917,8 +919,8 @@ replaces them"): their files stay for the automated tests and `--mission <id>` r
   `tip` (`{"en", "he"}`), the debrief's comment and "Next time" line (§16.2), written by the phase that measures the
   item.
 - `emergencies`: each emergency's `label`, `at` (the moment its time counts from: `roll`, the take-off roll's start,
-  or `airborne`, the lift-off), `window_s` (from, to after that moment) and `jets` (the jets it is taught in; none:
-  every jet). The systems lesson teaches every jet an electrical failure and a flight control fault, the F-16s a
+  or `airborne`, the lift-off), `window_s` (from, to after that moment), `jets` (the jets it is taught in; none:
+  every jet) and `check` (the one phase whose check ride gives it, without a lesson: the hung store, where bombs are dropped; its bombs' items are not graded when the last bomb of its kind hangs, the recording's `hung` event). The systems lesson teaches every jet an electrical failure and a flight control fault, the F-16s a
   hydraulic failure and the flight on the EPU, the F-15I a hydraulic failure and the flight on the emergency
   generator (`emer_gen`), and every jet a trim runaway; the F-15s also a transfer pump failure, a hydraulic leak and the emergencies of flight-model.md §9.29; the F-35I, which has no EPU and no central hydraulics for its
   flight controls, a landing gear fault ([research/training.md](research/training.md) §2).
@@ -1118,7 +1120,8 @@ random pick), which stays as it is; the cockpit shows both.
 
 - A mission's readable file: `"failures": [{"id": "engine_fire", "on": "takeoff_roll", "value": 100}]`. `on` is
   `time` (`value` s of flight time; the default), `takeoff_roll` (`value` kt of ground speed), `takeoff_roll_s`
-  (`value` s after the roll began, at 40 kt of ground speed, inferred) or `airborne` (`value` s after lift-off). A
+  (`value` s after the roll began, at 40 kt of ground speed, inferred), `airborne` (`value` s after lift-off) or
+  `engine_start` (`value` s after an engine first runs on the ground). A
   take-off roll's failure not come by the lift-off is dropped, so it never comes on a landing roll. `iaf-sim missions` refuses an unknown failure, an unknown `on` and a failure the mission's jet does
   not have ([data-formats.md](data-formats.md) §5); `sim_flight.gd` plans them on the flight (`IafFlight.plan_failure`).
 - A check ride's pick (§13.4, `IafTraining.check_ride_emergency`): `IafFlight.plan_course_emergency(id, at, after_s,
@@ -1127,7 +1130,8 @@ random pick), which stays as it is; the cockpit shows both.
   `emer_gen`) both generators with or without the emergency power's automatic start (`seed` picks), `electrical` the main generator, `flight_controls` the standby
   gains, `cas` (the F-15s) a CAS axis or a ratio (`seed` picks), `start_fault` one of the six start faults (`at` "start": from the cold jet), `air_data` the computer or the probes, `gear_fault` the gear fault, `trim_runaway` and `xfer_pump` their own failures, `hydraulic_leak` a leak in one of
   PC1 A or B, PC2 A or B or UTL B (`seed` picks), the F-15s' own emergencies (`amad_fire` to `split_flap`) one of
-  their failures or sides (`seed` picks). `sim_flight.gd` `_check_ride_emergency` calls it at a check ride's start and
+  their failures or sides (`seed` picks), `gear_unsafe` the left or right leg's light, `ab_blowout` a blow-out that lights again or not, `hung_store` a store the jettison frees or not,
+  and `engine_fire_start`, `amad_fire_start` and `cooling_start` that failure at `engine_start` (the fire in every jet, the other two in the F-15s). `sim_flight.gd` `_check_ride_emergency` calls it at a check ride's start and
   plans the answer with the mission's own failures.
 - The dev hook: `sim_flight.gd` `start_failure(id)` starts it at once (`IafFlight.start_failure`).
 
@@ -1141,13 +1145,13 @@ system's circuit A, the main generator its left generator, the EPU its emergency
 **At its start** the jet lights MASTER CAUTION and the voice says "Warning" for a failure that lights a red warning
 light (the fire, the flameout, the F-16s' hydraulics, the standby gains) and "Caution" for the generators, the
 F-15s' hydraulics and their flight controls (`Failure::warning`);
-the recording gets a `failure` event with its id, and a `failure_over` event when the pilot's steps end it, which the
+the recording gets a `failure` event with its id, and a `failure_over` event when the pilot's steps end it (a bomb that hangs adds `hung`: its `weapon` and how many of them are `left` to release), which the
 checklist's score reads. A failure without a sign of its own when it comes (the oil, tank 1's pump, a leg, the anti-skid, a start fault, the blocked probes:
 `Failure::quiet`) is recorded silently; its light or gauge shows it later.
 
 | failure (`id`) | the jets | what the pilot sees | what it does in the sim | the recovery the sim answers to | source |
 |---|---|---|---|---|---|
-| engine fire (`engine_fire`) | all | ENG FIRE and OVERHEAT lit, FIRE on the fault list (the F-35I: ENG FIRE on its light and the ICAWS) | the engine keeps running; kept above minimum thrust for 60 s the fire burns through hydraulic system A, at 120 s the engine fails for good (ENG FAIL) | the throttle at minimum practical (a quarter of its travel or less) or OFF for 15 s puts it out; FIRE & OHEAT DETECT tests the detector; on the take-off roll the abort, then the throttle and MASTER FUEL to OFF | the procedure: T.O. GR1F-16CJ-1 p. 3-61[^haf3]; the times and the quarter: inferred |
+| engine fire (`engine_fire`) | all | ENG FIRE and OVERHEAT lit, FIRE on the fault list (the F-35I: ENG FIRE on its light and the ICAWS) | the engine keeps running; kept above minimum thrust for 60 s the fire burns through hydraulic system A, at 120 s the engine fails for good (ENG FAIL) | the throttle at minimum practical (a quarter of its travel or less) or OFF for 15 s puts it out; one that began below 40 kt on the ground (`engine_fire_start`) only the throttle at OFF for 15 s or the F-15s' extinguisher; FIRE & OHEAT DETECT tests the detector; on the take-off roll the abort, then the throttle and MASTER FUEL to OFF | the procedure: T.O. GR1F-16CJ-1 p. 3-61[^haf3]; the times and the quarter: inferred |
 | flameout (`flameout`) | all | the RPM runs down, ENGINE lit, below 52 % MAIN GEN and STBY GEN; the F-16s' EPU starts by itself, the F-35I's IPP holds the displays | the engine stops as on an empty tank (§7.2) | the air start of §7.2: the throttle to OFF and up again with the engine windmilling at 12 % or more, the JFS below 20,000 ft and 400 kt | pp. 3-79, 3-80[^haf3] |
 | flameout (`flameout`) | the F-15I | the right engine's RPM and FTIT run down on the engine monitor; the left engine and generator carry the jet, the displays stay | the right engine stops (the left keeps running); the emergency generator comes on | its own throttle to OFF (keys.json record 301), then to mid-range (record 299) as the RPM unwinds, by 30 % and with the FTIT below 800 °C, windmilling at 12 % or more; lit, back to IDLE (record 299) for the landing on the left; the JFS below 20,000 ft and 400 kt; else the single-engine landing at the on-speed AOA, the power kept on until just before touchdown | pp. 3-14, 3-30[^raam-to]; mid-range as halfway from IDLE to MIL: inferred |
 | hydraulic system A (`hyd_a`) | the F-16s | HYD/OIL PRESS, HYD PRESS A at zero, ISA ALL FAIL on the fault list, FLCS FAULT | the speed brakes stay where they are; the flight controls fly on B | land as soon as practical, straight in | p. 3-123[^haf3] |
@@ -1171,9 +1175,12 @@ checklist's score reads. A failure without a sign of its own when it comes (the 
 | oil pressure (`oil_r`, `oil_l`) | the F-15s | the gauge falls, then R or L OIL PRESS | the engine seizes at high power | IDLE; below 8 psi OFF | p. 3-20B[^raam-to]; TO 1F-15A-1 p. 3-19 |
 | overtemperature (`overtemp_r`, `overtemp_l`) | the F-15s | the FTIT over its limit, the voice call | the engine fails | 80 % RPM or less (the F-15C: IDLE) | p. 3-12[^raam-to]; TO 1F-15A-1 p. 3-11 |
 | compressor stall, stagnation (`stall_r`, `stall_l`, `stagnation_r`, `stagnation_l`) | the F-15s | bangs, no thrust; then the RPM low and the FTIT rising | the engine fails | the throttle chopped to IDLE; stagnated: OFF, then the air start | pp. 3-11, 3-12[^raam-to]; TO 1F-15A-1 p. 3-11 |
-| bleed air (`bleed_air_r`, `bleed_air_l`), cooling (`cooling`) | the F-15s | R or L BLEED AIR; ECS | the leak spreads; the radar overheats | AIR SOURCE at the opposite engine, both lights OFF; ram air at 250 to 450 kt | p. 3-20A[^raam-to]; TO 1F-15A-1 p. 3-19 |
+| bleed air (`bleed_air_r`, `bleed_air_l`), cooling (`cooling`) | the F-15s | R or L BLEED AIR; ECS | the leak spreads; the radar overheats | AIR SOURCE at the opposite engine, both lights OFF; ram air at 250 to 450 kt; on the ground (`cooling_start`) one engine shut down, or the only one at 73 % RPM: 2 min later the ground crew has restored the cooling (ours, inferred) | p. 3-20A[^raam-to]; TO 1F-15A-1 p. 3-19 |
 | boost pumps (`boost_pump_r`, `boost_pump_l`, `boost_pumps`), tank 1's pump (`tank1_pump`) | the F-15s | R or L BST PUMP with EMER BST ON, BST SYS MAL with none left; XFER PUMP | no afterburner, a flameout at low power with none left; a slow tank | below 30,000 ft, high power, land | p. 3-20C[^raam-to]; TO 1F-15A-1 p. 3-20 |
 | one leg up (`leg_nose`, `leg_left`, `leg_right`) | the F-15s | that leg's light dark, the handle's light on with the gear down | the leg stays up | the emergency handle below 200 kt, or the handle cycled and g pulled; else the landing on two legs | pp. 3-32 to 3-36[^raam-to]; TO 1F-15A-1 p. 3-32 |
+| afterburner blow-out (`ab_blowout`, `ab_no_relight`) | all | the thrust falls to military, the nozzle closes, no light | the control tries again every 4 s with the throttle above MIL: `ab_blowout` lights on the second try, `ab_no_relight` on none of the three | the throttle to MIL or below, then forward | p. 3-8[^raam-to]; the other jets inferred from it |
+| hung store (`hung_store`, `hung_store_stuck`) | all | the first bomb released stays on: HUNG in its count's place on the F-15s' ARMT format and the F-35I's SMS, HUNG STORE on the F-16s' SMS; the jet heavy on that side | the next release takes the rack's next store or another station | MASTER ARM at SAFE; the jettison frees `hung_store`; `hung_store_stuck` stays, and the jet lands with it | HUNG: p. 1-146[^raam-to]; HUNG STORE: [real-mfd.md](../../docs/real-mfd.md); the steps inferred (the delivery manuals are not public) |
+| a leg that shows unsafe (`gear_unsafe_l`, `gear_unsafe_r`) | the F-15s | that main leg's green light dark, the handle's light and tone on, the leg down | none | 2 g in the air with the gear down; or a normal landing with ANTI-SKID at PULSER or OFF | p. 3-32[^raam-to] |
 | anti-skid (`anti_skid`), utility pressure (`utility`) | the F-15s | ANTI-SKID with the gear down; UTL A and UTL B, later JFS LOW | the brakes at PULSER's; the brakes on the accumulator | PULSER; the emergency brake/steering handle and one steady application | pp. 3-31, 3-32[^raam-to]; TO 1F-15A-1 pp. 3-29, 3-30 |
 | split flap (`split_flap`) | the F-15s | a roll as the flaps move | one flap stays up | the flaps up; the stick against the roll | p. 3-31[^raam-to]; TO 1F-15A-1 p. 3-28 |
 | start faults (`jfs_no_start`, `jfs_ready`, `jfs_engage`, `no_light`, `hung_start`, `hot_start`) | the F-15s | nothing until the start: no JFS, READY dark, no RPM, no light-off, the RPM hung at 40 %, the FTIT through 580 °C | the engine does not start; the hot start left alone destroys it | the start's steps again after the TO's wait (flight-model.md §9.29) | pp. 3-2A to 3-4[^raam-to]; TO 1F-15A-1 pp. 3-2 to 3-4 |
@@ -1483,9 +1490,9 @@ inferred.
 | `max_g` | the highest load factor in the air |
 | `airspeed_error` | the slow flight: the 30 s above 3,000 ft held nearest the jet's slow speed, the calibrated airspeed's largest deviation from it |
 | `corner_speed_error` | the mean calibrated airspeed at 6 g or more against the jet's corner speed |
-| `abort_stopped` | an engine fire on the ground: stopped on the runway before a lift-off (1, else 0) |
-| `fire_throttle_time` | each engine fire, the worst: from its start to the throttle at minimum practical (a quarter of its travel, §15); never throttled back: to the recording's end |
-| `emergency_checklist` | the recovery steps the recording shows, done after each failure: the fire on the ground the throttle back, the stop and the engine off; in the air the throttle back and the landing; the flameout the throttle back to idle and the relight. MASTER FUEL and the JFS are not recorded and not counted |
+| `abort_stopped` | an engine fire on the take-off roll (40 kt or more): stopped on the runway before a lift-off (1, else 0) |
+| `fire_throttle_time` | each engine fire, the worst: from its start to the throttle at minimum practical (a quarter of its travel, §15); never throttled back: to the recording's end; a fire at the start: to the engine off |
+| `emergency_checklist` | the recovery steps the recording shows, done after each failure: the fire at the start the engine off within 60 s (inferred); the fire on the take-off roll the throttle back, the stop and the engine off; in the air the throttle back and the landing; the flameout the throttle back to idle and the relight. MASTER FUEL and the JFS are not recorded and not counted |
 | `airstart_done` | after a flameout: the engine at idle in the air (1, else 0) |
 | `flameout_landing` | after a flameout: a touchdown on a runway (1, else 0) |
 

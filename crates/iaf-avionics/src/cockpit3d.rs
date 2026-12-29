@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use iaf_flight::ows::Law;
 
 /// The frame's inputs, in this order (cockpit3d.gd `_inputs`): the cockpit state's values the needles and lamps read.
-pub const INPUTS: [&str; 115] = [
+pub const INPUTS: [&str; 119] = [
     "ias_kt",
     "alt_ft", // the altimeter's (gauges.gd altitude)
     "mach",
@@ -127,6 +127,11 @@ pub const INPUTS: [&str; 115] = [
     "main_ias_kt",
     "main_alt_ft",
     "m4_reply", // the F-15s' IFF REPLY light (IafUfc.f15_step)
+    "obstacle", // the terrain following's fly-up is for an obstacle ahead (nav_pod::FlyUp::Obstacle)
+    // The F-15s' standby attitude indicator (sixdof::standby): roll and pitch, deg, and its OFF flag.
+    "sby_roll",
+    "sby_pitch",
+    "sby_off",
 ];
 
 fn slot(name: &str) -> usize {
@@ -365,6 +370,7 @@ enum Lamp {
     GearRight,
     GearTransit,
     TfFail,
+    Obst,
     AdvStby,
     AdvActive,
     Canopy,
@@ -498,6 +504,7 @@ fn lamp_of(key: &str) -> Option<Lamp> {
         "gear_right" => GearRight,
         "gear_transit" => GearTransit,
         "tf_fail" => TfFail,
+        "obst" => Obst,
         "adv_stby" => AdvStby,
         "adv_active" => AdvActive,
         "canopy" => Canopy,
@@ -720,6 +727,9 @@ impl Cockpit3d {
             "engines/engine[1]/fuel-flow-pph" => return s("fuel_flow_r_pph"),
             "orientation/roll-deg" | "instrumentation/attitude-indicator[2]/indicated-roll-deg" => return s("roll"),
             "orientation/pitch-deg" | "instrumentation/attitude-indicator[2]/indicated-pitch-deg" => return s("pitch"),
+            "f15/standby/roll-deg" => return s("sby_roll"),
+            "f15/standby/pitch-deg" => return s("sby_pitch"),
+            "f15/standby/flag" => return s("sby_off"),
             "instrumentation/magnetic-compass/indicated-heading-deg" => return s("heading"),
             "controls/engines/engine/throttle-movement" => return s("throttle"),
             "controls/engines/engine/augmentation" => return Src::Aug,
@@ -1077,6 +1087,8 @@ impl Cockpit3d {
                 ["leg_nose", "leg_left", "leg_right"].iter().any(|n| i(n) != down)
             }
             TfFail => b("tf_fail"),
+            // The F-15I's OBST: with the voice's OBSTACLE AHEAD (inferred: the TO names the caution, not its light).
+            Obst => b("obstacle"),
             AdvStby => self.on(f, ADV_MODE) && !b("nav_active"),
             AdvActive => self.on(f, ADV_MODE) && b("nav_active"),
             Canopy => i("canopy_open") > 0.01 || self.on(f, SPIDER),
@@ -1470,6 +1482,16 @@ mod tests {
         v[slot("lamp_test")] = 1.0;
         let f = Frame { inputs: &v, switches: &s, flags: &[] };
         assert!(c.lamps(&f, true)[5], "a light with no cause in the sim lights on the lamp test");
+    }
+
+    #[test]
+    fn the_f15i_obst_light_follows_the_obstacle_fly_up() {
+        let mut c = cockpit(&["obst", "obst_unlit", "tf_fail"]);
+        let s = sw(&c, &[]);
+        let mut v = frame_inputs();
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), [false; 3]);
+        v[slot("obstacle")] = 1.0;
+        assert_eq!(c.lamps(&Frame { inputs: &v, switches: &s, flags: &[] }, true), [true, true, false]);
     }
 
     #[test]

@@ -26,7 +26,7 @@ In a hung start the *RPM stops rising below idle* while the *FTIT stays under it
 #in-sim[The throttle moved to idle with the engine not turning #sym.arrow.r *no start*; the starter moved with #row("MAIN_PWR") off #sym.arrow.r *nothing happens.* Not modelled: the hung start. The engine waits at 20~% RPM for the throttle as long as the JFS runs.]
 
 === Fire, overheat or fuel leak on the ground <emergency-ground-fire>
-#state("none")
+#state("part")
 
 A fire of the engine or of the JFS on the ground is seen as flames or smoke, or told by the ground crew; with electrical power *#row("lamp_eng_fire_0") or #row("lamp_caution_overheat_0")* may light, and the FTIT may pass its limit#fm[section III, "Fire/overheat/fuel leak (ground)", page 3-26].
 
@@ -34,6 +34,8 @@ A fire of the engine or of the JFS on the ground is seen as flames or smoke, or 
 + JFS to OFF.
 + #row("SW_MASTER_FUEL") to OFF.
 + If the fire goes on: leave the jet.
+
+#in-sim[A set engine fire can come once the engine runs on the ground #sym.arrow.r *ENG FIRE and OVERHEAT light, the voice says "Warning".* #key("Throttle OFF (engine shutdown)") #sym.arrow.r *the fire goes out after 15 seconds.* At IDLE it burns on: after a minute hydraulic system A fails, after two minutes the engine. These times are the sim's own. #term("Not modelled"): a fire of the JFS, an overheat or a fuel leak on the ground, the smoke, and leaving the jet.]
 
 === Leaving the jet on the ground <emergency-egress>
 #state("none")

@@ -49,12 +49,13 @@ impl Submode {
             Submode::Ccrp => "AUTO",
             Submode::Direct => "DIRECT",
             Submode::Man => "MANUAL",
-            _ => "CDIP",
+            Submode::Ladd => "LADD",
+            Submode::Ccip | Submode::Dtos => "CDIP",
         }
     }
 
     /// The F-15E's auto acquisition switch aft in the A/G HUD (TO fig. 1-13 sheet 3, "AUTO/CDIP CDIP/DIRECT"):
-    /// CDIP → AUTO → DIRECT → CDIP (the order inferred); MANUAL, the UFC's, steps to CDIP.
+    /// CDIP → AUTO → DIRECT → CDIP (the order inferred); MANUAL and LADD, the UFC's, step to CDIP.
     pub fn step_f15e(self) -> Self {
         match self {
             Submode::Ccip => Submode::Ccrp,
@@ -247,7 +248,8 @@ mod tests {
     #[test]
     fn f15e_modes() {
         use Submode::*;
-        assert_eq!([Ccip, Ccrp, Direct, Man].map(Submode::f15e_name), ["CDIP", "AUTO", "DIRECT", "MANUAL"]);
+        let names = ["CDIP", "AUTO", "DIRECT", "MANUAL", "LADD"];
+        assert_eq!([Ccip, Ccrp, Direct, Man, Ladd].map(Submode::f15e_name), names);
         assert_eq!([Ccip, Ccrp, Direct, Man].map(Submode::step_f15e), [Ccrp, Direct, Ccip, Ccip]);
         assert_eq!(Submode::from_name("DIRECT"), Direct);
         assert!(!Direct.automatic() && !Man.automatic());

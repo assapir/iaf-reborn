@@ -120,10 +120,12 @@ func _log(id: String, on: bool) -> void:
 
 ## Check `c` holds: every key of it ("step": the flight model's start-up step done (sim_flight.gd done); "set": each
 ## control node at its value, or within [lo, hi]; "test": each control seen at its value since the flight began (a
-## test switch's moment); "lamp_off": that cockpit lamp dark; "state": the flight state's values; "gear": the gear
-## handle "up" or "down"; "throttle_off": the throttle at OFF; "speedbrake": the speed brakes "closed", or "cycled":
-## seen open since the flight began and closed now; "ar": the air refuelling door "open" or "closed", or the boom
-## latched, "contact"; terrain_view.gd refuel_door, tanker); "state" reads `st`.
+## test switch's moment); "lamp_off": that cockpit lamp dark; "switch": the flight model's
+## switch at its value (IafFlight.switch: one with no control in the cockpit model); "state": the flight state's
+## values; "gear": the gear handle "up" or "down"; "throttle_off": the throttle at OFF;
+## "speedbrake": the speed brakes "closed", or "cycled": seen open since the flight began and closed now; "ar": the air
+## refuelling door "open" or "closed", or the boom latched, "contact"; terrain_view.gd refuel_door, tanker); "state"
+## reads `st`.
 func holds(c: Dictionary, st: Dictionary) -> bool:
 	var facts := _facts()
 	facts.state = st
@@ -141,6 +143,8 @@ func _cockpit(k: String, v: Variant) -> bool:
 		"lamp_off":
 			var c3d = h.get("cockpit_3d")
 			return is_instance_valid(c3d) and not bool(c3d.lamps_lit.get(String(v), false))
+		"switch":
+			return h.flight != null and v.keys().all(func(n): return h.flight.switch(n) == int(v[n]))
 		"gear":
 			return h.cockpit != null and h.cockpit.gear_handle_down == (String(v) == "down")
 		"ar":

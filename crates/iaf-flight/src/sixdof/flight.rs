@@ -70,6 +70,19 @@ const NWS_TAXI_KT: f64 = 30.0;
 /// The toe brakes go from off to full (and back) over this time, s: the brake key is a switch, and a step from no
 /// braking to full pitched the nose down 40 % past its braked attitude (inferred: a pilot's press on the pedals).
 const BRAKE_RAMP_S: f64 = 0.5;
+/// A throttle past this is above IDLE (an axis at rest is not quite 0).
+const ABOVE_IDLE: f32 = 0.02;
+/// The F-15s' steering on the emergency handle without the paddle switch, circuit A of the utility system gone: "sluggish"
+/// (TO 1F-15E-1 p. 1-22; the share inferred).
+const SLUGGISH_STEER: f64 = 0.5;
+/// The F-15s' surfaces at the least flow that still holds them move this fast, deg/s (inferred: a stabilator's own rate),
+/// slower as the flow goes ([`SixDof::powered`]).
+const SURFACE_RATE: f64 = 30.0;
+/// A PC system at or under this pressure, psi, has "dropped to 0"; the controls' kick then: this long and this much
+/// stabilator, deg (inferred: the TO gives no size).
+const PC_DRY_PSI: f32 = 450.0;
+const PC_KICK_S: f64 = 0.8;
+const PC_KICK_DEG: f64 = 3.0;
 
 /// NED → the game's ENU.
 fn enu(v: Vec3) -> Vec3 {
@@ -113,6 +126,10 @@ pub struct SixDof {
     stores_cd_asym: f64,
     /// The roll trim, stick units (`aircraft::step_roll_trim`).
     roll_trim: f64,
+    /// The pitch trim, stick units (nose up positive).
+    pitch_trim: f64,
+    /// The first PC system ran dry with both engines out: the kick in the controls still has this long to go, s.
+    pc_kick_s: Option<f64>,
     /// The MANUAL PITCH override held (`fcs::Pilot`).
     pub mpo: bool,
     /// The STORES CONFIG switch at CAT III (`fcs::Pilot`).
@@ -225,6 +242,8 @@ pub struct SixDof {
     /// The cockpit's fuel and brake switches ([`SixDof::set_switch`]): the parking brake set, MASTER FUEL at MASTER,
     /// the ENG FEED knob (`ENG_FEED`'s index), the FUEL QTY SEL knob ([`Tanks::gauge`]'s `sel`).
     parking_brake: bool,
+    /// Electrical power in the last frame ([`SixDof::holding_brake_step`]).
+    powered: bool,
     master_fuel: bool,
     eng_feed: u8,
     fuel_qty_sel: u8,
@@ -369,6 +388,8 @@ impl SixDof {
             tank_moment: 0.0,
             stores_cd_asym: 0.0,
             roll_trim: 0.0,
+            pitch_trim: 0.0,
+            pc_kick_s: None,
             mpo: false,
             cat3: false,
             sb_switch: None,
@@ -427,6 +448,7 @@ impl SixDof {
             pivot: None,
             brake: if st.airborne { 0.0 } else { 1.0 },
             parking_brake: false,
+            powered: false,
             master_fuel: true,
             eng_feed: 1,
             fuel_qty_sel: 1,
@@ -462,6 +484,9 @@ impl SixDof {
                 s.twin_sys.ext_connected = true;
                 s.twin_sys.gens = [false; 2];
                 s.twin_sys.jfs_switch = false;
+                if let Some(r) = s.f15.as_mut() {
+                    r.seat_armed = false;
+                }
             }
         }
         s
@@ -558,6 +583,7 @@ impl SixDof {
         // An empty tank starts nothing (the throttle keys would light it again every press).
         if on && self.fuel_feeds() {
             self.failures.em.start.clear();
+            self.arm_seat();
             self.engine_on = true;
             self.start_seq = Sequence::running_from(&self.start_seq);
             self.engine2_on = true;
@@ -568,12 +594,20 @@ impl SixDof {
         }
     }
 
+    /// The seat's safety lever to ARMED, as the commands that skip the checklist leave it.
+    fn arm_seat(&mut self) {
+        if let Some(r) = self.f15.as_mut() {
+            r.seat_armed = true;
+        }
+    }
+
     /// The "start engine" command: a cold engine runs its jet's start sequence ([`super::start`]); it runs (gives
     /// thrust) once the sequence reaches idle.
     pub fn start_engine(&mut self) {
         // The command flies the whole checklist: the fuel to the engine first.
         self.master_fuel = true;
         self.eng_feed = self.eng_feed.max(1);
+        self.arm_seat();
         self.failures.em.start.clear(); // it starts healthy engines
         if self.twin_split() {
             self.twin_sys.master = [true; 2];
@@ -687,7 +721,10 @@ impl SixDof {
         let lost = |i: usize| {
             let on = if i == RIGHT { self.engine_on } else { self.engine2_on };
             let ab = if i == RIGHT { 0x100 } else { 0x80 };
-            !on || bits & ab != 0 || self.twin_sys.sec(i) || self.failures.em.no_thrust(i)
+            !on || bits & ab != 0
+                || self.twin_sys.sec(i)
+                || self.failures.em.no_thrust(i)
+                || i == RIGHT && self.failures.ab_out()
         };
         let thrust_loss = self.jet.f15e_systems
             && ((self.engine.power > 50.0 && lost(LEFT)) || (self.engine2.power > 50.0 && lost(RIGHT)));
@@ -761,6 +798,8 @@ impl SixDof {
         if t.discharge && t.fire_push[RIGHT] && self.failures.em.bottle() {
             self.failures.put_out();
         }
+        // The AMAD's extinguisher shuts the JFS down (TO 1F-15E-1 p. 3-2A).
+        let jfs_off = t.discharge && t.amad_push && t.jfs_run && self.failures.em.bottle();
         self.failures.em.step(p, &i, dt);
         let e = [&self.start_seq, &self.left_seq].map(|s| (s.phase, s.fuel_on()));
         let e = [RIGHT, LEFT].map(|k| start_faults::Engine { phase: e[k].0, fuel_on: e[k].1, master: t.master[k] });
@@ -786,6 +825,9 @@ impl SixDof {
         if let Some(r) = self.f15.as_mut() {
             r.brakes.failed = self.failures.em.anti_skid;
             r.fuel.tank1_failed = self.failures.em.tank1;
+        }
+        if jfs_off {
+            self.set_jfs_switch(false);
         }
     }
 
@@ -1113,7 +1155,8 @@ impl SixDof {
 
     /// The electrical power: 0 none, 1 the battery, 2 the displays up ([`Sequence::power`]).
     pub fn power(&self) -> u8 {
-        self.start_seq.power(&self.jet.start)
+        let p = self.start_seq.power(&self.jet.start);
+        if self.failures.em.avionics_off { p.min(1) } else { p }
     }
 
     /// System `name` up (the F-16's per-system power switches, [`Sequence::system`]).
@@ -1207,6 +1250,44 @@ impl SixDof {
         self.roll_trim = crate::aircraft::step_roll_trim(self.roll_trim as f32, rocker, dt, 100) as f64;
     }
 
+    /// The pitch trim moved by the stick's trim switch, −1 nose down..1 nose up, held `dt` s: at the roll trim's rate and
+    /// within its authority (inferred).
+    pub fn trim_pitch(&mut self, rocker: f32, dt: f32) {
+        self.pitch_trim = crate::aircraft::step_roll_trim(self.pitch_trim as f32, rocker, dt, 100) as f64;
+    }
+
+    /// The pitch trim (nose up positive).
+    pub fn pitch_trim(&self) -> f32 {
+        self.pitch_trim as f32
+    }
+
+    /// The surfaces after the F-15s' hydraulics have moved them toward `want`: with both engines out the windmilling
+    /// pumps lose their flow with the airspeed, the surfaces slow down and stop, and the controls kick as the first PC
+    /// system falls to nothing (TO 1F-15E-1 p. 3-12, TO 1F-15A-1 p. 3-12).
+    fn powered(&mut self, want: Surfaces, dt: f64) -> Surfaces {
+        if !self.twin_split() || self.on_ground {
+            return want;
+        }
+        let h = &self.twin_sys.hyd;
+        if h.pc1.min(h.pc2) >= PC_DRY_PSI || h.flow >= 1.0 {
+            self.pc_kick_s = None;
+        } else if self.pc_kick_s.is_none() {
+            self.pc_kick_s = Some(PC_KICK_S);
+        }
+        let mut want = want;
+        if let Some(s) = self.pc_kick_s.as_mut().filter(|s| **s > 0.0) {
+            want.dh += PC_KICK_DEG * (std::f64::consts::TAU * *s / PC_KICK_S).sin();
+            *s -= dt;
+        }
+        if h.flow >= 1.0 {
+            return want;
+        }
+        let step = SURFACE_RATE * h.flow as f64 * dt;
+        let to = |now: f64, want: f64| now + (want - now).clamp(-step, step);
+        let s = self.surfaces;
+        Surfaces { dh: to(s.dh, want.dh), da: to(s.da, want.da), dr: to(s.dr, want.dr), ..want }
+    }
+
     /// The F-15E's hydraulic pressure for the flight controls (PC1 or PC2) and the utility system, each above a pump's
     /// low pressure ([`super::twin::PUMP_LOW_PSI`]; the ratios' and the hook's supply inferred); a jet without the
     /// twin's systems, the failures' systems A and B.
@@ -1256,6 +1337,7 @@ impl SixDof {
     fn f15_step(&mut self, dt: f64) {
         self.air_data_step();
         let (_, utl) = self.f15_hyd();
+        let powered = self.power() >= 1;
         // The ground crew's hand pump on the JFS accumulators while the jet stands (TO 1F-15E-1 p. 1-9).
         let still = self.on_ground && self.body.vel.length() < 0.5 && !self.twin_sys.jfs_run;
         let Some(r) = self.f15.as_mut() else { return };
@@ -1272,12 +1354,14 @@ impl SixDof {
         let rate = crate::aircraft::ROLL_TRIM_RATE as f64;
         r.cas.drop_axes(self.failures.cas_faults());
         r.cas.ratio_failed = self.failures.ratios_failed();
-        r.cas.step(dt, self.on_ground, self.parking_brake, &mut self.roll_trim, rate);
+        r.cas.step(dt, self.on_ground, self.parking_brake, [&mut self.roll_trim, &mut self.pitch_trim], rate);
         if self.ap_panel.paddle {
             r.cas.interrupt_bit();
         }
         r.fuel.pump_failed |= self.failures.on(Failure::XferPump);
         let b = &self.body;
+        let (roll, pitch, _) = b.att.euler();
+        r.standby.step(dt, roll.to_degrees(), pitch.to_degrees(), powered);
         // The magnetic heading: the true one (the game's world has no magnetic variation).
         r.ahrs.step(dt, b.att.euler().2.to_degrees(), r.lat_deg);
     }
@@ -1313,7 +1397,13 @@ impl SixDof {
         let ratio = cas.pitch_ratio(0.5 * rho * v * v);
         let limited = v / sound >= super::fcs::RUDDER_LIMIT_MACH;
         let [pitch, roll] = cas.ratio_failed;
-        Some((ratio, cas.pitch_emerg || pitch, cas.roll_emerg || roll, limited, r.cas.to_trim_light(self.roll_trim)))
+        Some((
+            ratio,
+            cas.pitch_emerg || pitch,
+            cas.roll_emerg || roll,
+            limited,
+            r.cas.to_trim_light([self.roll_trim, self.pitch_trim]),
+        ))
     }
 
     /// The flaps' travel, 0 up … 1 down (the flap position lights: the surfaces, not the switch).
@@ -1461,7 +1551,7 @@ impl SixDof {
         {
             return true;
         }
-        if self.autopilot.f15c && name == "tone_sil" {
+        if self.f15.is_some() && name == "tone_sil" {
             self.tone_silenced |= pos != 0 && self.gear_alarm();
             return true;
         }
@@ -1543,7 +1633,7 @@ impl SixDof {
         if let Some(v) = self.f15.as_ref().and_then(|r| r.get(name)) {
             return v;
         }
-        if self.autopilot.f15c && name == "tone_sil" {
+        if self.f15.is_some() && name == "tone_sil" {
             return 0;
         }
         if self.autopilot.f15c && name == "att_hold" {
@@ -1630,6 +1720,7 @@ impl SixDof {
             // The F-15s' fire is the right engine's: its own throttle.
             lever: (if self.twin_split() { self.lever(RIGHT) } else { self.controls.throttle }) as f64,
             fuel_cut: !self.engine_on || !self.fuel_feeds(),
+            running: self.engine_on || self.engine2_on,
         };
         self.failures.step(&fi, dt);
         let flameout = self.failures.take_started() & Failure::Flameout.bit() != 0;
@@ -1661,6 +1752,7 @@ impl SixDof {
         // The F-15E's INS holds its alignment while the jet rolls (faster than 1 kt, inferred) until it stands with the
         // holding brake on (`start::StartSpec::ins_f15e`).
         self.start_seq.moving = self.on_ground && fi.ground_kt > 1.0;
+        self.holding_brake_step();
         self.start_seq.holding_brake = self.parking_brake;
         if self.start_seq.step(&self.jet.start, dt) {
             self.engine_on = true; // the sequence reached idle
@@ -1710,7 +1802,8 @@ impl SixDof {
         let (rho, _, _) = atmosphere(-b.pos.z);
         let cas_kt = flow.v * (rho / 1.225).sqrt() * 1.943844;
         self.aoa_ind = probe_aoa(self.aoa_ind, flow.alpha, cas_kt, dt);
-        let unlocked = self.controls.gear_down && (self.gear > 0.0 || self.jet.gear.up.is_some());
+        let unlocked = self.controls.gear_down
+            && (self.gear > 0.0 || self.jet.gear.up.is_some() || self.failures.em.unsafe_leg.is_some());
         self.handle_down_s = if unlocked { self.handle_down_s + dt } else { 0.0 };
         self.tone_silenced &= self.gear_alarm();
         if !self.ap_flying {
@@ -1794,9 +1887,20 @@ impl SixDof {
         }
     }
 
-    /// The F-15s' landing gear warning. The F-15C's, the handle's red light and a tone (TO 1F-15A-1, gear warning system): with
-    /// the handle up, below 10,000 ft, under 200 kt and descending faster than 250 ft/min, or with the air data computer
-    /// lost with both generators off line (inferred for causes other than their failure).
+    /// The F-15E's holding brake switch, held ON by electricity: off by itself with a throttle above IDLE, the weight off
+    /// the wheels or the electrical power lost (TO 1F-15E-1 p. 1-23). A cold jet is held as the ground crew left it (ours).
+    fn holding_brake_step(&mut self) {
+        let powered = self.power() > 0;
+        let lost = std::mem::replace(&mut self.powered, powered) && !powered;
+        let above_idle = [RIGHT, LEFT].iter().any(|&i| self.lever(i) > ABOVE_IDLE);
+        if self.jet.f15e_systems && (above_idle || !self.on_ground || lost) {
+            self.parking_brake = false;
+        }
+    }
+
+    /// The F-15s' landing gear warning, the handle's red light and a tone (TO 1F-15E-1 p. 1-21; TO 1F-15A-1, gear warning
+    /// system): with the handle up, below 10,000 ft, under 200 kt and descending faster than 250 ft/min, or with the air
+    /// data computer lost, which the F-15C loses with both generators off line too (inferred).
     pub fn gear_warning(&self) -> bool {
         let b = self.body;
         let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(self.wind), ..b });
@@ -1806,16 +1910,16 @@ impl SixDof {
         if self.failures.em.adc && !self.on_ground {
             return true;
         }
-        self.autopilot.f15c
+        self.f15.is_some()
             && !self.controls.gear_down
-            && (self.twin_sys.power.gen_on == [false; 2]
+            && ((self.autopilot.f15c && self.twin_sys.power.gen_on == [false; 2])
                 || (-b.pos.z < 10_000.0 * 0.3048 && cas_kt < 200.0 && descent_fpm > 250.0))
     }
 
     /// What sounds the gear warning's tone: the warning, or the handle down for 10 s without all gear down and locked
-    /// (TO 1F-15A-791).
+    /// (TO 1F-15E-1 p. 1-21, TO 1F-15A-791).
     fn gear_alarm(&self) -> bool {
-        self.gear_warning() || (self.autopilot.f15c && self.handle_down_s > 10.0)
+        self.gear_warning() || (self.f15.is_some() && self.handle_down_s > 10.0)
     }
 
     /// The gear warning's tone: on with the warning until the warning tone silence button, then off until the next.
@@ -1997,7 +2101,8 @@ impl SixDof {
         let (stick_x, stick_y) = if out && !self.ap_flying { (0.0, 0.0) } else { (stick_x, stick_y) };
         let pilot = Pilot {
             stick_x,
-            stick_y,
+            // The pitch trim moves the stick's neutral point; it is left out while an autopilot loop flies.
+            stick_y: if self.ap_flying { stick_y } else { (stick_y + self.pitch_trim * stick_k).clamp(-1.0, 1.0) },
             pedal: if out {
                 0.0
             } else {
@@ -2043,7 +2148,8 @@ impl SixDof {
         // Total flight-control damage (24): the control system no longer moves the surfaces; they stay where they were
         // (inferred; the original forces a spin, which a 6-DoF has to fly into).
         if self.damage & (1 << 24) == 0 {
-            self.surfaces = self.fcs.step(&pilot, &sensors, dt);
+            let want = self.fcs.step(&pilot, &sensors, dt);
+            self.surfaces = self.powered(want, dt);
         }
         let cas_kt = (2.0 * qbar / 1.225).sqrt() * 1.943844;
         let tef_cmd = match self.jet.flap_switch {
@@ -2077,7 +2183,11 @@ impl SixDof {
         // Both engines dead (a single-engine jet: its one) stop it like an empty tank; both afterburners dead stop the
         // throttle at military (as `Aircraft::thrust_at`).
         let fuel_left = self.fuel_feeds() && bits & 0xc != 0xc;
-        let throttle = if bits & 0x180 == 0x180 || self.eng_sec { c.throttle.min(MILITARY) } else { c.throttle };
+        let throttle = if bits & 0x180 == 0x180 || self.eng_sec || self.failures.ab_out() {
+            c.throttle.min(MILITARY)
+        } else {
+            c.throttle
+        };
         let travel = if self.engine_on && fuel_left { lever_to_travel(throttle) } else { 0.0 };
         // A twin's engines apart: each on its own lever (OFF its fuel cut, `start_step`), its damage (left 4, right 8;
         // the afterburners 0x80, 0x100), its control mode (SEC: no afterburner); none of it with both alike.
@@ -2089,7 +2199,8 @@ impl SixDof {
             ];
             let sec = [self.twin_sys.sec(RIGHT), self.twin_sys.sec(LEFT)];
             let dry = self.failures.em.no_afterburner();
-            let no_ab = [tbits & 0x100 != 0 || sec[0] || dry, tbits & 0x80 != 0 || sec[1] || dry];
+            let no_ab =
+                [tbits & 0x100 != 0 || sec[0] || dry || self.failures.ab_out(), tbits & 0x80 != 0 || sec[1] || dry];
             for stop in self.lever_stop.iter_mut() {
                 let held = if *stop == 2 { MID_RANGE } else { 0.0 };
                 if *stop > 0 && (self.last_lever - held) * (c.throttle - held) <= 0.0 {
@@ -2254,6 +2365,7 @@ impl SixDof {
             t: self.t,
             stick: (pilot.stick_x, pilot.stick_y),
             pedal: pilot.pedal,
+            g: -self.accel_g.z,
             asym_ftlb: self.asymmetry() / (LB * FT),
             tank: self.tanks.ctr_cap > 0.0,
             low: self.low_speed_setting(),
@@ -2624,6 +2736,15 @@ impl SixDof {
                 w.brake = 0.0;
                 if self.pivot.is_none() {
                     (w.steer, w.castor) = (0.0, true);
+                }
+            }
+            // The paddle switch held takes the utility pressure off the nose gear steering: none, or with the emergency
+            // handle pulled all of the accumulators'; the handle alone, circuit A gone, steers sluggishly.
+            if self.pivot.is_none() {
+                match (self.f15.is_some_and(|r| r.brakes.emer), self.ap_panel.paddle) {
+                    (false, true) => (w.steer, w.castor) = (0.0, true),
+                    (true, false) if !hyd_b => w.steer *= SLUGGISH_STEER,
+                    _ => {}
                 }
             }
             // The JFS accumulators, charged by the utility system's circuit B.
