@@ -419,6 +419,18 @@ fn fuel_calls_and_rtb() {
     println!("#2: joker after {joker:?} s, bingo after {bingo_call:?} s, home after {rtb:?} s");
     assert!(joker.is_some() && bingo_call.is_some() && rtb.is_some());
     assert!(w.said(2, "joker") < w.said(2, "bingo"), "joker before bingo");
+    // On its way home below the reserve it still takes "refuel" (a tanker near), and rejoins with its fuel.
+    assert!(w.flight.member(2).unwrap().released);
+    let t1 = w.t;
+    assert!(w.flight.command(w.t, 2, "refuel"));
+    w.run(3.0);
+    assert!(w.said(2, "ack").is_some_and(|t| t > t1), "#2 takes the refuel on its way home");
+    w.jets[1].0.set_fuel(3000.0);
+    w.run(1.0);
+    w.flight.set_refuel(2, None);
+    w.run(1.0);
+    let m = w.flight.member(2).unwrap();
+    assert!(!m.rtb && !m.released && !m.refuelling, "refuelled: back in the flight");
     // The flight is sent home: #3, then #4 20 s later (#2 already went).
     w.jets[1].0.set_fuel(3000.0);
     assert!(w.flight.command(w.t, 0, "rtb"));

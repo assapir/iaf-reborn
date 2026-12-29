@@ -69,6 +69,7 @@ fn line(t: &str, args: &[String]) -> Variant {
 #[class(init, base = RefCounted)]
 pub struct IafAwacs {
     eitam: Option<Eitam>,
+    cue: awacs::TankerCue,
 }
 
 impl IafAwacs {
@@ -168,6 +169,13 @@ impl IafAwacs {
             Ok(()) => GString::new(),
             Err(e) => e.id().into(),
         }
+    }
+
+    /// True once: the player at `player` with `fuel_kg` comes to the tanker at `tanker` on the way to `home` (world)
+    /// without the fuel to land (`awacs::TankerCue`).
+    #[func]
+    fn tanker_cue(&mut self, player: Vector3, home: Vector3, tanker: Vector3, fuel_kg: f32) -> bool {
+        self.cue.step(vec3(player), vec3(home), vec3(tanker), fuel_kg)
     }
 
     /// The controller's answer to request `id` for `ask` {callsign, player, locked, task, home}: {lines: [[template,

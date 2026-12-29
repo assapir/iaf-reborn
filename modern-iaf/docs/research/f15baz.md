@@ -153,7 +153,7 @@ displays (§11), missions and campaign flights (§8.1) in Modern IAF. The Hangar
 | Python 5 | Tel Nof's F-15 squadrons were tasked to intercept with Python 4 and 5 in April 2024 (second-hand)[^mako-telnof]; TWZ 2022 cannot tell a Python 4 from a 5[^twz-photos] | `python-5` |
 | AIM-120 | on the CFT stations[^twz-photos] | `aim-120` |
 | AIM-7 | on the CFT stations, 2021 and 2022[^twz-b52][^twz-photos] | `aim-7m` (variant open, as the Ra'am's: [f15i.md](f15i.md) §5.1) |
-| GBU-31 JDAM | from 2008/9 ([hebrew-store-names.md](hebrew-store-names.md) "ברד כבד"); three on the centreline and wing stations in October 2023, "external fuel tanks are not being used"[^avi-2023]; three on one jet in 2022[^twz-photos] | `gbu-31`, `gbu-31v3` |
+| GBU-31 JDAM | from 2008/9 ([hebrew-store-names.md](hebrew-store-names.md) "ברד כבד"); three on the centreline and wing stations in October 2023, "external fuel tanks are not being used"[^avi-2023]; three on one jet in 2022[^twz-photos]; a GBU-31(V)3 (BLU-109) under the right wing of 133 Squadron's two-seat 986 on 28 February 2026[^avi-0228] | `gbu-31`, `gbu-31v3` |
 | SPICE 2000 | "a pair of 2,000-pound Rafael SPICE" under the wings, 2022[^twz-photos] | `spice-2000` |
 | Litening pod | the IDF's 2009 report on JDAM, SPICE and Litening for the Baz and Ra'am ([hebrew-store-names.md](hebrew-store-names.md), footnote `bamahane-2009`) | `litening` |
 | Elta EL/L-8222 ECM pod | on the CFTs[^twz-photos]; with the JDAMs in 2023[^avi-2023] | `ell-8222` |
@@ -170,15 +170,15 @@ fuselage missile stations, and on a jet with conformal tanks the stations LCFT a
 store on the LCFT / RCFT bomb racks, so the tanks add no station: they are a load option, off by default (jet 802
 flies without them), and with them on the four fuselage missiles hang on the tanks.
 
-**What the loadout offers** (`modern-iaf/data/db/units/f15c.json`), each shown on a single-seat jet:
+**What the loadout offers** (`modern-iaf/data/db/units/f15c.json`), each shown on a single-seat jet but the GBU-31(V)3:
 
 | station | stores |
 |---|---|
 | 1, 9 (wing pylon rails) | Python 5, Python 4, two a side: Pythons on the rails of jets 802 and 832[^twz-photos] (a photo cannot tell a 4 from a 5; the 5 is inferred from the squadrons' 2024 tasking[^mako-telnof]) |
-| 2, 8 (wing pylons) | 610 US gal tank[^c-673], GBU-31 (jet 832[^twz-photos]) |
+| 2, 8 (wing pylons) | 610 US gal tank[^c-673], GBU-31 (jet 832[^twz-photos]), GBU-31(V)3 (two-seat jet 986[^avi-0228]; on a single-seater inferred) |
 | 3, 6, 7 (fuselage) | AIM-120, AIM-7[^twz-photos][^twz-b52] |
 | 4 (left forward) | AIM-120, AIM-7, EL/L-8222 (only with the conformal tanks[^twz-photos]) |
-| 5 (centreline) | 610 US gal tank[^c-673], GBU-31[^avi-2023] |
+| 5 (centreline) | 610 US gal tank[^c-673], GBU-31[^avi-2023], GBU-31(V)3 (inferred: the GBU-31's station) |
 | conformal tanks | TO 1F-15A-1's pair: 2,349 lb empty, 9,631 lb of fuel |
 
 The AIM-7 may be fired with tanks aboard: TO 1F-15A-1 p. 5-8A carries the AIM-7 with any load on stations 2, 5 and 8.
@@ -233,6 +233,19 @@ What it wears since is open.
 - The 2026 war: from Tel Nof, "an F-15" flew three or four sorties a day, 1,500 km from home, with air refuelling
   ([../campaign-plan.md](../campaign-plan.md) §3, its footnote `n12-telnof`). Tel Nof's fighter squadrons are the two
   Baz squadrons, so these are Baz sorties (inferred).
+- What Tel Nof's F-15s struck in 2026, by the sources read on 28 December 2026 (paraphrased):
+  - The base's commander: the C and D models carry heavy munitions, reach Iran fully armed, and took part in the
+    opening assault on Iran's missile array[^mako-base]; launchers and missile sites across Iran[^jdn-telnof].
+  - 106 Squadron: daily bombing sorties, mostly to western Iran, 1,500 to 1,800 km away, with one-ton JDAMs, in single-
+    and two-seat jets[^ynet-106].
+  - 133 Squadron: a two-seat jet with a GBU-31(V)3, a bomb for hardened targets, on the war's first day[^avi-0228].
+  - The air force's commander flew an F-15 strike in Iran on 6 March[^toi-0307]; an opinion piece puts that in a 133
+    Squadron two-seater and passes on one report that ties it to the aircraft destroyed at Mehrabad[^inn-bar].
+  - June 2025: 133 Squadron struck in Tehran[^kikar-133].
+- No source gives a squadron's list of targets. The campaign's choice is inferred from these: fixed targets that a
+  2,000 lb GPS bomb suits (the radar at Tabriz on day 1, command posts, missile and drone plants, airbase shelters with the
+  penetrator). The launchers come out of their hides for minutes, so their hunt stays with the jets that carry eight
+  GBU-39s.
 - Retirement is open (§2.2 has the upgrades' target dates). On 29 June 2025, 106 Squadron's technical officer gave at
   least ten more years of flying (Israel Hayom, link not recorded; read). Israel signed for 25 F-15IAs on 7 November
   2024, with an option for 25 more from 2031[^jvl]. TWZ says it "seems reasonable to assume" they replace part of the
@@ -585,7 +598,7 @@ Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 | course, calls, notebook | the course's `f15i` jet | the course's `f15c` jet: every lesson but low level by night and the dive bombs ([../training.md](../training.md) §16.14), its recorded lines and its notebook pages |
 | parking | four Hatzerim shelters | four Tel Nof shelters, S5 to S8 |
 | Scramble | `hatzerim_free.json` | `tel_nof_free.json` |
-| campaign | 69 Squadron's strike, hunt and CAP four-ships | 133 and 106 Squadrons' CAP four-ships (§8.1) |
+| campaign | 69 Squadron's strike, hunt and CAP four-ships | 133 and 106 Squadrons' strike and CAP four-ships (§8.1) |
 | keys, controls doc, strings, terms | the F-15 HOTAS and UFC records | the F-15C's names (§5 N7) |
 | manual, guide | `modern-iaf/manuals/text/en/f15i/` | `modern-iaf/manuals/text/en/f15c/` (§7); no guide |
 | tests | `test_sim_raam.gd` and the course's | `test_baz_model.gd`, `test_sim_baz_stores.gd`, `test_f15c_cockpit.gd`, `test_f15c_avionics.gd`, `test_sim_baz_missions.gd` |
@@ -604,14 +617,15 @@ Every place of missions, Scramble, the campaign and the front end.
 | single missions | none | none | none |
 | campaign: the first mission, 13 April 2024 | flies the F-35I from Nevatim (`prologue_jet`), whichever jet is picked | the same | none |
 | campaign: CAP on a defensive day | 69 Squadron's four-ship in the stations' turns | 133 and 106 Squadrons, a turn each, from Tel Nof | built |
-| campaign: strike and launcher hunt | 69 Squadron | none | none: no source shows what Tel Nof's F-15s struck in 2026 (§2.5), so they have no strike task |
+| campaign: strike | 69 Squadron | 133 and 106 Squadrons, a day each, from Tel Nof ([../campaign-plan.md](../campaign-plan.md) §7.1) | built; the targets inferred (§2.5) |
+| campaign: launcher hunt | 69 Squadron | none | none: §2.5 |
 | campaign: escort, sweep | none | none | **open:** the planner has no such package for any jet; one needs a new mechanic |
-| campaign: an ordinary day | strike or hunt | no flight to pick, as 109 Squadron: the day's CAP is 109's pairs, and a pair cannot be picked | **open:** the same new mechanic |
+| campaign: an ordinary day | strike or hunt | a strike on every day that has one. Once only launchers are left to strike (about day 20), no flight to pick, as 109 Squadron: a CAP pair cannot be picked | **open:** the last days need the same new mechanic |
 | campaign: the 106 Squadron flight's tail numbers | one squadron | an AI jet takes its number from the pool in order, whichever squadron flies | **open:** needs the flight's squadron on the jet, for every type |
 | campaign: jets lost on the CAP flight the pilot leads | off 69 Squadron's strength, as on every flight ([../campaign-plan.md](../campaign-plan.md) §7.4) | off 133's or 106's | none: built |
 | Loadout screen | presets, station art, the refusal line | four presets (§2.3), station art, the refusal line | none: built |
 | default load | four Python 5, four AIM-120 | four Python 5, four AIM-120, the centreline tank; the conformal tanks off | none: built (§2.3) |
-| campaign load | CAP: AIM-7, AIM-120, Python 5 | CAP: the default load | `cap.f15c` added |
+| campaign load | CAP: AIM-7, AIM-120, Python 5 | CAP: the default load. Strike: the ready strike load (§8.1.1), the GBU-31(V)3 against the airbases | built |
 | briefing, debrief, Pilot log, records | by the jet's row | by the jet's row | none: they read the row |
 | the tower by voice and name | the pilot's calls to "Hatzerim tower", the base's name in both languages | the calls to "Tel Nof tower" had no recording, and the Hebrew line named the base in English | the recordings (the player's two English voices, and the Hebrew ones) and the name added; the course uses them too |
 | notebook, checklist card, frequencies | Hatzerim's | Tel Nof's | none: built |
@@ -619,6 +633,23 @@ Every place of missions, Scramble, the campaign and the front end.
 | the switches' pictures in the start-up briefing | `data/switches/f15i/` | `data/switches/f15c/`, in lesson 1.2's briefing | none: built |
 | Manuals screen | the flight manual | the flight manual (§7) | built |
 | credits | in the credits roll and setup's Attributions | the same | none: built |
+
+#### 8.1.1 The strike load
+
+As jet 832: conformal tanks, a GBU-31 on each wing pylon and the centreline, four Python 5, two AIM-7M, an AIM-120, the
+EL/L-8222 pod, no external tank.
+
+| figure | value | from |
+|---|---|---|
+| fuel | 10,469 kg (23,081 lb), internal and conformal tanks | `loadout.rs` `the_baz_strikes_with_the_ready_load` |
+| take-off weight | 28,464 kg (62,750 lb) with the GBU-31, 28,569 kg (62,980 lb) with the GBU-31(V)3; the limit is 68,000 lb | the same |
+| take-off run | about 800 m under the AI | `crates/iaf-ai/tests/lead.rs` |
+| at the tanker, 650 km out | the four come with 6,030 kg or more and are full in 36 min; the first burns 1,310 kg while the others fill | `crates/iaf-ai/tests/refuel_queue.rs`, the lead's turn counted as a third of the wingmen's |
+| one refuelling | the four land with 2,280 kg or more from 1,200 km, 500 kg from 1,400 km | the legs of `lead.rs`, flown once at those lengths |
+| a target 1,618 km away (Khojir, the farthest) | past the target with 5,690 kg or more; at the tanker again with 2,650 kg or more, 1,140 kg after the wait for its turn | `lead.rs`, `refuel_queue.rs` |
+
+So every strike of the Baz (1,238 km and more) uses the tanker twice, and the briefing says so (the record's
+`tanker_home_km`, 1,200 km). The tanker stands on the way home, and the flight asks for it by radio both times.
 
 ### 8.2 What offers the jet
 
@@ -630,7 +661,8 @@ Every place of missions, Scramble, the campaign and the front end.
 - **The manual:** its entry of `modern-iaf/manuals/manuals.json` (§7).
 
 A war saved before the squadrons were in the record goes on: they join it with no losses, and the day already planned
-keeps its flights. `modern-iaf/tests/test_sim_baz_missions.gd` flies Scramble and the campaign's CAP day.
+keeps its flights. `modern-iaf/tests/test_sim_baz_missions.gd` flies Scramble, the campaign's CAP day and the start of
+a strike day.
 
 ### 8.3 The whole flight
 
@@ -669,7 +701,7 @@ page until the user says yes. A model or cockpit look is matched to its referenc
 | 5 Weapons and stores | the stations by TO 1F-15A-1, the CFT missile stations, a Python 4 and an EL/L-8222 record, the real loads of §2.3, the one-load rule on the loadout screen, presets and mission defaults | data | M |
 | 6 Training (built, 24 December 2026, [../training.md](../training.md) §16.14) | the checklist and card from TO 1F-15A-1 (JFS start as the Ra'am's), the course's `f15c` jet at Tel Nof, its lessons and notebook pages | data difference over the course machinery | M |
 | 7 Manuals and guides (the flight manual built, §7) | the Baz's flight manual after its outline is agreed; pilot guides only as planned with the user | the manuals' build | L |
-| 8 Missions, campaign, front end (built, §8.1, §8.2) | Tel Nof's Scramble start, 133 / 106 Squadron CAP flights in the campaign, the tower's calls | the campaign planner | M |
+| 8 Missions, campaign, front end (built, §8.1, §8.2) | Tel Nof's Scramble start, 133 / 106 Squadron CAP and strike flights in the campaign, the tower's calls | the campaign planner | M |
 | later | the F-15D (two seats, the satcom dome; flown from the front); the F-15A/B | data difference | M |
 
 ## 10. What TO 1F-15A-1 says
@@ -1015,6 +1047,17 @@ Tests: `modern-iaf/tests/test_f15c_cockpit.gd` and `test_f15c_avionics.gd`.
 [^avi-2023]: S. D'Urso, The Aviationist, "IAF aircraft in the war with Hamas", 12 October 2023 (the Baz 2000 sentence;
     the typical load; 133 Squadron's F-15A in a quoted post):
     https://theaviationist.com/2023/10/12/iaf-aircraft-war-with-hamas/
+[^avi-0228]: The Aviationist, "Israel, US attack Iran", 28 February 2026 (G. Plopsky's reading of a still of an IDF
+    video): https://theaviationist.com/2026/02/28/israel-us-attack-iran/
+[^mako-base]: mako, the interview with Tel Nof's commander, 6 March 2026 (Hebrew):
+    https://www.mako.co.il/pzm-magazine/Article-975bab4c1d1cc91026.htm
+[^jdn-telnof]: JDN, Tel Nof's commander on the strikes, 5 March 2026 (Hebrew): https://www.jdn.co.il/news/2600148/
+[^ynet-106]: Ynet, on 106 Squadron, 6 March 2026: https://www.ynet.co.il/news/article/yokra14698874 (Hebrew),
+    https://www.ynetnews.com/magazine/article/h19w5fj5we (English)
+[^toi-0307]: The Times of Israel, 7 March 2026:
+    https://www.timesofisrael.com/israel-pounds-iran-missile-sites-as-tehran-fires-back-repeated-salvos/
+[^inn-bar]: Israel National News, an opinion piece, 15 March 2026 (Hebrew): https://www.inn.co.il/news/692272
+[^kikar-133]: Kikar HaShabat, 19 June 2025 (Hebrew): https://www.kikar.co.il/security-news/sy2fa4
 [^avi-ia]: The Aviationist, "Israel Signs Contract for 25 F-15IA Aircraft", 1 January 2026, second-hand from a search
     engine's quote: https://theaviationist.com/2026/01/01/israel-25-f-15ia-deal/
 [^fg-2009]: A. Egozi, Flight International, "Israel looks to F-15C/D upgrade", 15 October 2009:

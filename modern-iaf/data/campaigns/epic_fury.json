@@ -126,7 +126,8 @@
    "jets": 24,
    "crews": 28,
    "tasks": [
-    "cap"
+    "cap",
+    "strike_turn"
    ],
    "player": true
   },
@@ -138,7 +139,8 @@
    "jets": 24,
    "crews": 28,
    "tasks": [
-    "cap"
+    "cap",
+    "strike_turn"
    ],
    "player": true
   },
@@ -300,6 +302,42 @@
    [
     "Python 5",
     4
+   ]
+  ],
+  "strike.airbases.f15c": [
+   [
+    "GBU-31(V)3",
+    3
+   ],
+   [
+    "Python 5",
+    4
+   ],
+   [
+    "AIM-7M",
+    2
+   ],
+   [
+    "AIM-120C",
+    1
+   ]
+  ],
+  "strike.f15c": [
+   [
+    "GBU-31",
+    3
+   ],
+   [
+    "Python 5",
+    4
+   ],
+   [
+    "AIM-7M",
+    2
+   ],
+   [
+    "AIM-120C",
+    1
    ]
   ],
   "cap.f15c": [
@@ -1240,6 +1278,12 @@
   "route_alt_m": 7600,
   "push_km": 60,
   "tanker_track_km": 650,
+  "tanker_home_km": {
+   "f15c": 1200,
+   "f16i": 1350,
+   "f15i": 1000
+  },
+  "strike_kmh": 900,
   "spread_m": 200,
   "big_salvo": [
    0.2,
@@ -1259,8 +1303,8 @@
   "days": "inferred, ceasefire",
   "areas": "inferred, bd-200",
   "groups": "inferred, bd-200, jns-totals, twz-has",
-  "squadrons": "inferred",
-  "loads": "inferred",
+  "squadrons": "inferred, mako-telnof-2026, jdn-telnof, av-0228",
+  "loads": "inferred, av-0228",
   "enemy": "inferred, ih-summary",
   "air_defence.arrow.stock": "globes-cost",
   "air_defence": "inferred",
@@ -1272,7 +1316,7 @@
   "air_defence.iron_dome.rate": "csis-dome, mod-rl",
   "weather": "inferred",
   "bases": "inferred",
-  "loadouts": "inferred",
+  "loadouts": "inferred, av-0228",
   "units": "inferred",
   "places.tor_kermanshah_w": "inferred, ourairports",
   "places.zsu_kermanshah": "inferred, ourairports",
@@ -1306,13 +1350,13 @@
   "launchers": "five groups of 80, about 400 launchers (ynet-hunt: \"nearly 400\"); missiles_per_launcher the day's salvo of each standing launcher, fitted to the war's about 550 missiles (campaign-plan.md §15.3); a jet finds at most two a sortie (campaign-plan.md §9.4 item 4)",
   "areas": "the city centres: a package's area and the results map's point; each target stands at its own place (`lat`, `lon`)",
   "groups": "the sets of campaign-plan.md §3: air defences near Kermanshah and at Tabriz, launchers in western Iran, command in Tehran, production",
-  "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock; the F-16I and F-15I squadrons also fly the launcher hunt (`hunt`, inferred: the hunt's manned jets are open, armed drones flew it in pairs, campaign-plan.md §3); 133 and 106 Squadrons, the Baz squadrons of Tel Nof (research/f15baz.md §2.1), take turns on the CAP stations (inferred: Tel Nof's F-15 squadrons were tasked to intercept on 13-14 April 2024, research/f15baz.md §2.3); its F-15s flew to Iran in 2026, but no source names their targets or loads (§2.5), so they have no strike task, their strength the 69's (inferred)",
-  "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route) and spread_m (a group's units apart) shape a day's mission (§9.3); big_salvo (a day's big salvo: chance, size against an ordinary day's), defensive_salvo (the expected missiles and drones that make the day defensive) and cap_turn_min (a CAP four-ship's turn on station) plan the defensive days (§14)",
+  "squadrons": "which squadrons flew which sets is open (campaign-plan.md §3); the tanker as in the approved mock; the F-16I and F-15I squadrons also fly the launcher hunt (`hunt`, inferred: the hunt's manned jets are open, armed drones flew it in pairs, campaign-plan.md §3); 133 and 106 Squadrons, the Baz squadrons of Tel Nof (research/f15baz.md §2.1), take turns on the CAP stations (inferred: Tel Nof's F-15 squadrons were tasked to intercept on 13-14 April 2024, research/f15baz.md §2.3) and on the strikes (`strike_turn`: the four-ship beside the lead squadron's on the day's second objective when it is a strike, a squadron a day; campaign-plan.md §7.1): Tel Nof's F-15s struck Iran in 2026 (research/f15baz.md §2.5), which targets a day inferred; their strength the 69's (inferred)",
+  "rules": "the planner's and the resolver's numbers (campaign-plan.md §7.1, §7.2), all inferred and tuned in play (phase 8); route_alt_m, push_km (the push point short of the target), tanker_track_km (the tanker's track from the base along the route), tanker_home_km (by unit, the route length from which its jets refuel again on the way home) and strike_kmh (the strikes' cruise speed; cruise_kmh is a CAP flight's) from the flight models with the strike loads (campaign-plan.md §7.1), and spread_m (a group's units apart) shape a day's mission (§9.3); big_salvo (a day's big salvo: chance, size against an ordinary day's), defensive_salvo (the expected missiles and drones that make the day defensive) and cap_turn_min (a CAP four-ship's turn on station) plan the defensive days (§14)",
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling's stock and every resupply inferred, standing also for the US interceptors not in the game; the rates per interceptor fitted to campaign-plan.md §15.3's sources (Arrow two a missile 0.89, Arrow's 'at least 90 %', bi-arrow; David's Sling open, fitted to the 86 % of 2025, mod-rl; Iron Dome about 90 %, csis-dome, with the CAP 99 % of the drones, mod-rl)",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
   "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant, target_shelter; their models campaign-plan.md §16.10)",
-  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or eight small-diameter bombs on the CFTs' front stations (the F-15I) for launchers in the open (inferred); a strike on the airbases (`<task>.<set>.<unit>`, before `<task>.<unit>`) carries the GBU-31(V)3, the BLU-109 penetrator, as only a penetrator beats a hardened shelter cheaply (data/db/units/target_shelter.json; campaign-plan.md §9.4 item 5); the F-15I's: two Python 5 on each wing pylon's rails, a 610 US gal tank on each wing pylon (the TO's external tanks, docs/f15i.md §3), its bombs on the CFTs' front and rear stations (photos of 2024: two 2,000 lb JDAMs on each CFT; modern-iaf/docs/weapons.md §10), the hunt's AIM-120s on the CFTs' rear stations; a rack or the rails as {id, count}; the F-15I's CAP (69 Squadron on the defensive days, as on the night of 13-14 April 2024 when the IAF's F-15Is came back from the intercepts with AIM-7s, research/f15i.md §5.1): two AIM-7M on the conformal tanks' lower front stations (the right one in the IDF's photo of jet 215), two AIM-120 on the lower rear ones, two Python 5 on each wing pylon's rails and no fuel tank, as the TO forbids the AIM-7's employment with a centreline or wing tank (fig. 5-9 sheet 8, note 6)",
+  "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or eight small-diameter bombs on the CFTs' front stations (the F-15I) for launchers in the open (inferred); a strike on the airbases (`<task>.<set>.<unit>`, before `<task>.<unit>`) carries the GBU-31(V)3, the BLU-109 penetrator, as only a penetrator beats a hardened shelter cheaply (data/db/units/target_shelter.json; campaign-plan.md §9.4 item 5); the F-15I's: two Python 5 on each wing pylon's rails, a 610 US gal tank on each wing pylon (the TO's external tanks, docs/f15i.md §3), its bombs on the CFTs' front and rear stations (photos of 2024: two 2,000 lb JDAMs on each CFT; modern-iaf/docs/weapons.md §10), the hunt's AIM-120s on the CFTs' rear stations; a rack or the rails as {id, count}; the F-15I's CAP (69 Squadron on the defensive days, as on the night of 13-14 April 2024 when the IAF's F-15Is came back from the intercepts with AIM-7s, research/f15i.md §5.1): two AIM-7M on the conformal tanks' lower front stations (the right one in the IDF's photo of jet 215), two AIM-120 on the lower rear ones, two Python 5 on each wing pylon's rails and no fuel tank, as the TO forbids the AIM-7's employment with a centreline or wing tank (fig. 5-9 sheet 8, note 6); the F-15C's strikes: the unit record's strike load as on jet 832 (conformal tanks, the EL/L-8222 pod, a GBU-31 on each wing pylon and the centreline, no external tank; research/f15baz.md §2.3), with the GBU-31(V)3 against the airbases (av-0228: one under the wing of 133 Squadron's F-15D 986 on the war's first day)",
   "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred); the airbases' shelters: notes.airbases",
   "patrol": "an area's enemy patrol: a pair of Yak-130s on a counter-drone patrol over Tehran (twz-yak: unconfirmed reports), on every day whose target is in the area; the pair, its station over the city centre and its height (5,500 m, clear of the Alborz north of the city, Tochal 3,964 m, inside its 15 km orbit) are inferred",
   "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)",
@@ -1325,6 +1369,9 @@
   "mm-hoffmann": "campaign-plan.md §15.3 [^mm-hoffmann]: Arrow's chance per interceptor likely 80 to 90 % (an analyst's estimate)",
   "mod-rl": "campaign-plan.md §15.3 [^mod-rl]: 86 % of the ballistic missiles and more than 99 % of the drones intercepted (June 2025)",
   "csis-dome": "campaign-plan.md §15.1 [^csis-dome]: Iron Dome about 90 % against rockets",
+  "mako-telnof-2026": "research/f15baz.md §2.5 [^mako-base]: Tel Nof's commander on the F-15C/Ds that reach Iran with a full load and the assault on the missile array, 6 March 2026",
+  "jdn-telnof": "research/f15baz.md §2.5 [^jdn-telnof]: Tel Nof's commander, launchers and sites across Iran struck, 5 March 2026",
+  "av-0228": "research/f15baz.md §2.3 [^avi-0228]: F-15D 986 of 133 Squadron with a GBU-31(V)3 under its right wing, 28 February 2026",
   "idf-rl": "IDF Spokesperson's Unit, Operation Roaring Lion, 4 March 2026, https://commons.wikimedia.org/wiki/File:Operation-Roaring-Lion-0014.jpg",
   "bd-200": "campaign-plan.md §3 [^bd-200]: about 200 warplanes on the first day; air defences near Kermanshah, sites in Tabriz, launchers in western Iran",
   "ceasefire": "campaign-plan.md §3 [^mil-ceasefire]: the two-week ceasefire of 8 April 2026",
@@ -1408,6 +1455,42 @@
    "7": "aim-120",
    "4": "aim-7m",
    "6": "aim-7m"
+  },
+  "strike.airbases.f15c": {
+   "0": "cft",
+   "1": {
+    "id": "python-5",
+    "count": 2
+   },
+   "9": {
+    "id": "python-5",
+    "count": 2
+   },
+   "2": "gbu-31v3",
+   "5": "gbu-31v3",
+   "8": "gbu-31v3",
+   "3": "aim-7m",
+   "4": "ell-8222",
+   "6": "aim-120",
+   "7": "aim-7m"
+  },
+  "strike.f15c": {
+   "0": "cft",
+   "1": {
+    "id": "python-5",
+    "count": 2
+   },
+   "9": {
+    "id": "python-5",
+    "count": 2
+   },
+   "2": "gbu-31",
+   "5": "gbu-31",
+   "8": "gbu-31",
+   "3": "aim-7m",
+   "4": "ell-8222",
+   "6": "aim-120",
+   "7": "aim-7m"
   },
   "cap.f15c": {
    "1": {

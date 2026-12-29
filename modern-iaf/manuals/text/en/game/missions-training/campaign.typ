@@ -57,16 +57,16 @@ The list is the day's ATO (air tasking order): every flight of the air force tha
 #grid-table(
   (auto, 1fr),
   ([Task], [What the flight does]),
-  [#scr("cmp_task_sead")], [On day 1, the day's objective. From day 2, strikes the surface-to-air missile sites of an area 20 minutes before the area's other package, so that it meets fewer of them.],
+  [#scr("cmp_task_sead")], [On day 1, the day's objective. Where another package strikes the same area, goes in 20 minutes before it, so that it meets fewer sites: the Adirs first, then the strike. Each briefing names the other flight and its TOT.],
   [#scr("cmp_task_strike")], [Strikes the day's objective: command posts, factories, an air base's shelters.],
   [#scr("cmp_task_hunt")], [Hunts ballistic-missile launchers in their kill box: they come out of their hides to fire, and the flight strikes them in the open.],
-  [#scr("cmp_task_tanker")], [Gives fuel over Iraq to the packages whose targets are far.],
+  [#scr("cmp_task_tanker")], [Gives fuel over Iraq to the packages whose targets are far. For the farthest targets some jets refuel again on the way home: the briefing says so.],
   [#scr("cmp_task_cap")], [Patrols over Israel against the enemy's drones, by day.],
 )
 
 #idx("Campaign, plan")The campaign plans each day from what still stands. Day 1 strikes the air defences. From day 2 a day has up to two objectives, of different kinds where it can, in this order: launchers, command, air bases, production. An area whose air defences still stand gets a #scr("cmp_task_sead") package before its objective. On some days from day 2 the intelligence sees a large salvo coming. When it is large enough, the day is defensive: it has one objective, and the CAP flies four-ships in turn over two sectors, East and North. On the other days the CAP flies pairs.
 
-#idx("Campaign, leading a flight")You lead one flight. Only a four-ship of a jet the sim flies can be led: the Sufa's strikes and launcher hunts, the Ra'am's strikes and launcher hunts, the Adir's strikes on SAM sites, and on a defensive day the CAP of the Barak, the Ra'am or the Baz. The other rows are dimmed and take no click. The day opens with a flight of the #term("Hangar")'s jet picked, when one can be led. Select a row, or press #keycap("Enter") on it, to lead that flight instead: it becomes Kidon 1 and is marked with your initials, and the other fighter flights are numbered after it.
+#idx("Campaign, leading a flight")You lead one flight. Only a four-ship of a jet the sim flies can be led: the Sufa's strikes and launcher hunts, the Ra'am's strikes and launcher hunts, the Baz's strikes, the Adir's strikes on SAM sites, and on a defensive day the CAP of the Barak, the Ra'am or the Baz. The other rows are dimmed and take no click. The day opens with a flight of the #term("Hangar")'s jet picked, when one can be led. Select a row, or press #keycap("Enter") on it, to lead that flight instead: it becomes Kidon 1 and is marked with your initials, and the other fighter flights are numbered after it.
 
 The panel beside the list describes the flight under the focus or the pointer: its callsign and task, its target, a sketch of its route with the threats' reach and the tanker, and these lines:
 

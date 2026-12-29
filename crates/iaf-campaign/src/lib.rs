@@ -172,6 +172,12 @@ pub struct Rules {
     pub push_km: f64,
     #[serde(default)]
     pub tanker_track_km: f64,
+    /// By unit: from this route length (km) its jets refuel again at the tanker on the way home (the briefing says so).
+    #[serde(default)]
+    pub tanker_home_km: HashMap<String, f64>,
+    /// The strikes' cruise speed (km/h); a CAP flight's is `cruise_kmh`.
+    #[serde(default)]
+    pub strike_kmh: f64,
     #[serde(default)]
     pub spread_m: f64,
     /// The defensive days (§14): a day's big salvo [chance, size against an ordinary day's], the expected salvo
@@ -182,6 +188,13 @@ pub struct Rules {
     pub defensive_salvo: f64,
     #[serde(default)]
     pub cap_turn_min: u32,
+}
+
+impl Rules {
+    /// A strike of `unit` `dist` km from its base refuels again at the tanker on the way home.
+    fn again(&self, unit: &str, dist: f64) -> bool {
+        self.tanker_home_km.get(unit).is_some_and(|km| dist > *km)
+    }
 }
 
 /// One campaign record (campaign-plan.md §5). A record without `groups` has no content yet ("Coming soon").
@@ -532,6 +545,46 @@ fn km(a: (f64, f64), b: (f64, f64)) -> f64 {
     6371.0 * 2.0 * h.sqrt().asin()
 }
 
+/// The strikes' take-offs (minutes of the day), worked back from the TOT at each flight's own first target, at the
+/// strikes' cruise speed, with the tanker's time for the packages beyond its range.
+fn takeoffs(r: &Record, packages: &mut [Package]) {
+    let ru = &r.rules;
+    for p in packages {
+        let Some(tot) = p.tot_min else { continue };
+        let refuel = if p.route_km > ru.tanker_km { REFUEL_MIN } else { 0.0 };
+        for f in &mut p.flights {
+            let at = f.targets.first().and_then(|t| r.target(t)).map(|(_, t)| t.at());
+            if let (Some(at), Some(b)) = (at, r.bases.get(&f.base)) {
+                let m = f64::from(tot) - km((b[0], b[1]), at) / ru.strike_kmh * 60.0 - refuel;
+                f.takeoff_min = ((m.max(0.0) / 5.0).floor() * 5.0) as u32;
+            }
+        }
+    }
+}
+
+/// The tanker's window on its track (minutes of the day) for `packages`: from TANKER_MARGIN_MIN before the first
+/// flight reaches it on the way out to as long after the last one has come to it, the visits on the way home included.
+/// None: no package needs it.
+fn tanker_window(r: &Record, packages: &[Package]) -> Option<[u32; 2]> {
+    let ru = &r.rules;
+    let mut visits: Vec<f64> = vec![];
+    for p in packages.iter().filter(|p| p.route_km > ru.tanker_km) {
+        for f in &p.flights {
+            let (Some(tot), Some(b)) = (p.tot_min, r.bases.get(&f.base)) else { continue };
+            let Some((_, t)) = f.targets.first().and_then(|t| r.target(t)) else { continue };
+            let dist = km((b[0], b[1]), t.at());
+            let leg = (dist - ru.tanker_track_km).max(0.0) / ru.strike_kmh * 60.0;
+            visits.push(f64::from(tot) - leg - REFUEL_MIN);
+            if ru.again(&f.unit, dist) {
+                visits.push(f64::from(tot) + leg);
+            }
+        }
+    }
+    let first = visits.iter().copied().reduce(f64::min)?;
+    let last = visits.iter().copied().reduce(f64::max)?;
+    Some([(first - TANKER_MARGIN_MIN).max(0.0) as u32, (last + TANKER_MARGIN_MIN) as u32])
+}
+
 impl State {
     /// A new war of record `r` (day 1, the prologue not flown).
     pub fn new(r: &Record, seed: u64) -> State {
@@ -560,7 +613,7 @@ impl State {
 
     /// The saved war fitted to record `r` as it is now (the records change between versions): a target, squadron or
     /// interceptor stock the war has not seen starts as a new war's, a target whose count changed keeps its share
-    /// standing.
+    /// standing. A day already planned takes its take-offs and the tanker's window from the record's speeds.
     pub fn fit(&mut self, r: &Record) {
         for t in r.groups.iter().flat_map(|g| &g.targets) {
             let st = self.targets.entry(t.id.clone()).or_insert(TargetState {
@@ -583,6 +636,12 @@ impl State {
         }
         for (k, l) in &r.air_defence {
             self.stocks.entry(k.clone()).or_insert(l.stock);
+        }
+        let Some(ato) = &mut self.ato else { return };
+        takeoffs(r, &mut ato.packages);
+        let window = tanker_window(r, &ato.packages);
+        if let Some(t) = ato.packages.iter_mut().find(|p| p.task == "tanker") {
+            t.window = window.or(t.window);
         }
     }
 
@@ -686,53 +745,70 @@ impl State {
             takeoff_min: takeoff,
             targets,
         };
-        let takeoff = |sq: &Squadron, at: (f64, f64), tot: u32| {
-            let d = km(r.bases.get(&sq.base).map_or(at, |b| (b[0], b[1])), at);
-            let m = tot as f64 - d / ru.cruise_kmh * 60.0 - f64::from(ru.taxi_min);
-            ((m.max(0.0) / 5.0).floor() * 5.0) as u32
-        };
         let strikers = by_task("strike");
         let sead = by_task("sead");
         // A launcher group is hunted in its kill box (§9.4 items 3-4) by the squadrons with the hunt task.
         let hunters = by_task("hunt");
+        // The squadrons that take the day's strikes in turn beside the lead squadron (the Baz squadrons of Tel Nof).
+        let turns = by_task("strike_turn");
         let mut packages = vec![];
         for (k, g) in objectives.iter().enumerate() {
             let tot = ru.first_tot_min + ru.wave_min * k as u32 + ru.sead_lead_min;
             let area = &r.areas[&g.area];
             // The TOT and the route are timed to the objective's first standing target (its own place).
             let at = g.targets.iter().find(|t| self.standing(t)).map_or((area.lat, area.lon), |t| t.at());
-            if g.set != "air_defence"
+            let hunt = g.set == "launchers" && !hunters.is_empty();
+            let turn =
+                turns.get((self.day as usize + turns.len() - 1) % turns.len().max(1)).filter(|_| !hunt && k % 2 == 1);
+            // The suppression goes first: the area's air defences, or the sites of an air-defence objective whose rest
+            // is for the squadron whose turn it is.
+            let split = g.set == "air_defence" && turn.is_some() && !sead.is_empty();
+            let site = |t: &Target| t.kind == "site";
+            if (g.set != "air_defence" || split)
                 && let Some(ad) = r.groups.iter().find(|x| x.set == "air_defence" && x.area == g.area)
-                && self.group_standing(ad)
+                && ad.targets.iter().any(|t| self.standing(t) && (!split || site(t)))
                 && let Some(sq) = sead.first()
             {
-                let tg = ad.targets.iter().filter(|t| self.standing(t)).map(|t| t.id.clone()).collect();
+                let tg = ad.targets.iter().filter(|t| self.standing(t) && (!split || site(t)));
+                let tg = tg.map(|t| t.id.clone()).collect();
                 packages.push(Package {
                     task: "sead".into(),
                     group: ad.id.clone(),
                     label: area.name.clone(),
                     tot_min: Some(tot - ru.sead_lead_min),
-                    flights: vec![flight(sq, 4, "sead", takeoff(sq, at, tot - ru.sead_lead_min), tg)],
+                    flights: vec![flight(sq, 4, "sead", 0, tg)],
                     ..Package::default()
                 });
             }
             // The objective: a four-ship of the first strike squadron with a second element, alternately another
-            // squadron's four-ship and a stealth pair (inferred).
-            let tg: Vec<String> = g.targets.iter().filter(|t| self.standing(t)).map(|t| t.id.clone()).collect();
-            let hunt = g.set == "launchers" && !hunters.is_empty();
-            let (task, lead) = if hunt { ("hunt", hunters[0]) } else { ("strike", strikers[0]) };
-            let mut fl = vec![flight(lead, 4, task, takeoff(lead, at, tot), vec![])];
+            // strike squadron's four-ship and the four-ship of the squadron whose turn it is, a stealth pair in a
+            // record without such squadrons (inferred).
+            let tg = g.targets.iter().filter(|t| self.standing(t) && !(split && site(t)));
+            let tg: Vec<String> = tg.map(|t| t.id.clone()).collect();
+            if tg.is_empty() {
+                continue;
+            }
+            let units: u32 = tg.iter().map(|t| self.targets[t].left).sum();
+            // Several units in one target (an airbase's shelters): both four-ships strike it. A single unit is the
+            // turn's alone, so that its squadron flies on every strike day (the lead squadron hunts that day).
+            let shared = turn.is_some() && tg.len() == 1 && units > 1;
+            let alone = turn.filter(|_| units == 1);
+            let (task, lead) =
+                if hunt { ("hunt", hunters[0]) } else { ("strike", alone.copied().unwrap_or(strikers[0])) };
+            let mut fl = vec![flight(lead, 4, task, 0, vec![])];
             let second = if hunt {
                 hunters.get(1).map(|s| (*s, 4))
             } else if k % 2 == 0 {
                 strikers.get(1).map(|s| (*s, 4))
+            } else if turn.is_some() {
+                turn.filter(|_| alone.is_none()).map(|s| (*s, 4))
             } else {
                 sead.first().map(|s| (*s, 2))
             };
             if let Some((sq, n)) = second {
-                fl.push(flight(sq, n, task, takeoff(sq, at, tot), vec![]));
+                fl.push(flight(sq, n, task, 0, vec![]));
             }
-            if hunt {
+            if hunt || shared {
                 // A hunt's four-ships all search the group's kill box (§9.4 item 4).
                 for f in &mut fl {
                     f.targets.clone_from(&tg);
@@ -747,7 +823,7 @@ impl State {
             let label = if g.set == "air_defence" { area.name.clone() } else { g.label.clone() };
             let base = r.bases.get(&lead.base).map_or(at, |b| (b[0], b[1]));
             packages.push(Package {
-                task: if g.set == "air_defence" { "sead" } else { task }.into(),
+                task: if g.set == "air_defence" && !split { "sead" } else { task }.into(),
                 group: g.id.clone(),
                 label,
                 tot_min: Some(tot),
@@ -763,21 +839,15 @@ impl State {
                 p.route_km = km(b, a);
             }
         }
+        takeoffs(r, &mut packages);
         // The tanker for the packages beyond its range, one track over Iraq (§7.1: worked back from the TOTs).
-        let far: Vec<&Package> = packages.iter().filter(|p| p.route_km > ru.tanker_km).collect();
-        let tanker = if let (Some(first), Some(last), Some(sq)) = (far.first(), far.last(), by_task("tanker").first()) {
-            let from = first.flights.iter().map(|f| f.takeoff_min).min().unwrap_or(0) + 65;
-            let to = last.tot_min.unwrap_or(0) + 50;
-            Some(Package {
-                task: "tanker".into(),
-                label: r.tanker_area.clone(),
-                window: Some([from, to]),
-                flights: vec![flight(sq, 1, "tanker", from.saturating_sub(80), vec![])],
-                ..Package::default()
-            })
-        } else {
-            None
-        };
+        let tanker = tanker_window(r, &packages).zip(by_task("tanker").first()).map(|(w, sq)| Package {
+            task: "tanker".into(),
+            label: r.tanker_area.clone(),
+            window: Some(w),
+            flights: vec![flight(sq, 1, "tanker", w[0].saturating_sub(80), vec![])],
+            ..Package::default()
+        });
         for p in packages.iter_mut() {
             p.tanker = tanker.is_some() && p.route_km > ru.tanker_km;
         }
@@ -922,6 +992,16 @@ impl State {
             .flat_map(|x| &x.targets)
             .filter(|t| t.kind == "site" && self.standing(t))
             .count() as f64;
+        // Each target's units as the package comes to it, and the flights that strike it.
+        let shares: HashMap<&String, (u32, u32)> = p
+            .flights
+            .iter()
+            .flat_map(|f| &f.targets)
+            .map(|t| {
+                let n = p.flights.iter().filter(|f| f.targets.contains(t)).count() as u32;
+                (t, (self.targets.get(t).map_or(0, |s| s.left), n))
+            })
+            .collect();
         let mut rows = vec![];
         for (fi, f) in p.flights.iter().enumerate() {
             let gi = start + fi;
@@ -936,6 +1016,10 @@ impl State {
                 }
                 for tid in ids {
                     let Some((_, t)) = r.target(tid) else { continue };
+                    if t.kind != "launchers" && self.targets.get(tid).is_none_or(|s| s.left == 0) {
+                        // Destroyed before the flight came to it: no row of its own.
+                        continue;
+                    }
                     let units: Vec<&LiveUnit> = l.units.iter().filter(|u| u.id == tid).collect();
                     if units.is_empty() && t.kind == "launchers" {
                         // None of its launchers out on the flight's sortie (`mission`): not searched.
@@ -975,6 +1059,11 @@ impl State {
                     // Not searched: the flight's launchers were all found in its other targets.
                     continue;
                 }
+                let (left, flights) = shares[tid];
+                if before == 0 && t.kind != "launchers" {
+                    // Destroyed before the flight came to it: no row of its own.
+                    continue;
+                }
                 let (lat, lon) = t.at();
                 let (result, detail) = if before == 0 {
                     ("missed", Value::Null)
@@ -983,8 +1072,12 @@ impl State {
                     ("missed", json!({"moved": true}))
                 } else if t.count > 1 {
                     // The fewer launchers left, the fewer found (inferred: the last ones hide best, §3).
-                    let met =
-                        if t.kind == "launchers" { (room * before).div_ceil(t.count).min(before) } else { before };
+                    let met = if t.kind == "launchers" {
+                        (room * before).div_ceil(t.count).min(before)
+                    } else {
+                        // Its share of the units (an airbase's shelters between two four-ships).
+                        left.div_ceil(flights).min(before)
+                    };
                     room -= met.min(room);
                     let k = rng.count(met, ru.kill);
                     st.left -= k;
@@ -1017,23 +1110,47 @@ impl State {
                 rows.push(row(&t.name, result, detail));
             }
         }
-        if p.task == "sead" {
+        // Suppressed for the strikes after it: a site hit today, or none left standing.
+        let groups = r.groups.iter().filter(|x| x.area == area && x.set == "air_defence");
+        let sites: Vec<&Target> = groups.flat_map(|x| &x.targets).filter(|t| t.kind == "site").collect();
+        if p.task == "sead"
+            && (sites.iter().any(|t| self.targets[&t.id].hit_day == self.day)
+                || !sites.iter().any(|t| self.standing(t)))
+        {
             d.suppressed.push(area);
         }
         d.rows_by.insert(pi, rows);
     }
 
-    /// The war as the picked flight takes off (§7 step 4): every package whose TOT comes before its take-off flown
-    /// by numbers, on a copy. A day's mission is written from it (`mission`); the war itself changes only when the
-    /// flight ends (`resolve`), so a flight quit writes nothing (§7.4).
+    /// The suppression flights (`true`) that go ahead of package `pi`, or the packages (`false`) that follow it when it
+    /// is one: the same area's, by TOT.
+    fn beside(r: &Record, ato: &Ato, pi: usize, ahead: bool) -> Vec<usize> {
+        let area = |p: &Package| r.groups.iter().find(|g| g.id == p.group).map(|g| &g.area);
+        let sead = |p: &Package| p.flights.iter().any(|f| f.task == "sead");
+        let me = &ato.packages[pi];
+        let mut out = vec![];
+        for (i, p) in ato.packages.iter().enumerate() {
+            let (first, then) = if ahead { (p, me) } else { (me, p) };
+            if area(me).is_some() && area(p) == area(me) && sead(first) && !sead(then) && first.tot_min < then.tot_min {
+                out.push(i);
+            }
+        }
+        out
+    }
+
+    /// The war as the picked flight reaches its target's area (§7 step 4): every package whose TOT comes before its
+    /// take-off, and the suppression flights ahead of it, flown by numbers, on a copy. A day's mission is written from
+    /// it (`mission`); the war itself changes only when the flight ends (`resolve`), so a flight quit writes nothing
+    /// (§7.4).
     pub fn project(&self, r: &Record) -> State {
         let mut s = self.clone();
         let Some(ato) = self.ato.clone() else { return s };
-        let take = ato.flights().get(ato.pick).map_or(0, |(_, f)| f.takeoff_min);
+        let (mine, take) = ato.flights().get(ato.pick).map_or((0, 0), |(pi, f)| (*pi, f.takeoff_min));
+        let ahead = State::beside(r, &ato, mine, true);
         let mut d = Day::default();
         for pi in State::order(&ato) {
             let p = &ato.packages[pi];
-            if p.tot_min.or(p.window.map(|w| w[0])).unwrap_or(0) < take {
+            if p.tot_min.or(p.window.map(|w| w[0])).unwrap_or(0) < take || ahead.contains(&pi) {
                 s.fly_package(r, &ato, pi, None, &mut d);
             }
         }
@@ -1306,25 +1423,36 @@ impl State {
             .collect();
         let dist = km(base, aim);
         let lerp = |x: f64| (base.0 + (aim.0 - base.0) * x, base.1 + (aim.1 - base.1) * x);
-        let wp = |(lat, lon): (f64, f64), alt: f64| json!({"lat": lat, "lon": lon, "alt_m": alt, "speed_kmh": ru.cruise_kmh});
+        let wp = |(lat, lon): (f64, f64), alt: f64| json!({"lat": lat, "lon": lon, "alt_m": alt, "speed_kmh": ru.strike_kmh});
+        // The planned times, s of the mission's clock: the tanker by the take-off, the target by the TOT with the
+        // tanker's minutes between ([`takeoffs`]). The way home has none for a second refuelling: a lead that spends
+        // them before the tanker flies so slowly that its wingmen come to it short of fuel.
+        let leg_s = |km: f64| km / ru.strike_kmh * 3600.0;
+        let tot_s = f64::from(tot.saturating_sub(start_min)) * 60.0;
+        let by = |mut w: Value, s: f64| {
+            w["t_s"] = json!(s.max(0.0).round());
+            w
+        };
         let mut route = vec![];
         let mut tanker = Value::Null;
         if p.tanker && dist > ru.tanker_track_km {
             let at = lerp(ru.tanker_track_km / dist);
-            route.push(wp(at, ru.route_alt_m));
+            let off = f64::from(f.takeoff_min.saturating_sub(start_min)) * 60.0;
+            route.push(by(wp(at, ru.route_alt_m), off + leg_s(ru.tanker_track_km)));
             tanker = json!({"kind": "kc46", "lat": at.0, "lon": at.1, "course": bearing(base, aim)});
         }
-        route.push(wp(lerp(((dist - ru.push_km) / dist).max(0.0)), ru.route_alt_m));
-        let mut tgt = wp(aim, ru.route_alt_m);
+        let push = lerp(((dist - ru.push_km) / dist).max(0.0));
+        route.push(by(wp(push, ru.route_alt_m), tot_s - leg_s(ru.push_km.min(dist))));
+        let mut tgt = by(wp(aim, ru.route_alt_m), tot_s);
         tgt["target"] = json!(true);
         route.push(tgt);
         // Back at the cruise height to the descent point (a home leg flown at the landing waypoint's height burned the
         // reserve before the base: crates/iaf-ai/tests/lead.rs), then the base, low for the join-up and the circuit
         // (inferred).
         if dist > DESCENT_KM {
-            route.push(wp(lerp(DESCENT_KM / dist), ru.route_alt_m));
+            route.push(by(wp(lerp(DESCENT_KM / dist), ru.route_alt_m), tot_s + leg_s(dist - DESCENT_KM)));
         }
-        let mut home = wp(base, 1500.0);
+        let mut home = by(wp(base, 1500.0), tot_s + leg_s(dist));
         home["land"] = json!(true);
         route.push(home);
         let weather = match ato.weather.as_str() {
@@ -1371,6 +1499,33 @@ impl State {
                 "הכול התחיל בליל הכטב\"מים הגדול, 13–14 באפריל 2024. היום מתחילות התקיפות בעומק איראן. ",
             );
         }
+        // Who goes ahead to suppress the air defences, or who comes after the suppression.
+        let (nums, starts) = (ato.numbers(), ato.starts());
+        let list = |i: usize, name: &str| {
+            let fl = ato.packages[i].flights.iter().enumerate();
+            fl.map(|(k, f)| format!("{name} {} ({} × {})", nums[starts[i] + k], f.count, f.code))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        for i in State::beside(r, ato, pi, true) {
+            let at = hm(ato.packages[i].tot_min.unwrap_or(0));
+            purpose_en += &format!(" Ahead of you, TOT {at}: {}, to suppress the air defences there.", list(i, &cs.en));
+            purpose_he += &format!(" לפניכם, זמ\"מ {at}: {}, לדיכוי הנ\"מ באזור.", list(i, &cs.he));
+        }
+        for i in State::beside(r, ato, pi, false) {
+            let q = &ato.packages[i];
+            let at = hm(q.tot_min.unwrap_or(0));
+            purpose_en += &format!(
+                " After you, TOT {at}: {}, against {}. Each site you destroy cannot fire at them.",
+                list(i, &cs.en),
+                q.label.en
+            );
+            purpose_he += &format!(
+                " אחריכם, זמ\"מ {at}: {}, לתקיפה ב{}. סוללה שתושמד לא תירה עליהם.",
+                list(i, &cs.he),
+                q.label.he
+            );
+        }
         let via_en = if tanker.is_null() { String::new() } else { format!("the tanker over {}, ", r.tanker_area.en) };
         let via_he = if tanker.is_null() {
             String::new()
@@ -1396,9 +1551,18 @@ impl State {
                 "פצצות ה-GPS מכוונות לנקודת הציון של המטרה.".to_string(),
             )
         };
+        let again = !tanker.is_null() && ru.again(&f.unit, dist);
+        let (home_en, home_he) = if again {
+            (
+                format!("On the way home the flight refuels again at the tanker over {}. ", r.tanker_area.en),
+                format!("בדרך הביתה המבנה מתדלק שוב ממטוס התדלוק מעל {}. ", r.tanker_area.he),
+            )
+        } else {
+            Default::default()
+        };
         let how_en = format!(
             "Cold at the parking spot: start up, taxi and take off at {}; the wingmen follow. The route: {}the push \
-             point {} km short of the target, the target steerpoint, home. {aim_en} \
+             point {} km short of the target, the target steerpoint, home. {aim_en} {home_en}\
              The flight counts once you land and stop, or are lost; leaving it before then, the day stays open.",
             hm(f.takeoff_min),
             via_en,
@@ -1406,7 +1570,7 @@ impl State {
         );
         let how_he = format!(
             "בעמדת החניה, במטוס קר: התנעה, הסעה והמראה ב-{}; המספרים אחרי המוביל. המסלול: {}נקודת היציאה {} ק\"מ לפני המטרה, \
-             נקודת הציון של המטרה, חזרה הביתה. {aim_he} הטיסה נספרת בנחיתה ועצירה, \
+             נקודת הציון של המטרה, חזרה הביתה. {aim_he} {home_he}הטיסה נספרת בנחיתה ועצירה, \
              או באבדן המטוס; יציאה לפני כן משאירה את היום פתוח.",
             hm(f.takeoff_min),
             via_he,
@@ -1617,6 +1781,11 @@ pub fn civil_from_days(z: i64) -> (i64, i64, i64) {
 /// A strike day's descent point short of the base on the way home (§9.3), km: the home leg is flown at the cruise
 /// height to it (inferred: 6 km of height over it at about 3°).
 const DESCENT_KM: f64 = 100.0;
+/// A four-ship's time at the tanker on the way out, min, and the tanker's on its track before the first flight comes to
+/// it and after the last one has (the longest refuelling and a flight behind its plan). Both from the refuelling flown in
+/// crates/iaf-ai/tests/refuel_queue.rs, which holds them to it.
+const REFUEL_MIN: f64 = 40.0;
+const TANKER_MARGIN_MIN: f64 = 75.0;
 /// A network's search radar this far north of its S-300 battery, its post 1 km beyond and east (m; inferred, as free
 /// combat's layout: iaf_ai::free_combat NET_SIDE).
 const NET_NORTH_M: f64 = 3_000.0;

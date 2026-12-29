@@ -128,8 +128,9 @@ fn the_baz_takes_its_cap_turns() {
         b.plan(r, "f15c");
         let ato = b.ato.clone().unwrap();
         let baz: Vec<_> = ato.flights().into_iter().filter(|(_, f)| f.unit == "f15c").map(|(_, f)| f.clone()).collect();
-        assert!(baz.iter().all(|f| f.task == "cap" && f.count == 4 && f.base == "tel_nof"), "CAP four-ships only");
-        assert_eq!(ato.defensive, !baz.is_empty(), "on every defensive day, on no other");
+        assert!(!baz.is_empty() && baz.iter().all(|f| f.count == 4 && f.base == "tel_nof"), "four-ships from Tel Nof");
+        let caps = baz.iter().filter(|f| f.task == "cap").count();
+        assert_eq!(caps, if ato.defensive { baz.len() } else { 0 }, "CAP on every defensive day, on no other");
         if !ato.defensive {
             continue;
         }
@@ -154,6 +155,283 @@ fn the_baz_takes_its_cap_turns() {
         assert_eq!(b.day, 3);
     }
     assert!(seen > 0, "a defensive day");
+}
+
+/// The Baz squadrons' strikes (campaign-plan.md §7.1): on every ordinary day with a strike on the ground one of them,
+/// a day each, has a four-ship the player can lead, with its own target, its GBU-31s and the tanker.
+#[test]
+fn the_baz_strikes_on_every_strike_day() {
+    let r = record("epic_fury").unwrap();
+    let mut sets = std::collections::BTreeSet::new();
+    let (mut shared, mut alone) = (0, 0);
+    for seed in 0..12 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            s.plan(r, "f15c");
+            let ato = s.ato.clone().unwrap();
+            let fl = ato.flights();
+            let strikes = ato.packages.iter().filter(|p| p.flights.iter().any(|f| f.task == "strike")).count();
+            let baz: Vec<usize> =
+                (0..fl.len()).filter(|i| fl[*i].1.unit == "f15c" && fl[*i].1.task == "strike").collect();
+            assert_eq!(baz.len(), usize::from(!ato.defensive && strikes > 0), "seed {seed} day {}", s.day);
+            let Some(&i) = baz.first() else {
+                s.resolve(r, None);
+                continue;
+            };
+            let (p, f) = (&ato.packages[fl[i].0], fl[i].1);
+            assert_eq!(f.squadron, if s.day % 2 == 1 { "133" } else { "106" }, "a squadron a day");
+            assert_eq!(ato.pick, i, "the Hangar's Baz is the default pick");
+            assert!(p.flights.iter().all(|f| f.count == 4 && !f.targets.is_empty()), "{:?}", p.flights);
+            assert!(p.tanker && f.takeoff_min < p.tot_min.unwrap());
+            let set = &r.groups.iter().find(|g| g.id == p.group).unwrap().set;
+            sets.insert(set.clone());
+            shared += u32::from(p.flights.len() > 1 && p.flights[0].targets == p.flights[1].targets);
+            alone += u32::from(p.flights.len() == 1);
+            let m = s.mission(r).unwrap();
+            assert_eq!((&m["start"]["base"], &m["start"]["at"]), (&"Tel Nof".into(), &"parking".into()));
+            assert!(m["tanker"].is_object());
+            let bomb = if set == "airbases" { "gbu-31v3" } else { "gbu-31" };
+            for st in ["2", "5", "8"] {
+                assert_eq!(m["loadout"][st], bomb, "{set}");
+            }
+            // Flown with every unit of its first target down: a pass, whatever the package's other flight did.
+            let id = f.targets[0].clone();
+            let n = ["targets", "sites"].iter().flat_map(|k| m["campaign"][*k].as_array().unwrap());
+            let n = n.filter(|u| u["id"] == id.as_str()).count();
+            assert!(n > 0, "{id} stands");
+            let units = vec![LiveUnit { id, parts: 1, lost: 1, hit: true }; n];
+            let live = Live { units, jets: vec![Default::default(); 4], cap: None };
+            let v = s.resolve(r, Some(&live));
+            assert_eq!(debrief(&v, &live)["pass"], true, "seed {seed} day {}: {v}", ato.day);
+        }
+    }
+    assert_eq!(
+        sets.iter().map(String::as_str).collect::<Vec<_>>(),
+        ["air_defence", "airbases", "command", "production"]
+    );
+    assert!(shared > 0 && alone > 0, "airbases with the lead squadron {shared}, single targets alone {alone}");
+}
+
+/// The Baz strikes take no flight from the Adir (the user, 28 December 2026: "first sam suppression with adir then baz"):
+/// from the same war, every day plans the Adir four-ships it plans without the Baz's turns, and on day 1 one more. An
+/// Adir four-ship goes ahead of the Baz wherever its target's area has air defences standing; the sites it put out do
+/// not stand in the Baz's mission, and both briefings name the other flight.
+#[test]
+fn the_adir_suppresses_ahead_of_the_baz() {
+    let r = record("epic_fury").unwrap();
+    let mut without = r.clone();
+    without.squadrons.iter_mut().for_each(|s| s.tasks.retain(|t| t != "strike_turn"));
+    let adirs = |s: &State| {
+        let fl = s.ato.as_ref().unwrap().flights();
+        (0..fl.len()).filter(|&i| fl[i].1.unit == "f35i" && refusal(r, s, i).is_none()).collect::<Vec<_>>()
+    };
+    let (mut led, mut fewer) = (0, 0);
+    for seed in 0..12 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            let mut old = s.clone();
+            old.plan(&without, "f35i");
+            s.plan(r, "f15c");
+            let extra = usize::from(s.day == 1);
+            assert_eq!(adirs(&s).len(), adirs(&old).len() + extra, "seed {seed} day {}", s.day);
+            let ato = s.ato.clone().unwrap();
+            let fl = ato.flights();
+            if let Some(&(pi, f)) = fl.iter().find(|(_, f)| f.unit == "f15c" && f.task == "strike") {
+                let area = |id: &str| &r.groups.iter().find(|g| g.id == id).unwrap().area;
+                let here = area(&ato.packages[pi].group);
+                let of_area = |x: &&iaf_campaign::Group| x.set == "air_defence" && x.area == *here;
+                let sites: Vec<_> = r.groups.iter().filter(of_area).flat_map(|g| &g.targets).collect();
+                let site_up =
+                    |s: &State| sites.iter().filter(|t| t.kind == "site" && s.targets[&t.id].left > 0).count();
+                let first = adirs(&s).into_iter().find(|&i| area(&ato.packages[fl[i].0].group) == here);
+                assert!(first.is_some() || site_up(&s) == 0, "seed {seed} day {}: sites and no Adir", s.day);
+                if let Some(i) = first {
+                    led += 1;
+                    let (q, a) = fl[i];
+                    assert!(ato.packages[q].tot_min < ato.packages[pi].tot_min && a.takeoff_min < f.takeoff_min);
+                    let baz = s.mission(r).unwrap();
+                    let up = baz["campaign"]["sites"].as_array().unwrap().len();
+                    assert!(up <= site_up(&s));
+                    fewer += u32::from(up < site_up(&s));
+                    let text =
+                        |m: &serde_json::Value, l: &str| m["briefing"]["purpose"][l].as_str().unwrap().to_string();
+                    assert!(text(&baz, "en").contains("Ahead of you") && text(&baz, "he").contains("לפניכם"));
+                    let mut mine = s.clone();
+                    mine.pick(r, i).unwrap();
+                    let adir = mine.mission(r).unwrap();
+                    assert!(text(&adir, "en").contains("F-15C") && text(&adir, "he").contains("אחריכם"));
+                    if s.day == 1 && seed == 0 {
+                        println!(
+                            "{}\n{}\n{}\n{}",
+                            text(&baz, "en"),
+                            text(&baz, "he"),
+                            text(&adir, "en"),
+                            text(&adir, "he")
+                        );
+                    }
+                }
+            }
+            s.resolve(r, None);
+        }
+    }
+    assert!(led > 12 && fewer > 0, "{led} strikes behind an Adir, {fewer} with fewer sites");
+}
+
+/// Suppression that hits nothing covers nobody, one that hits a site does; a target it destroyed on the way is no miss
+/// of the strike after it.
+#[test]
+fn only_a_suppression_that_hits_covers_the_strike() {
+    let mut r = record("epic_fury").unwrap().clone();
+    // Every jet near a standing site is lost, none once the area is suppressed.
+    (r.rules.loss_per_site, r.rules.stealth, r.rules.suppressed) = (1.0, 0.0, 0.0);
+    let mut s = State::new(&r, 1);
+    s.prologue_flown = true;
+    s.plan(&r, "f35i");
+    let ato = s.ato.clone().unwrap();
+    let fl = ato.flights();
+    let baz = *fl.iter().find(|(_, f)| f.unit == "f15c" && f.task == "strike").unwrap();
+    let area = |g: &str| &r.groups.iter().find(|x| x.id == g).unwrap().area;
+    let adir = fl
+        .iter()
+        .position(|(q, f)| f.task == "sead" && area(&ato.packages[*q].group) == area(&ato.packages[baz.0].group));
+    s.pick(&r, adir.unwrap()).unwrap();
+    let site = &fl[adir.unwrap()].1.targets[0];
+    let fly = |units: serde_json::Value| {
+        let mut war = s.clone();
+        let live: Live =
+            serde_json::from_value(serde_json::json!({"jets": [{"lost": false}], "units": units})).unwrap();
+        let v = war.resolve(&r, Some(&live));
+        (war.squadrons[&baz.1.squadron].jets_lost, v["packages"].to_string())
+    };
+    assert_eq!(fly(serde_json::json!([{"id": site, "parts": 6, "lost": 0, "hit": false}])).0, 4, "no cover");
+    assert_eq!(fly(serde_json::json!([{"id": site, "parts": 6, "lost": 1, "hit": true}])).0, 0, "covered");
+    // The Adirs destroy the Baz's radar too: no row for the Baz.
+    let radar = &baz.1.targets[0];
+    let name = &r.groups.iter().flat_map(|g| &g.targets).find(|t| t.id == *radar).unwrap().name.en;
+    let v = fly(serde_json::json!([{"id": site, "parts": 6, "lost": 6}, {"id": radar, "parts": 1, "lost": 1}])).1;
+    assert_eq!(v.matches(&format!("\"en\":\"{name}\"")).count(), 1, "{v}");
+}
+
+/// The far targets need the tanker on the way home too (campaign-plan.md §7.1): the briefing of every jet that does
+/// says so, from its own distance, and the Adir's never.
+#[test]
+fn the_briefing_sends_the_far_strikes_to_the_tanker_twice() {
+    let r = record("epic_fury").unwrap();
+    let mut seen = std::collections::BTreeSet::new();
+    for seed in 0..12 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            s.plan(r, "f15c");
+            let fl: Vec<_> = s.ato.as_ref().unwrap().flights().iter().map(|(_, f)| (*f).clone()).collect();
+            for (i, f) in fl.iter().enumerate().filter(|(_, f)| f.task != "cap") {
+                if s.pick(r, i).is_err() {
+                    continue;
+                }
+                let m = s.mission(r).unwrap();
+                let far = &r.groups.iter().find(|g| g.targets.iter().any(|t| t.id == f.targets[0])).unwrap().area;
+                let far = ["tehran", "isfahan"].contains(&far.as_str());
+                let again = match f.unit.as_str() {
+                    "f35i" => Some(false),
+                    "f15c" | "f15i" => Some(true),
+                    // Hamadan's targets lie on either side of the Sufa's distance.
+                    _ => far.then_some(true),
+                };
+                let how = &m["briefing"]["how"][0];
+                let says = how["en"].as_str().unwrap().contains("refuels again");
+                assert_eq!(says, how["he"].as_str().unwrap().contains("מתדלק שוב"), "{how}");
+                assert!(again.is_none_or(|a| a == says), "{} {:?}: {how}", f.unit, f.targets);
+                seen.insert((f.unit.clone(), says));
+                // The day's list keeps the tanker on its track past the flight's last visit, by its own times.
+                let ato = s.ato.as_ref().unwrap();
+                let window = ato.packages.iter().find(|p| p.task == "tanker").and_then(|p| p.window);
+                let (tot, w) = (ato.packages[ato.flights()[i].0].tot_min.unwrap(), window.unwrap());
+                let leg =
+                    (ato.packages[ato.flights()[i].0].route_km - r.rules.tanker_track_km) / r.rules.strike_kmh * 60.0;
+                assert!(f64::from(w[0]) < f64::from(tot) - leg - 100.0, "there on the way out: {w:?}");
+                if says {
+                    assert!(f64::from(w[1]) > f64::from(tot) + leg + 60.0, "{}: {w:?}, TOT {tot}", f.unit);
+                }
+                let speed = &m["route"][0]["speed_kmh"];
+                assert_eq!(speed.as_f64().unwrap(), 900.0);
+                // The route's times hold the taxi and the tanker's minutes: no leg needs more than the strikes' speed.
+                let t = |i: usize| m["route"][i]["t_s"].as_f64().unwrap() / 60.0;
+                let track = r.rules.tanker_track_km / 15.0;
+                assert!((t(0) - f64::from(r.rules.taxi_min) - track).abs() < 0.1, "{}", m["route"]);
+                // The leg by the way home: 40 minutes are left at the tanker on the way out (the take-off rounded down
+                // to 5).
+                let way = t(4) - t(2);
+                let spare = t(1) - t(0) - (way - track - r.rules.push_km / 15.0);
+                assert!((39.9..45.1).contains(&spare), "{spare}: {}", m["route"]);
+            }
+            s.resolve(r, None);
+        }
+    }
+    let want = [("f15c", true), ("f15i", true), ("f16i", false), ("f16i", true), ("f35i", false)];
+    assert_eq!(seen.iter().map(|(u, a)| (u.as_str(), *a)).collect::<Vec<_>>(), want);
+}
+
+/// Two four-ships on one airbase by numbers take half its shelters each: together no more than the one did.
+#[test]
+fn a_shared_airbase_is_split_between_its_flights() {
+    let r = record("epic_fury").unwrap();
+    let mut seen = 0;
+    for seed in 0..12 {
+        let mut s = State::new(r, seed);
+        s.prologue_flown = true;
+        while s.status == "in_progress" {
+            s.plan(r, "f16i");
+            let ato = s.ato.clone().unwrap();
+            let standing = |s: &State, id: &str| s.targets[id].left;
+            let pkg = ato.packages.iter().find(|p| p.group.starts_with("airbase_") && p.flights.len() == 2).cloned();
+            let before = pkg.as_ref().map(|p| standing(&s, &p.flights[0].targets[0]));
+            let v = s.resolve(r, None);
+            let (Some(p), Some(before)) = (pkg, before) else { continue };
+            let rows =
+                v["packages"].as_array().unwrap().iter().find(|x| x["label"]["en"] == p.label.en.as_str()).unwrap();
+            let rows = rows["rows"].as_array().unwrap();
+            assert_eq!(rows.len(), 2);
+            for row in rows.iter().filter(|x| x["detail"]["of"].is_array()) {
+                assert!(row["detail"]["of"][1].as_u64().unwrap() <= u64::from(before.div_ceil(2)), "{row}");
+            }
+            seen += 1;
+        }
+    }
+    assert!(seen > 0);
+}
+
+#[test]
+fn a_war_saved_before_the_baz_strikes_goes_on() {
+    // Day 4 of a war saved by the build whose Baz squadrons flew CAP only, a strike on one command post planned.
+    let r = record("epic_fury").unwrap();
+    let mut s: State = serde_json::from_str(include_str!("war_before_baz_strikes.json")).unwrap();
+    let flights = |s: &State| s.ato.as_ref().unwrap().flights().iter().map(|(_, f)| (*f).clone()).collect::<Vec<_>>();
+    let old = flights(&s);
+    s.fit(r);
+    s.plan(r, "f15c");
+    // (Their take-offs follow the record's speed: later than when they were planned.)
+    let who = |fl: &[iaf_campaign::Flight]| {
+        fl.iter().map(|f| (f.squadron.clone(), f.count, f.targets.clone())).collect::<Vec<_>>()
+    };
+    assert_eq!(who(&old), who(&flights(&s)), "the day already planned keeps its flights");
+    for (a, b) in old.iter().zip(flights(&s)).filter(|(a, _)| matches!(a.task.as_str(), "strike" | "hunt")) {
+        assert!(a.takeoff_min < b.takeoff_min, "{a:?} {b:?}");
+    }
+    assert!(old.iter().all(|f| f.unit != "f15c"));
+    let i = old.iter().position(|f| f.task == "strike").unwrap();
+    s.pick(r, i).unwrap();
+    assert!(s.mission(r).is_some());
+    let mut strikes = 0;
+    s.resolve(r, None);
+    while s.status == "in_progress" {
+        s.plan(r, "f15c");
+        strikes += flights(&s).iter().filter(|f| f.unit == "f15c" && f.task == "strike").count();
+        s.resolve(r, None);
+    }
+    assert!(strikes > 0, "the Baz squadrons strike from the next day");
+    assert!(s.status == "won" || s.status == "lost", "{}", s.status);
 }
 
 #[test]

@@ -9,22 +9,43 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 
+use iaf_ai::flight::refuel_room;
 use iaf_ai::tanker::{Boom, Event, HEAD_WAIT_S, KC46, REEM, Receiver, Station, Tanker, Track, frame};
 use iaf_ai::{Flight, apply};
 use iaf_flight::autopilot::{Autopilot, Config, Waypoint};
 use iaf_flight::fm::Fm;
 use iaf_flight::{DataSet, Start, Vec3};
 
-/// Each jet: its flight model's name, its aircraft definition, its heavy load (kg and drag index, a strike's;
-/// inferred).
-const JETS: [(&str, &str, (f32, f32)); 5] = [
-    ("F-16I", "f16i", (2600.0, 0.006)),
-    ("F-16", "f16", (2600.0, 0.006)),
-    ("F-35I", "f35i", (2000.0, 0.0)),
-    ("F-15I", "f15i", (4500.0, 0.006)),
-    ("F-15C", "f15c", (1500.0, 0.003)),
+/// A jet's strike load: its stores to the target and after it (kg, drag a side: half the records' index, as
+/// `tests/lead.rs`), its external tanks' fuel (kg), with conformal tanks or not, and the least fuel of the four when
+/// they come to the tanker on the way to their farthest target and home (kg, `tests/lead.rs`; None: not measured, or
+/// no second refuelling).
+struct Strike {
+    out: (f32, f32),
+    home: (f32, f32),
+    tanks: f32,
+    cft: bool,
+    arrives: [Option<f32>; 2],
+}
+
+/// Each jet: its flight model's name, its aircraft definition, its strike load (the campaign's; the F-16's inferred).
+const JETS: [(&str, &str, Strike); 5] = [
+    ("F-16I", "f16i", strike((2574.0, 0.00369), (612.0, 0.0022), 1838.0, false, [Some(3730.0), Some(2480.0)])),
+    ("F-16", "f16", strike((2600.0, 0.006), (600.0, 0.003), 0.0, false, [None; 2])),
+    ("F-35I", "f35i", strike((2285.0, 0.0), (323.0, 0.0), 0.0, false, [Some(5610.0), None])),
+    ("F-15I", "f15i", strike((4920.0, 0.0064), (996.0, 0.00342), 3118.0, false, [Some(8340.0), Some(3100.0)])),
+    ("F-15C", "f15c", strike((4084.5, 0.003755), (1141.5, 0.00152), 0.0, true, [Some(6030.0), Some(2245.0)])),
 ];
+
+const fn strike(out: (f32, f32), home: (f32, f32), tanks: f32, cft: bool, arrives: [Option<f32>; 2]) -> Strike {
+    Strike { out, home, tanks, cft, arrives }
+}
+
 const FRAMES: [&str; 6] = ["60 Hz", "15 Hz", "0.13 s", "0.25 s", "uneven", "hitches"];
+
+/// The plan's times at the tanker, min (iaf_campaign's own).
+const REFUEL_MIN: f64 = 40.0;
+const TANKER_MARGIN_MIN: f64 = 75.0;
 
 /// Nearly every turn settles within this, s (all but one in 100: a start 9 km off, flying the other way).
 const LATE_S: f64 = 0.9 * HEAD_WAIT_S;
@@ -64,6 +85,9 @@ struct Turn {
     swing: f64,
     near: bool,
     station: [f64; 3],
+    /// The least fuel it had before its contact, and its fuel when the last wingman was full, kg.
+    least_kg: f32,
+    left_kg: f32,
     /// In contact, off its station along, across and up and down: the summed squares, m², and the frames.
     held: [f64; 3],
     frames: u32,
@@ -92,16 +116,22 @@ struct Flown {
     jets_apart: f64,
     tanker_apart: f64,
     crashed: bool,
+    /// From the lead's "refuel" to the last wingman full, s.
+    took: f64,
+    /// A jet's tanks, kg.
+    capacity: f32,
     /// The story every second (`REFUEL_START`).
     story: Vec<String>,
 }
 
-fn fly(dir: &Path, k: usize, tell: bool) -> Flown {
+/// Start `k`; `leg`: a strike's flight on its way out (0) or home (1, its bombs gone), with the fuel it comes to the
+/// tanker with.
+fn fly(dir: &Path, k: usize, tell: bool, leg: Option<usize>) -> Flown {
     let mut r = Draw(k as u64 * 7919 + 13);
-    let (name, id, heavy) = JETS[k % 5];
+    let (name, id, strike) = &JETS[k % 5];
     let rc = iaf_flight::airframe::get(id).and_then(|a| a.receptacle).unwrap().map(f64::from);
     let frames = (k / 5) % 6;
-    let loaded = (k % 5 + k / 5 + k / 30).is_multiple_of(2);
+    let loaded = leg.is_some() || (k % 5 + k / 5 + k / 30).is_multiple_of(2);
     let spec = if r.next() < 0.7 { KC46 } else { REEM };
     let mut tanker = Tanker::new(spec, Track::new(Vec3::ZERO, r.within(0.0, std::f64::consts::TAU)));
     tanker.s = if r.next() < 0.5 {
@@ -141,12 +171,18 @@ fn fly(dir: &Path, k: usize, tell: bool) -> Flown {
                 airborne: true,
                 engine_on: true,
             };
-            let mut fm = Fm::start(name, p.clone(), e.clone(), st);
-            // (At least 40 % of its tanks: over bingo.)
-            fm.set_fuel((fm.fuel_capacity_kg() - room).max(0.4 * fm.fuel_capacity_kg()));
-            if loaded {
-                fm.set_stores(heavy.0, heavy.1, heavy.1);
+            let mut fm = Fm::start_with(name, p.clone(), e.clone(), st, loaded && strike.cft);
+            if loaded && strike.tanks > 0.0 {
+                fm.set_fuel_capacity(strike.tanks, 0.0);
             }
+            // (At least 40 % of its tanks: over bingo.)
+            let full = fm.fuel_capacity_kg();
+            let kg = leg.and_then(|l| strike.arrives[l]).unwrap_or((full - room).max(0.4 * full));
+            if loaded {
+                let (kg, di) = if leg == Some(1) { strike.home } else { strike.out };
+                fm.set_stores(kg, di, di);
+            }
+            fm.set_fuel_aboard(kg);
             if let Fm::SixDof(s) = &mut fm {
                 s.set_wind(wind, from);
             }
@@ -172,12 +208,14 @@ fn fly(dir: &Path, k: usize, tell: bool) -> Flown {
         jets_apart: f64::MAX,
         tanker_apart: f64::MAX,
         crashed: false,
+        took: 0.0,
+        capacity: jets[1].0.fuel_capacity_kg(),
         story: vec![],
     };
     // (The tanker's turns run on its own clock, `tk`.)
     let (mut t, mut tk, mut asked, mut told) = (0.0, 0.0, false, 0.0);
     let (mut close, mut leaving) = ([false; 4], [false; 4]);
-    while t < 2400.0 {
+    while t < if leg.is_some() { 4800.0 } else { 2400.0 } {
         let dt = match frames {
             0 => 1.0 / 60.0,
             1 => 1.0 / 15.0,
@@ -207,6 +245,7 @@ fn fly(dir: &Path, k: usize, tell: bool) -> Flown {
                 let receptacle = s.position + s.forward * rc[0] + s.right * rc[1] + s.up * rc[2];
                 let vel = Vec3::new(s.velocity[0] as f64, s.velocity[1] as f64, s.velocity[2] as f64);
                 let room_kg = (fm.fuel_capacity_kg() - s.fuel_kg).max(0.0);
+                let room_kg = if leg == Some(1) { refuel_room(room_kg, s.fuel_kg, 650e3, 1650e3) } else { room_kg };
                 Receiver { id: n, receptacle, vel, door: true, room_kg, disconnect: false }
             })
             .collect();
@@ -335,6 +374,13 @@ fn fly(dir: &Path, k: usize, tell: bool) -> Flown {
         if tell && t >= told {
             told = t + 1.0;
         }
+        for (u, (fm, _)) in out.turns.iter_mut().zip(&jets[1..]) {
+            u.left_kg = fm.state().fuel_kg;
+            if u.contact.is_none() {
+                u.least_kg = u.left_kg;
+            }
+        }
+        out.took = t - 1.0;
         if out.crashed || out.turns.iter().all(|u| u.full.is_some()) {
             break;
         }
@@ -352,7 +398,7 @@ fn every_wingman_settles_within_its_turn() {
     let env = |n: &str| std::env::var(n).ok().and_then(|v| v.parse::<usize>().ok());
     if let Ok(one) = std::env::var("REFUEL_START") {
         for k in one.split(',').filter_map(|k| k.parse().ok()) {
-            let f = fly(&dir, k, true);
+            let f = fly(&dir, k, true, std::env::var("REFUEL_LEG").ok().and_then(|v| v.parse().ok()));
             println!("== {}\n{}", f.label, f.story.join("\n"));
         }
         return;
@@ -367,7 +413,7 @@ fn every_wingman_settles_within_its_turn() {
                     if k >= n {
                         break;
                     }
-                    let f = fly(&dir, k, false);
+                    let f = fly(&dir, k, false, None);
                     all.lock().unwrap_or_else(PoisonError::into_inner).push(f);
                 }
             });
@@ -457,4 +503,51 @@ fn every_wingman_settles_within_its_turn() {
     let late = turns(&|u| u.cleared.is_none_or(|c| c > LATE_S));
     assert!(late * 100 <= all.len() * 3, "{late} turns over {LATE_S} s");
     assert_eq!(bad, 0, "every wingman settles, holds the contact and keeps clear");
+}
+
+#[test]
+fn a_wingman_fills_up_on_the_way_out_and_takes_what_it_needs_on_the_way_home() {
+    assert_eq!(refuel_room(5000.0, 5400.0, 650e3, 650e3), 5000.0);
+    assert_eq!(refuel_room(5000.0, 5400.0, 650e3, 800e3), 5000.0); // round the tanker's track
+    assert_eq!(refuel_room(8000.0, 2300.0, 650e3, 1650e3), 1800.0); // to 4,100 kg
+    assert_eq!(refuel_room(500.0, 2300.0, 650e3, 1650e3), 500.0);
+    assert_eq!(refuel_room(4000.0, 6000.0, 650e3, 1650e3), 0.0);
+}
+
+/// On a strike's two visits to the tanker each four-ship comes to it with the fuel `tests/lead.rs` finds: no wingman
+/// falls to its reserve while it waits its turn, and the four are through in the plan's time (iaf_campaign `REFUEL_MIN`
+/// on the way out, `TANKER_MARGIN_MIN` home). The lead's turn before theirs counts as a third of the three wingmen's.
+#[test]
+fn a_strikes_four_ship_refuels_in_the_plans_time_over_its_reserve() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/converted/own");
+    if !dir.join("resource/md/bd.ibx").is_file() {
+        println!("skipped: assets/converted/own not built");
+        return;
+    }
+    let n = std::env::var("REFUEL_STARTS").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
+    let mut bad = vec![];
+    for (j, (name, _, strike)) in JETS.iter().enumerate() {
+        for (leg, limit) in [(0, REFUEL_MIN), (1, TANKER_MARGIN_MIN)] {
+            let Some(comes) = strike.arrives[leg] else { continue };
+            let (mut took, mut least, mut burnt, mut full) = (0.0f64, f32::MAX, 0.0f32, true);
+            for k in (j..n).step_by(5) {
+                let f = fly(&dir, k, false, Some(leg));
+                took = took.max(f.took * 4.0 / 3.0 / 60.0);
+                let low = f.turns.iter().map(|u| u.least_kg).fold(f32::MAX, f32::min);
+                least = least.min(low - (comes - low) / 2.0);
+                // (#2 waits for two turns, the lead for three.)
+                burnt = burnt.max((f.capacity - f.turns[0].left_kg) * 1.5);
+                full &= !f.crashed && f.turns.iter().all(|u| u.full.is_some());
+            }
+            println!(
+                "{name} {}: comes with {comes:.0} kg, waits down to {least:.0} kg, the four through in {took:.0} min, \
+                 the first burns {burnt:.0} kg by then",
+                ["out", "home"][leg]
+            );
+            if !full || least < iaf_ai::flight::RESERVE_KG || took > limit {
+                bad.push((name, leg));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
 }

@@ -641,6 +641,23 @@ mod tests {
         assert_eq!(crate::briefing::arming(&u, &weapons(), &lo)["over"], json!(true));
     }
 
+    /// The Baz's campaign strike (research/f15baz.md §8.1.1): the ready strike load of jet 832, with the GBU-31(V)3
+    /// against the airbases.
+    #[test]
+    fn the_baz_strikes_with_the_ready_load() {
+        let u = unit("f15c");
+        let c: Value = serde_json::from_str(include_str!("../../../modern-iaf/data/campaigns/epic_fury.json")).unwrap();
+        let ready = u["real_loadouts"].as_array().unwrap().iter().find(|p| p["id"] == "strike").unwrap();
+        assert_eq!(c["loadouts"]["strike.f15c"], ready["stations"]);
+        for (key, bomb) in [("strike.f15c", "gbu-31"), ("strike.airbases.f15c", "gbu-31v3")] {
+            let lo = parse(&u, &c["loadouts"][key]);
+            assert!([2, 5, 8].iter().all(|&s| at(&lo, s) == (bomb, 1)) && at(&lo, 0).0 == "cft", "{key}");
+            let a = crate::briefing::arming(&u, &weapons(), &lo);
+            println!("{key}: fuel {} kg, take-off {} kg of {}", a["fuel_kg"], a["takeoff_kg"], u["max_takeoff_kg"]);
+            assert!(a["takeoff_kg"].as_f64().unwrap() < u["max_takeoff_kg"].as_f64().unwrap(), "{key}");
+        }
+    }
+
     /// Every campaign's flight loads (its `loadouts`, a day's mission's default) hang as written on their unit and fly
     /// (the one-load rule: a mission's default is refused where it is made).
     #[test]

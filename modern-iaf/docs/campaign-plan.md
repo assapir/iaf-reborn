@@ -382,6 +382,50 @@ events in and events out (§12 reuses them in real time).
 - **A day's objectives** (built): two a day (one on a defensive day, §14), one group of each set first, then a second of
   the same set: the launchers stand most of the war, and the real war struck command, the airbases and production
   beside the hunt (§3; inferred).
+- **Who strikes** (built): a strike has 201 Squadron's Sufa four-ship and a second element. On the day's first
+  objective that is 69 Squadron's Ra'am four-ship, on its second a Baz four-ship from Tel Nof: 133 Squadron on odd days,
+  106 on even ones (the record's task `strike_turn`; a day has one of them whenever it has a strike on the ground,
+  inferred). The two four-ships share the targets out. Where one target has several units (an airbase's shelters)
+  both strike it, each at most half by numbers; a target of one unit is the Baz's alone, as 201 Squadron hunts launchers
+  that day. Baz four-ships fly no launcher hunt and no suppression of air defences.
+- **The Adir goes first** (the user, 28 December 2026: "first sam suppression with adir then baz"): wherever the
+  objective's area has air defences standing, 140 Squadron's F-35I four-ship strikes them `rules.sead_lead_min` before
+  the strike's TOT, day 1's second objective (Tabriz) included: the Adirs take its missile site, the Baz its radar. A site they put out
+  does not fire at the strike, by numbers and in the mission. Both briefings name the other flight and its
+  TOT. An area whose air defences are down has no suppression flight. The Baz's turns take no four-ship from the Adir
+  (`the_adir_suppresses_ahead_of_the_baz`).
+- **Fuel for the far targets.** The tanker stands 650 km out, on the way there and on the way home. From
+  `rules.tanker_home_km` on, by unit, a flight refuels there again on the way home, and its briefing says so. The
+  distances come from the flight models: an AI lead and three AI wingmen with the strike load and full tanks fly the
+  whole route (`crates/iaf-ai/tests/lead.rs`), and three wingmen take their turns behind the tanker
+  (`crates/iaf-ai/tests/refuel_queue.rs`; the lead's turn counted as a third of theirs). The figures at a unit's own
+  distance were flown once, on 28 December 2026. The least fuel of the four jets:
+
+  | jet | farthest target | at the tanker on the way home | after its wait there | the four full, out / home | refuels twice from | lands, one refuelling, from that distance |
+  |---|---|---|---|---|---|---|
+  | Sufa | 1,675 km | 2,690 kg | 2,300 kg | 18 / 24 min | 1,350 km | 2,210 kg |
+  | Baz | 1,618 km | 2,570 kg | 1,060 kg | 36 / 56 min | 1,200 km (every target) | 2,280 kg |
+  | Ra'am | 1,656 km | 3,520 kg | 1,110 kg | 34 / 58 min | 1,000 km (every target) | 420 kg from 1,200 km |
+  | Adir | 1,634 km | not needed | | 18 min / no visit | never | 2,430 kg from the farthest target |
+
+  A wingman turns for home alone at 800 kg (`RESERVE_KG`). On its way it still takes the lead's "refuel", until its
+  gear is down.
+- **The strikes' speed** is 900 km/h (`rules.strike_kmh`), about 830 km/h as flown past the tanker. At 550 km/h a
+  loaded four-ship holds formation near its slowest speed on much throttle, and wingmen of every jet run dry on the
+  far targets. A CAP flight's speed is `rules.cruise_kmh`.
+- **The route's times** (`t_s` in the day's mission): the tanker by the take-off, the target by the TOT, home after it,
+  each leg at the strikes' speed, with 40 minutes at the tanker on the way out (none on the way home: flown slower to
+  spend them, the last wingman came to the tanker with 2,400 kg and ran dry in the queue). The wingmen take
+  off up to 4 minutes after their lead and join up on the way to the tanker: at the strikes' speed the last Baz comes to
+  it with about 6,000 kg, its lead with 6,600 (`the_wingmen_join_up_from_their_take_offs_on_their_fuel`).
+- **The tanker's window** in the day's list runs from 75 minutes before the first flight comes to it to 75 minutes
+  after the last one has, the visits on the way home included, all from the flights' own TOTs, distances and speed
+  (`tanker_window`). A flight with a tanker takes off 40 minutes earlier, for its refuelling on the way out
+  (`REFUEL_MIN`).
+- **A player short of fuel.** On the way home without the fuel to land, the player hears the AWACS's "vector, tanker"
+  once, 100 km before the tanker ([../../docs/ai.md](../../docs/ai.md) §24.2).
+- **The Baz's targets** (inferred): day 1's radar at Tabriz, command, the airbases and production, with the GBU-31, and the
+  GBU-31(V)3 for the shelters. The reasons are in [research/f15baz.md](research/f15baz.md) §2.5.
 - **Packages.** A package is built around its strike flights; the planner adds what its route needs: a suppression
   flight against the sites in reach of the route (strike flights against those sites: the IAF has no sourced
   anti-radiation missile, [research/anti-radiation.md](research/anti-radiation.md)), escort if drones or threats need
@@ -404,7 +448,8 @@ the same way when loaded again.
 
 - **The route's exposure:** each leg through a live site's reach, from the site's record (its range and height band,
   and whether it emits), by the time spent inside.
-- **Losses:** for each jet, a chance per exposure, lowered by the suppression flown before it, by the jet's
+- **Losses:** for each jet, a chance per exposure, lowered by the suppression flown before it (when that hit a site,
+  or left none standing), by the jet's
   self-protection and stealth (the F-35I), and raised by the site's skill (inferred; the 2025 war lost no manned
   aircraft[^fpri], so the starting chances are low).
 - **Hits:** for each weapon released, a chance to destroy or damage its target by the weapon's guidance and the
@@ -500,7 +545,8 @@ Game logic is in Rust; Godot wires and draws.
   the day's ATO, a flight's briefing data, the refusal line for a pick, the day's results. The screens draw what it
   answers.
 - **As built (8 December 2026):** `State::mission` writes the picked flight's readable mission from the war as the
-  flight takes off (`State::project`: the packages whose TOT comes before its take-off flown by numbers on a copy;
+  flight takes off (`State::project`: the packages whose TOT comes before its take-off, and the suppression flights ahead of it in its
+  area, flown by numbers on a copy;
   each flight draws from its own seed, so they resolve the same again after the flight). `IafCampaign.mission`
   compiles it in the game with `sim::compile_mission` into the records' folder (`campaign/campaign_day.json` and
   `.sim.json`, menu id 2190; no stamp), adding the field elevation and runway from the base's file, the tanker's
@@ -510,13 +556,14 @@ Game logic is in Rust; Godot wires and draws.
   - `route`: the tanker's track (when the package has a tanker), the push point (`rules.push_km` short), the target
     steerpoint, the descent point 100 km short of the base (`DESCENT_KM`, inferred; a home leg flown at the landing
     waypoint's 1,500 m used up an F-16I's reserve short of the base) and home, at `rules.route_alt_m` and the planner's
-    `cruise_kmh`, so the target is reached at the TOT;
+    `strike_kmh`, so the target is reached at the TOT;
   - `campaign`: every unit still standing in the target's area by its campaign id, each at its target's own
     `places` when the record gives them (an airbase's shelters), else `rules.spread_m` apart: the sites
     by their air-defence kind (the record's `unit`), the rest by their unit record (`target_tel`, `target_radar`,
     `target_building` for the command posts, `target_plant`, `target_shelter`; their models §16.10); the sites stay
     silent until the jet is within one and a half times their search reach, as the range's (inferred);
   - `tanker`: a KC-46 on the route `rules.tanker_track_km` from the base, its course along the route;
+    a jet listed in `rules.tanker_home_km` refuels there again on the way home (§7.1), and its briefing says so;
   - `loadout`: the record's `loadouts` for the task and jet; a strike needs an air-to-ground store (the one load
     rule, `briefing.rs mission_arming`);
   - `time` (the take-off less the taxi), `date` and `weather` (the record's "cloudy" flies as `light`): the day's;
@@ -600,6 +647,8 @@ From the status rows of the AI plan, the avionics plan and the research pages:
     (`loadouts` `strike.airbases.f15i`, `strike.f15i`, `hunt.f15i`; [weapons.md](weapons.md) §10). The loads carry no
     AIM-7M: each carries the two 610 US gal tanks for the range to Iran, and the TO allows no AIM-7 with a tank aboard
     (weapons.md §10); the Loadout screen refuses that load the same way, naming the tank to take off.
+    The Baz four-ships of 133 and 106 Squadrons are the player's in the strikes in the same way (the user, 28 December
+    2026: "GBU-31 strike missions for the two Tel Nof Baz squadrons"; `strike.f15c`, `strike.airbases.f15c`; §7.1).
 11. **Rescue of a downed crew:** not modelled.
 12. **The record of the debrief:** a campaign flight's goals and the day's results on the debrief.
 13. **The prologue's leftovers:** the ballistic missile's re-entry light, the debris chance, an AI-led flight's own
@@ -1154,8 +1203,7 @@ Barak and 69 Squadron's Ra'am (the F-15Is flew the intercepts of 13-14 April 202
 [research/f15i.md](research/f15i.md) §5.1; its CAP load is two AIM-7M, two AIM-120 and four Python 5 with no tank, as
 the AIM-7 may not be fired with a tank). Tel Nof's 133 and 106 Squadrons (the Baz) stand in the record with the CAP
 task, each a turn after 109's (inferred: Tel Nof's F-15 squadrons were tasked to intercept on 13-14 April
-2024[^mako-telnof]). Their F-15s flew to Iran in 2026 (§3), but no source names their targets or loads, so they have no
-strike task ([research/f15baz.md](research/f15baz.md) §8.1). An ordinary day's CAP of pairs is the CAP-only squadron's. The resolver
+2024[^mako-telnof]). On the other days they take turns on the strikes (§7.1). An ordinary day's CAP of pairs is the CAP-only squadron's. The resolver
 fires the salvo the day's strikes left standing; it shares the drones between the stations, and each drone meets one
 station's jets with a chance per pair on station (`1 − (1 − cap_kill)^pairs`). An ordinary day keeps its one CAP of
 pairs.

@@ -22,6 +22,18 @@ fn jet(dir: &Path, pos: Vec3, speed: f64, airborne: bool) -> (Fm, Autopilot) {
 }
 
 fn jet_of(dir: &Path, ty: &str, pos: Vec3, heading: f32, speed: f64, airborne: bool) -> (Fm, Autopilot) {
+    jet_with(dir, (ty, false), pos, heading, speed, airborne)
+}
+
+/// [`jet_of`] with the jet's optional conformal tanks on (`cft`).
+fn jet_with(
+    dir: &Path,
+    (ty, cft): (&str, bool),
+    pos: Vec3,
+    heading: f32,
+    speed: f64,
+    airborne: bool,
+) -> (Fm, Autopilot) {
     let (prm, env) = iaf_flight::load_with(dir, ty, DataSet::Original).unwrap();
     let st = Start {
         position: pos,
@@ -32,7 +44,7 @@ fn jet_of(dir: &Path, ty: &str, pos: Vec3, heading: f32, speed: f64, airborne: b
         airborne,
         engine_on: airborne,
     };
-    (Fm::start(ty, prm, env, st), Autopilot::new(Config::load(dir)))
+    (Fm::start_with(ty, prm, env, st, cft), Autopilot::new(Config::load(dir)))
 }
 
 /// Two jets and their flight; #1 the AI lead on its route (or the player's under a test's pilot), #2 `ai` (else the
@@ -314,7 +326,7 @@ fn a_test_pilots_lead_flies_home_and_lands() {
         s.on_ground && (v[0] * v[0] + v[1] * v[1]).sqrt() < 1.5
     };
     let mut landed = [None, None];
-    while p.t < 2400.0 && !(landed[0].is_some() && landed[1].is_some()) {
+    while p.t < 2400.0 && landed.iter().any(Option::is_none) {
         p.step(5.0);
         for (i, l) in landed.iter_mut().enumerate() {
             if l.is_none() && p.jets[i].0.state().on_ground {
@@ -354,38 +366,281 @@ fn a_test_pilots_lead_flies_home_and_lands() {
 /// fuel before the target (refuelled to full at the tanker), and both land at Ramon with fuel left.
 #[test]
 fn a_test_pilots_lead_flies_a_strike_days_legs_on_its_fuel() {
+    strike_legs(Legs {
+        base: "Ramon",
+        ty: ("F-16I", false),
+        jets: 4,
+        far: 1220.0,
+        climb: 600.0,
+        load: None,
+        tanks: 0.0,
+        wait: 280.0,
+        home_tanker: false,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+    });
+}
+
+/// The Baz's strike load, kg and drag index (the records' of modern-iaf/data/db/weapons), before and after its bombs:
+/// three GBU-31(V)3 (981 kg, 14.9), four Python 5 (105, 2.9), two AIM-7M (230, 4.6), an AIM-120 (161.5, 3.6) and the
+/// EL/L-8222 (100, 6.0).
+const BAZ_STRIKE: [(f32, f32); 2] = [(4084.5, 75.1), (1141.5, 30.4)];
+
+/// The Baz's farthest strike (Tel Nof to the Khojir plant, 1,618 km) with its strike load and conformal tanks, by the
+/// same legs, with a second visit to the tanker on the way home (the record's `tanker_home_km`); the take-off and the
+/// climb of the heavier jet 1,600 kg (inferred).
+#[test]
+fn the_baz_flies_its_farthest_strikes_legs_on_its_fuel() {
+    strike_legs(Legs {
+        base: "TelNof",
+        ty: ("F-15C", true),
+        jets: 4,
+        far: 1618.0,
+        climb: 1600.0,
+        load: Some(BAZ_STRIKE),
+        tanks: 0.0,
+        wait: 1310.0,
+        home_tanker: true,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+    });
+}
+
+/// The Sufa's farthest strike (Ramon to the Khojir plant, 1,675 km), the same: two GBU-31(V)3, two Python 5 and two
+/// 370 US gal tanks (201 kg empty, 919 kg of fuel each; drag index 19.1), the wingmen's tanks full too.
+#[test]
+fn the_sufa_flies_its_farthest_strikes_legs_on_its_fuel() {
+    strike_legs(Legs {
+        base: "Ramon",
+        ty: ("F-16I", false),
+        jets: 4,
+        far: 1675.0,
+        climb: 1000.0,
+        load: Some([(2574.0, 73.8), (612.0, 44.0)]),
+        tanks: 1838.0,
+        wait: 280.0,
+        home_tanker: true,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+    });
+}
+
+/// The Ra'am's farthest strike (Hatzerim to the Khojir plant, 1,656 km), the same: four GBU-31(V)3 and two 610 US gal
+/// tanks.
+#[test]
+fn the_raam_flies_its_farthest_strikes_legs_on_its_fuel() {
+    let load = Some([(4920.0, 128.0), (996.0, 68.4)]);
+    strike_legs(Legs {
+        base: "Hatzerim",
+        ty: ("F-15I", false),
+        jets: 4,
+        far: 1656.0,
+        climb: 1700.0,
+        load,
+        tanks: 3118.0,
+        wait: 1890.0,
+        home_tanker: true,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+    });
+}
+
+/// The Adir's farthest strike (Nevatim to the Khojir plant, 1,634 km), its two GBU-31 inside, no external tanks: home on
+/// the one refuelling.
+#[test]
+fn the_adir_flies_its_farthest_strikes_legs_on_one_refuelling() {
+    let load = Some([(2285.0, 0.0), (323.0, 0.0)]);
+    strike_legs(Legs {
+        base: "Nevatim",
+        ty: ("F-35I", false),
+        jets: 4,
+        far: 1634.0,
+        climb: 1200.0,
+        load,
+        tanks: 0.0,
+        wait: 360.0,
+        home_tanker: false,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+    });
+}
+
+/// The wingmen of a strike 15 km behind one another after their take-offs (Tel Nof, one runway: 74 s apart) catch their
+/// lead at the strikes' speed, and the Baz's follow one at 1,000 km/h, and come to the tanker with fuel in hand.
+#[test]
+fn the_wingmen_join_up_from_their_take_offs_on_their_fuel() {
+    for (base, ty, climb, kg_di, tanks, kmh) in [
+        ("TelNof", ("F-15C", true), 1600.0, BAZ_STRIKE[0], 0.0, STRIKE_KMH),
+        ("TelNof", ("F-15C", true), 1600.0, BAZ_STRIKE[0], 0.0, 1000.0),
+        ("Ramon", ("F-16I", false), 1000.0, (2574.0, 73.8), 1838.0, STRIKE_KMH),
+        ("Hatzerim", ("F-15I", false), 1700.0, (4920.0, 128.0), 3118.0, STRIKE_KMH),
+        ("Nevatim", ("F-35I", false), 1200.0, (2285.0, 0.0), 0.0, STRIKE_KMH),
+    ] {
+        strike_legs(Legs {
+            base,
+            ty,
+            jets: 4,
+            far: 1600.0,
+            climb,
+            load: Some([kg_di; 2]),
+            tanks,
+            wait: 0.0,
+            home_tanker: false,
+            gap: 15.0,
+            kmh,
+        });
+    }
+}
+
+/// The Baz with its strike load, conformal tanks and full fuel leaves Tel Nof's runway under the AI.
+#[test]
+fn the_baz_takes_off_with_its_strike_load() {
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
     let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
-    let ramon = bases.iter().find(|b| b.name == "Ramon").unwrap();
-    let r = Vec3::new(ramon.lineup[0] as f64, ramon.lineup[1] as f64, ramon.lineup[2] as f64);
-    let (z, v) = (r[2] + 7600.0, 550.0 / 3.6);
-    let at = |km: f64, z: f64, action: i32| Waypoint { x: r[0], y: r[1] + km * 1000.0, z, t: km * 1000.0 / v, action };
-    // (Home over the descent point 100 km short of the base, iaf_campaign `DESCENT_KM`.)
-    let home = Waypoint { t: 2440e3 / v, ..at(0.0, r[2] + 1500.0, 7) };
-    let route =
-        vec![at(650.0, z, 0), at(1160.0, z, 0), at(1220.0, z, 5), Waypoint { t: 2340e3 / v, ..at(100.0, z, 0) }, home];
-    let mut jets = vec![
-        jet(&dir, Vec3::new(r[0], r[1] + 30_000.0, z), v, true),
-        jet(&dir, Vec3::new(r[0] + 1500.0, r[1] + 29_500.0, z), v, true),
-    ];
+    let base = bases.iter().find(|b| b.name == "TelNof").unwrap();
+    let r = Vec3::new(base.lineup[0] as f64, base.lineup[1] as f64, base.lineup[2] as f64);
+    let out = Waypoint { x: r[0], y: r[1] + 30_000.0, z: r[2] + 3000.0, t: 0.0, action: 0 };
+    let mut jets: Vec<_> = (0..2)
+        .map(|k| {
+            let h = &base.hangars[k];
+            jet_with(&dir, ("F-15C", true), Vec3::new(h.x as f64, h.y as f64, r[2]), h.hdg, 0.0, false)
+        })
+        .collect();
     let mut flight = Flight::default();
     for (i, (fm, ap)) in jets.iter_mut().enumerate() {
         ap.bases = bases.clone();
-        ap.route = route.clone();
-        // The take-off and the climb's fuel.
-        fm.set_fuel(fm.fuel_capacity_kg() - 600.0);
+        ap.route = vec![out];
+        let (kg, di) = BAZ_STRIKE[0];
+        fm.set_stores(kg, di * 0.5e-4, di * 0.5e-4);
         flight.add(i as u8 + 1, i == 1, fm, ap);
     }
     assert!(flight.pilot(1, true, &mut jets[0].1));
     let mut p = Pair { jets, flight, t: 0.0, ground: r[2] as f32 };
-    let (mut refuelled, mut landed) = (false, [None, None]);
-    while p.t < 6.0 * 3600.0 && !(landed[0].is_some() && landed[1].is_some()) {
+    p.flight.start_up(0.0);
+    let ground_speed = |p: &Pair, i: usize| p.jets[i].0.ap_view().vel.length();
+    let mut roll = [None, None];
+    let mut run = [None, None];
+    while p.t < 1200.0 && run.iter().any(Option::is_none) {
+        p.step(0.25);
+        for i in 0..2 {
+            let s = p.jets[i].0.state();
+            let pos = p.jets[i].0.ap_view().pos;
+            if !s.on_ground && run[i].is_none() {
+                run[i] = roll[i].map(|a: Vec3| ((pos - a).length(), ground_speed(&p, i), p.jets[i].0.state().fuel_kg));
+            } else if s.on_ground && (ground_speed(&p, i) < 15.0 || roll[i].is_none()) {
+                roll[i] = Some(pos);
+            }
+        }
+    }
+    println!("take-off run m, speed m/s, fuel kg: {run:?}");
+    // Tel Nof's shortest runway is about 2,400 m (OurAirports).
+    assert!(run.iter().all(|x| x.is_some_and(|x| x.0 < 2000.0)), "both take off: {run:?}");
+    p.step(60.0);
+    assert!((0..2).all(|i| !p.jets[i].0.state().on_ground), "and climb away");
+}
+
+/// A strike's legs ([`strike_legs`]).
+struct Legs<'a> {
+    base: &'a str,
+    /// The type, with conformal tanks or not.
+    ty: (&'a str, bool),
+    /// How many jets.
+    jets: usize,
+    /// The target's distance, km.
+    far: f64,
+    /// The fuel used by the start of the cruise, kg.
+    climb: f32,
+    /// The stores (kg, drag index) to the target and after it.
+    load: Option<[(f32, f32); 2]>,
+    /// The external tanks' fuel, kg.
+    tanks: f32,
+    /// The fuel the first jet burns at the tanker on the way out while the others fill, kg (`tests/refuel_queue.rs`);
+    /// each later one a third less.
+    wait: f32,
+    /// They refuel again on the way home.
+    home_tanker: bool,
+    /// Each wingman starts this far behind the one before, km; over 1 the flight is flown to the tanker only.
+    gap: f64,
+    /// The route's planned speed, km/h.
+    kmh: f64,
+}
+
+/// The planned cruise speed, km/h (epic_fury.json `strike_kmh`). At 550 a loaded four-ship holds formation near its
+/// slowest and wingmen of all four jets run dry.
+const STRIKE_KMH: f64 = 900.0;
+/// A strike's jets come to the tanker on the way home with at least this, kg: 500 over the reserve they turn home
+/// alone at.
+const AT_TANKER_KG: f32 = 1300.0;
+
+/// The strike flown out and home: each jet refuels to full at the tanker, 650 km out, and lands with fuel left.
+fn strike_legs(l: Legs) {
+    let Legs { base, ty, far, climb, load, tanks, wait, home_tanker, gap, kmh, .. } = l;
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let field = bases.iter().find(|b| b.name == base).unwrap();
+    let r = Vec3::new(field.lineup[0] as f64, field.lineup[1] as f64, field.lineup[2] as f64);
+    let (z, v) = (r[2] + 7600.0, kmh / 3.6);
+    let at = |km: f64, z: f64, action: i32| Waypoint { x: r[0], y: r[1] + km * 1000.0, z, t: km * 1000.0 / v, action };
+    // (Home over the descent point 100 km short of the base, iaf_campaign `DESCENT_KM`.)
+    let home = Waypoint { t: far * 2e3 / v, ..at(0.0, r[2] + 1500.0, 7) };
+    let route = vec![
+        at(650.0, z, 0),
+        at(far - 60.0, z, 0),
+        at(far, z, 5),
+        Waypoint { t: (far * 2.0 - 100.0) * 1e3 / v, ..at(100.0, z, 0) },
+        home,
+    ];
+    let start = |k: f64| Vec3::new(r[0] + 1500.0 * k, r[1] + 30_000.0 - 1000.0 * gap * k, z);
+    let mut jets: Vec<_> = (0..l.jets).map(|k| jet_with(&dir, ty, start(k as f64), 0.0, v, true)).collect();
+    let mut flight = Flight::default();
+    for (i, (fm, ap)) in jets.iter_mut().enumerate() {
+        ap.bases = bases.clone();
+        ap.route = route.clone();
+        if tanks > 0.0 {
+            fm.set_fuel_capacity(tanks, 0.0);
+        }
+        // The take-off and the climb's fuel.
+        let kg = fm.fuel_capacity_kg() - climb;
+        fm.set_fuel_aboard(kg);
+        if let Some([(kg, di), _]) = load {
+            fm.set_stores(kg, di * 0.5e-4, di * 0.5e-4);
+        }
+        flight.add(i as u8 + 1, i > 0, fm, ap);
+    }
+    assert!(flight.pilot(1, true, &mut jets[0].1));
+    let mut p = Pair { jets, flight, t: 0.0, ground: r[2] as f32 };
+    let (mut done, mut landed) = ((false, false, false), vec![None; l.jets]);
+    while p.t < 6.0 * 3600.0 && landed.iter().any(Option::is_none) {
         p.step(10.0);
-        if !refuelled && p.jets[0].0.ap_view().pos[1] > r[1] + 650_000.0 {
-            refuelled = true;
+        if !done.0 && p.jets[0].0.ap_view().pos[1] > r[1] + 650_000.0 {
+            done.0 = true;
             for (i, (fm, _)) in p.jets.iter_mut().enumerate() {
-                println!("{:.0} s: #{} at the tanker with {:.0} kg", p.t, i + 1, fm.state().fuel_kg);
-                fm.set_fuel(fm.fuel_capacity_kg());
+                let kg = fm.state().fuel_kg;
+                println!("{:.0} s: #{} at the tanker with {kg:.0} kg", p.t, i + 1);
+                assert!(kg >= AT_TANKER_KG, "#{} joins up and reaches the tanker: {kg:.0} kg", i + 1);
+                let kg = fm.fuel_capacity_kg() - wait * (3 - i) as f32 / 3.0;
+                fm.set_fuel_aboard(kg);
+            }
+        }
+        if done.0 && gap > 1.0 {
+            return;
+        }
+        if !done.1 && p.jets[0].1.wp_index > 2 {
+            done.1 = true;
+            for (i, (fm, _)) in p.jets.iter_mut().enumerate() {
+                println!("{:.0} s: #{} past the target with {:.0} kg", p.t, i + 1, fm.state().fuel_kg);
+                if let Some([_, (kg, di)]) = load {
+                    fm.set_stores(kg, di * 0.5e-4, di * 0.5e-4);
+                }
+            }
+        }
+        if home_tanker && done.1 && !done.2 && p.jets[0].0.ap_view().pos[1] < r[1] + 650_000.0 {
+            done.2 = true;
+            for (i, (fm, _)) in p.jets.iter_mut().enumerate() {
+                let kg = fm.state().fuel_kg;
+                println!("{:.0} s: #{} at the tanker again with {kg:.0} kg", p.t, i + 1);
+                assert!(kg >= AT_TANKER_KG, "#{} reaches the tanker again: {kg:.0} kg", i + 1);
+                fm.add_fuel(fm.fuel_capacity_kg());
             }
         }
         for (i, m) in p.flight.members.iter().enumerate() {
@@ -404,9 +659,12 @@ fn a_test_pilots_lead_flies_a_strike_days_legs_on_its_fuel() {
         }
     }
     println!("landed (s, kg): {landed:?}");
-    assert!(landed.iter().all(|l| l.is_some_and(|l| l.1 > 0.0)), "both land with fuel: {landed:?}");
+    assert!(
+        landed.iter().all(|l| l.is_some_and(|l| l.1 > iaf_ai::flight::RESERVE_KG)),
+        "all land with fuel: {landed:?}"
+    );
     for (i, (fm, _)) in p.jets.iter().enumerate() {
         let d = (fm.ap_view().pos - r).length();
-        assert!(d < 5000.0, "#{} at Ramon: {d:.0} m", i + 1);
+        assert!(d < 5000.0, "#{} at {base}: {d:.0} m", i + 1);
     }
 }

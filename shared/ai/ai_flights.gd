@@ -375,6 +375,13 @@ func enemy_base(
 	return enemy_flight(ents, station, net) if not ents.is_empty() else null
 
 
+## The conformal tanks of the player's load (Settings.arm_cft) are on the jet of pilot `p` too: it flies in the flight
+## the load arms (combat.gd _armed).
+static func wears_cft(p: Pilot) -> bool:
+	var f: Dictionary = p.formation
+	return Settings.arm_cft and Settings.arm_loadouts.has(int(f.get("slot", 0))) and f.get("members", []).has(p.ent)
+
+
 ## An AI jet's pilot for `ent` in `formation` on `plane`: its flight model started and its model attached (`pr`: its
 ## Present row); false when the flight model refuses it.
 func _launch(ent: Dictionary, formation: Dictionary, plane: String, install: String, pr: Dictionary) -> bool:
@@ -415,6 +422,7 @@ func _attach(p: Pilot, scale: float, on_ground: bool) -> void:
 		ent["tail"] = model.tail
 		model.scale = Vector3.ONE * scale
 		host.add_child(model)
+		model.show_conformal_tanks(wears_cft(p))
 		# As the player's jet: the model's `height` helper (how far the wheels reach below the
 		# origin) at the Present scale.
 		var hp := model.find_child("height", true, false) as Node3D
@@ -616,6 +624,8 @@ func flight_in_air(heading: float) -> bool:
 		runtime.moved(ent)
 		if not _start(p, Settings.own_dir(), p.plane):
 			return false
+		if combat != null:
+			combat.refit(ent)
 		p.airborne_reported = true
 		p.landed_reported = false
 	_ai_members = []
@@ -1238,7 +1248,8 @@ func _start(p: Pilot, install: String, plane: String) -> bool:
 			"engine_on": engine_on,
 			"real_data": host.real_data,
 			"f16_variant": Settings.f16_variant,
-			"f15_variant": Settings.f15_variant
+			"f15_variant": Settings.f15_variant,
+			"cft": wears_cft(p)
 		}
 	)
 	if err != "":

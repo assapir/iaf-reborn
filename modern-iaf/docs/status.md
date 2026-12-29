@@ -68,7 +68,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [cockpit.md](cockpit.md) §5.3):** no 3D cockpit loads the legs, arms and hands; the pilot seen from outside stays. The Pilot screen's Gender sets the radio voice, the Hebrew address and the
   cast. `sim_settings.gd` `pilot_body` brings the body back.
 - **The F-15C Baz, flyable (2026-12-27; [research/f15baz.md](research/f15baz.md) §8):** the Hangar's fifth jet, 133
-  Squadron at Tel Nof: Scramble, 45 lessons of the course, CAP four-ships in the campaign, its own cockpit, displays
+  Squadron at Tel Nof: Scramble, 45 lessons of the course, strike and CAP four-ships in the campaign, its own cockpit, displays
   and checklist. `test_hangar.gd`, `test_sim_baz_missions.gd`.
 - **The F-16I Sufa's and the F-16D Barak's flight manuals (2026-12-27; [manuals.md](manuals.md) §4):** their pictures
   show the cockpits of 27 December 2026 with the displays lit, and each key card holds its own jet's keys only.
@@ -1889,7 +1889,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   secondary engine mode ([cockpit.md](cockpit.md) §5.12.1). The throttles and the stick are the keys' and the
   joystick's, by the user's word of 15 November 2026.
 - **The F-15C Baz's missions and campaign (2026-12-24, [research/f15baz.md](research/f15baz.md) §8.1):** Scramble from Tel Nof (in the air, on 33L, cold in a shelter), 133 and 106 Squadrons' CAP four-ships on the
-  campaign's defensive days, and the calls to the Tel Nof tower.
+  campaign's defensive days and strike four-ships on its strike days, a day each (three GBU-31, or GBU-31(V)3 against the
+  airbases, with the conformal tanks on every jet of the flight; an Adir four-ship suppresses the target area's
+  air defences first; the far strikes refuel on the way home too, by jet; AI wingmen start with their external tanks full; [campaign-plan.md](campaign-plan.md) §7.1), and the calls to the Tel Nof tower.
   `test_sim_baz_missions.gd`,
   `cargo test -p iaf-campaign`.
 - **Compact JSON (2026-11-09, [plan.md](plan.md#rules-the-user-3-november-2026) rules):** every JSON file the

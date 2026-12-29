@@ -253,6 +253,12 @@ impl IafAi {
         self.flight.set_refuel(n, leader(&station));
     }
 
+    /// The fuel AI jet `number` takes at the tanker, kg, with `room` kg in its tanks (`flight::refuel_room`).
+    #[func]
+    fn refuel_room(&self, number: i64, room: f32) -> f32 {
+        self.flight.refuel_room(number.clamp(0, 255) as u8, room)
+    }
+
     /// The flight flies low ([`Self::set_low`], the lead's "low" order).
     #[func]
     fn is_low(&self) -> bool {

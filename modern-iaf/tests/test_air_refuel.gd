@@ -6,7 +6,8 @@
 #     pre-contact (the test holds the jet: tanker.gd `test_player_state`): "cleared contact"; at the contact position
 #     the boom latches ("contact", AR/NWS), the fuel rises at 3,000 lb a minute, the PDLs centred; A/R DISC (Shift
 #     + F2, command 297): "disconnect" and the DISC lamp; full: "refuelling complete".
-#   - The AI wingmen: "Refuel" to the flight from the radio menu; each acknowledges, refuels in turn on the 6-DoF
+#   - The AI wingmen, their external tanks full as the player's: "Refuel" to the flight from the radio menu; each
+#     acknowledges, refuels in turn on the 6-DoF
 #     (cleared, contact, complete), and all rejoin the flight once the last is done.
 #   - The tanker is a friendly contact on the radar's units.
 #   - The notebook's AIR REFUEL tab (training.md §11) only with a tanker; its items tick: MASTER ARM OFF and the door
@@ -22,7 +23,7 @@ const TIME_SCALE := 4.0
 ## The track's speed, m/s (480 kt), its height, m (tanker.rs TRACK_SPEED, TRACK_ALT).
 const SPEED := 246.9
 const ALT := 9144.0
-## Each wingman's room, kg (its fuel taken below its internal tanks' by this much).
+## Each wingman's room, kg (its fuel taken below its full tanks', the external ones too, by this much).
 const ROOM := 500.0
 
 var _tv: Node
@@ -53,6 +54,8 @@ func run() -> void:
 		var fc := {"flight": 4, "area": "Ramon", "home": other[0], "seed": 7, "start": "air"}
 		check(fly_gd.prepare_free(sim_mission(other[1]), fc), "the jet's Scramble four-ship")
 		s.free_combat = fc
+		if s.sim_jet == "f15i":
+			_tanks(s)
 		change_scene_to_file("res://shared/terrain/terrain_view.tscn")
 		_lamps = false
 		_f15 = s.sim_jet != "f35i"
@@ -136,6 +139,16 @@ func _top(tv: Node) -> Array:
 	return top
 
 
+## The Ra'am four-ship with two 610 US gal tanks each (its Scramble load hangs none).
+func _tanks(s: Node) -> void:
+	var load_ids := '{"1": {"id": "python-5", "count": 2}, "2": "tank-610", "8": "tank-610"}'
+	var unit: String = s.disk_path("res://data/db/units/f15i.json")
+	var weapons: String = s.disk_path("res://data/db/weapons")
+	var m: Dictionary = s.mission_files_override[0].data
+	var flight := int(load("res://shared/mission/mission_runtime.gd").player_flight(m).flight)
+	s.arm_loadouts = {flight: JSON.parse_string(IafBriefing.sim_load(unit, weapons, load_ids))}
+
+
 func _units(tv: Node) -> void:
 	var seen := false
 	for u in tv.weapons._units():
@@ -144,16 +157,18 @@ func _units(tv: Node) -> void:
 	check(seen, "the tanker is a friendly unit for the radar")
 
 
-## A receiver that asks from 60 km out stays in the queue on its way (it never came within 20 NM).
+## A receiver that asks from 60 km out stays in the queue on its way, also after an earlier visit (a strike's way home).
 func _far(tk: Node) -> void:
 	var me: int = tk._player_id()
 	var p0: Dictionary = tk.tk.pose()
 	var far: Vector3 = p0.position - p0.forward * 60000.0
 	tk.test_player_state = func(_dt: float):
 		return {"position": far, "velocity": p0.velocity, "forward": p0.forward, "right": p0.right, "up": p0.up}
-	tk.tk.request(me)
+	tk._reached[me] = true  # an earlier visit, on the way out
+	tk.request(me)
+	tk.said.clear()
 	await frames(10)
-	check(me in Array(tk.tk.receivers()), "asked from 60 km out: still in the queue")
+	check(me in Array(tk.tk.receivers()), "asked from 60 km out, a second visit: still in the queue")
 	tk.tk.leave(me)
 	tk.test_player_state = null
 
@@ -263,7 +278,14 @@ func _wingmen(tv: Node, tk: Node) -> void:
 	for m in tv.ai._ai_members:
 		if not m[1].player and m[1].get("pilot") != null:
 			var f = m[1].pilot.flight
-			f.set_fuel(float(f.state().internal_fuel_kg) - ROOM)
+			var ext: float = tv.ai.combat.units[m[1].key].stores.tank_fuel
+			var full: float = float(f.state().internal_fuel_kg) + ext
+			var kg: float = float(f.state().fuel_lbs) * 0.45359
+			check(ext > 0.0 or _env("JET", "") in ["f35i", "f15c"], "#%d hangs external tanks" % int(m[0]))
+			check(
+				absf(kg - full) < full * 0.03, "#%d in the air with its tanks full (%.0f of %.0f kg)" % [m[0], kg, full]
+			)
+			f.set_fuel_aboard(full - ROOM)
 	if _f15:
 		tv._command([254, 0, 0])  # Alt + U: back on the flight's preset
 	var t0: float = tv.runtime.now

@@ -85,7 +85,8 @@
     ],
     "2": [
       "tank-610",
-      "gbu-31"
+      "gbu-31",
+      "gbu-31v3"
     ],
     "3": [
       "aim-120",
@@ -98,7 +99,8 @@
     ],
     "5": [
       "tank-610",
-      "gbu-31"
+      "gbu-31",
+      "gbu-31v3"
     ],
     "6": [
       "aim-120",
@@ -110,7 +112,8 @@
     ],
     "8": [
       "tank-610",
-      "gbu-31"
+      "gbu-31",
+      "gbu-31v3"
     ],
     "9": [
       {
@@ -138,6 +141,9 @@
     },
     {
       "weapon": "gbu-31"
+    },
+    {
+      "weapon": "gbu-31v3"
     },
     {
       "weapon": "tank-610"
@@ -264,7 +270,7 @@
     "loadout.flare": "inferred: 60, no source gives a count",
     "tail": "the number the game draws on the player's Baz (shared/extra/planes/f15c/f15c.tail.json `number`: F-15C 802 of 133 Squadron), so every screen shows the jet the player sees",
     "max_takeoff_kg": "68,000 lb",
-    "allowed": "station 0 is the pair of conformal tanks, a load option (no pylon); 2 and 8 the wing pylons, 1 and 9 their missile rails; 3, 4, 6, 7 the fuselage missile stations (on the tanks when they are on); 5 the centreline. Each store by the source that shows it on a single-seat F-15C: research/f15baz.md §2.3",
+    "allowed": "station 0 is the pair of conformal tanks, a load option (no pylon); 2 and 8 the wing pylons, 1 and 9 their missile rails; 3, 4, 6, 7 the fuselage missile stations (on the tanks when they are on); 5 the centreline. Each store by the source that shows it on a single-seat F-15C, but the GBU-31(V)3, shown on two-seat jet 986 (its single-seat carriage and the centreline inferred: the GBU-31's stations): research/f15baz.md §2.3",
     "lateral_limit_kgm": "7,000 ft-lb of lateral asymmetry: spin resistant below it (TO 1F-15A-1 p. 5-9); a warning, not a refusal"
   },
   "footnotes": {

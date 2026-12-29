@@ -374,6 +374,14 @@ impl Fm {
         }
     }
 
+    /// Ours: `kg` aboard, the tanks' capacity kept (the original model has one total: [`Self::set_fuel`]).
+    pub fn set_fuel_aboard(&mut self, kg: f32) {
+        match self {
+            Fm::Original(a) => a.set_fuel(kg),
+            Fm::SixDof(s) => s.set_fuel_aboard(kg),
+        }
+    }
+
     /// Ours (air refuelling): `kg` more fuel, up to the tanks' capacity (kept).
     pub fn add_fuel(&mut self, kg: f32) {
         match self {

@@ -19,6 +19,7 @@ const Raid := preload("raid.gd")
 const TrainingRange := preload("range.gd")
 const CampaignDay := preload("campaign_day.gd")
 const Tanker := preload("res://shared/ai/tanker.gd")
+const LB_KG := 0.45359237
 const Aggressor := preload("res://shared/ai/aggressor.gd")
 const Card := preload("card.gd")
 const FlightUi := preload("flight_ui.gd")
@@ -198,6 +199,8 @@ var _tanker_spec := {}
 ## on the Ra'am's radios a jammed line is heard garbled unless anti-jam is on (IafUfc set_level "jam"). True until set.
 var _comms_jam := false
 var _tanker_tried := false
+var _campaign := false  # a campaign day's flight
+var _cue_next := 0.0
 ## A lesson's aggressor round (the compiled sim.aggressor, data-formats.md §5; docs/ai.md §26): started once the jet
 ## flies into its area ("fight's on", IafAggressor.fights_on); {} none, or started.
 var _aggressor_spec := {}
@@ -360,6 +363,7 @@ func _ready() -> void:
 		if sim.get("range") is Dictionary:
 			add_child(TrainingRange.new(host, sim.range, bool(sim.get("range_threats", false))))  # data-formats.md §5.2
 		if sim.get("campaign") is Dictionary:
+			_campaign = true
 			add_child(CampaignDay.new(host, sim.campaign, plane))  # a campaign day's end (campaign-plan.md §7.4)
 	if not rules.is_empty():
 		trainer = ClassDB.instantiate("IafTraining")
@@ -926,6 +930,24 @@ func _fights_on() -> void:
 		push_warning("training: the aggressor round did not start")
 
 
+## A campaign day's player coming to the tanker on the way home without the fuel to land: the controller's vector to the
+## tanker, unasked, once (IafAwacs.tanker_cue, docs/ai.md §24.2); not while the tanker has the jet in its queue.
+func _tanker_cue() -> void:
+	var t := _tanker()
+	var r: Node = host.get("radio")
+	if not _campaign or t == null or host.flight == null or float(host._sim_time) < _cue_next:
+		return
+	_cue_next = float(host._sim_time) + 1.0
+	if r == null or r.awacs == null:
+		return
+	var a: Dictionary = r.awacs_ask()
+	if not a.has("home") or t.tk.receivers().has(t._player_id()):
+		return
+	if r.awacs.tanker_cue(a.player, a.home, t.ent.world, float(host.flight.state().fuel_lbs) * LB_KG):
+		r.awacs_answer("vector_tanker")
+		host._log_event(host._log_st, {"event": "radio", "call": "awacs", "answer": "tanker_cue"})
+
+
 ## The flight's tanker (shared/ai/tanker.gd), null when it has none.
 func _tanker() -> Node:
 	return host.get("tanker")
@@ -1057,6 +1079,7 @@ func _process(delta: float) -> void:
 	_throttle_step()
 	_sync_switches()
 	_place_tanker()
+	_tanker_cue()
 	_fights_on()
 	var changed: bool = card.update()
 	var tanker: bool = host.tanker != null

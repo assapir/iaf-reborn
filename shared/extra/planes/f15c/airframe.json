@@ -41,7 +41,7 @@
   "weapons": {
     "modern": "always",
     "release_order": "CGEDFBH",
-    "loads": {"1002": [2, "AI"], "1003": [1, "BEH"]},
+    "loads": {"1002": [2, "AI"], "1003": [1, "BEH"], "1004": [1, "BEH"]},
     "waived_needs": ["!tank"],
     "single_release": true
   },

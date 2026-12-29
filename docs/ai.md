@@ -589,7 +589,7 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
     leader 20 m off where its last tick's position and velocity put it (a new leader after a promotion) gives no
     acceleration that tick.
   - A wingman in the air more than 6 km from its slot flies at the slot point instead (the flight layer's steer, 3 g,
-    its leader's speed plus 60 m/s, at least 260 m/s; `REJOIN` in `flight.rs`) until within 3 km, each jet at its own
+    its leader's speed plus 60 m/s, at least 260 m/s, above 270 m/s at most military power; `REJOIN` in `flight.rs`) until within 3 km, each jet at its own
     slot (#4 does not fly on a rejoining #3). Far out, the slot loop's capped spring
     only matches the leader's velocity: on a lead circling at 30° of bank, wingmen 17 km off after a SAM defence flew a
     parallel circle for ten minutes (test_four_ship, 20 Nov 2026).
@@ -2726,7 +2726,7 @@ BRAA relative to the specified FRIENDLY aircraft"[^brevity]), since the sim has 
 | Declare | "Inquiry as to the ID of specified track(s)"; CLEAN among its answers | the player's radar's locked track: "Kidon 1, hostile." / "bogey." / "friendly."; a track the sensor does not see: "Kidon 1, clean." Off without a lock: "Lock a target to ask for its identity" |
 | Vector to target | VECTOR: "Alter heading to indicated" | "Kidon 1, vector 040, 25 miles, target.": Scramble's task target (its nearest, as the task call), else the nearest hostile group; none: clean |
 | Vector home | HOME PLATE: "Home airfield or ship" | "Kidon 1, vector 220, 60 miles, home plate.": the flight's home base |
-| Vector to tanker | | "Kidon 1, vector 130, 40 miles, tanker.": the nearest friendly tanker (§25: an entity marked `tanker`); with none on the flight the line is off: "No tanker in the air" |
+| Vector to tanker | | "Kidon 1, vector 130, 40 miles, tanker.": the nearest friendly tanker (§25: an entity marked `tanker`); with none on the flight the line is off: "No tanker in the air". Also said unasked, once, on a campaign day (`awacs::TankerCue`): the player is on the way home, 100 km short of the tanker or nearer home, and its fuel does not cover the way home at the leg's own fuel per kilometre with 800 kg left; never while the tanker has the jet in its queue |
 | Check in | a plain-language call: the pilot joins the controller's net | "Kidon 1, radar contact.": the pilot joins the controller's net (a training lesson grades it first of the requests, modern-iaf/docs/training.md §16.9) |
 | Judy | JUDY: "Aircrew has taken control of the intercept and only requires situation awareness information"[^brevity] | "Kidon 1, copy.": the hand-off of the intercept to the pilot; never refused but with the Eitam lost |
 
@@ -2899,13 +2899,17 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
   telescope's inner limit by 1.5 m or 5° above the upper elevation. After a disconnect the receiver goes back to
   pre-contact to be cleared again. The PDLs: one lamp a row, a step each 2.5° of elevation and 0.9 m of telescope.
 - **The wingmen:** the lead's "refuel" (`Flight::command`) marks each AI jet addressed; the host asks the tanker for
-  each in its number's order and hands it its station every frame (`Flight::set_refuel`, `Tanker::slot`): the left
+  each, the one with the least fuel first (by 250 kg, among equals the lowest number), and hands it its station every frame (`Flight::set_refuel`, `Tanker::slot`): the left
   wing while it waits (observation), pre-contact, the contact position (moving there from pre-contact at 2.5 kt, research §4), the right
   wing once done. The jet flies the slot loop on the tanker as its leader, with the station's own gains
   (`Autopilot::precise`, `SLOT_PRECISE`): the slot's own velocity and acceleration are flown with, and the lift answers
   the error 0.9 s ahead, as late as the jet's g follows its command. A jet turning back to the tanker keeps the
   tanker's speed (`Autopilot::to_tanker`).
   A trim takes out a height error that stays, and slow frames roll more gently.
+  A jet already sent home for its fuel takes it too, until its gear is down.
+  On the way out it fills its tanks. On the way home (300 km or more nearer home than it has been, inferred) it takes
+  fuel up to twice the joker's margin over its bingo (`flight::refuel_room`; 4,100 kg at 650 km), so the last in the
+  queue gets its turn in time.
   Once every wingman sent is done, all are let go together and rejoin the flight. A jet that has come within 20 NM of the
   tanker and flies 20 NM away again leaves its queue.
 - **The way to a station** (`Guide`, every figure inferred): the slot is a point that starts at the jet and moves to the
@@ -2919,8 +2923,11 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
   the wing stations are 29 m apart, and their guides keep the jets apart. Tests:
   `crates/iaf-ai/tests/refuel.rs` (a 6-DoF Sufa from 2 km behind to full, the contact held into the tanker's turn; a
   four-ship from its fingertip, each to full, never nearer than 12 m), `crates/iaf-ai/tests/refuel_queue.rs` (the
-  four-ship from many starts round the track: the five jets, light and heavy, the game's winds, 60 to 4 frames a
+  four-ship from many starts round the track: the five jets, light and with the campaign's strike
+  loads and full external tanks, the game's winds, 60 to 4 frames a
   second, uneven ones and hitches; each settles inside its 300 s turn, 99 in 100 within 270 s;
+  over 300 starts all are full: a loaded F-15I, at four frames a second and in hitches, is twice shaken off the boom as
+  the tanker rolls into its turn and connects again, and a Baz 11 km off flying away once takes its turn last;
   `REFUEL_STARTS` sets how many),
   `modern-iaf/tests/test_air_refuel.gd` (the four-ship).
 - **The recording** (`tanker.gd _record`): the boom operator's calls to the player's jet go into the flight's recording

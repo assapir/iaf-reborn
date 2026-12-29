@@ -338,9 +338,69 @@ pub fn answer(sensor: Sensor, req: Request, ask: &Ask, contacts: &[Contact]) -> 
     }
 }
 
+/// The controller's unasked vector to the tanker (docs/ai.md §24.2): said once to a player on the way home who
+/// comes to the tanker without the fuel to land.
+#[derive(Clone, Debug, Default)]
+pub struct TankerCue {
+    /// The homeward leg's start: the farthest from home, or the last refuelling: (to home, m; fuel, kg).
+    from: Option<(f64, f32)>,
+    /// The fuel at the last step, kg.
+    fuel: f32,
+    /// The farthest from home so far, m.
+    far: f64,
+    said: bool,
+}
+
+/// The call comes this far short of the tanker, m (inferred: about seven minutes' flight, the time to turn to it).
+const AHEAD_M: f64 = 100_000.0;
+/// The homeward leg's fuel per metre counts from this much flown, m (inferred).
+const BURN_M: f64 = 100_000.0;
+
+impl TankerCue {
+    /// The player at `player` with `fuel` kg, home at `home`, the tanker at `tanker`: true once, when the call is due.
+    /// The fuel to land: the leg's own fuel per metre to home and the wingmen's reserve ([`crate::flight::RESERVE_KG`]).
+    pub fn step(&mut self, player: Vec3, home: Vec3, tanker: Vec3, fuel: f32) -> bool {
+        let to_home = flat(player, home);
+        let refuelled = fuel > self.fuel + 1.0;
+        (self.fuel, self.far) = (fuel, self.far.max(to_home));
+        let from = match self.from {
+            Some(f) if to_home <= f.0 && !refuelled => f,
+            _ => *self.from.insert((to_home, fuel)),
+        };
+        let (flown, line) = (from.0 - to_home, flat(tanker, home));
+        if self.said || flown < BURN_M || self.far < line || to_home > line + AHEAD_M {
+            return false;
+        }
+        let need = f64::from(from.1 - fuel) / flown * to_home + f64::from(crate::flight::RESERVE_KG);
+        self.said = f64::from(fuel) < need;
+        self.said
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A leg home along the x axis from 1,600 km at 2.5 kg/km past a tanker 650 km out, `add` kg taken on there: where
+    /// (km from home) the call comes.
+    fn homeward(fuel: f32, add: f32) -> Vec<i32> {
+        let mut cue = TankerCue::default();
+        let at = |km: i32| Vec3::new(f64::from(km) * 1000.0, 0.0, 7600.0);
+        // The way out: no call.
+        let out = (0..1600).filter(|&km| cue.step(at(km), at(0), at(650), fuel + (1600 - km) as f32)).count();
+        assert_eq!(out, 0);
+        let kg = |km: i32| fuel - (1600 - km) as f32 * 2.5 + if km < 650 { add } else { 0.0 };
+        (0..1600).rev().filter(|&km| cue.step(at(km), at(0), at(650), kg(km))).collect()
+    }
+
+    #[test]
+    fn a_player_coming_to_the_tanker_without_the_fuel_to_land_is_called_once() {
+        // 1,550 kg at 100 km short of the tanker, 2,675 needed: once, there; none after a full refuelling.
+        assert_eq!(homeward(3675.0, 0.0), [750]);
+        assert_eq!(homeward(3675.0, 3000.0), [750]);
+        // With the fuel to land: none.
+        assert!(homeward(5000.0, 0.0).is_empty());
+    }
 
     const NM: f64 = 1852.0;
 

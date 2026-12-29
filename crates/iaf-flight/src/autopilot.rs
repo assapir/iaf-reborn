@@ -2292,6 +2292,8 @@ pub struct Autopilot {
     /// PopupRelease's PullG condition `5da190` (+0xc40): the last |pitch − 45°|, −1 from the manager's ctor and never
     /// reset by Init (quirk: stale on a second popup).
     popup_prev: f32,
+    /// The first waypoint's planned time while a released take-off runs ([`Autopilot::release_takeoff`] clears it).
+    pub first_eta: Option<f64>,
     /// Current waypoint index (brain +0x88).
     pub wp_index: usize,
     /// Landed once (brain / controller +0xe0).
@@ -2480,6 +2482,7 @@ impl Autopilot {
             target: None,
             nose_on: false,
             popup_prev: -1.0,
+            first_eta: None,
             wp_index: 0,
             landed: false,
             airborne: false,
@@ -2648,6 +2651,12 @@ impl Autopilot {
         let held = if ours(mode) && ours(old) { 0.0 } else { 0.5 };
         self.next_tick = now + held;
         let v = ac.ap_view();
+        if mode == 7
+            && let Some(t) = self.first_eta.take()
+            && let Some(w) = self.route.first_mut()
+        {
+            w.t = t;
+        }
         self.lp = match mode {
             7 => Loop::Nav { f: None, idx: self.wp_index },
             MODE_GO_HOME => self.go_home(&v, now),

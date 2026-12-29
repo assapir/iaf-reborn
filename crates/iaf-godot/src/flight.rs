@@ -715,6 +715,14 @@ impl IafFlight {
         }
     }
 
+    /// Ours (tests): `kg` aboard, the tanks' capacity kept.
+    #[func]
+    fn set_fuel_aboard(&mut self, kg: f64) {
+        if let Some(ac) = &mut self.aircraft {
+            ac.set_fuel_aboard(kg as f32);
+        }
+    }
+
     /// Ours (Modern IAF's air refuelling, shared/ai/tanker.gd): `kg` more fuel, up to the tanks' capacity.
     #[func]
     fn add_fuel(&mut self, kg: f64) {

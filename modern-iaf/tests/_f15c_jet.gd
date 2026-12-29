@@ -4,9 +4,9 @@ extends RefCounted
 const UNIT := 4  # the unit record f15c's number (modern-iaf/data/db/units/f15c.json)
 
 
-## Epic Fury on a defensive day, found by its seed, planned for the Hangar's Baz: the pick is a CAP four-ship of its
-## squadrons. Returns the day ({} none found).
-static func campaign_day(s: Node, terrain: String) -> Dictionary:
+## Epic Fury on a defensive day (else a day with a strike), found by its seed, planned for the Hangar's Baz: the pick is
+## a CAP (strike) four-ship of its squadrons. Returns the day ({} none found).
+static func campaign_day(s: Node, terrain: String, defensive := true, fits := Callable()) -> Dictionary:
 	var db: String = s.records_db()
 	var pilot: int = s.pilot()
 	for seed in 60:
@@ -18,8 +18,12 @@ static func campaign_day(s: Node, terrain: String) -> Dictionary:
 		war.day = 2
 		IafCampaign.set_state(db, pilot, "epic_fury", JSON.stringify(war))
 		var day = JSON.parse_string(IafCampaign.day(db, pilot, "epic_fury", "f15c", terrain))
-		if day is Dictionary and bool(day.get("defensive", false)):
-			return day
+		if not day is Dictionary or bool(day.get("defensive", false)) != defensive:
+			continue
+		for p in day.packages:
+			for f in p.flights:
+				if f.picked and f.unit == "f15c" and (not fits.is_valid() or fits.call(day, p)):
+					return day
 	return {}
 
 

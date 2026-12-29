@@ -11,11 +11,11 @@ The jet has nine stations in the sim, numbered from the left wing. The flight ma
   fill: (_, y) => if calc.even(y) { paper },
   table.header([*Station*], [*Place*], [*Stores*]),
   [1, 9], [Rails of the wing pylons], [Two Python 5 or two Python 4 on each],
-  [2, 8], [Wing pylons], [A 610-gallon tank or a GBU-31],
+  [2, 8], [Wing pylons], [A 610-gallon tank, a GBU-31 or a GBU-31(V)3],
   [3, 7], [Fuselage, rear], [An AIM-120 or an AIM-7M],
   [4], [Fuselage, left forward], [An AIM-120, an AIM-7M, or the EL/L-8222 pod with the conformal tanks],
   [6], [Fuselage, right forward], [An AIM-120 or an AIM-7M],
-  [5], [Centreline], [A 610-gallon tank or a GBU-31],
+  [5], [Centreline], [A 610-gallon tank, a GBU-31 or a GBU-31(V)3],
 )
 The gun has 940 rounds. The conformal tanks (#term("CFT")) are a choice of the load; the fuselage missiles then hang on them. Photographs show the missiles, the bomb and the pod on Israeli F-15s#twz-photos. The AIM-7 may be fired with tanks aboard#to[page 5-8A]. The limits of a load are in @limits-weight.
 

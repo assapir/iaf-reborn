@@ -31,6 +31,23 @@ pub const RESERVE_KG: f32 = 800.0;
 pub const KG_PER_KM: f32 = 2.0;
 /// Joker = bingo + this, kg.
 pub const JOKER_KG: f32 = 1000.0;
+/// A jet this much nearer home than it has been is on its way home, m (inferred: past the tanker's track, 150 km long).
+const HOMEWARD_M: f64 = 300_000.0;
+
+/// The fuel a wingman takes at the tanker, kg: `room`, its tanks' room, on the way out; on the way home (`to_home` m
+/// from it, `far` m the farthest it has been) no more than to be twice the joker's margin over bingo, so the jets
+/// behind it get their turn while they still have fuel.
+pub fn refuel_room(room: f32, fuel_kg: f32, to_home: f64, far: f64) -> f32 {
+    if far - to_home < HOMEWARD_M {
+        return room;
+    }
+    room.min(bingo(to_home) + 2.0 * JOKER_KG - fuel_kg).max(0.0)
+}
+
+/// Bingo `to_home` m from home, kg.
+fn bingo(to_home: f64) -> f32 {
+    RESERVE_KG + KG_PER_KM * to_home as f32 / 1000.0
+}
 /// The landing sequence: one wingman sent home this long after the one before, s.
 pub const RELEASE_S: f64 = 20.0;
 /// Going home, each jet keeps this long behind the jet ahead of it on the way to the lineup, s (inferred: jets in a
@@ -151,6 +168,11 @@ const SPLASH_S: f64 = 3.0;
 /// spring only matches the leader's velocity that far out: on a lead circling at 30° of bank, wingmen 17 km off flew
 /// a parallel circle for ten minutes (test_four_ship, 20 Nov 2026; inferred figures).
 const REJOIN: (f32, f32, f32, f32) = (6_000.0, 3_000.0, 3.0, 60.0);
+/// The far rejoin above `.0` m/s: throttle at most `.1` (military), the afterburner only up to that speed. With it all the
+/// way behind a lead at 1,000 km/h, the last of a loaded Baz four-ship came to the tanker 650 km out with half its
+/// lead's fuel (`tests/lead.rs`, 28 Dec 2026); without it at all, a jet just off the runway stalled. (Inferred: at 260
+/// and 280 m/s Ramon's wingmen came home up to 81 s apart, over the 75 s of `tests/four_ship.rs`.)
+const REJOIN_MIL: (f32, f32) = (270.0, 0.74);
 /// An AI jet reports an AWACS contact inside its radar's reach, m, and this far off its nose, deg (a fighter radar's
 /// 40 NM and ±60°).
 const RADAR: (f64, f64) = (74_000.0, 60.0);
@@ -400,6 +422,8 @@ pub struct Member {
     pub engine_on: bool,
     pub fuel_kg: f32,
     pub bingo_kg: f32,
+    /// From home now and the farthest so far, m.
+    home_m: (f64, f64),
     /// The current waypoint and its action (7: land).
     pub wp_index: usize,
     pub wp_action: i32,
@@ -782,6 +806,7 @@ impl Flight {
             engine_on: fm.engine_on(),
             fuel_kg: fm.state().fuel_kg,
             bingo_kg: RESERVE_KG,
+            home_m: (0.0, 0.0),
             wp_index: ap.wp_index,
             wp_action: 0,
             slot: [0.0; 3],
@@ -848,7 +873,10 @@ impl Flight {
         let Some(m) = self.members.iter_mut().find(|m| m.number == number && !m.ai) else { return false };
         m.piloted = on;
         if on {
+            // The take-off starts now; the route keeps its planned times.
+            let eta = ap.route.first().map(|w| w.t);
             ap.release_takeoff(0.0);
+            ap.first_eta = eta;
         }
         true
     }
@@ -1584,6 +1612,12 @@ impl Flight {
         m.refuel = station;
     }
 
+    /// The fuel AI jet `n` takes at the tanker, kg, with `room` in its tanks ([`refuel_room`]).
+    pub fn refuel_room(&self, n: u8, room: f32) -> f32 {
+        let m = self.members.iter().find(|m| m.number == n);
+        m.map_or(room, |m| refuel_room(room, m.fuel_kg, m.home_m.0, m.home_m.1))
+    }
+
     /// A radio command (design §4) to `to`: 0 the flight, 5 the element (#3, #4), 2..4 one wingman. Returns false for
     /// an unknown command or nobody to take it; the answers come as calls. "close_up" / "spread_out" to the flight
     /// take the close shapes one step of [`CLOSE_STEPS`] in or out; "unable" at the last step, in line abreast or
@@ -1647,9 +1681,10 @@ impl Flight {
                 "low" | "high" if to == 0 && flying => "ack",
                 // To the tanker (the host asks for each in turn, tanker.rs): it flies the tanker's stations once the
                 // host gives them (set_refuel).
-                // (A jet going home for its fuel may refuel: the end of its refuelling ends that RTB, set_refuel.)
-                "refuel" if flying && !m.released => {
-                    m.refuelling = true;
+                // (A jet going home for its fuel may refuel, also one already sent on its way, until its landing
+                // pattern: the end of its refuelling ends that RTB, set_refuel.)
+                "refuel" if flying && !(m.released && m.v.gear_down) => {
+                    (m.refuelling, m.released) = (true, false);
                     "ack"
                 }
                 "close_up" | "spread_out" if step.is_some() && flying => "ack",
@@ -1885,7 +1920,8 @@ impl Flight {
                 let far = if m.rejoining { REJOIN.1 } else { REJOIN.0 };
                 if m.slot_error > far && m.airborne && !m.v.on_ground && !m.v.gear_down {
                     let speed = (ld.vel.length() as f32 + REJOIN.3).max(DEFEND_SPEED);
-                    rejoin = Some(Steer { to: s, g: REJOIN.2, speed, thr_max: 1.0, fighter: false });
+                    let thr_max = if m.v.speed < REJOIN_MIL.0 { 1.0 } else { REJOIN_MIL.1 };
+                    rejoin = Some(Steer { to: s, g: REJOIN.2, speed, thr_max, fighter: false });
                 }
             }
             if !m.flown() {
@@ -1896,7 +1932,9 @@ impl Flight {
             m.lead_striking = lead_striking && i != self.lead;
             m.cleared = self.cleared;
             m.ahead_moved = ahead_moved;
-            m.bingo_kg = RESERVE_KG + KG_PER_KM * home.map_or(0.0, |h| flat(h, m.v.pos) as f32 / 1000.0);
+            let to_home = home.map_or(0.0, |h| flat(h, m.v.pos));
+            m.home_m = (to_home, m.home_m.1.max(to_home));
+            m.bingo_kg = bingo(to_home);
             if !m.alive || m.rtb || m.released {
                 m.end_order();
             }

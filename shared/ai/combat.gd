@@ -256,10 +256,15 @@ func _setup_aircraft(ent: Dictionary, obj: Dictionary, db, now: float, given: Ar
 		u.stores.on_change = host.runtime.store.stored.bind(ent.key)  # its loaded pylons, for the AI's bandits
 	u.stores.player = false
 	u.stores.weight_fix = bool(Settings.better.get("fix_stores_weight", false))  # as the player's (docs/weapons.md §2.5)
-	u.stores.setup(
-		load, db, AircraftModel.load_descriptor(String(ent.pilot.plane)), PlayerWeapons._pilon_of, int(ent.type_code)
+	var desc: Dictionary = Stores.with_cft(
+		AircraftModel.load_descriptor(String(ent.pilot.plane)), ai.wears_cft(ent.pilot)
 	)
+	u.stores.setup(load, db, desc, PlayerWeapons._pilon_of, int(ent.type_code))
 	_push_stores(u)
+	# Modern IAF: its external tanks are full at the start, as the player's (player_weapons.gd); a jet handed over keeps
+	# its fuel.
+	if Settings.new_ai() and given.is_empty() and u.pilot.get("flight") != null:
+		u.pilot.flight.set_fuel_capacity(u.stores.tank_fuel, u.stores.tank_fuel_centre)
 	if ent.get("node") is Node3D:
 		var att := PlayerWeapons.attach_stores(u.stores, ent.node)
 		u.store_nodes = att.nodes
@@ -307,6 +312,15 @@ func _armed(ent: Dictionary, load: Array) -> Array:
 	if not armed.has(ent):
 		return load
 	return PlayerWeapons._armed(load, ent, n)
+
+
+## Ours (ai_flights.gd `flight_in_air`): the jet `ent`'s new flight model with its stores and its external tanks full,
+## as at its start.
+func refit(ent: Dictionary) -> void:
+	var u: Unit = units.get(ent.key)
+	if u != null and u.stores != null:
+		_push_stores(u)
+		u.pilot.flight.set_fuel_capacity(u.stores.tank_fuel, u.stores.tank_fuel_centre)
 
 
 ## The stores' weight and drag on the AI jet's flight model (S+0x424 / 0x42c / 0x428, as the player's).

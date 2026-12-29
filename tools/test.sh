@@ -39,7 +39,7 @@ for t in modern-iaf/tests/test_*.gd; do
 	# A scripted pilot acts once a frame, and the big fight's outcome hangs on the time step: each is flown at a fixed
 	# frame time (each test's header).
 	fixed=()
-	[[ $t == */test_card_landing.gd || $t == */test_checklist_card.gd || $t == */test_radar_cold.gd || $t == */test_formation_lessons.gd || $t == */test_lessons_navigation.gd || $t == */test_campaign_sortie.gd || $t == */test_guided_bombs.gd ]] &&
+	[[ $t == */test_card_landing.gd || $t == */test_checklist_card.gd || $t == */test_radar_cold.gd || $t == */test_formation_lessons.gd || $t == */test_lessons_navigation.gd || $t == */test_campaign_sortie.gd || $t == */test_tanker_cue.gd || $t == */test_guided_bombs.gd ]] &&
 		fixed=(--fixed-fps 60)
 	[[ $t == */test_big_fight.gd ]] && fixed=(--fixed-fps 30)
 	# A campaign day's whole sortie flies about 4 hours at x4 (its header): its own limit.

@@ -1208,6 +1208,11 @@ impl SixDof {
         self.tanks.fill(self.tanks.total() + kg.max(0.0) as f64 / LB);
     }
 
+    /// Ours: `kg` aboard in the tanks as they are (the capacity kept, unlike [`Self::set_fuel`]).
+    pub fn set_fuel_aboard(&mut self, kg: f32) {
+        self.tanks.fill(kg as f64 / LB);
+    }
+
     /// External tanks at the start, as `Aircraft::set_fuel_capacity` (FUN_005a8980 then the start's fill): the
     /// maximum = the internal fuel + `extra_kg`, filled; `centre_kg` of it in the centreline tank (ours, the EXT CTR
     /// gauge's), the rest in the wing tanks.

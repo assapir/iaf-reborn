@@ -143,6 +143,7 @@ func _player_side() -> int:
 
 ## Receiver `id` (the flight's number: the player's, or an AI wingman's) asks to refuel: the tanker's answer said.
 func request(id: int) -> void:
+	_reached.erase(id)  # a new visit: the way to it again, from beyond LEAVE_M
 	_events([tk.request(id)])
 
 
@@ -218,12 +219,14 @@ func _shot_down() -> void:
 	queue_free()
 
 
-## The AI wingmen IafAi sent to the tanker (state refuelling) ask in their number's order, once.
+## The AI wingmen IafAi sent to the tanker (state refuelling) ask once, the one with the least fuel first (by 250 kg;
+## among equals the lowest number).
 func _ai_requests(ai, fa) -> void:
-	for m in ai._ai_members:
+	var order: Array = ai._ai_members.filter(func(m): return not m[1].player)
+	var rank := func(m): return [int(float(fa.state(int(m[0])).get("fuel_kg", 0.0)) / 250.0), int(m[0])]
+	order.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
+	for m in order:
 		var n := int(m[0])
-		if m[1].player:
-			continue
 		var on: bool = int(m[1].state) < 3 and bool(fa.state(n).get("refuelling", false))
 		if on and not _asked.has(n):
 			_asked[n] = true
@@ -281,7 +284,8 @@ func _receiver(id: int, ai, delta: float) -> Dictionary:
 	var rc := _receptacle_of(m[1])
 	if rc == Vector3.INF:
 		return {}
-	return _rx(id, p.state(), rc, true, p.flight.fuel_room(), false)  # an AI jet opens its door as it goes in
+	var room: float = ai.flight_ai.refuel_room(id, p.flight.fuel_room())
+	return _rx(id, p.state(), rc, true, room, false)  # an AI jet opens its door as it goes in
 
 
 ## The AI receivers' doors drawn open while the tanker knows them (an AI jet opens its door as it goes in: _receiver),

@@ -4,7 +4,9 @@
 #   load (Scramble: Fly off) and by the flight call; the conformal tanks are off by default;
 # - Scramble flies in the Baz in the air, on Tel Nof's runway and cold in its shelter;
 # - the Tel Nof tower answers a start-up call by its name;
-# - a campaign CAP day of 133 Squadron: its row, its briefing, its flight, the day resolved, its debrief.
+# - a campaign CAP day of 133 Squadron: its row, its briefing, its flight, the day resolved, its debrief;
+# - a strike day: its row, the load, the briefing, and the four-ship cold at Tel Nof with the GBU-31s and the conformal
+#   tanks on every jet.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_sim_baz_missions.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -16,6 +18,7 @@ const REFUSED := '{"1": {"id": "python-5", "count": 2}, "4": "ell-8222"}'
 
 var fe: Control
 var fly_gd: GDScript
+var page: GDScript  # the campaign's screen (_campaign)
 
 
 func run() -> void:
@@ -38,6 +41,7 @@ func run() -> void:
 	for start in ["air", "runway", "ground"]:
 		await _scramble(start)
 	await _campaign()
+	await _strike()
 	s.pilot_name = ""
 
 
@@ -143,7 +147,7 @@ func _campaign() -> void:
 	var db: String = s.records_db()
 	var pilot: int = s.pilot()
 	await _front_end()
-	var page: GDScript = load("res://menu/campaign_page.gd")
+	page = load("res://menu/campaign_page.gd")
 	var day := Baz.campaign_day(s, page._terrain())
 	check(not day.is_empty(), "a defensive day with a Baz four-ship")
 	if day.is_empty():
@@ -196,3 +200,50 @@ func _campaign() -> void:
 		await frames(3)
 		check(fe.page == "debrief" and _b("BackMissions") != null, "%s: the debrief opens" % lang)
 	IafCampaign.forget(db, pilot, CID)
+
+
+func _strike() -> void:
+	var s := settings()
+	if not s.has_converted("terrain/iran/meta.json"):
+		return  # said by _campaign
+	var db: String = s.records_db()
+	await _front_end()
+	var day := Baz.campaign_day(s, page._terrain(), false)
+	check(not day.is_empty(), "a strike day with a Baz four-ship picked")
+	if day.is_empty():
+		return
+	for p in day.packages:
+		for f in p.flights:
+			if f.picked:
+				check(f.pickable and String(f.load[0][0]).begins_with("GBU-31"), "its load listed (%s)" % [f.load])
+	for lang in ["en", "he"]:
+		s.language = lang
+		fe.show_page("campaign_day")
+		await frames(3)
+		check(_b("Fly") != null and not _b("Fly").disabled, "%s: the strike day, Fly on" % lang)
+		_b("Briefing").pressed.emit()
+		await frames(3)
+		check(fe.page == "mission" and str(fe.missions[0].start.base) == "Tel Nof", "%s: its briefing" % lang)
+	s.language = "en"
+	check(fly_gd.prepare(s.CAMPAIGN_MENU_ID), "the flight call takes the strike")
+	check(s.arm_cft, "with the conformal tanks")
+	var tv: Node = await start_mission(s.CAMPAIGN_MENU_ID)
+	await frames(20)
+	check(tv.flight.state().on_ground and str(tv.player.get("plane", "")) == "f15c", "in the Baz, on the ground")
+	var hung := range(9).map(func(i): return str(tv.weapons.stores.name_of(i)))
+	check(hung.filter(func(n): return n in ["GBU-31", "BLU109"]).size() == 3, "three bombs hang (%s)" % [hung])
+	var full: float = tv.flight.state().fuel_lbs
+	var mates := 0
+	for m in tv.ai.flight_members():
+		var ent: Dictionary = m[1]
+		if ent == tv.runtime.player_entity() or not ent.has("pilot"):
+			continue
+		mates += 1
+		var lbs: float = ent.pilot.flight.state().fuel_lbs
+		check(
+			full > 20000.0 and absf(lbs - full) < 500.0, "#%d has the tanks' fuel (%.0f, %.0f lb)" % [m[0], lbs, full]
+		)
+	check(mates == 3, "three AI Baz beside it (%d)" % mates)
+	tv.queue_free()
+	await frames(5)
+	IafCampaign.forget(db, s.pilot(), CID)

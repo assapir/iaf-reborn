@@ -1080,6 +1080,14 @@ func awacs_request(id: String, pilot_line := "") -> Array:
 	var cs := formation_name(_player_ent())
 	say("PILOT_CALL", ["EITAM_P", cs + "_P", "REQ_AWX_" + id.to_upper()], [], false, pilot_line)
 	play_wav("radio_gap.ogg")
+	return awacs_answer(id)
+
+
+## The controller's answer to request `id` said (awacs_request's), also unasked: the vector to the tanker for a player
+## short of fuel (modern-iaf/flight/sim_flight.gd `_tanker_cue`).
+func awacs_answer(id: String) -> Array:
+	if awacs_refusal(id) != "":
+		return []
 	var a: Dictionary = awacs.answer(id, awacs_ask(), awacs_contacts())
 	var out := []
 	for l in a.get("lines", []):
