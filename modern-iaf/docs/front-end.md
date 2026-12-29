@@ -1395,7 +1395,7 @@ Arming and Fly stay as above. The texts are the lesson file's, for the jet ([tra
 ## 11. The crash page
 
 Every failure the sim cannot go on from ends on one page, never in an empty world or a loading screen that never ends
-(the user, 2026-11-10: "every error is a crash"). `Settings.crash(what, step)` (`modern-iaf/sim_settings.gd`) opens
+(the user, 2026-11-10: "every error is a crash"). `Settings.crash(what, step, source)` (`modern-iaf/sim_settings.gd`) opens
 it over everything, on its own canvas layer, and pauses the game under it. The log gets `crash: <what> (loading step
 <step>)`; a flight's start then stops building, and its last line is `loading: stopped at <step> by the crash page`.
 A scripted start (`tests/godot/base.gd` `start_mission`) fails at once with `RESULT FAIL` (2026-11-11: a bench whose
@@ -1434,6 +1434,9 @@ What opens the crash page:
 | a shader in use that did not compile, or a shader error in the log, after the first 10 frames | `Settings.flight_drawn` (§11.1) |
 | a mission the compiled list lacks | `flight/fly.gd start` |
 | the terrain's `meta.json` missing | `shared/terrain/terrain.gd` |
+
+An engine error counts also when the engine recovers from it. A sound device that goes away on Windows while a flight
+starts is one (`WASAPI: GetBufferSize error`; Godot[^wasapi] then opens the device again).
 
 The original game keeps its behaviour: there `Settings.crash` does nothing more than the error already in the log.
 
@@ -1714,3 +1717,5 @@ two configurations' Iris Xe frame times (§14.1). Before the first flight the pa
 |---|---|---|
 | Graphics with the pane on Buildings and trees | ![Settings, the pane](pictures/front-end/prefs_about_en.webp) | ![Settings, the pane, Hebrew](pictures/front-end/prefs_about_he.webp) |
 | a search | ![Settings, a search](pictures/front-end/prefs_search_en.webp) | ![Settings, a search, Hebrew](pictures/front-end/prefs_search_he.webp) |
+
+[^wasapi]: Godot 4.7.2, `thread_func` in [drivers/wasapi/audio_driver_wasapi.cpp](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/wasapi/audio_driver_wasapi.cpp).

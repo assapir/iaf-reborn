@@ -126,11 +126,14 @@ fn kept_downloads_are_never_fetched_again() {
     // and a stand-in is a damaged zip, so its own download follows; a sound one is packed with no network
     // (iaf_tools::thirdparty's `a_new_pack_reuses_the_kept_zip`).
     for m in thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter()) {
-        kept(&a.join(thirdparty::AMBIENTCG_SOURCE), &format!("{}_2K-JPG.zip", m.id), m.sha256, 1);
+        kept(&a.join(thirdparty::AMBIENTCG_SOURCE), &format!("{}_2K-JPG.zip", m.id), m.sha256, m.bytes);
     }
     assert_eq!(textures.len(), 1);
     iaf_setup::run(&textures, &ctx, &|_| true, &Quiet, &AtomicBool::new(false));
     let calls = std::fs::read_to_string(&log).unwrap();
-    assert!(calls.lines().count() == 1 && calls.contains("_2K-JPG.zip.part") && !calls.contains("-sI"), "{calls}");
+    // The first zip's own download and its five more tries: no other file, no question to the server.
+    let first = calls.lines().next().unwrap();
+    assert!(first.contains("_2K-JPG.zip.part") && !first.contains("-sI"), "{calls}");
+    assert!(calls.lines().count() == 6 && calls.lines().all(|l| l == first), "{calls}");
     std::fs::remove_dir_all(&root).unwrap();
 }

@@ -246,6 +246,16 @@ func run() -> void:
 			sc.reason.text == w.s("fail_" + c[1]) and sc.why.visible and sc.state.tooltip_text == c[0],
 			"a failed step's line: " + c[1]
 		)
+	# The ground textures not downloaded, refused or offline: one line says that the game works without them.
+	var tex: Dictionary = w.rows["sim-textures"]
+	for c in [
+		["failed", "a.zip: download failed (the connection was lost); run setup again to resume it", "why_textures"],
+		["skipped", "ambientcg.com cannot be reached (offline?): run setup again online", "why_textures"],
+		["failed", "a: No space left on device (os error 28)", "fail_disk_full"],
+		["failed", "a.zip: download failed (disk full: curl could not write, curl exit code 23)", "fail_disk_full"]
+	]:
+		w._fill_rows([{"id": "sim-textures", "title": "", "state": c[0], "detail": c[1]}])
+		check(tex.reason.text == w.s(c[2]) and tex.retry.visible, "the ground textures %s: %s" % [c[0], c[2]])
 	var no_room := "disk full: ready-made data unavailable: free 11.9 GB more"
 	check(w.failure(no_room) == w.s("fail_no_room") % w._gb(11.9), "no room to build here: the space to free")
 	# Its Report a problem: the step, the raw error and the log's end, the home folder as "~"; on a failed step only.

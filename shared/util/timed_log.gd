@@ -11,7 +11,7 @@ const TAIL := 60
 ## A main thread with no frame this long (ms) is logged as hung, once per hang.
 const HANG_MS := 30000
 
-## Called deferred on the main thread with an error's one line (not for warnings).
+## Called deferred on the main thread with an error's one line and where it came from (_source; not for warnings).
 var on_error: Callable
 ## Set by Settings every frame (Time.get_ticks_msec) and by the flight's loading (the step and sub-step under way,
 ## step_at when it began).
@@ -128,7 +128,7 @@ func _log_error(
 	rationale: String,
 	_editor_notify: bool,
 	error_type: int,
-	_script_backtraces: Array[ScriptBacktrace]
+	script_backtraces: Array[ScriptBacktrace]
 ) -> void:
 	var what := rationale if rationale != "" else code
 	var kind: String = ["ERROR", "WARNING", "SCRIPT ERROR", "SHADER ERROR"][clampi(error_type, 0, 3)]
@@ -139,7 +139,17 @@ func _log_error(
 		shader_errors.append("%s%s" % [what, " (%s:%d)" % [file, line] if file != "" else ""])
 		_lock.unlock()
 	if error_type != ERROR_TYPE_WARNING and on_error.is_valid():
-		on_error.call_deferred(what)
+		on_error.call_deferred(what, _source(file, line, script_backtraces))
+
+
+## Where an error came from, `file:line`: the game's script that was running when the engine raised it, else the error's
+## own place (a script, or the engine's source file).
+static func _source(file: String, line: int, backtraces: Array[ScriptBacktrace]) -> String:
+	if not file.begins_with("res://"):
+		for b in backtraces:
+			if b.get_frame_count() > 0:
+				return "%s:%d" % [b.get_frame_file(0), b.get_frame_line(0)]
+	return "%s:%d" % [file, line]
 
 
 ## Every line of `text` with the time ahead (a print without its end of line continues the line).

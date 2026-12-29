@@ -102,6 +102,7 @@
 	"disk_built": "%s on disk",
 	"disk_will": "about %s on disk",
 	"why_gdal": "GDAL is needed (gdalwarp, ogr2ogr): install it, then press Retry.",
+	"why_textures": "Some ground textures did not download. The game works without them: press Retry later to get them.",
 	"why_offline": "The sources cannot be reached (offline?): press Retry when online.",
 	"why_ready_made": "The ready-made data cannot be downloaded now. Setup builds it on this computer, which takes longer.",
 	"why_heights": "The building heights will be added by a later setup run.",

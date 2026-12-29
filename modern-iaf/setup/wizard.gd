@@ -726,6 +726,9 @@ func _fill_rows(steps: Array) -> void:
 		r.report.visible = name == "failed"
 		var detail: String = st.get("detail", "")
 		r.reason.text = failure(detail) if name == "failed" else reason(detail)
+		# The ground textures not downloaded: the game does without them.
+		if st.id == "sim-textures" and r.reason.text in [s("fail_download"), s("why_offline")]:
+			r.reason.text = s("why_textures")
 		if later != "":
 			r.reason.text = s("why_" + later)
 		# iaf-setup's own wording is English: left to right; ours follows the page.

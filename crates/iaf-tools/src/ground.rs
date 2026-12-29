@@ -37,7 +37,7 @@ pub const MARK: &str = sim_terrain::PACKAGE_MARK;
 const PART_BYTES: u64 = 64_000_000;
 /// Parts downloading at once.
 const JOBS: usize = 4;
-/// The waits before a part that failed (each try is curl's own five) is asked for again.
+/// The waits before a part that failed (each with `fetch_files`' own tries) is asked for again.
 const WAITS_S: &[u64] = if cfg!(test) { &[0] } else { &[5, 20, 60] };
 /// The free space a download leaves beside its own files.
 const KEEP_FREE: u64 = 1_000_000_000;
@@ -167,7 +167,7 @@ impl Kind {
 }
 
 /// The server's address; None when `IAF_GROUND_URL` is "off".
-fn base() -> Option<String> {
+pub fn base() -> Option<String> {
     let set = std::env::var("IAF_GROUND_URL").ok().filter(|u| !u.is_empty());
     let url = set.unwrap_or_else(|| BASE_URL.into());
     (url != "off").then(|| format!("{}/", url.trim_end_matches('/')))
@@ -742,7 +742,7 @@ pub fn copies(list: &[(Download, &Path)], pr: &dyn Progress, cancel: &AtomicBool
 }
 
 /// `copies` from the server `base`.
-fn copies_from(base: &str, list: &[(Download, &Path)], pr: &dyn Progress, cancel: &AtomicBool) -> Result<bool> {
+pub fn copies_from(base: &str, list: &[(Download, &Path)], pr: &dyn Progress, cancel: &AtomicBool) -> Result<bool> {
     let mut todo: Vec<_> = list.iter().filter(|(d, dir)| !file_done(dir, d)).copied().collect();
     if todo.is_empty() {
         return Ok(true);
@@ -759,14 +759,17 @@ fn copies_from(base: &str, list: &[(Download, &Path)], pr: &dyn Progress, cancel
     Ok(false)
 }
 
-/// Our copies of the scenery's sources, from the files in `assets/source`, as the server holds them, into `out`, with
-/// `upload_sources.tsv`. Files that are missing or other than their pins are an error.
+/// Our copies of the scenery's sources and of the ground textures' zips, from the files in `assets/source`, as the
+/// server holds them, into `out`, with `upload_sources.tsv`. Files that are missing or other than their pins are an
+/// error.
 pub fn pack_copies(assets: &Path, out: &Path, pr: &dyn Progress) -> Result<()> {
-    use crate::thirdparty::{ROADS, SCENERY, SCENERY_THEATRE};
+    use crate::thirdparty::{AMBIENTCG, AMBIENTCG_SOURCE, LISTS, ROADS, SCENERY, SCENERY_THEATRE, zips};
     let (scenery, roads) = (assets.join("source/scenery"), assets.join("source/roads"));
     let own = SCENERY.iter().chain(SCENERY_THEATRE).map(|d| (d, &scenery));
+    let (textures, from) = (zips(LISTS.iter().flat_map(|l| l.1), AMBIENTCG), assets.join(AMBIENTCG_SOURCE));
+    let textures = textures.iter().map(|d| (d, &from));
     let mut list = String::from(UPLOAD_HEAD);
-    for (d, from) in own.chain(ROADS.iter().map(|d| (d, &roads))) {
+    for (d, from) in own.chain(ROADS.iter().map(|d| (d, &roads))).chain(textures) {
         // Copied as a download is: checked against the pin.
         let from = std::path::absolute(from.join(d.file))?.to_string_lossy().replace('\\', "/");
         let url = Box::leak(format!("file:///{}", from.trim_start_matches('/')).into_boxed_str());
@@ -807,6 +810,7 @@ fn attribution(kind: Kind) -> Vec<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::thirdparty::fetch_zips;
     use std::io::{BufRead, BufReader};
     use std::net::TcpListener;
     use std::sync::Arc;
@@ -820,6 +824,10 @@ mod tests {
     #[derive(Clone, Copy, PartialEq)]
     enum Answer {
         Good,
+        /// An error (503) in place of the file.
+        Refused,
+        /// Half of what was asked, then nothing on an open connection.
+        Stalled,
         /// The connection cut after half of what was asked.
         Cut,
         /// Other bytes, as many.
@@ -854,6 +862,10 @@ mod tests {
                     let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{b}", b.len());
                     continue;
                 }
+                if answer == Answer::Refused {
+                    let _ = write!(s, "HTTP/1.1 503 Busy\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                    continue;
+                }
                 let mut b = std::fs::read(root.join(&path)).unwrap();
                 if answer == Answer::Bad {
                     b.iter_mut().for_each(|x| *x ^= 0x55);
@@ -865,7 +877,11 @@ mod tests {
                     "200 OK".into()
                 };
                 let _ = write!(s, "HTTP/1.1 {head}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
-                let _ = s.write_all(if answer == Answer::Cut { &body[..body.len() / 2] } else { body });
+                let half = matches!(answer, Answer::Cut | Answer::Stalled);
+                let _ = s.write_all(if half { &body[..body.len() / 2] } else { body });
+                if answer == Answer::Stalled {
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                }
             }
         });
         (url, hits)
@@ -1036,6 +1052,90 @@ mod tests {
         std::fs::remove_dir_all(dir.join("www")).unwrap();
         assert!(copies_from(&base, &list, &Quiet, &no).unwrap(), "all there: nobody is asked");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The lines a download logs.
+    #[derive(Default)]
+    struct Lines(Mutex<Vec<String>>);
+    impl Progress for Lines {
+        fn log(&self, line: &str) {
+            self.0.lock().unwrap().push(line.into());
+        }
+    }
+
+    /// The textures' zips from a server that cuts, stalls and refuses: each try goes on from what the last one brought,
+    /// a refused file waits for the others, one that never comes leaves them, and the next run asks for it alone. The
+    /// bytes and the retries are in the lines telemetry reads.
+    #[test]
+    fn a_bad_line_brings_every_zip() {
+        let d = std::env::temp_dir().join(format!("iaf-thirdparty-line-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("www")).unwrap();
+        let (names, size) = (["cut.zip", "stalled.zip", "refused.zip", "good.zip"], 3_000_000usize);
+        let data = |k: usize| -> Vec<u8> {
+            (0..size as u32).map(|i| (i.wrapping_mul(2_654_435_761).wrapping_add(k as u32) >> 13) as u8).collect()
+        };
+        let of = |url: &str| -> Vec<Download> {
+            let all = names.iter().enumerate().map(|(k, file)| {
+                std::fs::write(d.join("www").join(file), data(k)).unwrap();
+                let sha256 = Box::leak(format!("{:x}", Sha256::digest(data(k))).into_boxed_str());
+                Download { file, url: Box::leak(format!("{url}/{file}").into_boxed_str()), sha256, bytes: size as u64 }
+            });
+            all.collect()
+        };
+        // Cut nine times in a row (more than a file has tries), stalled once, refused twice.
+        let (url, hits) = serve(d.join("www"), |p, n| match (p, n) {
+            ("cut.zip", 0..9) => Answer::Cut,
+            ("stalled.zip", 0) => Answer::Stalled,
+            ("refused.zip", 0..2) => Answer::Refused,
+            _ => Answer::Good,
+        });
+        let (list, out, no, lines) = (of(&url), d.join("a"), AtomicBool::new(false), Lines::default());
+        assert_eq!(fetch_zips(&list, &out, &lines, &no).unwrap(), 4);
+        assert!(names.iter().enumerate().all(|(k, f)| std::fs::read(out.join(f)).unwrap() == data(k)));
+        let asked: Vec<(String, u64)> = hits.lock().unwrap().clone();
+        let from = |f: &str| asked.iter().filter(|h| h.0 == f).map(|h| h.1).collect::<Vec<_>>();
+        let cut = from("cut.zip");
+        assert!(cut.len() == 10 && cut.windows(2).all(|w| w[0] < w[1]), "each try goes on: {cut:?}");
+        assert_eq!(from("stalled.zip"), [0, size as u64 / 2]);
+        assert_eq!(from("refused.zip"), [0, 0, 0]);
+        let at = |f: &str, n: usize| asked.iter().enumerate().filter(|(_, h)| h.0 == f).nth(n).unwrap().0;
+        assert!(at("refused.zip", 0) < at("good.zip", 0) && at("good.zip", 0) < at("refused.zip", 1), "{asked:?}");
+        let said = lines.0.into_inner().unwrap();
+        assert_eq!(said.iter().filter(|l| l.contains("MB to download")).count(), 1, "{said:?}");
+        assert!(said.contains(&"12 MB to download (0 MB kept from before)".to_string()), "{said:?}");
+        assert_eq!(said.iter().filter(|l| l.contains("retrying")).count(), 9 + 1 + 2, "{said:?}");
+
+        // One file refused every time: the others are there, the bytes are said, and the next run asks for it alone.
+        let (url, hits) = serve(d.join("www"), |p, _| if p == "refused.zip" { Answer::Refused } else { Answer::Good });
+        let (list, out, lines) = (of(&url), d.join("b"), Lines::default());
+        let e = format!("{:#}", fetch_zips(&list, &out, &lines, &no).unwrap_err());
+        assert!(e.contains("refused.zip: download failed (the server answered with an error"), "{e}");
+        assert!(list.iter().all(|x| file_done(&out, x) == (x.file != "refused.zip")));
+        assert!(lines.0.into_inner().unwrap().iter().any(|l| l.starts_with("downloaded 9 of 12 MB")));
+        // The pauses start again after a round that brought something: the first, then three.
+        assert_eq!(hits.lock().unwrap().iter().filter(|h| h.0 == "refused.zip").count(), 1 + 3);
+        let (url, hits) = serve(d.join("www"), |_, _| Answer::Good);
+        assert_eq!(fetch_zips(&of(&url), &out, &Lines::default(), &no).unwrap(), 1);
+        assert_eq!(hits.lock().unwrap().iter().map(|h| h.0.as_str()).collect::<Vec<_>>(), ["refused.zip"]);
+        // Three files in a row bring nothing: the rest waits for the next round, and goes first there.
+        let (url, hits) = serve(d.join("www"), |p, _| if p == "good.zip" { Answer::Good } else { Answer::Refused });
+        let (list, out) = (of(&url), d.join("c"));
+        assert!(fetch_zips(&list, &out, &Lines::default(), &no).is_err());
+        assert!(list.iter().all(|x| file_done(&out, x) == (x.file == "good.zip")));
+        let asked: Vec<String> = hits.lock().unwrap().iter().map(|h| h.0.clone()).collect();
+        // The first round, the second that brings the good one, then the three pauses again.
+        assert!(asked.len() == 3 + 4 + 3 * 3 && asked[3] == "good.zip", "{asked:?}");
+        // A run stopped in the middle kept its part: counted as there, and gone on from.
+        std::fs::remove_dir_all(&out).unwrap();
+        std::fs::create_dir_all(&out).unwrap();
+        std::fs::write(out.join("cut.zip.part"), &data(0)[..2_000_000]).unwrap();
+        let (url, hits) = serve(d.join("www"), |_, _| Answer::Good);
+        let lines = Lines::default();
+        fetch_zips(&of(&url), &out, &lines, &no).unwrap();
+        assert_eq!(lines.0.into_inner().unwrap()[0], "10 MB to download (2 MB kept from before)");
+        assert_eq!(hits.lock().unwrap()[0], ("cut.zip".to_string(), 2_000_000));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     /// The disk's free space is known on every system: the checks before a download rest on it.

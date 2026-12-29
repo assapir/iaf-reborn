@@ -59,8 +59,8 @@ The steps:
 1. The room on the disk is checked: the files to come, four parts and 1 GB. Too little stops the step with "The disk is
    full".
 2. The manifest is downloaded and checked against the pin.
-3. Four parts download at once, over HTTPS with curl. A part that a stopped run
-   left in the middle goes on from there; when the connection drops during a run, that part (64 MB) starts again.
+3. Four parts download at once, over HTTPS with curl. A part that a stopped run or a dropped connection left in the
+   middle goes on from there.
 4. Each part is checked against its SHA-256 and unpacked into `.package_<name>/` in the tree. Each file is checked again.
    Then the part is deleted.
 5. When every file is there, they move into place, `meta.json` (for the scenery `manifest.json`) last. Without that file
@@ -68,7 +68,7 @@ The steps:
    next run goes on from the files it has.
 
 A web page or other bytes instead of a file count as "server unavailable" and never as data. A part is asked for four
-times, with waits of 5, 20 and 60 seconds between, and curl tries five times each time. After that setup builds the data
+times, with waits of 5, 20 and 60 seconds between, each time with up to five more tries for a server that sends nothing. After that setup builds the data
 on the computer, and the step's row says so in one line. It first checks the free space for that build (the ground:
 about 22 GB for a new player, less what is on the disk already). When there is too little, the step stops before it downloads a source, and
 its row says how much to free. The Iran map builds beside the ground and the

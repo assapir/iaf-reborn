@@ -299,12 +299,13 @@ impl IafTelemetry {
         }
     }
 
-    /// A crash the game sees (§2.7): `kind` "crash_page" (`what` its line, sent only as its fixed reason) or "hang"
-    /// (`what` a fixed reason, hang() has the details); `step` the loading step ("" none). Callable from any thread.
+    /// A crash the game sees (§2.7): `kind` "crash_page" (`what` its line, never sent: its fixed reason is, or the
+    /// place in the source of `source`, the logged error's `file:line`, "" none) or "hang" (`what` a fixed reason,
+    /// hang() has the details); `step` the loading step ("" none). Callable from any thread.
     #[func]
-    fn crash(kind: GString, what: GString, step: GString) {
+    fn crash(kind: GString, what: GString, step: GString, source: GString) {
         let (kind, what, step) = (kind.to_string(), what.to_string(), step.to_string());
-        let place = if kind == "crash_page" { collect::crash_reason(&what).to_owned() } else { what };
+        let place = if kind == "crash_page" { collect::crash_where(&what, &source.to_string()) } else { what };
         let e = collect::crash(
             &kind,
             Some(&place),

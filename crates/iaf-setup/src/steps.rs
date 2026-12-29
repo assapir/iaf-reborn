@@ -11,9 +11,10 @@ use iaf_tools::convert::{self, Options};
 use iaf_tools::ground::{self, Kind, Pin};
 use iaf_tools::imagery_run::{self, MAPI2015, Run, SENTINEL2};
 use iaf_tools::imagery_tiles::{self, Tiles};
-use iaf_tools::progress::{Progress, check, par_map, threads};
+use iaf_tools::progress::{Part, Progress, check, par_map, threads};
 use iaf_tools::scenery::cut::OnDisk;
-use iaf_tools::{f15, foliage, mapi2015_fetch, terrain, thirdparty};
+use iaf_tools::thirdparty::{self, Material};
+use iaf_tools::{f15, foliage, mapi2015_fetch, terrain};
 
 use crate::bodies::{self, Quiet, remove_dir};
 use crate::{Ctx, Hebrew, Imagery, Outcome, Step};
@@ -333,10 +334,29 @@ fn imagery_layers_in(cfg: &str) -> Option<Vec<String>> {
 /// `assets`/source/ambientcg, packed into `assets`/thirdparty/ambientcg.
 pub(crate) fn textures_into(assets: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
     let src = assets.join(thirdparty::AMBIENTCG_SOURCE);
-    textures(&src, &assets.join("thirdparty/ambientcg"), thirdparty::AMBIENTCG, pr, cancel)
+    let ours = texture_copies();
+    textures(&src, &assets.join("thirdparty/ambientcg"), ours.as_deref(), thirdparty::AMBIENTCG, pr, cancel)
 }
 
-fn textures(src: &Path, dir: &Path, base: &str, pr: &dyn Progress, cancel: &AtomicBool) -> Result<Outcome> {
+/// Whether our server holds copies of ambientCG's zips (`ground::pack_copies` lists them for the upload): they are then
+/// asked for first. Off until they are published.
+const TEXTURE_COPIES: bool = false;
+
+/// The server that holds them.
+fn texture_copies() -> Option<String> {
+    ground::base().filter(|_| TEXTURE_COPIES)
+}
+
+/// `textures_into` from our copies on the server `ours`, then from `base`. A zip that does not come leaves the others:
+/// the lists that are whole are packed, and the next run fetches only what is missing.
+fn textures(
+    src: &Path,
+    dir: &Path,
+    ours: Option<&str>,
+    base: &str,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<Outcome> {
     let all = || thirdparty::LISTS.iter().flat_map(|(_, l)| l.iter());
     if all().all(|m| thirdparty::is_done(dir, m)) && foliage::is_done(dir) {
         forget_unpacked(src, dir)?;
@@ -349,14 +369,29 @@ fn textures(src: &Path, dir: &Path, base: &str, pr: &dyn Progress, cancel: &Atom
         }
     }
     // Every zip still to pack kept in `src`: no network at all.
-    if !all().all(|m| thirdparty::is_done(dir, m) || thirdparty::zip_kept(src, m)) && !reachable(base) {
+    let here = |m: &Material| thirdparty::is_done(dir, m) || thirdparty::zip_kept(src, m);
+    let missing = || thirdparty::zips(all().filter(|m| !here(m)), base);
+    if let Some(ours) = ours {
+        let list = missing();
+        let list: Vec<_> = list.iter().map(|d| (*d, src)).collect();
+        ground::copies_from(ours, &list, pr, cancel)?;
+    }
+    let left = missing();
+    if !left.is_empty() && !reachable(base) {
         return Ok(Outcome::Skipped(
             "ambientcg.com cannot be reached (offline?): Ground textures and Model detail stay Original, scenery trees plain; run setup again online".into(),
         ));
     }
-    for (name, list) in thirdparty::LISTS {
-        thirdparty::fetch(name, list, base, src, dir, pr, cancel)?;
+    // The packing is a fifth of the work at most.
+    let part = |from, to| Part { pr, from, to };
+    let got = if left.is_empty() { Ok(0) } else { thirdparty::fetch_zips(&left, src, &part(0.0, 0.8), cancel) };
+    check(cancel)?;
+    let step = 0.2 / thirdparty::LISTS.len() as f32;
+    for (i, (name, list)) in thirdparty::LISTS.iter().enumerate().filter(|(_, (_, l))| l.iter().all(here)) {
+        let from = 0.8 + i as f32 * step;
+        thirdparty::fetch(name, list, base, src, dir, &part(from, from + step), cancel)?;
     }
+    got?;
     if !foliage::is_done(dir) {
         pr.log("composing the scenery trees' foliage");
         foliage::build(dir)?;
@@ -837,17 +872,37 @@ mod textures_tests {
         assert_eq!(unpacked(&m).len(), 1);
         let zip = dir.join("src").join(format!("{id}_2K-JPG.zip"));
         std::fs::create_dir_all(dir.join("src")).unwrap();
-        std::fs::write(&zip, "z").unwrap();
+        std::fs::File::create(&zip).unwrap().set_len(thirdparty::TREE_TEXTURES[0].bytes).unwrap();
         std::fs::write(zip.with_extension("zip.ok"), thirdparty::TREE_TEXTURES[0].sha256).unwrap();
         forget_unpacked(&dir.join("src"), &dir).unwrap();
         assert!(unpacked(&m).is_empty() && m.join("material.json").exists() && m.join("color.dds").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// Our copies are asked for first, once they are published: a file that is there is kept, the others are left to
+    /// ambientCG (here away: the step is skipped, a later run goes on). Until then no copy is asked for.
+    #[test]
+    fn our_copies_of_the_textures_come_first() {
+        assert_eq!(texture_copies(), None, "published: say so in docs/imagery-package.md, and drop this line");
+        let dir = std::env::temp_dir().join(format!("iaf-setup-copies-{}", std::process::id()));
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        l.set_nonblocking(true).unwrap();
+        let ours = format!("http://{}/", l.local_addr().unwrap());
+        let (src, no, gone) = (dir.join("src"), AtomicBool::new(false), "http://127.0.0.1:9/");
+        let r = textures(&src, &dir, None, gone, &Quiet, &no).unwrap();
+        assert!(matches!(r, Outcome::Skipped(_)) && l.accept().is_err(), "our server not asked");
+        drop(l);
+        // Asked, and away: ambientCG's turn, as without it.
+        let r = textures(&src, &dir, Some(&ours), gone, &Quiet, &no).unwrap();
+        assert!(matches!(r, Outcome::Skipped(_)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn textures_skip_offline() {
         let dir = std::env::temp_dir().join(format!("iaf-setup-textures-{}", std::process::id()));
-        let r = textures(&dir.join("src"), &dir, "http://127.0.0.1:9/", &Quiet, &AtomicBool::new(false)).unwrap();
+        let gone = "http://127.0.0.1:9/";
+        let r = textures(&dir.join("src"), &dir, None, gone, &Quiet, &AtomicBool::new(false)).unwrap();
         assert!(matches!(r, Outcome::Skipped(ref w) if w.contains("Original")));
         assert!(!dir.exists(), "nothing written");
         let list = thirdparty::SCENERY;

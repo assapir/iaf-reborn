@@ -504,12 +504,13 @@ func converted(rel: String) -> String:
 var crashed := false
 
 
-func crash(what: String, step := "") -> void:
+func crash(what: String, step := "", source := "") -> void:
 	if crashed:
 		return
 	crashed = true
 	print("crash: %s%s" % [what, " (loading step %s)" % step if step != "" else ""])
-	IafTelemetry.crash("crash_page", what, step)  # its fixed reason only (telemetry-plan.md §2.7)
+	# Its fixed reason, or where in the game's or the engine's source the error came from (telemetry-plan.md §2.7).
+	IafTelemetry.crash("crash_page", what, step, source)
 	var page: Control = load("res://menu/crash_page.gd").new()
 	page.what = what
 	page.step = step

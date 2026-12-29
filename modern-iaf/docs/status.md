@@ -492,7 +492,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Send; an event the schema refuses is never spooled. `IafTelemetry` in the extension. The events (phase 4): the
   start (the computer read in Rust with `sysinfo`, the graphics card and screens from Godot), each flight (frame
   times, FPS, phases, the settings snapshot), the screens, a campaign day, setup's start, steps and run (the wizard and
-  `iaf-sim`). Crashes (phase 5): a Rust panic, the crash page's fixed reason, the watchdog's hang and an unclean exit
+  `iaf-sim`). Crashes (phase 5): a Rust panic, the crash page's fixed reason or the source file and line of its error, the watchdog's hang and an unclean exit
   (the running mark). The UI (phase 3): the first-run question (the setup wizard's page, or once in the Hangar), the
   General rows Usage data, Crash reports, Show what is sent, Delete my data and Privacy, and the Show what is sent
   screen.
@@ -2328,7 +2328,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   builds with no network; the heights and the colour build at the same time ([terrain.md](terrain.md) §1.1, §4).
   Since 2026-11-09 the setup downloads only the 14 WorldCover tiles under the 8 m nodes (8.28 GB, before 21 tiles,
   10.62 GB) and reads the other 7 at 20 m over the network (offline, the build stops and says so); the DEM fetch is the shared `imagery_run::fetch_dem`
-  (resumes a `.part`); every download logs its MB every 15 s ([terrain.md](terrain.md) §1, §2, §4).
+  (resumes a `.part`); the ground textures' files go on from where a cut try stopped, in the same run too; every download logs its MB every 15 s ([terrain.md](terrain.md) §1, §2, §4).
   The Survey sheets' white fill shows Sentinel-2 instead, also where it lies far from the sheets' no-data (since
   2026-11-25: no grey-white blocks west of Ramon; [terrain.md](terrain.md) §4).
   Water the Survey photo covers only in part (the Dead Sea, the evaporation pans at the border) is Sentinel-2's

@@ -1841,9 +1841,9 @@ func _install_log() -> void:
 	timed_log.start_watch()
 
 
-func _on_logged_error(what: String) -> void:
+func _on_logged_error(what: String, source: String) -> void:
 	if loading_step != "":
-		crash(what, loading_step)
+		crash(what, loading_step, source)
 
 
 ## The settings by name for telemetry (Modern IAF's, sim_settings.gd); the original game sends none.
@@ -1851,9 +1851,10 @@ func telemetry_settings() -> Dictionary:
 	return {}
 
 
-## A failure the game cannot go on from (`what` in one line, `step` the loading step it happened in). The original
-## game: the error in the log is all (unchanged); Modern IAF shows its crash page (sim_settings.gd).
-func crash(_what: String, _step := "") -> void:
+## A failure the game cannot go on from (`what` in one line, `step` the loading step it happened in, `source` the
+## `file:line` a logged error came from). The original game: the error in the log is all (unchanged); Modern IAF shows
+## its crash page (sim_settings.gd).
+func crash(_what: String, _step := "", _source := "") -> void:
 	pass
 
 

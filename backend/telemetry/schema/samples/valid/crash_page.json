@@ -1,0 +1,5 @@
+{"v":1,"id":"3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b","game":"modern-iaf","events":[
+{"t":"crash","ts":"2026-12-07T16:01Z","channel":"local","kind":"crash_page","where":"shared/controls/key_table.gd:148","step":"scenery","minutes_in":25},
+{"t":"crash","ts":"2026-12-07T16:02Z","channel":"local","kind":"crash_page","where":"modern-iaf/menu/front_end.gd:1731","step":"cockpit","minutes_in":25},
+{"t":"crash","ts":"2026-12-07T16:03Z","channel":"local","kind":"crash_page","where":"engine_rendering_device","step":"cockpit","minutes_in":25}
+]}

@@ -441,6 +441,45 @@ pub fn crash_reason(what: &str) -> &'static str {
     REASONS.iter().find(|(p, _)| what.starts_with(p)).map_or("other", |(_, r)| r)
 }
 
+/// The folders of Godot's own source.
+const ENGINE: &[&str] =
+    &["core/", "drivers/", "editor/", "main/", "modules/", "platform/", "scene/", "servers/", "thirdparty/"];
+
+fn in_one_of(file: &str, folders: &[&str]) -> bool {
+    folders.iter().any(|f| file.starts_with(f))
+}
+
+/// The crash page's `where`: its fixed reason, and for an error without one the place it came from (`source`, Godot's
+/// `file:line`): a file of the game with its line, or `engine_<name>` for the engine's own C++ source file. "other" for
+/// anything else (another path, a value the schema refuses).
+pub fn crash_where(what: &str, source: &str) -> String {
+    let reason = crash_reason(what);
+    let place = || {
+        let (file, line) = source.rsplit_once(':')?;
+        let file = file.replace('\\', "/");
+        let file = file.strip_prefix("./").unwrap_or(&file);
+        if let Some(f) = file.strip_prefix("res://") {
+            let ours = if f.starts_with("shared/") {
+                f.to_owned()
+            } else if f == "sim_settings.gd" || in_one_of(f, &["flight/", "menu/", "setup/"]) {
+                format!("modern-iaf/{f}")
+            } else {
+                return None; // a file the player added
+            };
+            return panic_place(&ours, line.parse().ok()?);
+        }
+        if file.starts_with("crates/") {
+            return panic_place(file, line.parse().ok()?);
+        }
+        let (stem, ext) = file.rsplit('/').next()?.split_once('.')?;
+        let engine = in_one_of(file, ENGINE) && !file.contains([':', ' ']) && !file.contains("..");
+        (engine && ["cpp", "h", "mm", "inc"].contains(&ext)).then(|| ident(&format!("engine_{stem}")))?
+    };
+    let e = json!({"t": "crash", "kind": "crash_page", "minutes_in": 0});
+    let place = (reason == "other").then(place).flatten().filter(|p| fits(&e, "where", json!(p)));
+    place.unwrap_or_else(|| reason.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -569,6 +608,47 @@ mod tests {
         assert_eq!(e["step"], "first_frames");
         check(&stamped(crash("crash_page", Some(crash_reason("Shaders failed: x")), None, &[], 0))).unwrap();
         check(&stamped(crash("unclean", None, None, &[], 3))).unwrap();
+    }
+
+    /// The crash page's place: a file of the game, the engine's source file as a word, never another path or the text.
+    #[test]
+    fn crash_page_place() {
+        for (what, source, want) in [
+            ("Nil", "res://shared/terrain/terrain_view.gd:498", "shared/terrain/terrain_view.gd:498"),
+            ("Nil", "res://menu/front_end.gd:7", "modern-iaf/menu/front_end.gd:7"),
+            ("Nil", "res://sim_settings.gd:7", "modern-iaf/sim_settings.gd:7"),
+            ("Nil", "crates\\iaf-godot\\src\\lod.rs:9", "crates/iaf-godot/src/lod.rs:9"),
+            ("Bad RID", "servers/rendering/rendering_device.cpp:812", "engine_rendering_device"),
+            ("Bad RID", ".\\drivers\\wasapi\\audio_driver_wasapi.cpp:3", "engine_audio_driver_wasapi"),
+            ("Bad", "servers/rendering/rendering_device_commons.h:3", "engine_rendering_device_commons"),
+            // The fixed reasons stay.
+            ("Shaders failed: x", "res://shared/x.gdshader:3", "shaders"),
+            // No path outside the project, no text.
+            ("Nil", "", "other"),
+            ("Nil", "no line", "other"),
+            ("Nil", ":0", "other"),
+            ("Nil", "gdscript://-9223372036854775808.gd:4", "other"),
+            ("Nil", "res://mods/someone/x.gd:1", "other"),
+            ("Nil", "res://someone.gd:1", "other"),
+            ("Nil", "shared/someone/x.cpp:1", "other"),
+            ("Nil", "someone/src/someone.cpp:3", "other"),
+            ("Nil", "\\\\pc\\someone\\core\\x.cpp:3", "other"),
+            ("Nil", "C:\\Users\\someone\\game\\menu\\x.gd:3", "other"),
+            ("Nil", "/home/someone/x.gd:1", "other"),
+            ("Nil", "/home/someone/godot/core/x.cpp:1", "other"),
+            ("Nil", "C:\\Users\\Some One\\godot\\core\\x.cpp:1", "other"),
+            ("Nil", "../someone/x.cpp:1", "other"),
+            ("Nil", "res://../../someone/x.gd:1", "other"),
+            ("Nil", "user://someone.gd:1", "other"),
+            ("Nil", "res://menu/some one.gd:1", "other"),
+            ("Nil", "res://menu/a.tscn::GDScript_1:4", "other"),
+        ] {
+            let place = crash_where(what, source);
+            assert_eq!(place, want, "{source}");
+            let e = stamped(crash("crash_page", Some(&place), Some("cockpit"), &[], 25));
+            check(&e).unwrap();
+            assert_eq!(e["where"], want, "sent as it is");
+        }
     }
 
     /// A hang's details: odd values and paths left out, the schema passed, the size capped (§2.7, §2.8).

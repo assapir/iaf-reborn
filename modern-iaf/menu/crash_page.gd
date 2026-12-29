@@ -183,7 +183,8 @@ static func _sub(text: String, pattern: String, to: String) -> String:
 
 
 func _fit() -> void:
-	Look.fit(_page, get_viewport_rect().size)
+	if is_inside_tree():  # not at the quit: the front end's exit resizes the canvas
+		Look.fit(_page, get_viewport_rect().size)
 
 
 func _label(box: Control, variation: String, text: String) -> Label:

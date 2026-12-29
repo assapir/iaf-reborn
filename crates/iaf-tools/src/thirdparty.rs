@@ -21,7 +21,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
@@ -32,11 +32,12 @@ use texpresso::{Algorithm, Format, Params};
 
 use crate::progress::{Progress, check, download_line, duration};
 
-/// One ambientCG material: its asset id, the SHA-256 of its `<id>_2K-JPG.zip`, the real size one texture repeat
+/// One ambientCG material: its asset id, the SHA-256 and the size of its `<id>_2K-JPG.zip`, the real size one texture repeat
 /// covers (metres; ambientCG's dimension where it gives one, else inferred) and what the game uses it for.
 pub struct Material {
     pub id: &'static str,
     pub sha256: &'static str,
+    pub bytes: u64,
     pub size_m: f32,
     pub used_for: &'static str,
 }
@@ -46,42 +47,49 @@ pub const GROUND_TEXTURES: &[Material] = &[
     Material {
         id: "Asphalt027C",
         sha256: "5c20e533bc497645f06401972abbff2b49e854b899ece727730d213973961c15",
+        bytes: 31_733_523,
         size_m: 2.5,
         used_for: "runways and taxiways: cracked asphalt",
     },
     Material {
         id: "Concrete040",
         sha256: "f757c69e3c9e380b76bfd9fd0641f519d3717b8ecd1dd76a99e14c3a3695dd7f",
+        bytes: 33_891_594,
         size_m: 1.4,
         used_for: "aprons: rough concrete",
     },
     Material {
         id: "Ground054",
         sha256: "643e7c8689bac041f17c660eff6a5459bfe0535d4466737beb0e64902b23235a",
+        bytes: 32_987_812,
         size_m: 3.5,
         used_for: "pale ground: sand",
     },
     Material {
         id: "Ground062L",
         sha256: "a24162411319167954438c0bf5479e38c0d9042d96eadaab4b5f05b8bd0199cb",
+        bytes: 37_966_429,
         size_m: 3.0,
         used_for: "grey-brown ground: gravel desert",
     },
     Material {
         id: "Ground037",
         sha256: "defa9f880ec692eb3ef5435fd7bc7b8721c0d577f7824ea18ac68537f01ab65b",
+        bytes: 37_874_033,
         size_m: 2.1,
         used_for: "green ground: grass and fields",
     },
     Material {
         id: "Ground109",
         sha256: "1f32c5ffa599e32c61405417d9b682dcc23e6ccc38f8a3a09880f204a481e0c8",
+        bytes: 31_761_974,
         size_m: 2.8,
         used_for: "brown ground: dry soil and scrub",
     },
     Material {
         id: "Rock045",
         sha256: "95f8f208d4426ab7885a896a6004a85ce83dac3e098b9790a3cd7422f2d3d021",
+        bytes: 31_785_743,
         size_m: 2.4,
         used_for: "steep slopes: rock",
     },
@@ -93,24 +101,28 @@ pub const MODEL_DETAIL: &[Material] = &[
     Material {
         id: "PaintedMetal002",
         sha256: "c95fc5a065582deded194e7bc4d9592706b58aa0259110989931ec8f8ad1a9a0",
+        bytes: 28_506_297,
         size_m: 1.0,
         used_for: "stores and jets: painted metal",
     },
     Material {
         id: "Metal016",
         sha256: "0fbb57ee6787731f538f711223109eb5539287f8c0eda7ccba690858c3ece213",
+        bytes: 24_686_472,
         size_m: 1.5,
         used_for: "vehicles, ships, metal structures: worn steel",
     },
     Material {
         id: "Concrete029",
         sha256: "7685a6a63cfd21cf737c3eae61c226dee2d9259a57aa93164bdd1b2e748afd94",
+        bytes: 28_712_427,
         size_m: 3.0,
         used_for: "buildings and shelters: cast concrete",
     },
     Material {
         id: "Rubber004",
         sha256: "dc1566f645f6ef7853bb3a3e7a15ef450edbb90cbd471c6097d44cd04521bea0",
+        bytes: 30_486_130,
         size_m: 0.5,
         used_for: "tyres: rubber",
     },
@@ -122,24 +134,28 @@ pub const SCENERY_WALLS: &[Material] = &[
     Material {
         id: "Plaster003",
         sha256: "7088106ca868dab12f702c1bac8dc012f445f572a3e02d5377b42ed497be1fd8",
+        bytes: 28_188_021,
         size_m: 2.0,
         used_for: "houses and flats: white rough plaster",
     },
     Material {
         id: "Bricks084",
         sha256: "25d921f3acf9ed59732ae1edb1cbe478a073ccc8df1f68eee09a8b9b617758c3",
+        bytes: 15_141_473,
         size_m: 2.0,
         used_for: "stone-clad buildings: beige sandstone blocks (Jerusalem stone)",
     },
     Material {
         id: "Concrete034",
         sha256: "fafd7cd3aee2b703abbb12b7810ef565ab76ac7ea3b1ea9a73b088e423e670b3",
+        bytes: 10_598_720,
         size_m: 1.1,
         used_for: "offices and towers: cast concrete",
     },
     Material {
         id: "CorrugatedSteel005",
         sha256: "9bec057d9db923cdf2208c0cc5b41e4df2072237c951ef4a4e22db0830a2a00a",
+        bytes: 19_494_451,
         size_m: 2.0,
         used_for: "sheds and industry: painted corrugated steel",
     },
@@ -152,24 +168,28 @@ pub const TREE_TEXTURES: &[Material] = &[
     Material {
         id: "LeafSet001",
         sha256: "26b43318e64ae442241f396309e78ee772dac53577bd92edc450d294b46ae9ba",
+        bytes: 10_346_917,
         size_m: 0.25,
         used_for: "broadleaf trees: small grey-green leaves (olive, carob, oak)",
     },
     Material {
         id: "LeafSet019",
         sha256: "3b2b26b9120fa29b495714f6f496ac6c51066cf0bd4bd453dd2bf587987480b5",
+        bytes: 16_532_794,
         size_m: 0.3,
         used_for: "pines and cypresses: needle sprigs",
     },
     Material {
         id: "Foliage001",
         sha256: "3a617bfe6abd5bcb4add69fad928e48371d02b9717802ddffbd95a9c44001c7d",
+        bytes: 12_221_503,
         size_m: 0.5,
         used_for: "palm fronds: long narrow blades as leaflets",
     },
     Material {
         id: "Bark012",
         sha256: "8514e883c1171f64e3190e075dd32ac60599426e5e7d4aa0271c1615ce7549c2",
+        bytes: 33_676_387,
         size_m: 1.0,
         used_for: "tree trunks: furrowed bark",
     },
@@ -1403,7 +1423,7 @@ fn today() -> String {
 }
 
 /// Every file of `list` into `dir` (curl, so `file://` works too), checked against its pinned SHA-256; files done
-/// before are kept. `FETCH_JOBS` files download at once; the progress follows the bytes on disk, with a log line every
+/// before are kept. Four files download at once; the progress follows the bytes on disk, with a log line every
 /// `FETCH_LOG_S` seconds. Returns how many it fetched.
 pub fn fetch_files(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<usize> {
     fetch_into(&list.iter().map(|d| (*d, dir)).collect::<Vec<_>>(), None, pr, cancel)
@@ -1417,76 +1437,191 @@ pub fn fetch_into(
     pr: &dyn Progress,
     cancel: &AtomicBool,
 ) -> Result<usize> {
+    fetch_with(list, wait, &PATIENCE, pr, cancel)
+}
+
+/// Files in a row that bring nothing before a round of `Patience::rounds` leaves the rest to the next one.
+const IDLE_FILES: usize = 3;
+
+/// How long a download goes on with a server that refuses or sends nothing.
+struct Patience {
+    /// Files at once.
+    jobs: usize,
+    /// The pauses (ms) before a file is asked for again at once, after a try that brought nothing.
+    tries: &'static [u64],
+    /// The pauses (ms) before the files that failed are asked for again, after all the others.
+    rounds: &'static [u64],
+}
+
+/// The sources' and the packages' patience.
+const PATIENCE: Patience =
+    Patience { jobs: 4, tries: if cfg!(test) { &[0; 5] } else { &[1_000, 2_000, 4_000, 8_000, 16_000] }, rounds: &[] };
+
+/// ambientCG's: one file at a time, a refused one asked for again after the others.
+const ZIPS_PATIENCE: Patience =
+    Patience { jobs: 1, tries: &[], rounds: if cfg!(test) { &[0; 3] } else { &[10_000, 30_000, 90_000] } };
+
+/// The zips of the materials `list` as downloads from `base` (e.g. [`AMBIENTCG`], the zip's name appended).
+// ponytail: leaks two short strings a zip, once a run.
+pub fn zips<'a>(list: impl Iterator<Item = &'a Material>, base: &str) -> Vec<Download> {
+    let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+    list.map(|m| {
+        let file = leak(zip_name(m));
+        Download { file, url: leak(format!("{base}{file}")), sha256: m.sha256, bytes: m.bytes }
+    })
+    .collect()
+}
+
+/// The ambientCG zips `list` into `dir`: `fetch_files` with [`ZIPS_PATIENCE`]. A file that fails leaves the others.
+pub fn fetch_zips(list: &[Download], dir: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<usize> {
+    fetch_with(&list.iter().map(|d| (*d, dir)).collect::<Vec<_>>(), None, &ZIPS_PATIENCE, pr, cancel)
+}
+
+/// Waits `ms`; an error once `stop`.
+fn pause(ms: u64, stop: &dyn Fn() -> bool) -> Result<()> {
+    let t0 = Instant::now();
+    while t0.elapsed().as_millis() < u128::from(ms) {
+        if stop() {
+            bail!("cancelled");
+        }
+        std::thread::sleep(Duration::from_millis(ms.min(100)));
+    }
+    Ok(())
+}
+
+/// A failed download that a later try may bring: not this computer's fault, nor a file that changed on its server.
+fn worth_a_retry(e: &anyhow::Error) -> bool {
+    let t = format!("{e:#}");
+    t.contains("download failed (") && !t.contains("os error") && !t.contains("disk full")
+}
+
+fn fetch_with(
+    list: &[(Download, &Path)],
+    wait: Option<Duration>,
+    patience: &Patience,
+    pr: &dyn Progress,
+    cancel: &AtomicBool,
+) -> Result<usize> {
     for (_, dir) in list {
         std::fs::create_dir_all(dir)?;
     }
     let total: u64 = list.iter().map(|d| d.0.bytes).sum::<u64>().max(1);
-    let next = AtomicUsize::new(0);
-    let done_bytes = AtomicU64::new(0);
     let fetched = AtomicUsize::new(0);
-    let slots: Vec<AtomicU64> = (0..FETCH_JOBS).map(|_| AtomicU64::new(0)).collect();
-    // A failed file does not stop the others: they finish (or keep their part for the next run), and the first
-    // error is returned at the end, so a retry fetches only the failed files.
-    let failed: Mutex<Option<anyhow::Error>> = Mutex::new(None);
     let t0 = Instant::now();
     let left = || wait.map(|w| w.saturating_sub(t0.elapsed()));
     let stop = || cancel.load(Ordering::Relaxed) || left().is_some_and(|l| l.is_zero());
-    let worker = |slot: &AtomicU64| {
-        while let Some((d, dir)) = list.get(next.fetch_add(1, Ordering::Relaxed)) {
-            if stop() {
-                return;
-            }
-            match fetch_file(&d.source(), dir, slot, pr, &stop) {
-                Ok(got) => {
-                    fetched.fetch_add(usize::from(got), Ordering::Relaxed);
-                    done_bytes.fetch_add(d.bytes, Ordering::Relaxed);
-                }
-                Err(e) => {
-                    pr.log(&format!("{e:#}"));
-                    failed.lock().unwrap().get_or_insert(e);
-                }
-            }
-            slot.store(0, Ordering::Relaxed);
-        }
+    // What is on disk of the list, the parts too.
+    let on_disk = || -> u64 {
+        let part = |d: &Download, dir: &Path| std::fs::metadata(part_path(dir, d.file)).map_or(0, |m| m.len());
+        list.iter().map(|(d, dir)| if file_done(dir, d) { d.bytes } else { part(d, dir).min(d.bytes) }).sum()
     };
-    // The files kept from before count as done, not as speed.
-    let kept: u64 = list.iter().filter(|(d, dir)| file_done(dir, d)).map(|d| d.0.bytes).sum();
+    // The files and parts kept from before count as done, not as speed.
+    let kept = on_disk();
     pr.log(&format!(
         "{} MB to download ({} MB kept from before)",
         (total - kept.min(total)) / 1_000_000,
         kept / 1_000_000
     ));
-    std::thread::scope(|sc| {
-        let workers: Vec<_> = slots.iter().map(|slot| sc.spawn(|| worker(slot))).collect();
-        let mut last_log = 0u64;
-        while !workers.iter().all(|w| w.is_finished()) {
-            std::thread::sleep(std::time::Duration::from_millis(500));
-            let now = done_bytes.load(Ordering::Relaxed) + slots.iter().map(|s| s.load(Ordering::Relaxed)).sum::<u64>();
-            pr.fraction(now as f32 / total as f32);
-            let secs = t0.elapsed().as_secs();
-            if secs >= last_log + FETCH_LOG_S {
-                last_log = secs;
-                let (got, secs) = (now.saturating_sub(kept), t0.elapsed().as_secs_f64());
-                let mut line = download_line(now, total, got, secs);
-                // Not longer than `wait` still allows.
-                if let (Some(l), Some((said, _))) = (left(), line.rsplit_once(", about "))
-                    && total.saturating_sub(now) as f64 * secs > l.as_secs_f64() * got as f64
-                {
-                    line = format!("{said}, about {} left", duration(l));
-                }
-                pr.log(&line);
-            }
+    let tell = |now: u64| {
+        let (got, secs) = (now.saturating_sub(kept), t0.elapsed().as_secs_f64());
+        let mut line = download_line(now, total, got, secs);
+        // Not longer than `wait` still allows.
+        if let (Some(l), Some((said, _))) = (left(), line.rsplit_once(", about "))
+            && total.saturating_sub(now) as f64 * secs > l.as_secs_f64() * got as f64
+        {
+            line = format!("{said}, about {} left", duration(l));
         }
-    });
+        pr.log(&line);
+    };
+    let mut last_log = 0u64;
+    // A failed file does not stop the others: they finish (or keep their part for the next run), then the failed ones
+    // are asked for again after each of the patience's pauses, from the first pause again when the last round brought
+    // something. The first error is returned at the end, so the next run fetches only what is missing.
+    let mut error: Option<anyhow::Error> = None;
+    let mut todo: Vec<usize> = (0..list.len()).collect();
+    let mut pauses = patience.rounds.iter();
+    loop {
+        let before = on_disk();
+        let next = AtomicUsize::new(0);
+        // Not asked for in this round: the server sends nothing.
+        let skipped: Mutex<Vec<usize>> = Mutex::new(Vec::new());
+        let failed: Mutex<Vec<(usize, anyhow::Error)>> = Mutex::new(Vec::new());
+        let worker = || {
+            let mut idle = 0;
+            while let Some(&i) = todo.get(next.fetch_add(1, Ordering::Relaxed)) {
+                if stop() {
+                    return;
+                }
+                if idle == IDLE_FILES && !patience.rounds.is_empty() {
+                    skipped.lock().unwrap().push(i);
+                    continue;
+                }
+                let (d, dir) = &list[i];
+                let had = on_disk();
+                match fetch_file(&d.source(), dir, patience.tries, pr, &stop) {
+                    Ok(got) => {
+                        idle = 0;
+                        fetched.fetch_add(usize::from(got), Ordering::Relaxed);
+                    }
+                    Err(e) => {
+                        idle = if on_disk() >= had + MOVED_BYTES { 0 } else { idle + 1 };
+                        pr.log(&format!("{e:#}"));
+                        failed.lock().unwrap().push((i, e));
+                    }
+                }
+            }
+        };
+        std::thread::scope(|sc| {
+            let workers: Vec<_> = (0..patience.jobs).map(|_| sc.spawn(worker)).collect();
+            while !workers.iter().all(|w| w.is_finished()) {
+                std::thread::sleep(Duration::from_millis(500));
+                let now = on_disk();
+                pr.fraction(now as f32 / total as f32);
+                let secs = t0.elapsed().as_secs();
+                if secs >= last_log + FETCH_LOG_S {
+                    last_log = secs;
+                    tell(now);
+                }
+            }
+        });
+        let (again, lost): (Vec<_>, Vec<_>) =
+            failed.into_inner().unwrap().into_iter().partition(|(_, e)| worth_a_retry(e));
+        error = error.or(lost.into_iter().next().map(|(_, e)| e));
+        if on_disk() >= before + MOVED_BYTES {
+            pauses = patience.rounds.iter();
+        }
+        // The files not asked for go first.
+        todo = skipped.into_inner().unwrap();
+        let new = todo.len();
+        todo.extend(again.iter().map(|(i, _)| *i));
+        let ms = pauses.next().filter(|_| !todo.is_empty() && !stop());
+        let Some(&ms) = ms else {
+            error = error.or(again.into_iter().next().map(|(_, e)| e));
+            break;
+        };
+        pr.log(&format!("{} files did not come: asked for again in {} s", todo.len(), ms / 1000));
+        if pause(ms, &stop).is_ok() {
+            todo[new..].iter().for_each(|&i| pr.log(&format!("{}: retrying", list[i].0.file)));
+        }
+    }
+    let now = on_disk();
+    if error.is_some() && now > kept {
+        tell(now);
+    }
     if left().is_some_and(|l| l.is_zero()) && !list.iter().all(|(d, dir)| file_done(dir, d)) {
         check(cancel)?;
         bail!("the time for these downloads is up");
     }
-    if let Some(e) = failed.into_inner().unwrap() {
+    if let Some(e) = error {
         return Err(e);
     }
     check(cancel)?;
     Ok(fetched.into_inner())
+}
+
+/// The unfinished download of `file` in `dir`.
+fn part_path(dir: &Path, file: &str) -> PathBuf {
+    dir.join(format!("{file}.part"))
 }
 
 /// Waits for a curl writing `part`, calling `tick` every 250 ms; `stop` kills it ("cancelled", the part kept for the
@@ -1518,7 +1653,11 @@ pub(crate) fn wait_curl(
 /// curl's patience with a slow or broken connection: a transfer under 1 kB/s for 60 s is a stall, and any failure
 /// (a reset connection, curl 56, too) is tried again, resuming where it stopped when `-C -` is given.
 pub const CURL_PATIENCE: [&str; 9] =
-    ["--speed-limit", "1000", "--speed-time", "60", "--retry", "5", "--retry-all-errors", "--connect-timeout", "30"];
+    ["--speed-limit", "1000", "--speed-time", STALL_S, "--connect-timeout", "30", "--retry", "5", "--retry-all-errors"];
+const STALL_S: &str = if cfg!(test) { "2" } else { "60" };
+/// `CURL_PATIENCE` without curl's own retries, which drop what the failed try brought (curl's manual, `--retry` with
+/// `--continue-at -`): `fetch_file` retries itself.
+const CURL_ONE_TRY: &[&str] = CURL_PATIENCE.split_at(6).0;
 
 /// curl's exit status in words, for the ones a download meets.
 pub fn curl_error(status: std::process::ExitStatus) -> String {
@@ -1563,8 +1702,7 @@ pub(crate) fn without(file: &str) -> &'static str {
     if is_heights(file) { "its buildings take a default height" } else { "its area is left out" }
 }
 
-/// Files downloading at once, and the seconds between `fetch_files`' progress lines.
-const FETCH_JOBS: usize = 4;
+/// The seconds between `fetch_files`' progress lines.
 pub(crate) const FETCH_LOG_S: u64 = 15;
 
 /// Removes the part `p` when it is there. One that cannot go (Windows: the curl of a setup that was killed still
@@ -1580,19 +1718,27 @@ fn clear(p: &Path) -> Result<()> {
 
 /// The waits before an empty or short answer is asked for again.
 const EMPTY_WAITS_MS: [u64; 2] = if cfg!(test) { [10, 10] } else { [3_000, 15_000] };
+/// The wait before a download that was moving goes on.
+const MOVING_WAIT_MS: u64 = if cfg!(test) { 10 } else { 1_000 };
+/// A try that brings less than this brought nothing: a server that sends a few bytes each time has an end.
+const MOVED_BYTES: u64 = if cfg!(test) { 1 } else { 64_000 };
 
 /// One file from its address into `dir`, checked against its pin (`fetch_files`, an ambientCG zip): true when it was
-/// downloaded, false when it was there already. `slot` follows the bytes on disk; `stop` kills curl.
+/// downloaded, false when it was there already. `stop` kills curl.
+///
+/// A try that stops (a cut or stalled connection) keeps what it brought, and the next goes on from there: as long as
+/// each brings something, there is always a next. After one that brings nothing the file is asked for again after each
+/// of `tries` (ms), then given up.
 ///
 /// What an earlier run left mends itself: a whole `.part` is kept, one the server cannot resume or that ends in other
 /// bytes is started again. An empty or short answer is a failed download, asked for again after `EMPTY_WAITS_MS`; a
 /// web page (`web_page`) is one at once; only a whole file with other bytes is a checksum mismatch.
-fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop: &dyn Fn() -> bool) -> Result<bool> {
+fn fetch_file(s: &Source, dir: &Path, tries: &[u64], pr: &dyn Progress, stop: &dyn Fn() -> bool) -> Result<bool> {
     if kept(dir, s) {
         return Ok(false);
     }
     let file = s.file;
-    let (p, part) = (dir.join(file), dir.join(format!("{file}.part")));
+    let (p, part) = (dir.join(file), part_path(dir, file));
     let len = |p: &Path| std::fs::metadata(p).map_or(0, |m| m.len());
     let good = |p: &Path| -> Result<bool> { Ok(len(p) > 0 && pinned(file, s.sha256, &sha256_file(p)?)) };
     // A file already there (copied in by hand) only needs its check.
@@ -1603,26 +1749,47 @@ fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop:
             clear(&part)?;
         }
         let mut waits = EMPTY_WAITS_MS.iter();
+        // The tries in a row that brought nothing, and how often a part that does not fit is started again.
+        let (mut idle, mut restarts) = (0, 0..3);
         loop {
-            let resumed = len(&part) > 0;
+            let had = len(&part);
+            let resumed = had > 0;
             let child = Command::new("curl")
                 .args(["-fsSL", "-C", "-"])
-                .args(CURL_PATIENCE)
+                .args(CURL_ONE_TRY)
                 .arg("-o")
                 .arg(&part)
                 .arg(s.url)
                 .spawn()
                 .context("running curl")?;
-            let status = wait_curl(child, &part, stop, &|| slot.store(len(&part), Ordering::Relaxed))?;
+            let status = wait_curl(child, &part, stop, &|| ())?;
             // The part's own fault: curl 33 / 36, the server cannot go on from where it ends; an HTTP error where the
             // size is not known (416, longer than the file). Any other HTTP error (503) keeps the part.
             let unfit = matches!(status.code(), Some(33 | 36)) || (status.code() == Some(22) && s.bytes == 0);
             if resumed && unfit {
+                if restarts.next().is_none() {
+                    bail!("{file}: download failed ({}); run setup again later", curl_error(status));
+                }
                 clear(&part)?;
                 continue;
             }
-            if !status.success() {
-                bail!("{file}: download failed ({}); run setup again to resume it", curl_error(status));
+            // Cut at the very end, the file may be whole: the checks below say so.
+            if !status.success() && (s.bytes == 0 || len(&part) < s.bytes) {
+                let why = curl_error(status);
+                let ms = if len(&part) >= had + MOVED_BYTES {
+                    idle = 0;
+                    Some(MOVING_WAIT_MS)
+                } else {
+                    idle += 1;
+                    tries.get(idle - 1).copied()
+                };
+                // curl 23: the disk is full, no try helps.
+                let Some(ms) = ms.filter(|_| status.code() != Some(23)) else {
+                    bail!("{file}: download failed ({why}); run setup again to resume it");
+                };
+                pr.log(&format!("{file}: {why}, retrying from {} MB", len(&part) / 1_000_000));
+                pause(ms, stop)?;
+                continue;
             }
             if good(&part)? {
                 break;
@@ -1634,7 +1801,7 @@ fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop:
             let sum = if whole { sha256_file(&part)? } else { String::new() };
             let page = web_page(&part);
             clear(&part)?;
-            if resumed {
+            if resumed && restarts.next().is_some() {
                 pr.log(&format!("{file}: the part kept from before does not fit, downloading it again"));
                 continue;
             }
@@ -1652,13 +1819,7 @@ fn fetch_file(s: &Source, dir: &Path, slot: &AtomicU64, pr: &dyn Progress, stop:
             match waits.next().filter(|_| s.bytes == 0 || n < s.bytes) {
                 Some(&ms) => {
                     pr.log(&format!("{file}: the server sent {sent}, retrying"));
-                    let t0 = std::time::Instant::now();
-                    while t0.elapsed().as_millis() < u128::from(ms) {
-                        if stop() {
-                            bail!("cancelled");
-                        }
-                        std::thread::sleep(std::time::Duration::from_millis(ms.min(100)));
-                    }
+                    pause(ms, stop)?;
                 }
                 None => bail!("{file}: download failed (the server sent {sent}); run setup again later: {}", s.url),
             }
@@ -1700,7 +1861,7 @@ pub const AMBIENTCG_SOURCE: &str = "source/ambientcg";
 
 /// The zip of `m` is kept in `src` ([`AMBIENTCG_SOURCE`]): packing it needs no network.
 pub fn zip_kept(src: &Path, m: &Material) -> bool {
-    kept(src, &Source { file: &zip_name(m), url: "", sha256: m.sha256, bytes: 0 })
+    kept(src, &Source { file: &zip_name(m), url: "", sha256: m.sha256, bytes: m.bytes })
 }
 
 fn zip_name(m: &Material) -> String {
@@ -1722,21 +1883,14 @@ pub fn fetch(
     std::fs::create_dir_all(dir)?;
     let mut n = 0;
     let todo = list.iter().filter(|m| !is_done(dir, m)).count();
-    let (t0, mut got) = (std::time::Instant::now(), 0u64);
+    let t0 = Instant::now();
     for (k, m) in list.iter().enumerate() {
         check(cancel)?;
         if !is_done(dir, m) {
-            got += fetch_one(m, base, src, dir, pr, cancel)?;
+            fetch_one(m, base, src, dir, pr, cancel)?;
             n += 1;
-            // The sizes are not pinned: the rate, and the time left by the materials still to come.
-            let secs = t0.elapsed().as_secs_f64();
-            let left = std::time::Duration::from_secs_f64(secs / n as f64 * (todo - n) as f64);
-            pr.log(&format!(
-                "{n} of {todo} packed, {:.0} MB downloaded, {:.1} MB/s, about {} left",
-                got as f64 / 1e6,
-                got as f64 / 1e6 / secs.max(0.001),
-                crate::progress::duration(left)
-            ));
+            let left = t0.elapsed().mul_f64((todo - n) as f64 / n as f64);
+            pr.log(&format!("{n} of {todo} packed, about {} left", duration(left)));
         }
         pr.fraction((k + 1) as f32 / list.len() as f32);
     }
@@ -1745,22 +1899,23 @@ pub fn fetch(
     Ok(n)
 }
 
-/// One material: its zip from `src` (downloaded into it first when it is not there, `fetch_file`), packed into `dir`;
-/// the bytes downloaded. A kept zip that does not unpack and no longer has its pinned checksum (damaged after its
+/// One material: its zip from `src` (downloaded into it first when it is not there, `fetch_file`), packed into `dir`.
+/// A kept zip that does not unpack and no longer has its pinned checksum (damaged after its
 /// check) is removed and downloaded once more; any other failure (a full disk) keeps it.
-fn fetch_one(m: &Material, base: &str, src: &Path, dir: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<u64> {
+fn fetch_one(m: &Material, base: &str, src: &Path, dir: &Path, pr: &dyn Progress, cancel: &AtomicBool) -> Result<()> {
     let zip_name = zip_name(m);
     let zip = src.join(&zip_name);
-    let download = || -> Result<u64> {
+    let download = || -> Result<()> {
         std::fs::create_dir_all(src)?;
         pr.log(&format!("{}: downloading {zip_name}", m.id));
         let url = format!("{base}{zip_name}");
-        let from = Source { file: &zip_name, url: &url, sha256: m.sha256, bytes: 0 };
-        let got = fetch_file(&from, src, &AtomicU64::new(0), pr, &|| cancel.load(Ordering::Relaxed))?;
-        Ok(if got { std::fs::metadata(&zip)?.len() } else { 0 })
+        let from = Source { file: &zip_name, url: &url, sha256: m.sha256, bytes: m.bytes };
+        fetch_file(&from, src, PATIENCE.tries, pr, &|| cancel.load(Ordering::Relaxed)).map(|_| ())
     };
     let out = dir.join(m.id);
-    let mut bytes = if zip_kept(src, m) { 0 } else { download()? };
+    if !zip_kept(src, m) {
+        download()?;
+    }
     if let Err(e) = unpack(m, &zip, &out) {
         let damaged = sha256_file(&zip).is_ok_and(|sum| !pinned(&zip_name, m.sha256, &sum));
         if !damaged {
@@ -1769,10 +1924,10 @@ fn fetch_one(m: &Material, base: &str, src: &Path, dir: &Path, pr: &dyn Progress
         pr.log(&format!("{zip_name}: damaged since its download, downloading it again"));
         clear(&src.join(format!("{zip_name}.ok")))?;
         clear(&zip)?;
-        bytes += download()?;
+        download()?;
         unpack(m, &zip, &out)?;
     }
-    Ok(bytes)
+    Ok(())
 }
 
 /// The zip's colour, normal and roughness maps into `out`, packed (module doc).
@@ -1941,7 +2096,7 @@ mod tests {
         let no = AtomicBool::new(false);
         std::fs::create_dir_all(d.join("page")).unwrap();
         std::fs::write(d.join("page/Fake001_2K-JPG.zip"), "<html>").unwrap();
-        let bad = [Material { id: "Fake001", sha256: "00", size_m: 2.0, used_for: "test" }];
+        let bad = [Material { id: "Fake001", sha256: "00", bytes: 0, size_m: 2.0, used_for: "test" }];
         let page = format!("file://{}/", d.join("page").display());
         let e = fetch("test", &bad, &page, &kept, &out, &Stdout, &no).unwrap_err();
         assert!(format!("{e:#}").contains("the server is unavailable"), "{e:#}");
@@ -1950,7 +2105,13 @@ mod tests {
         assert!(!out.join("Fake001/material.json").exists() && !kept.join("Fake001_2K-JPG.zip.part").exists());
 
         let sum: &'static str = Box::leak(sum.into_boxed_str());
-        let good = [Material { id: "Fake001", sha256: sum, size_m: 2.0, used_for: "test" }];
+        let good = [Material {
+            id: "Fake001",
+            sha256: sum,
+            bytes: std::fs::metadata(&zp).unwrap().len(),
+            size_m: 2.0,
+            used_for: "test",
+        }];
         assert_eq!(fetch("test", &good, &base, &kept, &out, &Stdout, &no).unwrap(), 1);
         let nr = std::fs::read(out.join("Fake001/nr.bc3")).unwrap();
         assert_eq!(nr.len(), (0..=10).map(|k| 16 * ((SIDE as usize >> k).div_ceil(4)).pow(2)).sum::<usize>());
@@ -1990,7 +2151,13 @@ mod tests {
     fn a_new_pack_reuses_the_kept_zip() {
         let (d, zp) = fake_zip("repack");
         let sum: &'static str = Box::leak(sha256_file(&zp).unwrap().into_boxed_str());
-        let m = [Material { id: "Fake001", sha256: sum, size_m: 2.0, used_for: "test" }];
+        let m = [Material {
+            id: "Fake001",
+            sha256: sum,
+            bytes: std::fs::metadata(&zp).unwrap().len(),
+            size_m: 2.0,
+            used_for: "test",
+        }];
         let (kept, out, no) = (d.join("source"), d.join("out"), AtomicBool::new(false));
         std::fs::create_dir_all(&kept).unwrap();
         std::fs::copy(&zp, kept.join("Fake001_2K-JPG.zip")).unwrap();
@@ -2010,13 +2177,19 @@ mod tests {
     fn a_damaged_kept_zip_is_fetched_again() {
         let (d, zp) = fake_zip("damaged");
         let sum: &'static str = Box::leak(sha256_file(&zp).unwrap().into_boxed_str());
-        let m = [Material { id: "Fake001", sha256: sum, size_m: 2.0, used_for: "test" }];
+        let m = [Material {
+            id: "Fake001",
+            sha256: sum,
+            bytes: std::fs::metadata(&zp).unwrap().len(),
+            size_m: 2.0,
+            used_for: "test",
+        }];
         let base = format!("file://{}/", zp.parent().unwrap().display());
         let (kept, out, no) = (d.join("source"), d.join("out"), AtomicBool::new(false));
         let (zip, ok) = (kept.join("Fake001_2K-JPG.zip"), kept.join("Fake001_2K-JPG.zip.ok"));
         std::fs::create_dir_all(&kept).unwrap();
         let damage = || {
-            std::fs::write(&zip, "PK damaged").unwrap();
+            std::fs::write(&zip, vec![0; m[0].bytes as usize]).unwrap(); // its size, not its bytes
             std::fs::write(&ok, sum).unwrap();
             assert!(zip_kept(&kept, &m[0]) && !is_done(&out, &m[0]));
         };
@@ -2146,6 +2319,7 @@ mod tests {
         for m in LISTS.iter().flat_map(|(_, l)| l.iter()) {
             assert!(m.sha256.len() == 64 && m.sha256.bytes().all(|b| b.is_ascii_hexdigit()), "{}", m.id);
             assert!(m.size_m >= 0.25 && m.size_m < 10.0, "{}", m.id);
+            assert!(m.bytes > 10_000_000 && m.bytes < 40_000_000, "{}", m.id);
         }
     }
 }

@@ -26,3 +26,6 @@ Tree cover (eth-*.tif): Global Canopy Height 2020
   Source: https://langnico.github.io/globalcanopyheight/
   Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
 
+Ground, model and tree textures (*_2K-JPG.zip): ambientCG
+  Source: https://ambientcg.com/ (each file's page: https://ambientcg.com/view?id=<its name before _2K-JPG>)
+  Licence: Creative Commons CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/

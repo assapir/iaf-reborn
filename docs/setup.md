@@ -71,12 +71,16 @@ the optional steps that wait for them. A required step waits for an optional one
 `guide-shots` the same way: `arm` runs after a failed or offline `models` and leaves only the F-15I's art out, and a
 failed picture by day leaves the pictures by night and the PDFs to be made.
 
-`textures` (`iaf_tools::thirdparty`, CLI `iaf-textures`) fetches each material of `thirdparty::LISTS` with curl
-into `assets/source/ambientcg` (kept under the zip's own name), checks the zip against the pinned SHA-256 and packs
-its maps. A material done before is kept, so the step is up to date without the network; new packing code packs
-again from the kept zips. A kept zip damaged since its check is removed and downloaded once more. When ambientcg.com cannot be reached the step is skipped with a note, and Graphics → MORE →
-Ground textures and Model detail stay Original. A checksum mismatch (the file on ambientCG changed) fails the step and leaves nothing
-behind.
+`textures` (`iaf_tools::thirdparty`, CLI `iaf-textures`) fetches each material of `thirdparty::LISTS` with curl into
+`assets/source/ambientcg` (kept under the zip's own name), checks the zip against the pinned SHA-256 and packs its maps.
+A material done before is kept, so the step is up to date without the network; new packing code packs again from the
+kept zips. A kept zip damaged since its check is removed and downloaded once more. A try that is cut or stalls keeps
+what it brought and the next goes on from there, for as long as each brings something. A file the server refuses is
+asked for again after the others, after 10, 30 and 90 seconds; when three in a row bring nothing (under 64 kB), the rest
+waits for the next round. If it still does not come the step fails, the other files stay, and the next run downloads
+only what is missing. When ambientcg.com cannot be reached the step is skipped with a note, and Graphics → MORE → Ground
+textures and Model detail stay Original. A checksum mismatch (the file on ambientCG changed) fails the step and leaves
+nothing behind.
 
 `models` (`iaf_tools::f15`, CLI `iaf-convert f15-detailed <assets>`) downloads the files of `f15::SOURCE` from
 raw.githubusercontent.com at a pinned fg-aircraft commit, checks each against its SHA-256 (files done before are
@@ -212,17 +216,17 @@ were made under older rules, and is up to date when there are none. `scenery-fet
 its `.ok` mark, `roads` and `scenery` when their manifests' `made_from` matches (docs/scenery.md §1.5). The guides decide per
 picture.
 
-The downloads (`scenery-fetch`, `textures`, the Survey sheets) treat a transfer under 1 kB/s for 60 s as a stall and
-try a failed transfer (a stall, a reset connection) 5 more times (`CURL_PATIENCE` in
-`crates/iaf-tools/src/thirdparty.rs`). `scenery-fetch` and the Survey sheets keep a failed file's `.part`, so the
-next run resumes it; a server that cannot resume starts the file again. For every download but the
-Survey sheets, what an earlier run left mends itself on the next one: a whole `.part` is checked and kept; one that
-ends in other bytes, or a kept file whose size is not the pinned one, is downloaded again. An empty or short answer is
-a failed download ("the server sent nothing"), asked for twice more after 3 and 15 s; a web page in place of a file
-(a server's maintenance notice) is one at once ("the server is unavailable"), for every source of both games; only a whole file with other
-bytes is reported as changed. A file that fails does not stop the others
-downloading beside it: they finish, the failure is logged with the file's name, and the rest of the theatre's
-scenery then tries only the failed files once more.
+The downloads (`scenery-fetch`, `textures`, the Survey sheets) treat a transfer under 1 kB/s for 60 s as a stall
+(`CURL_PATIENCE` in `crates/iaf-tools/src/thirdparty.rs`). A Survey sheet that fails (a stall, a reset connection) is
+tried 5 more times. The other downloads go on from the failed file's `.part` in the same run, with 5 more tries in a row
+that bring nothing (`textures` has its own pauses, above). All keep the `.part`, so the next run resumes it; a server
+that cannot resume starts the file again. For every download but the Survey sheets, what an earlier run left mends
+itself on the next one: a whole `.part` is checked and kept; one that ends in other bytes, or a kept file whose size is
+not the pinned one, is downloaded again. An empty or short answer is a failed download ("the server sent nothing"),
+asked for twice more after 3 and 15 s; a web page in place of a file (a server's maintenance notice) is one at once
+("the server is unavailable"), for every source of both games; only a whole file with other bytes is reported as
+changed. A file that fails does not stop the others downloading beside it: they finish, the failure is logged with the
+file's name, and the rest of the theatre's scenery then tries only the failed files once more.
 
 **Untested**: the Survey sheets through a real browser on Windows (a tab per link, data.gov.il's check page, the save
 into Downloads). The unit tests of `mapi2015_fetch.rs` run that path with a fake browser and a fake site.
