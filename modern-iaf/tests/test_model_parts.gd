@@ -12,6 +12,7 @@ const HIDDEN := {
 	"Panel_": "the exterior lights: shown by their switches at night (night_lights.gd)",
 	"NavLights": "the navigation lights: at night",
 	"Strobe": "the strobe: in its flash",
+	"Afterburner_": "the flame: lit by its engine's afterburner (_flames checks that it shows)",
 }
 
 
@@ -39,9 +40,27 @@ func run() -> void:
 				if n is Node3D and not n.visible and not m.parts.has(str(n.name)) and _drawn(n) and not _allowed(n):
 					missing.append(str(n.name))
 			check(missing.is_empty(), "%s: every part of the model is drawn or a part (hidden: %s)" % [jet, missing])
+			_flames(m, jet)
 			if m.root_frame.get_node_or_null("seat") != null:
 				_seats(m, jet)
 			m.free()
+
+
+## Each engine has its flame, at its nozzle: out at military power, lit by the afterburner, out with it damaged.
+func _flames(m: Node3D, jet: String) -> void:
+	var eng: Dictionary = m.desc.engines
+	check(m.flames.size() == int(eng.pairs) and int(eng.pairs) > 0, "%s: a flame an engine" % jet)
+	for f: MeshInstance3D in m.flames:
+		var side := str(f.name).trim_prefix("Afterburner_")
+		var shown := []
+		for i: Dictionary in [{}, {"afterburner": 2}, {"afterburner": 2, "ab_damage": [true, true]}]:
+			m.update({"rpm": 1.0}.merged(i), 0.05)
+			f.rebuild()
+			shown.append(f.visible)
+		var p: Array = eng[side]
+		check(shown == [false, true, false], "%s: the %s flame lit by the afterburner alone (%s)" % [jet, side, shown])
+		check(f.nozzle.is_equal_approx(Vector3(p[0], p[1], p[2])), "%s: the %s flame at its nozzle" % [jet, side])
+	m.update({"rpm": 0.7}, 0.05)
 
 
 ## The tub, the seats and the crew are drawn; after an ejection the seats are gone with the crew, the tub stays.

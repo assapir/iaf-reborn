@@ -250,7 +250,7 @@ static func panel_glow(level: float) -> ShaderMaterial:
 		_navs[k].set_shader_parameter("lamp_cd", 0.0)
 		_navs[k].set_shader_parameter("min_px", 3.0)
 		_navs[k].set_shader_parameter("max_px", 20.0)
-		if not Settings.original_art():
+		if not Engine.get_main_loop().root.get_node("Settings").original_art():
 			_navs[k].set_shader_parameter("white", 0.15)
 		_dimmed(k)
 	return _navs[k]
