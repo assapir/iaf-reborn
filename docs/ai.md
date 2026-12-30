@@ -537,6 +537,9 @@ The children, in order:
    ±80°)` (C-130 ±30°), pitch 0; done within 0.02π; sends no throttle.
 3. **ChangeAlt** `5cf320` until |Δz| < 250 m or the point is passed (a second PassWaypoint, 1852 m): wings level,
    `pitch = clamp(Δz·ChangeAltK·(π/12)·0.001 − vz·ChangeAltBeta, −π/6, π/12)` (C-130 ×0.002, [−π/12, π/18]).
+   On Modern IAF's 6-DoF (ours, inferred), the climb of a waypoint leg gives way to the speed held: the pitch target is
+   at most `clamp(0.01·(speed − held), −0.05, …)`, with `held = max(v − 20 m/s, 1.1 × the circuit's speed)` and `v` the
+   leg's commanded speed.
 4. **KeepAttitude2Pt** `5db510` until passed: bank ±45° on the bearing error, pitch = the elevation of the point; ring
    period 0.5 s (near / manoeuvring), 1.5 s (< 3708 m, clear ahead 1.9 s), 3 s (clear ahead 3.4 s).
 5. LevelWingsPitch0 (normally never reached).
