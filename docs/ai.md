@@ -1156,6 +1156,11 @@ wingman" (modern-iaf/docs/ai-plan.md F15, K15). Our wingmen and the enemy fighte
 - **The egress:** on along its track, pulling out and climbing at 20° on the BFM loop while it is below 1,500 m above
   the target or going down faster than 10 m/s, then level on the steer loop, until 8 km from the target; then back to
   its slot ("in position"), an enemy pair to its CAP, a based one home. The target destroyed or gone ends every attack.
+- **Leaving a long-range site low** (inferred). A wingman fired at by a radar missile inside the ring of a site whose
+  radar reaches 100 km or more (`Flight::rings`; the host's, a site out of action leaves the list) beams it and dives to
+  152 m over the terrain, under the radar's horizon. It stays low while its lead is inside a ring, flying out of its own
+  and then holding (mode 10); with its lead outside, or the site out, or on a new order (rejoin), it climbs back to
+  its slot.
 - **The calls** (IAF Hebrew from the radio-terms research; voices.json): "in" / "נכנס" at the run-in, "release" /
   "חימוש שוחרר" ("bombs away" in English) at the release, "alpha" / "אלפא" ("shack", NATO's hit) when the target is
   destroyed, by the live jet that released last on it, also after its "done", once per target (`Flight::ground_hit`,

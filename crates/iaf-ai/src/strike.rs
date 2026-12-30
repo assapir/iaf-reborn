@@ -150,6 +150,8 @@ pub struct Strike {
     /// The host reported its release ([`crate::Flight::released`]), at this time (s).
     pub released: bool,
     pub(crate) released_at: f64,
+    /// Its release was a GPS bomb's stand-off one (the kit is gone once the pylons are empty).
+    pub(crate) stand_off: bool,
     /// The run (fixed at its start).
     pub profile: Profile,
     /// The dive's run: rolled in; too near for the dive, extending away on its track.
@@ -208,6 +210,12 @@ pub fn pylon(pylons: &[Pylon]) -> Option<(usize, bool)> {
             _ => None,
         }
     })
+}
+
+/// The aim point jet `number`'s ripple of `count` stores starts at, of `points`: where the jet before it ends, so a few
+/// bombs a jet still cover every point.
+pub fn aim_start(number: u8, count: u32, points: usize) -> usize {
+    (number.saturating_sub(1) as usize * count as usize).checked_rem(points).unwrap_or(0)
 }
 
 /// The stores of one release from pylon `i`: every store of its weapon on all pylons, 1 to [`RIPPLE_MAX`].
@@ -302,7 +310,7 @@ pub(crate) fn fly(m: &mut Member) -> Status {
     let off = Vec3::new(p[0] - t.pos[0], p[1] - t.pos[1], 0.0);
     // The flight lead after its own stand-off release: on until the wingmen's bombs are away, then the route's next
     // waypoint, past the target (the way home).
-    if let Some(due) = m.wing_due.filter(|_| m.strike.kit.is_some() && m.strike.released) {
+    if let Some(due) = m.wing_due.filter(|_| m.strike.stand_off) {
         if !due {
             if m.wp_action == 5 {
                 m.order.wp_index = Some(m.wp_index + 1);
@@ -446,5 +454,8 @@ mod tests {
         assert_eq!(pylon(&[p(560, false, 19, 6)]), Some((0, false)));
         assert_eq!(ripple(&[p(560, false, 19, 6)], 0), RIPPLE_MAX);
         assert_eq!(pylon(&ps[..1]), None);
+        // Two bombs a jet on six parts: every part once; eight a jet: each jet covers all of them.
+        assert_eq!([1, 2, 3, 4].map(|n| aim_start(n, 2, 6)), [0, 2, 4, 0]);
+        assert_eq!((aim_start(2, 8, 6), aim_start(1, 8, 0)), (2, 0));
     }
 }

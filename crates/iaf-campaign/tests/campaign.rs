@@ -954,6 +954,9 @@ fn the_strike_waits_for_the_word_outside_the_batterys_reach() {
     assert_eq!(iaf_campaign::decision(turn, 72.0), Some("vector_home"));
     let tor = planned("f35i", "sead", &["kermanshah", "tabriz", "hamadan"]).mission(r).unwrap();
     assert!(tor["campaign"]["decide"].is_null(), "{tor}");
+    let how = |m: &serde_json::Value| m["briefing"]["how"][0].to_string();
+    assert!(how(&adir).contains("at 72 km") && !how(&tor).contains("vector, home plate"), "{}", how(&tor));
+    assert!(how(&tor).contains("set QTY to 8"));
     assert!(adir["briefing"]["how"][0]["en"].as_str().unwrap().contains("push point 100 km short"));
 
     let s = tehran("f15c", "strike");

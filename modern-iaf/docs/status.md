@@ -35,9 +35,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **Campaign strike days ([campaign-plan.md](campaign-plan.md) §7.1; [../../docs/ai.md](../../docs/ai.md) §8.10, §15.1):**
   a SAM site without its track radar or launchers is out until repaired and stands with its wrecks; its missiles lose
   their guidance with the radar. The Adirs release GBU-39s from 10,500 m at their own range, one aim point each; a
-  strike near a battery that can fire hears "vector, target" or "vector, home plate" at a decision point 220 km short.
-  Open: wingmen beaming a missile do not yet leave low and wait for their lead (needs the ground watch of
-  wt/fight-ground). Open: at 10,500 m the loaded Adirs burn about 2,900 kg more each than at 7,600 m and a wingman
+  strike near a battery that can fire hears "vector, target" or "vector, home plate" at a decision point 220 km short,
+  and the Adirs "vector, home plate" at 72 km. An AI flight lead turns home by itself after its release. A wingman
+  fired at inside a long-range site's ring leaves it low. A loaded jet's climb on the autopilot gives way to the speed
+  held. Open: at 10,500 m the loaded Adirs burn about 2,900 kg more each than at 7,600 m and a wingman
   runs dry on the way home (`the_adirs_stand_off_run_flies_home_on_one_refuelling`, ignored; at 7,600 m all land, but
   IN RNG is then 55 km, inside the radar's 63 km). Open: a lead flown by the AI still flies on to the target after a
   stand-off release.
