@@ -1018,13 +1018,27 @@ fn change_heading(l: &mut Laws, t: [f64; 2], tol: f32, lim: f32, hold_speed: Opt
     Leaf::Run
 }
 
+/// Ours (inferred), ChangeAlt on the 6-DoF ([`Laws::real`]) given the leg's speed `v`: the climb gives way to the speed
+/// held, `v` less [`CLIMB_SLACK_MS`] (at least 1.1 of the circuit's speed). The pitch target is at most
+/// [`CLIMB_PITCH`].0 rad for each m/s over it, and never pushed below [`CLIMB_PITCH`].1 rad. The original's 15° climb
+/// whatever the speed stalled a loaded jet at military power again and again.
+const CLIMB_PITCH: (f32, f32) = (0.01, -0.05);
+const CLIMB_SLACK_MS: f32 = 20.0;
+
 /// ChangeAlt `5cf320`: wings level, pitch from the altitude error (ends only by its condition).
-fn change_alt(l: &mut Laws, z: f64) {
+fn change_alt(l: &mut Laws, z: f64, v: Option<f32>) {
     let c130 = l.v.type_code == C130;
     let k = if c130 { 0.002 } else { 0.001 };
     let (lo, hi) = if c130 { (-PI / 12.0, PI / 18.0) } else { (-PI / 6.0, PI / 12.0) };
     let pt = ((z - l.v.pos[2]) as f32 * l.c.change_alt_k * (PI / 12.0) * k - l.v.vel[2] as f32 * l.c.change_alt_beta)
         .clamp(lo, hi);
+    let pt = match (l.real, v) {
+        (Some((_, circuit)), Some(v)) => {
+            let held = (v - CLIMB_SLACK_MS).max(1.1 * circuit);
+            pt.min((CLIMB_PITCH.0 * (l.v.speed - held)).max(CLIMB_PITCH.1))
+        }
+        _ => pt,
+    };
     let mut x = l.roll(0.0);
     let mut y = l.pitch(pt);
     let mut thr = 0.0;
@@ -1237,7 +1251,7 @@ impl Fly2Wp {
                 if self.pass_alt.test(pos, self.t[0], self.t[1]) || (pos[2] - self.t[2]).abs() < 250.0 {
                     Leaf::Done
                 } else {
-                    change_alt(l, self.t[2]);
+                    change_alt(l, self.t[2], Some(v));
                     Leaf::Run
                 }
             }
@@ -1562,7 +1576,7 @@ fn himmelman(l: &mut Laws, t: &Leader, child: &mut u8, pt_z: &mut f64, origin: [
         if (v.pos[2] - *pt_z).abs() < 250.0 {
             *child = 1;
         } else {
-            change_alt(l, *pt_z);
+            change_alt(l, *pt_z, None);
             return false;
         }
     }
@@ -1851,7 +1865,7 @@ impl Popup {
                     keep_attitude(l, self.u, None);
                 }
             }
-            _ => change_alt(l, self.t[2] + 1000.0),
+            _ => change_alt(l, self.t[2] + 1000.0, None),
         }
         l.period
     }
@@ -4272,7 +4286,7 @@ impl Landing {
                 if (pos[2] - pt[i][2]).abs() < r {
                     Leaf::Done
                 } else {
-                    change_alt(l, pt[i][2]);
+                    change_alt(l, pt[i][2], None);
                     // ChangeAlt sends no throttle: the lever stays where CH's end left it (0.1). The 6-DoF climbs
                     // or descends at the next leg's speed.
                     if let (Some(_), Some(Leg::Lw(s) | Leg::Ka(_, s, _))) = (l.real, legs.get(self.step + 1)) {
@@ -4285,7 +4299,7 @@ impl Landing {
                 if dist2(pos, pt[i][0], pt[i][1]) < r || (pos[2] - pt[i][2]).abs() < 250.0 {
                     Leaf::Done
                 } else {
-                    change_alt(l, pt[i][2]);
+                    change_alt(l, pt[i][2], None);
                     Leaf::Run
                 }
             }
