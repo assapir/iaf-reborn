@@ -134,6 +134,7 @@ const LIDS: &[&str] = &["R.Lid", "L.Lid"];
 
 /// The pilots (Cockpit.xml's Pilot and Co-pilot offsets, FlightGear's frame); each K-36 seat as the MiG-29's below
 /// its pilot.
+const CREW: [&str; 2] = ["pilot", "pilotB"];
 const CREW_AT: [V; 2] = [[-2.38, 0.0, 0.20], [-0.98, 0.0, 0.55]];
 const SEAT_DROP: V = [0.09, 0.0, -0.615];
 
@@ -154,9 +155,9 @@ pub fn build(src: &Path, crew: &Path, out: &Path) -> Result<Stats> {
     }
     let crew_model = read(crew, "fighter_pilot_proto.ac")?;
     let seat_model = read(crew, "K-36DM.ac")?;
-    for at in CREW_AT {
+    for (top, at) in CREW.into_iter().zip(CREW_AT) {
         for mut p in pieces(&crew_model, |v| add(ac(v), fg(at)), TEXTURES) {
-            p.top = "pilot".into();
+            p.top = top.into();
             all.push(p);
         }
         for p in pieces(&seat_model, |v| add(ac(v), fg(add(at, SEAT_DROP))), TEXTURES) {
@@ -262,10 +263,12 @@ pub fn build(src: &Path, crew: &Path, out: &Path) -> Result<Stats> {
         let (h1, h2) = ([k * 0.2, piv[1], piv[2]], [-k * 0.8, piv[1], piv[2]]);
         part(&mut all, if k < 0.0 { "LdgL" } else { "LdgR" }, &objs, piv, Some((h1, h2)))?;
     }
-    let crew_tris: Vec<Tri> = all.iter().filter(|p| p.top == "pilot").flat_map(|p| p.tris.clone()).collect();
-    all.retain(|p| p.top != "pilot");
     let eye = add(place_fg(CREW_AT[0]), [0.0, 0.62, 0.0]);
-    nodes.push(Node { name: "pilot".into(), at: place_fg(CREW_AT[0]), tris: crew_tris });
+    for (top, at) in CREW.into_iter().zip(CREW_AT) {
+        let tris: Vec<Tri> = all.iter().filter(|p| p.top == top).flat_map(|p| p.tris.clone()).collect();
+        all.retain(|p| p.top != top);
+        nodes.push(Node { name: top.into(), at: place_fg(at), tris });
+    }
     nodes.push(dr);
     nodes.push(dr_up);
 
