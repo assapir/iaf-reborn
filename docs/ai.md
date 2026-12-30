@@ -540,6 +540,13 @@ The children, in order:
    On Modern IAF's 6-DoF (ours, inferred), the climb of a waypoint leg gives way to the speed held: the pitch target is
    at most `clamp(0.01·(speed − held), −0.05, …)`, with `held = max(v − 20 m/s, 1.1 × the circuit's speed)` and `v` the
    leg's commanded speed.
+
+   Also ours (6-DoF, the AI jets' routes and way home, never the player's autopilot): a jet ahead of its time loses it
+   no slower than its **economical cruise**, and arrives early. The cruise is the slowest level speed, at or under
+   military power, that burns at most 5 % over the least fuel per metre at the jet's weight, height and drag
+   (`sixdof::flight::economy_speed`, from the model's own drag; inferred). The speed law holds a jet about 11 m/s over
+   its command, so it flies at about the least. Its climb still gives way to the speed asked, or to 20 m/s under the
+   cruise where that is faster. The F-35I at 10,500 m: its drag is least near 265 m/s.
 4. **KeepAttitude2Pt** `5db510` until passed: bank ±45° on the bearing error, pitch = the elevation of the point; ring
    period 0.5 s (near / manoeuvring), 1.5 s (< 3708 m, clear ahead 1.9 s), 3 s (clear ahead 3.4 s).
 5. LevelWingsPitch0 (normally never reached).

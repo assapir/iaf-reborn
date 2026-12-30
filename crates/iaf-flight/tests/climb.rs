@@ -63,8 +63,8 @@ fn a_heavy_jet_climbs_without_running_out_of_speed() {
     assert!(slow.is_empty(), "{slow:?}");
 }
 
-/// An AI jet ahead of its time on a waypoint loses it at its economical cruise, no slower (the Adir heavy at
-/// 10,500 m: about 230 m/s).
+/// An AI jet ahead of its time on a waypoint loses it at its economical cruise, no slower (on this model about
+/// Mach 0.9 at 10,500 m); the speed law holds it up to 20 m/s over the command.
 #[test]
 fn a_jet_ahead_of_its_time_keeps_its_economical_speed() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/converted/own");
@@ -99,9 +99,7 @@ fn a_jet_ahead_of_its_time_keeps_its_economical_speed() {
         }
         let speed = fm.ap_view().vel.length();
         println!("{ty}: economical {econ:.0} m/s, flown {speed:.0} m/s after {t:.0} s");
-        assert!(speed > econ as f64 - 10.0, "{ty}: {speed:.0} under its economical {econ:.0} m/s");
-        if ty == "F-35I" {
-            assert!((210.0..250.0).contains(&econ), "{ty}: {econ:.0} m/s");
-        }
+        let over = speed - econ as f64;
+        assert!(econ > 0.0 && (-10.0..20.0).contains(&over), "{ty}: {speed:.0}, economical {econ:.0} m/s");
     }
 }
