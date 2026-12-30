@@ -484,7 +484,6 @@ fn the_adir_flies_its_farthest_strikes_legs_on_one_refuelling() {
 /// The Adirs' stand-off run on the same route (epic_fury.json `standoff`: 8 GBU-39 inside, the push point 100 km short
 /// and 10,500 m from there to the target): home on the one refuelling.
 #[test]
-#[ignore = "open: at 10,500 m #2 runs dry on the way home (docs/status.md)"]
 fn the_adirs_stand_off_run_flies_home_on_one_refuelling() {
     let load = Some([(1645.0, 0.0), (323.0, 0.0)]);
     strike_legs(Legs {
@@ -683,6 +682,13 @@ fn strike_legs(l: Legs) {
                 assert!(kg >= AT_TANKER_KG, "#{} reaches the tanker again: {kg:.0} kg", i + 1);
                 // (The lead fills up; the wingmen take what the flight lets them, as tanker.gd does.)
                 fm.add_fuel(p.flight.refuel_room(i as u8 + 1, fm.fuel_capacity_kg() - kg));
+            }
+        }
+        // No jet hangs on its stall between the tanker and the target (the climb to the run's height).
+        if done.0 && !done.1 {
+            for (i, (fm, _)) in p.jets.iter().enumerate() {
+                let speed = fm.ap_view().vel.length();
+                assert!(speed >= 150.0, "#{} at {speed:.0} m/s at {:.0} s", i + 1, p.t);
             }
         }
         for (i, m) in p.flight.members.iter().enumerate() {
