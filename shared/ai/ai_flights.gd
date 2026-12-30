@@ -1013,10 +1013,22 @@ func _feed_strike(ai, members: Array, t: Dictionary) -> Dictionary:
 	var at: Vector3 = host.world_to_scene(world_of(t)) if not t.is_empty() else Vector3.ZERO
 	var vel: Vector3 = Terrain.dir_to_scene(combat._velocity_of(t)) if not t.is_empty() else Vector3.ZERO
 	ai.set_ground_target(not t.is_empty(), at, vel)
+	_feed_rings(ai)
 	for m in members:
 		if not m[1].player:
 			_ground_weapon(ai, m[0], m[1])
 	return t
+
+
+## The enemy sites that can fire (IafAi.set_rings): a wingman fired at by a long-range one leaves low.
+func _feed_rings(ai) -> void:
+	var at := PackedVector3Array()
+	var reach := PackedFloat32Array()
+	for s in AirDefence.of(host).sites:
+		if not s.friendly:
+			at.append(host.world_to_scene(s.ents[s.track].world))
+			reach.append(s.site.reach(s.ents.map(func(e): return int(e.state) < 3)))
+	ai.set_rings(at, reach)
 
 
 ## A ground target this close to one of the aim points is on that site (the S-300's parts stand within 350 m).
@@ -1070,7 +1082,7 @@ func _release(ai, n: int, ent: Dictionary, t: Dictionary) -> void:
 		var at_t: Vector3 = runtime._world_of(t)
 		if points.any(func(p): return p.distance_to(at_t) < AIM_SITE_M):
 			# Each jet starts where the one before it ends, so a few bombs a jet still cover the parts.
-			var from: int = (n - 1) * r.y % points.size()
+			var from: int = ClassDB.class_call_static("IafAi", "aim_start", n, r.y, points.size())
 			u.ripple_points = points.slice(from) + points.slice(0, from)
 	if combat.release(ent, aim):
 		ai.released(n, runtime.now)
