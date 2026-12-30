@@ -3,6 +3,20 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The S-300 and the Tor launch straight up (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §15.1,
+  [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.7):** the missile turns over a few hundred metres up and
+  reaches a jet over the whole published range, 3–200 km and 1.5–12 km. The crew waits for the salvo's time to the
+  target before it fires again. Its 48N6E2 peaks at the published 1,900 m/s. Flown on Epic Fury's day 2, the lead
+  defending as the AI does, with chaff and flares released for it: the Adirs' lead is shot at from 31 km, destroys the
+  Tehran battery's track radar and flies on; with the battery standing, the Baz's lead is shot at from 180 km, outlasts
+  its 16 missiles and destroys its target. Both lost all three wingmen, to the S-300 and the Yak-130s. Open: a sourced
+  hit chance; a call that a battery still stands; a battery without its track radar counts as damaged and stands whole
+  the next day; the missiles fly on when the site
+  loses its track; the S-300's canisters are drawn lowered.
+- **The wingmen's fuel home (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §25):** at the homeward tanker a twin takes
+  fuel for two engines. A jet sent home short of its joker flies at its cruise speed, 180 m/s near the base, and one
+  below its reserve goes before the others. On the Baz's day against Tehran the
+  wingmen stop at Tel Nof with 1,563, 1,355 and 1,039 kg.
 - **Lessons 1.2 to 1.4 warn before they fail (2026-12-28; [training.md](training.md) §3.3, §7.1, §16.4):** the taxi call
   comes before the brake's release in every text, as the jet rolls at idle; the instructor warns of a start or a roll
   without clearance and the fail waits until 5 s after that warning, a roll has 60 m to stop, a switch that did nothing

@@ -171,6 +171,19 @@ func _hebrew() -> void:
 	check(fe.is_layout_rtl(), "Hebrew: right to left")
 
 
+## A hung bomb is never the next to leave: station 4's rack hangs one of its four, the three others go and no next one
+## is named.
+func _hung(w) -> void:
+	var rows: Array = w.gps_bomb_rows()
+	for r in rows.slice(0, 3):
+		r.gone = true
+	check(int(w.gps_pre_info(rows).next.get("bomb", -1)) == 3, "hung: the fourth bomb is next before the failure")
+	check(w.stores.hold(2, 1) and int(w.stores.hung) == 2, "hung: station 4")
+	check(w.gps_pre_info(rows).next.is_empty(), "hung: the hung bomb is not the next (%s)" % [w.gps_pre_info(rows)])
+	w.stores.hold(2, 1, true)  # a jettison frees it
+	check(int(w.gps_pre_info(rows).next.get("bomb", -1)) == 3, "freed: it is the next again")
+
+
 ## The flight: each bomb released in PRE in turn takes its own pick.
 func _flight(want: Dictionary) -> void:
 	var s := settings()
@@ -202,6 +215,7 @@ func _flight(want: Dictionary) -> void:
 		info.get("label") == "TGT 2" and int(info.get("pp", 0)) == 1 and info.get("next", {}).get("bomb") == 1,
 		"flight: the SMS line: PP 1, TGT 2, next bomb 4-2 (%s)" % [info]
 	)
+	_hung(w)
 	for k in [Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3), Vector2i(6, 0)]:
 		var aim: Vector2 = want[k]
 		start_over(

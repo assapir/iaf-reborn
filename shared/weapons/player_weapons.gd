@@ -2939,7 +2939,9 @@ func gps_pre_info(rows: Variant = null) -> Dictionary:
 	var k := next_bomb(i)
 	var next := {}
 	for r in rows if rows is Array else gps_bomb_rows():
-		if not r.gone and not (r.station == i and r.bomb == k):
+		# A hung bomb stays: its rack's last.
+		var hangs: bool = r.station == stores.hung and r.bomb == int(stores.station(r.station).initial) - 1
+		if not r.gone and not hangs and not (r.station == i and r.bomb == k):
 			next = {"station": r.station, "bomb": r.bomb, "label": r.label}
 			break
 	return {

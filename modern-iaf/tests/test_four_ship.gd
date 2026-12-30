@@ -209,7 +209,9 @@ func _commands(tv: Node) -> void:
 	await fly(tv, 3.0)
 	check(_heard(tv, "FLT_CMD", "Kidon 1, check"), "the pilot's call said (%s)" % [_said_texts(tv)])
 	check(_said_all("ack", t0) and _said_all("fuel_state", t0), "check and ops check answered (%s)" % [_calls()])
-	check(_heard(tv, "WNG_FUEL", "Kidon 1-2, "), "the fuel state said (%s)" % [_said_texts(tv)])
+	# WNG_FUEL2 from 10,000 lb up.
+	var fuel := ["WNG_FUEL", "WNG_FUEL2"].any(func(c): return _heard(tv, c, "Kidon 1-2, "))
+	check(fuel, "the fuel state said (%s)" % [_said_texts(tv)])
 	check(_menu(tv, ["to:2", "engage"]), "engage my target in the radio menu")
 	await fly(tv, 3.0)
 	check(_said(2, "unable", t0) and _heard(tv, "WNG_CALL", "Kidon 1-2, unable"), "no target locked: Kidon 1-2, unable")

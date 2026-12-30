@@ -12,7 +12,7 @@ use std::sync::{Mutex, PoisonError};
 use iaf_ai::flight::refuel_room;
 use iaf_ai::tanker::{Boom, Event, HEAD_WAIT_S, KC46, REEM, Receiver, Station, Tanker, Track, frame};
 use iaf_ai::{Flight, apply};
-use iaf_flight::autopilot::{Autopilot, Config, Waypoint};
+use iaf_flight::autopilot::{Autopilot, Config, Host, Waypoint};
 use iaf_flight::fm::Fm;
 use iaf_flight::{DataSet, Start, Vec3};
 
@@ -245,7 +245,11 @@ fn fly(dir: &Path, k: usize, tell: bool, leg: Option<usize>) -> Flown {
                 let receptacle = s.position + s.forward * rc[0] + s.right * rc[1] + s.up * rc[2];
                 let vel = Vec3::new(s.velocity[0] as f64, s.velocity[1] as f64, s.velocity[2] as f64);
                 let room_kg = (fm.fuel_capacity_kg() - s.fuel_kg).max(0.0);
-                let room_kg = if leg == Some(1) { refuel_room(room_kg, s.fuel_kg, 650e3, 1650e3) } else { room_kg };
+                let room_kg = if leg == Some(1) {
+                    refuel_room(room_kg, s.fuel_kg, 650e3, 1650e3, fm.ap_view().engines)
+                } else {
+                    room_kg
+                };
                 Receiver { id: n, receptacle, vel, door: true, room_kg, disconnect: false }
             })
             .collect();
@@ -507,11 +511,12 @@ fn every_wingman_settles_within_its_turn() {
 
 #[test]
 fn a_wingman_fills_up_on_the_way_out_and_takes_what_it_needs_on_the_way_home() {
-    assert_eq!(refuel_room(5000.0, 5400.0, 650e3, 650e3), 5000.0);
-    assert_eq!(refuel_room(5000.0, 5400.0, 650e3, 800e3), 5000.0); // round the tanker's track
-    assert_eq!(refuel_room(8000.0, 2300.0, 650e3, 1650e3), 1800.0); // to 4,100 kg
-    assert_eq!(refuel_room(500.0, 2300.0, 650e3, 1650e3), 500.0);
-    assert_eq!(refuel_room(4000.0, 6000.0, 650e3, 1650e3), 0.0);
+    assert_eq!(refuel_room(5000.0, 5400.0, 650e3, 650e3, 1), 5000.0);
+    assert_eq!(refuel_room(5000.0, 5400.0, 650e3, 800e3, 1), 5000.0); // round the tanker's track
+    assert_eq!(refuel_room(8000.0, 2300.0, 650e3, 1650e3, 1), 1800.0); // to 4,100 kg
+    assert_eq!(refuel_room(8000.0, 2300.0, 650e3, 1650e3, 2), 3100.0); // a twin to 5,400 kg
+    assert_eq!(refuel_room(500.0, 2300.0, 650e3, 1650e3, 1), 500.0);
+    assert_eq!(refuel_room(4000.0, 6000.0, 650e3, 1650e3, 1), 0.0);
 }
 
 /// On a strike's two visits to the tanker each four-ship comes to it with the fuel `tests/lead.rs` finds: no wingman

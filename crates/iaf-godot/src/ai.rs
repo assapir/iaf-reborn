@@ -749,7 +749,8 @@ impl IafSite {
 
     /// The site's own missile (docs/ai.md §15.1, §15.8), {} for a gun: {name, generation, ir (an infrared seeker, else
     /// radar-guided), kg, power, radius (the blast's, m), motion (the physical missile's keys, `missile.rs` Physics,
-    /// and its seeker's `_decoyReject`), range (Vector2: its launch envelope's max, min m)}.
+    /// and its seeker's `_decoyReject`), range (Vector2: its launch envelope's max, min m), vertical (it leaves its
+    /// launcher straight up)}.
     #[func]
     fn missile(&self) -> VarDictionary {
         let Some(m) = self.site().spec().missile else { return VarDictionary::new() };
@@ -764,7 +765,7 @@ impl IafSite {
         vdict! {
             "name" => m.name, "generation" => m.generation, "ir" => m.lock.is_some(), "kg" => p.mass,
             "power" => m.power, "radius" => m.blast(), "motion" => &motion,
-            "range" => Vector2::new(m.range.0 as f32, m.range.1 as f32),
+            "range" => Vector2::new(m.range.0 as f32, m.range.1 as f32), "vertical" => m.vertical,
         }
     }
 

@@ -158,9 +158,13 @@ func disc_lit() -> bool:
 	return _now < float(_disc_until.get(_player_id(), -INF))
 
 
+## The player's place in its flight (the receivers' numbers): 1 as the lead or alone.
 func _player_id() -> int:
-	var n: int = int(host.get("player_flight_number")) if host.get("player_flight_number") != null else 0
-	return n if n > 0 else 1
+	var ai = host.get("ai")
+	for m in ai._ai_members if ai != null else []:
+		if m[1].player:
+			return int(m[0])
+	return 1
 
 
 # --- the frame --------------------------------------------------------------------------------------------------

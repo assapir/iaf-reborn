@@ -591,7 +591,12 @@ From the status rows of the AI plan, the avionics plan and the research pages:
 2. **Placing the enemy from a mission:** the sites, the network, the drones, the convoys and the enemy flights are
    reached through dev hooks and the training ranges only ("Just isn't reachable by mission yet", K5–K7, K14). A
    campaign day places its area's sites and, with a standing S-300 battery, the S-300's network (its search radar
-   and command post beside the battery, inferred; built 10 December 2026). A day whose target is in Tehran meets a
+   and command post beside the battery, inferred; built 10 December 2026). The battery fires from 180 km on a Baz at
+   7,600 m, and from 37 to 31 km on the Adirs with their bombs. The Baz's strike of day 2 on Tehran meets it on 14 of 50
+   drawn wars, when the Adirs ahead have not put it out
+   ([../../docs/ai.md](../../docs/ai.md) §15.1). The campaign screen lists the S-300 among the flight's threats and the
+   briefing names the Adirs ahead; that the battery still stands, the player learns from the RWR only (open: a call
+   from the AWACS). A day whose target is in Tehran meets a
    pair of Yak-130s on a counter-drone patrol over the city (the record's area `patrol`; built 10 December 2026): put
    in the air on its station as the player's jet comes within 200 km, on the area's network, with two R-73s each and
    no radar ([../../docs/ai.md](../../docs/ai.md) §18.5). The convoys are the launchers (item 4); no other enemy flight

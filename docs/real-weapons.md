@@ -579,7 +579,7 @@ The player's and the AI's missiles fly the same code.
 | R-73 (the MiG-29A's) | 105 | 8,840 N for 5.0 s (fitted) | 33 kg (inferred: the AIM-9M's share) | 0.165 m | 40 (open; the AIM-9M's) | 39.4 s (fitted) | [^w-r73] |
 | R-27R (the MiG-29A's) | 253 | 39,242 N for 6.0 s (fitted) | 81 kg (inferred: the same share) | 0.23 m | 35 (open; the AIM-120's) | 73.1 s (fitted) | [^w-r27] |
 | AIM-7M (the F-15I's) | 230 | 30,538 N for 6.0 s (fitted; the Mk 58's figures are not published) | 73.6 kg (inferred: the AIM-9M's share) | 0.203 m | 35 (open; the AIM-120's) | 72.2 s (fitted) | [^16] |
-| 48N6E2 (the S-300's) | 1,900 | 73,496 N for 60 s (fitted) | 1,140 kg (inferred: 60 %) | 0.519 m (second-hand) | 25 (open) | 200.8 s (fitted) | [^w-s300] |
+| 48N6E2 (the S-300's) | 1,900 | 71,357 N for 50 s (fitted) | 1,140 kg (inferred: 60 %) | 0.519 m (second-hand) | 25 (open) | 327.6 s (fitted) | [^w-s300] |
 | 9M331 (the Tor's) | 167 | 42,153 N for 3.0 s (fitted) | 58 kg (inferred: 35 %) | 0.235 m | 30 | 32.1 s (fitted) | [^w-tor] |
 
 - **The drag scale** (1.217 for all four, inferred): fitted so the AIM-120's straight shot flies its published 90 km
@@ -598,8 +598,8 @@ The player's and the AI's missiles fly the same code.
     published range on the straight shot head on, both jets at Mach 0.9 12,000 m up (the AIM-120's rule: 30 km,
     73 km); the F-15I's AIM-7M (2026-12-21) is fitted the same way to Mach 4 and 70 km;
   - a SAM's thrust reaches its published speed from rest, and its flight time makes its published range as the zone
-    from rest at a still target: the 48N6E2 1,900 m/s and 200 km 10,000 m up, the 9M331 850 m/s and 12 km 3,000 m up
-    (the middle of its 6 km ceiling). The model flies no ballistic arc, so the 48N6E2's one steady burn of 60 s
+    from rest at a still target: the 48N6E2 1,900 m/s at the peak of its longest, highest shot (§2.7) and 200 km
+    10,000 m up, the 9M331 850 m/s and 12 km 3,000 m up (the middle of its 6 km ceiling). The model flies no ballistic arc, so the 48N6E2's one steady burn of 50 s
     stands in for its boost and its high coast: with the 12 s first tried, its zone ended at 69 km. It lofts (§2.4).
   - The site still fires only inside its missile's published envelope (3–200 km and 10 m–27 km; 1.5–12 km and to
     6 km). Tests: `sim.rs` `threat_missiles_fly_their_published_figures`, `sites.rs`
@@ -737,6 +737,25 @@ in flight (docs/weapons.md §10, which the 1998 game keeps):
 - **Inferred:** the whole rule. Seekers home on a jammer's noise; how often a real one is broken is not published
   (open). Tests: `ecm.rs` `a_jammer_breaks_a_seeker_outside_its_burn_through`,
   `modern-iaf/tests/test_threat_missiles.gd`.
+
+### 2.7 The launch straight up
+The S-300's 48N6E2 and the Tor's 9M331 are thrown out of their canisters straight up and turned toward the target
+before they fly on: the 48N6E2 by a catapult, to over 30 m, "tended toward the target by a gas-dynamic
+system"[^gs-s300]; the 9M331 by a "cold launch ejection for 20 metres", with a gas-dynamic control system[^w-tor-launch].
+- **The model** (`missile.rs` `Missile::turning`; the figures inferred): a missile launched straight up from a standing
+  launcher flies straight for 0.5 s, then turns onto its course on its fins and its motor's thrust, up to the g limit.
+  The thrust that turns it does not push it on. The turn-over ends within 10° of the course, once the fins alone can
+  give 3 g. Until then a target below or behind it does not end the flight. Its launch speed is the model's 100 m/s, and
+  its motor burns from the start.
+- **Thrust-vector control** (the Arrows, the Stunner) turns the missile all the way, so it has no separate turn-over.
+- **The guidance:** both fly on the site's commands (the 9M331's radio command[^w-tor], the 48N6E2's command with a
+  seeker at the end[^w-s300]), so no seeker gimbal limits them.
+- **The speed:** the 48N6E2's published 1,900 m/s[^w-s300] is taken as the most it ever reaches (inferred: the source gives
+  no height). It peaks there on its longest shot at a jet 12,000 m up, where it lofts into thin air; at about 1,860 m/s
+  from 180 km at a jet 7,600 m up, 1,750 m/s from 90 km and 1,440 m/s from 60 km. Tried and dropped (30 December 2026):
+  fitted to 1,900 m/s in level flight 10,000 m up it reached 2,400 m/s on a lofted shot; a 60 s burn was weaker inside
+  20 km, and one of 46 s or less does not fly the 200 km.
+- **Tests:** `crates/iaf-ai/tests/sam_launch.rs`, `modern-iaf/tests/test_s300_launch.gd` (60 and 180 km).
 
 ## 3. Validation
 | test | checks |
@@ -955,3 +974,5 @@ in flight (docs/weapons.md §10, which the 1998 game keeps):
 [^w-tor]: Wikipedia, "Tor missile system" (9M331: 167 kg, 235 mm, 850 m/s, 12 km "citation needed", 6 km, radio command; "up to 30 g"; the system "designed to shoot down guided weapons ... in bad weather and jamming situations") (read 2026-11-25), https://en.wikipedia.org/wiki/Tor_missile_system
 [^f35a-blu109]: F-16.net, "F-35A completes first in-flight JDAM release" (a 2,000 lb GBU-31 BLU-109 JDAM from the
     left internal weapons bay, 16 October 2012), https://www.f-16.net/f-35-news-article4638.html
+[^gs-s300]: GlobalSecurity.org, "S-300PMU2 Favorit", https://www.globalsecurity.org/military/world/russia/s-300pmu2.htm (second-hand, through a search engine's quote: a catapult, "to height over 30 meters", the gas-dynamic system).
+[^w-tor-launch]: Wikipedia, "Tor missile system", https://en.wikipedia.org/wiki/Tor_missile_system ("Cold launch ejection for 20 metres (66 ft)", "Gas dynamic control system, with four control surfaces", "Radio command").

@@ -1074,12 +1074,12 @@ func _release(u: Unit, t: Dictionary, aim: Vector3, now: float, truce: bool, fla
 	if tc == 250:
 		var b := h - deg_to_rad(float(parts.get("turret", 0.0)))
 		nose = Vector3(sin(b), cos(b), 0)
+	elif u.ent.get("vertical", false):
+		nose = Vector3(0, 0, 1)  # ours: the sites and batteries that launch straight up (docs/ai.md §15.1, §27)
 	elif tc >= 290 and tc <= 340:
 		var b := h - deg_to_rad(float(parts.get("launcher", 0.0)))
 		var pitch := asin(clampf((tp.z - p.z) / dist, -1.0, 1.0)) if dist > 0.0 else 0.0
 		nose = Vector3(sin(b) * cos(pitch), cos(b) * cos(pitch), sin(pitch))
-	elif u.ent.get("vertical", false):
-		nose = Vector3(0, 0, 1)  # ours: Israel's batteries launch straight up (docs/ai.md §27)
 	elif u.ent.get("shoulder", false) and dist > 0.0:
 		nose = (tp - p) / dist  # ours: a shoulder-fired team's gunner aims at the target (docs/ai.md §15.8)
 	var right := nose.cross(Vector3(0, 0, 1))

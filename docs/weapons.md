@@ -1233,7 +1233,7 @@ does[^dcs-jdam][^bms-jdam]; the F-35I's are inferred to work the same.
   the rows and clicks are this TSD panel's (`shared/weapons/pre_pick.gd`); the picks are kept in the pilot's loadout
   (`pre`: a mission target, a steerpoint or a map point by number or place, checked by `gps.rs` `pick_ok`) and
   handed to `Settings.gps_targets` as the flight starts (`flight/fly.gd` `pre_targets`). Its stores pages name each
-  bomb's target (the F-16 SMS: the next bomb's PP n/N, the target and its place, the next bomb's target; the F-35I's
+  bomb's target (the F-16 SMS: the next bomb's PP n/N, the target and its place, the target of the bomb after it, a hung bomb left out; the F-35I's
   WPN-S: each bomb's).
 - **VIS (visual / target of opportunity)**: the point designated in flight, its coordinates taken at the release: the
   targeting pod's point with the laser on (in any direction: there is no seeker cone; the bomb does not follow the

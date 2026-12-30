@@ -2679,6 +2679,7 @@ impl SixDof {
             overhead: self.jet.overhead,
             circuit: self.ap_speeds.filter(|_| !s.on_ground).map(|v| ((s.speed / v.0).powi(2), v.1)),
             sixdof: true,
+            engines: self.jet.engines,
             nws_button: self.f15.is_some(),
         }
     }

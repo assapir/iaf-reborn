@@ -35,13 +35,14 @@ pub const JOKER_KG: f32 = 1000.0;
 const HOMEWARD_M: f64 = 300_000.0;
 
 /// The fuel a wingman takes at the tanker, kg: `room`, its tanks' room, on the way out; on the way home (`to_home` m
-/// from it, `far` m the farthest it has been) no more than to be twice the joker's margin over bingo, so the jets
-/// behind it get their turn while they still have fuel.
-pub fn refuel_room(room: f32, fuel_kg: f32, to_home: f64, far: f64) -> f32 {
+/// from it, `far` m the farthest it has been) no more than to be twice the joker's margin over the fuel its `engines`
+/// burn to get there and its reserve, so the jets behind it get their turn while they still have fuel.
+pub fn refuel_room(room: f32, fuel_kg: f32, to_home: f64, far: f64, engines: u32) -> f32 {
     if far - to_home < HOMEWARD_M {
         return room;
     }
-    room.min(bingo(to_home) + 2.0 * JOKER_KG - fuel_kg).max(0.0)
+    let burn = (bingo(to_home) - RESERVE_KG) * engines as f32;
+    room.min(RESERVE_KG + burn + 2.0 * JOKER_KG - fuel_kg).max(0.0)
 }
 
 /// Bingo `to_home` m from home, kg.
@@ -54,6 +55,10 @@ pub const RELEASE_S: f64 = 20.0;
 /// circuit land some 15-40 s apart): below it, it flies its leader's speed less `.1` per m short, at least `.2` m/s
 /// (above the circuit's base-leg speed, 87.5 m/s), until the turn to final ([`Autopilot::pace`]).
 const SPACING: (f64, f64, f32) = (30.0, 0.02, 85.0);
+/// A jet sent home with less than its joker flies at most this fast, m/s: its cruise, and the landing waypoint's own
+/// speed (`Autopilot`'s go-home cap) from [`CIRCUIT_M`] of the base. (The go-home loop alone asks for the way in a
+/// minute, 300 m/s at most, on full afterburner: a Baz burnt 280 kg in that minute.)
+const SHORT_PACE: (f32, f32) = (240.0, 180.0);
 /// The landing sequence starts when the lead is airborne with the gear down this near the home base, m, or with the
 /// gear down this low anywhere, m above the ground (or on the ground again).
 const CIRCUIT_M: f64 = 20_000.0;
@@ -388,7 +393,8 @@ pub struct Order {
     /// The steer loop flies this high above the terrain ahead (`Autopilot::follow`; [`Flight::low`], the attack's
     /// low run-in and egress); None: its point's height.
     pub follow: Option<f32>,
-    /// Going home: the speed it flies at most, m/s, its spacing behind the jet ahead (`Autopilot::pace`).
+    /// Going home: the speed it flies at most, m/s, its spacing behind the jet ahead or its fuel ([`SHORT_PACE`];
+    /// `Autopilot::pace`).
     pub pace: Option<f32>,
     /// The flight's lead with a wingman in its slot (`Autopilot::formation`).
     pub formation: bool,
@@ -1622,7 +1628,7 @@ impl Flight {
     /// The fuel AI jet `n` takes at the tanker, kg, with `room` in its tanks ([`refuel_room`]).
     pub fn refuel_room(&self, n: u8, room: f32) -> f32 {
         let m = self.members.iter().find(|m| m.number == n);
-        m.map_or(room, |m| refuel_room(room, m.fuel_kg, m.home_m.0, m.home_m.1))
+        m.map_or(room, |m| refuel_room(room, m.fuel_kg, m.home_m.0, m.home_m.1, m.v.engines))
     }
 
     /// A radio command (design §4) to `to`: 0 the flight, 5 the element (#3, #4), 2..4 one wingman. Returns false for
@@ -1817,10 +1823,11 @@ impl Flight {
                 }
             }
         }
-        // Send home the first that wants to go, one per RELEASE_S.
+        // Send home the first that wants to go, one per RELEASE_S; one below its reserve goes before the others.
         if now >= self.last_release + RELEASE_S
-            && let Some(m) =
-                self.members.iter_mut().find(|m| m.alive && m.rtb && !m.released && !m.refuelling && m.number != lead_n)
+            && let Some(m) = (self.members.iter_mut())
+                .filter(|m| m.alive && m.rtb && !m.released && !m.refuelling && m.number != lead_n)
+                .min_by_key(|m| m.fuel_kg > RESERVE_KG)
         {
             (m.released, m.released_at) = (true, now);
             self.last_release = now;
@@ -1846,6 +1853,10 @@ impl Flight {
                 let short = SPACING.0 * v as f64 - gap;
                 (short > 0.0).then(|| (v - (SPACING.1 * short) as f32).max(SPACING.2))
             });
+            if me.is_some() && m.fuel_kg <= m.bingo_kg + JOKER_KG {
+                let most = if m.home_m.0 < CIRCUIT_M { SHORT_PACE.1 } else { SHORT_PACE.0 };
+                m.order.pace = Some(m.order.pace.map_or(most, |p| p.min(most)));
+            }
         }
         // (The player as a wingman counts in the air whatever its own autopilot's mode: hand-flown it is 0.)
         let slotted = (self.members.iter().enumerate()).any(|(i, m)| {

@@ -149,10 +149,13 @@ func _by(k: Dictionary) -> String:
 	return String(k.get("raid_system", ""))
 
 
-## The interceptors our batteries have launched (their missiles launched straight up, combat.gd _release).
+## The interceptors our batteries have launched (their missiles launched straight up, combat.gd _release; an enemy
+## site's too, not counted).
 func _interceptors() -> int:
+	var side: int = host.runtime.player_entity().get("side", 2)
 	for m in host.weapons.missiles:
-		if is_instance_valid(m) and m.get_meta("owner", {}).get("vertical", false):
+		var o: Dictionary = m.get_meta("owner", {}) if is_instance_valid(m) else {}
+		if o.get("vertical", false) and int(o.get("side", 0)) == side:
 			_launched[m.get_instance_id()] = true
 	return _launched.size()
 

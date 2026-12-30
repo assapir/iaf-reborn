@@ -744,7 +744,9 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
   it (an AI lead first; behind the player, whose own landing has no track, the 20 s alone), by the way left to the lineup along its track (`Autopilot::to_go`: to the route's last
   waypoint, then the pattern's points): short of that, or ahead of it, it flies that jet's speed less 0.02 m/s per m
   short, at least 85 m/s, until the turn to final (`Autopilot::pace`: the throttle held under it, the speed brake out
-  15 m/s above it; `flight::SPACING`) (§8.3; the flight flies no overhead break: the 1998 game has none and no
+  15 m/s above it; `flight::SPACING`). A jet below its 800 kg reserve goes before the others. One sent home with less
+  than its joker flies at 240 m/s at most, 180 m/s within 20 km of the base (`flight::SHORT_PACE`): the go-home loop
+  alone asks for up to 300 m/s, on full afterburner (§8.3; the flight flies no overhead break: the 1998 game has none and no
   source gives the IAF's; Modern IAF's instructor flies one, [../modern-iaf/docs/training.md](../modern-iaf/docs/training.md) §14). Every figure in this list is inferred. Measured at Ramon (F-16I, 2 t of stores): landed
   128, 64 and 41 s apart (the first is the lead's own way in before #2 is sent); at Nevatim (MiG-29A) 125, 58 and 27 s;
   the lead landing away from home 239, 41 and 26 s. Jets in a circuit land some 15-40 s apart (inferred; no source
@@ -1628,8 +1630,28 @@ no source gives are inferred, each with a comment in `site.rs`.
 The state machine (one fixed procedure needs no behaviour tree): the site is Ready, silent or searching by its EMCON.
 Each channel takes one target through Acquire (the track radar on, no lock yet), Track (a lock on the RWR, combat.gd
 `on_lock` from the track radar), the launches inside the envelope, and Guide (the track held while its missiles fly).
-When they have ended, the crew assesses: a target still alive is engaged again (shoot-look-shoot). A track lost (the
-target gone, out of reach or masked) frees its channel.
+When they have ended and the salvo's time to the target is over (`Site::flight_s`: its fly-out at the target as it
+flew at the last launch), the crew assesses: a target still alive is engaged again (shoot-look-shoot). A salvo lost on
+its way costs the crew that time, not the battery's other rounds. Israel's batteries with a defended area (§27) look at
+once. A track lost (the target gone, out of reach or masked) frees its channel.
+- **The launch:** the S-300's and the Tor's missiles leave straight up (`SiteMissile::vertical`, `ent.vertical`,
+  `combat.gd _release`) and turn over in the air, the S-300's about 300 m up, the Tor's 400–500 m (docs/real-weapons.md
+  §2.7). A shoulder-fired missile leaves at the target.
+- **What it does** (`crates/iaf-ai/tests/sam_launch.rs`, an F-16 at 250 m/s head on, crew skill Low; the model's
+  results, not published figures; no source gives a hit chance: open):
+  - A jet that flies straight on is hit at every range from 5 to 180 km and every height the battery sees it at, from
+    10 km on by the first salvo.
+  - A jet that turns across the site's line 1 s after the launch, then pulls 6.5 g with chaff in the last 6 s, is hit in
+    0 to 4 of 20 engagements by the S-300 and 0 to 7 of 20 by the Tor.
+  - From 180 km the missile flies about 141 s, from 60 km 56 s, from 20 km 28 s.
+  - At 100 m over flat ground the S-300's radar first sees the jet at about 48 km (§15.3).
+  - On Scramble's air start (12 seeds, a pair of F-16Is, enemy skill Medium; 8 of them with the S-300, 71 to 78 km off
+    and 6,000 m up) its first missile leaves 7 to 13 s after the start and flies about 90 s. The RWR shows the lock
+    and the launch together, with no search before them (the network's picture cues the battery). The lead was lost to
+    the S-300 on 8 of 8 when an AI pilot turned but released no chaff (the game leaves the player's decoys to the
+    player). In two sets of the 8 it was lost to it on 1 of 16 across the site's line with chaff inside 12 km, and on
+    none of 16 low, 350 m over the ground (2 of these to a MiG-29). The AI wingman was lost to it on 13 of 16 and 8 of
+    16 of these flights.
 - **The pick:** the most dangerous target first, measured by its time to arrive at the site (inferred).
 - **EMCON** (§5.2, the caller's choice per site): `radiate` searches all the time; `silent` never radiates (the ZSU
   lays optically); `cue` keeps the radars off until a cued target (the caller's `cued`, the network's track) is
@@ -1754,7 +1776,7 @@ it is.
 
 A stand-in shape (boxes in vertex colours, as the bases' furniture, `base_furniture.gd`) is drawn for any part whose
 model fails to load. The S-300's canisters stay down (rest
-pose).
+pose), though its missiles leave straight up (§15.1).
 
 The Tor's moving parts follow the site's state (`air_defence.gd` `_rig`, `_animate`, each frame). The converter keeps
 five of the source's nodes as their own nodes with the source's pivots (`tools/enemy_models/convert.py` `PARTS`):
@@ -2916,8 +2938,10 @@ part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
   slot loop at 15 km.
   A jet already sent home for its fuel takes it too, until its gear is down.
   On the way out it fills its tanks. On the way home (300 km or more nearer home than it has been, inferred) it takes
-  fuel up to twice the joker's margin over its bingo (`flight::refuel_room`; 4,100 kg at 650 km), so the last in the
-  queue gets its turn in time.
+  fuel up to twice the joker's margin over its reserve and the way's fuel, 2 kg a km for each engine
+  (`flight::refuel_room`; at 650 km 4,100 kg with one engine, 5,400 kg with two), so the last in the queue gets its turn
+  in time.
+  The receivers are known by their place in the flight, the player too (`tanker.gd _player_id`).
   Once every wingman sent is done, all are let go together and rejoin the flight. A jet that has come within 20 NM of the
   tanker and flies 20 NM away again leaves its queue.
 - **The way to a station** (`Guide`, every figure inferred): the slot is a point that starts at the jet and moves to the
@@ -3082,7 +3106,7 @@ identical" (Iran Watch, as the models' job read it).
   counts every battery's missiles in the air): no battery takes it into a new channel or starts a salvo at it, even one
   that took it before the others fired (`Site::engage`), so the next layer takes only what the one above missed. Two
   interceptors a threat, 2 s apart (inferred).
-- **The launch.** Straight up (`ent.vertical`, `combat.gd _release`), then the physical missile's proportional
+- **The launch.** Straight up (`SiteMissile::vertical`, `combat.gd _release`), then the physical missile's proportional
   navigation turns it over. An Arrow 2 fired at a falling threat 50–100 km off is turned down into the ground by it,
   so the prologue's Arrow 2 stands near the base it defends. Each interceptor flies its own record (the AIM-120's model with the battery's motor, mass,
   g limit and divert) and is drawn as its own model (`Gltf.unit_path`).

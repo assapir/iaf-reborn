@@ -75,6 +75,10 @@ const PURSUIT_COS: f64 = 0.5;
 const TARGET_G_MAX: f64 = 12.0;
 /// The pursuit turns the velocity onto the line of sight in this time (s; inferred).
 const PURSUIT_TURN_S: f64 = 0.5;
+/// A missile launched straight up has turned over once its path is this close to where it steers (cos 10°) and it is
+/// fast enough for its fins to turn it at this many g (both inferred).
+const TURNED_COS: f64 = 0.985;
+const TURNED_G: f64 = 3.0;
 /// The straight fly-out's step (s): the DLZ and the post-launch times.
 const FLY_STEP: f64 = 0.1;
 /// The loft (§2.4; inferred): beyond `LOFT_FROM_M` to the target (horizontally) the missile aims above it, by an angle
@@ -260,6 +264,31 @@ impl Physics {
             t += LOFT_STEP;
         }
         None
+    }
+
+    /// Seconds until the missile, `age` s after its launch and flying as `from`, is `left` metres from `target`, which
+    /// goes on at its velocity: the lofted fly-out (§2.4), or straight ahead at its height. None when its flight ends
+    /// first.
+    pub fn time_to(&self, age: f64, from: Kinematics, target: Kinematics, left: f64) -> Option<f64> {
+        let d = target.pos - from.pos;
+        let r = d.length();
+        if r <= left {
+            return Some(0.0);
+        }
+        let (v, s) = (from.vel, from.vel.length());
+        if self.loft {
+            let flat = d.x.hypot(d.y);
+            let away = if flat > 0.0 { (target.vel.x * d.x + target.vel.y * d.y) / flat } else { 0.0 };
+            let gam = (v.z / s.max(1.0)).clamp(-1.0, 1.0).asin();
+            return self.fly_lofted(Lofted { s, age, gam, h: -d.z, z: target.pos.z, r: flat, away }, left).map(|f| f.0);
+        }
+        let away = target.vel.dot(d) / r;
+        let mut out = None;
+        self.fly_straight(s, age, from.pos.z, |t, d, _| {
+            out = (d - away * t >= r - left).then_some(t);
+            out.is_some()
+        });
+        out
     }
 
     /// The lofted zone (§2.4): the farthest target the lofted flight reaches from speed `s` at height `z`, the target
@@ -584,6 +613,10 @@ pub struct Missile {
     next_update: f64,
     /// The target was ahead at an update (cos > 0; `ChaseMotion::off_boresight`).
     seen_ahead: bool,
+    /// The physical missile launched straight up, not turned over yet (§2.1; one with thrust-vector control
+    /// turns on that all the way): its gas-dynamic system turns it with the
+    /// motor's thrust, and a target behind it does not end the flight.
+    turning: bool,
     /// The physical missile: the target's velocity at the last update, with its sample's time (its acceleration for
     /// the guidance).
     target_vel: Option<(f64, Vec3)>,
@@ -646,6 +679,9 @@ impl Missile {
             ended: false,
             next_update: now,
             seen_ahead: false,
+            turning: motion.phys.is_some_and(|p| !p.tvc)
+                && launcher.vel.length() < MIN_LAUNCH_SPEED
+                && launcher.fwd.z > 0.99,
             target_vel: None,
             target_prev: None,
             seeker: None,
@@ -789,21 +825,9 @@ impl Missile {
         }
         let away = target.vel.dot(d) / r;
         let s = self.velocity(now).length();
-        if let Some(p) = self.motion.phys.filter(|p| p.loft) {
-            // The lofted fly-out from the missile's state (§2.4).
-            let (flat, v) = (d.x.hypot(d.y), self.velocity(now));
-            let away = if flat > 0.0 { (target.vel.x * d.x + target.vel.y * d.y) / flat } else { 0.0 };
-            let gam = (v.z / s.max(1.0)).clamp(-1.0, 1.0).asin();
-            let from = Lofted { s, age: now - self.t_start, gam, h: -d.z, z: target.pos.z, r: flat, away };
-            return p.fly_lofted(from, left).map(|f| f.0);
-        }
         if let Some(p) = self.motion.phys {
-            let mut out = None;
-            p.fly_straight(s, now - self.t_start, self.position(now).z, |t, d, _| {
-                out = (d - away * t >= r - left).then_some(t);
-                out.is_some()
-            });
-            return out;
+            let from = Kinematics { pos: self.position(now), vel: self.velocity(now) };
+            return p.time_to(now - self.t_start, from, target, left);
         }
         let flight_left = self.motion.burn + END_AFTER_BURN - (now - self.t_start);
         let short = |t: f64| self.motion.travelled(s, t) - away * t - (r - left);
@@ -900,6 +924,8 @@ impl Missile {
                     let loft = ph.loft_angle(vh * t_go);
                     let gl = if loft > 0.0 { gl + gv * t_go + Vec3::UP * (vh * t_go * loft.tan()) } else { gl };
                     let steering = steering && !self.lost();
+                    self.turning &= gl.try_normalize().is_some_and(|d| uv.dot(d) < TURNED_COS)
+                        || ph.max_lateral(sp, p.z, ph.mass_at(age), age) < TURNED_G * G;
                     self.phys_acc(&ph, age, p, v, (gl, gv, at, loft > 0.0), steering)
                 }
                 None => self.thrust(age, if steering { self.steer(u, v, dist, tv) } else { uv }, uv, sp),
@@ -915,8 +941,10 @@ impl Missile {
             return false;
         }
         let timeout = if m.phys.is_some() { !flying } else { age > t_end };
-        let overshoot =
-            cos_new < OVERSHOOT_COS && dist <= self.tuning.overshoot_dist && (!m.off_boresight || self.seen_ahead);
+        let overshoot = cos_new < OVERSHOOT_COS
+            && dist <= self.tuning.overshoot_dist
+            && (!m.off_boresight || self.seen_ahead)
+            && !self.turning;
         let end = !self.tuning.no_end && (hit || timeout || overshoot) && (!has_target || age >= m.t_co);
         if !end {
             self.next_update = now + PERIOD;
@@ -979,7 +1007,8 @@ impl Missile {
     /// The physical missile's acceleration (§2.1) at `p` with velocity `v`, the target at `los` from it moving at `tv`
     /// and turning at `at`: the release push on the rail; then the thrust less the drag along the velocity, gravity,
     /// and when `steering` augmented proportional navigation (pursuit far off the line of sight, opening or lofting) with
-    /// gravity held off, across the velocity within the g limit.
+    /// gravity held off, across the velocity within the g limit. A missile turning over after its launch straight up
+    /// also turns on its thrust (pursuit).
     fn phys_acc(&self, ph: &Physics, age: f64, p: Vec3, v: Vec3, target: Steer, steering: bool) -> Vec3 {
         let (los, tv, at, lofting) = target;
         let gravity = Vec3::UP * -G;
@@ -989,13 +1018,13 @@ impl Missile {
         let sp = v.length();
         let uv = v.try_normalize().unwrap_or(Vec3::NORTH);
         let m = ph.mass_at(age);
-        let mut lat = Vec3::ZERO;
+        let (mut lat, mut thrust) = (Vec3::ZERO, ph.thrust_at(age));
         let dist = los.length();
         if steering && dist > 0.0 {
             let u = los * (1.0 / dist);
             let vr = tv - v;
             let vc = -vr.dot(u);
-            let cmd = if lofting || uv.dot(u) < PURSUIT_COS || vc <= 0.0 {
+            let cmd = if lofting || self.turning || uv.dot(u) < PURSUIT_COS || vc <= 0.0 {
                 // Turn the velocity onto the line of sight within about 0.5 s, at most the limit.
                 let off = uv.dot(u).clamp(-1.0, 1.0).acos();
                 (u - uv * u.dot(uv)).try_normalize().map_or(Vec3::ZERO, |d| d * (sp * off / PURSUIT_TURN_S))
@@ -1004,12 +1033,17 @@ impl Missile {
                 los.cross(vr).cross(uv) * (ph.nav * vc / (dist * dist)) + (at - u * at.dot(u)) * (0.5 * ph.nav)
             } - gravity;
             lat = cmd - uv * cmd.dot(uv);
-            let lim = ph.max_lateral(sp, p.z, m, age).min(self.tuning.max_g.map_or(f64::MAX, |g| g * G));
+            let fins = ph.max_lateral(sp, p.z, m, age);
+            let vector = if self.turning { thrust / m } else { 0.0 };
+            let lim = (fins + vector).min(ph.max_g * G).min(self.tuning.max_g.map_or(f64::MAX, |g| g * G));
             if lat.length() > lim {
                 lat = lat * (lim / lat.length());
             }
+            // The turn-over's share of the thrust no longer pushes the missile on.
+            let side = m * (lat.length() - fins).clamp(0.0, vector);
+            thrust = (thrust * thrust - side * side).max(0.0).sqrt();
         }
-        uv * ((ph.thrust_at(age) - ph.drag(sp, p.z, m, lat.length())) / m) + lat + gravity
+        uv * ((thrust - ph.drag(sp, p.z, m, lat.length())) / m) + lat + gravity
     }
 
     /// The acceleration along `dir` at speed `sp`: the release push while on the rail, then the motor less the drag;

@@ -76,7 +76,7 @@ func run() -> void:
 	check(not "refuel" in _tabs(tv), "no AIR REFUEL tab without a tanker (%s)" % [_tabs(tv)])
 	# The tanker's track northbound from 20 km south of the jet; the jet 1 km behind it.
 	var w: Vector3 = tv.player_world()
-	var tk: Node = load("res://shared/ai/tanker.gd").place(tv, "kc46", Vector3(w.x, w.y - 20000.0, 0.0), 0.0)
+	var tk: Node = _tanker_gd().place(tv, "kc46", Vector3(w.x, w.y - 20000.0, 0.0), 0.0)
 	check(tk != null and tv.tanker == tk, "the tanker placed (hook)")
 	if tk == null:
 		return
@@ -115,6 +115,7 @@ func run() -> void:
 	await _far(tk)
 	await _player(tv, tk)
 	await _wingmen(tv, tk)
+	await _seat(tv)
 	s.invulnerable = false
 
 
@@ -155,6 +156,22 @@ func _units(tv: Node) -> void:
 		if u.key == "tanker":
 			seen = not bool(u.hostile)
 	check(seen, "the tanker is a friendly unit for the radar")
+
+
+func _tanker_gd() -> GDScript:
+	return load("res://shared/ai/tanker.gd")
+
+
+## The player as Kidon 1-2 behind an AI lead: the tanker takes and calls it by its own number.
+func _seat(tv: Node) -> void:
+	check(tv.ai.player_seat(2), "the player sits as Kidon 1-2")
+	await frames(5)
+	var w: Vector3 = tv.player_world()
+	var tk: Node = _tanker_gd().place(tv, "kc46", Vector3(w.x, w.y, 0.0), 0.0)
+	tv.addon.request_refuelling()
+	await frames(3)
+	check(tk._player_id() == 2, "the tanker knows the player as #2 (%d)" % tk._player_id())
+	check(tk.said.any(func(c): return int(c[1]) == 2), "and calls it so (%s)" % [tk.said])
 
 
 ## A receiver that asks from 60 km out stays in the queue on its way, also after an earlier visit (a strike's way home).

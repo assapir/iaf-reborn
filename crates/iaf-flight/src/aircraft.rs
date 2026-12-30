@@ -353,6 +353,8 @@ pub struct ApView {
     /// Modern IAF's 6-DoF: its lever is the real throttle (0.74 military), so the autopilot's ground laws for an AI
     /// jet use their own levers there (`autopilot::Laws::taxi_thr`); false on the original model.
     pub sixdof: bool,
+    /// Modern IAF's 6-DoF: its engines' count ([`crate::sixdof::jets::Jet::engines`]); 1 on the original model.
+    pub engines: u32,
     /// The F-15s' nosewheel steering button (the wide range, ±45°; `sixdof::gear::F15Brakes::nws_deg`).
     pub nws_button: bool,
 }
@@ -2701,6 +2703,7 @@ impl Aircraft {
             overhead: None,
             circuit: None,
             sixdof: false,
+            engines: 1,
             nws_button: false,
         }
     }

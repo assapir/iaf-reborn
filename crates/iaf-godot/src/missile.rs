@@ -119,11 +119,13 @@ impl IafMissile {
         let launcher = Launcher { pos: v("pos"), vel: v("vel"), fwd: v("nose"), up: v("up") };
         let mut mis = Missile::launch(motion, tuning, now, launcher.pos, &launcher, aim, q);
         // The physical missile's seeker in flight (docs/real-weapons.md §2.2): the gimbal is the seeker cone; the
-        // active radar missile (600) goes active at its generation's active range.
+        // active radar missile (600) goes active at its generation's active range. A radar SAM (630) flies on its
+        // site's commands: no gimbal of its own to lose the target from.
         let generation = num(&shot, "generation").unwrap_or_default() as i64;
-        if let (true, Some(cone)) = (motion.phys.is_some(), sight::cone_deg(generation, num(&shot, "real_cone_deg"))) {
-            let active =
-                if num(&shot, "type") == Some(600.0) { sight::active_range(generation).unwrap_or(0.0) } else { 0.0 };
+        let kind = num(&shot, "type");
+        let seeks = motion.phys.is_some() && kind != Some(630.0);
+        if let (true, Some(cone)) = (seeks, sight::cone_deg(generation, num(&shot, "real_cone_deg"))) {
+            let active = if kind == Some(600.0) { sight::active_range(generation).unwrap_or(0.0) } else { 0.0 };
             mis.set_seeker(cone, active);
         }
         // Modern IAF's proximity fuze on the physical missile (docs/real-weapons.md §2.5): "radius", the warhead's.

@@ -10,7 +10,7 @@
 use crate::convoy::Route;
 use crate::skill::Skill;
 use iaf_avionics::ecm::jammed_reach;
-use iaf_avionics::missile::Physics;
+use iaf_avionics::missile::{Kinematics, Physics, Tuning};
 use iaf_avionics::radar::{line_of_sight, sigma};
 use iaf_avionics::sight::RealLock;
 use iaf_flight::Vec3;
@@ -146,6 +146,8 @@ pub struct SiteMissile {
     pub power: f64,
     /// The missile's motor, body and guidance (`missile.rs`).
     pub phys: Physics,
+    /// It leaves its launcher straight up and turns over in the air (`missile.rs`); else it leaves at the target.
+    pub vertical: bool,
 }
 
 const S300_PARTS: &[Part] = &[
@@ -199,11 +201,11 @@ const S300: Spec = Spec {
         phys: Physics {
             mass: 1_900.0,       // the upper end of the PMU-2 column's 330–1,900 kg (threats.md §7)
             propellant: 1_140.0, // inferred: 60 % of the launch mass, the share a 1,900 m/s rocket from rest needs
-            burn: 60.0,          // inferred: one steady burn standing in for the boost and the high coast (fitted)
-            thrust: 73_496.0,    // fitted: 1,900 m/s (w-s300) from rest 10,000 m up
+            burn: 50.0,          // inferred: one steady burn standing in for the boost and the high coast (fitted)
+            thrust: 71_357.0,    // fitted: its longest, highest shot peaks at 1,900 m/s (w-s300)
             diameter: 0.519,     // the 48N6's (Wikipedia's specification table, second-hand)
             drag_scale: 1.217,
-            max_time: 200.8, // fitted: the zone from rest 10,000 m up at a still target is the published 200 km
+            max_time: 327.6, // fitted: the zone from rest 10,000 m up at a still target is the published 200 km
             max_g: 25.0,     // open (inferred)
             nav: 4.0,
             tvc: false,
@@ -211,6 +213,7 @@ const S300: Spec = Spec {
             divert: 0.0,
             thin_air: false,
         },
+        vertical: true,
     }),
 };
 
@@ -260,6 +263,7 @@ const TOR: Spec = Spec {
             divert: 0.0,
             thin_air: false,
         },
+        vertical: true,
     }),
 };
 
@@ -347,6 +351,7 @@ const STRELA: Spec = Spec {
             divert: 0.0,
             thin_air: false,
         },
+        vertical: false,
     }),
     ..TEAM
 };
@@ -380,6 +385,7 @@ const IGLA: Spec = Spec {
             divert: 0.0,
             thin_air: false,
         },
+        vertical: false,
     }),
     ..TEAM
 };
@@ -481,6 +487,7 @@ const ARROW3: Spec = Spec {
             divert: 50.0, // the kill vehicle's thrusters (CSIS: it "steers with a rear thruster"); 5 g inferred
             thin_air: true,
         },
+        vertical: true,
     }),
     ..BATTERY
 };
@@ -517,6 +524,7 @@ const ARROW2: Spec = Spec {
             divert: 0.0,
             thin_air: true,
         },
+        vertical: true,
     }),
     ..BATTERY
 };
@@ -552,6 +560,7 @@ const SLING: Spec = Spec {
             divert: 0.0,
             thin_air: true,
         },
+        vertical: true,
     }),
     ..BATTERY
 };
@@ -583,6 +592,7 @@ const DOME: Spec = Spec {
             divert: 0.0,
             thin_air: true,
         },
+        vertical: true,
     }),
     ..BATTERY
 };
@@ -698,6 +708,8 @@ pub struct Channel {
     pub radar: bool,
     /// Its salvo counted as an engagement (a refund takes it back).
     pub counted: bool,
+    /// When its salvo is due at the target: the crew looks at the result then, not before.
+    pub due: f64,
 }
 
 /// A tick's result.
@@ -1092,7 +1104,14 @@ impl Site {
                 }
                 if let Some(radar) = hold(self, t, false) {
                     let stage = Stage::Acquire(now + self.acquire_s());
-                    self.channels.push(Channel { target: t.id.clone(), stage, fired: 0, radar, counted: false });
+                    self.channels.push(Channel {
+                        target: t.id.clone(),
+                        stage,
+                        fired: 0,
+                        radar,
+                        counted: false,
+                        due: now,
+                    });
                 }
             }
         }
@@ -1166,22 +1185,36 @@ impl Site {
                     }
                     self.rounds[p] -= 1;
                     out.launches.push((p, t.id.clone()));
+                    let due = now + self.flight_s(t);
                     let c = &mut self.channels[k];
                     c.fired += 1;
                     if c.fired >= spec.salvo {
+                        c.due = due;
                         c.stage = Stage::Guide;
                         c.counted = now >= self.off_until;
                         self.engagements += u32::from(c.counted);
                     }
                 }
-                // The salvo ended: assess; a target still alive is engaged again (shoot-look-shoot).
-                Stage::Guide if t.in_air == 0 => {
+                // The salvo ended and its time to the target is over: assess; a target still alive is engaged again
+                // (shoot-look-shoot). A salvo lost on its way costs the crew that time, not the battery's rounds.
+                Stage::Guide if t.in_air == 0 && now >= self.channels[k].due => {
                     self.channels[k].fired = 0;
                     self.channels[k].stage = Stage::Track;
                 }
                 _ => {}
             }
         }
+    }
+
+    /// The time (s) the crew gives a missile to reach `t`: its fly-out at the target as it flies now, at most the
+    /// missile's life. The batteries with a defended area look at once: seconds decide against a ballistic missile.
+    fn flight_s(&self, t: &Target) -> f64 {
+        let Some(m) = self.spec().missile.filter(|_| self.defended.is_empty()) else { return 0.0 };
+        // It leaves as `combat.gd _release` launches it: straight up or at the target, at the slow launch speed.
+        let at = (t.pos - self.pos).try_normalize().filter(|_| !m.vertical).unwrap_or(Vec3::UP);
+        let site = Kinematics { pos: self.pos, vel: at * Tuning::default().slow_launch_speed };
+        let jet = Kinematics { pos: t.pos, vel: t.vel };
+        m.phys.time_to(0.0, site, jet, m.blast()).unwrap_or(m.phys.max_time)
     }
 
     /// A launch the caller could not make: its round back, and the launch and the salvo's engagement uncounted.

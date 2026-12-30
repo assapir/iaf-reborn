@@ -368,6 +368,42 @@ fn build() -> &'static str {
     if cfg!(debug_assertions) { "debug build" } else { "release build" }
 }
 
+/// Short of fuel over the base, #4 goes before the others when below its reserve, and flies in at the landing
+/// waypoint's speed, with no dash.
+#[test]
+fn a_jet_below_its_reserve_goes_straight_in_economically() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
+    let bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
+    let ramon = bases.iter().find(|b| b.name == "Ramon").unwrap();
+    let r = Vec3::new(ramon.lineup[0] as f64, ramon.lineup[1] as f64, ramon.lineup[2] as f64);
+    let home = Waypoint { x: r[0] + 13_700.0, y: r[1] + 6_100.0, z: r[2] + 1500.0, t: 0.0, action: 7 };
+    let z = r[2] + 1500.0;
+    let start = |n: usize| {
+        let s = if n == 0 { [0.0; 3] } else { SHAPES[0].1[n - 1] };
+        (Vec3::new(r[0] + s[1] as f64, r[1] + s[0] as f64, z), 0.0)
+    };
+    let mut w = World::new(&dir, [start(0), start(1), start(2), start(3)], 180.0, true, r[2] as f32);
+    w.flight = Flight::default();
+    for (i, (fm, ap)) in w.jets.iter_mut().enumerate() {
+        ap.route = vec![home];
+        fm.set_fuel(if i == 3 { 780.0 } else { 3000.0 });
+        w.flight.add(i as u8 + 1, i > 0, fm, ap);
+    }
+    w.lead_to(Vec3::new(r[0], r[1] + 400_000.0, z));
+    assert!(w.flight.command(w.t, 0, "rtb"));
+    w.run(5.0);
+    let away: Vec<u8> = w.flight.members.iter().filter(|m| m.released).map(|m| m.number).collect();
+    assert_eq!(away, [4], "#4, below its reserve, first");
+    let (mut top, kg) = (0.0f32, w.jets[3].0.state().fuel_kg);
+    for _ in 0..60 {
+        w.run(1.0);
+        top = top.max(w.jets[3].0.ap_view().speed);
+    }
+    let burnt = kg - w.jets[3].0.state().fuel_kg;
+    println!("#4 sent home at 780 kg: {burnt:.0} kg in the first minute, at most {top:.0} m/s");
+    assert!(top < 200.0 && burnt < 80.0, "{burnt:.0} kg, {top:.0} m/s");
+}
+
 #[test]
 fn fuel_calls_and_rtb() {
     // 50 km east of Ramon: bingo 800 + 2 × 50 km = 900 kg, joker 1,900 kg (flight.rs).

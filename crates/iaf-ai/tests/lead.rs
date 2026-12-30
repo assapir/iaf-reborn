@@ -640,7 +640,8 @@ fn strike_legs(l: Legs) {
                 let kg = fm.state().fuel_kg;
                 println!("{:.0} s: #{} at the tanker again with {kg:.0} kg", p.t, i + 1);
                 assert!(kg >= AT_TANKER_KG, "#{} reaches the tanker again: {kg:.0} kg", i + 1);
-                fm.add_fuel(fm.fuel_capacity_kg());
+                // (The lead fills up; the wingmen take what the flight lets them, as tanker.gd does.)
+                fm.add_fuel(p.flight.refuel_room(i as u8 + 1, fm.fuel_capacity_kg() - kg));
             }
         }
         for (i, m) in p.flight.members.iter().enumerate() {

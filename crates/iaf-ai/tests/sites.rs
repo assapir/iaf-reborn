@@ -568,9 +568,10 @@ fn manpads_missiles_fly_their_published_figures() {
     }
 }
 
-/// The S-300's 48N6E2 and the Tor's 9M331 (docs/ai.md §15.1): from rest, their published top speed, and the zone at a
-/// still target (`Missile.dlz`, the caller's) their published range, at the height each is fitted at (inferred: the
-/// 48N6E2 10,000 m, the middle of the Tor's 6 km ceiling); the blast scaled from the warhead.
+/// The S-300's 48N6E2 and the Tor's 9M331 (docs/ai.md §15.1): from rest, the 9M331's published top speed (the lofting
+/// 48N6E2's is tested in `sam_launch.rs`), and the zone at a still target (`Missile.dlz`, the caller's) their published
+/// range, at the height each is fitted at (inferred: the 48N6E2 10,000 m, the middle of the Tor's 6 km ceiling); the
+/// blast scaled from the warhead.
 #[test]
 fn sam_missiles_fly_their_published_figures() {
     use iaf_avionics::missile::{Chase, ChaseMotion, Kinematics, Launcher};
@@ -602,7 +603,7 @@ fn sam_missiles_fly_their_published_figures() {
         let far = Kinematics { pos: Vec3::new(0.0, 400e3, z), vel: Vec3::ZERO };
         let zone = motion.dlz(&site, Some(&far)).max / 1e3;
         println!("{kind:?}: top {best:.0} m/s, zone {zone:.1} km");
-        assert!((best / top - 1.0).abs() < 0.02, "{kind:?}: top {best:.0} m/s against {top}");
+        assert!(m.phys.loft || (best / top - 1.0).abs() < 0.02, "{kind:?}: top {best:.0} m/s against {top}");
         assert!((zone / km - 1.0).abs() < 0.02, "{kind:?}: {zone:.1} km against {km}");
         assert!((m.blast() - blast).abs() < 0.1, "{kind:?}: blast {:.1} m", m.blast());
     }
