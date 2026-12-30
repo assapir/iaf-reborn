@@ -21,7 +21,7 @@ func run() -> void:
 	var first := times.x + times.y
 
 	# One seat, destroyed at once: the jet falls on, whole and empty; state and records are the final ones.
-	var mig := _jet("mig29a")
+	var mig := await _jet("mig29a")
 	var calls := _said()
 	_shoot(mig, 5)
 	check(int(mig.state) == 5 and int(mig.control) == 0, "destroyed: its final state at once")
@@ -41,11 +41,11 @@ func run() -> void:
 	check(tv._parachuters.is_empty() and tv._chute == null and not tv.ejected, "the player's own ejection untouched")
 
 	# Two seats together (the Yak-130), then the rear first (the Barak), falling on state 3.
-	var yak := _jet("yak130")
+	var yak := await _jet("yak130")
 	_shoot(yak, 3)
 	await fly(tv, first + 0.1)
 	check(_of(yak).size() == 2, "the Yak-130: two seats (%d)" % _of(yak).size())
-	var barak := _jet("f16d")
+	var barak := await _jet("f16d")
 	_shoot(barak, 3)
 	await fly(tv, first + 0.1)
 	check(_of(barak).map(func(c): return c.part) == ["pilotB"], "the Barak: the rear seat first")
@@ -53,26 +53,31 @@ func run() -> void:
 	await fly(tv, 0.4)
 	check(_of(barak).size() == 2, "then the front one")
 
+	var adir := await _jet("f35i")
+	_shoot(adir, 5)
+	await fly(tv, first + 0.1)
+	check(_of(adir).size() == 1, "the Adir: one seat")
+
 	# Nobody gets out.
 	var had: int = out.losses.size()
-	var crashed := _jet("mig29a")
+	var crashed := await _jet("mig29a")
 	tv.runtime.set_damage_level(crashed, 5)
 	check(out.losses.size() == had and not crashed.node.visible, "no weapon: nobody out, the jet gone as before")
-	var drone := _jet("mig29a")
+	var drone := await _jet("mig29a")
 	drone.pilot.drone = RefCounted.new()
 	_shoot(drone, 5)
 	check(out.losses.size() == had, "a target drone: nobody aboard")
 	drone.pilot.drone = null
-	var low := _jet("mig29a", 150.0)
+	var low := await _jet("mig29a", 150.0)
 	_shoot(low, 5)
 	check(out.losses.size() == had, "too low")
-	var dead := _jet("mig29a")
+	var dead := await _jet("mig29a")
 	_shoot(dead, 5, false)
 	check(out.losses.size() == had and not dead.node.visible, "blown up at once: the jet gone as before")
 
 	# The cap, then the landing.
 	for k in 5:
-		_shoot(_jet("yak130"), 5)
+		_shoot(await _jet("yak130"), 5)
 	await fly(tv, first + 0.5)
 	check(out.crew.size() == out.CAP, "at most %d crew members (%d)" % [out.CAP, out.crew.size()])
 	Engine.time_scale = 8.0
@@ -88,12 +93,12 @@ func run() -> void:
 	check(out.crew.is_empty() and out.losses.is_empty(), "and is gone")
 
 
-## The next eight draws of the ejections all low (`lives`: the crew lives through the hit) or all high.
+## The next draw of the ejections low (`lives`: the crew lives through the hit) or high.
 func _seed(lives: bool) -> void:
 	var r := RandomNumberGenerator.new()
 	for s in 100000:
 		r.seed = s
-		if range(8).all(func(_k): return (r.randf() < 0.55) if lives else (r.randf() > 0.65)):
+		if (r.randf() < 0.55) if lives else (r.randf() > 0.65):
 			tv.crew_out.rng.seed = s
 			return
 
@@ -105,6 +110,7 @@ func _jet(unit: String, agl := ALT) -> Dictionary:
 	at.z = (g if g != null else 0.0) + agl
 	var ent: Dictionary = tv.ai.spawn(unit, at, 0.0, [])
 	check(not ent.is_empty(), "%s in the air" % unit)
+	await fly(tv, 0.1)  # at its speed
 	return ent
 
 

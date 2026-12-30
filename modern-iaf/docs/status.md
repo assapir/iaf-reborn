@@ -231,7 +231,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   its reason and Retry on its row, and Next goes on to Done.
 - **The other jets' crews eject (2026-12-30; [../../docs/ai.md](../../docs/ai.md) §30):** when a wingman or an enemy
   fighter is shot down in the air its crew may get out: the canopy, the seat or two seats, then a parachute down to the
-  ground, with the player's seat and parachute. The jet falls on, burning, and explodes on the ground. Not every crew
+  ground, with the player's seat and parachute. The jet falls on, smoking, and explodes on the ground. Not every crew
   gets out: some jets blow up at once, some are too low or too fast. Score, results and records do not change, and
   nothing in the game reacts to a parachute. The Yak-130's two crew are two parts (setup step: `iaf-sim own`).
   Inferred: the share that lives through the hit, the 1 s to the pull. Open: the order of the Yak-130's seats; the frame

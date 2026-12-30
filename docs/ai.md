@@ -3427,7 +3427,7 @@ flight ends some 9 s after the pull, before it shows. On the ground the parachut
 (inferred). There is no wind on it, and it opens at any height, as the player's.
 
 **The jet.** A missile's hit takes a jet straight to its final state: in 15 of 15 losses of three big fights (§22).
-When its crew gets out, the jet stays drawn after the burst: it falls on, burning and empty, by the
+When its crew gets out, the jet stays drawn after the burst: it falls on, smoking and empty, by the
 destruction motion of [damage.md](damage.md) §3.3, and explodes on the ground. When nobody gets out it blows up and is
 gone.
 
@@ -3436,7 +3436,10 @@ campaign's losses and the debrief are set at the hit, as without it. No sensor, 
 draws are its own, so a fight goes on the same with and without it. It makes no radio call: the calls of a loss are
 the ones there are ([radio.md](radio.md) §4).
 
-**The cap.** At most 8 crew members are drawn; the oldest goes first.
+**The cap and the cost.** At most 8 crew members are drawn; the oldest goes first. Eight parachutes take 0.1 ms of CPU
+and 0.5 ms of GPU time a frame (GTX 1070, 1600 × 900; open: the laptop's Iris Xe). The parachute's model is read behind
+the loading screen. The jet's break-up into its own pieces takes one long frame (0.2 s for a Yak-130 on that machine),
+as every jet's does: at the hit when nobody gets out, on the ground when the crew does.
 
 Tests: `cargo test -p iaf-ai eject`, `modern-iaf/tests/test_others_eject.gd`. Pictures and frame cost:
 `modern-iaf/tests/_others_eject_shot.gd`.

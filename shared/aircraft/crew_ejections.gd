@@ -1,7 +1,7 @@
 ## Modern IAF: the crews of the AI jets eject (docs/ai.md §30). Who gets out, when, and the way of each canopy, seat and
 ## parachute are Rust's (iaf_ai::eject, IafDamage.crew_*); the seat, the parachute and its swing are the player's
 ## (terrain_view.gd `_own_seat`, `chute_turn`). A picture only: the unit's state, the score, the records, the radio and
-## the sensors do not see it. A jet destroyed in the air whose crew gets out falls on, burning and empty.
+## the sensors do not see it. A jet destroyed in the air whose crew gets out falls on, smoking and empty.
 extends Node
 
 const DamageModel := preload("res://shared/mission/damage_model.gd")
@@ -44,6 +44,7 @@ func _new_loss(ent: Dictionary) -> void:
 	var model = ent.get("node")
 	if ent.player or p == null or model == null or not model.has_method("part_node") or model.ejected:
 		return
+	var luck := rng.randf()
 	var parts: Array = ["pilotB", "pilot"].filter(func(n): return model.part_node(n) != null)
 	var w: Vector3 = host.scene_to_world(model.position)
 	var ground := _ground(w)
@@ -63,7 +64,7 @@ func _new_loss(ent: Dictionary) -> void:
 		"drone": p.drone != null,
 		"shot": not ent.get("killer", {}).is_empty() and not p._state.crashed and not p._state.on_ground
 	}
-	if not IafDamage.crew_ejects(loss, rng.randf()):
+	if not IafDamage.crew_ejects(loss, luck):
 		return
 	var first: float = _times.x + _times.y
 	var seats := parts.map(func(n): return [n, first + (delay if n == "pilot" and parts.size() > 1 else 0.0)])
@@ -99,7 +100,7 @@ func _jet(l: Dictionary, now: float) -> void:
 	var model: Node3D = l.node
 	if l.own and _fall_on(l, model, t):
 		return
-	if t < _times.x:
+	if t < _times.x or (l.seats.is_empty() and model.canopy_gone):  # not yet, or all out: the empty jet only falls
 		return
 	var body: Basis = model.basis.orthonormalized()
 	model.ejected = true
