@@ -1020,7 +1020,8 @@ fn change_heading(l: &mut Laws, t: [f64; 2], tol: f32, lim: f32, hold_speed: Opt
     Leaf::Run
 }
 
-/// Ours (inferred), ChangeAlt on the 6-DoF ([`Laws::real`]) given the leg's speed `v`: the climb gives way to the speed
+/// Ours (inferred), ChangeAlt on the 6-DoF ([`Laws::real`]) given the leg's speed `v` (at most the economical cruise: held
+/// to a speed past it, a jet going home levelled off instead of climbing): the climb gives way to the speed
 /// held, `v` less [`CLIMB_SLACK_MS`] (at least 1.1 of the circuit's speed). The pitch target is at most
 /// [`CLIMB_PITCH`].0 rad for each m/s over it, and never pushed below [`CLIMB_PITCH`].1 rad. The original's 15° climb
 /// whatever the speed stalled a loaded jet at military power again and again.
@@ -1036,7 +1037,8 @@ fn change_alt(l: &mut Laws, z: f64, v: Option<f32>) {
         .clamp(lo, hi);
     let pt = match (l.real, v) {
         (Some((_, circuit)), Some(v)) => {
-            let held = (v - CLIMB_SLACK_MS).max(1.1 * circuit);
+            let cruise = l.v.econ_speed.unwrap_or(f32::MAX);
+            let held = (v.min(cruise) - CLIMB_SLACK_MS).max(1.1 * circuit);
             pt.min((CLIMB_PITCH.0 * (l.v.speed - held)).max(CLIMB_PITCH.1))
         }
         _ => pt,

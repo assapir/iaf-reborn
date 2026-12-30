@@ -538,8 +538,9 @@ The children, in order:
 3. **ChangeAlt** `5cf320` until |Δz| < 250 m or the point is passed (a second PassWaypoint, 1852 m): wings level,
    `pitch = clamp(Δz·ChangeAltK·(π/12)·0.001 − vz·ChangeAltBeta, −π/6, π/12)` (C-130 ×0.002, [−π/12, π/18]).
    On Modern IAF's 6-DoF (ours, inferred), the climb of a waypoint leg gives way to the speed held: the pitch target is
-   at most `clamp(0.01·(speed − held), −0.05, …)`, with `held = max(v − 20 m/s, 1.1 × the circuit's speed)` and `v` the
-   leg's commanded speed.
+   at most `clamp(0.01·(speed − held), −0.05, …)`, with `held = max(min(v, the economical cruise) − 20 m/s, 1.1 × the circuit's speed)`
+   and `v` the leg's commanded speed. (Held to a speed past its cruise, a jet going home levelled off instead of
+   climbing.)
 
    Also ours (6-DoF, the AI jets' routes and way home, never the player's autopilot): a jet ahead of its time loses it
    no slower than its **economical cruise**, and arrives early. The cruise is the slowest level speed, at or under
