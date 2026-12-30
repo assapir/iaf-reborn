@@ -408,6 +408,13 @@ const UNITS := {
 	"54K6E2": "res://shared/extra/models/ural4320/ural4320.glb",
 	"9A331 TOR RADAR": "res://shared/extra/models/tor_m1/tor_m1.glb",
 	"ZSU-23-4": "res://shared/extra/models/zsu23_4/zsu23_4.glb",
+	# Shoulder-fired teams and the enemy sites' missiles (ours, tools/enemy_models/manpads.py, missiles.py).
+	"9K32M STRELA-2M": "res://shared/extra/models/strela_team/strela_team.glb",
+	"9K38 IGLA": "res://shared/extra/models/igla_team/igla_team.glb",
+	"STRELA": "res://shared/extra/models/m9m32m/m9m32m.glb",
+	"IGLA": "res://shared/extra/models/m9m39/m9m39.glb",
+	"9M331": "res://shared/extra/models/m9m331/m9m331.glb",
+	"48N6E2": "res://shared/extra/models/m48n6e2/m48n6e2.glb",
 	"SHAHED-136": "res://shared/extra/models/shahed136/shahed136.glb",
 	"T-72": "res://shared/extra/models/t72/t72.glb",
 	"EITAM": "res://shared/extra/models/eitam/eitam.glb",

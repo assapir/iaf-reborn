@@ -911,6 +911,7 @@ fn done_dict(site: &mut Site, d: Done, now: f64) -> VarDictionary {
         .collect();
     vdict! {
         "search" => out.search, "track" => out.track, "tracks" => &tracks, "launches" => &launches,
+        "sighted" => out.sighted.as_deref().unwrap_or(""),
         "bursts" => &bursts, "parts" => &parts, "heading" => site.course, "phase" => site.phase(now),
     }
 }

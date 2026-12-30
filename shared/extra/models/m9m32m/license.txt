@@ -1,0 +1,7 @@
+Model Information:
+* title:	m9m32m, low poly
+* source:	Modern IAF, tools/enemy_models/missiles.py (docs/ai.md section 15.4)
+* author:	Modern IAF (our own model)
+
+Model License:
+* the repository's licence (LICENSE)

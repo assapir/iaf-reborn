@@ -32,6 +32,12 @@ PAINT = {
     "blue": (0.27, 0.43, 0.66),
     "tyre": (0.06, 0.06, 0.055),
     "dark": (0.12, 0.12, 0.11),
+    "blue_grey": (0.60, 0.68, 0.67),
+    "slate": (0.27, 0.31, 0.35),
+    "fin_grey": (0.49, 0.57, 0.56),
+    "silver": (0.80, 0.81, 0.80),
+    "glass": (0.16, 0.12, 0.10),
+    "orange": (0.72, 0.47, 0.30),
 }
 NAMES = list(PAINT)
 CELL = 8  # palette pixels a colour: a face's corners share one UV (its cell's middle); the margin keeps the coarser
@@ -380,10 +386,89 @@ def davids_sling_launcher():
     return p.obj("davids_sling_launcher")
 
 
+# The enemy sites' missiles as they fly (docs/ai.md §15.4), their fins open. Each photograph below is a side view whose
+# stations were read off it in its own pixels and scaled to the published length.
+
+# 48N6E2: 7.5 m long, 0.519 m across, 1.134 m over its fins (missilery.info). No openly licensed photograph of it out
+# of its tube was found: four fins at the tail alone, the ogive nose and the grey paint after the cutaway of its
+# predecessor in its tube, "Транспортно-пусковой контейнер с ЗУР 5В55 ЗРК С-300П - Парка Патриот 01.jpg"; the fins'
+# outline inferred.
+def m48n6e2():
+    p = Part()
+    r = 0.519 / 2
+    y = lambda x: 7.5 / 2 - x  # noqa: E731
+    p.revolve(stations(7.5, [(0, 0, "slate"), (0.06, 0.03, "slate"), (0.35, 0.105, "light_grey"),
+                             (0.75, 0.175, "light_grey"), (1.2, 0.232, "light_grey"), (1.65, r, "blue_grey"),
+                             (2.9, r, "slate"), (2.94, r, "blue_grey"), (5.2, r, "slate"), (5.24, r, "blue_grey"),
+                             (7.3, r, "blue_grey"), (7.5, 0.22, "blue_grey")]), n=18)
+    p.fins(y(6.72), y(7.36), y(7.04), y(7.36), r, (1.134 - 0.519) / 2, 0.022, "fin_grey")
+    p.disc(y(7.5) - 0.005, 0.17, "nozzle")
+    return p.obj("m48n6e2")
+
+
+# 9M331: 2.898 m long, 0.235 m across (Great Russian Encyclopedia), 0.65 m over its wings (Wikipedia, "Tor missile
+# system"). Read off "9M330 surface-to-air missile of Tor system.jpg" (the 9M331 differs from it only in its striking
+# elements, missilery.info): the dark pointed nose, the four swept canards behind it, the plain grey body with its joints and the
+# four broad swept wings at the tail.
+def m9m331():
+    p = Part()
+    r = 0.235 / 2
+    y = lambda x: 2.898 / 2 - x  # noqa: E731
+    p.revolve(stations(2.898, [(0, 0, "silver"), (0.06, 0.026, "slate"), (0.27, 0.085, "blue_grey"),
+                               (0.55, r, "blue_grey"), (1.27, r, "slate"), (1.285, r, "blue_grey"),
+                               (2.36, r, "slate"), (2.375, r, "blue_grey"), (2.80, r, "blue_grey"),
+                               (2.898, 0.1, "blue_grey")]), n=16)
+    p.fins(y(0.32), y(0.58), y(0.45), y(0.62), 0.09, 0.15, 0.012, "fin_grey", roll=0.0)
+    p.fins(y(2.40), y(2.84), y(2.55), y(2.86), r, (0.65 - 0.235) / 2, 0.012, "blue_grey", roll=0.0)
+    for sx in (-1, 1):
+        p.box((sx * r * 0.7, y(1.0), r * 0.7), (0.045, 0.28, 0.035), "orange")  # the fuze's windows
+    p.disc(y(2.898) - 0.003, 0.075, "nozzle")
+    return p.obj("m9m331")
+
+
+# 9M39: 1.574 m long, 72 mm across (Wikipedia, "9K38 Igla"). Read off "SA-18 misil y lanzador.jpg": the needle ahead
+# of the round seeker window, the two canards in their black band, the bare joint, the second black band, the boat tail
+# and the four black tail fins. The launch charge behind them stays at the launcher, so it is left out in flight.
+def m9m39():
+    p = Part()
+    r = 0.036
+    y = lambda x: 1.574 / 2 - x  # noqa: E731
+    p.revolve([(y(0), 0.004, "dark"), (y(0.066), 0.004, "dark")], n=5)
+    p.revolve(stations(1.574, [(0.066, 0, "glass"), (0.071, 0.017, "glass"), (0.084, 0.026, "light_grey"),
+                               (0.13, r, "light_grey"), (0.315, r, "black"), (0.34, r, "light_grey"), (0.57, r, "orange"),
+                               (0.61, r, "silver"), (0.635, r, "black"), (0.66, r, "light_grey"),
+                               (1.33, r, "light_grey"), (1.43, 0.024, "black"), (1.5, 0.024, "black"),
+                               (1.574, 0.026, "black")]), n=12)
+    p.fins(y(0.335), y(0.375), y(0.35), y(0.375), r, 0.028, 0.003, "silver", count=2, roll=0.0)
+    p.fins(y(1.395), y(1.49), y(1.40), y(1.49), 0.024, 0.045, 0.004, "black", roll=45.0)
+    p.disc(y(1.574) - 0.002, 0.018, "nozzle")
+    return p.obj("m9m39")
+
+
+# 9M32M: 1.44 m long, 72 mm across, 0.3 m over its fins (Wikipedia, "9K32 Strela-2"). Read off "SA-7b.jpg" and
+# "SA-7b components.jpg": the slim nose with its round seeker window, the black band, the two canards behind it, the
+# grey body, the dark band at its end and the four fins swung out behind it, swept back.
+def m9m32m():
+    p = Part()
+    r = 0.036
+    y = lambda x: 1.44 / 2 - x  # noqa: E731
+    p.revolve(stations(1.44, [(0, 0, "glass"), (0.006, 0.018, "glass"), (0.02, 0.027, "silver"),
+                              (0.12, r, "silver"), (0.195, r, "black"), (0.215, r, "silver"), (0.50, r, "black"),
+                              (0.505, r, "light_grey"), (1.25, r, "slate"), (1.285, r, "light_grey"),
+                              (1.35, r, "dark"), (1.44, 0.024, "dark")]), n=12)
+    p.fins(y(0.235), y(0.265), y(0.245), y(0.265), r, 0.032, 0.003, "silver", count=2, roll=90.0)
+    p.fins(y(1.355), y(1.395), y(1.40), y(1.44), r * 0.8, 0.15 - r * 0.8, 0.003, "slate", roll=45.0)
+    p.disc(y(1.44) - 0.002, 0.018, "nozzle")
+    return p.obj("m9m32m")
+
+
 TOPS = []
 
 MODELS = {"kheibar_shekan": kheibar_shekan, "shahed238": shahed238, "arrow2": arrow2, "arrow3": arrow3,
-          "stunner": stunner, "davids_sling_launcher": davids_sling_launcher}
+          "stunner": stunner, "davids_sling_launcher": davids_sling_launcher,
+          "m48n6e2": m48n6e2, "m9m331": m9m331, "m9m39": m9m39, "m9m32m": m9m32m}
+
+SITE_MISSILES = ("m48n6e2", "m9m331", "m9m39", "m9m32m")
 
 
 def export(name, out_root):
@@ -400,7 +485,7 @@ def export(name, out_root):
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, name + ".glb"), export_format="GLB",
                               export_animations=False, export_cameras=False, export_lights=False)
     with open(os.path.join(out, "license.txt"), "w") as f:
-        f.write(LICENCE % name)
+        f.write(LICENCE % (name, "docs/ai.md section 15.4" if name in SITE_MISSILES else "modern-iaf/docs/campaign-plan.md section 16.9"))
     ws = [o.matrix_world @ v.co for v in o.data.vertices]
     size = [max(w[i] for w in ws) - min(w[i] for w in ws) for i in range(3)]
     tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
@@ -409,7 +494,7 @@ def export(name, out_root):
 
 LICENCE = """Model Information:
 * title:	%s, low poly
-* source:	Modern IAF, tools/enemy_models/missiles.py (modern-iaf/docs/campaign-plan.md section 16.9)
+* source:	Modern IAF, tools/enemy_models/missiles.py (%s)
 * author:	Modern IAF (our own model)
 
 Model License:

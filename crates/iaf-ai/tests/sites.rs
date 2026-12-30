@@ -625,6 +625,8 @@ fn a_team_sees_a_low_jet_and_fires_by_eye() {
         }
     }
     let seen = seen.expect("seen by eye");
+    let aim = sim.log.iter().find(|(_, o, _)| o.sighted.is_some()).map(|(t, o, _)| (*t, o.sighted.as_deref()));
+    assert_eq!(aim, Some((seen, Some("a"))), "the gunner's aim from the sighting on");
     let y0 = |t: f64| 12_000.0 - 250.0 * t;
     assert_eq!(seen, first_tick(|t| Vec3::new(300.0, y0(t), 150.0).distance(Vec3::UP * 1.7) <= 10_000.0), "10 km");
     assert!(sim.log.iter().all(|(_, o, _)| !o.search && !o.track && o.tracks.is_empty()), "nothing radiates");

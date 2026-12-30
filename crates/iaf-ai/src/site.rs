@@ -721,6 +721,8 @@ pub struct Out {
     pub track: bool,
     /// The targets locked by radar.
     pub tracks: Vec<String>,
+    /// The first target held by eye (a shoulder-fired team's, from its sighting on: the picture's aim).
+    pub sighted: Option<String>,
     /// Missiles to launch: (part, target).
     pub launches: Vec<(usize, String)>,
     /// Gun bursts: (part, target, rounds, the laying error in rad: across the line of sight, up).
@@ -1124,6 +1126,7 @@ impl Site {
             .filter(|c| c.radar && !matches!(c.stage, Stage::Acquire(_)))
             .map(|c| c.target.clone())
             .collect();
+        out.sighted = self.channels.iter().find(|c| !c.radar).map(|c| c.target.clone());
         self.cease(now);
         self.duty(now, out.search || out.track);
         out

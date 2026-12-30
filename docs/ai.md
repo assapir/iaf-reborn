@@ -1774,9 +1774,44 @@ it is.
 | 64N6E2 | 12 s | "a scan once every twelve seconds"[^w-s300]; "full 360-degree mechanical rotation every 12 seconds"[^ar-64n6] (`iaf_ai::net::SCAN`) |
 | 96L6E | 6 s | its update every 6 s in the lowest beams (0–1.5°), 12 s above[^mis-96l6e]; one turn per 6 s update inferred |
 
-A stand-in shape (boxes in vertex colours, as the bases' furniture, `base_furniture.gd`) is drawn for any part whose
-model fails to load. The S-300's canisters stay down (rest
-pose), though its missiles leave straight up (§15.1).
+The shoulder-fired teams (§15.8) are our own models (`tools/enemy_models/manpads.py`, Blender, run once by hand,
+committed): a gunner kneeling with the launcher on his right shoulder and a second man standing beside him with the
+spare tube. The men are the MakeHuman system assets' body, jacket, trousers and shoes (CC0 1.0) in a plain drab uniform
+without marks, one in a helmet and one in a cap (the uniform inferred). The launchers are shaped after photographs on
+Wikimedia Commons (docs/credits.md):
+
+| team | model | the launcher | triangles |
+|---|---|---|---|
+| 9K32M Strela-2M | `strela_team` | a 1.5 m tube (read off the photographs) with a wider mouth, the grip stock, the battery a cylinder with a knob under the front | 9,378 |
+| 9K38 Igla | `igla_team` | a 1.708 m tube[^armsnet-igla] with the bulge behind its mouth, the needle in front of the seeker, its own grip stock, the ball-shaped battery with its cylinder ahead | 9,630 |
+
+Each has one 1,024-pixel texture and simpler shapes far away (Godot's LODs). The team's parts follow the site's state
+(`air_defence.gd` `_team_rig`, `_animate_team`), at 60°/s (inferred):
+
+- The team faces the jet the gunner holds by eye (`site.rs` `Out::sighted`, from the sighting on).
+- The gunner raises the launcher at it, 5° to 65°: the node `launcher` turns on his shoulder, and his body follows with
+  the shape keys `aim_35` and `aim_65`.
+- The tube is empty after a launch (`round` hidden). 15 s later (inferred) the second round is in it, and the second man
+  holds the spent tube without its covers (`spare_caps` hidden).
+- An infrared camera draws the men warm by day and by night (`shared/ai/warm.gdshader`, the level inferred).
+
+The sites' missiles are our own models too (`tools/enemy_models/missiles.py`), each drawn at its real size with its
+fins open. `Gltf.UNITS` lists them by the name in the site's missile record; the smoke and the flame start at the
+model's own tail:
+
+| missile | model | length | body | over the fins | triangles |
+|---|---|---|---|---|---|
+| 48N6E2 (S-300) | `m48n6e2` | 7.5 m[^mis-48n6] | 0.519 m[^mis-48n6] | 1.134 m[^mis-48n6] | 452 |
+| 9M331 (Tor) | `m9m331` | 2.898 m[^bre-tor] | 0.235 m[^bre-tor] | 0.65 m[^w-tor-pd] | 416 |
+| 9M39 (Igla) | `m9m39` | 1.574 m[^w-igla] | 72 mm[^w-igla] | 0.126 m (read off the photograph) | 408 |
+| 9M32M (Strela-2M) | `m9m32m` | 1.44 m[^w-strela] | 72 mm[^w-strela] | 0.3 m[^w-strela] | 344 |
+
+The 9M331 is shaped after a photograph of the 9M330, which differs only in the material of its striking elements[^mis-tor]. No openly licensed
+photograph of a 48N6 outside its tube was found: the outline of its fins and its paint are inferred.
+
+A stand-in shape (boxes in vertex colours, as the bases' furniture, `base_furniture.gd`) is drawn for a radar, launcher
+or gun part whose model fails to load. The S-300's canisters stay down (rest pose), though its missiles leave straight
+up (§15.1).
 
 The Tor's moving parts follow the site's state (`air_defence.gd` `_rig`, `_animate`, each frame). The converter keeps
 five of the source's nodes as their own nodes with the source's pivots (`tools/enemy_models/convert.py` `PARTS`):
@@ -1931,8 +1966,7 @@ Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`
 
 - **The team:** two men (the gunner and one with the second round; inferred), class 9 (an infrared SAM), no radar, so no
   RWR symbol (type −1, [threats.md](../modern-iaf/docs/threats.md#73-the-rules-the-drafts-follow) §7.3), strength 100 (one 20 mm hit).
-  Drawn as a stand-in figure of ours (`air_defence.gd _shape`: the gunner kneeling with the launcher, the second man
-  standing); no openly licensed model of a team is on disk.
+  Drawn as our own model: the gunner kneeling with the launcher, the second man standing with the spare tube (§15.4).
 - **The sight:** the gunner sees a jet within 10 km ("a target detection range of about 10 km"[^w-manpads]) over the
   terrain from 1.7 m (the sites' `visible`); the team holds it by eye (the ZSU's optical rule, §15.1) on one channel.
   A team takes no network cue (`Site::eta`: no track radar).
@@ -1944,7 +1978,7 @@ Misagh-2 in Iran). The tests: `cargo test -p iaf-ai --test sites` (`manpads_…`
   with the afterburner). One missile, then the next after the first has ended (shoot-look-shoot), 20 s apart at the
   least (the spent tube off, a new one on; inferred). The release aims the missile at the jet (`combat.gd _release`,
   gated to a team's entity, `shoulder`).
-- **The missile:** its own record built from the AIM-9M's (its model and drag): the warhead 1.15 and 1.17
+- **The missile:** its own record built from the AIM-9M's (its drag), drawn as its own model (§15.4): the warhead 1.15 and 1.17
   kg[^w-strela][^w-igla], power 250 (one hit damages a fighter, two destroy it) and a 5.7 m blast radius
   ([threats.md](../modern-iaf/docs/threats.md#73-the-rules-the-drafts-follow) §7.3's rules for the Misagh-2 and the blast scaling;
   inferred), so the proximity fuze (docs/real-weapons.md §2.5) bursts within 5.7 m; type 620, a heat SAM, so the RWR
@@ -3338,9 +3372,13 @@ Open questions in this document:
 [^nf-shahed]: 19FortyFive, October 2022, https://www.19fortyfive.com/2022/10/irans-shahed-136-kamikaze-drone-everything-you-need-to-know/ (radar cross-section "estimated here to average .01 square meters"; second-hand: as quoted by a search engine on 2026-11-19).
 [^maarachot]: "מהפכת האימון האווירי המבצעי", Maarachot (the IDF's journal), https://www.maarachot.idf.il/media/0rbdlk3j/מהפכת-האימון-האווירי-המבצעי.pdf ("המיומנויות הנדרשות", "מצעיר למנוסה"; read 2026-11-21).
 [^w-pd]: Wikipedia, "Pulse-Doppler radar", https://en.wikipedia.org/wiki/Pulse-Doppler_radar ("Rejection speed is selectable on pulse-Doppler aircraft-detection systems so nothing below that speed will be detected"; "usually set just above the prevailing wind speed (10 to 100 mph or 20 to 160 km/h)"; read 2026-11-21).
-[^w-tor-pd]: Wikipedia, "Tor missile system", https://en.wikipedia.org/wiki/Tor_missile_system ("The target acquisition radar is an F band pulse doppler 3D radar"; "The target engagement radar is a G band/H band (later K band) pulse doppler radar"; read 2026-11-21; the Tor-M1 7,500 mm long, 3,300 mm wide, 5,100 mm high with the radar up, read 2026-11-22).
-[^w-strela]: Wikipedia, "9K32 Strela-2", https://en.wikipedia.org/wiki/9K32_Strela-2 (the 2M: 9.8 kg, 72 mm, 500 m/s, 800–4,200 m, 50–2,300 m, receding 260 m/s, jets only from the rear, uncooled PbS seeker; "6–10 seconds" from the shoulder; the booster 0.5 s and the sustainer about 2.0 s; self-destruct 14–17 s; "flares proved to be a highly effective countermeasure against both versions"; read 2026-11-23).
-[^w-igla]: Wikipedia, "9K38 Igla", https://en.wikipedia.org/wiki/9K38_Igla (10.8 kg, 72 mm, 570 m/s peak, 5.2 km, ceiling 3.5 km, approaching 320 m/s, receding 360 m/s; the 9E410 seeker in IR and UV; "much improved resistance against flares and jamming"; "capability to engage straight-approaching fighters (all-aspect capability) under favourable circumstances"; read 2026-11-23).
+[^w-tor-pd]: Wikipedia, "Tor missile system", https://en.wikipedia.org/wiki/Tor_missile_system ("The target acquisition radar is an F band pulse doppler 3D radar"; "The target engagement radar is a G band/H band (later K band) pulse doppler radar"; read 2026-11-21; the Tor-M1 7,500 mm long, 3,300 mm wide, 5,100 mm high with the radar up, read 2026-11-22; the 9M331's wingspan 0.65 m, read 2026-12-29).
+[^armsnet-igla]: Armsnet, an equipment listing after Deagel, the Igla's launch unit 1,708 mm long, https://armsnet.duckdns.org/equipment/f1e4e4d3-04e5-4c3e-e63a-08de6e3c1543 (read as quoted by a search engine on 2026-12-29, second-hand).
+[^mis-48n6]: Missilery.info, the S-300PMU-1 / PMU-2 missiles, https://en.missilery.info/node/12821
+[^mis-tor]: Missilery.info, the Tor-M1, https://en.missilery.info/node/1028
+[^bre-tor]: Great Russian Encyclopedia, "Тор-М1", https://bigenc.ru/c/tor-m1-bfdd47 (the 9M331: 2,898 mm, 235 mm; read as quoted by a search engine on 2026-12-29, second-hand).
+[^w-strela]: Wikipedia, "9K32 Strela-2", https://en.wikipedia.org/wiki/9K32_Strela-2 (the 2M: 9.8 kg, 72 mm, 500 m/s, 800–4,200 m, 50–2,300 m, receding 260 m/s, jets only from the rear, uncooled PbS seeker; "6–10 seconds" from the shoulder; the booster 0.5 s and the sustainer about 2.0 s; self-destruct 14–17 s; "flares proved to be a highly effective countermeasure against both versions"; read 2026-11-23; 1.44 m long, 0.3 m over the fins, as quoted by a search engine on 2026-12-29, second-hand).
+[^w-igla]: Wikipedia, "9K38 Igla", https://en.wikipedia.org/wiki/9K38_Igla (10.8 kg, 72 mm, 570 m/s peak, 5.2 km, ceiling 3.5 km, approaching 320 m/s, receding 360 m/s; the 9E410 seeker in IR and UV; "much improved resistance against flares and jamming"; "capability to engage straight-approaching fighters (all-aspect capability) under favourable circumstances"; read 2026-11-23; the 9M39 1.574 m long, as quoted by a search engine on 2026-12-29, second-hand).
 [^w-manpads]: Wikipedia, "Man-portable air-defense system", https://en.wikipedia.org/wiki/Man-portable_air-defense_system ("a target detection range of about 10 km (6 mi) and an engagement range of about 6 km (4 mi)"; read 2026-11-23).
 [^w-zsu]: Wikipedia, "ZSU-23-4 Shilka", https://en.wikipedia.org/wiki/ZSU-23-4_Shilka ("the radar picks up many false returns (ground clutter) under 60 m (200 ft) of altitude"; read 2026-11-21; 6.535 m long, 3.125 m wide, 2.576 m high, 3.572 m with the radar up, read 2026-11-22).
 [^ru-maz543]: Wikipedia (Russian), "МАЗ-543", https://ru.wikipedia.org/wiki/МАЗ-543 (the MAZ-543 / MAZ-7310: 11,657 mm long, 3,050 mm wide; read 2026-11-22).

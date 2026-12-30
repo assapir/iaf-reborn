@@ -1,0 +1,8 @@
+Model Information:
+* title:	igla team, low poly
+* source:	Modern IAF, tools/enemy_models/manpads.py (docs/ai.md section 15.4)
+* author:	Modern IAF (our own model); the men's bodies, clothes, shoes and skin from the MakeHuman system assets
+	(https://static.makehumancommunity.org/), changed by us
+
+Model License:
+* the repository's licence (LICENSE); the MakeHuman system assets CC0 1.0

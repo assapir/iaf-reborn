@@ -1165,7 +1165,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   "igla", …)`) sees a low jet by eye to 10 km, launches after its crew's reaction and drill once the jet is inside
   its envelope and its seeker has it (the Strela only at a jet's tail), two rounds, shoot-look-shoot. Nothing shows on
   the RWR; the Sufa's MAW warns "SAM". A flare takes the Strela's seeker one time in two, the Igla's one in five
-  (inferred). Drawn as a stand-in figure (no model on disk). `crates/iaf-ai/tests/sites.rs`,
+  (inferred). Drawn as our own model of the two men: the gunner turns to the jet and raises the launcher, whose tube
+  is empty after a shot; the enemy sites' missiles have their own models too (§15.4). `crates/iaf-ai/tests/sites.rs`,
   `modern-iaf/tests/test_manpads.gd`; no mission places one.
 - **Enemy scramble from a base and the Tor's moving parts (2026-11-22, the user, 22 Nov: "Yes start whatever you
   didn't finished"; [ai-plan.md](ai-plan.md) K3; [../../docs/ai.md](../../docs/ai.md) §18.3, §15.4):** an enemy pair

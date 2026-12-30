@@ -5,12 +5,16 @@
 #   missile's reach first; nothing on the RWR from the team (no radar), the MAW warns "SAM"; the missile (type 620,
 #   the team's own record) hits the jet that drops no flares;
 # - flares: a Strela-2M team's first-generation seeker rejects no flare (the Igla's 0.6), and a seeded run of flares
-#   decoys its missile, which misses.
+#   decoys its missile, which misses;
+# - the picture: each site's missile has its own model at its real length; the team turns to the jet and raises the
+#   launcher; the tube is empty after the launch, then holds the second man's round.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_manpads.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
 const AGL := 300.0
+## The enemy missiles' lengths (m; docs/ai.md §15.4).
+const LENGTHS := {"STRELA": 1.44, "IGLA": 1.574, "9M331": 2.898, "48N6E2": 7.5}
 
 var tv: Node
 var w
@@ -46,8 +50,22 @@ func _pass(m, s: float) -> float:
 	return minf(near, m.last_pos.distance_to(tv.player_world()))
 
 
+## Each enemy missile's own model, drawn at its real length.
+func _models() -> void:
+	var gltf: GDScript = load("res://shared/util/gltf.gd")
+	for n in LENGTHS:
+		var node: Node3D = load("res://shared/weapons/player_weapons.gd")._instance(gltf.unit_path(n), false)
+		check(node != null, n + " has a model")
+		if node == null:
+			continue
+		var l: float = gltf.model_aabb(node, gltf.MESH_SPACE).size.z
+		check(absf(l - LENGTHS[n]) < 0.02, "%s is %.3f m long (%.3f m)" % [n, LENGTHS[n], l])
+		node.free()
+
+
 func run() -> void:
 	await require_data()
+	_models()
 	var s := settings()
 	var id := sim_mission("ramon_range")
 	load("res://flight/fly.gd").prepare(id)
@@ -75,6 +93,12 @@ func run() -> void:
 	check(String(rec.name) == "IGLA" and int(rec.type) == 620, "the team's own heat-SAM record (%s)" % rec.name)
 	check(int(high_ents[0].klass) == 9 and int(high_ents[0].type_code) == -1, "an infrared SAM with no RWR symbol")
 	await fly(tv, 1.0)
+	var men: Dictionary = high.team
+	check(not men.is_empty(), "the team's model has its moving parts")
+	if men.is_empty():
+		return
+	check(men.round.visible and men.caps.visible, "both tubes loaded")
+	check(is_equal_approx(men.launcher.rotation.x, 0.0), "the launcher level without a jet")
 
 	# --- skill: the jet comes into sight 1 km past the teams, going away at 150 m/s -----------------------------------
 	_put(Vector3(j.x, j.y + 1000, 0), AGL, 150.0)
@@ -86,6 +110,17 @@ func run() -> void:
 	print("High crew's launch %.1f s after the jet came into sight" % after)
 	check(after >= 6.5 - 0.6, "after its reaction and drill (6.5 s)")
 	var m = high.flying[0][0]
+	var up := rad_to_deg(ad._elevation(high_ents[0], me))
+	check(
+		up > 6.0 and absf(men.rise - up) < 1.0 and men.launcher.rotation.x > 0.0,
+		"the launcher raised at the jet (%.0f°)" % men.rise
+	)
+	check(men.gunner.get("blend_shapes/aim_35") > 0.05, "the gunner's body with it")
+	var fwd: Vector3 = -men.men.global_basis.z
+	check(fwd.angle_to(Vector3(0, 0, -1)) < deg_to_rad(5.0), "the team faces the jet (%s)" % fwd)
+	check(not men.round.visible and men.caps.visible, "the tube empty after the launch")
+	check(String(m.weapon.model_path).ends_with("m9m39.glb"), "its missile drawn as a 9M39")
+	var launched: float = rt.now
 	check(m.weapon == rec and String(m.target_key) == me, "its missile flies at the jet")
 	check(high.locked.is_empty() and not w.rwr.any_launch(), "no lock and no launch on the RWR (passive)")
 	# The range's own emitters stay on the RWR; nothing shows at the team.
@@ -99,6 +134,8 @@ func run() -> void:
 	print("Igla: closest pass %.1f m" % near)
 	check(near < 15.0, "no flares: the Igla hits (%.1f m)" % near)
 	await fly(tv, 6.0)
+	await fly(tv, maxf(0.0, ad.TEAM_RELOAD + 0.5 - (rt.now - launched)))
+	check(men.round.visible and not men.caps.visible, "the second round in the tube")
 	check(low.flying.is_empty() and low.site.state(rt.now).rounds[0] == 2, "the Low crew was too slow: no launch")
 
 	# --- flares against the Strela-2M --------------------------------------------------------------------------------

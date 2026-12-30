@@ -1,6 +1,6 @@
 ## Modern IAF's air-defence sites (docs/ai.md §15): an S-300PMU-2 battery, a Tor-M1, a ZSU-23-4 and shoulder-fired
 ## teams (a Strela-2M, an Igla; §15.8), each run by the Rust site (IafSite, crates/iaf-ai/src/site.rs). A dev / test
-## hook: no mission places one yet. Each part is a mission entity ("ad:N") with a stand-in shape of ours, and each
+## hook: no mission places one yet. Each part is a mission entity ("ad:N") with its model (Gltf.UNITS), and each
 ## firing part a combat.gd unit without a brain, so the launches go through combat.gd's release (each site's own
 ## missile on the physical model, IafSite.missile; the ZSU's rounds the 20 mm's record standing in) and the locks
 ## through its on_lock (the RWR, an AI jet's brain). Sites may join a network
@@ -14,6 +14,7 @@ const MissionRuntime := preload("res://shared/mission/mission_runtime.gd")
 const BaseFurniture := preload("res://shared/terrain/base_furniture.gd")
 const Missile := preload("res://shared/weapons/missile.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
+const WARM := preload("res://shared/ai/warm.gdshader")
 
 ## The decision tick (s): the site tests line of sight only then (docs/ai.md §15.3).
 const TICK := 0.5
@@ -25,8 +26,15 @@ const RADIUS := 8.0
 ## A shoulder-fired team's (threats.md §7.3: one 20 mm hit; a person with a launcher, inferred).
 const TEAM_STRENGTH := 100.0
 const TEAM_RADIUS := 1.0
-## A site's missile record: a team's on the AIM-9M's model, type 620 (a heat SAM: the RWR does not hear its launch,
-## rwr.rs ir_guided); a radar site's on the AIM-120's model, type 630 (a radar SAM: chaff and the jammer act on it,
+## Its model's moves (tools/enemy_models/manpads.py; docs/ai.md §15.4): the launcher's rise at rest and at the most, the
+## rises of the gunner's shape keys (deg), the time from a launch to the second round in the tube (s, inferred; the
+## site holds the next shot at least 20 s).
+const TEAM_REST := 5.0
+const TEAM_RISE := 65.0
+const TEAM_MID := 35.0
+const TEAM_RELOAD := 15.0
+## A site's missile record: a team's on the AIM-9M's record, type 620 (a heat SAM: the RWR does not hear its launch,
+## rwr.rs ir_guided); a radar site's on the AIM-120's, type 630 (a radar SAM: chaff and the jammer act on it,
 ## docs/real-weapons.md §2.3, §2.6); its own warhead and motion, an id above every other record's.
 const IR_BASE := "AIM-9M"
 const IR_TYPE := 620
@@ -52,7 +60,8 @@ const CANISTER := Color(0.42, 0.45, 0.31)
 var host: Node  # terrain_view.gd
 var cb: Node  # combat.gd
 ## Each site: {site (IafSite), parts (its part records), ents (their entities), units (each firing part's combat.gd
-## unit, null for a radar), track (the part whose radar locks), locked {target key: true}, flying [[missile, target
+## unit, null for a radar), team (a shoulder-fired team's moving parts, `_team_rig`),
+## track (the part whose radar locks), locked {target key: true}, flying [[missile, target
 ## key]], gun {part, key, left, next, err (the laying error)}: the burst firing, cued {target key: true}: the
 ## network's cues (EMCON cue), next (the next tick), rig (the moving parts, `_rig`), searching (its search radar on),
 ## aim (the key of its first track, "" none), open_until (its cell covers open until then), friendly (one of Israel's
@@ -135,8 +144,9 @@ func _add(site, heading: float, side: int, mast: bool, friendly := false) -> Arr
 	var record := _site_record(ir) if not ir.is_empty() else _record(GUN_RECORD)
 	if friendly:
 		s.range = ir.range
-		# The interceptor drawn as its own model (Gltf.UNITS).
-		record.model_path = Gltf.unit_path(String(ir.name))
+	var own := Gltf.unit_path(String(ir.get("name", "")))
+	if own != "":  # the missile drawn as its own model (Gltf.UNITS)
+		record.model_path = own
 		record.detailed = false
 	for i in s.parts.size():
 		var p: Dictionary = s.parts[i]
@@ -148,6 +158,7 @@ func _add(site, heading: float, side: int, mast: bool, friendly := false) -> Arr
 		s.ents.append(ent)
 	s.track = maxi(0, s.parts.map(func(p): return p.track).find(true))
 	s["rig"] = _rig(s.ents)
+	s["team"] = _team_rig(s.ents[0])
 	sites.append(s)
 	return s.ents
 
@@ -209,6 +220,10 @@ func _part(p: Dictionary, at: Vector3, heading: float, side: int, look := "", te
 	if team:
 		ent.shoulder = true
 	ent.node = _shape(String(p.name) + look)
+	if team:  # placed and turned by the entity, the men inside free to turn to the jet
+		var men: Node3D = ent.node
+		ent.node = Node3D.new()
+		ent.node.add_child(men)
 	var antenna: Node3D = ent.node.find_child("antenna", true, false)
 	if antenna != null:
 		ent["antenna"] = [antenna, TAU / float(ANTENNA_TURN[p.name]) if ANTENNA_TURN.has(p.name) else 0.0]
@@ -228,8 +243,8 @@ func site_of(ent: Dictionary) -> Dictionary:
 
 
 ## A site's missile record from IafSite.missile {name, generation, ir, kg, power, radius, motion}: the AIM-9M's record
-## (a team's) or the AIM-120's (a radar site's), its model and drag, with the site's warhead, physical missile and
-## seeker; made once per name.
+## (a team's) or the AIM-120's (a radar site's), its drag, with the site's warhead, physical missile,
+## seeker and own model (`_add`); made once per name.
 func _site_record(ir: Dictionary) -> Dictionary:
 	var have := _record(String(ir.name))
 	if not have.is_empty():
@@ -304,6 +319,7 @@ func _step(delta: float) -> void:
 			jobs.append(_job(s))
 			_due.append(s)
 		_animate(s, delta, now)
+		_animate_team(s, delta, now)
 		_turn(s.ents, delta, s.aim)
 	if not jobs.is_empty():
 		_due_at = now
@@ -379,6 +395,8 @@ func _apply(s: Dictionary, out: Dictionary, now: float) -> void:
 			_lock(s, radar, key, true)
 	s.searching = out.search
 	s.aim = String(out.tracks[0]) if not out.tracks.is_empty() else ""
+	if not s.team.is_empty():
+		s.aim = String(out.get("sighted", ""))  # held by eye
 	for l in out.launches:
 		_launch(s, int(l[0]), String(l[1]))
 	for b in out.bursts:
@@ -416,6 +434,9 @@ func _launch(s: Dictionary, part: int, key: String) -> void:
 	else:
 		s.flying.append([u.missile, key])
 		s.open_until = rt.now + COVER_S
+		if not s.team.is_empty():
+			s.team.shots += 1
+			s.team.loaded_at = rt.now + TEAM_RELOAD
 
 
 ## The site's moving parts: the first part whose model has a turret (the Tor's), {part, turret, search, dish, covers,
@@ -448,17 +469,54 @@ func _animate(s: Dictionary, delta: float, now: float) -> void:
 	if s.searching:
 		a.search.rotation.y = wrapf(a.search.rotation.y - deg_to_rad(SEARCH_TURN) * delta, -PI, PI)
 	var yaw := _yaw(e, s.aim)
-	var elev := 0.0
-	var t: Dictionary = host.runtime.entities.get(s.aim, {})
-	if not t.is_empty():
-		var d: Vector3 = host.runtime._world_of(t) - host.runtime._world_of(e)
-		elev = clampf(atan2(d.z, Vector2(d.x, d.y).length()), 0.0, deg_to_rad(80.0))
+	var elev := clampf(_elevation(e, s.aim), 0.0, deg_to_rad(80.0))
 	var step := deg_to_rad(LAY_RATE) * delta
 	a.turret.rotation.y = rotate_toward(a.turret.rotation.y, yaw, step)
 	a.dish.rotation.x = move_toward(a.dish.rotation.x, elev, step)
 	a.open = move_toward(a.open, 1.0 if now < s.open_until else 0.0, delta / 2.0)
 	for i in a.covers.size():
 		a.covers[i].basis = a.rest[i] * Basis(Vector3.RIGHT, deg_to_rad(COVER_OPEN) * a.open)
+
+
+## A shoulder-fired team's moving parts: {men (the whole team, turned to the jet), gunner, launcher, round (the missile
+## in the tube's mouth), caps (the spare tube's covers), rise (the launcher's, deg), shots (its launches), loaded_at
+## (the second round in the tube)}; {} for a part drawn without them.
+func _team_rig(ent: Dictionary) -> Dictionary:
+	var gunner: Node3D = ent.node.find_child("gunner", true, false)
+	if gunner == null:
+		return {}
+	var a := {"gunner": gunner, "rise": TEAM_REST, "shots": 0, "loaded_at": INF}
+	a["men"] = gunner.get_parent()
+	for n in [["launcher", "launcher"], ["round", "round"], ["caps", "spare_caps"]]:
+		a[n[0]] = ent.node.find_child(n[1], true, false)
+	var warm := ShaderMaterial.new()
+	warm.shader = WARM
+	for man: MeshInstance3D in [gunner, ent.node.find_child("mate", true, false)]:
+		man.material_overlay = warm
+	return a
+
+
+## A team by the site's state: it faces its track, the gunner raising the launcher at the jet (level without one); the
+## tube is empty after a launch until the second man's round is in it. A team out of action stops.
+func _animate_team(s: Dictionary, delta: float, now: float) -> void:
+	var a: Dictionary = s.team
+	var e: Dictionary = s.ents[0]
+	if a.is_empty() or int(e.state) >= 3:
+		return
+	var step := LAY_RATE * delta
+	var rise := TEAM_REST
+	if s.aim != "":
+		rise = clampf(rad_to_deg(_elevation(e, s.aim)), TEAM_REST, TEAM_RISE)
+	a.men.rotation.y = rotate_toward(a.men.rotation.y, _yaw(e, s.aim), deg_to_rad(step))
+	a.rise = move_toward(a.rise, rise, step)
+	a.launcher.rotation.x = deg_to_rad(a.rise - TEAM_REST)
+	var low := clampf((a.rise - TEAM_REST) / (TEAM_MID - TEAM_REST), 0.0, 1.0)
+	var high := clampf((a.rise - TEAM_MID) / (TEAM_RISE - TEAM_MID), 0.0, 1.0)
+	a.gunner.set("blend_shapes/aim_35", low * (1.0 - high))
+	a.gunner.set("blend_shapes/aim_65", high)
+	var reloaded: bool = a.shots == 1 and now >= a.loaded_at
+	a.round.visible = a.shots == 0 or reloaded
+	a.caps.visible = a.shots == 0 or a.shots == 1 and not reloaded
 
 
 ## The radars' antennas: a search radar's turns while it radiates (the site's search, the network's radar standing);
@@ -484,6 +542,15 @@ func _yaw(e: Dictionary, key: String) -> float:
 	var d: Vector3 = host.runtime._world_of(t) - host.runtime._world_of(e)
 	# Clockwise of the hull's nose is a negative turn about up (Godot's y).
 	return -deg_to_rad(wrapf(rad_to_deg(atan2(d.x, d.y)) - float(e.heading), -180.0, 180.0))
+
+
+## The angle up from part `e` to the jet `key` (radians; 0 for none).
+func _elevation(e: Dictionary, key: String) -> float:
+	var t: Dictionary = host.runtime.entities.get(key, {})
+	if t.is_empty():
+		return 0.0
+	var d: Vector3 = host.runtime._world_of(t) - host.runtime._world_of(e)
+	return atan2(d.z, Vector2(d.x, d.y).length())
 
 
 ## The burst's rounds, one per combat.gd GUN_PERIOD, through the fire tick's aim (off by the crew's laying error) and
@@ -593,8 +660,8 @@ func _targets(s: Dictionary) -> IafTargets:
 	return base.for_site(s.cued, in_air, dlz, per)
 
 
-## The part's model (Gltf.UNITS, docs/ai.md §15.4), else its stand-in shape (ours): boxes in vertex colours, as the
-## bases' furniture (base_furniture.gd), the front along −Z; the array faces and dishes as tilted plates.
+## The part's model (Gltf.UNITS, docs/ai.md §15.4), else a vehicle's stand-in shape (ours): boxes in vertex colours,
+## as the bases' furniture (base_furniture.gd), the front along −Z; the array faces and dishes as tilted plates.
 func _shape(part: String) -> Node3D:
 	var path := Gltf.unit_path(part)
 	var model = Gltf.model(path) if path != "" else null
@@ -657,19 +724,6 @@ func _shape(part: String) -> Node3D:
 				for y in [2.2, 2.5]:
 					plates.append([Vector3(x, y + 0.2, -2.6), Vector3(0.12, 0.12, 2.8), steel, 8.0])
 			plates.append([Vector3(0, 3.4, 1.5), Vector3(1.4, 1.0, 0.15), FACE, 10.0])
-		"9K32M STRELA-2M", "9K38 IGLA":
-			# The gunner kneeling, the launcher on the shoulder raised 20°; the second man standing beside him (ours: no
-			# openly licensed model of a team is on disk).
-			var skin := Color(0.55, 0.42, 0.33)
-			boxes = [
-				[Vector3(0, 0.25, 0.15), Vector3(0.4, 0.5, 0.6), dark],
-				[Vector3(0, 0.8, 0), Vector3(0.45, 0.6, 0.3), olive],
-				[Vector3(0, 1.22, 0), Vector3(0.2, 0.22, 0.22), skin],
-				[Vector3(0.9, 0.4, 0.3), Vector3(0.4, 0.8, 0.3), dark],
-				[Vector3(0.9, 1.15, 0.3), Vector3(0.45, 0.7, 0.3), olive],
-				[Vector3(0.9, 1.62, 0.3), Vector3(0.2, 0.22, 0.22), skin],
-			]
-			plates = [[Vector3(0.22, 1.2, -0.1), Vector3(0.08, 0.08, 1.6), CANISTER, 20.0]]
 	var root := Node3D.new()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
