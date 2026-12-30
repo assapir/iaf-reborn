@@ -203,6 +203,8 @@ var _tanker_spec := {}
 var _comms_jam := false
 var _tanker_tried := false
 var _campaign := false  # a campaign day's flight
+## A campaign strike's decision point (sim.campaign.decide {km, go, at}), {} none or once the AWACS has said it.
+var _decide := {}
 var _cue_next := 0.0
 ## A lesson's aggressor round (the compiled sim.aggressor, data-formats.md §5; docs/ai.md §26): started once the jet
 ## flies into its area ("fight's on", IafAggressor.fights_on); {} none, or started.
@@ -371,6 +373,7 @@ func _ready() -> void:
 		add_child(RangeMarks.new(host, sim.get("range", {})))
 		if sim.get("campaign") is Dictionary:
 			_campaign = true
+			_decide = sim.campaign.decide if sim.campaign.get("decide") is Dictionary else {}
 			add_child(CampaignDay.new(host, sim.campaign, plane))  # a campaign day's end (campaign-plan.md §7.4)
 	if not rules.is_empty():
 		trainer = ClassDB.instantiate("IafTraining")
@@ -955,6 +958,27 @@ func _tanker_cue() -> void:
 		host._log_event(host._log_st, {"event": "radio", "call": "awacs", "answer": "tanker_cue"})
 
 
+## A campaign strike near a battery that could fire in the morning: at the decision point the controller's vector,
+## unasked, once: to the target (the battery is out) or home (IafCampaign.decision, docs/ai.md §24.2).
+func _decision_cue() -> void:
+	var r: Node = host.get("radio")
+	if _decide.is_empty() or r == null or r.awacs == null or host.get("flight") == null:
+		return
+	var at: Array = _decide.get("at", [0.0, 0.0])
+	var target := Vector3(at[0], at[1], 0.0)
+	if not r.awacs_task.is_valid():
+		r.awacs_task = func(): return target  # "vector to target", asked or unasked
+	var p: Vector3 = host.player_world()
+	var id := String(
+		IafCampaign.decision(JSON.stringify(_decide), Vector2(p.x, p.y).distance_to(Vector2(at[0], at[1])) / 1000.0)
+	)
+	if id == "" or r.awacs_refusal(id) != "":
+		return
+	_decide = {}
+	r.awacs_answer(id)
+	host._log_event(host._log_st, {"event": "radio", "call": "awacs", "answer": id})
+
+
 ## The flight's tanker (shared/ai/tanker.gd), null when it has none.
 func _tanker() -> Node:
 	return host.get("tanker")
@@ -1087,6 +1111,7 @@ func _process(delta: float) -> void:
 	_sync_switches()
 	_place_tanker()
 	_tanker_cue()
+	_decision_cue()
 	_fights_on()
 	var changed: bool = card.update()
 	var tanker: bool = host.tanker != null

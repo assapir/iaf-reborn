@@ -6,6 +6,7 @@
 use anyhow::Context;
 use godot::prelude::*;
 use iaf_ai::free_combat;
+use iaf_ai::site::Kind;
 use iaf_campaign::{Live, Record, State, map_missing, record, records};
 use iaf_tools::{mission_edit, pilot_log, sim, sim_bases};
 use serde_json::{Value, json};
@@ -53,6 +54,10 @@ pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<
             .map(|u| {
                 let (at, heading) = grid(u, u["heading"].as_f64().unwrap_or(0.0));
                 let mut p = json!({what: u[what], "name": u["name"], "cid": u["id"], "at": at, "heading": heading});
+                let lost = wrecks(u);
+                if !lost.is_empty() {
+                    p["lost"] = json!(lost);
+                }
                 if u["tel"].is_object() {
                     // A launcher of the hunt (docs/ai.md §29): its missiles' course in the engine's frame.
                     let toward = grid(u, u["tel"]["toward"].as_f64().unwrap_or(0.0)).1;
@@ -86,11 +91,30 @@ pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<
         })
         .collect();
     c["sim"]["range"] = json!({"id": "campaign", "targets": placed("targets", "unit"), "sites": placed("sites", "kind"),
-        "nets": nets, "flights": flights});
+        "nets": nets, "flights": flights, "aim": m["campaign"]["aim"]});
     c["sim"]["range_threats"] = json!(true);
-    c["sim"]["campaign"] =
-        json!({"id": m["campaign"]["id"], "day": m["campaign"]["day"], "task": m["campaign"]["task"]});
+    let day = &m["campaign"];
+    // The decision point's target (`iaf_campaign::decision`): the route's target steerpoint on the grid.
+    let mut decide = day["decide"].clone();
+    let target = m["route"].as_array().and_then(|r| r.iter().find(|w| w["target"] == true));
+    if let (Some(d), Some(w)) = (decide.as_object_mut(), target) {
+        d.insert("at".into(), json!(grid(w, 0.0).0));
+    }
+    c["sim"]["campaign"] = json!({"id": day["id"], "day": day["day"], "task": day["task"], "decide": decide});
     Ok((m, c))
+}
+
+/// The parts of a placed site that stand as wrecks (indices into its make-up): the war's (`lost`), and for a site put
+/// out by numbers, or before the parts were kept (`out` alone), its track radar.
+fn wrecks(u: &Value) -> Vec<u64> {
+    let lost: Vec<u64> = u["lost"].as_array().into_iter().flatten().filter_map(Value::as_u64).collect();
+    let kind = u["kind"].as_str().and_then(Kind::from_name);
+    match kind {
+        Some(k) if lost.is_empty() && u["out"] == true => {
+            k.spec().parts.iter().enumerate().filter(|(_, p)| p.track).map(|(i, _)| i as u64).collect()
+        }
+        _ => lost,
+    }
 }
 
 #[derive(GodotClass)]
@@ -224,6 +248,14 @@ impl IafCampaign {
     #[func]
     fn ended(facts: GString) -> bool {
         serde_json::from_str::<Value>(&facts.to_string()).is_ok_and(|f| iaf_campaign::sortie_over(&f))
+    }
+
+    /// The AWACS's unasked word at a strike's decision point (`iaf_campaign::decision`): `decide` the mission's
+    /// `sim.campaign.decide` (JSON text), `km` the jet's distance from the target; "" none yet.
+    #[func]
+    fn decision(decide: GString, km: f64) -> GString {
+        let d = serde_json::from_str::<Value>(&decide.to_string()).unwrap_or_default();
+        iaf_campaign::decision(&d, km).unwrap_or("").into()
     }
 
     /// The picked flight flown to its end: the day resolved with what it did (`live`, JSON text of

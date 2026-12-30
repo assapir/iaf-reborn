@@ -736,3 +736,47 @@ fn skill_sets_emission_control_and_the_move() {
         assert!((quiet - want).abs() <= 0.5, "{skill:?}: moved {quiet} s after its last track");
     }
 }
+
+/// Out of action without its track radar or its launchers; only a destroyed radar ends a radar missile's guidance
+/// (a target lost from its track does not); an infrared seeker guides itself.
+#[test]
+fn out_of_action_and_guidance() {
+    let s300 = Site::new(Kind::S300, Vec3::ZERO, 0.0, &[]);
+    let alive = |dead: &[usize]| (0..6).map(|i| !dead.contains(&i)).collect::<Vec<_>>();
+    assert!(!s300.out(&alive(&[])) && !s300.out(&alive(&[0, 2, 3, 4])), "one launcher and the track radar fight on");
+    assert!(s300.out(&alive(&[1])) && s300.out(&alive(&[2, 3, 4, 5])));
+    assert_eq!(s300.aim_order(&alive(&[])), [1, 2, 3, 4, 5, 0], "the track radar, the launchers, the search radar");
+    assert_eq!(s300.aim_order(&alive(&[1, 3])), [2, 4, 5, 0]);
+    assert!(s300.guides(&alive(&[0, 2, 3, 4, 5])) && !s300.guides(&alive(&[1])));
+    let team = Site::new(Kind::Igla, Vec3::ZERO, 0.0, &[]);
+    assert!(team.guides(&[false]), "its seeker needs no radar");
+}
+
+/// The Adir's stand-off release, 75 km out at 10,500 m: its bay doors open for a ripple give the battery no launch, at
+/// any skill, with the jet side-on or not; doors left open are fired at.
+#[test]
+fn a_short_bay_opening_at_the_release_range_is_safe() {
+    let launches = |open_s: f64, skill: i64, bearing: f64| {
+        let dir = Vec3::new(0.0, -250.0, 0.0);
+        let nose = Vec3::new(bearing.to_radians().sin(), -bearing.to_radians().cos(), 0.0);
+        let adir =
+            Target { nose, dlz: (200_000.0, 3_000.0), ..jet("a", "f35i", Vec3::new(0.0, 75_000.0, 10_500.0), dir) };
+        let mut site = Site::new(Kind::S300, Vec3::ZERO, 0.0, &[]);
+        site.skill = Skill::enemy(skill);
+        let mut sim = Sim::new(site, vec![adir]);
+        sim.still = true;
+        sim.run(30.0);
+        assert!(sim.launches().is_empty(), "a clean Adir is not held at 75 km: {bearing}");
+        sim.targets[0].bays_open = true;
+        sim.run(open_s);
+        sim.targets[0].bays_open = false;
+        sim.run(60.0);
+        sim.launches().len()
+    };
+    for skill in 0..3 {
+        for bearing in [0.0, 45.0] {
+            assert_eq!(launches(2.0, skill, bearing), 0, "skill {skill}, {bearing} deg off");
+        }
+        assert!(launches(60.0, skill, 0.0) > 0, "skill {skill}: doors left open");
+    }
+}

@@ -15,6 +15,7 @@ extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
 const Convoys := preload("res://shared/ai/convoys.gd")
+const DamageModel := preload("res://shared/mission/damage_model.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
 ## The range's entity ids: below the convoys' and the sites' counters' reach.
 const FIRST_ID := -10000
@@ -67,6 +68,10 @@ static func clear_ground(targets: Array) -> void:
 		if not size.is_empty():
 			rows.append_array([t.at[0], t.at[1], t.heading, size[0], size[1]])
 	IafScenery.set_clearings(rows)
+
+
+func _enter_tree() -> void:
+	add_to_group("aim_points")
 
 
 func _process(_delta: float) -> void:
@@ -127,6 +132,10 @@ func _place_sites() -> void:
 			var rec: Dictionary = ad.site_of(ents[0])
 			rec.site.set_emcon("silent")
 			rec.cid = String(s.get("cid", ""))  # a campaign day's site: its campaign id (campaign_day.gd)
+			# The parts the war has destroyed stand as wrecks (sim.range.sites `lost`).
+			rec.was = s.get("lost", []).map(func(i): return int(i))
+			for i in rec.was:
+				host.runtime.set_damage_level(ents[i], DamageModel.EXPLODED)
 			placed.sites.append(rec)
 			_off.append(rec)
 	# A campaign day's S-300 network (sim.range.nets): its radar and post over every site placed (air_defence.gd).
@@ -134,6 +143,19 @@ func _place_sites() -> void:
 		var radar := Vector3(n.radar[0], n.radar[1], 0.0)
 		placed.nets.append(ad.spawn_net(radar, Vector3(n.post[0], n.post[1], 0.0), placed.sites))
 	print("range %s: %d sites" % [spec.get("id", ""), placed.sites.size()])
+
+
+## The aim points of the sites the flight is sent against (spec.aim, campaign ids): each standing part's place, the
+## track radar first (IafSite.aim_order). The player's GPS bombs and the AI's take them in turn (group "aim_points").
+func aim_points() -> Array:
+	var out := []
+	for id in spec.get("aim", []):
+		for rec in placed.get("sites", []):
+			if rec.cid == String(id):
+				var alive: Array = rec.ents.map(func(e): return int(e.state) < 3)
+				for i in rec.site.aim_order(alive):
+					out.append(rec.ents[i].world)
+	return out
 
 
 ## Whether the jet is within FLIGHTS_M of a patrol's station.

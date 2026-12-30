@@ -395,6 +395,15 @@ events in and events out (§12 reuses them in real time).
   does not fire at the strike, by numbers and in the mission. Both briefings name the other flight and its
   TOT. An area whose air defences are down has no suppression flight. The Baz's turns take no four-ship from the Adir
   (`the_adir_suppresses_ahead_of_the_baz`).
+- **A battery without its radar.** A site with no track radar or no launcher left is **out**: it cannot fire, needs
+  no suppression flight and covers no route, until repaired (`rules.repair_days` nights, inferred). The war keeps the
+  parts destroyed, and they stand as wrecks in the next flight. A site hit but still able to fire stays in the war.
+- **How the two days play** (inferred; the S-300's reach 200 km, [threats.md](threats.md) §7). The Adirs, 8 GBU-39
+  each, run in at 10,500 m from a push point 100 km short (`rules.standoff`), release at IN RNG, about 75 km out, and
+  turn home: the track radar holds a side-on Adir at 63 km. A strike in the area of a long-range site that can fire has
+  a decision point 220 km short in place of the push point (`rules.decide_km`), where the AWACS says whether the
+  Adirs put it out. Going in anyway is allowed. The briefing says what each call means and how the area's sites stood
+  in the morning.
 - **Fuel for the far targets.** The tanker stands 650 km out, on the way there and on the way home. From
   `rules.tanker_home_km` on, by unit, a flight refuels there again on the way home, and its briefing says so. The
   distances come from the flight models: an AI lead and three AI wingmen with the strike load and full tanks fly the

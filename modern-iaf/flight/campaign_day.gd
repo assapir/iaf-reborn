@@ -68,7 +68,10 @@ func live() -> Dictionary:
 	for rec in placed.get("sites", []):
 		var ents: Array = rec.ents
 		var id := String(rec.get("cid", ""))
-		units.append({"id": id, "parts": ents.size(), "lost": ents.filter(_down).size(), "hit": ents.any(_hit)})
+		var gone: Array = range(ents.size()).filter(func(i): return _down(ents[i]))
+		var u := {"id": id, "parts": ents.size(), "lost": gone.size(), "hit": ents.any(_hit)}
+		u.merge({"gone": gone, "was": rec.get("was", []), "out": rec.site.out(ents.map(func(e): return not _down(e)))})
+		units.append(u)
 	var jets := [{"lost": host.jet_lost()}]
 	var cap := {}
 	var raid: Node = get_parent().get_node_or_null("Raid")

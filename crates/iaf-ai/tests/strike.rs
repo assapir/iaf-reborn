@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use iaf_ai::strike::{DIVE_IN_AGL, STAGGER_S};
 use iaf_ai::{Bogey, Call, Flight, Skill, apply};
 use iaf_avionics::bombs::Bomb;
+use iaf_avionics::gps::Kit;
 use iaf_flight::autopilot::{Autopilot, Config, MODE_BFM, MODE_STEER, Steer};
 use iaf_flight::fm::Fm;
 use iaf_flight::{DataSet, Start, Vec3};
@@ -352,4 +353,26 @@ fn a_new_order_ends_the_run() {
     assert!(back.is_some(), "#2 back in its slot: {:?}", w.calls);
     assert!(w.releases[1].is_none() && w.low[1] > 300.0, "no release, safe: {:.0} m", w.low[1]);
     assert!(w.calls.iter().any(|(t, c)| c.from == 2 && c.id == "ack" && *t >= t2));
+}
+
+/// GPS bombs with the range leave from the formation at once, together, at the bomb's own range: no trail of runs, no
+/// run in to the free fall's point; each jet is done and back to its slot.
+#[test]
+fn gps_bombs_leave_from_the_formation_at_their_range() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let kit = Kit { glide: 7.6, min_speed: 150.0, max_speed: 300.0, max_g: 3.0 };
+    let mut w = Strike::new(&dir, "F-16I", 4, true, 10_500.0);
+    for n in 2..=4u8 {
+        w.flight.ground_weapon(n, Some(true));
+        w.flight.ground_kit(n, Some(kit));
+    }
+    w.until(2.0, &|_| false);
+    let at = Vec3::new(0.0, 70_000.0, 0.0);
+    w.target = Some(at);
+    assert_eq!(w.flight.attack(w.t, 0, Some(Bogey { pos: at, vel: Vec3::ZERO })), Some(true));
+    assert!(w.until(60.0, &|w| [2, 3, 4].iter().all(|&n| w.said(n, "done").is_some())).is_some(), "{:?}", w.calls);
+    for n in 2..=4u8 {
+        let (t, _, h) = w.releases[n as usize - 1].expect("released");
+        assert!(t < 10.0 && h > 10_000.0, "#{n} released at {t:.0} s, {h:.0} m");
+    }
 }

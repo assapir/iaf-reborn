@@ -3101,6 +3101,11 @@ func pre_targets() -> Dictionary:
 	for wp in route:
 		actions.append(int(wp.get("action", 0)))
 	var d: int = ClassDB.class_call_static("IafGpsBomb", "default_target", actions)
+	# Ours: on a site the mission sends the flight against, a bomb without a pick takes its own part (range.gd
+	# aim_points), in turn over the stations.
+	var range_node: Node = host.get_tree().get_first_node_in_group("aim_points") if host.is_inside_tree() else null
+	var aims: Array = range_node.aim_points() if range_node != null else []
+	var n_aim := 0
 	var out := {}
 	for i in Stores.PYLONS:
 		var st: Dictionary = stores.station(i)
@@ -3111,7 +3116,9 @@ func pre_targets() -> Dictionary:
 		var own := []
 		for k in int(st.initial):
 			var b = chosen.get(Vector2i(i, k))
-			own.append(_on_ground(Vector2(b[0], b[1])) if b != null else null)
+			var aim = aims[n_aim % aims.size()] if xy == null and not aims.is_empty() else null
+			own.append(_on_ground(Vector2(b[0], b[1])) if b != null else aim)
+			n_aim += 1
 		out[i] = ClassDB.class_call_static("IafGpsBomb", "rack_targets", sta, own, int(st.initial))
 	return out
 
