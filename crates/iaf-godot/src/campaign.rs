@@ -6,7 +6,8 @@
 use anyhow::Context;
 use godot::prelude::*;
 use iaf_ai::free_combat;
-use iaf_ai::site::Kind;
+use iaf_ai::site::{Kind, Site};
+use iaf_flight::Vec3;
 use iaf_campaign::{Live, Record, State, map_missing, record, records};
 use iaf_tools::{mission_edit, pilot_log, sim, sim_bases};
 use serde_json::{Value, json};
@@ -104,17 +105,19 @@ pub fn compile_day(mut m: Value, data: &Path, terrain: &Path) -> anyhow::Result<
     Ok((m, c))
 }
 
-/// The parts of a placed site that stand as wrecks (indices into its make-up): the war's (`lost`), and for a site put
-/// out by numbers, or before the parts were kept (`out` alone), its track radar.
+/// The parts of a placed site that stand as wrecks (indices into its make-up): the war's (`lost`), and for a site that
+/// is out although those parts leave it able to fire (put out by numbers), its track radar too.
 fn wrecks(u: &Value) -> Vec<u64> {
-    let lost: Vec<u64> = u["lost"].as_array().into_iter().flatten().filter_map(Value::as_u64).collect();
-    let kind = u["kind"].as_str().and_then(Kind::from_name);
-    match kind {
-        Some(k) if lost.is_empty() && u["out"] == true => {
-            k.spec().parts.iter().enumerate().filter(|(_, p)| p.track).map(|(i, _)| i as u64).collect()
+    let mut lost: Vec<u64> = u["lost"].as_array().into_iter().flatten().filter_map(Value::as_u64).collect();
+    if let Some(k) = u["kind"].as_str().and_then(Kind::from_name).filter(|_| u["out"] == true) {
+        let parts = k.spec().parts;
+        let alive: Vec<bool> = (0..parts.len() as u64).map(|i| !lost.contains(&i)).collect();
+        if !Site::new(k, Vec3::ZERO, 0.0, &[]).out(&alive) {
+            lost.extend((0..parts.len()).filter(|&i| parts[i].track).map(|i| i as u64));
+            lost.sort_unstable();
         }
-        _ => lost,
     }
+    lost
 }
 
 #[derive(GodotClass)]
@@ -419,5 +422,16 @@ mod tests {
                 s = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
             }
         }
+    }
+
+    /// An S-300 (part 1 its track radar, 2..5 its launchers): a site out by numbers stands without its radar.
+    #[test]
+    fn a_site_that_is_out_has_no_radar_left_to_fire_with() {
+        let of = |lost: &[u64], out: bool| wrecks(&json!({"kind": "s300", "lost": lost, "out": out}));
+        assert_eq!(of(&[], true), [1]);
+        assert_eq!(of(&[2], true), [1, 2], "a launcher lost in flight, the site then put out by numbers");
+        assert_eq!(of(&[1], true), [1]);
+        assert_eq!(of(&[2, 3, 4, 5], true), [2, 3, 4, 5], "out without its launchers");
+        assert_eq!(of(&[2], false), [2]);
     }
 }
