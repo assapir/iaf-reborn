@@ -2760,6 +2760,7 @@ mod tests {
             (Some(1030), Some("Yak-130"), Some(YAK130_GLB))
         );
         assert!(yak["parts"]["LdgL"]["axis"].is_array() && yak["engines"]["pairs"] == 2);
+        assert!(yak["parts"]["pilot"].is_object() && yak["parts"]["pilotB"].is_object(), "its two seats");
         assert_eq!(f16["stations"]["StationA"], json!(F16_SIM_STATIONS[0].1));
         assert_eq!(f16["lugs"]["StationC"], json!(F16_SIM_LUGS[0].1));
         assert_eq!(f16["pitch"]["StationC"], json!(-4.5));

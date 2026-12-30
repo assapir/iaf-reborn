@@ -7,7 +7,7 @@
 //! (`target`): §21; Scramble's rules (`free_combat`): §23; the AWACS controller (`awacs`) and the Eitam (`eitam`): §24;
 //! the training round against an aggressor with simulated shots (`aggressor`): §26; the ballistic missiles
 //! (`ballistic`) and Israel's batteries in `site`: §27; a raid on Israel flown as a mission (`raid`, the prologue): §28;
-//! the ballistic-missile launchers of a launcher hunt (`launcher`): §29.
+//! the ballistic-missile launchers of a launcher hunt (`launcher`): §29; the crews that eject (`eject`): §30.
 //! Shared with the 1998 game: its damage model (`damage`, docs/damage.md).
 
 pub mod aggressor;
@@ -20,6 +20,7 @@ pub mod convoy;
 pub mod damage;
 pub mod drone;
 pub mod eitam;
+pub mod eject;
 pub mod fighter;
 pub mod flight;
 pub mod free_combat;

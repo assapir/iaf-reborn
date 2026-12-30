@@ -4,7 +4,7 @@
 
 use crate::world::num;
 use godot::prelude::*;
-use iaf_ai::damage as dm;
+use iaf_ai::{damage as dm, eject};
 
 fn arr(v: Vector3) -> [f32; 3] {
     [v.x, v.y, v.z]
@@ -20,6 +20,22 @@ fn flags(a: &VarArray) -> Vec<bool> {
 
 fn draw(rand: &Callable) -> impl FnMut() -> i64 + '_ {
     move || rand.call(&[]).try_to::<i64>().unwrap_or(0)
+}
+
+/// fall_start's dictionary.
+fn fall(m: &VarDictionary) -> dm::Fall {
+    let v = |k: &str| arr(m.get(k).and_then(|v| v.try_to::<Vector3>().ok()).unwrap_or_default());
+    dm::Fall {
+        kind: num(m, "kind").unwrap_or(7.0) as i64,
+        p0: v("p0"),
+        a0: v("a0"),
+        v0: v("v0"),
+        t_end: num(m, "T").unwrap_or(0.1),
+        s: num(m, "s").unwrap_or(0.0),
+        timer: false,
+        n: num(m, "n").unwrap_or(0.0) as i64,
+        yaw_rate: num(m, "yaw_rate").unwrap_or(0.0),
+    }
 }
 
 #[derive(GodotClass)]
@@ -150,20 +166,39 @@ impl IafDamage {
     /// FUN_00497b7c (damage_model.gd `fall_at`): [position, attitude] `tau` s into the fall `m` (fall_start's).
     #[func]
     fn fall_at(m: VarDictionary, tau: f64, keep_heading: bool) -> VarArray {
-        let v = |k: &str| m.get(k).and_then(|v| v.try_to::<Vector3>().ok()).unwrap_or_default();
-        let f = dm::Fall {
-            kind: num(&m, "kind").unwrap_or(7.0) as i64,
-            p0: arr(v("p0")),
-            a0: arr(v("a0")),
-            v0: arr(v("v0")),
-            t_end: num(&m, "T").unwrap_or(0.1),
-            s: num(&m, "s").unwrap_or(0.0),
-            timer: false,
-            n: num(&m, "n").unwrap_or(0.0) as i64,
-            yaw_rate: num(&m, "yaw_rate").unwrap_or(0.0),
-        };
-        let (p, a) = dm::fall_at(&f, tau, keep_heading);
+        let (p, a) = dm::fall_at(&fall(&m), tau, keep_heading);
         varray![vector(p), vector(a)]
+    }
+
+    /// Modern IAF: whether the crew of a lost AI jet ejects (`iaf_ai::eject::ejects`; crew_ejections.gd). `loss`:
+    /// {fall (fall_start's), keep_heading, seats, front_delay, ground, drone, shot}; `draw` 0..1.
+    #[func]
+    fn crew_ejects(loss: VarDictionary, draw: f64) -> bool {
+        let flag = |k: &str| loss.get(k).is_some_and(|v| v.booleanize());
+        let f = fall(&loss.get("fall").and_then(|v| v.try_to::<VarDictionary>().ok()).unwrap_or_default());
+        let l = eject::Loss {
+            fall: &f,
+            keep_heading: flag("keep_heading"),
+            seats: num(&loss, "seats").unwrap_or(0.0) as usize,
+            front_delay: num(&loss, "front_delay").unwrap_or(0.0),
+            ground: num(&loss, "ground").unwrap_or(0.0),
+            drone: flag("drone"),
+            shot: flag("shot"),
+        };
+        eject::ejects(&l, draw)
+    }
+
+    /// Where what left the falling jet `m` at `fire` is at `t`, world (`iaf_ai::eject::way`).
+    #[func]
+    fn crew_way(m: VarDictionary, keep_heading: bool, fire: f64, t: f64) -> Vector3 {
+        vector(eject::way(&fall(&m), keep_heading, fire, t))
+    }
+
+    /// The ejection's times (s): [the pull after the loss, the first seat after the pull, a seat's rise to its
+    /// parachute] (`iaf_ai::eject`).
+    #[func]
+    fn crew_times() -> Vector3 {
+        vector([eject::PULL_S, eject::SEAT_S, eject::TOP_M / eject::RISE_MPS].map(|s| s as f32))
     }
 
     /// The bdb object's strength (damage_model.gd `strength_of`).

@@ -368,6 +368,8 @@ var _seats: Array = []
 var _seats_thrown: Array[String] = []
 var _parachuters: Array = []
 var _chute: Node3D
+## Modern IAF: the AI jets' crews that eject (shared/aircraft/crew_ejections.gd); null in the original game.
+var crew_out: Node
 ## The ejected old jet after a Fly (_leave_downed): {ent, flight}; empty = none.
 var _derelict := {}
 ## Ours, Modern IAF: the mission is over but the flight stays until the parachute was seen (mission_over); the end's
@@ -393,6 +395,7 @@ const Terrain := preload("res://shared/terrain/terrain.gd")
 const UNDERLAY_MAX_HEIGHT := 0.05
 const DamageModel := preload("res://shared/mission/damage_model.gd")
 const Wrecks := preload("res://shared/mission/wrecks.gd")
+const CrewEjections := preload("res://shared/aircraft/crew_ejections.gd")
 const PlayerAircraft := preload("res://shared/aircraft/player_aircraft.gd")
 const AircraftModel := preload("res://shared/aircraft/aircraft_model.gd")
 const ArDoor := preload("res://shared/aircraft/ar_door.gd")
@@ -1693,6 +1696,8 @@ const PARSE_FINISH_MS := 12
 func _parse_ahead() -> void:
 	if _parse_queue == null:
 		_parse_queue = TerrainPreload.mission_models(_start_files, mission_bdb)
+		if not Settings.original_art():
+			_parse_queue.append(CHUTE_MODEL)
 		_parse_total = _parse_queue.size()
 		Gltf.parse_ahead(_parse_queue)
 	var t0 := Time.get_ticks_msec()
@@ -1734,6 +1739,10 @@ func _spawn_mission_objects() -> void:
 		ai = preload("res://shared/ai/ai_flights.gd").new()
 		add_child(ai)
 		ai.setup(self, runtime, bdb, files)
+		if not Settings.original_art():
+			crew_out = CrewEjections.new()
+			crew_out.host = self
+			add_child(crew_out)
 	runtime.subtitle.connect(_on_subtitle)
 	runtime.event_fired.connect(func(id, name): _log_event(_log_st, {"event": "mission", "id": id, "name": name}))
 	runtime.message_box.connect(_on_mission_box)
@@ -2234,6 +2243,8 @@ func mission_entity_state(ent: Dictionary) -> void:
 			)
 		elif ai != null and ai.has_method("wingman") and ai.wingman(ent):
 			blackbox_event({"event": "lost", "key": String(ent.key), "by": _loss_cause(ent)})
+	if crew_out != null and int(ent.state) >= 3:
+		crew_out.lost(ent)
 	match ent.state:
 		3:
 			_fatal_hit_effect(ent)
@@ -2339,7 +2350,7 @@ func _entity_final(ent: Dictionary) -> void:
 			wrecks.wreck(ent)
 		elif ent.klass in [0xc, 0xd, 0x1d] and ent.type_code in [400, 410]:
 			_burned_copy(ent.node, 0.5, ent.get("max_extent", 10.0))
-		else:
+		elif crew_out == null or not crew_out.lost(ent):  # else it falls on while its crew gets out
 			ent.node.visible = false
 
 
@@ -2355,6 +2366,8 @@ func _class_explosion(ent: Dictionary) -> Vector3:
 	if not e.is_empty():
 		if wrecks != null and wrecks.leaves(ent):  # its wreck stays, with a fire's smoke of its own
 			e.flags &= ~(effects.F_SHATTER | effects.F_COLUMN)
+		if crew_out != null and crew_out.lost(ent):
+			e.flags &= ~effects.F_SHATTER  # the jet stays whole while its crew gets out
 		effects.explosion(
 			pos, e.flags, e.scale, e.duration, g, maxf(ent.size, 3.0), aircraft if ent.player else ent.node
 		)
@@ -6384,8 +6397,6 @@ func _eject() -> void:
 		flight.ap_player_mode(0, 0)  # FM motion 0xf (0): the autopilot loop stops (the lamp is not touched)
 	_eject_t0 = _sim_time
 	print("player ejected")
-	if not Settings.original_art():
-		Gltf.parse_file_ahead(CHUTE_MODEL)  # the parachute opens some seconds from now
 	var st: Dictionary = flight.state() if flight != null else {}
 	if flight != null:
 		flight.set_engine_on(false)
@@ -6520,13 +6531,23 @@ func _chutes_update() -> void:
 		var g = scene_ground(pos)
 		if g == null or pos.y - g > CHUTE_STOP_AGL:
 			pc.node.position = pos
-			while _sim_time >= pc.next:
-				chute_swing(pc, pc.next)
-				pc.next += CHUTE_TICK
-			var a: Vector3 = pc.ang + pc.omega * (_sim_time - pc.tb)
-			pc.node.basis = Basis.from_euler(
-				Vector3(deg_to_rad(a.x), deg_to_rad(-a.z), deg_to_rad(-a.y)), EULER_ORDER_YXZ
-			)
+			pc.node.basis = chute_turn(pc, _sim_time)
+
+
+## A parachuter's attitude at `now`, its swing's ticks run (`pc`: chute_start's fields).
+static func chute_turn(pc: Dictionary, now: float) -> Basis:
+	while now >= pc.next:
+		chute_swing(pc, pc.next)
+		pc.next += CHUTE_TICK
+	var a: Vector3 = pc.ang + pc.omega * (now - pc.tb)
+	return Basis.from_euler(Vector3(deg_to_rad(a.x), deg_to_rad(-a.z), deg_to_rad(-a.y)), EULER_ORDER_YXZ)
+
+
+## The swing of a parachute that opens at `now` (FUN_00549700 / FUN_0054a250): attitude (pitch, roll, heading) in
+## degrees, its rate, the time it was re-based, the next tick (now + 0.2 s) and the previous tick (+0xbc, 0 at the
+## set-up FUN_005493d0).
+static func chute_start(now: float) -> Dictionary:
+	return {"ang": CHUTE_ANGLES, "omega": Vector3.ZERO, "tb": now, "next": now + CHUTE_TICK, "last": 0.0}
 
 
 func _spawn_parachuter(at: Vector3, part: String) -> void:
@@ -6534,20 +6555,9 @@ func _spawn_parachuter(at: Vector3, part: String) -> void:
 	if node == null:
 		return
 	node.position = at
-	# The swing (FUN_00549700 / FUN_0054a250): attitude (pitch, roll, heading) in degrees, its rate, the time it was
-	# re-based, the next tick (now + 0.2 s) and the previous tick (+0xbc, 0 at the set-up FUN_005493d0).
-	_parachuters.append(
-		{
-			"node": node,
-			"t0": _sim_time,
-			"p0": scene_to_world(at),
-			"ang": CHUTE_ANGLES,
-			"omega": Vector3.ZERO,
-			"tb": _sim_time,
-			"next": _sim_time + CHUTE_TICK,
-			"last": 0.0
-		}
-	)
+	var pc := {"node": node, "t0": _sim_time, "p0": scene_to_world(at)}
+	pc.merge(chute_start(_sim_time))
+	_parachuters.append(pc)
 	if _chute == null and part == "pilot":
 		_chute = node
 
@@ -6569,8 +6579,9 @@ const CLOTH_GLOW := Color(0.45, 0.45, 0.45)
 const HEAD_NEAR := 0.5
 
 
-func _own_seat(chute: bool, part: String) -> Node3D:
-	var crew: Node3D = aircraft.part_node(part) if aircraft != null else null
+## `jet` is the model thrown from, of type `type`: the player's, or an AI jet's (crew_ejections.gd).
+func _own_seat(chute: bool, part: String, jet: Node3D, type: int) -> Node3D:
+	var crew: Node3D = jet.part_node(part) if jet != null else null
 	if crew == null:
 		return null
 	var node := Node3D.new()
@@ -6578,7 +6589,7 @@ func _own_seat(chute: bool, part: String) -> Node3D:
 	if chute:
 		var own: Node3D = Gltf.instance(Gltf.model(CHUTE_MODEL))
 		node.add_child(own)
-		var canopy := String(Settings.airframe(player.type).get("parachute", CANOPIES[0]))
+		var canopy := String(Settings.airframe(type).get("parachute", CANOPIES[0]))
 		for c: String in CANOPIES:
 			var cloth: MeshInstance3D = own.find_child(c, true, false)
 			cloth.visible = c == canopy
@@ -6619,7 +6630,7 @@ static func chute_swing(pc: Dictionary, t: float) -> void:
 ## Modern IAF (none of the original's objects): the jet's own crew `part` (_own_seat).
 func _load_eject_model(name: String, part: String) -> Node3D:
 	if not Settings.original_art():
-		return _own_seat(name == "ejectb", part)
+		return _own_seat(name == "ejectb", part, aircraft, player.type)
 	var model = Gltf.open(Settings.converted("objects/pilot/%s/%s.gltf" % [name, name]))
 	if model == null:
 		return null

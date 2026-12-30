@@ -22,7 +22,7 @@ Made by `iaf-convert yak130-detailed <src dir> <mig29 src dir> shared/extra/mode
   the nose leg raised 5 cm, as loaded;
 - the moving parts split and named as the 1998 game's, hinged on `Yak-130.xml`'s lines; the gear doors and the
   auxiliary intakes' doors opened by its angles (`LdgDr`) and kept shut (`LdgDrUp`, with the intakes' covers);
-- two pilots and K-36DM seats added at its `Cockpit.xml`'s offsets;
+- two pilots (`pilot` in front, `pilotB` behind) and K-36DM seats added at its `Cockpit.xml`'s offsets;
 - repainted: FlightGear's yellow primer and its Russian markings become Iran's 7-9701 (white, saffron orange, teal,
   a dark radome and fin cap) with our markings (`tools/enemy_models/yak130_markings.png`: IRIAF, 7-9701, the IRIAF
   roundel, the Iranian flag).
