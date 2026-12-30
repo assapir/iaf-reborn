@@ -10,7 +10,7 @@ use iaf_ai::strike::{DIVE_IN_AGL, STAGGER_S};
 use iaf_ai::{Bogey, Call, Flight, Skill, apply};
 use iaf_avionics::bombs::Bomb;
 use iaf_avionics::gps::Kit;
-use iaf_flight::autopilot::{Autopilot, Config, MODE_BFM, MODE_STEER, Steer};
+use iaf_flight::autopilot::{Autopilot, Config, MODE_BFM, MODE_STEER, Steer, Waypoint};
 use iaf_flight::fm::Fm;
 use iaf_flight::{DataSet, Start, Vec3};
 
@@ -375,4 +375,36 @@ fn gps_bombs_leave_from_the_formation_at_their_range() {
         let (t, _, h) = w.releases[n as usize - 1].expect("released");
         assert!(t < 10.0 && h > 10_000.0, "#{n} released at {t:.0} s, {h:.0} m");
     }
+}
+
+/// An AI-led four-ship's stand-off run: all release, the lead then goes on to the waypoint past the target (the way
+/// home), and no jet comes inside the site's ring of the turn (68 km).
+#[test]
+fn an_ai_lead_turns_home_after_its_stand_off_release() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let kit = Kit { glide: 7.6, min_speed: 150.0, max_speed: 300.0, max_g: 3.0 };
+    let mut w = Strike::new(&dir, "F-16I", 4, false, 10_500.0);
+    let at = Vec3::new(0.0, 120_000.0, 0.0);
+    let wp = |y: f64, t: f64, action| Waypoint { x: 0.0, y, z: 10_500.0, t, action };
+    w.jets[0].1.route = vec![wp(at[1], at[1] / 250.0, 5), wp(-100_000.0, 1_500.0, 0)];
+    for n in 1..=4u8 {
+        w.flight.ground_weapon(n, Some(true));
+        w.flight.ground_kit(n, Some(kit));
+    }
+    w.until(2.0, &|_| false);
+    w.target = Some(at);
+    assert!(w.flight.strike(w.t, Bogey { pos: at, vel: Vec3::ZERO }));
+    let mut near = f64::MAX;
+    for _ in 0..(400.0 / DT) as usize {
+        w.frame();
+        for (fm, _) in &w.jets {
+            let p = fm.state().position;
+            near = near.min((p[0] - at[0]).hypot(p[1] - at[1]));
+        }
+    }
+    assert!(w.releases.iter().all(Option::is_some), "{:?} {:?}", w.releases, w.calls);
+    assert_eq!(w.jets[0].1.wp_index, 1, "the lead on its way home");
+    assert!(near >= 68_000.0, "nearest {near:.0} m");
+    let v = w.jets[0].0.state().velocity;
+    assert!(v[1] < 0.0, "flying away");
 }
