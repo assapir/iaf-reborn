@@ -227,6 +227,8 @@ pub struct SixDof {
     /// `autopilot::REAL_CIRCUIT` with the flaps and the speed brake as they are ([`ApView::circuit`]), and the real
     /// final's speed ([`ApView::final_speed`]), and the level speed at its α limit ([`SixDof::corner_speed`]).
     ap_speeds: Option<(f32, f32, f32, f32)>,
+    /// Taken with `ap_speeds`: [`economy_speed`] at the jet's weight and height ([`ApView::econ_speed`]).
+    econ_speed: Option<f32>,
     /// The AoA the probe gives the gauge, the indexer and the HUD, deg ([`probe_aoa`]).
     aoa_ind: f64,
     /// The trailing-edge flaps, deg down ([`jets::tef_schedule`]): their mean, and how much further down the right one is
@@ -474,6 +476,7 @@ impl SixDof {
             tone_silenced: false,
             handle_down_s: 0.0,
             ap_speeds: None,
+            econ_speed: None,
             aoa_ind: 0.0,
             tef: if st.airborne { 0.0 } else { jet.tef_deg },
             tef_split: 0.0,
@@ -1886,6 +1889,7 @@ impl SixDof {
         self.tone_silenced &= self.gear_alarm();
         if !self.ap_flying {
             self.ap_speeds = None;
+            self.econ_speed = None;
         } else if self.ap_speeds.is_none() || (2.0 * self.t).floor() != (2.0 * (self.t - dt)).floor() {
             let jet = self.jet.at_weight(self.mass() / LB);
             let level = |alpha: f32| approach_speed(&jet, -b.pos.z, alpha as f64, 0.0, self.tef, self.surfaces.dsb).0;
@@ -1896,6 +1900,7 @@ impl SixDof {
             let fin = approach_speed(&jet, -b.pos.z, fa, glide, self.jet.tef_deg, dsb).0;
             let top = level(self.jet.alpha_max as f32);
             self.ap_speeds = Some((level(limiter) as f32, level(turn) as f32, fin as f32, top as f32));
+            self.econ_speed = economy_speed(&jet, -b.pos.z, self.stores_cd).map(|v| v as f32);
         }
     }
 
@@ -2780,6 +2785,7 @@ impl SixDof {
             flare_pitch: self.jet.flare_pitch.map(|d| d.to_radians() as f32),
             overhead: self.jet.overhead,
             circuit: self.ap_speeds.filter(|_| !s.on_ground).map(|v| ((s.speed / v.0).powi(2), v.1)),
+            econ_speed: self.econ_speed.filter(|_| !s.on_ground),
             sixdof: true,
             engines: self.jet.engines,
             nws_button: self.f15.is_some(),
@@ -2983,6 +2989,32 @@ pub fn level_trim(jet: &Jet, af: &super::body::Airframe, alt_m: f64, v: f64, sto
     }
     let thrust_needed = w * a.to_radians().sin() - qbar * af.s * coeffs(a, dh).cx;
     LevelTrim { alpha: a, dh, thrust_needed, qbar }
+}
+
+/// The economical cruise (m/s, true) of `jet` at its reference weight in level flight at `alt_m` with stores of drag
+/// index × 10⁻⁴ `stores_cd`: the speed of the least fuel per metre at or under military power (1 % steps from
+/// 100 m/s, the first rise after the least ends the search). None: military power holds no level speed there.
+pub fn economy_speed(jet: &Jet, alt_m: f64, stores_cd: f64) -> Option<f64> {
+    let sound = atmosphere(alt_m).2;
+    let military = Engine { power: 50.0 };
+    let engines = jet.engines as f64;
+    let mut best: Option<(f64, f64)> = None;
+    let mut v = 100.0;
+    while v < 400.0 {
+        let mach = v / sound;
+        let need = level_trim(jet, &jet.airframe, alt_m, v, stores_cd).thrust_needed;
+        if need <= military.thrust(&jet.engine, mach, alt_m) * engines {
+            let per_m = military.fuel_flow(&jet.engine, need / engines, mach, alt_m) * engines / v;
+            match best {
+                Some((_, least)) if per_m > least => break,
+                _ => best = Some((v, per_m)),
+            }
+        } else if best.is_some() {
+            break;
+        }
+        v *= 1.01;
+    }
+    best.map(|b| b.0)
 }
 
 /// The top level speed (m/s) of `jet` at its reference weight at `alt_m` with stores of drag index × 10⁻⁴
