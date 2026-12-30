@@ -1104,7 +1104,9 @@ wingman" (modern-iaf/docs/ai-plan.md F15, K15). Our wingmen and the enemy fighte
 
 - **GPS bombs** leave at the bomb's own range (`gps::Kit::lar`; the host passes the pylon's kit,
   `IafAi.set_ground_kit`). A jet in range when ordered releases at once from where it flies, its slot: no turn to wait
-  for and no trail of runs, then "done" and back to the slot, so the flight turns away with its lead. On a site the
+  for and no trail of runs, then "done" and back to the slot, so the flight turns away with its lead. An AI flight lead
+  that released goes on until no wingman is still in its run or waiting with its bomb in range, then "done", and takes
+  the route's waypoint after the target's, its way home. On a site the
   mission sends the flight against (`sim.range.aim`), each bomb takes its own part in turn: the track radar, the
   launchers, the search radar (`Site::aim_order`, `range.gd aim_points`); the player's GPS bombs without a briefing
   pick take the same list. A bay release leaves the jet's doors open to the radars for 2 s (§15.2).
@@ -2832,12 +2834,13 @@ BRAA relative to the specified FRIENDLY aircraft"[^brevity]), since the sim has 
 | Vector to target | VECTOR: "Alter heading to indicated" | "Kidon 1, vector 040, 25 miles, target.": Scramble's task target (its nearest, as the task call), else the nearest hostile group; none: clean |
 | Vector home | HOME PLATE: "Home airfield or ship" | "Kidon 1, vector 220, 60 miles, home plate.": the flight's home base |
 | Vector to tanker | | "Kidon 1, vector 130, 40 miles, tanker.": the nearest friendly tanker (§25: an entity marked `tanker`); with none on the flight the line is off: "No tanker in the air". Also said unasked, once, on a campaign day (`awacs::TankerCue`): the player is on the way home, 100 km short of the tanker or nearer home, and its fuel does not cover the way home at the leg's own fuel per kilometre with 800 kg left; never while the tanker has the jet in its queue |
-
-On a campaign strike near a site that could fire in the morning, the controller also says "vector ..., target" (the
-site is out: go in) or "vector ..., home plate" (it can still fire: go home) unasked, once, at the decision point
-(`iaf_campaign::decision`, modern-iaf/docs/campaign-plan.md §7.1).
 | Check in | a plain-language call: the pilot joins the controller's net | "Kidon 1, radar contact.": the pilot joins the controller's net (a training lesson grades it first of the requests, modern-iaf/docs/training.md §16.9) |
 | Judy | JUDY: "Aircrew has taken control of the intercept and only requires situation awareness information"[^brevity] | "Kidon 1, copy.": the hand-off of the intercept to the pilot; never refused but with the Eitam lost |
+
+On a campaign strike near a site that could fire in the morning, the controller also says "vector ..., target" (the
+site is out: go in) or "vector ..., home plate" (it can still fire: go home) unasked, once, at the decision point. A
+stand-off suppression flight against a long-range site hears "vector ..., home plate" 72 km short of it, its turn home
+(`iaf_campaign::decision`, modern-iaf/docs/campaign-plan.md §7.1).
 
 - **The words.** A group is any contacts within 3 NM of each other ("Any number of air CONTACTS within 3 nautical
   miles in azimuth and range of each other"[^brevity]; `sort::groups`, as the sort's); hostile when any of its
