@@ -52,6 +52,8 @@ func run() -> void:
 	tt.ignore_minimised = false
 	tt._update_mode()
 	check(tt.vp.render_target_update_mode == SubViewport.UPDATE_DISABLED, "minimised, the turntable renders nothing")
+	await _comes_in(fe)
+	tt = fe.find_child("Turntable", true, false)
 	tt.ignore_minimised = true
 	tt.hide()
 	check(
@@ -324,6 +326,37 @@ func no_data(fe: Control) -> void:
 	DirAccess.remove_absolute(empty)
 	s.language = "en"
 	s.sim_jet = "f16i"
+
+
+## As the player sees it (Turntable.at_once off): on a first start the still picture stands while the shaders compile,
+## then the jet takes its place; a page left meanwhile brings nothing in.
+func _comes_in(fe: Control) -> void:
+	var Turntable: GDScript = load("res://shared/aircraft/turntable.gd")
+	var warm: GDScript = load("res://shared/util/shader_warmup.gd")
+	var was := [warm._over, warm._asked]
+	warm._over = false
+	warm._asked = true  # no finished warm-up on the disk
+	Turntable.at_once = false
+	fe.show_page("hangar")
+	var left: Node = fe.find_child("Turntable", true, false)
+	fe.show_page("hangar")
+	var tt: Node = fe.find_child("Turntable", true, false)
+	var still: Control = fe.find_child("Still", true, false)
+	for i in 600:
+		if still.visible:
+			break
+		await process_frame
+	check(not is_instance_valid(left) and not tt.shown and still.visible, "the shaders not made: the still picture")
+	warm._over = true
+	for i in 600:
+		if tt.shown:
+			break
+		await process_frame
+	check(tt.shown and not still.visible, "the shaders made: the jet in its place")
+	check(tt._pivot.get_child_count() == 1 and tt._cam.cull_mask != 0, "one jet, in the camera's sight")
+	Turntable.at_once = true
+	warm._over = was[0]
+	warm._asked = was[1]
 
 
 ## The texts as read: without the isolates that keep Latin codes left to right in a Hebrew line.

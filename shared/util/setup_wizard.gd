@@ -138,9 +138,10 @@ func s(key: String) -> String:
 	return key
 
 
-## The page shown, as its id ("welcome", "install", "done"…).
+## The page shown, as its id ("welcome", "install", "done"…); "" before _start_wizard (the window can take the focus
+## before _ready).
 func at() -> String:
-	return ids[page]
+	return ids[page] if page < ids.size() else ""
 
 
 func _vbox(sep := 12) -> VBoxContainer:

@@ -501,7 +501,9 @@ func show_page(p: String) -> void:
 	if not jet().is_empty() and not kept:
 		missions = section_missions(section)
 		mission_i = clampi(mission_i, 0, maxi(missions.size() - 1, 0))
+	var began := Time.get_ticks_msec()
 	call("_page_" + p)
+	Settings.ran("page " + p, began)
 	if flight != null:
 		for c in get_children():
 			c.layout_direction = dir
@@ -843,8 +845,31 @@ func _jet_view(j: Dictionary) -> void:
 		add_child(tt)
 		_place(tt, 380, 470, 250, 800)
 		if tt.show_jet(plane, jet_stores(j)):
+			if tt.shown:
+				return
+			# Its still picture until the jet is drawn; not for a moment's wait, which would only flicker.
+			var still := _jet_still(j, plane)
+			still.visible = false
+			var wait := still.create_tween()  # ends with the picture
+			wait.tween_callback(still.show).set_delay(STILL_AFTER)
+			tt.appeared.connect(
+				func():
+					wait.kill()
+					still.visible = tt.failed
+					if tt.failed:
+						tt.queue_free()
+						_hangar_focus()
+			)
 			return
 		tt.queue_free()
+	_jet_still(j, plane)
+
+
+## The still picture shows when the jet takes longer than this to come in, seconds.
+const STILL_AFTER := 0.4
+
+
+func _jet_still(j: Dictionary, plane: String) -> TextureRect:
 	var still := TextureRect.new()
 	still.name = "Still"
 	var picture := Settings.disk_path("res://data/hangar/%s.webp" % j.unit)
@@ -856,6 +881,7 @@ func _jet_view(j: Dictionary) -> void:
 	still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(still)
 	_place(still, 380, 470, 250, 800)
+	return still
 
 
 ## The jet's stores for the turntable: {engine station (A..I 0..8, J 12, K 13): {path, count, lugged, bomb}} from
@@ -1669,6 +1695,15 @@ func briefing_map(m: Dictionary, aspect: float) -> Dictionary:
 		push_warning("briefing map: %s" % (d.error if d is Dictionary else "no answer"))
 		return {}
 	return d
+
+
+## The true heading of mission `m`'s runway (the briefing map's `heading`, without making the map), null without one.
+func runway_heading(m: Dictionary) -> Variant:
+	if not m.get("runway") is String:
+		return null
+	var base := str(m.get("start", {}).get("base", ""))
+	var h := IafBriefing.runway_heading(Settings.disk_path("res://data/airbases"), base, m.runway)
+	return roundf(h) if h >= 0.0 else null
 
 
 ## The briefing map's layers over `view` ([x0, y0, x1, y1], the map's metres from `origin`, its north-west corner in
@@ -3739,7 +3774,12 @@ func section_missions(category: String, unit := "") -> Array:
 		unit = Settings.sim_jet
 	if category == "":
 		return []
-	var list := Settings.load_json(Settings.converted(Settings.missions_folder().path_join("missionlist.json")))
+	# Kept until setup writes the list again: reading every mission took 30-76 ms, several times a page.
+	var file := Settings.converted(Settings.missions_folder().path_join("missionlist.json"))
+	var key := [file, category, unit, FileAccess.get_modified_time(file)]
+	if _sections.has(key):
+		return _sections[key].duplicate(true)  # a flight changes its mission (fly_free)
+	var list := Settings.load_json(file)
 	var out := []
 	for id in list:
 		var m := Settings.load_json("res://data/missions/%s.json" % str(list[id][0]))
@@ -3751,7 +3791,11 @@ func section_missions(category: String, unit := "") -> Array:
 		):
 			out.append(into_wind(m))
 	out.sort_custom(func(a, b): return int(a.menu_id) < int(b.menu_id))
-	return out
+	_sections[key] = out
+	return out.duplicate(true)
+
+
+static var _sections := {}  # section_missions()'s lists
 
 
 ## Mission `m` with its `runway` the one the tower flies in its wind (IafBriefing.runway_in_use: the other end with

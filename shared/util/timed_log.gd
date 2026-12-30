@@ -22,6 +22,8 @@ var step := "":
 		step = v
 		step_at = Time.get_ticks_msec()
 var step_at := 0
+## What the menus did last in the frame under way (Settings.ran), "" for nothing noted.
+var ran := ""
 var path := ""
 ## The shader errors logged (a SHADER ERROR, or an error from a shader's or the Metal driver's compile), one line each
 ## naming the shader file where Godot gives it: the sim's shader check (sim_settings.gd flight_drawn) reads them.
@@ -76,7 +78,12 @@ func _watch_loop() -> void:
 		if at > 0 and at != reported and Time.get_ticks_msec() - at > HANG_MS:
 			reported = at
 			var now := Time.get_ticks_msec()
-			print("hang: no frame for %d s; loading step %s" % [HANG_MS / 1000, step if step != "" else "none"])
+			print(
+				(
+					"hang: no frame for %d s; loading step %s; ran %s"
+					% [HANG_MS / 1000, step if step != "" else "none", ran if ran != "" else "nothing noted"]
+				)
+			)
 			# Modern IAF's telemetry (§2.7) with the stack's heaviest path; the original's: none open
 			IafTelemetry.hang(step, now - at, now - step_at, _stacks())
 

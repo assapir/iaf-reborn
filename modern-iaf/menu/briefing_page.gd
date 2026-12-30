@@ -69,7 +69,7 @@ static func build(fe: Control, m: Dictionary, lo := {}) -> void:
 static func _map(fe: Control, m: Dictionary) -> Control:
 	var map := BriefingMap.new()
 	map.name = "PageMap"
-	var heading = fe.briefing_map(m, 1.0).get("heading") if m.get("runway") is String else null
+	var heading = fe.runway_heading(m)
 	var base := str(m.get("start", {}).get("base", "")).to_lower().replace(" ", "_")
 	map.base_label = fe.s("base_" + base)
 	map.runway_label = fe._ltr(fe.runway_text(m.runway, heading)) if m.get("runway") is String else ""
@@ -217,7 +217,7 @@ static func _unbroken(text: String) -> String:
 static func _facts(fe: Control, parent: Control, m: Dictionary) -> void:
 	var facts: HBoxContainer = fe._hbox(parent, 30)
 	facts.name = "Facts"
-	var heading = fe.briefing_map(m, 1.0).get("heading") if m.get("runway") is String else null
+	var heading = fe.runway_heading(m)
 	var rows := []
 	if m.get("runway") is String:
 		rows.append(["runway", fe.runway_text(m.runway, heading), ""])

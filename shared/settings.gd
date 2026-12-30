@@ -1862,11 +1862,31 @@ func crash(_what: String, _step := "", _source := "") -> void:
 
 
 ## A stall in the game log (docs/logs.md): a frame longer than STALL_MS gets a line with its length, the scene (the
-## front end's screen) and the last mouse click, so a freeze reported from play shows what led to it.
+## front end's screen), its split (script, draw), the pipelines Godot compiled in it, what the menus did in it (ran())
+## and the last mouse click, so a freeze reported from play shows what led to it.
 const STALL_MS := 250
+const STALL_PIPELINES := [
+	Performance.PIPELINE_COMPILATIONS_DRAW,
+	Performance.PIPELINE_COMPILATIONS_SPECIALIZATION,
+	Performance.PIPELINE_COMPILATIONS_SURFACE
+]
 var _frame_at := 0
+var _draw_at := 0
+var _draw_ms := 0
+var _frame_pipes := [0, 0, 0]
+var _ran := PackedStringArray()
 var _last_click := "none"
 var _click_at := 0
+
+
+## Notes work done in this frame (the shader warm-up's step, a page built) for its stall line and the hang line; since
+## `since` (Time.get_ticks_msec), when given, with its time. No paths: a player posts the log.
+func ran(what: String, since := -1) -> void:
+	if since >= 0:
+		what += " %d ms" % (Time.get_ticks_msec() - since)
+	_ran.append(what)
+	if timed_log != null:
+		timed_log.ran = what
 
 
 func _input(event: InputEvent) -> void:
@@ -1880,20 +1900,47 @@ func _input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
+	var pipes := STALL_PIPELINES.map(func(m): return int(Performance.get_monitor(m)))
 	if _frame_at > 0 and now - _frame_at > STALL_MS:
 		var sc := get_tree().current_scene
 		var where := String(sc.name) if sc != null else "?"
-		if sc != null and sc.get("screen") != null:
-			where += " / " + String(sc.screen)
+		for key in ["screen", "page"]:  # the original's front end, Modern IAF's
+			if sc != null and str(sc.get(key)) not in ["", "<null>"]:
+				where += " / " + str(sc.get(key))
+				break
 		print(
-			"stall: %d ms in %s; last click %s, %d ms before" % [now - _frame_at, where, _last_click, now - _click_at]
+			(
+				(
+					"stall: %d ms in %s: script %d ms, draw %d ms; pipelines draw %d, specialization %d, surface %d; "
+					+ "ran %s; last click %s, %d ms before"
+				)
+				% [
+					now - _frame_at,
+					where,
+					now - _frame_at - _draw_ms,
+					_draw_ms,
+					pipes[0] - _frame_pipes[0],
+					pipes[1] - _frame_pipes[1],
+					pipes[2] - _frame_pipes[2],
+					", ".join(_ran) if not _ran.is_empty() else "nothing noted",
+					_last_click,
+					now - _click_at
+				]
+			)
 		)
 	_frame_at = now
+	_frame_pipes = pipes
+	_draw_ms = 0
+	_ran.clear()
+	if timed_log != null:
+		timed_log.ran = ""
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_READY:
 		get_tree().auto_accept_quit = false
+		RenderingServer.frame_pre_draw.connect(func(): _draw_at = Time.get_ticks_msec())
+		RenderingServer.frame_post_draw.connect(func(): _draw_ms = Time.get_ticks_msec() - _draw_at)
 		# The hang watch's frame stamp on every frame, paused or not (a pause is no hang: the player's).
 		if timed_log != null:
 			get_tree().process_frame.connect(func(): timed_log.frame_at = Time.get_ticks_msec())

@@ -40,6 +40,11 @@ Godot writes everything the game prints, and every error and warning, with the s
   and the last mouse click (button, double or not, where, how long before). A scene that loads in one frame shows as
   one; the flight's start is spread over frames behind the loading screen (rendering.md §1.5). A test script's frames
   before its first scene show the scene as `?`. A pause (the pause menu) also shows as a stall when it ends.
+  The line also splits the frame: `stall: 2785 ms in FrontEnd / hangar: script 2780 ms, draw 5 ms; pipelines draw 0,
+  specialization 0, surface 0; ran jet model f35i 2648 ms, page hangar 2785 ms; last click …`. Script, draw and the
+  pipelines read as in "The loading's long frames" below; "ran" names our own work in that frame (`Settings.ran`): a
+  menu page built, a jet's model, a step of the shader warm-up, the mission page's preload; "nothing noted" is a wait
+  in Godot or work with no name yet.
 - **A Rust panic** in the extension: godot-rust's error line (the message and its source file and line), then
   `[panic backtrace]` with the call stack by function name (the hook in `crates/iaf-godot/src/lib.rs`).
 
@@ -60,7 +65,7 @@ Godot writes everything the game prints, and every error and warning, with the s
 at the same path (`<user>/logs/godot.log`, `<user>` the "Modern IAF" folder) with the same rotation (the newest 30). It
 misses only what Godot prints before the scripts load (Godot's first line and the GPU's line; the startup lines repeat
 both). Its own thread prints `hang: no frame for 30 s; loading step <step>, after <sub-step>` when the main thread runs
-no frame for 30 s (a paused game still runs frames: no hang). The hang line only logs, since a first start's single
+no frame for 30 s (a paused game still runs frames: no hang); `ran <what>` at its end is the last work noted before. The hang line only logs, since a first start's single
 frame can compile shaders that long on a Mac. On macOS the watchdog then samples every thread for a second (macOS's
 `sample`), keeps the report as `hang-<time>.txt` beside the log and prints the main thread's stack under `hang: every
 thread's stack in <file>; the main thread's:`; when `sample` fails it prints `hang: no stacks (sample exit <n>: <its
