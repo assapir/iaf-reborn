@@ -1019,10 +1019,17 @@ func _feed_strike(ai, members: Array, t: Dictionary) -> Dictionary:
 	return t
 
 
+## A ground target this close to one of the aim points is on that site (the S-300's parts stand within 350 m).
+const AIM_SITE_M := 1000.0
+
+
 ## Jet `n`'s pylons for its air-to-ground weapon (IafAi.set_ground_pylons).
 func _ground_weapon(ai, n: int, ent: Dictionary) -> void:
 	var u = combat.units.get(ent.key)
-	ai.set_ground_pylons(n, _pylons_of(u) if u != null else PackedInt64Array())
+	var pylons := _pylons_of(u) if u != null else PackedInt64Array()
+	ai.set_ground_pylons(n, pylons)
+	var r: Vector3i = ai.ground_release(pylons)
+	ai.set_ground_kit(n, u.stations[r.x].w.get("gps", {}) if r.x >= 0 else {})
 
 
 ## The pylons 0..8 of combat.gd's unit `u` as IafAi takes them: the weapon's type, 1 when GPS-guided, the stores
@@ -1055,6 +1062,14 @@ func _release(ai, n: int, ent: Dictionary, t: Dictionary) -> void:
 		var o: Dictionary = combat._pose(u)
 		var p: Vector3 = runtime._world_of(t)
 		aim = _point(p + tv * (p.distance_to(o.pos) / maxf(o.vel.length(), 1.0)))
+	# A GPS bomb on a site the flight is sent against: each to its own part (range.gd aim_points).
+	u.ripple_points = []
+	if u.stations[r.x].w.has("gps"):
+		var range_node: Node = host.get_tree().get_first_node_in_group("aim_points")
+		var points: Array = range_node.aim_points() if range_node != null else []
+		var at_t: Vector3 = runtime._world_of(t)
+		if points.any(func(p): return p.distance_to(at_t) < AIM_SITE_M):
+			u.ripple_points = points
 	if combat.release(ent, aim):
 		ai.released(n, runtime.now)
 

@@ -396,6 +396,10 @@ func _apply(s: Dictionary, out: Dictionary, now: float) -> void:
 	for key in out.tracks:
 		if not s.locked.has(key):
 			_lock(s, radar, key, true)
+	# Its missiles in the air lose their guidance with the track radar destroyed (IafSite.guides).
+	if not s.flying.is_empty() and not s.site.guides(alive):
+		for f in s.flying:
+			f[0].guidance_off = true
 	s.searching = out.search
 	s.aim = String(out.tracks[0]) if not out.tracks.is_empty() else ""
 	if not s.team.is_empty():
@@ -597,7 +601,7 @@ func jets(side: int) -> Array:
 					"vel": vel,
 					"nose": vel.normalized() if vel.length() > 1.0 else Vector3(0, 1, 0),
 					"rcs": e.get("rcs", Settings.airframe(w.jet_type if e.player else int(e.type_code)).get("rcs")),
-					"bays": e.player and w.bay_open(),
+					"bays": w.bay_open() if e.player else rt.now < float(e.get("bays_until", 0.0)),
 					"stores": stores.external() if stores != null else 0,
 					"jam": w.jam_share() if e.player else float(e.get("jam", 0.0)),
 					"ab": int(st.get("afterburner", 0)) > 0,

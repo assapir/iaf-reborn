@@ -945,6 +945,37 @@ impl Site {
             .find(|&i| alive.get(i).copied().unwrap_or(true) && if track { parts[i].track } else { parts[i].search })
     }
 
+    /// Out of action (docs/ai.md §15.1): no track radar left, or no launcher (a part that holds rounds). Spent rounds
+    /// put no site out.
+    pub fn out(&self, alive: &[bool]) -> bool {
+        let parts = self.spec().parts;
+        self.radar(alive, true).is_none()
+            || !(0..parts.len()).any(|i| parts[i].rounds > 0 && alive.get(i).copied().unwrap_or(true))
+    }
+
+    /// The parts a salvo of one precision bomb each goes to, in order: the track radar, the launchers, the rest; none
+    /// that is destroyed.
+    pub fn aim_order(&self, alive: &[bool]) -> Vec<usize> {
+        let parts = self.spec().parts;
+        let mut order: Vec<usize> = (0..parts.len()).filter(|&i| alive.get(i).copied().unwrap_or(true)).collect();
+        order.sort_by_key(|&i| {
+            if parts[i].track {
+                0
+            } else if parts[i].rounds > 0 {
+                1
+            } else {
+                2
+            }
+        });
+        order
+    }
+
+    /// Its missiles in the air are still guided: an infrared seeker guides itself; a radar-guided one needs a track
+    /// radar standing (guided from the ground, modern-iaf/docs/threats.md §7). A track lost is not a radar destroyed.
+    pub fn guides(&self, alive: &[bool]) -> bool {
+        self.spec().missile.is_some_and(|m| m.lock.is_some()) || self.radar(alive, true).is_some()
+    }
+
     /// The radar at `from` with `reach_m` against `radar::REF_RCS` sees `t`: inside its range for the jet's
     /// cross-section from there (inside its burn-through when it jams), and in sight over the terrain and the earth's
     /// curvature.

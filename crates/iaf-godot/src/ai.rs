@@ -28,6 +28,7 @@ use iaf_ai::site::{self, Emcon, Kind, Site, Target};
 use iaf_ai::strike::{self, Pylon};
 use iaf_ai::target::{Drone, Kind as DroneKind};
 use iaf_ai::{Bandit, Bogey, Decoy, Flight, LeadStep, Skill, Tactic, Threat};
+use iaf_avionics::gps::Kit;
 use iaf_flight::Vec3;
 use iaf_flight::autopilot::Leader;
 
@@ -279,6 +280,16 @@ impl IafAi {
     fn set_ground_pylons(&mut self, number: i64, pylons: PackedInt64Array) {
         let guided = strike::pylon(&pylons_of(&pylons)).map(|p| p.1);
         self.flight.ground_weapon(number.clamp(0, 255) as u8, guided);
+    }
+
+    /// Jet `number`'s GPS bomb's kit (its record's `gps`: glide, min_speed, max_speed, max_g), {}: no GPS bomb.
+    #[func]
+    fn set_ground_kit(&mut self, number: i64, kit: VarDictionary) {
+        let f = |k: &str| kit.get(k).and_then(|v| v.try_to::<f64>().ok());
+        let kit = (|| {
+            Some(Kit { glide: f("glide")?, min_speed: f("min_speed")?, max_speed: f("max_speed")?, max_g: f("max_g")? })
+        })();
+        self.flight.ground_kit(number as u8, kit);
     }
 
     /// The release of an attack from the pylons `pylons` (as `set_ground_pylons`): (the pylon, the stores of one
@@ -825,6 +836,24 @@ impl IafSite {
         let mut site = self.site();
         let done = with_terrain(Some(ground), |ground| site_tick(&mut site, now, &alive, &targets, ground));
         done_dict(&mut site, done, now)
+    }
+
+    /// No track radar or no launcher left (`Site::out`).
+    #[func]
+    fn out(&self, alive: VarArray) -> bool {
+        self.site().out(&bools(&alive))
+    }
+
+    /// The standing parts in the order a salvo aims at them (`Site::aim_order`).
+    #[func]
+    fn aim_order(&self, alive: VarArray) -> PackedInt64Array {
+        self.site().aim_order(&bools(&alive)).iter().map(|&i| i as i64).collect()
+    }
+
+    /// Its missiles in the air are still guided (`Site::guides`).
+    #[func]
+    fn guides(&self, alive: VarArray) -> bool {
+        self.site().guides(&bools(&alive))
     }
 
     /// The march order now (`now` s) to its next position, its route on the roads where they serve (dev hook: a
