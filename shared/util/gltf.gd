@@ -3,6 +3,7 @@ extends RefCounted
 
 const Img := preload("res://shared/util/img.gd")
 const ModelDetail := preload("res://shared/util/model_detail.gd")
+const RealLook := preload("res://shared/util/real_look.gd")
 ## The Settings autoload's script, for its statics: tests preload this before the autoloads exist.
 const SettingsBase := preload("res://shared/settings.gd")
 
@@ -44,6 +45,8 @@ static func _parse(path: String) -> Array:
 	var state: GLTFState = r[1]
 	state.set_meta("path", path)
 	_set_materials(state, path)
+	if SettingsBase.project_folder() == "modern-iaf":
+		RealLook.shade(state, path)
 	if is_detailed(path):
 		for gm: GLTFMesh in state.get_meshes():
 			gm.mesh.generate_lods(25.0, 60.0, [])
@@ -144,6 +147,8 @@ static func _own_textures(state: GLTFState, dir: String) -> void:
 		var extras: Dictionary = json_mats[i].get("extras", {})
 		if extras.has("specular"):
 			bm.metallic_specular = float(extras.specular)
+		if extras.has("wear"):  # how much of the jets' shared wear its paint takes (model_detail.gd dressed())
+			bm.set_meta("wear", float(extras.wear))
 	# The parse's own textures of the images made here (a .glb's, uncompressed and without mipmaps: the Ra'am's 4096
 	# atlas 67 MB) let go, so only ours stay in video memory; a material still using one keeps it.
 	var images := state.get_images()
@@ -514,6 +519,8 @@ const STORES := {
 	"r27r_m.gltf": "r27r",
 	"mig29ftk_m.gltf": "mig29ftk",
 }
+## Modern IAF's own in place of STORES': the 370 gal tank painted after photographs (tools/stores/tank_paint.py).
+const SIM_STORES := {"f16ftk_m.gltf": "f16ftk370"}
 
 ## The racks drawn over a station of four detailed stores (Models: Detailed; PlayerWeapons.attach_stores): the store's
 ## file -> the rack's detailed model (ours, tools/stores/ours.gd), stretched along its length to the four slots.
@@ -521,6 +528,12 @@ const RACKS := {"gbu39_m.gltf": "bru61"}
 ## Ours, Modern IAF: the racks of stores that have no original model to place them on a station (stores.gd
 ## rack_layout, a station with a rack weight): the store's file -> the rack's detailed model (tools/stores/ours.gd).
 const OWN_RACKS := {"mk82_m.gltf": "ter9", "gbu38_m.gltf": "bru57"}
+
+
+## The detailed store's model for the original file `f` (STORES, Modern IAF's SIM_STORES before it).
+static func _store_path(f: String) -> String:
+	var own: String = SIM_STORES.get(f, "") if SettingsBase.project_folder() == "modern-iaf" else ""
+	return STORES_DIR + (own if own != "" else String(STORES[f])) + ".glb"
 
 
 ## The detailed model standing in for the original at `path` with the switch on (an F-16's: the Sufa with the F-16
@@ -533,7 +546,7 @@ static func detailed(path: String) -> String:
 		return own
 	if String(_settings().get("models")) != "detailed":
 		return ""
-	var hd: String = DETAILED.get(f, STORES_DIR + STORES[f] + ".glb" if STORES.has(f) else "")
+	var hd: String = DETAILED.get(f, _store_path(f) if STORES.has(f) else "")
 	if hd != "" and not hd.begins_with("res://"):
 		hd = _settings().converted(hd)
 	return hd if hd != "" and FileAccess.file_exists(SettingsBase.readable(hd)) else ""
@@ -542,8 +555,8 @@ static func detailed(path: String) -> String:
 ## Every detailed store's file (parse_ahead before the flight: a loadout can carry any).
 static func detailed_stores() -> Array:
 	var out := {}
-	for n in STORES.values():
-		out[STORES_DIR + n + ".glb"] = true
+	for f in STORES:
+		out[_store_path(f)] = true
 	return out.keys()
 
 

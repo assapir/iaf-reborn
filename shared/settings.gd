@@ -1689,6 +1689,11 @@ func real_sun() -> bool:
 	return false
 
 
+## Ours, Modern IAF's daylight look (shared/util/real_look.gd). The 1998 game: never.
+func real_look() -> bool:
+	return false
+
+
 ## The F12 info line in full (the modes, the place, the speed, the controls, the FPS): the original game. Modern IAF
 ## shows the mission and the FPS only (modern-iaf/docs/front-end.md §8).
 func info_line_full() -> bool:

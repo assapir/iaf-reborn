@@ -1406,6 +1406,115 @@ same build differ in too (the subtitle, the frame rate and 22 pixels of one F-15
 frames are longer (not measured apart). Compressing Modern IAF's 11,000 tiles at setup would end that, for about 7.7 GB
 of disk.
 
+### 1.11 The daylight look (Modern IAF)
+
+By day Modern IAF's light, colours, cockpits and jets follow photographs (`shared/util/real_look.gd`, on through
+`Settings.real_look()`). It has no switch in Preferences; `--safe look` leaves it out. It comes in over the sun's
+first 4° and is gone at night, so the night, the goggles and the 1998 game keep their own light.
+
+**Why the picture looked painted** (30 December 2026, six fixed scenes of `modern-iaf/tests/_realism_shot.gd` beside
+photographs):
+
+1. **The light in the shade was too strong and had no direction.** On a parked Sufa's apron at noon the sunlit asphalt
+   showed 4.5 times as bright as the jet's shadow, in the same neutral grey. A clear day's is about 5 to 7, and blue.
+2. **The cockpit's parts gave light of their own.** Every F-16 panel, label and dial glows by its texture × 1.6 of the
+   sun, whatever stands over it (`cockpit3d.gd` `FILL`): the footwell showed as bright as the panels.
+   The display glass mirrored the whole sky over its pages, so a black page read navy.
+3. **The jets had an even skin.** The F-15s' bodies have one roughness (0.6) from nose to tail, and no jet had enough
+   shade where its parts meet: the Sufa's intake was as light as the belly beside it.
+
+**The parts.** Each is alone on one switch for the tests (`use(flight, parts)`):
+
+| Part | What it does | Where |
+|---|---|---|
+| light | the ambient light without a direction × 0.7; the sky's share stays, so shade turns bluer | `terrain_view.gd` `_update_time_of_day` |
+| camera | contrast 1.05 and saturation 0.88 after the tone mapper (the Environment's adjustments, which the sharp cockpit of Upscaling follows) | `grade()` |
+| cockpit | on the F-16s: 45 % of the fill from the canopy (modern-iaf/docs/cockpit.md §5.5); shade to black in the footwell and where little light gets in; printed black a little lighter and white a little darker; display glass with 0.2 specular. The F-15s and the F-35I have their own canopy light and baked shade; from the look they take the black footwell | `cockpit3d.gd` `LOOK_*`, `cockpit3d_light.gdshader` |
+| surface | on the jets, a contact shade baked per vertex; on the F-16s and F-15s also Model detail's painted metal (§9) over their own maps: fine relief, uneven sheen, faint stains. A paint sheet that has its own wear says so and takes none (below). The F-35I keeps its own even coat | `dress()`, `model_detail.gd` `dressed()` |
+
+**How much wear a jet takes** is data on its model: `wear` in the paint material's glTF `extras`, 0 (none) to 1 (the
+default), times `JET_WEAR` (0.4) for every jet. The Sufa's sheet has its own stains, joints and relief
+([f16i.md](f16i.md) §8.1), so its `wear` is 0 (`tools/f16/base.py`): it gets the baked shade alone, which also spares the
+detail's texture reads.
+
+A jet without the Model detail materials on disk, and the F-35I, gets the baked shade alone. A burnt jet takes its own
+paint again, which the burn darkens (`undress()`).
+
+**The baked shade** is one byte per vertex (or triangle corner) in `shared/extra/models/ao/<model>.ao`: how much of the sky and the ground a
+point sees past the jet's own parts within 2 m. `tools/bake_ao.py` makes it in Blender (its header has the command); a
+jet whose model changes needs a new bake. The game compares the vertex counts and draws a jet that does not fit
+without the shade, with a warning in the log. The five player jets have one. Skin drawn from both sides takes the shade
+of its more open side: half the F-35I's belly is wound inside out, and its inner side's shade would make it black.
+
+**Cost** on the Iris Xe at 1920 × 1080 with every setting on, each part switched on and off in seven alternating pairs
+of 60 frames (GPU time, the median difference in ms; no other render running):
+
+| Scene | light | camera | cockpit | surface | all |
+|---|---|---|---|---|---|
+| parked, the jet filling the picture | +0.05 | +0.08 | +0.05 | +0.45 | **+0.69** |
+| in flight at 15,000 ft, from outside | -0.06 | +0.06 | +0.07 | +0.45 | **+0.60** |
+| low over a town | 0.00 | +0.05 | 0.00 | +0.31 | **+0.34** |
+| in the Sufa's cockpit | +0.08 | +0.07 | +0.70 | +0.10 | **+0.26** |
+
+`surface` costs most outside, `cockpit` in the F-16s' cockpit (its canopy light). The parts and the whole were measured
+in separate runs, and some pairs spread by up to 3 ms either way (the cockpit's `surface`, the parked jet's `surface`
+and all), so a whole can come out below one of its parts: count on up to about 0.7 ms.
+
+**With the Sufa's own paint sheet** the look costs less, as that sheet skips the painted metal: seven alternating pairs, the whole
+look on and off (30 December 2026; other work ran on the processor at times, so the cockpits' figures spread by up to 6 ms):
+
+| Scene | all |
+|---|---|
+| the Sufa parked, filling the picture | **+0.25** |
+| the Sufa from the side | **+0.36** |
+| the Barak from the side | **+0.21** |
+| in the Sufa's cockpit | **+0.46** |
+| in the Ra'am's cockpit | **+0.07** |
+| in the Adir's cockpit | **+0.02** |
+
+The paint sheet itself takes 0.13 ms less than the one before it and 19 to 27 MB more texture memory.
+
+**The shade against photographs** (30 December 2026). The same grey paint on each side of a cast shadow's edge, on the wing
+tank, linear light from the picture as shown:
+
+| Picture | Sunlit | In shade | Ratio |
+|---|---|---|---|
+| 421 over Nevada (`side_real`)[^look-421] | 0.457 | 0.035 | 13 to 1 |
+| 407 in a turn (`turn_real`; no edge on the tank: its side against its tail)[^look-407] | 0.29 to 0.49 | 0.022 | 13 to 22 to 1 |
+| ours, ambient × 0.85 | 0.398 | 0.049 | 8 to 1 |
+| ours, ambient × 0.7 | 0.391 | 0.036 | 11 to 1 |
+| ours, ambient × 0.5 | 0.382 | 0.019 | 20 to 1 |
+
+A side turned from the sun is darker than either photograph shows, as in both the sun is on the side the camera sees.
+`modern-iaf/tests/_sufa_paint_shot.gd` has both cameras with the sun there (`side_sun`, `turn_sun`).
+
+**What it changes** (measured with the ambient light × 0.85), read from the pictures before and after: sunlit asphalt to its shade 4.5 → 6.8 to 1; the sunlit
+wing to the shaded flank 4.7 → 7.2 to 1; the country outside to the F-16's footwell 2.3 → 26 to 1, to its console
+3.0 → 3.3 to 1. At 22:00 the picture, inside and out, is the same but for some 60 pixels (the clock's digits).
+
+**Tried and dropped** (30 December 2026).
+- Ambient × 0.4 with contrast 1.14: shadows went navy black and the intake a hole. × 0.5 on the Sufa: 20 to 1 and the
+  side away from the sun nearly black.
+- The painted metal at its full strength on the jets: the Sufa read as blotched concrete over its own paint, the Baz's
+  fins as cloudy.
+- One side's shade on skin drawn from both: the F-35I's belly came out black (0.0002 as shown, 0.017 without the look).
+- The baked shade times the paint sheet's own occlusion: the same shade twice. The darker of the two counts.
+- The cockpit's fill × 0.5 to 0.75, labels at 0.6: photographs of real cockpits show bright, crisp labels on dark grey
+  panels in daylight; the depth is in the black footwells. The panels now keep their brightness.
+- The painted metal's stains at Model detail's own strength (0.35, now 0.12): plain grey jets looked like concrete. On
+  the F-35I even the weak ones hid its own panel lines.
+- Display glass at 0.12 specular and 0.7 roughness: real glass keeps some of the sky.
+- Brightness 1.05 and an auto-exposure of ±50 % instead of ±25 %: the clouds burnt out to a flat white.
+- Screen-space occlusion was not measured again: the baked shade does its work on the jets and in the cockpits (§3.2 of
+  [graphics-research.md](graphics-research.md) has the earlier measurements).
+
+Test: `modern-iaf/tests/test_real_look.gd`. Pictures and frame times: `modern-iaf/tests/_realism_shot.gd`.
+
+[^look-421]: "Israeli F-16s at Red Flag", Master Sergeant Kevin J. Gruenwald, U.S. Air Force, public domain,
+    https://commons.wikimedia.org/wiki/File:Israeli_F-16s_at_Red_Flag.jpg
+[^look-407]: "IAF-F-16I-2016-12-13", Major Ofer, Israeli Air Force, CC BY 4.0,
+    https://commons.wikimedia.org/wiki/File:IAF-F-16I-2016-12-13.jpg
+
 ## 2. Cloud layer (Graphics TEXTURED SKY, docs/front-end.md §12.4)
 
 The cloud layer is a dome of cloud texture plus a flat layer, and a whiteout near its altitude. Three findings:

@@ -13,12 +13,13 @@
 #   - closed gear doors (LdgDrUp, shown only with the gear up), FlightGear's IAF desert livery (its wing roundels
 #     moved to the IAF positions) painted by the layer, with our PBR maps (baked occlusion, panel-line normal map,
 #     roughness / metallic);
-#   - written as one glb with KTX2 textures (tools/plane/glb_ktx2.py, needs `basisu`).
+#   - written as one glb with KTX2 textures (tools/plane/glb_ktx2.py, needs `basisu`, and `zstd` for the Sufa's).
 #
 # A variant layer is a module with SPINE_VENTS (the spine's vents: [(centre y, width)], below its top, height),
 # MATTE (added to the paint's roughness), nozzle() (its nozzle's objects, FlightGear's frame), fg_parts(body) (its
 # own FlightGear parts, added before the two-seat stretch), own_parts(body) (its parts made on the finished
-# airframe) and livery(albedo, skin) (its paint over FlightGear's livery).
+# airframe) and livery(albedo, skin) (its paint over FlightGear's livery), or paint(livery, skin) in its place, which
+# makes the whole texture set on its own UV atlas (the Sufa). GLASS, when it has one, is the canopy's (tint, alpha).
 #
 # The original model is read only for its helper positions (where the game hangs stores, sees the wheels, …).
 import json
@@ -850,7 +851,12 @@ def build(variant):
     bpy.ops.export_scene.gltf(filepath=tmp, export_format='GLB', export_yup=True, use_selection=True,
                               export_apply=True, export_image_format='AUTO')
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in kit.scene().objects if o.type == 'MESH')
-    glb_ktx2.convert(tmp, OUT)
+    own = hasattr(variant, "paint")
+    glb_ktx2.convert(tmp, OUT, keep_mats=("f16d_paint", "f16d_paint_2s") if own else ())
+    if own:  # its fine lettering needs BC7's blocks; Godot would load ETC1S uncompressed
+        glb_ktx2.bc7(OUT, "f16d_albedo", pack=not FAST)
+        # Its sheet has its own wear: none of the jets' shared one (docs/rendering.md §1.11).
+        glb_ktx2.extras(OUT, ("f16d_paint", "f16d_paint_2s"), wear=0)
     if os.environ.get("F16D_KEEP_PNG") != "1":
         os.remove(tmp)
     print("F16D", OUT, "triangles", tris, "bytes", os.path.getsize(OUT))
@@ -1152,11 +1158,9 @@ def spine_island(albedo):
     return albedo
 
 
-def materials(variant):
-    objs = [o for o in kit.scene().objects if o.type == 'MESH']
-    livery = bpy.data.images.load(os.path.join(M, LIVERY))
-    skin = [o for o in objs if any(m and m.name.startswith("ac_f16.png") for m in o.data.materials)]
-    albedo = variant.livery(wing_roundels(spine_island(pixels(livery)), skin), skin)
+def livery_maps(variant, livery, skin):
+    """The colour, normal and occlusion / roughness / metal maps from FlightGear's livery as the layer repaints it."""
+    albedo = variant.livery(wing_roundels(spine_island(livery), skin), skin)
     x0, y0, x1, y1 = STORE_ISLAND  # after the layer's paint, which would recolour it
     albedo[albedo.shape[0] - y1:albedo.shape[0] - y0, x0:x1, :3] = STORE_PAINT
     size = albedo.shape[0]
@@ -1164,7 +1168,17 @@ def materials(variant):
     normal, groove = panel_maps(albedo)
     rough = np.clip(0.42 + 0.25 * groove + 0.08 * (1 - ao) + variant.MATTE, 0, 1)
     metal = np.full_like(rough, 0.05)
-    orm = np.dstack([0.35 + 0.65 * ao, rough, metal, np.ones_like(rough)])
+    return albedo, normal, np.dstack([0.35 + 0.65 * ao, rough, metal, np.ones_like(rough)])
+
+
+def materials(variant):
+    objs = [o for o in kit.scene().objects if o.type == 'MESH']
+    livery = bpy.data.images.load(os.path.join(M, LIVERY))
+    skin = [o for o in objs if any(m and m.name.startswith("ac_f16.png") for m in o.data.materials)]
+    if hasattr(variant, "paint"):  # the layer's own texture set in place of the livery
+        albedo, normal, orm = variant.paint(pixels(livery), skin)
+    else:
+        albedo, normal, orm = livery_maps(variant, pixels(livery), skin)
     col_img = new_image("f16d_albedo", albedo)
     orm_img = new_image("f16d_orm", orm, "Non-Color")
     nor_img = new_image("f16d_normal", normal, "Non-Color")
@@ -1174,7 +1188,8 @@ def materials(variant):
             k = 512 / max(img.size)
             img.scale(max(1, int(img.size[0] * k)), max(1, int(img.size[1] * k)))
     paint = {}
-    glass = kit.material("canopy_glass", (0.42, 0.40, 0.30), metallic=0.0, roughness=0.05, alpha=0.28)
+    tint, alpha = getattr(variant, "GLASS", ((0.42, 0.40, 0.30), 0.28))
+    glass = kit.material("canopy_glass", tint, metallic=0.0, roughness=0.05, alpha=alpha)
     glass.use_backface_culling = False
     for o in objs:
         for i, m in enumerate(o.data.materials):

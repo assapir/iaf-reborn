@@ -957,7 +957,10 @@ The F-35I sets `canopy_light`, `baked_fill`, `pixel_lit` and the `…_flat` node
 
 **Tested without a baked fill, 24 December 2026:** `canopy_light` at 0.45 to 0.5 on the F-15I, the F-16I and the F-35I.
 The pictures before and after differ little: flat plates of one atlas, which the light does not shape by itself. The
-F-16I keeps the fill as it is.
+F-16I's own file sets none.
+
+**The daylight look** ([../../docs/rendering.md](../../docs/rendering.md) §1.11) gives the F-16s a `canopy_light` of
+[0.45, 1.6], black footwells and display glass that mirrors less of the sky.
 
 Test: `modern-iaf/tests/test_canopy_light.gd`.
 

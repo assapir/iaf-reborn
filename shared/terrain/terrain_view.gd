@@ -21,6 +21,7 @@ signal origin_moved(delta: Vector3)
 
 ## Screenshot runs give up waiting for terrain after this long.
 const Bombs := preload("res://shared/weapons/bombs.gd")
+const RealLook := preload("res://shared/util/real_look.gd")
 const GpuFx := preload("res://shared/mission/gpu_fx.gd")
 const TerrainPreload := preload("res://shared/terrain/terrain_preload.gd")
 const SCREENSHOT_TIMEOUT_MS := 20000
@@ -954,6 +955,7 @@ func _update_time_of_day(cam: Camera3D) -> void:
 		if Settings.real_sun():
 			_light = TimeOfDay.scene_light(t)
 			scene_lux = _light.lux
+			RealLook.sun_at(float(_light.sun_el))
 			Afterburner.scene_lux = scene_lux
 			if _goggles != null and _helmet_mode == 1:  # the goggles' or the night camera's tubes, not the DAS's infrared
 				_goggles.get_child(0).material.set_shader_parameter("lux", scene_lux)
@@ -994,6 +996,7 @@ func _update_time_of_day(cam: Camera3D) -> void:
 			_tod_atmo = atmo
 			RenderOptions._apply_sky(env, Settings.sky if atmo else "original", get_world_3d().camera_attributes)
 			Weather.apply_env(env, sun)
+		RealLook.grade(env)
 		_levant_fog = Color(0, 0, 0, 0)
 		if atmo:
 			var b := RenderOptions.bounce(sun.light_color, float(sun.get_meta("dry_energy", sun.light_energy)), -d.z)
@@ -1003,6 +1006,8 @@ func _update_time_of_day(cam: Camera3D) -> void:
 				var low := 1.0 - smoothstep(0.0, LOW_SUN_DEG, float(_light.sun_el))
 				b += TWILIGHT_GLOW * (low * sun.light_energy * sin(deg_to_rad(TWILIGHT_GLOW_DEG)))
 				b.a = 1.0
+			b *= lerpf(1.0, RealLook.AMBIENT, RealLook.amount("light"))
+			b.a = 1.0
 			Weather.set_dry_ambient(env, b)
 			if Settings.sky == "levant":
 				_levant_fog = RenderOptions.levant_fog(b)
@@ -2388,9 +2393,10 @@ func _burned_copy(node: Node3D, p: float, max_extent: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	var dark := Color8(0x14, 0x14, 0x14)
 	max_extent /= maxf(node.scale.x, 1e-6)  # the scaled mesh moves by that much: local units
+	RealLook.undress(node)  # the dark goes on the jet's own paint
 	for m in node.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		if mi.mesh == null:
+		if not mi.mesh is ArrayMesh:  # none, or a flame's or a lamp's simple shape
 			continue
 		var out := ArrayMesh.new()
 		for si in mi.mesh.get_surface_count():

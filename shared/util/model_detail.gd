@@ -202,6 +202,66 @@ static func apply(node: Node3D, path: String) -> void:
 				mi.set_surface_override_material(s, sm)
 
 
+const JET_TINT := 0.12  # less than the class's: a jet in service is washed, and plain grey paint shows every stain
+const JET_WEAR := 0.4  # how much of the class's relief and uneven sheen, and of JET_TINT, a jet's paint takes
+
+
+## Modern IAF's daylight look (real_look.gd dress()): `base`, a jet's opaque paint, through the aircraft class's shader
+## with its own maps kept and, with `ao`, the contact shade on its mesh's UV2; the shade alone without the packs and on
+## the F-35I; null for what keeps its look.
+static func dressed(base: Material, ao: bool) -> Material:
+	var bm := base as BaseMaterial3D
+	if (
+		bm == null
+		or bm.transparency not in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR]
+	):
+		return null
+	var key := [bm, ao, "jet"]
+	if _mats.has(key):
+		return _mats[key]
+	var wear := float(bm.get_meta("wear", 1.0))  # the model's own word (glTF material extras `wear`): 0, its paint has it
+	var even := bm.normal_enabled and bm.normal_texture != null and not bm.ao_enabled  # the F-35I's own coat
+	if even or wear == 0.0 or not enabled():
+		_mats[key] = _own_coat(bm) if ao else null
+		return _mats[key]
+	var sm := detail_material(bm, "aircraft")
+	if sm == null:
+		return null
+	sm = sm.duplicate()
+	sm.shader = _shader(bm.cull_mode, true)
+	sm.set_shader_parameter("baked_ao", ao)
+	sm.set_shader_parameter("own_metal", bm.metallic)
+	wear *= JET_WEAR
+	sm.set_shader_parameter("tint_strength", JET_TINT * wear)
+	sm.set_shader_parameter("normal_strength", LOOKS.aircraft.normal * wear)
+	sm.set_shader_parameter("rough_var", LOOKS.aircraft.var * wear)
+	sm.set_shader_parameter("rough_mid", minf(bm.roughness, LOOKS.aircraft.rough))
+	if bm.roughness_texture != null:
+		sm.set_shader_parameter("has_maps", true)
+		sm.set_shader_parameter("map_ao", 1.0 if bm.ao_enabled and bm.ao_texture != null else 0.0)
+		sm.set_shader_parameter("orm_tex", bm.roughness_texture)
+		sm.set_shader_parameter("normal_tex", bm.normal_texture)
+	_mats[key] = sm
+	return sm
+
+
+## `bm` as it is with the contact shade alone: UV2.x read through a black to white ramp, as deep as the shader's.
+static func _own_coat(bm: BaseMaterial3D) -> BaseMaterial3D:
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = Gradient.new()
+	ramp.gradient.set_color(0, Color(0.2, 0.2, 0.2))
+	var m: BaseMaterial3D = bm.duplicate()
+	m.ao_enabled = true
+	m.ao_on_uv2 = true
+	m.ao_texture = ramp
+	# From the ramp's first texel's middle to its last's: its ends would mix, the open skin (1.0) read half dark.
+	m.uv2_scale.x = 1.0 - 1.0 / ramp.width
+	m.uv2_offset.x = 0.5 / ramp.width
+	m.ao_light_affect = 0.25
+	m.set_meta("base", bm)
+	return m
+
+
 static func _under(n: Node, root: Node, frames: Array) -> bool:
 	while n != null and n != root:
 		if String(n.name) in frames:
@@ -276,13 +336,15 @@ static func base_material(m: Material) -> Material:
 
 ## The detail shader for cull mode `cull` (BaseMaterial3D.CullMode): cull_back for every original material but the
 ## few two-sided ones.
-static func _shader(cull: int) -> Shader:
-	if not _shaders.has(cull):
+static func _shader(cull: int, jet := false) -> Shader:
+	var key := cull + (4 if jet else 0)
+	if not _shaders.has(key):
 		var modes := ["cull_back", "cull_front", "cull_disabled"]
-		_shaders[cull] = ShaderWarmup.shader(
-			'shader_type spatial;\nrender_mode %s;\n#include "%s"\n' % [modes[clampi(cull, 0, 2)], SHADER_INC]
+		var code := (
+			"shader_type spatial;\nrender_mode %s;\n%s" % [modes[clampi(cull, 0, 2)], "#define JET\n" if jet else ""]
 		)
-	return _shaders[cull]
+		_shaders[key] = ShaderWarmup.shader(code + '#include "%s"\n' % SHADER_INC)
+	return _shaders[key]
 
 
 ## Draws every detail shader and pack once, too small to see, in front of `camera` until `until` frees the node: the

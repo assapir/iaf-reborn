@@ -7,6 +7,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   §5.2):** the flight model gets the stick as it is after the dead zone and the curve, not in whole per cents. The 1998
   game keeps its whole numbers. `test_joy_hotplug.gd`, `test_devices.gd`. Open: whether the T.Flight Hotas X reports
   every raw step just past its centre.
+- **The Sufa's paint after photos (2026-12-30, the user: "less painted and more real"; [../../docs/f16i.md](../../docs/f16i.md)
+  §8.1):** the camouflage every Sufa wears, its faded colours, the stencils, panels, screws and vents, and the F-16's
+  370 and 600 gal wing tanks with their joints and marks (Modern IAF's; the 1998 game keeps its tanks). Test: `tests/godot/test_sufa_model.gd`.
 - **The targets look like themselves (2026-12-30; [data-formats.md](data-formats.md) §4, §5.2,
   [campaign-plan.md](campaign-plan.md) §16.10):** the F-16 and MiG-29 hulks are derelict; the moving target is a sled
   on a cable behind a tractor; the Ovda range has its scoring rings on the ground and strafe panels; the convoy's wheels
@@ -107,6 +110,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   paint, daylight shaded by the hood and the sills, a cloth seat with straps, new grips, pedestal foot, bow handles and
   footwell. Every control keeps its click. Open: the pedals' and side walls' real shapes (no open photo) and the
   hood's sides.
+- **The daylight look (2026-12-30; [rendering.md](../../docs/rendering.md)
+  §1.11):** darker and bluer shade, calmer colours, deeper cockpits with black footwells, the jets' baked contact shade
+  and uneven sheen, none of it on a paint with its own wear (the Sufa's). Open: the slices for buildings, ground contact, the ground up close, air, trees and cockpit details.
 - **The Ra'am's cockpit in the Baz's finish (2026-12-28; [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The finish"):** worn
   paint, the glareshield's shade on the panel, glass on the round gauges, painted walls and sills. Every control keeps
   its place and click; the frame costs what it did.

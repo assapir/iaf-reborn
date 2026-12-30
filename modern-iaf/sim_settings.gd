@@ -81,6 +81,7 @@ const SAFE := {
 	"patches": {},
 	"glass": {},
 	"hudglow": {},
+	"look": {},
 }
 ## The sim's front end script (front_end_overlay, has_setting).
 const FRONT_END := "res://menu/front_end.gd"
@@ -775,6 +776,11 @@ func origin_moves() -> bool:
 ## (modern-iaf/docs/terrain.md §17).
 func real_sun() -> bool:
 	return true
+
+
+## The daylight look after photographs (shared/util/real_look.gd).
+func real_look() -> bool:
+	return not safe_off("look")
 
 
 ## The F12 info line: the mission and the FPS only (the Mac play test, 2026-11-11; modern-iaf/docs/front-end.md §8).

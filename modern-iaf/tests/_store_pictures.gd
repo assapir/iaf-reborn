@@ -10,7 +10,7 @@ extends "res://../tests/godot/base.gd"
 const STORES := {
 	"aim-9m": "aim9.glb",
 	"aim-9l": "aim9.glb",
-	"tank-370": "f16ftk.glb",
+	"tank-370": "f16ftk370.glb",
 	"tank-600": "f16ftk600.glb",
 	"tank-300": "f16ftk300.glb",
 	"tank-610": "f15ftk610.glb",

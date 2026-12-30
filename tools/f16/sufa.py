@@ -1,6 +1,6 @@
 # The F-16I Sufa layer over the F-16 base (base.py; f16i.glb, docs/f16i.md §8): FlightGear's conformal fuel tanks
 # and P&W F100 nozzle, the F-16I's spine vents, our nose and tail fairings (nose_fairings), and the paint and markings
-# of F-16I 846 of 201 Squadron: its camouflage, colours and fin art (livery); the game draws the number.
+# of F-16I 846 of 201 Squadron: its camouflage and small details (sufa_paint.py), its fin art; the game draws the number.
 import math
 import os
 
@@ -11,14 +11,15 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 import base
+import sufa_paint
 from digits import near_line
-from base import (CAMO, FG_PAINT, FG_RADOME, FS, RADOME, bounds, camo_weights, fg, inside, is_fin, old_fin_marks,
-                  recolour, rotate_about, skin_bvh, spine_top, texels, transform, window)
+from base import bounds, fg, inside, rotate_about, skin_bvh, spine_top, transform
 
-# The F-16I's spine (photos of 890 and 827, SOURCES.md) has the F-16D's outline but two taller grilled vents 0.4 to
-# 0.55 m ahead of the fin's root (base.SP_Y_FIN), and on each side of the tail box under the fin a round blister and
+# The F-16I's spine (photos of 890 and 827, SOURCES.md) has the F-16D's outline but two taller grilled vents ahead
+# of its blade aerial, which stands close before the fin's root (base.SP_Y_FIN; BLADE_AFT), and on each side of the tail box under the fin a round blister and
 # an oblong fairing (SUFA_TAIL_FAIRINGS: y, below the top, size across / along / up, in m).
-SPINE_VENTS = ([(-3.30, 0.12), (-3.46, 0.12)], 0.25, 0.20)
+SPINE_VENTS = ([(-2.66, 0.125), (-2.84, 0.125)], 0.21, 0.17)
+GLASS = ((0.17, 0.155, 0.15), 0.40)  # the canopy's smoke tint (421, 893): colour, alpha
 SUFA_TAIL_FAIRINGS = [(-4.48, 0.19, (0.06, 0.20, 0.22)), (-4.18, 0.33, (0.05, 0.24, 0.15))]
 
 
@@ -32,7 +33,11 @@ def fg_parts(body):
                                               prefix="cft_").values()), "CFT")
 
 
+BLADE_AFT = 0.66  # m the blade aerial stands behind the F-16D's
+
+
 def own_parts(body):
+    body["Tail-antenna"].data.transform(Matrix.Translation((0, -BLADE_AFT, 0)))
     body["SufaAntennas"] = nose_fairings(body)
 
 
@@ -54,36 +59,45 @@ def pw_nozzle():
         transform(sec.values(), Matrix.Translation(fg((4.617, 0, 0))) @
                   Matrix.Rotation(math.radians(22.5 * k), 4, fg((1, 0, 0))))
         out.update({"noz%d_%s" % (k, n): o for n, o in sec.items()})
+    ring = next(o for o in kit.scene().objects if any(m and m.name.startswith("ac_nozzle-ring") for m in o.data.materials))
+    skin = next(m for m in bpy.data.materials if m.name.startswith("ac_f16.png") and m.use_backface_culling)
+    for o in [ring, *out.values()]:  # the ring and the plates in the airframe's own texture (sufa_paint.paint)
+        slots = {i for i, m in enumerate(o.data.materials) if m and m.name.startswith("ac_nozzle")}
+        uv = o.data.uv_layers.active.data
+        for p in o.data.polygons:
+            if p.material_index in slots:
+                for j in p.loop_indices:
+                    uv[j].uv = sufa_paint.NOZZLE_UV
+        for i in slots:
+            o.data.materials[i] = skin
     return out
 
 
-# The Sufa's nose fairings (docs/f16i.md §8 "Antennas"; photos in SOURCES.md): a row of AIFF interrogator antennas
-# ("bird slicers") across the nose ahead of the windscreen, in an arc that follows the windscreen's foot, and a sensor
-# blister low on each side of the nose with a dark window facing forward. Sizes (across, along, height in m) and
-# places from the photos (inferred).
-AIFF_X = (-0.24, -0.12, 0.0, 0.12, 0.24)  # across the nose
-AIFF_AHEAD, AIFF_ARC, AIFF_SIZE = 0.26, 0.9, (0.034, 0.085, 0.03)  # ahead of the windscreen's foot; aft = ARC * x²
-BLISTER_AHEAD, BLISTER_DROP, BLISTER_SIZE = 0.05, 0.36, (0.07, 0.17, 0.085)  # below the nose's top; out, along, up
+# The Sufa's nose fairings (docs/f16i.md §8 "Antennas"; photos in SOURCES.md): four AIFF interrogator antennas ("bird
+# slicers"), grey plates leaning aft across the nose close behind the radome, and low on each side of the nose the
+# sensor blister's glossy dome (its frame and light are painted: sufa_paint.nose_side). Places and sizes (across,
+# along, height in m) from the photographs laid flat on the model.
+AIFF_X, AIFF_Y, AIFF_ARC, AIFF_SIZE = (-0.27, -0.09, 0.09, 0.27), 4.72, 0.9, (0.05, 0.19, 0.045)  # aft by ARC * x²
+BLISTER_Y, BLISTER_Z, BLISTER_SIZE = 4.655, 0.125, (0.12, 0.155, 0.06)  # up, along, out
+PROBE_Y, PROBE_Z = 5.03, -0.03  # the angle-of-attack probe on each side of the radome's edge
 
 
 def nose_fairings(body):
-    """The fairings as one mesh in the airframe's paint: each takes the livery of the skin it sits on."""
-    from mathutils.geometry import barycentric_transform
+    """The fairings as one mesh, in the airframe's paint but for the AIFF's plates and the probes (grey)."""
     skin = [o for o in body.values() if any(m and m.name.startswith("ac_f16.png") for m in o.data.materials)]
     paint = next(m for o in skin for m in o.data.materials if m and m.name.startswith("ac_f16.png")
                  and m.use_backface_culling)
-    window = kit.material("sensor_window", (0.04, 0.05, 0.06), roughness=0.08)
-    bvh, tris, uvs = skin_bvh(skin)
-    y0 = bounds([body["CanopyForwardOutside"]])[1].y  # the windscreen's foot (the nose is +y)
+    grey = kit.material("sufa_aerial", (0.30, 0.33, 0.35), roughness=0.5)
+    bvh, _, _ = skin_bvh(skin)
 
     def cast(origin, direction):
-        loc, n, i, _ = bvh.ray_cast(Vector(origin), Vector(direction))
+        loc, n, _, _ = bvh.ray_cast(Vector(origin), Vector(direction))
         assert loc is not None, origin
-        return loc, n, barycentric_transform(loc, *tris[i], *uvs[i]).to_2d()
+        return loc, n
 
     objs = []
 
-    def dome(name, loc, n, uv, size, front_window=False):
+    def dome(name, loc, n, size):
         """A half-buried ellipsoid on the skin: `size` across, along (fore-aft) and out of the skin."""
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=1.0)
@@ -93,15 +107,12 @@ def nose_fairings(body):
         o = bpy.data.objects.new(name, me)
         kit.scene().collection.objects.link(o)
         me.materials.append(paint)
-        me.materials.append(window)
         uvl = me.uv_layers.new(name="UVMap").data
         for p in me.polygons:  # local frame: x across, y along, z out
-            front = front_window and p.normal.y > 0.55 and p.center.z > 0.15
-            p.material_index = 1 if front else 0
             p.use_smooth = True
-            for j in p.loop_indices:
+            for j in p.loop_indices:  # any place of the livery's camouflage: sufa_paint gives it its own texels
                 c = me.vertices[me.loops[j].vertex_index].co
-                uvl[j].uv = (uv.x + c.x * 0.002, uv.y + c.y * 0.002)
+                uvl[j].uv = (0.4 + c.x * 0.002, 0.8 + c.y * 0.002)
         n = n.normalized()
         f = (Vector((0, 1, 0)) - n * n.y).normalized()
         s = f.cross(n)
@@ -112,55 +123,42 @@ def nose_fairings(body):
         me.transform(m)
         objs.append(o)
 
-    for i, x in enumerate(AIFF_X):
-        loc, n, uv = cast((x, y0 + AIFF_AHEAD - AIFF_ARC * x * x, 5.0), (0, 0, -1))
-        dome("aiff%d" % i, loc, n, uv, AIFF_SIZE)
-    yb = y0 + BLISTER_AHEAD
-    top = cast((0, yb, 5.0), (0, 0, -1))[0].z
+    def solid(name, vs, faces):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([tuple(v) for v in vs], [], faces)
+        me.materials.append(grey)
+        me.uv_layers.new(name="UVMap")
+        o = bpy.data.objects.new(name, me)
+        kit.scene().collection.objects.link(o)
+        objs.append(o)
+
+    w, l, h = AIFF_SIZE
+    for i, x in enumerate(AIFF_X):  # a plate: its top edge shorter, narrower and further aft than its foot
+        loc, n = cast((x, AIFF_Y - AIFF_ARC * x * x, 5.0), (0, 0, -1))
+        f = (Vector((0, 1, 0)) - n * n.y).normalized()
+        s = f.cross(n)
+        ring = [(-1, 1), (1, 1), (1, -1), (-1, -1)]
+        vs = [loc + s * (a * w / 2) + f * (b * l / 2) - n * 0.02 for a, b in ring] + \
+             [loc + s * (a * w / 4) + f * (b * l * 0.32 - 0.03) + n * h for a, b in ring]
+        solid("aiff%d" % i, vs, [(4, 7, 6, 5)] + [(k, k + 4, (k + 1) % 4 + 4, (k + 1) % 4) for k in range(4)])
     for side in (-1, 1):
-        loc, n, uv = cast((side * 3.0, yb, top - BLISTER_DROP), (-side, 0, 0))
-        dome("blister%d" % side, loc, n, uv, BLISTER_SIZE, front_window=True)
+        loc, n = cast((side * 3.0, BLISTER_Y, BLISTER_Z), (-side, 0, 0))
+        dome("blister%d" % side, loc, n, BLISTER_SIZE)
+        loc, n = cast((side * 3.0, PROBE_Y, PROBE_Z), (-side, 0, 0))
+        tip = loc + n * 0.10 - Vector((0, 0.05, 0))
+        a, b = n.cross(Vector((0, 0, 1))).normalized() * 0.014, Vector((0, 0, 0.014))
+        solid("probe%d" % side, [loc + a, loc + b, loc - a, loc - b, tip],
+              [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)] if side > 0 else [(1, 0, 4), (2, 1, 4), (3, 2, 4), (0, 3, 4)])
     for k, (y, below, size) in enumerate(SUFA_TAIL_FAIRINGS):  # on the tail box's sides, under the fin
         for side in (-1, 1):
-            loc, n, uv = cast((side * 3.0, y, spine_top(y) - below), (-side, 0, 0))
-            dome("tail%d%d" % (k, side), loc, n, uv, size)
-    print("nose fairings: windscreen foot y %.2f, nose top z %.2f, blisters at %s" % (y0, top, tuple(
-        round(c, 2) for c in loc)))
+            loc, n = cast((side * 3.0, y, spine_top(y) - below), (-side, 0, 0))
+            dome("tail%d%d" % (k, side), loc, n, size)
     return kit.join(objs, "SufaAntennas")
 
 
-# The Sufa's paint as F-16I 846 wears it (docs/f16i.md §8.1), measured in its photographs (SOURCES.md): lighter and
-# warmer than the chips, the green a pale sage. Albedo, set against our renders beside the photos.
-SUFA_PAINT = {"30219": (0.76, 0.56, 0.37), "33531": (0.88, 0.79, 0.64), "34424": (0.74, 0.78, 0.61),
-              "36375": FS["36375"], "36270": FS["36270"]}
-# Added to the paint's roughness: 846's paint is flat (the base gloss let the sky tint its tan violet in the game).
-MATTE = 0.25
-# The CFTs' own UV island in the livery (u0, v0, u1, v1; unpainted in FlightGear's livery): painted with the pattern.
-CFT_UV = (0.19, 0.205, 0.535, 0.40)
-# F-16I 846 of 201 Squadron ("The One", Ramon), as its photographs of January 2025 show its right side (SOURCES.md;
-# docs/f16i.md §8.1). Traced by hand onto our model's side view (y forward, z up, m), the photos fitted to it by the
-# radome's tip and the fin's leading edge (inferred, about 0.1 m). The left side is the mirror image (no photo).
-# Its camouflage on the fuselage, the CFTs, the spine and the tail box, seen from the side: sand, with these tan and
-# green blotches; each point within SUFA_BODY_X of the centre line takes the colour of the blotch it lies in, seen
-# from the side (on the top the side's bands run across). The wings and stabilators: our pattern (camo_weights).
-SUFA_BODY_X = 1.0
-SUFA_BLOTCHES = [
-    ("30219", [(-7.4, 1.4), (-5.2, 1.4), (-5.05, 0.55), (-4.6, 0.38), (-5.0, 0.3), (-4.0, 0.25), (-3.55, 0.18),
-               (-3.5, -0.5), (-7.4, -0.5)]),  # the tail box's end and the fuselage round the nozzle
-    ("34424", [(-3.6, 0.12), (-3.0, 0.35), (-2.6, 0.52), (-2.6, 1.4), (-2.1, 1.4), (-2.1, 0.6), (-1.15, 0.62),
-               (-1.15, -0.5), (-3.5, -0.5)]),  # along the CFTs' rear, a band over the spine
-    ("30219", [(-2.1, 1.4), (-1.0, 1.4), (-1.0, 0.75), (-0.62, 0.7), (-0.55, 0.1), (-0.6, -0.5), (-1.15, -0.5),
-               (-1.15, 0.62), (-2.1, 0.6)]),
-    ("30219", [(0.28, -0.5), (0.8, -0.5), (0.78, 0.72), (1.15, 0.75), (1.2, 1.4), (-0.35, 1.4), (-0.35, 0.75),
-               (0.28, 0.72)]),  # across the CFTs and the spine behind the canopy
-    ("34424", [(1.0, -0.5), (1.0, 0.62), (2.3, 0.6), (2.55, 0.35), (2.3, 0.1), (1.6, -0.5)]),  # the CFTs' noses
-    ("30219", [(2.6, 0.7), (3.95, 0.7), (4.1, 0.1), (3.9, -0.5), (3.1, -0.5), (3.05, 0.05), (2.7, 0.35)]),  # cockpit
-    ("30219", [(4.75, -0.5), (4.75, 0.7), (5.05, 0.7), (5.05, -0.5)]),  # behind the radome
-]
 # Its fin (y, z on the fin, m): tan, with the squadron's art (our drawing of it: a sand band down the fin, a blue and
 # an orange swoosh, a short blue stroke, a dark swift and the round badge); the number is the game's. A dark line runs
 # 0.4 m inside the leading edge (a panel edge; inferred).
-SUFA_FIN_BASE = "30219"
 SUFA_FIN_LINE = ([(-6.11, 3.19), (-4.28, 0.86)], 0.026, (0.30, 0.27, 0.25))  # ends, width, colour
 SUFA_FIN_BAND = [(-6.33, 2.69), (-6.29, 2.76), (-6.11, 2.89), (-6.08, 3.16), (-5.92, 3.2), (-5.76, 2.69),
                  (-5.71, 2.42), (-5.62, 2.03), (-5.58, 1.78), (-5.61, 1.39), (-5.6, 1.11), (-5.58, 0.83),
@@ -182,89 +180,9 @@ SUFA_BADGE = ((-5.97, 2.61), 0.14)  # centre, radius: white rim, an orange sun o
 # (shared/extra/models/f16/f16i.tail.json, docs/aircraft-models.md "Tail numbers").
 
 
-def livery(albedo, skin):
-    """FlightGear's IAF livery made F-16I 846's: the underside's grey and the radome recoloured to the FS colours;
-    the upper surfaces (the CFTs too) repainted over the livery's panel lines, the fuselage with 846's blotches
-    (SUFA_BLOTCHES), the wings with our pattern; on the fin, 101 Squadron's markings painted over, 846's tan, its
-    squadron's art (the number is the game's: f16i.tail.json)."""
-    h, w = albedo.shape[:2]
-    src = albedo.copy()
-    bpy.context.view_layer.update()  # the moving parts (rudder, flaperons, ...) where the rig put them
-    _, tris, uvs = skin_bvh(skin)
-    pos, nz = texels(albedo, tris, uvs)
-    # The fin's texels are the fin's (other faces share some of them).
-    fin = [i for i, t in enumerate(tris) if is_fin(t)]
-    fpos, _ = texels(albedo, [tris[i] for i in fin], [uvs[i] for i in fin])
-    on_fin = ~np.isnan(fpos[..., 0])
-    pos[on_fin], nz[on_fin] = fpos[on_fin], 0.0
-    # FlightGear's CFT maps each tank's inner flange (on the fuselage, out of sight, facing down) over a thin band of
-    # its outer side's texels; where the flange won, the side wore the underside grey as a stripe from behind the
-    # canopy to the fin. A CFT texel that a face looking up or sideways uses takes that face's paint.
-    u0, v0, u1, v1 = CFT_UV
-    up = [i for i, (t, uv) in enumerate(zip(tris, uvs)) if all(u0 <= c.x < u1 and v0 <= c.y < v1 for c in uv)
-          and (t[1] - t[0]).cross(t[2] - t[0]).normalized().z > -0.35]
-    upos, unz = texels(albedo, [tris[i] for i in up], [uvs[i] for i in up])
-    seen = ~np.isnan(unz)
-    pos[seen], nz[seen] = upos[seen], unz[seen]
-    recolour(albedo, [(c, SUFA_PAINT[f]) for c, f in FG_PAINT], 0.16, nz > -0.35)
-    recolour(albedo, [(c, SUFA_PAINT[f]) for c, f in FG_PAINT[3:]], 0.16, nz <= -0.35)  # underneath: grey only
-    yy, xx = np.mgrid[h - 1:-1:-1, 0:w]  # pixel coordinates from the top left, in Blender's row order
-    for x0, y0, x1, y1 in RADOME:
-        recolour(albedo, [(FG_RADOME, FS["36270"])], 0.12, (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1))
-    lum = src[..., :3] @ np.array([0.30, 0.59, 0.11], dtype=np.float32)
-    # Where our camouflage goes: the livery's camouflage colours, the CFTs' island and the fin's old markings; on
-    # faces looking up or sideways. Each texel keeps the livery's panel lines and rivets (its dark thin lines: the
-    # ratio of its brightness to the local brightest, as panel_maps finds them).
-    covered = ~np.isnan(pos[..., 0])
-    d = np.stack([np.linalg.norm(src[..., :3] - np.array(c, dtype=np.float32), axis=2) for c, _ in FG_PAINT])
-    camo_src = (d.argmin(axis=0) < 3) & (d.min(axis=0) < 0.16)
-    cft = (xx >= u0 * w) & (xx < u1 * w) & (h - 1 - yy >= v0 * h) & (h - 1 - yy < v1 * h)
-    hole = old_fin_marks((h, w))  # the livery's 101 Squadron markings and number (base.BADGES, STRIPES, DIGITS)
-    want = camo_src | cft | hole
-    paint = covered & want & (nz > -0.35)
-    albedo[covered & cft & (nz <= -0.35), :3] = FS["36375"]
-    closed = window(window(lum, 5, np.maximum), 5, np.minimum)
-    detail = np.where(cft | hole, 1.0, np.clip(lum / np.maximum(closed, 1e-3), 0.55, 1.0))
-    p = pos[paint]
-    wts = camo_weights(p)
-    body = np.abs(p[:, 0]) < SUFA_BODY_X
-    wts[body] = side_weights(p[body][:, 1:])
-    wts[on_fin[paint]] = np.eye(3, dtype=np.float32)[CAMO.index(SUFA_FIN_BASE)]
-    albedo[paint, :3] = (wts @ np.array([SUFA_PAINT[c] for c in CAMO], dtype=np.float32)) * detail[paint][:, None]
-    # The gutters round each UV island (no face of their own, read by mipmaps): the painted colour carried out.
-    done = paint.copy()
-    for it in range(80):  # the fin's old markings where no face of theirs is: filled in from round them
-        p = np.pad(np.where(done[..., None], albedo[..., :3], 0), ((1, 1), (1, 1), (0, 0)))
-        c = np.pad(done.astype(np.float32), 1)
-        n = c[:-2, 1:-1] + c[2:, 1:-1] + c[1:-1, :-2] + c[1:-1, 2:]
-        s = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]
-        grow = (~covered if it < 6 else hole) & want & ~done & (n > 0)
-        albedo[grow, :3] = s[grow] / n[grow][:, None]
-        done |= grow
-    share = wts.sum(axis=0) / len(wts)
-    # The fin's art, seen from either side in the fin's plane (y, z).
-    fyz = fpos[on_fin][:, 1:]
-    col = np.array(SUFA_PAINT[SUFA_FIN_BASE], dtype=np.float32) * detail[on_fin][:, None]
-    sand = np.array(SUFA_PAINT["33531"])
-    for k, (mask, colour) in enumerate(fin_art(fyz)):
-        col[mask] = colour if k else col[mask] / np.array(SUFA_PAINT[SUFA_FIN_BASE]) * sand  # the band keeps the lines
-    albedo[on_fin, :3] = col
-    print("Sufa livery: camouflage texels", int(paint.sum()), "shares", [round(float(x), 2) for x in share],
-          "on the body", int(body.sum()), "fin texels", int(on_fin.sum()))
-    return albedo
-
-
-def side_weights(yz):
-    """SUFA_BLOTCHES at the points (y, z) [n, 2]: the weight of each colour of CAMO, sand where no blotch is; soft
-    over about 2 cm (four samples)."""
-    w = np.zeros((len(yz), 3), dtype=np.float32)
-    for dy, dz in ((-0.01, -0.01), (0.01, -0.01), (-0.01, 0.01), (0.01, 0.01)):
-        q = yz + np.array([dy, dz], dtype=np.float32)
-        k = np.full(len(q), CAMO.index("33531"))
-        for c, poly in SUFA_BLOTCHES:
-            k[inside(q, poly)] = CAMO.index(c)
-        w[np.arange(len(q)), k] += 0.25
-    return w
+def paint(livery, skin):
+    return sufa_paint.paint(livery, skin, kit.value_noise, None if base.FAST else base.bake_ao, fin_art,
+                            spine_top(-3.4))
 
 
 def fin_art(yz):

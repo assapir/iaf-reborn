@@ -89,16 +89,19 @@ def convert(src, dst, uastc_all=False, keep_mats=()):
     shutil.rmtree(tmp)
 
 
-def bc7(path, name):
+def bc7(path, name, pack=False):
     """The PNG image `name` of a glb as a KTX2 of BC7 blocks: the game uses them as they are. Any other image of a
-    cockpit becomes BC1 at the parse (gltf.gd), whose steps show as blotches on a dark smooth paint."""
+    cockpit becomes BC1 at the parse (gltf.gd), whose steps show as blotches on a dark smooth paint. `pack`: the
+    blocks chosen to pack well and the file's levels packed with zstd (about a third of the size; the same in
+    memory)."""
     doc, blob = read_glb(path)
     chunks = [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in doc["bufferViews"]]
     i, img = next((i, m) for i, m in enumerate(doc["images"]) if m.get("name") == name)
     assert img["mimeType"] == "image/png", img["mimeType"]
     with tempfile.TemporaryDirectory() as tmp:
         open(os.path.join(tmp, "i.png"), "wb").write(chunks[img["bufferView"]])
-        for args in (["-ktx2", "-mipmap", "-uastc", "-uastc_level", "3", "i.png", "-output_file", "i.ktx2"],
+        rdo = ["-uastc_rdo_l", "0.75"] if pack else []
+        for args in (["-ktx2", "-mipmap", "-uastc", "-uastc_level", "3", *rdo, "i.png", "-output_file", "i.ktx2"],
                      ["-unpack", "-format_only", "6", "i.ktx2"]):  # 6: BC7
             subprocess.run(["basisu", *args], cwd=tmp, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         name = next(f for f in os.listdir(tmp) if f.endswith(".dds") and "BC7" in f)
@@ -115,19 +118,30 @@ def bc7(path, name):
     dfd = struct.pack("<3I12BI4B3I", 44, 0, 40 << 16 | 2, 134, 1, 1, 0, 3, 3, 0, 0, 16, 0, 0, 0, 0,
                       0, 0, 127, 0, 0, 0, 0xffffffff)
     start = 80 + 24 * len(levels)
-    head = b"\xabKTX 20\xbb\r\n\x1a\n" + struct.pack("<13I2Q", 145, 1, w, h, 0, 0, 1, len(levels), 0, start, len(dfd),
+    head = b"\xabKTX 20\xbb\r\n\x1a\n" + struct.pack("<13I2Q", 145, 1, w, h, 0, 0, 1, len(levels), 2 if pack else 0, start, len(dfd),
                                                          0, 0, 0, 0)
     index, body, start = [], b"", start + len(dfd)
     for raw in reversed(levels):
-        body += b"\0" * (-(start + len(body)) % 16)
-        index.insert(0, struct.pack("<3Q", start + len(body), len(raw), len(raw)))
-        body += raw
+        out = subprocess.run(["zstd", "-19", "-c"], input=raw, stdout=subprocess.PIPE, check=True).stdout if pack else raw
+        body += b"" if pack else b"\0" * (-(start + len(body)) % 16)
+        index.insert(0, struct.pack("<3Q", start + len(body), len(out), len(raw)))
+        body += out
     chunks[img["bufferView"]] = head + b"".join(index) + dfd + body
     img["mimeType"] = "image/ktx2"
     for t in doc["textures"]:
         if t.get("source") == i:
             t["extensions"] = {"KHR_texture_basisu": {"source": t.pop("source")}}
     write_glb(path, doc, chunks)
+
+
+def extras(path, names, **values):
+    """Adds `values` to the extras of the materials `names` of a glb, in place (gltf.gd reads specular and wear)."""
+    doc, blob = read_glb(path)
+    for m in doc["materials"]:
+        if m.get("name") in names:
+            m.setdefault("extras", {}).update(values)
+    write_glb(path, doc, [bytes(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]])
+                          for v in doc["bufferViews"]])
 
 
 if __name__ == "__main__":

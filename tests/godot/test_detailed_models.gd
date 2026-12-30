@@ -522,6 +522,7 @@ func _check_stores() -> void:
 		. values()
 	)
 	paths.append_array(Gltf.STAND_INS.keys())  # the Sufa's (their own size: the length check skips them)
+	check(Gltf.detailed("weapons/f16ftk/f16ftk_m.gltf").ends_with("/f16ftk.glb"), "the 370 gal tank in its old paint")
 	var bad := []
 	for f in Gltf.STORES:
 		var path := ""

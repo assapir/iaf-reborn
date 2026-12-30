@@ -524,6 +524,7 @@ static func _face(faces: PackedVector3Array, to_eye: Vector3) -> Vector3:
 	return best.normalized() if best != Vector3.ZERO else to_eye.normalized()
 
 
+const RealLook := preload("res://shared/util/real_look.gd")
 const Controls := preload("res://shared/cockpit/cockpit3d_controls.gd")
 
 
@@ -691,13 +692,26 @@ const CANOPY_LAYER := 1 << 11
 const CANOPY_FACING := 0.72
 var _canopy: DirectionalLight3D
 var _canopy_share := 0.0
+var _canopy_fill := 0.0
+## Modern IAF's daylight look (real_look.gd, its cockpit part), after photographs of real cockpits: a cockpit without a
+## `canopy_light` (the F-16s) takes LOOK_CANOPY; the baked shade (cockpit3d_light.gdshader) goes to black where little
+## light gets in, the floor over LOOK_DEPTH (m under the eye, all jets), the footwell (LOOK_TUB: its materials) whole;
+## the display glass mirrors less of the sky (LOOK_GLASS: specular). The panels keep their brightness.
+const LOOK_CANOPY := [0.45, 1.6]
+const LOOK_DEPTH := Vector2(0.6, 1.05)
+const LOOK_TUB := ["floor", "pedaladj", "base-color", "airvent"]
+const LOOK_GLASS := 0.2
+var _look := 0.0
+var _look_passes: Array[ShaderMaterial] = []
 
 
 ## `baked`: the material whose fill is baked with its shade (<model>.json `baked_fill`): it takes no light from here.
 func _setup_canopy_light(model: Node3D, baked: String) -> void:
-	if not meta.has("canopy_light") or not Settings.cockpit_at_origin():
+	var canopy: Array = meta.get("canopy_light", LOOK_CANOPY if Settings.real_look() else [])
+	if canopy.is_empty() or not Settings.cockpit_at_origin():
 		return
-	_canopy_share = float(meta.canopy_light[0])
+	_canopy_fill = float(canopy[1])
+	_canopy_share = float(canopy[0])
 	_canopy = DirectionalLight3D.new()
 	_canopy.name = "CanopyLight"
 	_canopy.light_cull_mask = CANOPY_LAYER
@@ -798,26 +812,44 @@ const RELIEF := 0.35
 
 func _setup_baked_light(model: Node3D, skip: Array) -> void:
 	var img := Img.load_image(_dir.path_join(meta.light)) if meta.has("light") else null
-	if img == null:
+	var light: Texture2D
+	if img != null:
+		img.convert(Image.FORMAT_L8)
+		img.generate_mipmaps()
+		light = ImageTexture.create_from_image(img)
+	elif not Settings.real_look():
 		return
-	img.convert(Image.FORMAT_L8)
-	img.generate_mipmaps()
-	var light := ImageTexture.create_from_image(img)
+	var floor_y := Vector2.ONE * float(meta.eye[1]) - LOOK_DEPTH
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if mi.material_override != null:  # the glasses and screens
 			continue
+		var at := model.global_transform.affine_inverse() * mi.global_transform
+		if Settings.real_look():
+			var row := Vector4(at.basis.x.y, at.basis.y.y, at.basis.z.y, at.origin.y)
+			mi.set_instance_shader_parameter("height_row", row)
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
 			var uv2: bool = mi.mesh.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0  # not on the baked atlas
-			if mat == null or mat in skip or not uv2 or mat.next_pass != null:
+			if mat == null or mat in skip or (light != null and not uv2) or mat.next_pass != null:
 				continue
 			if _translucent(mat):  # nothing to darken
 				continue
+			# A cockpit with its shade baked in its fill (the F-15s', the Adir's) takes the look's dark footwell alone.
+			if light == null and (at * mi.get_aabb()).position.y > floor_y.x:
+				continue
 			var pass_mat := _pass(LIGHT_SHADER, mat)
+			pass_mat.set_shader_parameter("floor_y", floor_y)
+			_look_passes.append(pass_mat)
+			if light == null:
+				mat.next_pass = pass_mat
+				continue
 			pass_mat.set_shader_parameter("light", light)
+			if LOOK_TUB.any(func(n): return mat.resource_name.contains(n)):
+				pass_mat.set_shader_parameter("floor_y", Vector2(1e4, 1e3))
 			if mat.albedo_texture != null:
 				pass_mat.set_shader_parameter("sheet", mat.albedo_texture)
 				pass_mat.set_shader_parameter("relief", RELIEF)
+				pass_mat.set_shader_parameter("printed", true)
 			mat.next_pass = pass_mat
 
 
@@ -882,6 +914,8 @@ func _lighting() -> void:
 	if _tinted:  # the plate's own green by day only (cockpit.night is set after setup)
 		(_glass.material_override as StandardMaterial3D).emission_enabled = not cockpit.night
 	var c := Color.BLACK
+	var shown := 0.0 if cockpit.night else RealLook.amount("cockpit")
+	var share := _canopy_share if meta.has("canopy_light") else _canopy_share * shown
 	_backlight_on(cockpit.night)
 	# Unpowered (cockpit.power below 2: Modern IAF's cold jet) every screen is dark, powered at the displays' brightness
 	# (Settings.mfd_brightness: the F-35I's MFD BRT knob); written when either changes (the MFDs below, as every
@@ -960,18 +994,24 @@ func _lighting() -> void:
 	var n := Vector2(_dimmer(F15_FLOOD), lit / labels.size())
 	# Written only when it changed by more than an 8-bit step (the sun's colour moves once a sim second).
 	var same := maxf(maxf(absf(c.r - _lit.r), absf(c.g - _lit.g)), absf(c.b - _lit.b)) <= 1.0 / 255.0
-	if same and g == _gains and n == _night_gains:
+	if same and g == _gains and n == _night_gains and shown == _look:
 		return
+	if shown != _look:
+		_look = shown
+		for p in _look_passes:
+			p.set_shader_parameter("deep", shown)
+		for mat: BaseMaterial3D in _screen_mats if meta.has("light") else []:
+			mat.metallic_specular = lerpf(0.5, LOOK_GLASS, shown)
 	_lit = c
 	_gains = g
 	_night_gains = n
 	if _canopy != null:
-		_canopy.visible = not cockpit.night
+		_canopy.visible = not cockpit.night and share > 0.0
 		if not cockpit.night and _sun != null:
 			_canopy.light_color = _sun.light_color
-			_canopy.light_energy = _sun.light_energy * float(meta.canopy_light[1]) * _canopy_share / CANOPY_FACING
+			_canopy.light_energy = _sun.light_energy * _canopy_fill * share / CANOPY_FACING
 	for mat: BaseMaterial3D in _lit_mats:
-		mat.emission = c * ((g.y if _console_mats.has(mat) else g.x) if cockpit.night else 1.0 - _canopy_share)
+		mat.emission = c * ((g.y if _console_mats.has(mat) else g.x) if cockpit.night else 1.0 - share)
 	for mat: BaseMaterial3D in _glows:
 		var b := (NVIS_BACKLIGHT if green else BACKLIGHT) * BACKLIGHT_ENERGY * (g.w if _console_mats.has(mat) else g.z)
 		_glows[mat].set_shader_parameter("glow", Vector3(b.r, b.g, b.b))

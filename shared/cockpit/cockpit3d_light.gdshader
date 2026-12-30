@@ -12,10 +12,20 @@ uniform sampler2D sheet : hint_default_white, filter_linear_mipmap_anisotropic;
 uniform bool clip = false;
 uniform float strength = 0.85;
 uniform float relief = 0.0;
+// Modern IAF's daylight look (cockpit3d.gd _look_passes): `deep` (0 to 1) of a deeper occlusion, and of the light's
+// falling off toward the floor: whole at floor_y.x (m, the model's height), `floor_k` left at floor_y.y. `height_row`
+// turns a part's vertex into the model's height.
+uniform float deep = 0.0;
+uniform vec2 floor_y = vec2(0.0, -1.0);
+uniform bool printed = false;
+uniform float floor_k = 0.25;
+instance uniform vec4 height_row = vec4(0.0, 1.0, 0.0, 0.0);
+varying float shaded;
 
 varying vec3 sky;  // the light's direction, view space
 
 void vertex() {
+	shaded = mix(1.0, mix(floor_k, 1.0, smoothstep(floor_y.y, floor_y.x, dot(height_row, vec4(VERTEX, 1.0)))), deep);
 	sky = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.5, 0.0)).xyz);  // up and aft (the model's +z)
 }
 
@@ -27,7 +37,10 @@ void fragment() {
 	if (clip && texture(sheet, UV).a < 0.5) {
 		discard;
 	}
-	float k = mix(1.0, texture(light, UV2).r, strength);
+	float open = texture(light, UV2).r;
+	float k = mix(1.0, open, strength) * mix(1.0, smoothstep(0.0, 0.6, open), deep) * shaded;
+	// The sheets print white on black, 50 to 1; paint is some 15 to 1: a dark grey under a white a little less bright.
+	k *= mix(1.0, mix(1.5, 0.85, smoothstep(0.0, 0.6, height(UV))), deep * float(printed));
 	if (relief > 0.0) {
 		// The sheet's u and v directions on the surface (view space), from the screen derivatives.
 		vec3 dp1 = dFdx(VERTEX);

@@ -225,28 +225,31 @@ unchanged. `util/gltf.gd` `detailed()` returns it for `f16_h.gltf` whenever the 
 
 | item | value |
 |---|---|
-| triangles | 62 140: the F-16D's plus the CFTs (352 faces), the nozzle (16 × 13 faces), the seven nose fairings and the four tail-box fairings |
-| textures | as the F-16D's; the livery repainted by the Sufa layer (`sufa.py` `livery`) |
-| file size | 4.45 MB (KTX2) |
+| triangles | 61 688: the F-16D's plus the CFTs (352 faces), the nozzle (16 × 13 faces), the nose fittings and the four tail-box fairings |
+| textures | the paint on its own atlas: colour and relief 4096 px, occlusion / roughness / metal 2048 px; 60 MB in memory for the whole model |
+| file size | 10.5 MB (KTX2) |
 
-The camouflage: on every texel within `SUFA_BODY_X` (1 m) of the centre line (fuselage, CFTs, spine, tail box) the
-colour of the `SUFA_BLOTCHES` polygon its (y, z) lies in, sand outside them (`side_weights`, soft over 2 cm), both
-sides alike; the fin all tan under its art (`fin_art`: polygons, swooshes as centre lines with a width per point,
-the badge's rings). Elsewhere (wings, stabilators) `camo_weights`: three smooth noise fields
-over the airframe's world frame (blotches about `BLOTCH_M` = 1.5 m, 1.3 × longer fore-aft, ragged edges from a warp
-of the coordinates), each texel the colour of the strongest, soft over about 2 cm at an edge, the fields shifted
-until each colour covers a third. `texels` finds each texel's place on the jet (where faces share texels, the face
-whose texel size is nearest the livery's usual wins, not a sliver mapped over a large area), so the pattern runs on
-across parts and UV seams. Before it, the Sufa's `livery` updates the scene, so the moving parts (rudder, flaperons,
-stabilators) are where the rig put them. It covers the texels of the livery's camouflage colours on faces looking up
-or sideways, the CFTs' and the spine's own UV islands (`CFT_UV`, `SP_ISLAND`) and the fin's old markings; texels
-between UV islands take the colour round them. The livery's panel lines and rivets stay (each texel times its
-brightness over the local brightest, as `panel_maps` finds the lines). Both layers' paint is flat: `MATTE` (0.25) is
-added to its roughness, so it shows its own colour and not the sky's.
+The paint (`tools/f16/sufa_paint.py`; docs/f16i.md §8.1): the skin has its own UV atlas in place of FlightGear's
+livery. The camouflage and the small details are flat drawings (SVG, in metres) of the left side, right side, top,
+belly and fin. Each texel of the atlas finds its place on the jet and reads the drawing its face looks toward. Panel
+lines and screws also go into the relief and roughness maps. `python3 tools/f16/sufa_paint.py <dir>` writes the drawings alone.
+The colour texture is stored as BC7, which the graphics card reads as it is, so the lettering stays sharp and the
+larger texture costs no more memory than the smaller uncompressed one.
+
+Cost on the Intel Iris Xe (2026-12-30): with two 600 gal tanks, up close at 1920 × 1080, 0.13 ms less GPU time than the
+model before it (the two shown in turn, 40 pairs), and 19 MB more texture memory in flight, up to 27 MB with both tank sizes in it.
 
 Checks: `tests/godot/test_sufa_model.gd`: with Barak the F-16 is the original or the F-16D as before; with Sufa
 `f16i.glb` loads under both Models settings, keeps every helper of the original within 1 cm, and the player's and
 the AI's F-16s in mission 221 use it; the Arming screen shows the Sufa's art, weights and the F-16's nine boxes.
+
+#### Tried and dropped (2026-12-30)
+
+- **FlightGear's livery repainted, at 2048 px** (the build of 2026-10-29: 846's right side mirrored to the left, our
+  noise pattern on the wings). Result: beside photos it read too orange and yellow, with many small patches and bold
+  lines, and lettering could not be read. Dropped for the factory pattern on our own atlas.
+- **The colour texture as ETC1S**, as the other jets'. Result: Godot loads it uncompressed: 22 MB at 2048 px, which
+  would be 85 MB at 4096 px. Dropped for BC7.
 
 #### Tried and dropped (2026-10-29)
 
@@ -505,7 +508,8 @@ The build is the F-16 base plus one variant layer, in `tools/f16/`:
 | `rig.py` | the entry: loads the base and the layer named by the last argument |
 | `base.py` | the F-16 base: every step below, and the paint tools the layers share (`recolour`, `texels`, `camo_weights`, `skin_bvh`, the FS colours) |
 | `barak.py` | the F-16D Barak layer: the GE F110 nozzle, three spine vents, the Barak's colours (`livery`, constants `BARAK`, `BARAK_Z_CAMO`), the fin as 034's (`fin`, `BARAK_FIN`, §1.6), the matte paint (`MATTE`, as the Sufa's) |
-| `sufa.py` | the F-16I Sufa layer (§1.3, docs/f16i.md §8.1): FlightGear's CFTs and P&W F100 nozzle, two taller spine vents, the nose and tail-box fairings (`nose_fairings`), 846's paint and markings (`livery`), the matte paint (`MATTE`) |
+| `sufa.py` | the F-16I Sufa layer (§1.3, docs/f16i.md §8.1): FlightGear's CFTs and P&W F100 nozzle, two taller spine vents, the nose and tail-box fairings (`nose_fairings`), 846's fin art (`fin_art`) |
+| `sufa_paint.py` | the Sufa's paint: the camouflage, colours and small details as drawings, the UV atlas and its maps (§1.3) |
 
 The air intake's duct and the fan (`base.py` `duct`) have their own material on both jets: a warm off-white, as
 on photos of F-16 intakes[^f16duct-denmark][^f16duct-hill], its occlusion the sky's light left at each depth behind
@@ -556,7 +560,7 @@ The steps:
    fuselage side to the tip rail, 0.53 m across. Under the left wing it mirrors the livery's own roundel under the
    right wing. A ray cast onto the skin finds each position's texels. Photographs: SOURCES.md, change 8;
 9. paints the livery by the layer's `livery`. The Barak's (`barak.py`, constants `BARAK`, `BARAK_Z_CAMO`; the
-   Sufa's in `sufa.py`, §1.3): FlightGear's brown, sand and pale green become the tan, sand and grey-green measured on
+   Sufa has its own paint, `sufa_paint.py`, §1.3): FlightGear's brown, sand and pale green become the tan, sand and grey-green measured on
    photographs of IAF F-16Ds (§1.2, "The colours against photographs"); its pale green is nearly its grey, so above the strakes (0.15 m) and on faces
    looking up both become the green, and underneath the grey stays FS 36375. The stabilators' tops, grey in the
    livery, get our camouflage pattern (`camo_weights`) in the same colours;
@@ -606,7 +610,7 @@ authors and changes in `SOURCES.md` there). They show on every jet that carries 
 | MK-83L, MK-84L | MK-83 / MK-84 with the GBU-12's Paveway II kits (a GBU-16 / GBU-10 look; inferred) | 6 002, 6 050 |
 | CBU-87, CBU-97 | CBU-87 (simplified from 23 500) | 4 890 |
 | 2700LB, 2100LB (the F-16's tanks) | 370 gal, 300 gal tanks in the IAF livery's paint, greyed to the IAF tanks' grey (`PAINT_TANK`) | 2 102, 2 014 |
-| 4006LB (Modern IAF's 600 US gal tank, `weapons/sufa/f16ftk600_m.gltf`) | 600 gal tank (5.736 m by 0.830 m) at the real 6.058 m by 0.828 m, in the tanks' grey | 2 086 |
+| 4006LB (Modern IAF's 600 US gal tank, `weapons/sufa/f16ftk600_m.gltf`) | 600 gal tank (5.736 m by 0.830 m) at the real 6.058 m by 0.828 m, painted by `tools/stores/tank_paint.py` (as is Modern IAF's 370 gal tank, `f16ftk370.glb`; the 1998 game keeps `f16ftk.glb`) | 2 086 |
 | 2002LB (Modern IAF's 300 US gal centreline tank, `weapons/sufa/f16ftk300_m.gltf`) | 300 gal tank at FlightGear's own size (4.515 m by 0.918 m by 0.594 m) and origin, in the tanks' grey | 2 014 |
 | ECM | AN/ALQ-131 | 1 284 |
 | FLIR | AN/AAQ-13 (LANTIRN) | 938 |

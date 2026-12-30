@@ -136,19 +136,34 @@ Made by `tools/f16/rig.py ... sufa`, the F-16 base with the Sufa layer (`tools/f
 | `Models/nozzle-section.ac`, `nozzle-section.png` | the P&W F100 nozzle: 16 sections round the axis, as `nozzle.xml` places them |
 
 1. The GE nozzle replaced by the P&W nozzle (F-16.xml's `PW_nozzle`, 4.617 m aft), its plates at rest.
-2. The CFTs added and stretched with the fuselage for two seats, with their own UVs (an unpainted part of the
-   livery).
-3. The livery (the same FlightGear IAF livery) repainted by the script as F-16I 846 of 201 Squadron: its underside
-   grey and radome recoloured to FS 36375 / 36270; the upper surfaces and the CFTs repainted in 846's sand, tan and
-   green (measured in its photographs), on the fuselage, CFTs, spine and tail box in 846's blotches (polygons we
-   traced from the photos), on the wings in our own noise pattern; the livery's panel lines kept; 101 Squadron's
-   fin art (skull, badge, red disc, stripes) and number painted over; the fin tan with our own drawing of 201 Squadron's art
-   (sand band, blue and orange swooshes, swift, round badge). The tail number is not in the model: the game draws
-   each jet's in our own digits (`tools/f16/digits.py`, `../tail_digits.png`; docs/aircraft-models.md §1.6).
-   References, not copied (no pixel is in the model): F-16I 846 in flight, 10 January 2025, by the IDF
-   Spokesperson's Unit (CC BY-SA 3.0,
-   https://commons.wikimedia.org/wiki/File:Israeli_attacks_on_Yemen,_January_2025._III.jpg, ._IV.jpg and
-   ._V.jpg); F-16I 851 (same set, ._VI.jpg) for the colours in a second light.
+2. The CFTs added and stretched with the fuselage for two seats.
+3. The skin given its own UV atlas and painted by the script (`tools/f16/sufa_paint.py`): the F-16I's camouflage, its
+   small details and stencils, our own drawings; FlightGear's panel lines kept where they fit the photos. The fin
+   carries our drawing of 201 Squadron's art. The tail number is not in the model: the game draws each jet's in our
+   own digits (`tools/f16/digits.py`, `../tail_digits.png`; docs/aircraft-models.md §1.6). References, not copied (no
+   pixel is in the model):
+   - 407 in flight, by Major Ofer, Israeli Air Force (CC BY 4.0,
+     https://commons.wikimedia.org/wiki/File:IAF-F-16I-2016-12-13.jpg);
+   - 421 at Red Flag, by Master Sergeant Kevin J. Gruenwald, U.S. Air Force (public domain,
+     https://commons.wikimedia.org/wiki/File:Israeli_F-16s_at_Red_Flag.jpg);
+   - 469 by Tomás Del Coro (CC BY-SA 2.0,
+     https://commons.wikimedia.org/wiki/File:Israeli_Air_Force_F-16I_469_Tayeset_119_%28IDFAF%29_%22Bat_%28Ha%27_Atalef%29%22_%2828649997154%29.jpg);
+   - 882 and 871 by KGyST (CC BY 3.0, https://commons.wikimedia.org/wiki/File:F-16I_Soufa_1.jpg and
+     https://commons.wikimedia.org/wiki/File:F-16I_Soufa_2.jpg);
+   - 846 in flight by the IDF Spokesperson's Unit (CC BY-SA 3.0,
+     https://commons.wikimedia.org/wiki/File:Israeli_attacks_on_Yemen,_January_2025._III.jpg, ._IV.jpg and
+     ._V.jpg);
+   - 851 parked by MathKnight and Zachi Evenor (CC BY 4.0,
+     https://commons.wikimedia.org/wiki/File:IAF-F-16I-Sufa--Independence-Day-2017-Tel-Nof-IZE-182.jpg);
+   - the nose and its stencils close up by the Israel Defense Forces (CC BY 2.0,
+     https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_First_Female_Pilot_to_Fly_F-16I_%28Sufa%29_Aircraft_%282%29.jpg);
+   - 893's nose by Amit Agronov (CC BY-SA 3.0,
+     https://commons.wikimedia.org/wiki/File:Aviad_Dagan%2C_May_2021._VIII.jpg);
+   - 869 parked by the IDF Spokesperson's Unit (CC BY-SA 3.0,
+     https://commons.wikimedia.org/wiki/File:Israeli_attacks_on_Yemen%2C_January_2025._XIV.jpg);
+   - 462 from below by Mussi Katz (CC0, https://commons.wikimedia.org/wiki/File:IAF_F-16_%2850758979212%29.jpg);
+   - 833 from behind by Nehemia Gershuni-Aylho (CC BY-SA 3.0,
+     https://commons.wikimedia.org/wiki/File:F-16I_Afterburner.jpg).
 4. Our own nose fairings (meshes made by the script): the AIFF antenna row ahead of the windscreen and a sensor
    blister on each side of the nose. References, not copied: F-16I noses by the IDF Spokesperson's Unit (CC BY-SA
    3.0, https://commons.wikimedia.org/wiki/File:Aviad_Dagan,_May_2021._VIII.jpg and

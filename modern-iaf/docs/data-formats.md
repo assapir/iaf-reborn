@@ -175,7 +175,7 @@ count in kg: each tank adds 1120 kg of fuel, not the original's pounds number as
 
 The AIM-9M's and the tank's `model` are the original's file names (`weapons/aim9/aim9_m.gltf`,
 `weapons/f16ftk/f16ftk_m.gltf`), which Models: Detailed draws as ours (`shared/extra/models/stores/aim9.glb`,
-`f16ftk.glb`, FlightGear's AIM-9 and 370G tank, aircraft-models.md §5). Without the install a store hangs by its own
+`f16ftk370.glb`, FlightGear's AIM-9 and 370G tank, aircraft-models.md §5). Without the install a store hangs by its own
 origin (`player_weapons.gd` `_pilon_of`). The sim's F-16 descriptor (`iaf-sim own`) puts the four stations where those
 origins go on our model (`sim.rs` `F16_SIM_STATIONS`): the model's own helpers are the original's, which held the
 AIM-9 about a missile diameter above and outboard of our rails and the tank's top inside the wing.

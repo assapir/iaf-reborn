@@ -31,6 +31,17 @@ uniform float rough2_mean = 0.5;
 uniform float rough2_mid = 0.9;
 uniform float dark_below = 0.16;  // texel brightness below which the gear is rubber
 
+// Modern IAF's jets (model_detail.gd dressed()): the contact shade baked on UV2.x, and the material's own metal, normal
+// and occlusion (R) / roughness (G) / metal (B) maps.
+#ifdef JET
+uniform bool baked_ao = false;
+uniform float own_metal = 0.0;
+uniform bool has_maps = false;
+uniform float map_ao = 0.0;
+uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#endif
+
 // Rain (terrain/weather.gd, docs/rendering.md §10): a wet film, darker and smoother up close; 0 = dry.
 global uniform float rain_wet;
 
@@ -65,6 +76,22 @@ void fragment() {
 	ALBEDO = c.rgb;
 	ROUGHNESS = roughness;
 	SPECULAR = specular;
+	float rough_own = rough_mid;
+#ifdef JET
+	METALLIC = own_metal;
+	if (has_maps) {
+		vec3 orm = texture(orm_tex, UV).rgb;
+		ROUGHNESS *= orm.g;
+		METALLIC *= orm.b;
+		rough_own = ROUGHNESS;
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+		AO = mix(1.0, orm.r, map_ao);
+	}
+	if (baked_ao) {
+		AO = min(AO, mix(0.2, 1.0, UV2.x));  // the sheet's own occlusion is the same shade, not a second one
+	}
+	AO_LIGHT_AFFECT = 0.25;
+#endif
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 	float f = 1.0 - smoothstep(fade_near, fade_far, length(VERTEX));
@@ -74,9 +101,12 @@ void fragment() {
 		w /= w.x + w.y + w.z;
 		vec3 dn;
 		vec4 d = tri(pack, obj_pos / tile_m, w, n, normal_strength, dn);
-		float r = clamp(rough_mid + (d.r - rough_mean) * rough_var, 0.05, 1.0);
+		float r = clamp(rough_own + (d.r - rough_mean) * rough_var, 0.05, 1.0);
 		float m = metallic;
 		float tint = 1.0 + (d.b - 0.5) * 2.0 * tint_strength;
+#ifdef JET
+		m = METALLIC;
+#endif
 		float rub = gear ? 1.0 - smoothstep(dark_below * 0.7, dark_below, dot(c.rgb, vec3(0.299, 0.587, 0.114))) : 0.0;
 		if (rub > 0.0) {
 			vec3 dn2;
@@ -87,8 +117,8 @@ void fragment() {
 			tint = mix(tint, 1.0 + (d2.b - 0.5) * 1.2, rub);
 		}
 		ALBEDO *= mix(1.0, tint, f);
-		ROUGHNESS = mix(roughness, r, f);
-		METALLIC = m * f;
+		ROUGHNESS = mix(ROUGHNESS, r, f);
+		METALLIC = mix(METALLIC, m, f);
 		vec3 vn = normalize(mat3(VIEW_MATRIX) * normalize(MODEL_NORMAL_MATRIX * dn));
 		vn = FRONT_FACING ? vn : -vn;
 		NORMAL = normalize(mix(NORMAL, vn, f));

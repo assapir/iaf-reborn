@@ -13,6 +13,7 @@ extends Node3D
 
 const NightLights := preload("res://shared/terrain/night_lights.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
+const RealLook := preload("res://shared/util/real_look.gd")
 const TailNumber := preload("res://shared/aircraft/tail_number.gd")
 const NEXT := -1  # create()'s `tail`: the next other jet's number in this flight
 
@@ -602,6 +603,7 @@ func setup(gltf_scene: Node3D, descriptor: Dictionary, type := -1, on_ground := 
 	if OS.get_environment("IAF_AI_CHECK") == "1":
 		_old = load("res://../tests/godot/ai_oracle.gd").OldModel.new(type_code, on_ground)
 	_apply()
+	RealLook.dress(scene)
 	# Ours (Extras > Night lights = Detailed): navigation lights and a strobe (after _apply: the chute is hidden).
 	if NightLights.detailed():
 		var strobe := NightLights.add_nav_lights(self)
