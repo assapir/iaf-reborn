@@ -431,9 +431,10 @@ give where and how tall; `tree_rows` (crates/iaf-avionics/src/scenery.rs) adds a
 
 **With the foliage textures** (the normal case; setup's `textures` step makes them):
 
-- **Textures:** setup downloads four CC0 ambientCG materials (`TREE_TEXTURES` in crates/iaf-tools/src/thirdparty.rs,
-  docs/credits.md) and composes them (`crates/iaf-tools/src/foliage.rs`) into a texture array of 1024² layers with
-  every mip level, BC3, in `assets/thirdparty/ambientcg/trees/` (5.6 MB of video memory):
+- **Textures:** setup downloads four CC0 ambientCG materials, from our server or else from ambientCG (`TREE_TEXTURES` in
+  crates/iaf-tools/src/thirdparty.rs, docs/credits.md) and composes them (`crates/iaf-tools/src/foliage.rs`) into a
+  texture array of 1024² layers with every mip level, BC3, in `assets/thirdparty/ambientcg/trees/` (5.6 MB of video
+  memory):
 
   | Layer | Made from | What |
   |---|---|---|

@@ -263,9 +263,9 @@ coast at 150 m and 1500 m), `glint150_*` and `glint1500_*` (towards the sun over
 ### 1.4 Ground textures
 
 The ambientCG choice puts real ground textures under the jet. They are CC0 (public domain) photo-scanned materials from
-ambientCG[^ambientcg]. The repo holds none of them: setup's optional `textures` step downloads them (docs/setup.md).
-Without them the row's ambientCG choice is greyed out, cannot be picked and reads "Not downloaded" (run `./setup`
-again online); a saved ambientCG then loads as Original, so the switch is never half on.
+ambientCG[^ambientcg]. The repo holds none of them: setup's optional `textures` step downloads them, from our server or
+else from ambientCG (docs/setup.md). Without them the row's ambientCG choice is greyed out, cannot be picked and reads
+"Not downloaded" (run `./setup` again online); a saved ambientCG then loads as Original, so the switch is never half on.
 
 | layer | material | real size of one repeat | used for |
 |---|---|---|---|
