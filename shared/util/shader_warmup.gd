@@ -202,7 +202,7 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 
 
 ## The kinds of 2D drawing the first pages have not used (the briefing map's fills, lines and smooth lines), drawn clear
-## before the warm-up's queue: a mission page opened first behind the queue waited 13 s in one frame for their pipelines.
+## before the warm-up's queue: a mission page first opened behind it waited 13 s in one frame for their pipelines.
 static func _draw_strokes() -> Node2D:
 	var n := Node2D.new()
 	n.name = "ShaderWarmUpStrokes"
