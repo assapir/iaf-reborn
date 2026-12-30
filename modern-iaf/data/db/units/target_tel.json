@@ -5,6 +5,7 @@
   "label": "Missile launcher",
   "class": "vehicle",
   "type": -1,
+  "wreck": "vehicle",
   "model": "res://shared/extra/models/emad_tel/emad_tel.glb",
   "scale": 1.0,
   "radius_m": 10.75,

@@ -5,6 +5,7 @@
   "label": "Ural-4320",
   "class": "vehicle",
   "type": -1,
+  "wreck": "vehicle",
   "model": "res://shared/extra/models/ural4320/ural4320.glb",
   "scale": 1.0,
   "radius_m": 3.68,

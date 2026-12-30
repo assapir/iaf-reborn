@@ -5,6 +5,7 @@
   "label": "T-72",
   "class": "vehicle",
   "type": -1,
+  "wreck": "vehicle",
   "model": "res://shared/extra/models/t72/t72.glb",
   "scale": 1.0,
   "radius_m": 3.4,

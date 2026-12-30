@@ -5,6 +5,7 @@
   "label": "MiG-29 hulk",
   "class": "vehicle",
   "type": -1,
+  "wreck": "aircraft",
   "model": "res://shared/extra/models/mig29_hulk/mig29_hulk.glb",
   "scale": 1.0,
   "radius_m": 5.68,

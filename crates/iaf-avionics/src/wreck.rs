@@ -24,6 +24,22 @@ pub enum Kind {
     Aircraft,
     Building,
     Ship,
+    /// A cloth target between two poles (the range's strafe panel).
+    Panel,
+}
+
+impl Kind {
+    /// The kind named in a unit's record (its `wreck`, modern-iaf/docs/data-formats.md §3).
+    pub fn named(name: &str) -> Option<Kind> {
+        Some(match name {
+            "vehicle" => Kind::Vehicle,
+            "aircraft" => Kind::Aircraft,
+            "building" => Kind::Building,
+            "ship" => Kind::Ship,
+            "panel" => Kind::Panel,
+            _ => return None,
+        })
+    }
 }
 
 /// One surface of a model in the unit's frame: its triangles from the finest to the coarsest set.
@@ -111,21 +127,6 @@ pub(crate) fn bounds<'a>(v: impl Iterator<Item = &'a P3>) -> (P3, P3) {
         }
     }
     (lo, hi)
-}
-
-/// The kind of a ground unit by its model's shape: a ship by its class, an aircraft by the caller's word, else a
-/// building when it stands over 9 m wide both ways at the ground (a radar on its outriggers does not) and is no mast.
-pub fn kind_of(surfaces: &[Surface], ship: bool, aircraft: bool) -> Kind {
-    if ship {
-        return Kind::Ship;
-    }
-    if aircraft {
-        return Kind::Aircraft;
-    }
-    let (lo, hi) = bounds(surfaces.iter().flat_map(|s| &s.v).filter(|p| p[1] < 1.5));
-    let top = bounds(surfaces.iter().flat_map(|s| &s.v)).1[1];
-    let (w, l) = (hi[0] - lo[0], hi[2] - lo[2]);
-    if w.min(l) > 9.0 && top < 1.2 * w.max(l) { Kind::Building } else { Kind::Vehicle }
 }
 
 /// The whole model as one mesh, its paint by vertex.
@@ -304,6 +305,13 @@ pub fn break_up(surfaces: &[Surface], kind: Kind, seed: u64) -> Wreck {
     let (lo, hi) = bounds(s.v.iter());
     let size = sub(hi, lo);
     let extent = size[0].max(size[2]);
+    if kind == Kind::Panel {
+        s.cut(0.5);
+        let mut w = fallen_panel(&s, seed);
+        w.radius = 0.5 * extent;
+        finish(&mut w, &s.n);
+        return w;
+    }
     s.cut((extent / 22.0).max(0.45));
     let r = |k: i32| hash(k, 7, 13, seed);
     let mut w = match kind {
@@ -578,12 +586,75 @@ fn burnt_jet(s: &Soup, lo: P3, hi: P3, seed: u64) -> Wreck {
     Wreck { v, colour, lods, ..Default::default() }
 }
 
+/// The strafe panel's cloth, orange middle, wood and earth (linear, by eye).
+const CLOTH: P3 = [0.5, 0.48, 0.41];
+const ORANGE: P3 = [0.65, 0.08, 0.02];
+const WOOD: P3 = [0.11, 0.07, 0.04];
+const EARTH: P3 = [0.3, 0.2, 0.1];
+
+/// A strafe panel shot down: the poles and the torn cloth flat on the ground, fallen the way they lean (away from the
+/// shooter, along −Z), the cables slack, the earth berm before its foot as it was. Nothing burns.
+fn fallen_panel(s: &Soup, seed: u64) -> Wreck {
+    // The poles lean back 12 degrees and the cloth hangs between them (tools/enemy_models/range.py): how far before
+    // that plane a point is, the cloth's own billow within 0.7 m.
+    let (sin, cos) = 12f32.to_radians().sin_cos();
+    let before = |p: P3| p[2] * cos + p[1] * sin;
+    let stays = |p: P3| p[1] < 1.0 && p[2].abs() > 1.5;
+    let cloth = |p: P3| p[1] > 1.2 && p[0].abs() < 8.1 && before(p).abs() < 0.7;
+    let r = |k: i32| hash(k, 23, 11, seed);
+    let holes: Vec<(P3, f32)> =
+        (0..7).map(|k| ([15.0 * r(3 * k) - 7.5, 1.5 + 6.5 * r(3 * k + 1), 0.0], 0.5 + 0.9 * r(3 * k + 2))).collect();
+    let skew = 0.3 * (r(90) - 0.5);
+    let fall = |p: P3| {
+        if stays(p) || p[1] <= 0.0 {
+            return p;
+        }
+        // Laid along the ground by its length up the pole; a pole keeps its thickness, the cloth lies in folds.
+        let d = before(p);
+        let thick = if d.abs() < 0.7 { d.clamp(-0.17, 0.17) } else { -0.12 };
+        let fold = if cloth(p) { 0.14 * (noise(mul(p, 1.3), seed) + 1.0) } else { 0.0 };
+        let along = p[2] - p[1] * (1.0 / cos - sin / cos);
+        let low = smooth(0.0, 0.6, p[1]);
+        [p[0] + skew * p[1], p[1] * (1.0 - low) + (0.2 + thick + fold) * low, along]
+    };
+    let paint = |p: P3| {
+        if cloth(p) {
+            if p[0].abs() < 1.5 && (p[1] - 4.9).abs() < 1.5 { ORANGE } else { CLOTH }
+        } else if p[1] < 1.0 && p[2] > 1.5 {
+            EARTH
+        } else {
+            WOOD
+        }
+    };
+    let torn = |t: &[u32; 3]| {
+        t.iter().all(|i| {
+            let p = s.v[*i as usize];
+            let gap =
+                |(c, r): &(P3, f32)| (p[0] - c[0]).hypot(p[1] - c[1]) < r * (1.0 + 0.6 * noise(mul(p, 2.1), seed ^ 3));
+            cloth(p) && holes.iter().any(gap)
+        })
+    };
+    let lods = s.lods.iter().map(|l| l.as_chunks::<3>().0.iter().filter(|t| !torn(t)).flatten().copied().collect());
+    let colour = s.v.iter().map(|p| {
+        let c = paint(*p);
+        [c[0], c[1], c[2], 0.0]
+    });
+    Wreck {
+        v: s.v.iter().map(|p| fall(*p)).collect(),
+        colour: colour.collect(),
+        lods: lods.collect(),
+        ..Default::default()
+    }
+}
+
 /// What the bomb hit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ground {
     Soil,
     Runway,
     Roof,
+    /// Under a wreck that did not burn: nothing is drawn, only a crater there is filled.
+    Bare,
 }
 
 /// The crater of `kg` of explosive: [rim radius, depth, the scorched and strewn ground's radius] (m; docs: a Mk 84's
@@ -595,6 +666,7 @@ pub fn crater(kg: f64, ground: Ground) -> [f64; 3] {
         Ground::Soil => [r, 0.6 * r, 2.9 * r],
         Ground::Runway => [0.78 * r, 0.2 * r, 2.2 * r],
         Ground::Roof => [0.0, 0.0, 0.8 * r],
+        Ground::Bare => [0.0; 3],
     }
 }
 
@@ -641,7 +713,8 @@ impl Fire {
         let cut = self.cut.map_or(1.0, |c| (1.0 - (now - c) / CUT_S).clamp(0.0, 1.0));
         let out = self.cut.map_or(FLAMES_S, |c| (c - self.born).min(FLAMES_S));
         let sunk = if self.ship { (t / SINK_S).min(1.0).powf(1.6) } else { 0.0 };
-        let dry = 1.0 - (sunk * 1.6).min(1.0);
+        // What has nothing to burn (a strafe panel, a team's launcher) is cold.
+        let dry = if self.points.is_empty() { 0.0 } else { 1.0 - (sunk * 1.6).min(1.0) };
         let flames = (1.0 - (t - FLAMES_S) / (FLAMES_OUT_S - FLAMES_S)).clamp(0.0, 1.0) * cut * dry;
         let smoke = (1.0 - (t - FLAMES_OUT_S) / (SMOKE_OUT_S - FLAMES_OUT_S)).clamp(0.0, 1.0) * cut * dry;
         Look {
@@ -821,7 +894,7 @@ impl Marks {
         self.list.drain(..over);
     }
 
-    /// Whether a wreck stands over the crater `m`: its burnt earth (a mark with no rim, a little wider than the wreck)
+    /// Whether a wreck stands over the crater `m`: its mark (burnt or bare earth, no rim, a little wider than the wreck)
     /// reaches in. The hole is drawn in the ground's picture only, so a wreck would hang over it: it is drawn filled.
     fn under_wreck(&self, m: &Mark) -> bool {
         let mut burnt = self.list.iter().filter(|s| s.rim == 0.0 && s.ground != Ground::Roof);
@@ -838,6 +911,7 @@ impl Marks {
                 Ground::Soil => 0.0,
                 Ground::Runway => 1.0,
                 Ground::Roof => 2.0,
+                Ground::Bare => continue,
             };
             for p in &m.v {
                 out.v.push([(p[0] - from[0]) as f32, (p[2] - from[2]) as f32, (from[1] - p[1]) as f32]);
@@ -894,7 +968,6 @@ pub(crate) mod tests {
     fn a_vehicle_loses_wheels_and_height() {
         for seed in 0..20 {
             let m = truck();
-            assert_eq!(kind_of(&m, false, false), Kind::Vehicle);
             let w = break_up(&m, Kind::Vehicle, seed);
             assert_eq!(w.wheels[0], 8, "every wheel found");
             assert!(w.wheels[1] < 8);
@@ -908,13 +981,68 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_mast_and_an_outrigger_are_no_building() {
+    fn a_mast_falls() {
         let mast = [boxed([-6.0, 0.0, -7.0], [6.0, 0.5, 7.0]), boxed([-0.5, 0.5, -0.5], [0.5, 25.0, 0.5])];
-        assert_eq!(kind_of(&mast, false, false), Kind::Vehicle);
         let hi = bounds(break_up(&mast, Kind::Vehicle, 3).v.iter()).1;
         assert!(hi[1] < 12.0, "the mast is down: {hi:?}");
-        let radar = [boxed([-3.5, 0.0, -6.0], [3.5, 4.0, 6.0])];
-        assert_eq!(kind_of(&radar, false, false), Kind::Vehicle);
+    }
+
+    /// Every ground target of the data becomes what it is: its record names it, whatever its size.
+    #[test]
+    fn every_ground_target_by_its_record() {
+        let want = [
+            ("target_af_command", Kind::Building),
+            ("target_barge", Kind::Ship),
+            ("target_building", Kind::Building),
+            ("target_f16", Kind::Aircraft),
+            ("target_mig29", Kind::Aircraft),
+            ("target_plant", Kind::Building),
+            ("target_plant_isfahan", Kind::Building),
+            ("target_plant_khojir", Kind::Building),
+            ("target_radar", Kind::Vehicle),
+            ("target_shelter", Kind::Building),
+            ("target_sled", Kind::Vehicle),
+            ("target_strafe", Kind::Panel),
+            ("target_t72", Kind::Vehicle),
+            ("target_tel", Kind::Vehicle),
+            ("target_ural", Kind::Vehicle),
+        ];
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../modern-iaf/data/db/units");
+        let mut got = Vec::new();
+        for file in std::fs::read_dir(dir).unwrap() {
+            let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+            let rec: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let id = rec["id"].as_str().unwrap().to_string();
+            if matches!(rec["class"].as_str(), Some("vehicle" | "ship")) {
+                let kind = rec["wreck"].as_str().and_then(Kind::named);
+                got.push((id.clone(), kind.unwrap_or_else(|| panic!("{id}: its record names no wreck"))));
+            }
+        }
+        got.sort_by(|a, b| a.0.cmp(&b.0));
+        assert_eq!(got, want.map(|(id, k)| (id.to_string(), k)));
+    }
+
+    /// A strafe panel as range.py builds it: two leaning poles, the cloth, the berm on the shooter's side.
+    #[test]
+    fn a_strafe_panel_falls_and_burns_not() {
+        let lean = |mut s: Surface| {
+            s.v.iter_mut().for_each(|p| p[2] -= p[1] * 12f32.to_radians().tan());
+            s
+        };
+        let berm = boxed([-9.5, 0.0, 2.1], [9.5, 0.8, 4.4]);
+        let mut m = vec![berm, lean(boxed([-8.0, 1.4, -0.02], [8.0, 8.4, 0.02]))];
+        m.extend([-10.7f32, 10.7].map(|x| lean(boxed([x - 0.17, 0.0, -0.17], [x + 0.17, 9.5, 0.17]))));
+        for seed in 0..20 {
+            let w = break_up(&m, Kind::Panel, seed);
+            let (lo, hi) = bounds(w.v.iter());
+            assert!(lo[1] >= 0.0 && hi[1] < 0.95, "flat on the ground: {lo:?} {hi:?}");
+            assert!((-10.5..-9.0).contains(&lo[2]), "away from the shooter, a pole's length: {lo:?}");
+            assert!((hi[2] - 4.4).abs() < 0.01, "the berm stands: {hi:?}");
+            assert!(w.fires.is_empty() && w.colour.iter().all(|c| c[3] == 0.0), "no fire");
+        }
+        let mut f = Field::default();
+        f.add(1, 0.0, false, 13.0, vec![]);
+        assert_eq!((f.burning(1.0), f.step(1.0).0[0].1.heat), (0, 0.0));
     }
 
     #[test]
@@ -1005,6 +1133,12 @@ pub(crate) mod tests {
     #[test]
     fn a_wreck_stands_over_no_hole() {
         let soil = |x: f64, shape| Mark::new([x, 0.0, 0.0], shape, Ground::Soil, 0.0, 0.0);
+        let bare = Mark::new([0.0; 3], [0.0, 0.0, 13.0], Ground::Bare, 0.0, 0.0);
+        let mut panel = Marks::default();
+        panel.add(bare, |_, _| None);
+        assert!(panel.mesh([0.0; 3]).v.is_empty(), "nothing is drawn under a wreck that did not burn");
+        panel.add(soil(3.0, crater(89.0, Ground::Soil)), |_, _| None);
+        assert_eq!(panel.mesh([0.0; 3]).shape[1], 0.0, "but a crater there is filled");
         let mut m = Marks::default();
         m.add(soil(0.0, crater(89.0, Ground::Soil)), |_, _| None);
         m.add(soil(100.0, crater(89.0, Ground::Soil)), |_, _| None);

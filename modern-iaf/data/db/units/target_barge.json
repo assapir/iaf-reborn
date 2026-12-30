@@ -5,6 +5,7 @@
   "label": "Target barge",
   "class": "ship",
   "type": -1,
+  "wreck": "ship",
   "model": "res://shared/extra/models/target_barge/target_barge.glb",
   "scale": 1.0,
   "radius_m": 15.0,

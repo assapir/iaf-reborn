@@ -69,6 +69,7 @@ and up by their key ([cockpit.md](cockpit.md) §5.5).
 | `model`, `scale` | the model under `assets/converted/objects/` (empty: none) and its drawn scale (1 = true size) |
 | `radius_m` | the unit's radius; the blast rules take half of it (docs/damage.md §2.1) |
 | `strength` | hit points on our damage scale (§6) |
+| `wreck` | a ground target's: what it becomes when destroyed, `vehicle`, `aircraft`, `building`, `panel` or `ship` ([weapons.md](weapons.md) §2.1) |
 | `tail` | a flyable jet's tail number: the number painted on its model, so every screen shows the jet the player sees (the user, 2026-11-13, A31): the Sufa 846, the Barak 034, the Adir 937 (until 2026-11-13 482, 034 and 921, real jets of the units' squadrons from public photos; the Barak 547 until 2026-11-19); shown in the front end's subtitle, the Hangar's card, the Arming page ([front-end.md](front-end.md) §4); needs a source. The squadron shown with it is the one whose art the jet wears, 201, 109 and 116, from the base file's `squadrons` (airbases.md §3; 253, 109 and 140 before 2026-11-13; the Barak's 101 until 2026-11-19) |
 | `max_takeoff_kg` | a flyable jet's maximum take-off weight, against which the briefing's Arming page weighs the take-off ([front-end.md](front-end.md) §10); needs a source |
 | `loadout` | weapon id → count for the gun, chaff and flare stations (9–11); a unit with an `airframe` must give its gun rounds, the count the sim's gun fires down to empty ([weapons.md](weapons.md) §1) |

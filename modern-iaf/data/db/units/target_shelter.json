@@ -5,6 +5,7 @@
   "label": "Aircraft shelter",
   "class": "vehicle",
   "type": -1,
+  "wreck": "building",
   "model": "res://shared/extra/models/hardened_shelter/hardened_shelter.glb",
   "scale": 1.0,
   "radius_m": 9.75,

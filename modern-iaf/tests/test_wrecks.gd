@@ -49,6 +49,12 @@ func run() -> void:
 	var wrecks: Node = tv.wrecks
 	check(wrecks != null and wrecks.counts() == Vector3i.ZERO, "no wreck at the start")
 
+	# A strafe panel alone falls and marks nothing on the ground.
+	var first := _unit("target_strafe", at + Vector3(0, 200, 0))
+	rt.apply_damage(first, 1.0e6, "gun", me)
+	check(first.has("wreck") and wrecks._marks == null, "a strafe panel shot down burns no ground")
+	wrecks._remove(first.wreck)
+
 	# Hit fatally, not blown up; then hit again.
 	var hit := _unit("target_ural", at)
 	var full := _unit("target_ural", at + Vector3(60, 0, 0))
@@ -75,9 +81,23 @@ func run() -> void:
 	# A parked jet, a building, a launcher.
 	var jet := _unit("target_f16", at + Vector3(120, 0, 0))
 	var house := _unit("target_building", at + Vector3(300, 0, 0))
-	for e in [jet, house]:
+	var mig := _unit("target_mig29", at + Vector3(150, 0, 0))
+	var panel := _unit("target_strafe", at + Vector3(200, 0, 0))
+	for e in [jet, mig, house, panel]:
 		rt.apply_damage(e, 1.0e6, "bomb", me)
 		check(e.has("wreck") and wrecks.wrecks.has(e.wreck), "%s leaves a wreck" % e.name)
+		var masonry: float = wrecks.wrecks[e.wreck].node.get_instance_shader_parameter("masonry")
+		check((masonry > 0.5) == (e == house), "only the building becomes a ruin: %s" % e.name)
+	check(wrecks.wrecks[panel.wreck].height < 3.0, "the strafe panel lies: %.1f m" % wrecks.wrecks[panel.wreck].height)
+	check(wrecks.wrecks[panel.wreck].light == null, "and burns not")
+	# The mission's own targets, which its file places and not convoys.gd, break by their records too.
+	for unit in ["target_f16", "target_mig29", "target_sled"]:
+		var own: Array = rt.entities.values().filter(func(e): return e.get("unit", "") == unit and not e.has("wreck"))
+		check(not own.is_empty(), "the mission has a %s" % unit)
+		rt.apply_damage(own[0], 1.0e6, "bomb", me)
+		var want := "vehicle" if unit == "target_sled" else "aircraft"
+		var got: String = wrecks.wrecks[own[0].wreck].kind if own[0].has("wreck") else "none"
+		check(got == want, "the mission's %s: %s" % [unit, got])
 	var ad: Node = load("res://shared/ai/air_defence.gd").of(tv)
 	var site: Array = ad.spawn("tor", at + Vector3(0, 600, 0), 0.0)
 	rt.apply_damage(site[0], float(site[0].strength) * 0.9, "bomb", me)

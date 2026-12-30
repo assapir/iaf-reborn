@@ -70,15 +70,15 @@ fn surface(d: &VarDictionary, ranks: &[usize]) -> Option<Surface> {
 impl IafWreck {
     /// The wreck of the model `surfaces` ({v, n, xf (to the unit's frame), colour, net (only a
     /// see-through texture's), lods: its index arrays, the finest
-    /// first}), of a ship or an aircraft by the caller's word: {arrays, lods (ArrayMesh.add_surface_from_arrays's two),
+    /// first}), which breaks as `kind` (`Kind::named`; a vehicle when unknown): {arrays, lods (ArrayMesh.add_surface_from_arrays's two),
     /// fires (its burning points), radius, building}; {} without a triangle.
     #[func]
-    fn build(surfaces: VarArray, ship: bool, aircraft: bool, seed: i64) -> VarDictionary {
+    fn build(surfaces: VarArray, kind: GString, seed: i64) -> VarDictionary {
         let given: Vec<VarDictionary> = surfaces.iter_shared().filter_map(|d| d.try_to().ok()).collect();
         let sizes: Vec<Vec<usize>> = given.iter().map(|d| sets(d).iter().map(|l| l.len() / 3).collect()).collect();
         let ranks = wreck::ranks(&sizes);
         let list: Vec<Surface> = given.iter().filter_map(|d| surface(d, &ranks)).collect();
-        let kind = wreck::kind_of(&list, ship, aircraft);
+        let kind = Kind::named(&kind.to_string()).unwrap_or(Kind::Vehicle);
         let w = wreck::break_up(&list, kind, seed as u64);
         let Some(near) = w.lods.first().filter(|l| !l.is_empty()) else { return VarDictionary::new() };
         let mut arrays = mesh_arrays(&w.v, near);
@@ -138,12 +138,14 @@ impl IafWreck {
     }
 
     /// Lays a mark at the scene point `p` (the terrain's world `origin`): the crater of `kg` of explosive on `ground`
-    /// (0 soil, 1 a runway, 2 a roof), or with `scorch` > 0 only earth burnt that far (m).
+    /// (0 soil, 1 a runway, 2 a roof), or with `scorch` > 0 only earth burnt that far (m), on ground 3 only covered by a
+    /// wreck that did not burn.
     #[func]
     fn mark(&mut self, p: Vector3, origin: Vector2, kg: f64, scorch: f64, ground: i64, now: f64) {
         let g = match ground {
             1 => Ground::Runway,
             2 => Ground::Roof,
+            3 => Ground::Bare,
             _ => Ground::Soil,
         };
         let at = world(p, origin);

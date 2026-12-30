@@ -61,7 +61,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **Wrecks and craters (2026-12-29; [weapons.md](weapons.md) §2.1):** a destroyed launcher, radar, vehicle, parked jet or
   building stays as its own model burnt out and broken, on fire for some minutes, hot in the infrared pictures at
   first. A building falls to a ruin on its own outline: broken walls, hanging floors or bent steel, slabs and rubble. A
-  unit on the water goes down, a missile team leaves its launcher. A bomb leaves a crater sized to its
+  unit on the water goes down, a missile team leaves its launcher, a strafe panel falls flat. Each target's record
+  names its wreck, so a jet hulk of the range breaks as an aircraft. A bomb leaves a crater sized to its
   explosive. The scoring and the war state are the same. Setup step: none.
   Open: the wheels do not feel a crater.
 - **Lessons 1.2 to 1.4 warn before they fail (2026-12-28; [training.md](training.md) §3.3, §7.1, §16.4):** the taxi call

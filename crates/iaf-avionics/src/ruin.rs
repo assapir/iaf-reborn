@@ -958,7 +958,7 @@ pub fn ruin(surfaces: &[&Surface], seed: u64) -> Wreck {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::wreck::{Kind, break_up, kind_of, tests::boxed};
+    use crate::wreck::{Kind, break_up, tests::boxed};
 
     /// A block and a yard of ten halls: every ruin's sets within their caps and turned right.
     #[test]
@@ -971,7 +971,6 @@ mod tests {
             })
             .collect();
         for (m, high) in [(block, 10.0f32), (halls, 8.0)] {
-            assert_eq!(kind_of(&m, false, false), Kind::Building);
             for seed in 0..10 {
                 let w = break_up(&m, Kind::Building, seed);
                 for (l, cap) in w.lods.iter().zip(RUIN_TRIS) {

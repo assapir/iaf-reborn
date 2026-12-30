@@ -5,6 +5,7 @@
   "label": "Missile plant",
   "class": "vehicle",
   "type": -1,
+  "wreck": "building",
   "model": "res://shared/extra/models/khojir_plant/khojir_plant.glb",
   "scale": 1.0,
   "radius_m": 85.0,

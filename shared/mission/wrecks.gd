@@ -30,7 +30,7 @@ const MARKS_FORMAT := (
 
 var host: Node3D  # terrain_view.gd
 var field := IafWreck.new()
-## Each wreck by its id: {node, ent, height, light}.
+## Each wreck by its id: {node, ent, height, light, kind (Kind::named; none for a team)}.
 var wrecks := {}
 ## The time the last wreck's making took (µs; tests).
 var cost_us := 0
@@ -102,8 +102,14 @@ func wreck(ent: Dictionary) -> void:
 	if ent.get("shoulder", false):
 		_team(ent, src)
 		return
-	var air: bool = src.find_child("ElevaL", true, false) != null or int(ent.klass) in AIR
-	var made: Dictionary = field.build(_surfaces(src), int(ent.klass) in SHIPS or water, air, hash(ent.key))
+	# By what the unit is, never by its size: its class, else its record's word; a site's parts are vehicles.
+	var rec: Dictionary = Settings.load_json("res://data/db/units/%s.json" % ent.get("unit", ""))
+	var kind := String(rec.get("wreck", "vehicle"))
+	if int(ent.klass) in SHIPS or water:
+		kind = "ship"
+	elif int(ent.klass) in AIR:
+		kind = "aircraft"
+	var made: Dictionary = field.build(_surfaces(src), kind, hash(ent.key))
 	if made.is_empty():
 		return
 	var mesh := ArrayMesh.new()
@@ -121,18 +127,21 @@ func wreck(ent: Dictionary) -> void:
 		lift = _lay(node, made.radius)
 	var w := {"node": node, "ent": ent, "height": mesh.get_aabb().size.y, "basis": node.basis, "water": water}
 	w["lift"] = lift
-	w["light"] = OmniLight3D.new()
-	w.light.layers = NightLights.LAYER
-	w.light.light_color = Color(1.0, 0.55, 0.2)
-	w.light.omni_range = 12.0 + 3.0 * made.radius
-	w.light.position.y = w.height + 1.0
-	w.light.visible = false
-	node.add_child(w.light)
+	w["kind"] = kind
+	var burns: bool = not made.fires.is_empty()  # a strafe panel only falls
+	w["light"] = OmniLight3D.new() if burns else null
+	if burns:
+		w.light.layers = NightLights.LAYER
+		w.light.light_color = Color(1.0, 0.55, 0.2)
+		w.light.omni_range = 12.0 + 3.0 * made.radius
+		w.light.position.y = w.height + 1.0
+		w.light.visible = false
+		node.add_child(w.light)
 	wrecks[_n] = w
 	for id in field.add(_n, host.runtime.now, water, made.radius, made.fires):
 		_remove(id)
 	if not water:
-		mark(node.position, 0.0, made.radius * (1.25 if made.building else 1.1) + 2.0)
+		mark(node.position, 0.0, made.radius * (1.25 if made.building else 1.1) + 2.0, burns)
 	cost_us = Time.get_ticks_usec() - t0
 
 
@@ -158,24 +167,28 @@ func crater(p: Vector3, kg: float) -> void:
 	mark(p, kg, 0.0)
 
 
-## A mark on the ground at `p`: `kg`'s crater, or earth burnt `scorch` m round.
-func mark(p: Vector3, kg: float, scorch: float) -> void:
+## A mark on the ground at `p`: `kg`'s crater, or earth burnt `scorch` m round (without `burns` only covered by a wreck:
+## nothing drawn, a crater there filled).
+func mark(p: Vector3, kg: float, scorch: float, burns := true) -> void:
 	var kind := 1 if (host.terrain.surface_at(p) & host.terrain.SURFACE_ANY_RUNWAY) != 0 else 0
 	var g = host.scene_ground(p)
 	if g != null:
 		p.y = g
 	if IafScenery.top(host.scene_to_world(p)) > 0.5:
 		kind = 2
+	if not burns:
+		kind = 3
 	field.mark(p, host.terrain.world_origin, kg, scorch, kind, host.runtime.now)
+	var arrays: Array = field.marks_mesh(p, host.terrain.world_origin)
+	if arrays[Mesh.ARRAY_VERTEX].is_empty():
+		return
 	if _marks == null:
 		_marks = MeshInstance3D.new()
 		_marks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_marks.material_override = _marks_mat
 		host.add_child(_marks)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(
-		Mesh.PRIMITIVE_TRIANGLES, field.marks_mesh(p, host.terrain.world_origin), [], {}, MARKS_FORMAT
-	)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, MARKS_FORMAT)
 	_marks.mesh = mesh
 	_marks.position = p
 

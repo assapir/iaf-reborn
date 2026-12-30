@@ -5,6 +5,7 @@
   "label": "Command post",
   "class": "vehicle",
   "type": -1,
+  "wreck": "building",
   "model": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
   "scale": 1.0,
   "radius_m": 37.0,

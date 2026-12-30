@@ -5,6 +5,7 @@
   "label": "Radar",
   "class": "vehicle",
   "type": -1,
+  "wreck": "vehicle",
   "model": "res://shared/extra/models/matla_ul_fajr/matla_ul_fajr.glb",
   "scale": 1.0,
   "radius_m": 11.9,

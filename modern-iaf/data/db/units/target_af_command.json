@@ -5,6 +5,7 @@
   "label": "Air force command centre",
   "class": "vehicle",
   "type": -1,
+  "wreck": "building",
   "model": "res://shared/extra/models/af_command_hq/af_command_hq.glb",
   "scale": 1.0,
   "radius_m": 37.0,

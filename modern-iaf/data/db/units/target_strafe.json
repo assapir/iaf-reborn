@@ -5,6 +5,7 @@
   "label": "Strafe panel",
   "class": "vehicle",
   "type": -1,
+  "wreck": "panel",
   "model": "res://shared/extra/models/strafe_panel/strafe_panel.glb",
   "scale": 1.0,
   "radius_m": 3.68,

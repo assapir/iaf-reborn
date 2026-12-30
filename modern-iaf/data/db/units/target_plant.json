@@ -5,6 +5,7 @@
   "label": "Production plant",
   "class": "vehicle",
   "type": -1,
+  "wreck": "building",
   "model": "res://shared/extra/models/qods_plant/qods_plant.glb",
   "scale": 1.0,
   "radius_m": 85.0,

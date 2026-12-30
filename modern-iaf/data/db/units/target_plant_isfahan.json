@@ -5,6 +5,7 @@
   "label": "Missile plant",
   "class": "vehicle",
   "type": -1,
+  "wreck": "building",
   "model": "res://shared/extra/models/isfahan_plant/isfahan_plant.glb",
   "scale": 1.0,
   "radius_m": 85.0,

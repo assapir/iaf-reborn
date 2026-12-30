@@ -172,10 +172,22 @@ no damaged version of its own:
 | unit | wreck |
 |---|---|
 | vehicle, launcher, radar, gun | dented and sagging, down on its rims, some wheels blown off and lying beside it; what stood high (a launcher, an antenna) fallen to one side, a mast laid over. Without wheels of its own in the model the hull lies on the ground |
-| parked aircraft | down on its belly, the back broken and burnt through, one wing on the ground, the fin leaning |
-| building (over 9 m wide both ways at the ground, and no mast) | a ruin on its own outline: see "A ruin" below |
+| parked aircraft, an aircraft hulk of the range | down on its belly, the back broken and burnt through, one wing on the ground, the fin leaning |
+| building | a ruin on its own outline: see "A ruin" below |
 | a shoulder-fired missile team | only the launcher tube on scorched ground |
+| strafe panel | the poles and the torn cloth flat on the ground behind the earth berm, which stays; no fire, no burnt ground (inferred) |
 | anything on the water | lists, burns and goes down in 2.5 minutes |
+
+What a unit becomes follows from what it is, never from its size: its class (an aircraft, a ship), else the `wreck`
+of its unit record ([data-formats.md](data-formats.md) §3). A part of an air-defence site has no record and is a vehicle.
+
+| `wreck` | ground targets |
+|---|---|
+| `vehicle` | T-72, Ural-4320, Emad launcher, early-warning radar, towed target |
+| `aircraft` | F-16 hulk, MiG-29 hulk |
+| `building` | command post, air force command centre, the three plants, aircraft shelter |
+| `panel` | strafe panel |
+| `ship` | target barge |
 
 The paint burns to soot, brown oxide and ash (`wreck.gdshader`, one material for all). A wreck has at most 12,000
 triangles near (a building 20,000), 3,500 from about 250 m and 900 from about 900 m.

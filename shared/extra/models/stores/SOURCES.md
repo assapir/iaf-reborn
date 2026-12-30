@@ -83,6 +83,13 @@ Made by `tools/stores/build.gd` (re-runnable; docs/aircraft-models.md §5):
    tanks from above, 2022; Staff Sgt. Christian Sullivan, USAF, public domain), "Lockheed Martin F-16D Barak, Israel -
    Air Force JP7236316.jpg" (F-16D 022 with 370 gal tanks; Aldo Bidini, GFDL 1.2) and "Oferet-Yetzuka-F16I.jpg" (F-16I
    857 with 600 gal tanks and a centreline tank, 2008; Yosi Yaari, CC BY-SA 3.0).
+   The 370 and 600 gal wing tanks end in a flat disc 0.6 of the tank's width, between the two level fins, as the real
+   ones do (photos looked at only, not distributed): the 370 on Commons "US Air Force (USAF) personnel assigned to the
+   57th Aircraft Generation Squadron, use a bobtail aircraft tow tractor to transport external wing fuel tanks, on the
+   flight line at Nell - DPLA - 7ff41e0a36d90264a717f06b45d5ee3c.jpeg" (two tanks from behind on a trailer; U.S. Air
+   Force, public domain); the 600 on "Israeli F-16s at Red Flag3.jpg" (F-16I 427 from behind, "201" painted on the
+   disc; Tech. Sgt. Michael R Holzworth, USAF, public domain) and "F-16I Soufa 2.jpg" (F-16I 871 from the side; KGyST,
+   CC BY 3.0).
 5. The seeker glass and lenses (see-through in FlightGear) made opaque dark glass.
 6. Every face drawn from both sides (as FlightGear marks them), smooth normals within each object's crease angle,
    one mesh per store, textures re-encoded as JPEG (512 px or less; the Soviet missiles keep their 1024 × 512).

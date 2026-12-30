@@ -5,7 +5,9 @@
 # barge hit and going down. PART=craters: a 500 lb and a 2,000 lb bomb's, a truck beside for scale.
 # PART=pod: the F-15I's pod on a launcher just after the hit and minutes later, day and night. PART=cost: the time a
 # wreck takes to make, and the frame's CPU and GPU ms without and with MAX_WRECKS of them in sight. ONLY=<name+...>:
-# some targets. HOUR=<h>: the clock. MISS=<m>: how far from the middle the bomb falls (else 5 m or a direct hit, by
+# some targets. HOUR=<h>: the clock.
+# LATER=<s>: how much later than the second picture the third is (400; 215: 5 min).
+# MISS=<m>: how far from the middle the bomb falls (else 5 m or a direct hit, by
 # target). A real render:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 PART=units SHOT_DIR=<dir> -- \
 #     --log-file <temp> --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_wrecks_shot.gd
@@ -183,10 +185,13 @@ func _units() -> void:
 		"tower": [Vector3(4000, 0, 0), 230.0, 45.0, 10.0, 9.0, 5.0],
 		"plant": [Vector3(4500, 0, 0), 215.0, 190.0, 80.0, 5.0, 0.0],
 		"shelter": [Vector3(5000, 0, 0), 235.0, 45.0, 16.0, 3.0, 0.0],
+		"hulk": [Vector3(5500, 0, 0), 215.0, 24.0, 7.0, 1.5, 6.0],
+		"panel": [Vector3(6000, 0, 0), 235.0, 32.0, 9.0, 2.5, 0.0],
 		"team": [Vector3(-500, 0, 0), 230.0, 5.0, 1.8, 0.4, 14.0],
 	}
 	var kinds := {"vehicle": "target_ural", "jet": "target_f16", "building": "target_building"}
 	kinds.merge({"tank": "target_t72", "tel": "target_tel", "plant": "target_plant", "shelter": "target_shelter"})
+	kinds.merge({"hulk": "target_mig29", "panel": "target_strafe"})
 	var n := 0
 	for name in cases:
 		if not only.is_empty() and not name in only:
@@ -221,7 +226,7 @@ func _units() -> void:
 					print("WRECK %s made in %.1f ms" % [name, tv.wrecks.cost_us / 1000.0])
 				await fly(tv, 40.0)
 			elif step == "later":
-				tv.runtime.now += 400.0
+				tv.runtime.now += float(OS.get_environment("LATER")) if OS.has_environment("LATER") else 400.0
 				await fly(tv, 45.0)
 			await _hold_jet()
 			_look(place, c[1], c[2], c[3], c[4], 45.0)
