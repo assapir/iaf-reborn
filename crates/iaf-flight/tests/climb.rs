@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use iaf_flight::autopilot::{Autopilot, Config, Waypoint};
+use iaf_flight::autopilot::{Autopilot, Config, Host, Waypoint};
 use iaf_flight::fm::Fm;
 use iaf_flight::{DataSet, Start, Vec3};
 
@@ -61,4 +61,47 @@ fn a_heavy_jet_climbs_without_running_out_of_speed() {
         }
     }
     assert!(slow.is_empty(), "{slow:?}");
+}
+
+/// An AI jet ahead of its time on a waypoint loses it at its economical cruise, no slower (the Adir heavy at
+/// 10,500 m: about 230 m/s).
+#[test]
+fn a_jet_ahead_of_its_time_keeps_its_economical_speed() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/converted/own");
+    if !dir.join("iaf.ibx").is_file() {
+        return println!("skipped: no assets/converted/own (iaf-sim fm)");
+    }
+    for ty in ["F-16I", "F-16", "F-35I", "F-15I", "F-15C"] {
+        let (prm, env) = iaf_flight::load_with(&dir, ty, DataSet::Original).unwrap();
+        let st = Start {
+            position: Vec3::new(0.0, 0.0, 10_500.0),
+            pitch: 0.0,
+            roll: 0.0,
+            heading: 0.0,
+            velocity: Vec3::NORTH * 260.0,
+            airborne: true,
+            engine_on: true,
+        };
+        let mut fm = Fm::start(ty, prm, env, st);
+        fm.set_ground_height(0.0);
+        fm.set_fuel_aboard(fm.fuel_capacity_kg() * 0.8);
+        fm.set_stores(2000.0, 0.0, 0.0);
+        let mut ap = Autopilot::new(Config::load(&dir));
+        // 100 km in 1,000 s: 100 m/s.
+        ap.route = vec![Waypoint { x: 0.0, y: 100_000.0, z: 10_500.0, t: 1000.0, action: 0 }];
+        ap.set_mode(&mut fm, 7);
+        let (mut t, mut econ) = (0.0, 0.0);
+        while t < 300.0 {
+            ap.step(&mut fm, &|_, _| 0.0);
+            fm.step(DT);
+            t += DT;
+            econ = fm.ap_view().econ_speed.unwrap_or(econ);
+        }
+        let speed = fm.ap_view().vel.length();
+        println!("{ty}: economical {econ:.0} m/s, flown {speed:.0} m/s after {t:.0} s");
+        assert!(speed > econ as f64 - 10.0, "{ty}: {speed:.0} under its economical {econ:.0} m/s");
+        if ty == "F-35I" {
+            assert!((210.0..250.0).contains(&econ), "{ty}: {econ:.0} m/s");
+        }
+    }
 }

@@ -352,6 +352,9 @@ pub struct ApView {
     pub circuit: Option<(f32, f32)>,
     /// Modern IAF's 6-DoF: its lever is the real throttle (0.74 military), so the autopilot's ground laws for an AI
     /// jet use their own levers there (`autopilot::Laws::taxi_thr`); false on the original model.
+    /// Modern IAF's 6-DoF in the air: its economical cruise, m/s ([`crate::sixdof::flight::economy_speed`]); the
+    /// AI's route flies no slower to lose time. None: the original model.
+    pub econ_speed: Option<f32>,
     pub sixdof: bool,
     /// Modern IAF's 6-DoF: its engines' count ([`crate::sixdof::jets::Jet::engines`]); 1 on the original model.
     pub engines: u32,
@@ -2702,6 +2705,7 @@ impl Aircraft {
             flare_pitch: None,
             overhead: None,
             circuit: None,
+            econ_speed: None,
             sixdof: false,
             engines: 1,
             nws_button: false,

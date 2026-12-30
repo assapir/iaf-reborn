@@ -389,6 +389,7 @@ fn a_test_pilots_lead_flies_a_strike_days_legs_on_its_fuel() {
         home_tanker: false,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        early: 1.0,
         run: (60.0, 7600.0),
     });
 }
@@ -415,6 +416,7 @@ fn the_baz_flies_its_farthest_strikes_legs_on_its_fuel() {
         home_tanker: true,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        early: 1.0,
         run: (60.0, 7600.0),
     });
 }
@@ -435,6 +437,7 @@ fn the_sufa_flies_its_farthest_strikes_legs_on_its_fuel() {
         home_tanker: true,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        early: 1.0,
         run: (60.0, 7600.0),
     });
 }
@@ -456,6 +459,7 @@ fn the_raam_flies_its_farthest_strikes_legs_on_its_fuel() {
         home_tanker: true,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        early: 1.0,
         run: (60.0, 7600.0),
     });
 }
@@ -477,6 +481,7 @@ fn the_adir_flies_its_farthest_strikes_legs_on_one_refuelling() {
         home_tanker: false,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        early: 1.0,
         run: (60.0, 7600.0),
     });
 }
@@ -498,6 +503,29 @@ fn the_adirs_stand_off_run_flies_home_on_one_refuelling() {
         home_tanker: false,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        early: 1.0,
+        run: (100.0, 10_500.0),
+    });
+}
+
+/// The same run with the lead ahead of its time from the tanker to the target: it arrives early at its economical
+/// cruise. Slowing to 188 m/s at 11 km to lose the time, the wingmen in its slot ran dry.
+#[test]
+fn the_adirs_lead_ahead_of_its_time_keeps_its_cruise() {
+    let load = Some([(1645.0, 0.0), (323.0, 0.0)]);
+    strike_legs(Legs {
+        base: "Nevatim",
+        ty: ("F-35I", false),
+        jets: 4,
+        far: 1634.0,
+        climb: 1200.0,
+        load,
+        tanks: 0.0,
+        wait: 360.0,
+        home_tanker: false,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+        early: 1.3,
         run: (100.0, 10_500.0),
     });
 }
@@ -525,6 +553,7 @@ fn the_wingmen_join_up_from_their_take_offs_on_their_fuel() {
             home_tanker: false,
             gap: 15.0,
             kmh,
+            early: 1.0,
             run: (60.0, 7600.0),
         });
     }
@@ -603,6 +632,8 @@ struct Legs<'a> {
     kmh: f64,
     /// The push point short of the target (km) and the height from there to the target (m).
     run: (f64, f64),
+    /// The route's times past the tanker are this much longer than the planned speed's: the lead is ahead of them.
+    early: f64,
 }
 
 /// The planned cruise speed, km/h (epic_fury.json `strike_kmh`). At 550 a loaded four-ship holds formation near its
@@ -614,13 +645,16 @@ const AT_TANKER_KG: f32 = 1300.0;
 
 /// The strike flown out and home: each jet refuels to full at the tanker, 650 km out, and lands with fuel left.
 fn strike_legs(l: Legs) {
-    let Legs { base, ty, far, climb, load, tanks, wait, home_tanker, gap, kmh, run, .. } = l;
+    let Legs { base, ty, far, climb, load, tanks, wait, home_tanker, gap, kmh, run, early, .. } = l;
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
     let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
     let field = bases.iter().find(|b| b.name == base).unwrap();
     let r = Vec3::new(field.lineup[0] as f64, field.lineup[1] as f64, field.lineup[2] as f64);
     let (z, v) = (r[2] + 7600.0, kmh / 3.6);
-    let at = |km: f64, z: f64, action: i32| Waypoint { x: r[0], y: r[1] + km * 1000.0, z, t: km * 1000.0 / v, action };
+    let at = |km: f64, z: f64, action: i32| {
+        let t = km * 1000.0 / v * if km > 650.0 { early } else { 1.0 };
+        Waypoint { x: r[0], y: r[1] + km * 1000.0, z, t, action }
+    };
     // (Home over the descent point 100 km short of the base, iaf_campaign `DESCENT_KM`.)
     let home = Waypoint { t: far * 2e3 / v, ..at(0.0, r[2] + 1500.0, 7) };
     let route = vec![

@@ -717,6 +717,8 @@ struct Laws<'a> {
     /// g that closes its error over [`PATH_TAU`], the bank and that g stay inside the wing's lift, the speed law
     /// sums its error and the gear-down legs keep the turn's speed.
     real: Option<(f32, f32)>,
+    /// An AI jet's route and way home on the 6-DoF ([`Autopilot`]'s en route loops): [`ApView::econ_speed`].
+    econ: Option<f32>,
     /// The circuit's path law's least load factor (0: no push below 0 g; a formation lead's [`FORMATION_G`]).
     n_min: f32,
     /// The speed law's summed error (m/s, [`Landing::thr_i`]); the last speed law's lever and error; this tick's
@@ -1230,6 +1232,11 @@ impl Fly2Wp {
         } else {
             V_NO_ETA
         };
+        // Ours, on the 6-DoF: an AI jet ahead of its time loses it no slower than its economical cruise, and arrives
+        // early. Slower, it burnt more for the same way, and a heavy wingman holding its slot ran dry.
+        if let (Some(_), Some(econ)) = (l.real, l.econ) {
+            v = v.max(econ);
+        }
         if let Some(cap) = self.cap
             && d < 6000.0
             && v >= cap
@@ -2853,6 +2860,7 @@ impl Autopilot {
                 .circuit
                 .filter(|_| matches!(self.mode, 0 | 7 | 8 | 9 | 10 | MODE_SLOT))
                 .map(|(g, s)| (g.min(lead.1), s)),
+            econ: v.econ_speed.filter(|_| en_route),
             n_min: lead.0,
             thr_i: 0.0,
             thr_last: Default::default(),
