@@ -6,12 +6,12 @@
 #   and five minutes round the clock, Random dims it; IafFreeCombat.start_time draws a random one from the seed) and
 #   the Date row (today first, stepped by a day and a month), neither stored: 0800 today again on the next opening;
 #   Esc goes back to the Missions screen;
-# - the fight's area (Fly.free_area): a base other than Ramon, within reach (not Ramat David), the same for a seed;
-# - the air start: Ramon's Scramble start cut to a pair and put in the air south of Hatzerim (IafFreeCombat.air_start),
-#   both jets flying at the start's height heading north; the enemy drawn from the seed (IafFreeCombat.roll) placed
-#   as rolled; the AWACS's task call (AWX_TASK) for the task rolled once the jet is in the air, before the flight's
-#   own calls (WNG_CALL); the start time 2200 (misc 0x460) at night on 21 December, the kneeboard's DATA time and
-#   date; 0630 dark in December, light in June;
+# - the fight's place (Fly.free_area): one of the four within Ramon's reach, all outside Israel, the same for a seed;
+# - the air start: Ramon's Scramble start cut to a pair and put in the air 60 km from the desert (IafFreeCombat
+#   air_start), both jets flying at the start's height heading for it; the enemy drawn from the seed
+#   (IafFreeCombat.roll) placed as rolled; the AWACS's task call (AWX_TASK) for the task rolled once the jet is in the
+#   air, before the flight's own calls (WNG_CALL); the start time 2200 (misc 0x460) at night on 21 December, the
+#   kneeboard's DATA time and date; 0630 dark in December, light in June;
 # - the runway start: the pair lined up on Ramon's runway with both engines running;
 # - the ground start: the same start cold at Ramon's parking, on the ground (the start the A81 picture showed in the
 #   air was right; the picture's script had moved the jet up).
@@ -25,7 +25,7 @@ const SEED := 7
 var fly_gd: GDScript
 ## 2200 on 21 December 2026 (day 355).
 const FC := {
-	"flight": 2, "area": "Hatzerim", "home": "Ramon", "seed": SEED, "start_min": 22 * 60, "year": 2026, "start_day": 355
+	"flight": 2, "area": "desert", "home": "Ramon", "seed": SEED, "start_min": 22 * 60, "year": 2026, "start_day": 355
 }
 ## Each task's words in the call (voices.json's TASK_* particles).
 const TASK_TEXT := {
@@ -165,15 +165,15 @@ func _has_text(root: Node, t: String) -> bool:
 	return false
 
 
-## The fight's area from Ramon: another base within reach, the same for a seed, every one in reach drawn.
+## The fight's place from Ramon: one within reach, the same for a seed, every one in reach drawn.
 func _area() -> void:
 	var got := {}
 	for seed in 40:
 		var a: String = fly_gd.free_area("Ramon", seed)
-		check(a in ["Nevatim", "Hatzerim", "TelNof"], "area: %s from Ramon (seed %d)" % [a, seed])
+		check(a in ["coast", "desert", "mountains", "steppe"], "area: %s from Ramon (seed %d)" % [a, seed])
 		check(fly_gd.free_area("Ramon", seed) == a, "area: the same for seed %d" % seed)
 		got[a] = true
-	check(got.size() == 3, "area: every base in reach drawn (%s)" % [got.keys()])
+	check(got.size() == 4, "area: every place in reach drawn (%s)" % [got.keys()])
 
 
 ## Ramon's Scramble start with `start` (air, runway, ground) through the front end's prepare_free and the flight
@@ -205,9 +205,9 @@ func _air() -> void:
 	if node == null:
 		return
 	var me: Vector3 = tv.player_world()
-	var hatzerim: Vector3 = fly_gd._lineup(fly_gd._ibx(), "Hatzerim")
+	var fight: Vector3 = IafFreeCombat.place(FC.area).at
 	check(not bool(tv.flight.state().on_ground) and absf(me.z - 6000.0) < 300.0, "air: in the air at 6,000 m (%s)" % me)
-	var d := Vector2(me.x - hatzerim.x, me.y - hatzerim.y).length()
+	var d := Vector2(me.x - fight.x, me.y - fight.y).length()
 	check(d > 55000.0 and d < 80000.0, "air: 60 km out from the fight (%.0f m)" % d)
 	var wing: Array = tv.ai._ai_members.filter(func(m): return not m[1].player).map(func(m): return m[1])
 	check(wing.size() == 1 and not tv.ai.on_ground(wing[0]), "air: the wingman in the air too")

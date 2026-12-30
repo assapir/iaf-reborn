@@ -50,7 +50,7 @@ func run() -> void:
 	s.mpd_frame = true
 	IafPilotLog.set_loadout(s.records_db(), s.pilot(), "f15i", LOAD)
 	var id := sim_mission("hatzerim_free")
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "the Ra'am's Scramble air start")
 	s.free_combat = fc
 	tv = await start_mission(id)

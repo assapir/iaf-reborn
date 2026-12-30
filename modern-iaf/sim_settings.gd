@@ -133,8 +133,8 @@ var menu_entry := true
 ## frame_measured): {"ms", "size" [w, h], "settings" (the Preset row's settings then)}; {} before the first flight.
 var frame_measured := {}
 ## The Scramble screen's picks and the last Fly's draw (front-end.md §2.1; settings.cfg [sim] free_combat): {flight
-## (1, 2, 4), start (air, runway, ground), area (an iaf.ibx section, drawn at Fly), seed (the enemy's draw)};
-## modern-iaf/flight/free_combat.gd draws and places the enemy from it. {} before the first visit.
+## (1, 2, 4), start (air, runway, ground), area (a place's name, IafFreeCombat.area, drawn at Fly), seed (the enemy's
+## draw)}; modern-iaf/flight/free_combat.gd draws and places the enemy from it. {} before the first visit.
 var free_combat := {}
 ## Settings → General's Usage data and Crash reports (modern-iaf/docs/telemetry-plan.md §4.2): "send", "dont", or ""
 ## before the first-run question was answered. Kept by IafTelemetry in user://telemetry, not in settings.cfg.

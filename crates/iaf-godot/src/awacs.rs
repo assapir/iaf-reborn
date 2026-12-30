@@ -88,7 +88,7 @@ impl IafAwacs {
     fn place_eitam(&mut self, area: Vector3, home: Vector3, start: Vector3, sams: bool, own: GString) -> bool {
         let area = vec3(area);
         let orbit = if sams {
-            eitam::clear_station(eitam::TRACKS, area)
+            eitam::clear_station(&eitam::TRACKS, area)
         } else {
             eitam::station(area, vec3(home), vec3(start))
         };

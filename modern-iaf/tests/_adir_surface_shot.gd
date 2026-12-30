@@ -10,7 +10,7 @@ extends "res://../tests/godot/base.gd"
 
 ## 26 November: Nevatim's sun low in the south-west by 16:25.
 const FC := {
-	"flight": 1, "home": "Nevatim", "area": "Hatzerim", "seed": 7, "start": "air", "start_day": 330, "year": 2026
+	"flight": 1, "home": "Nevatim", "area": "desert", "seed": 7, "start": "air", "start_day": 330, "year": 2026
 }
 ## name -> [orbit heading (deg, 180 behind), pitch (deg, positive above the jet), distance (m)]
 const POSES := [

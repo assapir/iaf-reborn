@@ -47,7 +47,7 @@ func _free(id: String, at: String) -> void:
 	s.sim_jet = "f16d" if id == "f16" else id
 	s.invulnerable = true
 	var home: Array = {"f16i": ["Ramon", "ramon"], "f16": ["David", "ramat_david"], "f35i": ["Nevatim", "nevatim"]}[id]
-	var fc := {"flight": 1, "area": "Hatzerim", "home": home[0], "seed": 7, "start_min": 1320, "start": at}
+	var fc := {"flight": 1, "area": "desert", "home": home[0], "seed": 7, "start_min": 1320, "start": at}
 	var m := sim_mission(home[1] + "_free")
 	check(fly_gd.prepare_free(m, fc), "%s: the Scramble (%s)" % [id, at])
 	s.free_combat = fc

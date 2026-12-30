@@ -13,7 +13,7 @@
 #     -s ../modern-iaf/tests/test_awacs.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
-const FC := {"flight": 2, "area": "Hatzerim", "home": "Ramon", "seed": 7, "start": "air"}
+const FC := {"flight": 2, "area": "desert", "home": "Ramon", "seed": 7, "start": "air"}
 var fly_gd: GDScript
 
 
@@ -106,7 +106,7 @@ func _station(tv: Node, start: Vector3) -> void:
 	var e: Dictionary = r.awacs.eitam()
 	if e.is_empty():
 		return
-	var area: Vector3 = fly_gd._lineup(fly_gd._ibx(), "Hatzerim")
+	var area: Vector3 = IafFreeCombat.place(FC.area).at
 	var home: Vector3 = fly_gd._lineup(fly_gd._ibx(), "Ramon")
 	var flat := func(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.y - b.y).length()
 	check(not e.retreating, "Eitam: on station (%s)" % e)

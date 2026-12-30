@@ -71,10 +71,7 @@ func run() -> void:
 	s.show_info = false
 	s.invulnerable = true
 	var home: String = SCRAMBLE[_jet][1]
-	# The air start's area: another base than home (Hatzerim's own Ra'am starts over Ramon).
-	var fc := {
-		"flight": 2, "area": "Ramon" if home == "Hatzerim" else "Hatzerim", "home": home, "seed": 7, "start": "air"
-	}
+	var fc := {"flight": 2, "area": "desert", "home": home, "seed": 7, "start": "air"}
 	var id := sim_mission(SCRAMBLE[_jet][0])
 	fly_gd.prepare_free(id, fc)
 	s.free_combat = fc

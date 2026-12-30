@@ -1,15 +1,14 @@
 # Scramble's enemy and its AWACS task in flight (הזנקה, the front end's Scramble, modern-iaf/docs/front-end.md §2.1;
 # docs/ai.md §23): a child of sim_flight.gd on a Scramble start (category fly_now). Once the ground under the jet is
 # loaded it draws the enemy (IafFreeCombat.roll from Settings.free_combat's seed at the pilot's enemy skill) and places
-# it where IafFreeCombat.plan lays it out round the fight's base, through the AI's hooks: the sites and the network
-# (air_defence.gd), the MiG-29A pairs (ai_flights.gd `cap_pair`), the convoy (convoys.gd, on the roads nearest its
-# ends), the drones (drones.gd). Every MiG starts in the air: the pairs on CAP at once, a late pair far out on the
-# enemy's side once the player is in the air and the network has a vector for it (`_late`); out of fuel or missiles they
-# fly away to that side and leave the world (IafAi.leaves). Then the AWACS gives the task the roll was built round
-# (IafFreeCombat.task_call:
-# "Kidon 1, attack the convoy, bearing 040, 25 miles, free to engage") once the player's jet is in the air, and again
-# while its target is alive (IafFreeCombat.task_due). On the air start the flight's own calls wait for the first task
-# call (radio.gd hold_calls), so the AWACS speaks first.
+# it where IafFreeCombat.plan lays it out round the fight's place (outside Israel), through the AI's hooks: the sites
+# and the network (air_defence.gd), the MiG-29A pairs (ai_flights.gd `cap_pair`), the convoy (convoys.gd, on the place's
+# own stretch of road), the drones (drones.gd). Every MiG starts in the air: the pairs on CAP at once, a late pair far
+# out on the enemy's side once the player is in the air and the network has a vector for it (`_late`); out of fuel or
+# missiles they fly away to that side and leave the world (IafAi.leaves). Then the AWACS gives the task the roll was
+# built round (IafFreeCombat.task_call: "Kidon 1, attack the convoy, bearing 040, 25 miles, free to engage") once the
+# player's jet is in the air, and again while its target is alive (IafFreeCombat.task_due). On the air start the
+# flight's own calls wait for the first task call (radio.gd hold_calls), so the AWACS speaks first.
 extends Node
 
 const AirDefence := preload("res://shared/ai/air_defence.gd")
@@ -32,6 +31,9 @@ var placed := {}
 ## The task call's clock (the runtime's): when the player's jet first left the ground, the last call (-INF: none).
 var _airborne_at := -1.0
 var _said_at := -INF
+## The fight's place and its enemy's side (IafFreeCombat.place).
+var _area := ""
+var _side := 0.0
 
 
 func _init(h: Node, home_base: String) -> void:
@@ -49,9 +51,9 @@ func _process(_delta: float) -> void:
 		_task()
 
 
-## Places `setup` (IafFreeCombat.roll's: the enemy and its task) round the area of `fc` (Settings.free_combat's
-## shape: the front end drew it, Fly.free_area), facing `home`; placed's record. An area that is no other base of the
-## theatre places nothing. A runway start takes off in pairs (ai_flights.gd flight_pairs), as it is lined up.
+## Places `setup` (IafFreeCombat.roll's: the enemy and its task) round the place `area` of `fc` (Settings.free_combat's
+## shape: the front end drew it, Fly.free_area), facing `home`; placed's record. An area that is no place of
+## IafFreeCombat's places nothing. A runway start takes off in pairs (ai_flights.gd flight_pairs), as it is lined up.
 func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 	var ibx: Dictionary = Fly._ibx()
 	var area := String(fc.get("area", ""))
@@ -67,9 +69,12 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 		"targets": [],
 		"tanker": null
 	}
-	if area == home or not ibx.has(home) or not ibx.has(area):
+	var at: Dictionary = IafFreeCombat.place(area)
+	if at.is_empty() or not ibx.has(home):
 		push_warning("scramble: nothing placed (%s -> %s)" % [home, area])
 		return placed
+	_area = area
+	_side = at.side
 	placed.task = String(setup.get("task", ""))
 	if host.get("radio") != null:
 		host.radio.awacs_task = task_target  # the AWACS's vector to the target (docs/ai.md §24.2)
@@ -78,9 +83,9 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 	if fc.get("start", "air") == "runway":
 		host.ai.flight_pairs(true)
 	# The Eitam on its station out of the S-300's reach (docs/ai.md §24.3).
-	Eitam.of(host).place(Fly._lineup(ibx, area), Fly._lineup(ibx, home), host.player_world(), true)
+	Eitam.of(host).place(at.at, Fly._lineup(ibx, home), host.player_world(), true)
 	var ad: Node = AirDefence.of(host)
-	var plan: Array = IafFreeCombat.plan(setup, Fly._lineup(ibx, home), Fly._lineup(ibx, area))
+	var plan: Array = IafFreeCombat.plan(setup, Fly._lineup(ibx, home), area)
 	for s in plan:
 		match String(s.kind):
 			"site":
@@ -106,7 +111,7 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 				if placed.task == "drones":
 					placed.targets = placed.salvo.get("ents", [])  # the salvo's own list: filled at each launch
 	# The tanker on half the flights, out of the S-300's reach (IafFreeCombat.tanker; docs/ai.md §25).
-	var tk: Dictionary = IafFreeCombat.tanker(int(fc.get("seed", 0)), Fly._lineup(ibx, home), Fly._lineup(ibx, area))
+	var tk: Dictionary = IafFreeCombat.tanker(int(fc.get("seed", 0)), at.at)
 	if not tk.is_empty() and host.get("tanker") == null:
 		placed.tanker = Tanker.place(host, String(tk.kind), tk.anchor, float(tk.course), float(tk.leg))
 	print(
@@ -130,7 +135,7 @@ func place(fc: Dictionary, setup: Dictionary) -> Dictionary:
 func _pair(jets: Array, heading: float, station: Vector3) -> Array:
 	var pair: Array = host.ai.cap_pair(MIG, jets, heading, station, placed.net)
 	if pair[1] != null:
-		pair[1].leaves(IafFreeCombat.enemy_side())
+		pair[1].leaves(_side)
 		placed.flights.append(pair[1])
 	return pair
 
@@ -150,7 +155,7 @@ func _late() -> void:
 		if net.gci.vector(host.runtime.now, s.station).is_empty():
 			continue
 		placed.late.erase(s)
-		var at: Dictionary = IafFreeCombat.late_start(int(s.n), s.station, host.player_world())
+		var at: Dictionary = IafFreeCombat.late_start(int(s.n), _area, s.station, host.player_world())
 		_pair(at.jets, at.heading, s.station)
 
 

@@ -1,5 +1,5 @@
 # Dev helper (not run by tools/test.sh): Scramble's start time and date (modern-iaf/docs/front-end.md §2.1): the
-# Sufa pair's air start from Ramon round Hatzerim at SHOT_TIME (HHMM, 24-hour) on SHOT_DATE (MMDD this year; today's
+# Sufa pair's air start from Ramon to the desert at SHOT_TIME (HHMM, 24-hour) on SHOT_DATE (MMDD this year; today's
 # date if unset) through flight/fly.gd prepare_free, as the game flies it: the cockpit
 # (SHOT_DIR/<SHOT_NAME>_cockpit.png) and the pair from beside the wingman (<SHOT_NAME>_external.png). A real render:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> SHOT_TIME=1650 \
@@ -23,7 +23,7 @@ func run() -> void:
 	s.sim_jet = "f16i"
 	s.show_info = false
 	var hhmm := int(OS.get_environment("SHOT_TIME"))
-	var fc := {"flight": 2, "area": "Hatzerim", "home": "Ramon", "start": "air", "seed": 1}
+	var fc := {"flight": 2, "area": "desert", "home": "Ramon", "start": "air", "seed": 1}
 	fc.start_min = hhmm / 100 * 60 + hhmm % 100
 	var mmdd := OS.get_environment("SHOT_DATE")
 	if mmdd != "":

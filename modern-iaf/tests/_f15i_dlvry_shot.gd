@@ -27,7 +27,7 @@ func run() -> void:
 	var db: String = s.records_db()
 	IafPilotLog.set_loadout(db, s.pilot(), "f15i", '{"3": "gbu-31v3", "4": "gbu-31v3", "5": "gbu-28"}')
 	var id := sim_mission("hatzerim_free")
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "the Scramble air start")
 	s.free_combat = fc
 	tv = await start_mission(id)

@@ -1,7 +1,7 @@
 //! Modern IAF's Scramble (the front end's Scramble card, modern-iaf/docs/front-end.md §2.1; docs/ai.md §23): the
-//! player picks the flight and the start, then flies; no mission places the enemy. [`area`] draws the fight's base
-//! within reach of the player's, [`roll`] draws the enemy and the task the AWACS gives (at the Pilot screen's enemy
-//! skill), [`plan`] lays the enemy out round the fight's base (`shared/ai`'s hooks place it:
+//! player picks the flight and the start, then flies; no mission places the enemy. [`area`] draws the fight's place
+//! ([`AREAS`], all outside Israel) within reach of the player's base, [`roll`] draws the enemy and the task the AWACS
+//! gives (at the Pilot screen's enemy skill), [`plan`] lays the enemy out round that place (`shared/ai`'s hooks place it:
 //! `modern-iaf/flight/free_combat.gd`), [`air_start`] puts the flight in the air, [`runway_start`] lines it up on the
 //! runway, [`task_call`] is the AWACS's tasking call. Every distance and time here is ours (inferred).
 
@@ -13,8 +13,8 @@ use iaf_flight::Vec3;
 
 /// The most enemy pairs of each kind.
 pub const MAX_PAIRS: u8 = 2;
-/// The CAP's station towards the player's base from the fight's (m), each pair this far to a side (m), at this height
-/// (m above the base) and 1,000 m higher for the second.
+/// The CAP's station towards the player's base from the fight's centre (m), each pair this far to a side (m), at this height
+/// (m above the centre's ground) and 1,000 m higher for the second.
 const CAP_AHEAD: f64 = 25_000.0;
 const CAP_SIDE: f64 = 12_000.0;
 const CAP_ALT: f64 = 6_000.0;
@@ -22,9 +22,6 @@ const CAP_ALT: f64 = 6_000.0;
 const WING: f64 = 700.0;
 /// The late pairs' station towards the player's base (m), at CAP_ALT.
 const LATE_AHEAD: f64 = 15_000.0;
-/// The enemy fighters' own side: they come from this bearing and leave on it (deg; north-east, over the Dead Sea,
-/// Jordan or Syria from every base of the theatre).
-pub const ENEMY_SIDE_DEG: f64 = 60.0;
 /// A late pair starts this far out from its station (m; inferred): four and a half minutes at the intercept's 300 m/s,
 /// what an alert launch takes from the vector to the station (three to the take-off, tests/scramble.rs, then the climb).
 const LATE_FROM: f64 = 80_000.0;
@@ -32,7 +29,7 @@ const LATE_FROM: f64 = 80_000.0;
 const LATE_CLEAR: f64 = 80_000.0;
 /// The second late pair beside the first (m).
 const LATE_SIDE: f64 = 8_000.0;
-/// The S-300 battery beyond the base (m); the network's search radar and command post beside it (m).
+/// The S-300 battery beyond the fight's centre (m); the network's search radar and command post beside it (m).
 const S300_BEYOND: f64 = 12_000.0;
 /// The battery's own point defence, a Tor-M1 this far from its centre towards the player (m): a long-range battery
 /// has a short-range missile system at its site (Russia's S-400 sites a Pantsir-S1, Iran's short-range tier the Tor;
@@ -40,16 +37,12 @@ const S300_BEYOND: f64 = 12_000.0;
 const S300_GUARD: f64 = 1_000.0;
 const NET_BEYOND: f64 = 8_000.0;
 const NET_SIDE: f64 = 3_000.0;
-/// The convoy's tail and head towards the player's base (m), off to a side (m).
-const CONVOY_FROM: f64 = 12_000.0;
-const CONVOY_TO: f64 = 4_000.0;
-const CONVOY_SIDE: f64 = 6_000.0;
-/// The short-range sites round their centre (the convoy's middle, else beside the base) (m).
+/// The short-range sites round their centre (the convoy's middle, else this far beside the fight's centre) (m).
 const SHORAD_SIDE: f64 = 4_000.0;
 /// The ZSU-23-4s go in pairs about 200 m apart (FAS; enemies.md §3.1).
 const ZSU_PAIR: f64 = 200.0;
-/// The drones come in, already in cruise, from this far out of the base on the enemy's side ([`ENEMY_SIDE_DEG`]) (m);
-/// they fly over the fight's base at the player's.
+/// The drones come in, already in cruise, from this far out of the fight's centre on the enemy's side
+/// ([`Area::side_deg`]) (m); they fly over the centre at the player's base.
 const DRONES_FROM: f64 = 80_000.0;
 pub const DRONES: u8 = 4;
 const DRONES_INTERVAL: f64 = 10.0;
@@ -85,45 +78,120 @@ pub enum Spawn {
     Drones { route: Vec<Vec3>, count: u8, interval: f64 },
 }
 
-/// The fight's base is at most this far from the player's (m; inferred: a short sortie for an F-16, and every base of
-/// the theatre has at least two others in reach).
-const REACH: f64 = 180_000.0;
-
-/// The fight's base drawn from `seed` among `bases` (world), alike from those within [`REACH`] of the player's base
-/// `home` and not at it; the nearest other base when none is in reach; None when every base is at `home`. Its index.
-pub fn area(seed: u64, home: Vec3, bases: &[Vec3]) -> Option<usize> {
-    let d = |i: &usize| flat_dist(home, bases[*i]);
-    let others: Vec<usize> = (0..bases.len()).filter(|i| d(i) > 1_000.0).collect();
-    let near: Vec<usize> = others.iter().copied().filter(|i| d(i) <= REACH).collect();
-    if near.is_empty() {
-        return others.into_iter().min_by(|a, b| d(a).total_cmp(&d(b)));
-    }
-    Some(near[(mix(seed ^ mix(0)) % near.len() as u64) as usize])
+/// A place a Scramble's fight is laid out round (world, m, UTM 36N): open ground outside Israel, no town under it.
+#[derive(Debug, PartialEq)]
+pub struct Area {
+    /// Its name for the flight's scripts and the log; nothing on a screen or the radio says it.
+    pub name: &'static str,
+    /// The fight's centre, on the ground.
+    pub at: Vec3,
+    /// The enemy's own side: its late fighters and its drones come from this bearing and its fighters leave on it (deg):
+    /// away from Israel, the late pair's and the drones' start on the map.
+    pub side_deg: f64,
+    /// The convoy's drive, its tail's start and its head's end: both on one stretch of paved road (OpenStreetMap).
+    pub convoy: [Vec3; 2],
 }
 
-/// Scramble's two tanker tracks ([`tanker`]; world m, UTM 36N; inferred), each whole loop on the map, over the sea or
-/// Israel, as the Eitam's stations are (`eitam::TRACKS`), and below them: about 165 km north-west of Haifa, and the
-/// southern Negev. The standard track's 50 NM legs (`tanker::TRACK_LEG`) fit in neither.
-pub const TANKER_TRACKS: [Orbit; 2] = [
+/// The places a fight can be at (ours; picked 2026-12-30 on the built theatre: docs/ai.md §23 says how):
+/// `tests/scramble_areas.rs` holds them to it.
+pub const AREAS: [Area; 6] = [
+    // The Mediterranean's sand coast, the convoy on the coast road.
+    Area {
+        name: "coast",
+        at: Vec3::new(559_100.0, 3_430_600.0, 47.0),
+        side_deg: 190.0,
+        convoy: [Vec3::new(561_280.0, 3_437_364.0, 0.0), Vec3::new(554_441.0, 3_436_280.0, 0.0)],
+    },
+    // A flat gravel desert cut by dry river beds.
+    Area {
+        name: "desert",
+        at: Vec3::new(630_000.0, 3_348_500.0, 369.0),
+        side_deg: 240.0,
+        convoy: [Vec3::new(629_265.0, 3_356_672.0, 0.0), Vec3::new(623_654.0, 3_354_298.0, 0.0)],
+    },
+    // The high plateau over the Arava.
+    Area {
+        name: "mountains",
+        at: Vec3::new(767_300.0, 3_380_200.0, 1_062.0),
+        side_deg: 150.0,
+        convoy: [Vec3::new(758_259.0, 3_378_915.0, 0.0), Vec3::new(765_365.0, 3_378_452.0, 0.0)],
+    },
+    // Bare hills east of the Dead Sea.
+    Area {
+        name: "steppe",
+        at: Vec3::new(791_200.0, 3_454_200.0, 830.0),
+        side_deg: 30.0,
+        convoy: [Vec3::new(780_482.0, 3_456_958.0, 0.0), Vec3::new(786_412.0, 3_457_954.0, 0.0)],
+    },
+    // Farmland east of the Golan.
+    Area {
+        name: "plain",
+        at: Vec3::new(808_650.0, 3_649_500.0, 596.0),
+        side_deg: 20.0,
+        convoy: [Vec3::new(799_665.0, 3_650_529.0, 0.0), Vec3::new(796_136.0, 3_643_515.0, 0.0)],
+    },
+    // The stony lava field beyond it.
+    Area {
+        name: "lava",
+        at: Vec3::new(827_400.0, 3_658_200.0, 741.0),
+        side_deg: 10.0,
+        convoy: [Vec3::new(820_692.0, 3_662_590.0, 0.0), Vec3::new(821_126.0, 3_656_378.0, 0.0)],
+    },
+];
+
+impl Area {
+    /// The place named `name`, None for another word.
+    pub fn named(name: &str) -> Option<&'static Area> {
+        AREAS.iter().find(|a| a.name == name)
+    }
+
+    /// The level unit vector towards the enemy's side.
+    fn side(&self) -> Vec3 {
+        let h = self.side_deg.to_radians();
+        Vec3::new(h.sin(), h.cos(), 0.0)
+    }
+}
+
+/// The fight's place is at most this far from the player's base (m; inferred: a short sortie for an F-16, and every
+/// base of the theatre has at least two places in reach).
+const REACH: f64 = 155_000.0;
+
+/// The fight's place drawn from `seed`, alike from [`AREAS`] within [`REACH`] of the player's base `home` (world); the
+/// nearest when none is in reach.
+pub fn area(seed: u64, home: Vec3) -> &'static Area {
+    let d = |a: &Area| flat_dist(home, a.at);
+    let near: Vec<&Area> = AREAS.iter().filter(|a| d(a) <= REACH).collect();
+    if near.is_empty() {
+        return AREAS.iter().min_by(|a, b| d(a).total_cmp(&d(b))).unwrap_or(&AREAS[0]);
+    }
+    near[(mix(seed ^ mix(0)) % near.len() as u64) as usize]
+}
+
+/// Scramble's tanker tracks ([`tanker`]; world m, UTM 36N; inferred), each whole loop on the map, over the sea or
+/// Israel, as the Eitam's stations are (`eitam::TRACKS`), and below them: about 165 km north-west of Haifa, the
+/// southern Negev, and about 110 km off Caesarea. The standard track's 50 NM legs (`tanker::TRACK_LEG`) fit in none.
+pub const TANKER_TRACKS: [Orbit; 3] = [
     // Its legs at 060° / 240°, square to the way from Tel Nof, the tightest.
     Orbit { centre: Vec3::new(556_000.0, 3_732_000.0, 0.0), along: Vec3::new(0.866_025, 0.5, 0.0) },
     // At 160° / 340°, along the Negev.
     Orbit { centre: Vec3::new(672_500.0, 3_372_500.0, 0.0), along: Vec3::new(0.342_020, -0.939_693, 0.0) },
+    // At 000° / 180°, along the coast.
+    Orbit { centre: Vec3::new(570_000.0, 3_620_000.0, 0.0), along: Vec3::new(0.0, 1.0, 0.0) },
 ];
 /// Their legs, m: 30 NM.
 pub const TANKER_LEG: f64 = 30.0 * 1852.0;
 
 /// A Scramble's tanker (modern-iaf/docs/research/air-refuelling.md §8.1), drawn from `seed`: on half the flights (the
 /// user, 25 Nov 2026: "if available (not for every mission)"), a KC-46A Gideon or a 707 Re'em alike, and its track:
-/// the one of [`TANKER_TRACKS`] out of reach of the S-300 at the fight's `area` (`eitam::clear_station`). None: no
-/// tanker, or the player's base `home` is the fight's.
-pub fn tanker(seed: u64, home: Vec3, area: Vec3) -> Option<(&'static str, Track)> {
+/// the one of [`TANKER_TRACKS`] out of reach of the S-300 at the fight's centre `area` (`eitam::clear_station`). None:
+/// no tanker.
+pub fn tanker(seed: u64, area: Vec3) -> Option<(&'static str, Track)> {
     let r = mix(seed ^ mix(0x7a4c));
-    if r.is_multiple_of(2) || flat_dist(home, area) < 1.0 {
+    if r.is_multiple_of(2) {
         return None;
     }
     let kind = if (r / 2).is_multiple_of(2) { "kc46" } else { "reem" };
-    Some((kind, Track::round(clear_station(TANKER_TRACKS, area), TANKER_LEG)))
+    Some((kind, Track::round(clear_station(&TANKER_TRACKS, area), TANKER_LEG)))
 }
 
 /// What the AWACS sends the player's flight to do: intercept the MiG-29 pair on CAP or the drones, attack the convoy
@@ -226,7 +294,7 @@ pub fn roll(seed: u64, skill: i64) -> (Setup, Task) {
     (s, task)
 }
 
-/// The air start: this far from the fight's base towards the player's (m), at this height (m), at least this far from
+/// The air start: this far from the fight's centre towards the player's (m), at this height (m), at least this far from
 /// every base (m: the start rule takes a start within 5 km of a base for a ground start, docs/ai.md §7.1), moved out in
 /// these steps until it is.
 const START_FROM: f64 = 60_000.0;
@@ -236,11 +304,11 @@ const START_STEP: f64 = 2_000.0;
 /// A wingman's step back and aside from the jet ahead of it in the air start (m; ai_flights.gd `flight_in_air`'s).
 const START_SLOT: f64 = 150.0;
 
-/// The air start of a flight of `count` (1 to 4) round the fight's base `area`, the player's base `home`, the
+/// The air start of a flight of `count` (1 to 4) for a fight at `area`, the player's base `home`, the
 /// theatre's bases `bases` (world, m): [x, y, heading] for each jet, the lead first, heading for `area`, at
 /// [`START_ALT`]. The lead [`START_FROM`] from `area` on the line towards `home` (beyond it when `home` is nearer),
-/// moved out until [`START_CLEAR`] from every base; each wingman a step back and to alternate sides. Empty when the two
-/// bases are one point.
+/// moved out until [`START_CLEAR`] from every base; each wingman a step back and to alternate sides. Empty when the
+/// two are one point.
 pub fn air_start(home: Vec3, area: Vec3, bases: &[Vec3], count: usize) -> Vec<[f64; 3]> {
     let d = Vec3::new(home.x - area.x, home.y - area.y, 0.0);
     if d.length() < 1.0 {
@@ -431,33 +499,24 @@ pub fn cap_pair(station: Vec3, u: Vec3) -> [Vec3; 2] {
     [station, station + p * WING - u * WING]
 }
 
-/// The level unit vector towards the enemy's side.
-fn enemy_side() -> Vec3 {
-    let h = ENEMY_SIDE_DEG.to_radians();
-    Vec3::new(h.sin(), h.cos(), 0.0)
-}
-
-/// Where the late pair `n` for `station` starts as the network's vector calls it, the player at `player` (world, m):
-/// its jets in the air at the station's height and their heading (deg), at the station. [`LATE_FROM`] from the station
-/// on the enemy's side ([`ENEMY_SIDE_DEG`]), moved out until [`LATE_CLEAR`] from the player.
-pub fn late_start(n: u8, station: Vec3, player: Vec3) -> ([Vec3; 2], f64) {
-    let out = enemy_side();
+/// Where the late pair `n` for `station` at the fight's place `area` starts as the network's vector calls it, the player
+/// at `player` (world, m): its jets in the air at the station's height and their heading (deg), at the station.
+/// [`LATE_FROM`] from the station on the enemy's side ([`Area::side_deg`]), moved out until [`LATE_CLEAR`] from the player.
+pub fn late_start(n: u8, area: &Area, station: Vec3, player: Vec3) -> ([Vec3; 2], f64) {
+    let out = area.side();
     let from = station + Vec3::new(out.y, -out.x, 0.0) * (LATE_SIDE * f64::from(n));
     let mut r = LATE_FROM;
     while flat_dist(from + out * r, player) < LATE_CLEAR {
         r += START_STEP;
     }
-    (cap_pair(from + out * r, -out), ENEMY_SIDE_DEG + 180.0)
+    (cap_pair(from + out * r, -out), (area.side_deg + 180.0).rem_euclid(360.0))
 }
 
-/// The enemy of `s` round the fight's base `area` (on the ground), facing the player's base `home`: the sites first
-/// (the network takes them), then the network, the fighters (vectored by it), the convoy and the drones. Empty when
-/// the two bases are one point.
-pub fn plan(s: &Setup, home: Vec3, area: Vec3) -> Vec<Spawn> {
+/// The enemy of `s` round the fight's place `place`, facing the player's base `home`: the sites first (the network takes
+/// them), then the network, the fighters (vectored by it), the convoy and the drones.
+pub fn plan(s: &Setup, home: Vec3, place: &Area) -> Vec<Spawn> {
+    let area = place.at;
     let d = Vec3::new(home.x - area.x, home.y - area.y, 0.0);
-    if d.length() < 1.0 {
-        return vec![];
-    }
     // Towards the player (u), to the side (p), the heading that faces the player.
     let u = d / d.length();
     let p = Vec3::new(u.y, -u.x, 0.0);
@@ -465,13 +524,13 @@ pub fn plan(s: &Setup, home: Vec3, area: Vec3) -> Vec<Spawn> {
     let at = |ahead: f64, side: f64| area + u * ahead + p * side;
     let up = |v: Vec3, h: f64| Vec3::new(v.x, v.y, area.z + h);
     let mut out = vec![];
-    let convoy = (at(CONVOY_FROM, CONVOY_SIDE), at(CONVOY_TO, CONVOY_SIDE));
+    let [from, to] = place.convoy;
     if s.sam_net {
         out.push(Spawn::Site { kind: "s300", pos: at(-S300_BEYOND, 0.0), heading: facing });
         out.push(Spawn::Site { kind: "tor", pos: at(S300_GUARD - S300_BEYOND, 0.0), heading: facing });
     }
     if s.shorad {
-        let c = if s.convoy { (convoy.0 + convoy.1) / 2.0 } else { at(0.0, -SHORAD_SIDE) };
+        let c = if s.convoy { (from + to) / 2.0 } else { at(0.0, -SHORAD_SIDE) };
         let zsu = [("zsu", -800.0, -500.0), ("zsu", -800.0 - ZSU_PAIR, -500.0)];
         for (kind, side, ahead) in [("tor", 1_500.0, 1_000.0), zsu[0], zsu[1], ("igla", 300.0, 1_500.0)] {
             out.push(Spawn::Site { kind, pos: c + p * side + u * ahead, heading: facing });
@@ -490,10 +549,10 @@ pub fn plan(s: &Setup, home: Vec3, area: Vec3) -> Vec<Spawn> {
         out.push(Spawn::Late { n, station: up(at(LATE_AHEAD, 0.0), CAP_ALT) });
     }
     if s.convoy {
-        out.push(Spawn::Convoy { from: convoy.0, to: convoy.1 });
+        out.push(Spawn::Convoy { from, to });
     }
     if s.drones {
-        let route = vec![area + enemy_side() * DRONES_FROM, area, home];
+        let route = vec![area + place.side() * DRONES_FROM, area, home];
         out.push(Spawn::Drones { route, count: DRONES, interval: DRONES_INTERVAL });
     }
     out
@@ -505,21 +564,32 @@ mod tests {
 
     const EVERY: Setup = Setup { cap_pairs: 2, late_pairs: 2, sam_net: true, shorad: true, drones: true, convoy: true };
 
+    /// The theatre's bases (iaf.ibx's lineup points: Ramon, Ramat David, Tel Nof, Hatzerim, Nevatim).
+    const BASES: [Vec3; 5] = [
+        Vec3::new(660_563.2, 3_406_637.2, 632.8),
+        Vec3::new(705_360.1, 3_616_494.4, 54.4),
+        Vec3::new(673_421.9, 3_522_970.7, 60.0),
+        Vec3::new(659_816.8, 3_455_823.8, 222.8),
+        Vec3::new(693_191.3, 3_454_814.7, 401.2),
+    ];
+
     #[test]
     fn areas_in_reach() {
-        // Ramon's distances to the other bases (km): David 215, Tel Nof 117, Hatzerim 49, Nevatim 58.
-        let km = |x: f64| Vec3::new(0.0, x * 1_000.0, 0.0);
-        let bases = [km(0.0), km(215.0), km(117.0), km(49.0), km(58.0)];
-        let mut got = vec![];
-        for seed in 0..100 {
-            let i = area(seed, bases[0], &bases).unwrap();
-            assert_eq!(area(seed, bases[0], &bases), Some(i), "a seed draws the same area");
-            assert!(i != 0 && i != 1, "never home, never out of reach: {i}");
-            got.push(i);
+        for home in BASES {
+            let near: Vec<&str> = AREAS.iter().filter(|a| flat_dist(home, a.at) <= REACH).map(|a| a.name).collect();
+            assert!(near.len() >= 2, "{home:?}: {near:?}");
+            let mut got = vec![];
+            for seed in 0..100 {
+                let a = area(seed, home);
+                assert_eq!(area(seed, home), a, "a seed draws the same place");
+                assert!(near.contains(&a.name), "in reach: {}", a.name);
+                assert_eq!(Area::named(a.name), Some(a));
+                got.push(a.name);
+            }
+            assert!(near.iter().all(|n| got.contains(n)), "every place in reach is drawn: {near:?}, {got:?}");
         }
-        assert!([2, 3, 4].iter().all(|i| got.contains(i)), "every base in reach is drawn");
-        assert_eq!(area(1, km(0.0), &[km(0.0), km(300.0), km(250.0)]), Some(2), "none in reach: the nearest");
-        assert_eq!(area(1, km(0.0), &[km(0.0)]), None);
+        assert_eq!(area(1, Vec3::new(560_000.0, 3_000_000.0, 0.0)).name, "desert", "none in reach: the nearest");
+        assert_eq!(Area::named("Hatzerim"), None, "a base is no place for a fight");
     }
 
     #[test]
@@ -536,12 +606,10 @@ mod tests {
 
     #[test]
     fn a_tanker_on_half_the_flights() {
-        let (home, area) = (Vec3::new(1000.0, 2000.0, 0.0), Vec3::new(101_000.0, 2000.0, 0.0));
-        let drawn: Vec<_> = (0..400u64).filter_map(|s| tanker(s, home, area)).collect();
+        let drawn: Vec<_> = (0..400u64).filter_map(|s| tanker(s, AREAS[0].at)).collect();
         assert!((150..250).contains(&drawn.len()), "about half: {}", drawn.len());
         let kc46 = drawn.iter().filter(|t| t.0 == "kc46").count();
         assert!(kc46 > 50 && drawn.len() - kc46 > 50, "both kinds");
-        assert!((0..400).all(|s| tanker(s, home, home).is_none()));
     }
 
     #[test]
@@ -578,7 +646,7 @@ mod tests {
 
     #[test]
     fn air_start_clear_of_the_bases() {
-        // Hatzerim's fight, the player from Ramon 49 km south of it: the start 60 km south of Hatzerim, 11 km past Ramon.
+        // A fight 49 km north of the player's base: the start 60 km south of the fight, 11 km past the base.
         let area = Vec3::new(0.0, 0.0, 200.0);
         let home = Vec3::new(0.0, -49_000.0, 600.0);
         let s = air_start(home, area, &[home, area], 4);
@@ -661,23 +729,18 @@ mod tests {
     }
 
     #[test]
-    fn every_enemy_aircraft_starts_in_the_air_off_israels_bases() {
-        // The theatre's bases (iaf.ibx's lineup points: Ramon, Ramat David, Tel Nof, Hatzerim, Nevatim).
-        let bases = [
-            Vec3::new(660_563.2, 3_406_637.2, 632.8),
-            Vec3::new(705_360.1, 3_616_494.4, 54.4),
-            Vec3::new(673_421.9, 3_522_970.7, 60.0),
-            Vec3::new(659_816.8, 3_455_823.8, 222.8),
-            Vec3::new(693_191.3, 3_454_814.7, 401.2),
-        ];
-        let flying = |jets: &[Vec3; 2]| jets.iter().all(|j| bases.iter().all(|b| j.z - b.z > 5_000.0));
+    fn every_enemy_aircraft_starts_in_the_air_on_its_own_side() {
+        // The theatre's box (iaf-tools sim_terrain::BOX).
+        let on_map = |p: Vec3| (507_904.0..855_040.0).contains(&p.x) && (3_255_296.0..3_766_272.0).contains(&p.y);
+        let clear = |p: Vec3| on_map(p) && BASES.iter().all(|b| flat_dist(*b, p) > 60_000.0);
         let (mut caps, mut lates) = (0, 0);
-        for (h, &home) in bases.iter().enumerate() {
+        for home in BASES {
             for seed in 0..300u64 {
-                let a = area(seed, home, &bases).unwrap();
+                let a = area(seed, home);
+                let flying = |jets: &[Vec3; 2]| jets.iter().all(|j| j.z - a.at.z > 5_000.0);
                 for skill in 0..3 {
-                    let what = format!("home {h}, area {a}, seed {seed}, skill {skill}");
-                    for s in plan(&roll(seed, skill).0, home, bases[a]) {
+                    let what = format!("home {home:?}, area {}, seed {seed}, skill {skill}", a.name);
+                    for s in plan(&roll(seed, skill).0, home, a) {
                         // (No arm for the rest: a new kind of spawn has to be judged here.)
                         match s {
                             Spawn::Cap { jets, .. } => {
@@ -688,23 +751,19 @@ mod tests {
                                 lates += 1;
                                 // The player anywhere from its base to past the fight.
                                 for k in 0..=12 {
-                                    let player = home + (bases[a] - home) * (0.1 * f64::from(k));
-                                    let (jets, heading) = late_start(n, station, player);
+                                    let player = home + (a.at - home) * (0.1 * f64::from(k));
+                                    let (jets, heading) = late_start(n, a, station, player);
                                     assert!(flying(&jets), "{what}: {jets:?}");
-                                    assert!(
-                                        bases.iter().all(|b| flat_dist(*b, jets[0]) > 30_000.0),
-                                        "{what}: {jets:?}"
-                                    );
+                                    assert!(jets.iter().all(|j| clear(*j)), "{what}: {jets:?}");
                                     assert!(flat_dist(jets[0], player) >= LATE_CLEAR, "{what}: clear of the player");
                                     assert!(flat_dist(jets[0], station) >= LATE_FROM - 1.0, "{what}: far out");
-                                    assert!(jets[0].x > station.x && jets[0].y > station.y, "{what}: north-east");
-                                    assert_eq!(heading, 240.0, "heading for the fight");
+                                    assert!((jets[0] - station).dot(a.side()) > 0.0, "{what}: on its side");
+                                    assert_eq!(heading, (a.side_deg + 180.0) % 360.0, "heading for the fight");
                                 }
                             }
                             Spawn::Drones { route, .. } => {
-                                let from = route[0] - bases[a];
-                                assert!(from.x > 60_000.0 && from.y > 30_000.0, "{what}: from the north-east");
-                                assert!(bases.iter().all(|b| flat_dist(*b, route[0]) > 30_000.0), "{what}: {route:?}");
+                                assert!(clear(route[0]), "{what}: {route:?}");
+                                assert!((route[0] - a.at).dot(a.side()) > DRONES_FROM - 1.0, "{what}: {route:?}");
                             }
                             Spawn::Site { .. } | Spawn::Net { .. } | Spawn::Convoy { .. } => {}
                         }
@@ -717,10 +776,11 @@ mod tests {
 
     #[test]
     fn layout_faces_the_player() {
-        // Ramon south of Hatzerim: the player's base due south of the fight's.
-        let home = Vec3::new(0.0, -50_000.0, 600.0);
-        let area = Vec3::new(0.0, 0.0, 200.0);
-        let p = plan(&EVERY, home, area);
+        // The player's base due south of the fight.
+        let place = &AREAS[0];
+        let area = place.at;
+        let home = area - Vec3::new(0.0, 100_000.0, 0.0);
+        let p = plan(&EVERY, home, place);
         let kinds: Vec<&str> = p
             .iter()
             .map(|s| match s {
@@ -743,19 +803,19 @@ mod tests {
         for s in &p {
             match s {
                 Spawn::Site { kind: "s300", pos, heading } => {
-                    assert!(pos.y > 0.0, "the battery beyond the base");
+                    assert!(pos.y > area.y, "the battery beyond the centre");
                     assert!((heading - 180.0).abs() < 1e-6, "facing the player");
                 }
                 Spawn::Cap { station, jets, .. } => {
-                    assert!((station.y + CAP_AHEAD).abs() < 1e-6, "the CAP between the bases");
+                    assert!((area.y - station.y - CAP_AHEAD).abs() < 1e-6, "the CAP on the player's side");
                     assert!(station.z >= area.z + CAP_ALT && jets[0] != jets[1]);
                 }
+                Spawn::Convoy { from, to } => assert_eq!([*from, *to], place.convoy),
                 Spawn::Drones { route, .. } => assert_eq!(route.last(), Some(&home)),
                 _ => {}
             }
         }
-        assert!(plan(&EVERY, area, area).is_empty());
         let one = Setup { cap_pairs: 1, ..Setup::default() };
-        assert_eq!(plan(&one, home, area).len(), 1);
+        assert_eq!(plan(&one, home, place).len(), 1);
     }
 }

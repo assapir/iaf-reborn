@@ -976,7 +976,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   mission) and ask and get approval to start"; [research/air-refuelling.md](research/air-refuelling.md) §8,
   [../../docs/ai.md](../../docs/ai.md) §25):** a KC-46A Gideon or a 707 Re'em (our own models, `tools/tanker/`, with the
   most detail where a receiver looks; pictures: `modern-iaf/tests/_plain_models_shot.gd`) on a left-hand racetrack at
-  30,000 ft, on half of Scramble's flights (out of the S-300's reach, over the sea north-west of Haifa or the southern Negev), a mission's `tanker`, or `--tanker kc46|reem`; a
+  30,000 ft, on half of Scramble's flights (out of the S-300's reach, over the sea north-west of
+  Haifa or off Caesarea, or the southern Negev), a mission's `tanker`, or `--tanker kc46|reem`; a
   friendly contact on the radar. The radio menu's Tanker page (only with a tanker): "Request refuelling", then the
   boom operator's clearances; the door (Shift + F1: the F-16's AIR REFUEL switch, the F-35I's door on the PCD's FUEL
   portal), the boom flown into a receptacle held at the contact position, the pilot director lights, the fuel at
@@ -1710,12 +1711,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   from the seed, shown on the notebook's DATA page); the flight starts then, Israel time with summer time, so the
   sun's path, the day's length and the moon follow the date (the temperature and the weather stay the same in every
   season). Both start at Random on each opening of the screen (0800 today under it), never stored. Fly draws the
-  fight's area (another base within 180 km of the home base, `iaf_ai::free_combat::area`) and the enemy round it
+  fight's place (one of six outside Israel's borders, within 155 km of the home base, `iaf_ai::free_combat::area`,
+  [../../docs/ai.md](../../docs/ai.md) §23) and the enemy round it
   (`roll`: the task, its target and one to three more threats by the skill, from MiG-29 pairs on CAP and pairs that come late,
   the S-300 network, short-range air
   defence, Shahed-136 drones and a convoy; since 25 November the battery has its own Tor-M1 beside it and the ZSU-23-4s
-  go in a pair, as in reality: [research/enemies.md](research/enemies.md) §2.7); the air start puts the flight 60 km from the area at 6,000 m. Every MiG starts in the air, the late pairs far out
-  to the north-east, and flies away there when out of fuel or missiles; none uses a base (`test_scramble_airborne.gd`). The Area and
+  go in a pair, as in reality: [research/enemies.md](research/enemies.md) §2.7); the air start puts the flight 60 km from the place at 6,000 m. Every MiG starts in the air, the late pairs far out
+  on the enemy's side, away from Israel, and flies away there when out of fuel or missiles; none uses a base (`test_scramble_airborne.gd`). The Area and
   Enemy skill rows went on the user's round-3 word (24 November). The AWACS gives the task by radio once the jet is in
   the air, in English and Hebrew ("Kidon 1, attack the convoy, bearing 040, 25 miles, free to engage"), and every minute
   while the target lives. Not scored. Scramble is a front-end screen. The AWACS has its radio

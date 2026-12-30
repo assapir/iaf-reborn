@@ -220,12 +220,12 @@ SECTIONS = [
         "text": [
             (
                 "Scramble sends your flight, alone, as a pair or as a four-ship, against an enemy drawn at random: MiG-29s "
-                "on patrol or called in from the north-east, attack drones, a convoy, or an S-300 battery with its radars, "
+                "on patrol or called in from far out, attack drones, a convoy, or an S-300 battery with its radars, "
                 "and more threats at a higher enemy skill. The flight starts in the air, on the runway or cold at its "
                 "shelters, by day or at night. The Eitam, the air force's early-warning jet, gives the task by radio and "
                 "answers your calls; the wingmen fly the fight with you and call what they see.",
                 "בהזנקה המבנה, מטוס יחיד, זוג או רביעייה, יוצא מול אויב שנבחר באקראי: מטוסי מיג-29 בפטרול או כאלה "
-                "שמגיעים מצפון-מזרח, מל\"טי תקיפה, שיירה או סוללת S-300 עם המכ\"מים שלה, ואיומים נוספים "
+                "שמגיעים מרחוק, מל\"טי תקיפה, שיירה או סוללת S-300 עם המכ\"מים שלה, ואיומים נוספים "
                 "כשמיומנות האויב גבוהה יותר. ההתחלה באוויר, על המסלול או בחניה במטוס קר, ביום או בלילה. עיטם, "
                 "מטוס ההתרעה המוקדמת של חיל האוויר, מוסר את המשימה בקשר ועונה לקריאות; אנשי המבנה נלחמים לצד הטייס ומדווחים מה הם רואים.",
             ),

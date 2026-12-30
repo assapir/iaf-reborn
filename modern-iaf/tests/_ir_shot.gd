@@ -139,7 +139,7 @@ func run() -> void:
 	else:
 		s.sim_jet = "f15i"
 		var day := int(OS.get_environment("YEAR_DAY")) if OS.has_environment("YEAR_DAY") else 300
-		var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": 1000, "year": 2026}
+		var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": 1000, "year": 2026}
 		fc.merge({"start_day": day, "start": "air"})
 		check(fly_gd.prepare_free(id, fc), "start")
 		s.free_combat = fc

@@ -8,3 +8,6 @@ description = "Modern IAF's AI: behaviour trees and the flight lead over the aut
 [dependencies]
 iaf-avionics = { path = "../iaf-avionics" }
 iaf-flight = { path = "../iaf-flight" }
+
+[dev-dependencies]
+serde_json = "1.0.154"

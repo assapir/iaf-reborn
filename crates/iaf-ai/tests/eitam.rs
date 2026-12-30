@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use iaf_ai::awacs::{self, Contact, Ident};
 use iaf_ai::eitam::{ALT_M, BANK_DEG, Eitam, LEG_M, ORBIT_MPS, Orbit, RETREAT_MPS, TRACKS, clear_station, station};
-use iaf_ai::free_combat::{self, TANKER_LEG, TANKER_TRACKS};
+use iaf_ai::free_combat::{self, AREAS, TANKER_LEG, TANKER_TRACKS};
 use iaf_ai::site::Kind;
 use iaf_ai::tanker::Track;
 use iaf_avionics::fctrl;
@@ -119,7 +119,7 @@ fn ours(p: Vec3) -> bool {
     map && (open_sea || israel)
 }
 
-/// Every Scramble's station, for every pair of bases and enemy skill: the whole orbit on the map, over Israel or the sea,
+/// Every Scramble's station, for every base, place and enemy skill: the whole orbit on the map, over Israel or the sea,
 /// out of the reach of the S-300 where the plan puts it, off the flight's way, the fight in its radar. The orbit as a
 /// point flies it, its turns to either hand; the G550 flies the same two below.
 #[test]
@@ -129,16 +129,16 @@ fn scrambles_stations_are_over_israel_or_the_sea_out_of_reach() {
     let orbits: Vec<(f64, Vec<Vec3>)> = TRACKS.iter().map(|t| (t.centre.x, point_orbit(t))).collect();
     for (h, &home) in BASES.iter().enumerate() {
         for seed in 0..200u64 {
-            let a = free_combat::area(seed, home, &BASES).unwrap();
-            let area = BASES[a];
-            let centre = clear_station(TRACKS, area).centre;
+            let place = free_combat::area(seed, home);
+            let (a, area) = (place.name, place.at);
+            let centre = clear_station(&TRACKS, area).centre;
             let orbit = &orbits.iter().find(|o| o.0 == centre.x).unwrap().1;
             for skill in 0..3 {
-                for s in free_combat::plan(&free_combat::roll(seed, skill).0, home, area) {
+                for s in free_combat::plan(&free_combat::roll(seed, skill).0, home, place) {
                     let free_combat::Spawn::Site { kind: "s300", pos, .. } = s else { continue };
                     batteries += 1;
                     let near = orbit.iter().map(|p| flat(*p, pos)).fold(f64::MAX, f64::min);
-                    assert!(near > reach + 5.0 * KM, "{h} to {a}: {:.0} km from the battery", near / KM);
+                    assert!(near > reach + 10.0 * KM, "{h} to {a}: {:.0} km from the battery", near / KM);
                 }
             }
             if pairs.insert((h, a)) {
@@ -159,7 +159,7 @@ fn scrambles_stations_are_over_israel_or_the_sea_out_of_reach() {
     assert!(pairs.len() >= 14 && batteries > 500, "{pairs:?}, {batteries}");
 }
 
-/// Every Scramble's tanker, for every pair of bases and enemy skill: its whole loop on the map, over Israel or the sea,
+/// Every Scramble's tanker, for every base, place and enemy skill: its whole loop on the map, over Israel or the sea,
 /// out of the reach of the S-300 where the plan puts it.
 #[test]
 fn scrambles_tanker_is_over_israel_or_the_sea_out_of_reach() {
@@ -174,16 +174,17 @@ fn scrambles_tanker_is_over_israel_or_the_sea_out_of_reach() {
     let (mut pairs, mut batteries, mut nearest) = (std::collections::BTreeSet::new(), 0, f64::MAX);
     for (h, &home) in BASES.iter().enumerate() {
         for seed in 0..200u64 {
-            let a = free_combat::area(seed, home, &BASES).unwrap();
-            let Some((_, track)) = free_combat::tanker(seed, home, BASES[a]) else { continue };
+            let place = free_combat::area(seed, home);
+            let a = place.name;
+            let Some((_, track)) = free_combat::tanker(seed, place.at) else { continue };
             pairs.insert((h, a));
             for skill in 0..3 {
-                for s in free_combat::plan(&free_combat::roll(seed, skill).0, home, BASES[a]) {
+                for s in free_combat::plan(&free_combat::roll(seed, skill).0, home, place) {
                     let free_combat::Spawn::Site { kind: "s300", pos, .. } = s else { continue };
                     batteries += 1;
                     for i in 0..200 {
                         let near = flat(track.at(track.length() * f64::from(i) / 200.0).pos, pos);
-                        assert!(near > reach + 5.0 * KM, "{h} to {a}: {:.0} km from the battery", near / KM);
+                        assert!(near > reach + 10.0 * KM, "{h} to {a}: {:.0} km from the battery", near / KM);
                         nearest = nearest.min(near);
                     }
                 }
@@ -226,22 +227,23 @@ fn point_orbit(o: &Orbit) -> Vec<Vec3> {
     path
 }
 
-/// The G550 on Scramble's two tracks, an hour each: over Israel or the sea and on the map.
+/// The G550 on Scramble's tracks, an hour each: over Israel or the sea and on the map.
 #[test]
 fn it_flies_its_tracks_over_israel_or_the_sea() {
     let Some(dir) = own() else { return };
-    for area in [BASES[1], BASES[2]] {
-        // Every battery there: 12 km beyond the base, seen from the player's (within 180 km).
+    for place in &AREAS {
+        let area = place.at;
+        // Every battery there: 12 km beyond the fight, seen from the player's base.
         let every = free_combat::Setup { sam_net: true, ..Default::default() };
         let mut batteries = vec![];
-        for home in BASES.into_iter().filter(|h| (1.0..180.0 * KM).contains(&flat(*h, area))) {
-            for s in free_combat::plan(&every, home, area) {
+        for home in BASES {
+            for s in free_combat::plan(&every, home, place) {
                 if let free_combat::Spawn::Site { kind: "s300", pos, .. } = s {
                     batteries.push(pos);
                 }
             }
         }
-        let mut e = Eitam::new(clear_station(TRACKS, area), &dir).unwrap();
+        let mut e = Eitam::new(clear_station(&TRACKS, area), &dir).unwrap();
         let mut near = f64::MAX;
         for i in 0..(3600.0 / DT) as usize {
             e.step(i as f64 * DT, DT, &[], "Alpha", area);
@@ -249,7 +251,7 @@ fn it_flies_its_tracks_over_israel_or_the_sea() {
             near = batteries.iter().map(|b| flat(e.pos, *b)).fold(near, f64::min);
         }
         println!("at least {:.0} km from a battery", near / KM);
-        assert!(batteries.len() >= 3 && near > 205.0 * KM, "{near} from {batteries:?}");
+        assert!(near > 210.0 * KM, "{near} from {batteries:?}");
     }
 }
 

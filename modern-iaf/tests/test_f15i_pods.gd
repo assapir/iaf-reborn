@@ -29,7 +29,7 @@ func run() -> void:
 	var s := settings()
 	s.language = "en"
 	s.mpd_frame = true
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start": "air"}
 	check(load("res://flight/fly.gd").prepare_free(sim_mission("hatzerim_free"), fc), "the Ra'am's Scramble")
 	s.free_combat = fc
 	change_scene_to_file("res://shared/terrain/terrain_view.tscn")

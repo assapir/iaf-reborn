@@ -7,7 +7,7 @@
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_jet_shadow_shot.gd
 extends "res://../tests/godot/base.gd"
 
-const FC := {"flight": 2, "area": "Hatzerim", "home": "Ramon", "seed": 7, "start": "runway"}
+const FC := {"flight": 2, "area": "desert", "home": "Ramon", "seed": 7, "start": "runway"}
 ## name -> [orbit heading (deg, 180 behind), pitch (deg; on the ground the view stays above it), distance (m)]
 const POSES := [
 	["chase_15m", 150.0, -12.0, 15.0],

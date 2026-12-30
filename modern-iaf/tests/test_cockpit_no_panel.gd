@@ -34,7 +34,7 @@ func run() -> void:
 ## Free flight `name` from `home` (its section in iaf.ibx), started in the air, in the cockpit view.
 func _fly(name: String, home: String) -> Node:
 	var id := sim_mission(name)
-	var fc := {"flight": 1, "area": "Hatzerim", "home": home, "seed": 7, "start": "air"}
+	var fc := {"flight": 1, "area": "desert", "home": home, "seed": 7, "start": "air"}
 	fc.merge({"year": 2026, "start_day": 160, "start_min": 600})
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "%s prepared" % name)
 	settings().free_combat = fc

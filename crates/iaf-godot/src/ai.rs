@@ -20,7 +20,7 @@ use iaf_ai::ballistic::{self, Body};
 use iaf_ai::convoy::{self, Convoy, Route};
 use iaf_ai::drone::{self, SHAHED_136, Salvo};
 use iaf_ai::fighter;
-use iaf_ai::free_combat;
+use iaf_ai::free_combat::{self, Area};
 use iaf_ai::launcher;
 use iaf_ai::net::{self, Gci, Member, Net};
 use iaf_ai::range_marks;
@@ -1557,19 +1557,25 @@ fn free_setup(d: &VarDictionary) -> free_combat::Setup {
 
 #[godot_api]
 impl IafFreeCombat {
-    /// The fight's base drawn from `seed` among the theatre's `bases` (world), within reach of the player's `home`: its
-    /// index in `bases`, -1 for none.
+    /// The name of the fight's place drawn from `seed`, within reach of the player's `home` (world).
     #[func]
-    fn area(seed: i64, home: Vector3, bases: PackedVector3Array) -> i64 {
-        let bases: Vec<Vec3> = bases.as_slice().iter().map(|&b| vec3(b)).collect();
-        free_combat::area(seed as u64, vec3(home), &bases).map_or(-1, |i| i as i64)
+    fn area(seed: i64, home: Vector3) -> GString {
+        free_combat::area(seed as u64, vec3(home)).name.into()
     }
 
-    /// Scramble's tanker drawn from `seed` for the player's base `home` and the fight's `area` (world): {kind (kc46,
-    /// reem), anchor (world, the inbound leg's start), course (deg), leg (m)}; empty: no tanker on this flight.
+    /// The place `name`: {at (world, the fight's centre on the ground), side (deg, the bearing the enemy fighters come
+    /// from and leave on)}; empty for no place of that name.
     #[func]
-    fn tanker(seed: i64, home: Vector3, area: Vector3) -> VarDictionary {
-        free_combat::tanker(seed as u64, vec3(home), vec3(area)).map_or_else(VarDictionary::new, |(k, t)| {
+    fn place(name: GString) -> VarDictionary {
+        Area::named(&name.to_string())
+            .map_or_else(VarDictionary::new, |a| vdict! {"at" => vector3(a.at), "side" => a.side_deg})
+    }
+
+    /// Scramble's tanker drawn from `seed` for a fight at `area` (world): {kind (kc46, reem), anchor (world, the inbound
+    /// leg's start), course (deg), leg (m)}; empty: no tanker on this flight.
+    #[func]
+    fn tanker(seed: i64, area: Vector3) -> VarDictionary {
+        free_combat::tanker(seed as u64, vec3(area)).map_or_else(VarDictionary::new, |(k, t)| {
             let anchor = Vector3::new(t.anchor.x as f32, t.anchor.y as f32, 0.0);
             vdict! {"kind" => k, "anchor" => anchor, "course" => t.course.to_degrees(), "leg" => t.leg}
         })
@@ -1595,7 +1601,7 @@ impl IafFreeCombat {
         }
     }
 
-    /// The air start of a flight of `count` round the fight's base `area` from the player's `home` among the
+    /// The air start of a flight of `count` for a fight at `area` from the player's `home` among the
     /// theatre's `bases` (world): one {pos (world, the start's height), heading} per jet, the lead first.
     #[func]
     fn air_start(home: Vector3, area: Vector3, bases: PackedVector3Array, count: i64) -> VarArray {
@@ -1676,27 +1682,25 @@ impl IafFreeCombat {
         varray![template, &args]
     }
 
-    /// Where the late pair `n` for `station` starts with the player at `player` (world): {jets [2], heading}.
+    /// Where the late pair `n` for `station` at the place `area` starts with the player at `player` (world): {jets [2],
+    /// heading}; empty for no place of that name.
     #[func]
-    fn late_start(n: i64, station: Vector3, player: Vector3) -> VarDictionary {
-        let (jets, heading) = free_combat::late_start(n.clamp(0, 255) as u8, vec3(station), vec3(player));
+    fn late_start(n: i64, area: GString, station: Vector3, player: Vector3) -> VarDictionary {
+        let Some(a) = Area::named(&area.to_string()) else { return VarDictionary::new() };
+        let (jets, heading) = free_combat::late_start(n.clamp(0, 255) as u8, a, vec3(station), vec3(player));
         let j: VarArray = jets.iter().map(|&v| vector3(v).to_variant()).collect();
         vdict! {"jets" => &j, "heading" => heading}
     }
 
-    /// The bearing the enemy fighters come from and leave on (deg).
-    #[func]
-    fn enemy_side() -> f64 {
-        free_combat::ENEMY_SIDE_DEG
-    }
-
-    /// The enemy of `setup` round the fight's base `area` facing the player's `home` (world, on the ground), in
+    /// The enemy of `setup` round the fight's place `area` (its name) facing the player's `home` (world), in
     /// placing order: each {kind: site (kind, pos, heading), net (radar, post, heading), cap (jets [2], heading,
-    /// station), late (n, station: `late_start`'s), convoy (from, to), drones (route, count, interval)}.
+    /// station), late (n, station: `late_start`'s), convoy (from, to), drones (route, count, interval)}. Empty for no
+    /// place of that name.
     #[func]
-    fn plan(setup: VarDictionary, home: Vector3, area: Vector3) -> VarArray {
+    fn plan(setup: VarDictionary, home: Vector3, area: GString) -> VarArray {
         use free_combat::Spawn;
-        free_combat::plan(&free_setup(&setup), vec3(home), vec3(area))
+        let Some(a) = Area::named(&area.to_string()) else { return VarArray::new() };
+        free_combat::plan(&free_setup(&setup), vec3(home), a)
             .into_iter()
             .map(|s| {
                 match s {

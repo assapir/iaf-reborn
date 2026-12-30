@@ -51,7 +51,7 @@ func run() -> void:
 	if not other.is_empty():
 		# Another jet's four-ship: its Scramble mission, in the air over Ramon (the card: the mission's unit).
 		s.sim_jet = _env("JET", "")
-		var fc := {"flight": 4, "area": "Ramon", "home": other[0], "seed": 7, "start": "air"}
+		var fc := {"flight": 4, "area": "desert", "home": other[0], "seed": 7, "start": "air"}
 		check(fly_gd.prepare_free(sim_mission(other[1]), fc), "the jet's Scramble four-ship")
 		s.free_combat = fc
 		if s.sim_jet == "f15i":

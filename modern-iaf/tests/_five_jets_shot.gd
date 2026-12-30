@@ -86,7 +86,7 @@ func _scene(sc: Dictionary) -> void:
 	var fc := {
 		"flight": 1,
 		"home": home,
-		"area": "Ramon",
+		"area": "desert",
 		"seed": 7,
 		"start": "air",
 		"year": 2026,

@@ -34,7 +34,7 @@ func _jet(jet: String) -> void:
 	s.invulnerable = true
 	s.mpd_frame = jet == "f15i"
 	var id := sim_mission(JETS[jet][0])
-	var fc := {"flight": 1, "area": "Ramon", "home": HOMES[jet], "seed": 7, "start_min": 600}
+	var fc := {"flight": 1, "area": "desert", "home": HOMES[jet], "seed": 7, "start_min": 600}
 	fc.merge({"year": 2026, "start_day": 300, "start": "air"})
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "%s: the air start" % jet)
 	s.free_combat = fc

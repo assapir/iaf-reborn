@@ -218,9 +218,10 @@ placed in flight ([../../docs/ai.md](../../docs/ai.md) §23).
 - **Not remembered** (the user, 25 November 2026: "No need to remember last choice"): each opening of the screen from
   the Missions screen starts with both Randoms on, under them 0800 today (`free_combat_page.gd` `reset`, `when`); a
   step or Random holds for that visit (Arming and back keep it) and is never stored in the settings.
-- **The fight's area** is drawn at Fly with the enemy (`flight/fly.gd free_area`, `IafFreeCombat.area`): one of the
-  theatre's bases other than the home base, alike from those within 180 km of it (inferred: a short sortie; from Ramon
-  Nevatim, Hatzerim or Tel Nof, from Ramat David Tel Nof, Hatzerim or Nevatim). The AWACS's call says where.
+- **The fight's area** is drawn at Fly with the enemy (`flight/fly.gd free_area`, `IafFreeCombat.area`): one of six
+  places outside Israel's borders, alike from those within 155 km of the home base (inferred: a short sortie; from
+  Ramon a coast, a desert, a mountain plateau or a steppe, from Ramat David farmland or a lava field;
+  [docs/ai.md](../../docs/ai.md) §23). The AWACS's call says where the target is, by bearing and distance.
 - **The picks** of Flight and Start are kept at once (`Settings.free_combat`, `settings.cfg` `[sim]` `free_combat`); a
   first visit picks a pair in the air.
 - **Refused here:** a load the one load rule blocks (weapons.md §7.1) gives the Loadout screen's line. Fly is off and

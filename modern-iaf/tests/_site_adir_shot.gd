@@ -1,12 +1,12 @@
 # Dev helper (not run by tools/test.sh): the showcase page's outside pictures of the F-35I (site/), re-shot after a look
 # change. Scramble's air start from Nevatim on a fixed date, every graphics setting at its best, held level by the
 # autopilot. Env: SITE_OUT folder, SITE_NAME file name (<name>.png), SITE_FLIGHT jets in the flight (default 1),
-# SITE_HOME / SITE_AREA Scramble's base and area (default Nevatim / Hatzerim),
+# SITE_HOME / SITE_AREA Scramble's base and area (default Nevatim / desert),
 # SITE_MIN local start time (minutes after midnight), SITE_AT "E_N_alt_hdg" (UTM metres: the flight moved there),
 # SITE_VIEW "heading,pitch,dist" (the chase camera's orbit on the player's jet; heading 180 behind, 90 its right),
 # SITE_WAIT seconds flown before the shot. The page's two pictures (25 Nov 2026):
 #   adir_armed:      SITE_AT=729000_3477000_900_272 SITE_VIEW=262,32,26 SITE_MIN=720
-#   four_ship_break: SITE_FLIGHT=4 SITE_HOME=Hatzerim SITE_AREA=Nevatim SITE_VIEW=345,32,70 SITE_MIN=900 SITE_WAIT=20
+#   four_ship_break: SITE_FLIGHT=4 SITE_HOME=Hatzerim SITE_AREA=desert SITE_VIEW=345,32,70 SITE_MIN=900 SITE_WAIT=20
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SITE_OUT=<dir> SITE_NAME=<name> \
 #     <its values> -- --log-file <temp> --resolution 1920x1080 --path modern-iaf \
 #     -s ../modern-iaf/tests/_site_adir_shot.gd
@@ -43,7 +43,7 @@ func run() -> void:
 	var fc := {
 		"flight": int(_env("SITE_FLIGHT", "1")),
 		"home": _env("SITE_HOME", "Nevatim"),
-		"area": _env("SITE_AREA", "Hatzerim"),
+		"area": _env("SITE_AREA", "desert"),
 		"seed": 7,
 		"start": "air",
 		"start_day": 330,

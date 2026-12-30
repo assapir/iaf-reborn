@@ -22,7 +22,7 @@ func run() -> void:
 	# The Barak's Scramble flies from Ramat David (its free mission's jet).
 	var barak: bool = s.sim_jet == "f16d"
 	var home := "David" if barak else "Ramon"
-	var fc := {"flight": 2, "area": "Hatzerim", "home": home, "start": "air", "seed": 1}
+	var fc := {"flight": 2, "area": "desert", "home": home, "start": "air", "seed": 1}
 	fc.start_min = hhmm / 100 * 60 + hhmm % 100
 	var id := sim_mission("ramat_david_free" if barak else "ramon_free")
 	load("res://flight/fly.gd").prepare_free(id, fc)

@@ -136,9 +136,9 @@ static func set_jet(m: Dictionary) -> void:
 ## Scramble (front-end.md §2.1): sets up the jet's Scramble start, mission `id` (category fly_now: a flight of four
 ## parked cold at the jet's base), with the picks `fc` (FreeCombatPage.picks and fly_free's area: flight 1, 2 or 4,
 ## home, area, start, start_min: the start time set or drawn at Fly, IafFreeCombat.start_time): the flight cut to its
-## first `flight` jets; for start "air" put in the air round the area (IafFreeCombat air_start: each jet's place, its
-## route one point over the area), for "runway" lined up in pairs on the home base's runway with the engines running
-## (IafFreeCombat runway_start, the start rule's 100 m of the lineup point); the start time (misc 0x460) on the
+## first `flight` jets; for start "air" put in the air for the fight's place (IafFreeCombat air_start: each jet's
+## place, its route one point over the fight), for "runway" lined up in pairs on the home base's runway with the engines
+## running (IafFreeCombat runway_start, the start rule's 100 m of the lineup point); the start time (misc 0x460) on the
 ## date set or drawn (year, start_day); false as prepare. The enemy comes in flight (free_combat.gd).
 static func prepare_free(id: int, fc: Dictionary) -> bool:
 	if not prepare(id):
@@ -170,26 +170,21 @@ static func prepare_free(id: int, fc: Dictionary) -> bool:
 	return true
 
 
-## The fight's base for a Scramble from base `home` (iaf.ibx sections): IafFreeCombat.area's draw from `seed` among
-## the theatre's bases within reach; "" for none.
+## The fight's place for a Scramble from base `home` (iaf.ibx section): IafFreeCombat.area's draw from `seed` among
+## the places within reach (docs/ai.md §23, all outside Israel); "" for an unknown base.
 static func free_area(home: String, seed: int) -> String:
 	var ibx := _ibx()
-	if not ibx.has(home):
-		return ""
-	var names: Array = ibx.keys().filter(func(b): return ibx[b].has("LineupLocX"))
-	var i: int = IafFreeCombat.area(
-		seed, _lineup(ibx, home), PackedVector3Array(names.map(func(b): return _lineup(ibx, b)))
-	)
-	return String(names[i]) if i >= 0 else ""
+	return IafFreeCombat.area(seed, _lineup(ibx, home)) if ibx.has(home) else ""
 
 
-## Mission `m` with its flight 1 (`count` jets) at the Scramble's `start` from base `home` (iaf.ibx sections): "air"
-## round base `area` (IafFreeCombat.air_start: airborne above 800 m away from a base, the start rule; its route one
-## point over the area at the start's height), "runway" on `home`'s lineup point facing down its runway
-## (IafFreeCombat.runway_start), through IafMissionEdit.set_flight. `m` as it was for an unknown base.
+## Mission `m` with its flight 1 (`count` jets) at the Scramble's `start` from base `home` (iaf.ibx section): "air"
+## for the fight at the place `area` (IafFreeCombat.air_start: airborne above 800 m away from a base, the start rule;
+## its route one point over the fight at the start's height), "runway" on `home`'s lineup point facing down its runway
+## (IafFreeCombat.runway_start), through IafMissionEdit.set_flight. `m` as it was for an unknown base or place.
 static func _free_start(m: Dictionary, start: String, home: String, area: String, count: int) -> Dictionary:
 	var ibx := _ibx()
-	if not ibx.has(home) or (start == "air" and not ibx.has(area)):
+	var place: Dictionary = IafFreeCombat.place(area)
+	if not ibx.has(home) or (start == "air" and place.is_empty()):
 		push_warning("scramble: no %s start (%s -> %s)" % [start, home, area])
 		return m
 	var at: Array
@@ -200,7 +195,7 @@ static func _free_start(m: Dictionary, start: String, home: String, area: String
 		var bases := PackedVector3Array(
 			ibx.keys().filter(func(b): return ibx[b].has("LineupLocX")).map(func(b): return _lineup(ibx, b))
 		)
-		var a := _lineup(ibx, area)
+		var a: Vector3 = place.at
 		at = IafFreeCombat.air_start(_lineup(ibx, home), a, bases, count)
 		if not at.is_empty():
 			var p: Vector3 = at[0].pos

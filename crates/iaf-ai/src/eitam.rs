@@ -31,15 +31,18 @@ pub const LEG_M: f64 = 50_000.0;
 /// fight (m; inferred, the user 25 Nov 2026: "not directly in the middle of the flight").
 const BEHIND_M: f64 = 40_000.0;
 const SIDE_M: f64 = 30_000.0;
-/// Scramble's two stations (world m, UTM 36N; inferred): the enemy's S-300 stands at one of Israel's bases, so behind
-/// the player's base is inside its 200 km or over a neighbour. Each whole orbit lies on the map, over the sea or Israel:
-/// the sea about 165 km north-west of Haifa (for a fight at Tel Nof, Hatzerim, Nevatim or Ramon) and the southern Negev (for one
-/// at Ramat David).
-pub const TRACKS: [Orbit; 2] = [
-    // Its legs at 075° / 255°, square to the way from Tel Nof, the tightest.
+/// Scramble's stations (world m, UTM 36N; inferred): the enemy's S-300 stands at the fight, so a place behind the
+/// player's base is inside its 200 km or over a neighbour. Each whole orbit lies on the map, over the sea or Israel: the
+/// sea about 165 km north-west of Haifa, the southern Negev, and the sea about 110 km off Caesarea.
+pub const TRACKS: [Orbit; 3] = [
+    // Its legs at 075° / 255°.
     Orbit { centre: Vec3::new(556_000.0, 3_732_000.0, ALT_M), along: Vec3::new(-0.965_926, -0.258_819, 0.0) },
     Orbit { centre: Vec3::new(680_000.0, 3_380_000.0, ALT_M), along: Vec3::new(0.0, 1.0, 0.0) },
+    Orbit { centre: Vec3::new(570_000.0, 3_620_000.0, ALT_M), along: Vec3::new(0.0, 1.0, 0.0) },
 ];
+/// A station's centre is at least this far from the fight's (m): the S-300's 200 km, the battery 12 km beyond the
+/// fight, the tanker's loop 48 km out from its centre (the Eitam's less), 10 km to spare.
+const CLEAR_M: f64 = 270_000.0;
 /// A hostile group inside this range and pointing at it (hot or flank), or inside the close range whatever it does,
 /// is a threat (m; inferred; NATO THREAT: "within a briefed range").
 const THREAT_M: f64 = 100_000.0;
@@ -72,11 +75,12 @@ pub fn station(area: Vec3, home: Vec3, start: Vec3) -> Orbit {
     Orbit { centre: Vec3::new(c.x, c.y, ALT_M), along: left }
 }
 
-/// The station for a Scramble at `area`, which an S-300 may hold: the farther of `tracks` (the Eitam's [`TRACKS`]; the
-/// tanker's `free_combat::TANKER_TRACKS`).
-pub fn clear_station(tracks: [Orbit; 2], area: Vec3) -> Orbit {
-    let [a, b] = tracks;
-    if flat(a.centre, area) > flat(b.centre, area) { a } else { b }
+/// The station for a Scramble at `area`, which an S-300 may hold: the nearest of `tracks` (the Eitam's [`TRACKS`]; the
+/// tanker's `free_combat::TANKER_TRACKS`) at least [`CLEAR_M`] from it, else the farthest.
+pub fn clear_station(tracks: &[Orbit], area: Vec3) -> Orbit {
+    let d = |t: &Orbit| flat(t.centre, area);
+    let near = tracks.iter().filter(|t| d(t) >= CLEAR_M).min_by(|a, b| d(a).total_cmp(&d(b)));
+    *near.or(tracks.iter().max_by(|a, b| d(a).total_cmp(&d(b)))).expect("a track")
 }
 
 /// A call the Eitam makes: the template, its particles (voices.json) and the group it names (for the flight's

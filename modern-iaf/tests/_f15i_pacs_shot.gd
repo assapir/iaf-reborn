@@ -42,7 +42,7 @@ func _jet(jet: String) -> void:
 		IafPilotLog.set_loadout(db, s.pilot(), jet, '{"3": "mk-82", "7": "mk-82", "10": "lantirn-nav"}')
 	var id := sim_mission("hatzerim_free" if jet == "f15i" else "ramon_range")
 	if jet == "f15i":
-		var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
+		var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
 		check(launcher.prepare_free(id, fc), "the Scramble air start")
 		s.free_combat = fc
 	else:
@@ -131,7 +131,7 @@ func _after() -> void:
 	)
 	IafPilotLog.set_loadout(db, s.pilot(), "f15i", load_json)
 	var id := sim_mission("hatzerim_free")
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": 600, "start": "air"}
 	check(launcher.prepare_free(id, fc), "the Scramble air start")
 	s.free_combat = fc
 	tv = await start_mission(id)

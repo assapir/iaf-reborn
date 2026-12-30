@@ -27,7 +27,7 @@ func run() -> void:
 		var id := sim_mission(JETS[jet][0])
 		var fc := {
 			"flight": 2,
-			"area": "Ramon",
+			"area": "desert",
 			"home": "Hatzerim",
 			"seed": 7,
 			"start_min": 600,

@@ -51,7 +51,7 @@ Select a lesson, or press #keycap("Enter") on it, to open its briefing (@briefin
 
 === Scramble <mission-list-scramble>
 
-#idx("Scramble")Selecting #scr("sec_fly_now") opens a screen where you set up a quick fight: no mission, no score. Your flight flies from the picked jet's home base, and the screen names that base. The fight is round another base within reach of yours, and the enemy you meet there is drawn at random each time you fly. How well the enemy flies and shoots, and how much of it there is, comes from #scr("enemy_skill") on the Pilot screen (@pilots); the screen names it under the rows.
+#idx("Scramble")Selecting #scr("sec_fly_now") opens a screen where you set up a quick fight: no mission, no score. Your flight flies from the picked jet's home base, and the screen names that base. The fight is over open ground outside Israel, within reach of your base. The place and the enemy you meet there are drawn at random each time you fly. How well the enemy flies and shoots, and how much of it there is, comes from #scr("enemy_skill") on the Pilot screen (@pilots); the screen names it under the rows.
 
 #screen("free", [The #scr("sec_fly_now") screen.])
 
@@ -72,7 +72,7 @@ Once you are in the air, the #term("AWACS") gives your task by radio: what to in
 - attack a convoy of two T-72 tanks and two trucks on the roads near the fight's base;
 - attack the S-300 battery beyond the fight's base. As a real battery, it has a Tor-M1 short-range missile system beside it, against jets that come in low.
 
-Other threats may wait there too: more MiG-29 pairs in the air, the S-300 network that calls further pairs in from the north-east, short-range air defence, the drones or the convoy. A higher #scr("enemy_skill") brings more of them. Half the flights also have a #term("tanker") far from the fight, out of the S-300's reach (@tanker-track); ask it for fuel on the radio (@tanker). The flight is not scored; end it from the pause menu.
+Other threats may wait there too: more MiG-29 pairs in the air, the S-300 network that calls further pairs in from far out, short-range air defence, the drones or the convoy. A higher #scr("enemy_skill") brings more of them. Half the flights also have a #term("tanker") far from the fight, out of the S-300's reach (@tanker-track); ask it for fuel on the radio (@tanker). The flight is not scored; end it from the pause menu.
 
 The enemy fights as real crews do. Close in, its fighters dogfight: they turn for your tail, slow down beside you so that you fly past them, run off to gain speed and come back, and fire their heat-seeking missile at a jet their pilot can see, with no radar needed. The S-300 network shares what its radars and its fighters see: a battery with its own radars off can lock and fire on that picture, so your radar warning receiver may hear no search before the lock. Its missiles leave straight up and reach a jet that flies on straight up to 108 nautical miles away. When the launch warning comes, turn across the line to the battery, drop chaff as the missile nears, or go down: at 330 ft over flat ground the battery sees you only from about 26 nautical miles. At a higher #scr("enemy_skill") the fighters fly more of these moves, the batteries turn their search radar on only in short bursts, and they move to a new place sooner after they fire.
 

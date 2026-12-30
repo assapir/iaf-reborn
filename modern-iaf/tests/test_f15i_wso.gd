@@ -29,7 +29,7 @@ func run() -> void:
 	check(bool(s.airframe_def("f15i").get("wso", false)), "the Ra'am has a WSO")
 	check(not s.airframe_def("f16i").get("wso", false), "the Sufa has none")
 	s.language = "en"
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start": "air"}
 	check(load("res://flight/fly.gd").prepare_free(sim_mission("hatzerim_free"), fc), "the Ra'am's Scramble")
 	s.free_combat = fc
 	change_scene_to_file("res://shared/terrain/terrain_view.tscn")

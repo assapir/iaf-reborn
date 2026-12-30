@@ -17,7 +17,7 @@ func run() -> void:
 	s.invulnerable = true
 	s.mpd_frame = true
 	var id := sim_mission("hatzerim_free")
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": 1320, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": 1320, "start": "air"}
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "the Ra'am's night Scramble")
 	s.free_combat = fc
 	tv = await start_mission(id)

@@ -2,7 +2,7 @@
 # cut to a pair, in the air (Fly.prepare_free) and parked cold at its spot, seen from a free camera at a few angles
 # round the player's jet, unscored. SHOT_DIR names the folder. STARTS: the starts (default "air,ground"; "runway" lines
 # up on Hatzerim's runway and takes off at full throttle). START_MIN: the start time, minutes after midnight (default
-# 600). AREA: the air start's area, another base (default Ramon: over the Negev). COCKPIT=1 adds the view ahead from the
+# 600). AREA: the air start's place (docs/ai.md §23; default desert). COCKPIT=1 adds the view ahead from the
 # seat with the HUD (raam_cockpit_ahead) to the air start. LOW_M: the air start becomes a low pass, the jet put at
 # START_ALT_M (m above sea level, default 1,200) and flown down by a scripted stick to LOW_M above the ground, then
 # held there (the LOW views). The runway start releases the parking brake every ground start sets (terrain_view.gd)
@@ -99,7 +99,7 @@ func run() -> void:
 		var id := sim_mission("hatzerim_free")
 		var fc := {
 			"flight": 2,
-			"area": _env("AREA", "Ramon"),
+			"area": _env("AREA", "desert"),
 			"home": "Hatzerim",
 			"seed": 7,
 			"start_min": int(_env("START_MIN", "600")),

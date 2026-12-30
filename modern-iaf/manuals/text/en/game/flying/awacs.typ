@@ -89,7 +89,7 @@ Your wingmen hear the answers too: a wingman whose radar holds a group the AWACS
 
 === The Eitam <awacs-eitam>
 
-#idx("Eitam")In a #scr("sec_fly_now") flight the AWACS is the Eitam, the air force's Gulfstream G550 with its radar. It flies a long oval at 41,000 ft far from the fight, out of the reach of the enemy's S-300: over the sea north-west of Haifa, or over the southern Negev when the fight is at Ramat David. It is never on your route, and its radar covers the fight. In the other flights the AWACS has no aircraft in the sky.
+#idx("Eitam")In a #scr("sec_fly_now") flight the AWACS is the Eitam, the air force's Gulfstream G550 with its radar. It flies a long oval at 41,000 ft far from the fight, out of the reach of the enemy's S-300: over the sea north-west of Haifa or off Caesarea, or over the southern Negev. It is never on your route, and its radar covers the fight. In the other flights the AWACS has no aircraft in the sky.
 
 The enemy can attack the Eitam. When enemy aircraft come close to it, it turns away at full speed and calls you for help:
 

@@ -518,7 +518,7 @@ func _start(id: int) -> void:
 ## Shots 1, 2, 3 and 4: Scramble's runway start at Nevatim (the Adir lined up), at dawn.
 func _adir_runway() -> void:
 	var s := settings()
-	var fc := {"flight": 2, "area": "Hatzerim", "home": "Nevatim", "seed": 7, "start": "runway"}
+	var fc := {"flight": 2, "area": "desert", "home": "Nevatim", "seed": 7, "start": "runway"}
 	var id := sim_mission("nevatim_free")
 	_fly.prepare_free(id, fc)
 	s.free_combat = fc

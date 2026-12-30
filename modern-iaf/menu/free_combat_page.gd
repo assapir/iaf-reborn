@@ -1,7 +1,8 @@
 # Modern IAF's Scramble screen (הזנקה, modern-iaf/docs/front-end.md §2.1): the player picks the flight and the start,
 # then flies; no mission, the jet's Scramble start at its home base (data/missions/<base>_free.json) carries it. The
-# fight's area is drawn at Fly (Fly.free_area: a base within reach of the jet's), the enemy in flight at the Pilot
-# screen's enemy skill (IafFreeCombat.roll), and the AWACS gives the task and where by radio (flight/free_combat.gd).
+# fight's place is drawn at Fly (Fly.free_area: one outside Israel within reach of the jet's base), the enemy in flight
+# at the Pilot screen's enemy skill (IafFreeCombat.roll), and the AWACS gives the task and where by radio
+# (flight/free_combat.gd).
 # One panel of rows, each a label and its segments; the Date and time row: first the date, its day and month this
 # year, stepped by a day and a month, then the flight's start time, Israel time, as 24-hour military time HHMM,
 # stepped by an hour (the arrows beside its hours) and five minutes (beside its minutes); each with Random, on by

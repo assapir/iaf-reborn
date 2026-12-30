@@ -40,7 +40,7 @@ func run() -> void:
 	var id := sim_mission("hatzerim_free")
 	var fc := {
 		"flight": 2,
-		"area": "Ramon",
+		"area": "desert",
 		"home": "Hatzerim",
 		"seed": 7,
 		"start_min": 600,

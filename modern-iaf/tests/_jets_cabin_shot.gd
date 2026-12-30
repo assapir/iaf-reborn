@@ -39,7 +39,7 @@ func _fly_at(start_min: int, at: String) -> void:
 	var s := settings()
 	var home: Array = HOMES[jet]
 	var id := sim_mission(home[1] + "_free")
-	var fc := {"flight": 1, "area": "Hatzerim", "home": home[0], "seed": 7, "start_min": start_min, "start": at}
+	var fc := {"flight": 1, "area": "desert", "home": home[0], "seed": 7, "start_min": start_min, "start": at}
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "the start")
 	s.free_combat = fc
 	tv = await start_mission(id)

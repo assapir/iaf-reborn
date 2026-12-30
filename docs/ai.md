@@ -2660,7 +2660,8 @@ from the dev hooks alone (`modern-iaf/tests/big_fight.gd`). No mission places it
 Scramble (Hebrew הזנקה) is the front end's quick fight: the player's flight takes off, or starts in the air, against
 an enemy drawn at random, and the AWACS gives the task by radio. It is the player's own scramble. Every enemy
 aircraft in it starts in the air and none uses a base of Israel's (the user, 29 December 2026: "SO THEY SHOULD ALWAYS
-START FROM THE AIR").
+START FROM THE AIR"). The fight, its sites and its convoy stand outside Israel's borders, at one of six places (the
+table below). The enemy has no name.
 
 The user, 22 November 2026, approving the order of the AI jobs ("Ok follow your suggested order"), whose last item was
 free combat: a small front-end setup, then fly; not a mission.
@@ -2684,21 +2685,21 @@ start; the area is drawn, the skill is the Pilot screen's. Every distance and ti
     level (§17: low one, medium two, high three), each drawn alike from those with room: a MiG-29 pair on CAP (two at
     most), a late pair (two at most; it brings the S-300 network, whose vector calls it in: `late_start`), the network, the short-range sites, the drones, the convoy. Fly draws a new seed (`Settings.free_combat`
     `seed`); the same seed and skill draw the same enemy.
-  - `area(seed, home, bases)`: the fight's base A, drawn at Fly from the same seed, alike among the theatre's bases
-    other than the home base within 180 km of it (a short sortie; every base has at least two in reach), the nearest
-    other base when none is.
-  - `plan`, round the area's base A, the player's base H, u the direction from A towards H: the S-300PMU-2 battery 12 km
+  - `area(seed, home)`: the fight's place A, drawn at Fly from the same seed, alike among the six of the table below
+    (`AREAS`) within 155 km of the home base (a short sortie; every base has at least two in reach), the nearest when
+    none is.
+  - `plan`, round the place A, the player's base H, u the direction from A towards H: the S-300PMU-2 battery 12 km
     beyond A with its own point defence, a Tor-M1 1 km from its centre towards H (a long-range battery has a short-range
     missile system at its site: modern-iaf/docs/research/enemies.md §2.7), its 83M6E2 network's 64N6E2 8 km beyond and 3
     km aside, the 54K6E2 beside it; the short-range sites (a Tor-M1, a pair of ZSU-23-4s 200 m apart, an Igla team) at
     the convoy's middle, else 4 km aside of A, all in the network when there is one; each MiG-29A pair on CAP 25 km from
     A towards H, 12 km to either side, 6,000 m above A (the second pair 1,000 m higher), facing H; each late pair's
-    station 15 km from A towards H, 6,000 m above A; a convoy of two T-72s and two Ural-4320s 12 to 4
-    km from A towards H, 6 km aside, on the roads nearest its ends; a salvo of four Shahed-136s, in cruise from 80 km
-    out of A on the enemy's side (bearing 060), over A to H, 10 s apart.
-  - `late_start(n, station, player)`: where a late pair starts. It is not in the world until the player has taken
+    station 15 km from A towards H, 6,000 m above A; a convoy of two T-72s and two Ural-4320s on
+    the place's own stretch of road; a salvo of four Shahed-136s, in cruise from 80 km out of A on the enemy's side
+    (the table's bearing), over A to H, 10 s apart.
+  - `late_start(n, area, station, player)`: where a late pair starts. It is not in the world until the player has taken
     off and the network's vector has a jet within 90 km of its station (§18.1); then it is in the air, 80 km out from
-    the station on the enemy's side, the bearing 060 (`ENEMY_SIDE_DEG`: over the Dead Sea, Jordan or Syria), further out until 80 km from the player
+    the station on the enemy's side (the place's bearing, `Area::side_deg`), further out until 80 km from the player
     (beyond its radar), the second pair 8 km beside the first, at the station's height and 283 m/s, heading for the
     station. The 80 km are four and a half minutes at the intercept's 300 m/s, what an alert launch takes from the vector
     to the station (three to the take-off in `crates/iaf-ai/tests/scramble.rs`, then the climb).
@@ -2732,6 +2733,23 @@ start; the area is drawn, the skill is the Pilot screen's. Every distance and ti
     alike over the year's days (its own draw). Neither the time nor the date is stored ("No need to remember last
     choice", the same day): each opening of the screen starts with both on Random ("by default both should be
     random"), 0800 today under them.
+- **The places** (ours, picked 30 December 2026 on the built theatre). Each is open ground: no town within 5 km and no
+  village within 1 km of a site, a flat stand for the battery, a paved road (OpenStreetMap's tertiary class or better)
+  for the convoy with no town within 1.5 km and no village within 500 m, and more than 15 km from Israel's borders. The
+  enemy's side points away from Israel, with the late pairs' and the drones' start still on the map. No screen, call or
+  log of the pilot's names a place.
+
+  | place | centre, m (UTM 36N) | ground | enemy's side | drawn from |
+  |---|---|---|---|---|
+  | `coast` | 559100 E 3430600 N | sand by the sea, the convoy on the coast road | 190 | Ramon, Hatzerim, Nevatim, Tel Nof |
+  | `desert` | 630000 E 3348500 N | flat gravel desert with dry river beds | 240 | Ramon, Hatzerim, Nevatim |
+  | `mountains` | 767300 E 3380200 N | high plateau, 1,060 m | 150 | Ramon, Hatzerim, Nevatim |
+  | `steppe` | 791200 E 3454200 N | bare hills, 830 m | 030 | Ramon, Hatzerim, Nevatim, Tel Nof |
+  | `plain` | 808650 E 3649500 N | farmland, 600 m | 020 | Ramat David |
+  | `lava` | 827400 E 3658200 N | stony lava field, 740 m | 010 | Ramat David |
+
+  The ground picture is Sentinel-2's at 32 m at `coast` and `lava` and under `plain`'s battery, at 8 m elsewhere
+  (modern-iaf/docs/terrain.md).
 - **In flight** (`modern-iaf/flight/free_combat.gd`, a child of `sim_flight.gd` on a Scramble start): once the ground
   under the jet is loaded it rolls the enemy at the pilot's enemy skill and places the plan in order (the sites, the
   network, the fighters vectored by it, the convoy, the drones), all at that skill (§17). A late pair is placed
@@ -2742,20 +2760,23 @@ start; the area is drawn, the skill is the Pilot screen's. Every distance and ti
   Nothing is scored; the flight ends from the pause menu.
 - **Not started** (outside the user's words of 24 November): a call when the task is done, the task's choice by the
   player. The full AWACS (the requests, the Eitam in the sky) is §24.
-- **Tests:** `cargo test -p iaf-ai --lib free_combat` (the area: never home, in reach, every base in reach drawn; the
-  runway start's places; the start time: HHMM, the steps round the clock, Random by seed over every hour, the day of the
-  year, Israel's summer time; the date: month and day, the steps round the year, the month's last day, Random by seed
-  over every month; the roll: a seed draws the same enemy, the task's target always there, late pairs with the network,
-  the threats by skill, every task drawn; the air start clear of the bases, the wingmen's places; the call's words and
-  timing; the layout faces the player, the order, the battery's Tor at its site, the ZSU pair;
-  over every home base, area and skill, every enemy aircraft starting high in the air, a late pair on the enemy's side);
-  `cargo test -p iaf-ai --test intercept own_side` (a pair leaves when out of missiles and at
-  bingo); `modern-iaf/tests/test_scramble_airborne.gd` (a fight at each skill with a late pair: every MiG's start in
-  the air, none ever low, each one's way out north-east and out of the world); `modern-iaf/tests/test_free_combat.gd` (the screen en + he; Ramon's start in the air round Hatzerim with
-  the roll placed and the task call said before the flight's calls; the area drawn from Ramon; the runway start lined up
-  with both engines running; the same start on the ground, cold at Ramon; the Time and Date rows en + he: 0800 today
-  first, the steps, Random, 0800 today again on the next opening, nothing stored; a 2200 start at night on 21 December,
-  the notebook's time and date; 0630 dark in December, day in June).
+- **Tests:** `cargo test -p iaf-ai --lib free_combat` (the place: in reach, every one in reach drawn, at least two from
+  every base; the runway start's places; the start time: HHMM, the steps round the clock, Random by seed over every
+  hour, the day of the year, Israel's summer time; the date: month and day, the steps round the year, the month's last
+  day, Random by seed over every month; the roll: a seed draws the same enemy, the task's target always there, late
+  pairs with the network, the threats by skill, every task drawn; the air start clear of the bases, the wingmen's
+  places; the call's words and timing; the layout faces the player, the order, the battery's Tor at its site, the ZSU
+  pair; over every home base, place and skill, every enemy aircraft starting high in the air on the map, more than 60 km
+  from Israel's bases, a late pair and the drones on the enemy's side); `cargo test -p iaf-ai --test scramble_areas`
+  (from every home base: each site, radar, command post and convoy end outside Israel by the cockpit map's borders, on
+  dry land; with the built theatre, no town at a site and the convoy's road); `cargo test -p iaf-ai --test intercept
+  own_side` (a pair leaves when out of missiles and at bingo); `modern-iaf/tests/test_scramble_airborne.gd` (a fight at
+  each skill with a late pair: every MiG's start in the air, none ever low, each one's way out to its own side and out
+  of the world); `modern-iaf/tests/test_free_combat.gd` (the screen en + he; Ramon's start in the air 60 km from the
+  desert with the roll placed and the task call said before the flight's calls; the place drawn from Ramon; the runway
+  start lined up with both engines running; the same start on the ground, cold at Ramon; the Time and Date rows en + he:
+  0800 today first, the steps, Random, 0800 today again on the next opening, nothing stored; a 2200 start at night on 21
+  December, the notebook's time and date; 0630 dark in December, day in June).
 
 ## 24. Modern IAF's AWACS: the controller and the Eitam (ours)
 
@@ -2854,12 +2875,13 @@ speed changes are the G550's.
 | speed | the steer loop's speed law at military power at most, its error summed into the asked speed (0.15 /s, while the lever is inside its travel): the loop's own law alone held it 12–15 m/s fast | inferred |
 | fuel on station | 12,000 kg | inferred |
 
-- **The station on Scramble** (`eitam::clear_station`): one of two fixed tracks, the farther from the fight's base. The
-  enemy's S-300 (200 km, §15.1) stands at one of Israel's bases there, so a place behind the player's base is inside its
-  reach or over a neighbour. A fight at Tel Nof, Hatzerim, Nevatim or Ramon: over the sea, about 165 km north-west of
-  Haifa. A fight at Ramat David: over the southern Negev. The whole orbit is on the map, over the sea or Israel, more
-  than 205 km from the battery and 30 km off the flight's way, and its radar holds the fight (at most about 375 km off,
-  of its 450 km). `crates/iaf-ai/tests/eitam.rs` checks every pair of bases and enemy skill.
+- **The station on Scramble** (`eitam::clear_station`): one of three fixed tracks, the nearest at least 270 km from the
+  fight's centre. The enemy's S-300 (200 km, §15.1) stands at the fight, so a place behind the player's base is inside
+  its reach or over a neighbour. A fight in the `desert`, the `mountains` or the `steppe` (§23): over the sea, about 110
+  km off Caesarea. At the `coast` or the `lava`: over the sea, about 165 km north-west of Haifa. On the `plain`: over
+  the southern Negev. The whole orbit is on the map, over the sea or Israel, more than 210 km from the battery and 30 km
+  off the flight's way, and its radar holds the fight (at most about 375 km off, of its 450 km).
+  `crates/iaf-ai/tests/eitam.rs` checks every base, place and enemy skill.
 - **The station on a drone night** (`eitam::station`; no S-300 there): the user's "not directly in the middle of the
   flight". Along the line from the patrol's station to the flight's home base, the rearmost of the base and the
   flight's start, then 40 km further back and 30 km to the left of that line: over Israel for both nights.
@@ -2963,12 +2985,11 @@ The tanker, its boom operator and the receivers are designed in
 [modern-iaf/docs/research/air-refuelling.md](../modern-iaf/docs/research/air-refuelling.md) §8 (sources there). The AI's
 part (`crates/iaf-ai/src/tanker.rs`, `flight.rs`; `shared/ai/tanker.gd`):
 
-- **On Scramble** (`free_combat::tanker`, on half the flights) it flies one of two fixed tracks with 30 NM legs
-  (`TANKER_TRACKS`), chosen by the Eitam's rule (`eitam::clear_station`, §24.3): about 165 km north-west of Haifa, or
-  over the southern Negev for a fight at Ramat David. The whole loop is on the map, over the sea or Israel, more than
-  205 km from the enemy's S-300 and 240 to 345 km from the fight's base; the standard 50 NM legs fit in neither place.
-  `crates/iaf-ai/tests/eitam.rs` checks every pair of bases and enemy skill. A mission's and the campaign's tanker fly
-  the track their data gives.
+- **On Scramble** (`free_combat::tanker`, on half the flights) it flies one of three fixed tracks with 30 NM legs
+  (`TANKER_TRACKS`), chosen by the Eitam's rule and beside its three (`eitam::clear_station`, §24.3). The whole loop is
+  on the map, over the sea or Israel, more than 210 km from the enemy's S-300, its centre 275 to 310 km from the
+  fight's; the standard 50 NM legs fit in none of the places. `crates/iaf-ai/tests/eitam.rs` checks every base, place
+  and enemy skill. A mission's and the campaign's tanker fly the track their data gives.
 - **The tanker** flies its racetrack as a path (`Track::at`: 480 kt true at 30,000 ft, 50 NM legs 20 NM apart, left
   turns at 18.6° of bank eased in and out at 5° a second, the path's turn following the bank). It flies a frame in the
   jets' steps, each at most 0.25 s (`tanker::frame`), so a long frame leaves both in place. It is a friendly entity of the mission runtime (key

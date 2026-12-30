@@ -6,7 +6,7 @@
 #     --log-file <temp> --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_awacs_shot.gd
 extends "res://../tests/godot/base.gd"
 
-const FC := {"flight": 2, "area": "Hatzerim", "home": "Ramon", "seed": 7, "start": "air"}
+const FC := {"flight": 2, "area": "desert", "home": "Ramon", "seed": 7, "start": "air"}
 
 var tv: Node
 var _cam: Camera3D

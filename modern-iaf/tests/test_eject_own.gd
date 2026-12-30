@@ -63,7 +63,7 @@ static func air_start(test: SceneTree, jet: String, hold := true) -> Node:
 	var id: int = test.sim_mission(SCRAMBLE[jet][0])
 	var fc := {
 		"flight": 1,
-		"area": "Ramon" if SCRAMBLE[jet][1] == "Hatzerim" else "Hatzerim",  # never the home base: no air start then
+		"area": "desert",
 		"home": SCRAMBLE[jet][1],
 		"seed": 7,
 		"start_min": 600,

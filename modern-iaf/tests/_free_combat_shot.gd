@@ -1,6 +1,6 @@
 # Dev helper (not run by tools/test.sh): pictures of Scramble in flight (הזנקה, the front end's Scramble,
 # modern-iaf/docs/front-end.md §2.1; docs/ai.md §23; the screen itself is _front_end_shot.gd's free): the Sufa pair
-# from Ramon round Hatzerim, the first seed whose task is the MiG-29 CAP. The air start as the game makes it
+# from Ramon to the desert, the first seed whose task is the MiG-29 CAP. The air start as the game makes it
 # (flight/fly.gd prepare_free): the cockpit as the AWACS's task call comes, on screen (air_cockpit); the pair from
 # beside the wingman (air_pair); the nearest CAP MiG-29A as the fight closes (air_mig; the player's jet invulnerable
 # on its autopilot). Then the runway start: the cockpit lined up on Ramon's runway, the engine running (runway_cockpit);
@@ -12,7 +12,7 @@
 #     --log-file <temp> --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_free_combat_shot.gd
 extends "res://../tests/godot/base.gd"
 
-const FC := {"flight": 2, "area": "Hatzerim", "home": "Ramon"}
+const FC := {"flight": 2, "area": "desert", "home": "Ramon"}
 
 var tv: Node
 var _cam: Camera3D

@@ -103,7 +103,7 @@ func run() -> void:
 	if cold:
 		night += "_cold"
 	var scramble := float(OS.get_environment("SHOT_SCRAMBLE"))
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start": "air"}
 	if OS.get_environment("SHOT_SEED") != "":
 		fc.seed = int(OS.get_environment("SHOT_SEED"))
 	if scramble > 0.0:

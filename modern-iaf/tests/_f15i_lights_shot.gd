@@ -49,7 +49,7 @@ func run() -> void:
 func _flight(start_min: int) -> void:
 	var s := settings()
 	var id := sim_mission("hatzerim_free")
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": start_min, "start": "air"}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": start_min, "start": "air"}
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "the Ra'am's Scramble air start")
 	s.free_combat = fc
 	tv = await start_mission(id)

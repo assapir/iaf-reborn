@@ -49,7 +49,7 @@ func _flight(start_min: int) -> void:
 func _fly_at(start_min: int, at: String) -> void:
 	var s := settings()
 	var id := sim_mission("hatzerim_free")
-	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start_min": start_min, "start": at}
+	var fc := {"flight": 2, "area": "desert", "home": "Hatzerim", "seed": 7, "start_min": start_min, "start": at}
 	check(load("res://flight/fly.gd").prepare_free(id, fc), "the Ra'am's start")
 	s.free_combat = fc
 	tv = await start_mission(id)

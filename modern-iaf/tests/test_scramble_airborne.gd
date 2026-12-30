@@ -1,8 +1,8 @@
 # Scramble's enemy aircraft (docs/ai.md §23), headless on the Sufa: three fights, at Low, Medium and High enemy skill,
 # each on the first seed whose roll has a late MiG-29 pair. Every MiG starts in the air, high and flying, away from
 # Israel's bases; the late pair is out of the world until the network's vector and starts on the enemy's side; none
-# is ever on the ground or low. Then every MiG's weapons are emptied: each flies away north-east and leaves the world,
-# no kill counted, no target of the task left behind. Each start and end is printed (SCRAMBLE lines).
+# is ever on the ground or low. Then every MiG's weapons are emptied: each flies away to its own side and leaves the
+# world, no kill counted, no target of the task left behind. Each start and end is printed (SCRAMBLE lines).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
 #     -s ../modern-iaf/tests/test_scramble_airborne.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -83,6 +83,7 @@ func _fight(skill: int) -> void:
 	var what := "skill %d seed %d %s to %s" % [skill, seed, home, fc.area]
 	check(fly_gd.prepare_free(id, fc), what)
 	s.free_combat = fc
+	var side: float = IafFreeCombat.place(fc.area).side
 	migs = {}
 	tv = await start_mission(id)
 	s.mission_files_override = []
@@ -125,7 +126,7 @@ func _fight(skill: int) -> void:
 		_say(what + (" left" if gone else " end (state %d)" % int(m.ent.state)), m.ent, m.last)
 		check(m.low > 1000.0 or not gone, "%s: %s never low (%.0f m)" % [what, m.ent.name, m.low])
 		if gone:
-			check(absf(wrapf(float(m.ent.heading) - 60.0, -180.0, 180.0)) < 15.0, "%s: flies out north-east" % what)
+			check(absf(wrapf(float(m.ent.heading) - side, -180.0, 180.0)) < 15.0, "%s: flies out to its side" % what)
 			check(m.ent.get("pilot") == null and not tv.ai.combat.units.has(k), "%s: gone from the AI" % what)
 	check(migs.keys().any(func(k): return not tv.runtime.entities.has(k)), "%s: MiGs left the fight" % what)
 	Engine.time_scale = 1.0
