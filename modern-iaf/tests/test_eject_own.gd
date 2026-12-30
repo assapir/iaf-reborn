@@ -1,6 +1,7 @@
-# Modern IAF's ejection (docs/f15i.md §4.7): a two-seat jet's rear seat leaves 0.4 s before the front (its
-# definition's front_seat_delay: the F-15I, the Sufa, the Barak), the F-35I's one seat at 2 s; each is the jet's own
-# crew figure, and the parachuter it becomes hangs under the canopy of its seat, the survival kit on its line.
+# Modern IAF's ejection (docs/f15i.md §4.7, docs/ai.md §30): the first seat leaves its seat's published time after the
+# pull, a two-seat jet's front seat 0.4 s after the rear (its definition's front_seat_delay); each is the jet's own crew
+# figure, and the parachuter it becomes hangs under the canopy of its seat, the survival kit on its line. The F-35I's
+# canopy stays, its glass broken; the others' is thrown off.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_eject_own.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -14,12 +15,12 @@ const SCRAMBLE := {
 	"f16d": ["ramat_david_free", "David"],
 	"f35i": ["nevatim_free", "Nevatim"],
 }
-## Each jet's crew parts in the order they leave, with their times after the pull (s).
+## Each jet's crew parts in the order they leave, with their times after the pull (s; the Vipers' first by speed).
 const ORDER := {
-	"f15i": {"pilotB": 2.0, "pilot": 2.4},
-	"f16i": {"pilotB": 2.0, "pilot": 2.4},
-	"f16d": {"pilotB": 2.0, "pilot": 2.4},
-	"f35i": {"pilot": 2.0},
+	"f15i": {"pilotB": [0.25, 0.3], "pilot": [0.65, 0.7]},
+	"f16i": {"pilotB": [0.46, 0.9], "pilot": [0.86, 1.3]},
+	"f16d": {"pilotB": [0.46, 0.9], "pilot": [0.86, 1.3]},
+	"f35i": {"pilot": [0.1, 0.1]},
 }
 
 
@@ -39,8 +40,9 @@ func run() -> void:
 		check(left.keys() == want.keys(), "%s: the crew leaves in order %s" % [jet, left.keys()])
 		for part: String in want:
 			var at: float = left.get(part, -1.0)
-			check(at >= want[part] - 0.001 and at < want[part] + 0.1, "%s: %s left at %.2f s" % [jet, part, at])
+			check(at >= want[part][0] - 0.001 and at < want[part][1] + 0.05, "%s: %s left at %.2f s" % [jet, part, at])
 		check(tv._parachuters.size() == want.size(), "%s: %d parachutes" % [jet, tv._parachuters.size()])
+		check(tv.aircraft.canopy_gone == (jet != "f35i"), "%s: its canopy" % jet)
 		check(tv._chute != null, "%s: the view has the player's parachute" % jet)
 		for pc: Dictionary in tv._parachuters:
 			var canopy := "igq6000" if jet == "f35i" else "c9"

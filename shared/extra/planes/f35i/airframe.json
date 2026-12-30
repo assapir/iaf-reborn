@@ -50,6 +50,7 @@
   "receptacle": [2.5, 0.0, 1.15],
   "receptacle_door": "up",
   "parachute": "igq6000",
+  "seat": "us16e",
   "course": {"empty_kg": 13290, "takeoff_kt": [[13290, 153], [21568, 181], [29000, 202]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 360},
   "engine_stall": {
     "clear_s": 1.5, "stagnates_s": 8, "rpm": 50, "falls_s": 12, "ftit_c": [900, 1100], "engine_s": 90,
@@ -57,6 +58,7 @@
   },
   "brake_heat": {"hot": 14.8, "fire": 24, "max": 33.1, "plug_s": [180, 900]},
   "notes": {
+    "seat": "the US16E: it goes through the broken glass (Martin-Baker); docs/ai.md §30",
     "engine_stall": "inferred throughout: no F135 procedure is public. The F-16I's, its sister engine from the same maker; the angles wider, past the control system's 50 deg",
     "brake_heat": "inferred throughout: no F-35 figure is public. The F-16's energies x 1.41, a stop from 150 kt at 1.4 x the F-35A's reference weight",
     "exterior_lights": "the green formation strips, points on the exterior model (+X right, +Y up, +Z aft, m), as on the F-15I: two on each side just behind the intake's lip and one on each fin's outer face, on the model's own strip; number, place, length and slant measured on a US Air Force night photo of an F-35A with them lit, 17 August 2022 (docs/f35i.md §5.1 [^lak-night])",

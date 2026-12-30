@@ -9,6 +9,7 @@ extends Node3D
 const NightLights := preload("res://shared/terrain/night_lights.gd")
 const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 
+const Gltf := preload("res://shared/util/gltf.gd")
 const GpuFx := preload("res://shared/mission/gpu_fx.gd")
 const ModelDetail := preload("res://shared/util/model_detail.gd")
 
@@ -46,6 +47,8 @@ const SMALL_FIRE_M := 4.0
 ## start (m; 3× at its end): the 1998 puff's 12.8 m, 38 m at its end, merged a falling jet's trail into one wall.
 const SMOKE_M := 4.0
 const PUFF_TIME := 2.5
+## A smoke puff has faded in this long after its birth (gpu_fx.gd SMOKE_SHADER: 0.06 of its life).
+const GROWN_S := 0.06 * PUFF_TIME
 ## A wheel fire's sprite (`wheel_fire`; its flames fill about the middle half), m.
 const WHEEL_FIRE_M := 3.0
 ## Modern IAF's intercept (`intercept`): the flash at least FLASH_ROWS of the view's height wide and FLASH_GAIN
@@ -210,6 +213,7 @@ var _columns: Array = []  # {pos, age, n, end}
 var _clusters: Array = []  # {age, end, subs: [{pos, delay, column, done}]}
 var _smokers := {}  # Node3D -> accumulated time (damage smoke, FUN_004d20a0)
 var _smoke_last := {}  # Node3D -> where its last puff was laid (Modern IAF)
+var _smoke_at := {}  # Node3D -> the damaged place in its own frame (Modern IAF's jets)
 var _water: Array = []  # {node, ring, pos, age, life, scale}
 ## Intercepts' flashes and light pulses fading (Modern IAF, `intercept`): {flash, sky, light, age, b (IafFx.burst)}.
 var _bursts: Array = []
@@ -407,13 +411,14 @@ func _update_clusters(delta: float) -> void:
 ## 0x100: smoke3 puff, 2.5 s, width 1x -> 3x, grey 40 (0x400: white), rising 5.6..10.1 m/s with
 ## ±2.4 m/s sideways jitter, drifting with the wind (GpuFx.wind; zero, the original, without Better physics' wind).
 ## The flare's smoke (0x8000, docs/weapons.md §10) is the same puff with its own `life` and start `width`.
-func smoke_puff(pos: Vector3, white := false, life := PUFF_TIME, width := SMOKE_WIDTH) -> void:
+## `aged`: born this long ago (s), past its fading in: a jet's trail starts at the jet (_process).
+func smoke_puff(pos: Vector3, white := false, life := PUFF_TIME, width := SMOKE_WIDTH, aged := 0.0) -> void:
 	if gpu != null and not Settings.original_art():
 		width = minf(width, SMOKE_M)
 	var v := Vector3((_rng.randi() & 15) - 8, 8.0 + ((_rng.randi() & 15) - 8) * 0.3, (_rng.randi() & 15) - 8)
 	v.x *= 0.3
 	v.z *= 0.3
-	_add_puff(pos, v, life, width, width * 3.0, 255 if white else 40, false, 0.0)
+	_add_puff(pos - v * aged, v, life, width, width * 3.0, 255 if white else 40, false, 0.0, aged)
 
 
 ## A fireball (0x10) or small fire (0x10000000) `width` m across (the 1998 sprite) living `life` s; Modern IAF's own
@@ -433,11 +438,11 @@ func wheel_fire(pos: Vector3) -> void:
 
 
 func _add_puff(
-	pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: int, fire: bool, delay: float
+	pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: int, fire: bool, delay: float, aged := 0.0
 ) -> void:
 	spawned += 1
 	if gpu != null:
-		gpu.puff(pos, vel, life, w0, w1, grey, fire, delay)
+		gpu.puff(pos, vel, life, w0, w1, grey, fire, delay, aged)
 		return
 	_puffs.append(
 		{
@@ -465,10 +470,10 @@ func _trail_puff(owner: Dictionary, pos: Vector3) -> void:
 
 
 ## Puffs along `from` → `pos`, at most 0.6 SMOKE_M apart (8 a step at most), the last at `pos`.
-func _laid_puffs(from: Vector3, pos: Vector3) -> void:
+func _laid_puffs(from: Vector3, pos: Vector3, aged := 0.0) -> void:
 	var n := clampi(ceili(from.distance_to(pos) / (SMOKE_M * 0.6)), 1, 8)
 	for k in n:
-		smoke_puff(from.lerp(pos, (k + 1.0) / n))
+		smoke_puff(from.lerp(pos, (k + 1.0) / n), false, PUFF_TIME, SMOKE_WIDTH, aged)
 
 
 ## 0x20000 splash (FUN_00418530) and 0x40000 ring (FUN_004188b0), drawn each frame at t = age / sprite time,
@@ -814,8 +819,8 @@ func _shatter_model(model: Node3D, pos: Vector3, flags: int, scale: float, durat
 		if _shown_in(mi, model):
 			for si in mi.mesh.get_surface_count():
 				if mi.mesh.surface_get_primitive_type(si) == Mesh.PRIMITIVE_TRIANGLES:
-					var ix = mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_INDEX]
-					tris += (ix.size() if ix != null else mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX].size()) / 3
+					var n_ix: int = mi.mesh.surface_get_array_index_len(si)
+					tris += (n_ix if n_ix > 0 else mi.mesh.surface_get_array_len(si)) / 3
 	if tris == 0:
 		return false
 	var per := ceili(float(tris) / MAX_MODEL_PIECES)
@@ -826,13 +831,6 @@ func _shatter_model(model: Node3D, pos: Vector3, flags: int, scale: float, durat
 		for si in mi.mesh.get_surface_count():
 			if mi.mesh.surface_get_primitive_type(si) != Mesh.PRIMITIVE_TRIANGLES:
 				continue
-			var a: Array = mi.mesh.surface_get_arrays(si)
-			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			var ns = a[Mesh.ARRAY_NORMAL]
-			var uvs = a[Mesh.ARRAY_TEX_UV]
-			var ix = a[Mesh.ARRAY_INDEX]
-			if ix == null:
-				ix = PackedInt32Array(range(vs.size()))
 			var mat: Material = ModelDetail.base_material(mi.get_active_material(si))
 			if not groups.has(mat):
 				groups[mat] = {
@@ -844,19 +842,11 @@ func _shatter_model(model: Node3D, pos: Vector3, flags: int, scale: float, durat
 					"c2": PackedFloat32Array()
 				}
 			var g: Dictionary = groups[mat]
-			var t := 0
-			while t < ix.size() / 3:
-				var n_t := mini(per, ix.size() / 3 - t)
-				var wv: Array = []
-				var c := Vector3.ZERO
-				var area := 0.0
-				for k in n_t * 3:
-					var w: Vector3 = xf * vs[ix[(t * 3) + k]]
-					wv.append(w)
-					c += w
-				c /= wv.size()
-				for k in n_t:
-					area += (wv[k * 3 + 1] - wv[k * 3]).cross(wv[k * 3 + 2] - wv[k * 3]).length() * 0.5
+			# The parse's arrays, not the mesh's own: reading those back waits for the GPU (Gltf.surface_arrays).
+			var cut: Dictionary = IafFx.cut(Gltf.surface_arrays(mi.mesh, si), xf, per)
+			var rows := [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+			for k in cut.centre.size():
+				var c: Vector3 = cut.centre[k]
 				var kk: float = [0.5, 1.0, 1.5][_rng.randi() % 3]
 				var vel: Vector3 = (basis * (root_inv * c) + base) * kk * scale
 				var delay := 0.0 if flags & F_NO_DELAY else (_rng.randi() % 100) * 0.003
@@ -865,16 +855,15 @@ func _shatter_model(model: Node3D, pos: Vector3, flags: int, scale: float, durat
 				var end := life if (flags & F_REST and stop < life) else minf(stop, life)
 				var spin := Vector3((_rng.randi() & 63) - 32, (_rng.randi() & 63) - 32, (_rng.randi() & 63) - 32) * 0.03
 				var rel := c - pos
-				for k in n_t * 3:
-					var vi: int = ix[(t * 3) + k]
-					g.v.append(wv[k] - c)
-					g.n.append((xf.basis * ns[vi]).normalized() if ns != null else Vector3.UP)
-					g.uv.append(uvs[vi] if uvs != null else Vector2.ZERO)
-					g.c0.append_array([rel.x, rel.y, rel.z, delay])
-					g.c1.append_array([vel.x, vel.y, vel.z, stop])
-					g.c2.append_array([spin.x, spin.y, spin.z, end])
-				all.append([area, c, vel, delay, stop, end])
-				t += n_t
+				rows[0].append_array([rel.x, rel.y, rel.z, delay])
+				rows[1].append_array([vel.x, vel.y, vel.z, stop])
+				rows[2].append_array([spin.x, spin.y, spin.z, end])
+				all.append([cut.area[k], c, vel, delay, stop, end])
+			g.v.append_array(cut.v)
+			g.n.append_array(cut.n)
+			g.uv.append_array(cut.uv)
+			for k in 3:
+				g["c%d" % k].append_array(IafFx.cut_rows(rows[k], cut.v.size(), per))
 	var node := MeshInstance3D.new()
 	var mesh := ArrayMesh.new()
 	var mats: Array = []
@@ -1000,15 +989,20 @@ func _streamers_at(pos: Vector3, scale: float) -> void:
 # --- damage smoke (FUN_004d1f90 / FUN_004d20a0) --------------------------------------------------
 
 
-## Start / stop the damage smoke of a unit: one 0x100 puff per frame at the unit.
-func set_smoke(node: Node3D, on: bool) -> void:
+## Start / stop the damage smoke of a unit: one 0x100 puff per frame at the unit. `at` (Modern IAF's jets, the node's
+## frame): the damaged place, where the trail starts: laid every frame up to it, its puffs without their fading in
+## (0.15 s: some 35 m behind a jet at 230 m/s).
+func set_smoke(node: Node3D, on: bool, at = null) -> void:
 	if node == null:
 		return
 	if on:
 		_smokers[node] = 0.0
+		if at != null and gpu != null:
+			_smoke_at[node] = at
 	else:
 		_smokers.erase(node)
 		_smoke_last.erase(node)
+		_smoke_at.erase(node)
 
 
 func _process(delta: float) -> void:
@@ -1017,6 +1011,14 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(node):
 			_smokers.erase(node)
 			_smoke_last.erase(node)
+			_smoke_at.erase(node)
+			continue
+		if _smoke_at.has(node):
+			var from := to_local(node.global_transform * _smoke_at[node])
+			if delta > 0.0:
+				# The GPU draws a puff the frame after it is laid: this frame's way again, on from here.
+				_laid_puffs(from, from * 2.0 - _smoke_last.get(node, from), GROWN_S)
+			_smoke_last[node] = from
 			continue
 		_smokers[node] += delta
 		while _smokers[node] >= step:

@@ -2,7 +2,8 @@
 # and an enemy (a MiG-29A) are shot down ahead of the player's Barak; for each, SHOT_OUT/<who>_<view>_<t>.png at SHOTS'
 # times after the hit (s): `jet` from the player's cockpit, zoomed; `near` from outside. ONLY=<who>_<view>: that one.
 # SHOT_BEFORE=1: the same moments without an ejection (nobody lives through the hit), named <who>_before_...
-# SHOT_CLIP=1: every second frame of CLIP_S seconds instead (`near`, 30 a second), <who>_<n>.jpg.
+# SHOT_CLIP=1: every second frame of CLIP_S seconds instead (`near`, 30 a second), <who>_<n>.jpg; `roll` is a Barak
+# that rolls 180 degrees a second, `yak` a Yak-130; the others roll by a fixed draw.
 # SHOT_BENCH=1: the frame's cost instead, without and with CAP parachutes, and the longest frame of their ejections
 # (with SHOT_BEFORE=1: of the same losses without an ejection).
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> -- \
@@ -10,9 +11,9 @@
 #     -s ../modern-iaf/tests/_others_eject_shot.gd
 extends "res://../tests/godot/base.gd"
 
-const WHO := {"wingman": "f16i", "enemy": "mig29a"}
-const SHOTS := {"jet": [0.3, 1.4, 3.5, 5.6, 7.0], "near": [0.3, 1.4, 3.1, 3.5, 5.6, 9.0, 14.0]}
-const CLIP_S := 14.0
+const WHO := {"wingman": "f16i", "enemy": "mig29a", "roll": "f16d", "yak": "yak130"}
+const SHOTS := {"jet": [0.3, 1.1, 1.8, 2.6, 4.5, 7.0], "near": [0.3, 1.1, 1.5, 1.8, 2.2, 3.0, 4.5, 7.0]}
+const CLIP_S := 10.0
 const BENCH_S := 10.0
 
 var tv: Node
@@ -21,6 +22,8 @@ var cam: Camera3D
 var target: Dictionary
 var view := ""
 var last := Vector3.ZERO
+var _roll := 0.0
+var _far := 0.0
 
 
 func run() -> void:
@@ -52,6 +55,7 @@ func run() -> void:
 			target = _spawn(WHO[who], who == "wingman", 1500.0 if v == "jet" else 300.0)
 			view = v
 			await fly(tv, 0.5)
+			_roll = 1.0 if who == "roll" else -0.25
 			var t0: float = tv._sim_time
 			if clip:
 				for f in int((CLIP_S + 1.0) * 30.0):
@@ -120,19 +124,28 @@ func _shoot(ent: Dictionary, lives: bool) -> void:
 			break
 	ent.killer = tv.runtime.player_entity()
 	tv.runtime.set_damage_level(ent, 5, ent.killer, "missile")
+	for l in tv.crew_out.losses:
+		if is_same(l.ent, ent):
+			l.fall.s = _roll  # the seats' times stay: they hang on the speed
 
 
-## The camera on the first crew member out, else on the jet (where it was last seen, once gone).
+## The camera on the crew out (their middle, farther back as they part), else on the jet (where it was last seen).
 func _aim() -> void:
 	if target.is_empty() or not is_instance_valid(cam):
 		return
 	var crew: Array = tv.crew_out.crew
+	var wide := 0.0
 	if not crew.is_empty():
-		last = crew[0].node.position
+		var box := AABB(crew[0].node.position, Vector3.ZERO)
+		for c in crew:
+			box = box.expand(c.node.position)
+		last = box.get_center()
+		wide = box.size.length()
 	elif target.node.visible:
 		last = target.node.position
+	_far = lerpf(_far, wide, 0.05)
 	var b: Basis = tv.rig.basis.orthonormalized()
-	var eye := last + Basis(Vector3.UP, b.get_euler().y) * Vector3(12, 3, 22)
+	var eye := last + Basis(Vector3.UP, b.get_euler().y) * Vector3(12, 3, 22) * (1.0 + _far / 25.0)
 	var to := last
 	if view == "jet":
 		eye = tv.rig.position + b * Vector3(0.0, 1.5, -9.0)
@@ -152,12 +165,12 @@ func _bench() -> void:
 	for n in [0, 4]:
 		var jets := range(n).map(func(k): return _spawn("yak130", false, 600.0 + 150.0 * k))
 		await fly(tv, 0.5)
+		var was := Time.get_ticks_usec()
 		for j in jets:
 			_shoot(j, OS.get_environment("SHOT_BEFORE") != "1")
 		if n > 0:
 			var worst := 0
 			var t1: float = tv._sim_time
-			var was := Time.get_ticks_usec()
 			while tv._sim_time - t1 < 5.5:
 				await process_frame
 				worst = maxi(worst, Time.get_ticks_usec() - was)

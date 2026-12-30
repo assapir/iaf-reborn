@@ -5,6 +5,7 @@
 use crate::world::num;
 use godot::prelude::*;
 use iaf_ai::{damage as dm, eject};
+use iaf_flight::vec3::Vec3;
 
 fn arr(v: Vector3) -> [f32; 3] {
     [v.x, v.y, v.z]
@@ -35,6 +36,7 @@ fn fall(m: &VarDictionary) -> dm::Fall {
         timer: false,
         n: num(m, "n").unwrap_or(0.0) as i64,
         yaw_rate: num(m, "yaw_rate").unwrap_or(0.0),
+        g: num(m, "g").unwrap_or(dm::FIXED_WING_G),
     }
 }
 
@@ -171,34 +173,39 @@ impl IafDamage {
     }
 
     /// Modern IAF: whether the crew of a lost AI jet ejects (`iaf_ai::eject::ejects`; crew_ejections.gd). `loss`:
-    /// {fall (fall_start's), keep_heading, seats, front_delay, ground, drone, shot}; `draw` 0..1.
+    /// {fall (fall_start's), keep_heading, seat (the definition's), seats, front_delay, ground, drone, shot}; `draw`
+    /// 0..1. Empty: nobody; else [the pull, the first seat] (s after the loss).
     #[func]
-    fn crew_ejects(loss: VarDictionary, draw: f64) -> bool {
+    fn crew_ejects(loss: VarDictionary, draw: f64) -> PackedFloat64Array {
         let flag = |k: &str| loss.get(k).is_some_and(|v| v.booleanize());
         let f = fall(&loss.get("fall").and_then(|v| v.try_to::<VarDictionary>().ok()).unwrap_or_default());
+        let seat = loss.get("seat").and_then(|v| v.try_to::<GString>().ok()).unwrap_or_default().to_string();
         let l = eject::Loss {
             fall: &f,
             keep_heading: flag("keep_heading"),
+            seat: eject::seat(&seat),
             seats: num(&loss, "seats").unwrap_or(0.0) as usize,
             front_delay: num(&loss, "front_delay").unwrap_or(0.0),
             ground: num(&loss, "ground").unwrap_or(0.0),
             drone: flag("drone"),
             shot: flag("shot"),
         };
-        eject::ejects(&l, draw)
+        if !eject::ejects(&l, draw) {
+            return PackedFloat64Array::new();
+        }
+        PackedFloat64Array::from([eject::PULL_S, eject::first_fire(&f, l.keep_heading, l.seat)])
     }
 
-    /// Where what left the falling jet `m` at `fire` is at `t`, world (`iaf_ai::eject::way`).
+    /// Modern IAF: the player's first seat, this long after the pull (s) at `speed` m/s and `alt` m, out of `seat`.
     #[func]
-    fn crew_way(m: VarDictionary, keep_heading: bool, fire: f64, t: f64) -> Vector3 {
-        vector(eject::way(&fall(&m), keep_heading, fire, t))
+    fn first_seat(seat: GString, speed: f64, alt: f64) -> f64 {
+        eject::seat(&seat.to_string()).first(Vec3::new(speed, 0.0, 0.0), alt)
     }
 
-    /// The ejection's times (s): [the pull after the loss, the first seat after the pull, a seat's rise to its
-    /// parachute] (`iaf_ai::eject`).
+    /// Whether `seat`'s canopy is thrown off (else its glass is broken).
     #[func]
-    fn crew_times() -> Vector3 {
-        vector([eject::PULL_S, eject::SEAT_S, eject::TOP_M / eject::RISE_MPS].map(|s| s as f32))
+    fn throws_canopy(seat: GString) -> bool {
+        eject::seat(&seat.to_string()).throws_canopy
     }
 
     /// The bdb object's strength (damage_model.gd `strength_of`).
@@ -217,5 +224,79 @@ impl IafDamage {
     #[func]
     fn collider(klass: i64, type_code: i64) -> VarArray {
         dm::collider(klass, type_code).map_or_else(VarArray::new, |[g, m]| varray![g, m])
+    }
+}
+
+fn vec3(v: Vector3) -> Vec3 {
+    let [x, y, z] = arr(v).map(f64::from);
+    Vec3::new(x, y, z)
+}
+
+fn scene(v: Vec3) -> Vector3 {
+    Vector3::new(v.x as f32, v.y as f32, v.z as f32)
+}
+
+fn rot(b: Basis) -> eject::Rot {
+    eject::Rot([b.col_a(), b.col_b(), b.col_c()].map(vec3))
+}
+
+/// Modern IAF: something thrown out of a jet by an ejection (`iaf_ai::eject::Body`; crew_ejections.gd): the canopy
+/// (`side` 2) or a crew member in the seat (`side` -1 pushed left, 1 right, 0 alone). `place`: metres from the jet's
+/// centre in its own axes. Its way is in the scene's axes, from where it left.
+#[derive(GodotClass)]
+#[class(init, base = RefCounted)]
+pub struct IafEjected {
+    body: Option<eject::Body>,
+}
+
+#[godot_api]
+impl IafEjected {
+    /// Out of the falling jet of `m` (fall_start's), `t` s after its loss.
+    #[func]
+    fn from_fall(m: VarDictionary, keep_heading: bool, t: f64, place: Vector3, side: f64, seat: GString) -> Gd<Self> {
+        Self::throw(&eject::jet_at(&fall(&m), keep_heading, t), place, side, &seat)
+    }
+
+    /// Out of a jet in flight, `m`: {vel (scene axes, m/s), alt (m), was, now (its attitudes `dt` s apart), dt}.
+    #[func]
+    fn from_flight(m: VarDictionary, place: Vector3, side: f64, seat: GString) -> Gd<Self> {
+        let basis = |k: &str| rot(m.get(k).and_then(|v| v.try_to::<Basis>().ok()).unwrap_or(Basis::IDENTITY));
+        let vel = m.get("vel").and_then(|v| v.try_to::<Vector3>().ok()).unwrap_or_default();
+        let (was, now) = (basis("was"), basis("now"));
+        let spin = was.spin_to(&now, num(&m, "dt").unwrap_or(0.0));
+        let jet = eject::Jet { alt: num(&m, "alt").unwrap_or(0.0), vel: vec3(vel), rot: now, spin };
+        Self::throw(&jet, place, side, &seat)
+    }
+
+    fn throw(jet: &eject::Jet, place: Vector3, side: f64, seat: &GString) -> Gd<Self> {
+        let what = if side > 1.5 { eject::Thrown::Canopy } else { eject::Thrown::Crew { side } };
+        let body = Some(eject::Body::throw(jet, vec3(place), what, eject::seat(&seat.to_string())));
+        Gd::from_object(Self { body })
+    }
+
+    /// Its attitude and its way since it left, `t` s after.
+    #[func]
+    fn at(&mut self, t: f64) -> Transform3D {
+        let Some(b) = self.body.as_mut() else { return Transform3D::IDENTITY };
+        b.fly_to(t);
+        let [x, y, z] = b.rot.0.map(scene);
+        Transform3D::new(Basis::from_cols(x, y, z), scene(b.at))
+    }
+
+    /// Out of the seat, under the parachute.
+    #[func]
+    fn apart(&self) -> bool {
+        self.body.as_ref().is_some_and(eject::Body::apart)
+    }
+
+    /// How far the parachute is open, and the seat's small one (0 to 1).
+    #[func]
+    fn open(&self) -> f64 {
+        self.body.as_ref().map_or(0.0, eject::Body::open)
+    }
+
+    #[func]
+    fn drogue(&self) -> f64 {
+        self.body.as_ref().map_or(0.0, eject::Body::drogue)
     }
 }

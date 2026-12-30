@@ -6,8 +6,8 @@
 #     --log-file <t> --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_eject_shot.gd
 extends "res://../tests/godot/base.gd"
 
-## The view moves at 5 s; the flight ends at 9.1 s, the F-35I's at 8.7 (terrain_view.gd _eject_seen).
-const SHOTS := [2.8, 4.5, 5.1, 7.0, 8.0, 8.6, 9.0]
+## The view moves at 5 s; the flight ends at 8 s (terrain_view.gd _eject_seen).
+const SHOTS := [0.5, 1.0, 1.5, 2.2, 3.5, 5.1, 7.0, 7.8]
 const CLOSE_AT := 7.0
 ## View -> the eye, what it looks at (m, from the parachuter's hips: right, up, back), the field of view (degrees).
 const CLOSE := {
@@ -43,7 +43,7 @@ func run() -> void:
 		await _save(dir.path_join("%s_%.1f.png" % [jet, t]))
 		if t == CLOSE_AT and tv._chute != null:
 			await _close(tv, dir.path_join(jet))
-		print("SHOT ", jet, " ", t, " seats ", tv._seats.size(), " parachuters ", tv._parachuters.size())
+		print("SHOT ", jet, " ", t, " out ", tv.crew_out.crew.size(), " parachuters ", tv._parachuters.size())
 	check(tv._chute != null, "%s: the player's parachute" % jet)
 
 

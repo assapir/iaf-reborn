@@ -3,6 +3,7 @@
   "doc": "docs/aircraft-models.md",
   "original_model": "f15_h.gltf",
   "canopy_deg": 22,
+  "seat": "aces2_f15",
   "high_alpha": {
     "full_aft": 38,
     "nose_down": {"units": [36, 56], "cm": -0.35},
@@ -48,6 +49,7 @@
     "inlet": {"mach": 1.0, "loss": 0.3, "stall_s": 2, "g_mach": 0.95, "g": [4, -1]}
   },
   "notes": {
+    "seat": "the ACES II with the F-15's time to the first seat (TO 1F-15A-1 fig. 1-9); docs/ai.md §30",
     "emergencies.inlet": "an inlet off its schedule (its controller failed, or its ramp switch at EMERG: ramps up, bypass door closed): above Mach 1.0 the throttle stays at MIL or more, above Mach 0.95 +4.0 to -1.0 g (TO 1F-15E-1 p. 3-17 and fig. 5-4, TO 1F-15A-1 p. 3-14). loss: the thrust lost, a share per Mach above `mach`, and stall_s: the compressor stalls after this long under MIL, inferred",
     "": "The F-15 family's base and the Baz itself (the 1998 type 110): everything else of the Baz is the original's type-code tables.",
     "high_alpha": "the F-15s' own handling at high angle of attack (crates/iaf-flight/src/sixdof/high_alpha.rs; modern-iaf/docs/flight-model.md §9.28). Pages of TO 1F-15E-1 unless named. Angles in the AOA gauge's units, yaw rates deg/s, yaw accelerations deg/s². The TO gives angles, rates, turns and heights; an acceleration, a coefficient or a gain here is inferred, set until the jet flies them",

@@ -146,9 +146,11 @@ pub struct Airframe {
     /// A weapon systems officer in the back seat speaks the radar, threat and bomb-timing calls on the intercom
     /// (modern-iaf/flight/wso.gd, `iaf_tools::calls::Wso`; modern-iaf/docs/research/f15i.md §3.3).
     pub wso: Option<bool>,
-    /// Modern IAF's dual ejection: the front seat fires this long after the rear (s; terrain_view.gd
-    /// `_front_seat_delay`); a jet without it throws its seats together.
+    /// Modern IAF's dual ejection: the front seat fires this long after the rear (s; crew_ejections.gd); a jet without it throws its seats together.
     pub front_seat_delay: Option<f32>,
+    /// Modern IAF's ejection: the jet's seat (`iaf_ai::eject::seat`): `aces2_f15`, `k36`, `k36_glass`, `us16e`; none:
+    /// the ACES II as the F-16D has it.
+    pub seat: Option<String>,
     /// Modern IAF's ejection: the seat's canopy, a node of shared/extra/models/parachute (terrain_view.gd `_own_seat`):
     /// `igq6000` (the F-35's US16E); none: `c9` (the ACES II's).
     pub parachute: Option<String>,
@@ -564,8 +566,7 @@ mod tests {
     /// `high_alpha`, `emergencies`, `engine_stall` and `brake_heat`, which only the 6-DoF reads, `course`, which only
     /// Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
     /// which only Modern IAF's Loadout screen reads, `front_seat_delay`, which only Modern IAF's ejection reads
-    /// (terrain_view.gd `_front_seat_delay`: the 1998 game's seats leave together), and `parachute`, which only its
-    /// `_own_seat` reads.
+    /// (crew_ejections.gd; the 1998 game's seats leave together), and `seat` and `parachute`, which only it reads.
     #[test]
     fn switches_off_give_the_1998_values() {
         let off = Switches { f16: "barak", f15: "baz" };
@@ -600,6 +601,7 @@ mod tests {
                         "below_light",
                         "front_seat_delay",
                         "parachute",
+                        "seat",
                     ]
                     .contains(k)
                 }),

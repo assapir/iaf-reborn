@@ -6,10 +6,9 @@
 #     -s ../modern-iaf/tests/test_eject_end.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
-## The flight's end after the pull (s): the seat at 2 s, 1.7 s up, the kit 2 s, 3 s of hanging; a two-seat jet's
-## front seat 0.4 s later.
-const END_ONE_SEAT := 8.7
-const END := 9.1
+## The flight's end after the pull (s): the view turns to the parachute at 5 s and stays on it for 3 s; the kit is down
+## before that.
+const END := 8.0
 
 
 func run() -> void:
@@ -21,7 +20,7 @@ func run() -> void:
 	for jet: String in ["f15i", "f35i"]:
 		tv = await air.air_start(self, jet, false)
 		tv._eject()
-		_ends(jet + " in the air", await _flight(tv), END if jet == "f15i" else END_ONE_SEAT)
+		_ends(jet + " in the air", await _flight(tv), END)
 
 	tv = await air.air_start(self, "f16i", false)
 	tv._eject()
@@ -45,8 +44,8 @@ func run() -> void:
 
 	# A raid, in the F-35I: the ways its flight ends, [the flight's end (s), its record logged].
 	var ways := {
-		"ejection": [END_ONE_SEAT, true],
-		"ejection from a falling jet": [END_ONE_SEAT, true],
+		"ejection": [END, true],
+		"ejection from a falling jet": [END, true],
 		"crash": [5.0, true],
 		"shoot-down": [5.0, true],
 		"End flight after the ejection": [1.0, true],

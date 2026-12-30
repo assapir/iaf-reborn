@@ -346,6 +346,8 @@ func _make_pool(k: StringName) -> void:
 		&"_smoke":  # Modern IAF lays its narrower trail puffs closer (damage_effects.gd SMOKE_M): twice the particles
 			_smoke = _pool(16384 if Settings.original_art() else 32768, SMOKE_SHADER, 0.0, true)
 			_smoke.draw_pass_1.material.set_shader_parameter("modern", not Settings.original_art())
+			if not Settings.original_art():
+				_smoke.fixed_fps = 0  # a puff shows in the frame it is laid: at 30 steps a second a jet's trail lags 15 m
 		&"_spray":
 			if not Settings.original_art():
 				_spray = _pool(2048, SPRAY_SHADER, 9.8, true)
@@ -475,7 +477,8 @@ func _emit(
 	delay: float,
 	drag: float,
 	alpha: float,
-	stretch := 0.0
+	stretch := 0.0,
+	aged := 0.0
 ) -> void:
 	if pool == null:  # asked while _ready makes the pools: the rest now
 		for k in POOLS:
@@ -486,7 +489,7 @@ func _emit(
 		Transform3D(Basis(vel, Vector3.UP, Vector3(stretch, 0.0, 1.0)), pos),
 		Vector3.ZERO,
 		Color(grey, delay, drag, alpha),
-		Color(w0, w1, life, _now),
+		Color(w0, w1, life, _now - aged),
 		FLAGS
 	)
 	emitted[key] += 1
@@ -499,9 +502,12 @@ func _rand_dir() -> Vector3:
 ## One puff of damage_effects.gd (its position, velocity, life, widths at birth / death, grey 0..255, fire, delay).
 ## A smoke puff is one smoke particle. A fire puff is a burst inside the same spot and life (every particle of it
 ## ends by the puff's end): rolling fire balls, sparks, and dark smoke rising from the fire as it cools.
-func puff(pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: int, fire: bool, delay: float) -> void:
+## `aged`: a smoke puff born this long ago (s).
+func puff(
+	pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: int, fire: bool, delay: float, aged := 0.0
+) -> void:
 	if not fire:
-		_emit(_smoke, "smoke", pos, vel, life, w0, w1, grey / 255.0, delay, 0.0, 0.9)
+		_emit(_smoke, "smoke", pos, vel, life, w0, w1, grey / 255.0, delay, 0.0, 0.9, 0.0, aged)
 		return
 	var w := w0  # the sprite's full width; its fire fills about the middle half
 	var r := w * 0.16

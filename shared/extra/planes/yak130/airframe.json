@@ -4,9 +4,13 @@
   "flyable": false,
   "fm": "Yak-130",
   "sixdof": true,
+  "seat": "k36_glass",
+  "front_seat_delay": 0.4,
   "engines": 2,
   "radar": { "km": 0.0 },
   "notes": {
+    "seat": "a K-36 whose cord breaks the glass as the seat fires (Flight Global, \"FLIGHT TEST: Yak-130 proves versatility\"); docs/ai.md §30",
+    "front_seat_delay": "the rear seat first, as the Su-30SM's K-36s; the 0.4 s is the F-15E's and the F-16D's (inferred: no figure found); docs/ai.md §30",
     "": "Iran's Yak-130, an enemy AI jet (modern-iaf/docs/campaign-plan.md §3): type 1030 (ours), its model the sim's own yak130 (iaf-sim own: the MiG-29's shared/extra/models/mig29/mig29.glb stands in until its own), its unit record modern-iaf/data/db/units/yak130.json",
     "flyable": "an AI jet: the player does not fly it",
     "fm": "data_set.rs Yak-130 row on the F-16 section; the 6-DoF's sixdof::jets::yak130 (modern-iaf/docs/flight-model.md §9.23)",

@@ -283,7 +283,8 @@ pub fn mover_kind(klass: i64) -> i64 {
 
 /// A destruction motion (motion 0x14, FUN_004971ae): the mover kind, the start position and attitude (pitch, roll,
 /// heading, degrees), the velocity, its time `t_end` (s), the roll sense `s`, whether the 0.5 s end check runs, the
-/// helicopter's turns `n` and yaw rate.
+/// helicopter's turns `n` and yaw rate, a falling jet's pull downwards `g` (m/s²; the exe's four g, Modern IAF's one
+/// where a crew ejects).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fall {
     pub kind: i64,
@@ -295,6 +296,7 @@ pub struct Fall {
     pub timer: bool,
     pub n: i64,
     pub yaw_rate: f64,
+    pub g: f64,
 }
 
 /// FUN_004971ae: the fall of a unit of `klass` at `pos` with attitude `angles`, velocity `vel` over terrain `ground`.
@@ -319,6 +321,7 @@ pub fn fall_start(
         timer: false,
         n: 0,
         yaw_rate: 0.0,
+        g: FIXED_WING_G,
     };
     match kind {
         1 | 4 | 6 => m.t_end = 0.5 + 0.5 * u(),
@@ -359,7 +362,7 @@ fn move_toward(from: f64, to: f64, delta: f64) -> f64 {
 /// falling jet keeps its heading (ours; the exe's reads 0).
 pub fn fall_at(m: &Fall, tau: f64, keep_heading: bool) -> ([f32; 3], [f32; 3]) {
     let az = if m.kind == 2 {
-        -FIXED_WING_G
+        -m.g
     } else if m.kind == 4 {
         0.0
     } else {

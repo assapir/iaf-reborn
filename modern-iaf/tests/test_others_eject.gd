@@ -1,12 +1,14 @@
 # The AI jets' crews eject (docs/ai.md §30): a MiG-29A, a Yak-130 (two seats) and a Barak (its front seat 0.4 s after
 # its rear one) shot down in the air, one destroyed at once and one falling on state 3; nobody out of a jet whose crew
 # did not live through the hit, one flown into the ground, a target drone; the records as without an ejection; the
-# parachutes land, lie and go; at most CAP crew members; no radio call of the ejection's own.
+# smoke from the hit on; the parachutes land, lie and go; at most CAP crew members; no radio call of the ejection's own.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_others_eject.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
 const ALT := 3000.0
+## The pull after the hit (iaf_ai::eject PULL_S).
+const PULL_S := 1.0
 
 var tv: Node
 var _n := 0
@@ -17,8 +19,6 @@ func run() -> void:
 	tv = await load("res://tests/test_eject_own.gd").air_start(self, "f16d")
 	var out: Node = tv.crew_out
 	check(out != null, "the crews' ejections in Modern IAF")
-	var times: Vector3 = IafDamage.crew_times()
-	var first := times.x + times.y
 
 	# One seat, destroyed at once: the jet falls on, whole and empty; state and records are the final ones.
 	var mig := await _jet("mig29a")
@@ -27,35 +27,53 @@ func run() -> void:
 	check(int(mig.state) == 5 and int(mig.control) == 0, "destroyed: its final state at once")
 	check(out.losses.size() == 1 and mig.node.visible, "its crew gets out: the jet stays drawn")
 	var world: Vector3 = mig.world
-	await fly(tv, times.x + 0.2)
-	check(mig.node.ejected and mig.node.canopy_offset.length() > 1.0, "the canopy leaves")
+	await fly(tv, 0.2)
+	var puffs: int = tv.effects.gpu.emitted.smoke if tv.effects.gpu != null else 0
+	check(tv.effects._smokers.has(mig.node) and tv.effects._smoke_at.has(mig.node), "smoke from the hit on")
+	await fly(tv, 0.3)
+	if tv.effects.gpu != null:
+		check(tv.effects.gpu.emitted.smoke > puffs + 10, "its trail is laid")
+	var from: Vector3 = mig.node.global_transform * mig.node.burning_place()
+	check(tv.to_global(tv.effects._smoke_last[mig.node]).distance_to(from) < 0.1, "up to the jet's engine")
+	await fly(tv, PULL_S - 0.5 + 0.1)
+	check(mig.node.canopy_gone and out.canopies.size() == 1, "the canopy leaves")
 	check(mig.node.part_node("pilot").visible, "the pilot still aboard")
-	await fly(tv, times.y)
-	check(out.crew.size() == 1 and not out.crew[0].open, "one seat (%d)" % out.crew.size())
+	await fly(tv, 0.35)
+	check(out.crew.size() == 1 and not out.crew[0].open, "0.35 s later the seat (%d)" % out.crew.size())
 	check(not mig.node.part_node("pilot").visible, "the pilot gone from the jet")
-	await fly(tv, times.z)
+	await fly(tv, 4.0)
 	check(out.crew[0].open, "under the parachute")
 	check(out.crew[0].node.find_child("survival_kit", true, false) != null, "the player's parachute")
 	check(mig.world == world, "the unit does not move with the picture")
 	check(_said() == calls, "no radio call of its own")
 	check(tv._parachuters.is_empty() and tv._chute == null and not tv.ejected, "the player's own ejection untouched")
 
-	# Two seats together (the Yak-130), then the rear first (the Barak), falling on state 3.
+	# The rear seat first, the front 0.4 s later: the Yak-130, its glass broken, and the Barak, falling on state 3.
 	var yak := await _jet("yak130")
 	_shoot(yak, 3)
-	await fly(tv, first + 0.1)
+	await fly(tv, PULL_S + 0.45)
+	check(_of(yak).map(func(c): return c.part) == ["pilotB"], "the Yak-130: the rear seat first")
+	check(not yak.node.canopy_gone, "its canopy's frame stays")
+	await fly(tv, 0.4)
 	check(_of(yak).size() == 2, "the Yak-130: two seats (%d)" % _of(yak).size())
 	var barak := await _jet("f16d")
 	_shoot(barak, 3)
-	await fly(tv, first + 0.1)
+	while _of(barak).is_empty() and is_same(tv.crew_out.losses.back().ent, barak):
+		await process_frame
 	check(_of(barak).map(func(c): return c.part) == ["pilotB"], "the Barak: the rear seat first")
 	check(barak.node.part_node("pilot").visible, "its front pilot still aboard")
-	await fly(tv, 0.4)
+	await fly(tv, 0.45)
 	check(_of(barak).size() == 2, "then the front one")
+	await fly(tv, 4.0)
+	for jet: Dictionary in [yak, barak]:
+		var both := _of(jet)
+		var apart: float = both[0].node.position.distance_to(both[1].node.position)
+		check(both[0].open and both[1].open, "%s: two parachutes" % jet.unit)
+		check(apart > 10.0 and apart < 160.0, "%s: %.0f m apart, seen together" % [jet.unit, apart])
 
 	var adir := await _jet("f35i")
 	_shoot(adir, 5)
-	await fly(tv, first + 0.1)
+	await fly(tv, PULL_S + 0.2)
 	check(_of(adir).size() == 1, "the Adir: one seat")
 
 	# Nobody gets out.
@@ -68,7 +86,7 @@ func run() -> void:
 	_shoot(drone, 5)
 	check(out.losses.size() == had, "a target drone: nobody aboard")
 	drone.pilot.drone = null
-	var low := await _jet("mig29a", 150.0)
+	var low := await _jet("mig29a", 60.0)
 	_shoot(low, 5)
 	check(out.losses.size() == had, "too low")
 	var dead := await _jet("mig29a")
@@ -78,7 +96,7 @@ func run() -> void:
 	# The cap, then the landing.
 	for k in 5:
 		_shoot(await _jet("yak130"), 5)
-	await fly(tv, first + 0.5)
+	await fly(tv, 2.5)
 	check(out.crew.size() == out.CAP, "at most %d crew members (%d)" % [out.CAP, out.crew.size()])
 	Engine.time_scale = 8.0
 	var t0: float = tv._sim_time

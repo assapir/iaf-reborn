@@ -125,10 +125,13 @@ pub const CHUTE_HANG_S: f64 = 3.0;
 /// The earliest end after an ejection: rule 1's delay (s, `ALL_DEAD_DELAY`; FUN_00599da0).
 pub const EJECT_END_S: f64 = 5.0;
 
+/// The same, with a parachute: the view turns to it 5 s after the pull (terrain_view.gd `EJECT_CHUTE_VIEW`).
+pub const CHUTE_SEEN_S: f64 = 5.0 + CHUTE_HANG_S;
+
 /// Ours, Modern IAF: when the flight may end after an ejection, s after the last pull. `chute_open`: when the
 /// player's parachute opened (None: none did), `kit_down`: how long after that its survival kit is down.
 pub fn eject_end(chute_open: Option<f64>, kit_down: f64) -> f64 {
-    chute_open.map_or(EJECT_END_S, |t| (t + kit_down + CHUTE_HANG_S).max(EJECT_END_S))
+    chute_open.map_or(EJECT_END_S, |t| (t + kit_down + CHUTE_HANG_S).max(CHUTE_SEEN_S))
 }
 
 /// FUN_0059a0f0's bonus: the mission's MissBonus when passed, else trunc(-0.5 · bonus).
@@ -198,10 +201,11 @@ mod tests {
 
     #[test]
     fn the_flight_waits_for_the_parachute() {
-        // The seat leaves at 2 s (the F-15I's front at 2.4) and opens about 1.7 s later.
+        // Out of the seat at about 2.4 s, the kit down 2 s later: the view has just reached the parachute at 8 s.
+        assert_eq!(eject_end(Some(2.4), 2.0), 8.0);
         assert!((eject_end(Some(3.7), 2.0) - 8.7).abs() < 1e-9);
         assert!((eject_end(Some(4.1), 2.0) - 9.1).abs() < 1e-9);
-        assert_eq!((eject_end(None, 2.0), eject_end(Some(-1.0), 2.0)), (EJECT_END_S, EJECT_END_S));
+        assert_eq!((eject_end(None, 2.0), eject_end(Some(-1.0), 2.0)), (EJECT_END_S, CHUTE_SEEN_S));
     }
 
     #[test]

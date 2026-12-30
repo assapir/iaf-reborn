@@ -941,5 +941,12 @@ func flame_lit() -> bool:
 	return false
 
 
+## Where a hit jet burns, in this node's frame: 2 m ahead of a nozzle, in the engine (inferred: a heat seeker's hit).
+func burning_place() -> Vector3:
+	if flames.is_empty():
+		return Vector3.ZERO
+	return to_local(flames[0].to_global(flames[0].nozzle + Vector3(0, 0, -2.0)))
+
+
 func part_node(name: String) -> Node3D:
 	return parts[name].node if parts.has(name) else null

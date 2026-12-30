@@ -1,6 +1,8 @@
 //! `IafFx`: the air-defence fight's effects (`iaf_avionics::fx`, modern-iaf/docs/campaign-plan.md §16.3) for
 //! `shared/mission/damage_effects.gd`, `missile_fx.gd` and `shared/ai/ballistic.gd`, which only draw them.
 
+use godot::classes::mesh::ArrayType;
+use godot::obj::EngineEnum;
 use godot::prelude::*;
 use iaf_avionics::fx;
 
@@ -28,6 +30,45 @@ impl IafFx {
             "light_energy" => b.light_energy, "light_s" => b.light_s, "sphere" => b.sphere, "sphere_m" => b.sphere_m,
             "sphere_s" => b.sphere_s, "vel" => &vel, "life" => &life, "size" => &size,
         }
+    }
+
+    /// A surface (`a`: its arrays, triangles) cut into pieces of `per` triangles for a model's break-up
+    /// (damage_effects.gd `_shatter_model`): {v (from their piece's centre), n, uv: a triangle's corners in turn, placed
+    /// by `xf`; centre, area: a piece's}.
+    #[func]
+    fn cut(a: VarArray, xf: Transform3D, per: i64) -> VarDictionary {
+        let get = |k: ArrayType| a.get(k.ord() as usize).unwrap_or_default();
+        let vs: PackedVector3Array = get(ArrayType::VERTEX).try_to().unwrap_or_default();
+        let ns: PackedVector3Array = get(ArrayType::NORMAL).try_to().unwrap_or_default();
+        let uvs: PackedVector2Array = get(ArrayType::TEX_UV).try_to().unwrap_or_default();
+        let ix: Vec<usize> = match get(ArrayType::INDEX).try_to::<PackedInt32Array>() {
+            Ok(ix) if !ix.is_empty() => ix.as_slice().iter().map(|&i| i as usize).collect(),
+            _ => (0..vs.len()).collect(),
+        };
+        let (vs, ns, uvs) = (vs.as_slice(), ns.as_slice(), uvs.as_slice());
+        let corners = &ix[..ix.len() / 3 * 3];
+        let (mut v, mut centre, mut area) = (Vec::with_capacity(corners.len()), Vec::new(), Vec::new());
+        for piece in corners.chunks(3 * per.max(1) as usize) {
+            let at: Vec<Vector3> = piece.iter().map(|&i| xf * vs[i]).collect();
+            let c = at.iter().fold(Vector3::ZERO, |s, &p| s + p) / at.len() as f32;
+            area.push(at.chunks(3).map(|t| (t[1] - t[0]).cross(t[2] - t[0]).length() * 0.5).sum::<f32>());
+            v.extend(at.iter().map(|&p| p - c));
+            centre.push(c);
+        }
+        let n = |i: usize| ns.get(i).map_or(Vector3::UP, |&n| (xf.basis * n).try_normalized().unwrap_or(Vector3::UP));
+        vdict! {
+            "v" => &PackedVector3Array::from(v),
+            "n" => &corners.iter().map(|&i| n(i)).collect::<PackedVector3Array>(),
+            "uv" => &corners.iter().map(|&i| uvs.get(i).copied().unwrap_or_default()).collect::<PackedVector2Array>(),
+            "centre" => &PackedVector3Array::from(centre), "area" => &PackedFloat32Array::from(area),
+        }
+    }
+
+    /// The custom data of `cut`'s `vertices`: each piece's four numbers of `rows` for each of its corners.
+    #[func]
+    fn cut_rows(rows: PackedFloat32Array, vertices: i64, per: i64) -> PackedFloat32Array {
+        let each = 3 * per.max(1) as usize;
+        (0..vertices.max(0) as usize).flat_map(|k| (0..4).map(move |j| (k / each) * 4 + j)).map(|i| rows[i]).collect()
     }
 
     /// A chaff cloud's `n` strips as a MultiMesh's buffer (`fx::chaff_cloud`: transform, colour, custom data).
