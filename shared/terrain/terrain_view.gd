@@ -6367,6 +6367,8 @@ func _eject() -> void:
 		flight.ap_player_mode(0, 0)  # FM motion 0xf (0): the autopilot loop stops (the lamp is not touched)
 	_eject_t0 = _sim_time
 	print("player ejected")
+	if not Settings.original_art():
+		Gltf.parse_file_ahead(CHUTE_MODEL)  # the parachute opens some seconds from now
 	var st: Dictionary = flight.state() if flight != null else {}
 	if flight != null:
 		flight.set_engine_on(false)
@@ -6533,17 +6535,21 @@ func _spawn_parachuter(at: Vector3, part: String) -> void:
 		_chute = node
 
 
-## Ours, Modern IAF's thrown seat: a copy of the jet's crew `part` (its exterior's, at the jet's scale), and under the
-## parachute (`chute`) the canopy over it and the survival kit hung below it (TO 1F-15E-1: the kit drops on its line
-## after the parachute opens; CHUTE_*, KIT_DROP inferred). Null when the jet has no such part.
-const CHUTE_RADIUS := 3.5
-const CHUTE_RISERS := 7.0
+## Ours, Modern IAF's thrown seat: a copy of the jet's crew `part` (its exterior's, at the jet's scale); under the
+## parachute (`chute`) the pilot hanging in the harness, the canopy of the jet's seat (its definition's `parachute`,
+## else the ACES II's C-9) with its lines and risers, and the survival kit let down on its line (TO 1F-15E-1: the kit
+## drops after the parachute opens; KIT_DROP inferred), all of CHUTE_MODEL (tools/ground_kit/parachute.py). Null when
+## the jet has no such part.
+const CHUTE_MODEL := "res://shared/extra/models/parachute/parachute.glb"
+const CANOPIES := ["c9", "igq6000"]
 const KIT_DROP := 4.0
 ## The kit leaves this long after the parachute opens and falls this long (s).
 const KIT_WAIT := 1.0
 const KIT_FALL := 1.0
-const CHUTE_RGB := Color(0.85, 0.82, 0.74)
-const KIT_RGB := Color(0.36, 0.38, 0.27)
+## The daylight a canopy's cloth lets through, seen from under it (inferred).
+const CLOTH_GLOW := Color(0.45, 0.45, 0.45)
+## The hanging pilot's head, helmet and mask are not drawn for a camera this near (m), one at the pilot's own eyes.
+const HEAD_NEAR := 0.5
 
 
 func _own_seat(chute: bool, part: String) -> Node3D:
@@ -6552,35 +6558,30 @@ func _own_seat(chute: bool, part: String) -> Node3D:
 		return null
 	var node := Node3D.new()
 	node.name = "ejectb" if chute else "ejecta"
-	var copy := crew.duplicate() as Node3D
-	copy.transform = Transform3D(crew.global_basis.orthonormalized().inverse() * crew.global_basis, Vector3.ZERO)
-	copy.visible = true
-	node.add_child(copy)
 	if chute:
-		var dome := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = CHUTE_RADIUS
-		sm.height = CHUTE_RADIUS
-		sm.is_hemisphere = true
-		dome.mesh = sm
-		var m := StandardMaterial3D.new()
-		m.albedo_color = CHUTE_RGB
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		dome.material_override = m
-		dome.position = Vector3(0, CHUTE_RISERS, 0)
-		node.add_child(dome)
-		var kit := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.4, 0.15, 0.35)
-		kit.mesh = bm
-		var km := StandardMaterial3D.new()
-		km.albedo_color = KIT_RGB
-		kit.material_override = km
-		kit.name = "survival_kit"
-		node.add_child(kit)
+		var own: Node3D = Gltf.instance(Gltf.model(CHUTE_MODEL))
+		node.add_child(own)
+		var canopy := String(Settings.airframe(player.type).get("parachute", CANOPIES[0]))
+		for c: String in CANOPIES:
+			var cloth: MeshInstance3D = own.find_child(c, true, false)
+			cloth.visible = c == canopy
+			var m: StandardMaterial3D = cloth.mesh.surface_get_material(0)
+			m.backlight_enabled = true
+			m.backlight = CLOTH_GLOW
+		var head: GeometryInstance3D = own.find_child("pilot_head", true, false)
+		head.visibility_range_begin = HEAD_NEAR
+		var kit: Node3D = own.find_child("survival_kit", true, false)
+		var line: Node3D = own.find_child("kit_line", true, false)
+		line.scale.y = 0.01
 		var tw := node.create_tween()
 		tw.tween_interval(KIT_WAIT)
 		tw.tween_property(kit, "position:y", -KIT_DROP, KIT_FALL)
+		tw.parallel().tween_property(line, "scale:y", KIT_DROP, KIT_FALL)
+	else:
+		var copy := crew.duplicate() as Node3D
+		copy.transform = Transform3D(crew.global_basis.orthonormalized().inverse() * crew.global_basis, Vector3.ZERO)
+		copy.visible = true
+		node.add_child(copy)
 	add_child(node)
 	return node
 

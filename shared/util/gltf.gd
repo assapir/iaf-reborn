@@ -449,6 +449,9 @@ const UNITS := {
 	"RANGE TYRE": "res://shared/extra/models/range_tyre/range_tyre.glb",
 	"TARGET SLED": "res://shared/extra/models/target_sled/target_sled.glb",
 	"TOW TRUCK": "res://shared/extra/models/tow_truck/tow_truck.glb",
+	# Not units: the equipment at the aircraft (base_furniture.gd), the parachutes (terrain_view.gd _own_seat).
+	"GROUND KIT": "res://shared/extra/models/ground_kit/ground_kit.glb",
+	"PARACHUTE": "res://shared/extra/models/parachute/parachute.glb",
 }
 
 

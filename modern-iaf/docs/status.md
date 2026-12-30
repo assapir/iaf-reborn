@@ -204,12 +204,15 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   again; a part or file cut short or of other bytes is fetched again on the next run. A failed optional step leaves
   its reason and Retry on its row, and Next goes on to Done.
 - **The ejection's seat and parachute (2026-12-22, approved by the user the same day;
-  [docs/f15i.md](../../docs/f15i.md) §4.7):** every jet throws its own crew figure, then a parachute canopy over it and
-  the survival kit on its line. The two-seat jets eject both seats, the rear first and the front 0.4 s later
+  [docs/f15i.md](../../docs/f15i.md) §4.7):** every jet throws its own crew figure, then a pilot in the harness under the
+  canopy of its seat (the C-9, the F-35I's IGQ 6000) and the survival kit on its line. The two-seat jets eject both seats, the rear first and the front 0.4 s later
   (the F-15I's and the F-16D's manuals; the Sufa's inferred from the F-16D). The flight stays about 9 s after the pull, until the pilot has hung under the open
   parachute (the user, 22 Dec: "yes"). A raid's record is closed by whatever ends the flight, so a jet lost in the
-  prologue or on a CAP day is logged once. Pictures by `modern-iaf/tests/_eject_shot.gd`. Inferred: the canopy's size and colour,
-  the kit's timing.
+  prologue or on a CAP day is logged once. Pictures by `modern-iaf/tests/_eject_shot.gd`. Inferred: the canopies' inflated size and
+  where their colours lie, the kit's timing.
+- **The ground equipment's models (2026-12-29; [base-furniture.md](base-furniture.md) §5.1):** the fuel truck, the power
+  cart, the wheeled extinguisher, the tow tractor and the shelters' kit are textured models shaped after photographs.
+  Nothing to download or build.
 - **The F-15I Ra'am's auto acquisition switch forward and the Python 5's HUD letter (2026-12-22, the user, 21 Dec: "FINISH
   THE F15I. there should be NO GAPS"; [docs/f15i.md](../../docs/f15i.md) §4.3):** TMS forward (record 266, Alt + F2)
   toggles HDR in TWS (half the scan, so the frame and track updates are half as long), RAM in RWS on a bugged

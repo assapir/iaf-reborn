@@ -125,6 +125,8 @@ func _parts(node: Node3D) -> int:
 			n += c.get_children().filter(func(m): return String(m.name).begins_with("shell")).size()
 		elif c.name == "buildings":
 			n += 1  # its child, the shadow, is the same mesh
+		elif String(c.name) in ["gpu", "fuel_truck", "extinguisher", "tug"]:
+			n += 1  # its pieces share the ground equipment's meshes
 		else:
 			n += 1 + c.get_child_count()
 	return n

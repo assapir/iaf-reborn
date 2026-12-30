@@ -176,8 +176,8 @@ lamps glow):
   across the floor inside the door (Uvda's band across the door, Nevatim's hatched boxes by the nose
   wheel[^bf2019][^nv2017]), a yellow lead-in line from the back out 12 m over the door's apron, a nose wheel stop
   bar 4.5 m ahead of the middle and white lines for the wing tips' lane. By the walls stands the ground equipment: a
-  tool cabinet, a work bench and an extinguisher trolley on the left; the ground power cart, the nitrogen cart and a
-  maintenance stand on the right; a fire-hose box each side on the headwall. The equipment, the lamps' places and the
+  tool cabinet, a work bench and a wheeled extinguisher on the left; the ground power cart, the nitrogen cart and a
+  maintenance stand on the right; a fire-hose cabinet each side on the headwall (§5.1). The equipment's choice, the lamps' places and the
   markings' sizes are inferred. The equipment stays out where the arch is under 2.6 m high 5.3 m from the middle
   (clear of the wing tips);
 - a shelter leans with the plane of the ground under it, its floor 1.5 cm over the ground's highest point there
@@ -204,7 +204,7 @@ lamps glow):
   follow distant views of Ramat David and a grey sheet-metal shed at Tel Nof[^rd2019][^tn2019];
 - the tower: a low building, a shaft and a glass cab at about 18 m (inferred);
 - the sunshade: a 5.5 m roof on posts every 15 m; the fence: 2.4 m of grey mesh on posts every 6 m, see-through;
-- the ramp vehicles: a yellow power-unit trailer, an olive fuel truck, a red extinguisher trolley, a yellow tug;
+- the ramp vehicles: a power cart, a fuel truck, a wheeled extinguisher and a tow tractor (§5.1);
 - a parked jet (kind = an aircraft definition's id): the flying jet's model (`jet_model`: the definition's `model`,
   else its detailed model, else `<id>.gltf` in its folder), each with its own tail number (docs/aircraft-models.md §1.6).
   Every surface is merged into one with one material a type. Its paint is one sheet: the picture that covers the most
@@ -215,13 +215,35 @@ lamps glow):
   soft shade lies on the floor under it. Made on a worker thread from the model file's data when the mission page aims
   the preload (docs/rendering.md §1.6).
 
-One MultiMesh per kind but the jets (a node each, so each takes its near or far copy), and the shelters two per
+One MultiMesh per kind but the jets and the ground equipment (a node each, so each takes its near or far copy), and the shelters two per
 footprint size (the shell; the inside): the whole base is a few dozen draw calls (Ramon has 11 shelter sizes, Ramat
-David 13). The buildings show out to 15 km, the jets and vehicles to 4 km, the fence to 2.5 km. Nothing collides: the
+David 13), and one more for each piece of ground equipment within 300 m. The buildings show out to 15 km, the jets to 4 km, the ground equipment to 300 m, the fence to 2.5 km. Nothing collides: the
 flight model does not know them.
 
 At night (Night lights = Detailed, `airbase_lights.gd`) a sodium lamp shines over each shelter's door and a red
 obstruction light stands on the tower and on each hangar's ridge (inferred), with the base's other lights.
+
+### 5.1 The ground equipment
+
+One file, `shared/extra/models/ground_kit/ground_kit.glb`, holds every piece twice: `<name>` up to 45 m from the camera
+and the simpler `<name>_far` from there to 300 m (`base_furniture.gd` `KIT_NEAR`, `KIT_FAR`). They share one material:
+a 2,048 px colour sheet and a 1,024 px sheet of occlusion, roughness and metal. They are our own models, shaped and
+painted after photographs:
+
+| piece | type | triangles near / far | after |
+|---|---|---|---|
+| `fuel_truck` | the U.S. Air Force's R-11 refueller on an International WorkStar cab. No open photo shows the IAF's own fuel truck: the type is inferred. The IAF has a sweeper on that cab; the olive is its bomb lift truck's | 7,426 / 2,318 | [^kit-r11][^kit-r11b][^kit-sweeper][^kit-lift] |
+| `gpu` | an AM32A-60 type power cart, the common one for these jets (inferred for the IAF), in the tan of the IAF's cooling carts | 3,490 / 666 | [^kit-gpu][^kit-cool] |
+| `extinguisher` | a wheeled flight-line extinguisher, red as the extinguishers in the IAF's shelters | 3,816 / 388 | [^kit-ext][^kit-tug2] |
+| `tug` | the IAF's Clark CT-40 tow tractor | 2,862 / 878 | [^kit-ct40] |
+| `stand` | the IAF's yellow and white maintenance platform | 782 / 200 | [^kit-stand] |
+| `nitrogen_cart` | a NAN-4 type servicing cart (inferred for the IAF) | 4,170 / 860 | its general form |
+| `tool_cabinet`, `bench`, `hose_cabinet` | common ones (inferred) | 674 / 38, 912 / 110, 674 / 176 | their general form |
+
+No open photo shows Hebrew on such equipment, so its few labels are English. The file is built with Blender:
+`blender -b --factory-startup --python-exit-code 3 -P tools/ground_kit/equipment.py -- <out.glb>`, its painted labels by
+`tools/ground_kit/decals.sh`. It is committed, so setup builds and downloads nothing for it. Pictures:
+`modern-iaf/tests/_ground_kit_shot.gd`.
 
 ## 6. Pictures and cost
 
@@ -306,3 +328,13 @@ The same frames with the buildings hidden vary by up to ±0.8 ms, more than the 
 [^nv2017]: U.S. Embassy Tel Aviv, "David Friedman visit to Nevatim Air Base, December 2017" (11 Dec 2017; CC BY 2.0): an F-35I in its shelter, a dark corrugated liner, hanging lamps, red and white hatched boxes on the floor, daylight through an opening at the back, https://commons.wikimedia.org/wiki/File:David_Friedman_visit_to_Nevatim_Air_Base,_December_2017_DSC_1933P_(25111398408).jpg (seen 2026-12-03; reference only)
 [^has]: Nehemia G, "IAF F-16B HAS" (23 Apr 2006; CC BY-SA 3.0): an F-16B of 116 Squadron in a shelter (the base is inferred), a corrugated liner, hanging lamps, the back wall with an opening to one side, https://commons.wikimedia.org/wiki/File:IAF_F-16B_HAS.jpg (seen 2026-12-03; reference only)
 [^uvda]: U.S. Air Force photos from Blue Flag 2021 at Uvda (17 Oct 2021, DVIDS 6891604 and 6891598; a U.S. Government work): F-16s towed into and out of the IAF's shelters, https://www.dvidshub.net/image/6891604 and https://www.dvidshub.net/image/6891598 (seen 2026-12-03; used as a reference only, nothing from them ships)
+[^kit-r11]: U.S. Air Force, "R-11 Refueler - U.S. Air Force" (090628-F-6967G-035; public domain), https://commons.wikimedia.org/wiki/File:R-11_Refueler_-_U.S._Air_Force.jpg (seen 2026-12-29; reference only)
+[^kit-r11b]: Noah Wulf, "International R-11 Refueler - Aviation Nation 2019" (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:International_R-11_Refueler_-_Aviation_Nation_2019.jpg (seen 2026-12-29; reference only)
+[^kit-sweeper]: "Tel Nof IAF base airport sweeper The ELGIN CROSSWIND International WorkStar truck" (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:Tel_Nof_IAF_base_airport_sweeper_The_ELGIN_CROSSWIND_International_WorkStar_truck.jpg (seen 2026-12-29; reference only)
+[^kit-lift]: McKaby, "IAF Bomb lift truck" (8 Sep 2022; CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:IAF_Bomb_lift_truck.png (seen 2026-12-29; reference only)
+[^kit-gpu]: Senior Airman Curt Beach, U.S. Air Force, a power cart pushed at Red Flag-Alaska 18-3 (13 Aug 2018; public domain), https://commons.wikimedia.org/wiki/File:A_U.S._Air_Force_Airman_pushes_ground_power_equipment_during_Red_Flag-Alaska_18-3_at_Joint_Base_Elmendorf-Richardson,_Alaska,_Aug._13,_2018.jpg (seen 2026-12-29; reference only)
+[^kit-cool]: McKaby, "JetAIRE Aircraft Ground Support Equipment Cooling Systems IAF Equipment" (29 Apr 2021; CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:JetAIRE_Aircraft_Ground_Support_Equipment_Cooling_Systems_IAF_Equipment.jpg (seen 2026-12-29; reference only)
+[^kit-ext]: Airman Dylan Myers, U.S. Air Force, "76th AS elevates travel for the Global Gateway" (31 May 2024; public domain), https://commons.wikimedia.org/wiki/File:76th_AS_elevates_travel_for_the_Global_Gateway_(8448472).jpg (seen 2026-12-29; reference only)
+[^kit-tug2]: McKaby, "Towbarless Aircraft tug NadHaf IAF Equipment" (29 Apr 2021; CC BY-SA 4.0): red extinguishers in a shelter behind the tug, https://commons.wikimedia.org/wiki/File:Towbarless_Aircraft_tug_NadHaf_IAF_Equipment.jpg (seen 2026-12-29; reference only)
+[^kit-ct40]: McKaby, "Clark CT-40 tractor IAF Equipment" (29 Apr 2021; CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:Clark_CT-40_tractor_IAF_Equipment.jpg (seen 2026-12-29; reference only)
+[^kit-stand]: Cpl. Yarden Mann, IDF Spokesperson's Film Unit, "Airplane Technician, March 2010" (CC BY 2.0), https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Airplane_Technician,_March_2010.jpg (seen 2026-12-29; reference only)

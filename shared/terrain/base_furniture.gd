@@ -1,8 +1,9 @@
 # What stands on the nearest base (Modern IAF's airbases.json `furniture`, iaf-sim airbases from
 # modern-iaf/data/furniture/<icao>.json; modern-iaf/docs/base-furniture.md): hardened aircraft shelters, hangars,
 # buildings (made in Rust, in the towns' look), the tower, a sunshade, the fence, ramp vehicles and parked jets. Our own
-# simple shapes (no model download), one MultiMesh per kind: a few dozen draw calls; the parked jets are the flying
-# jet's model merged into one surface. Rendering only: the flight model does not collide with them.
+# shapes (no model download), one MultiMesh per kind: a few dozen draw calls; the ground equipment is one model file
+# (tools/ground_kit/equipment.py), a node each; the parked jets are the
+# flying jet's model merged into one surface. Rendering only: the flight model does not collide with them.
 extends RefCounted
 
 const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
@@ -43,6 +44,11 @@ const LAMP_EVERY := 5.0
 ## The floor's markings (m, inferred): the lead-in line past the door, the nose wheel's stop bar ahead of the middle.
 const LEAD_OUT := 12.0
 const NOSE_STOP := 4.5
+## The ground equipment's models (tools/ground_kit/equipment.py): a node a piece and its simpler `_far` one, which takes
+## over KIT_NEAR from the camera (m); a shelter's equipment is drawn to KIT_FAR.
+const KIT_MODEL := "res://shared/extra/models/ground_kit/ground_kit.glb"
+const KIT_NEAR := 45.0
+const KIT_FAR := 300.0
 ## The equipment by the walls: the arch's height it needs (m) and its least distance from the middle (the wing tips).
 const KIT_ROOM := 2.6
 const KIT_CLEAR := 5.3
@@ -177,7 +183,7 @@ void fragment() {
 
 static var _jet_meshes := {}  # kind -> its mesh, painted (_jet)
 static var _jet_frames := {}  # kind -> the flying model's frame in its parked mesh's (_jet)
-static var _shelter_meshes := {}  # _shelter_kind() -> [shell, inside] (_shelter)
+static var _shelter_meshes := {}  # _shelter_kind() -> [shell, inside, equipment] (_shelter)
 static var _shelter_mat: ShaderMaterial
 static var _inside_mat: ShaderMaterial
 
@@ -276,6 +282,9 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 		if _is_jet(kind) and not _jet_ready(kind):
 			later = true  # built in a later call
 			continue
+		if (kind.begins_with("shelter ") or kind in SMALL) and not _kit_ready():
+			later = true
+			continue
 		if kind.begins_with("shelter ") and not _shelter_ready(kind):
 			later = true
 			continue
@@ -299,6 +308,13 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 			root.add_child(jets)
 			root.set_meta(TAILS, placed[kind].map(func(xf): return [jets, kind, xf, o, base]))
 			return root
+		if kind in SMALL:
+			var group := Node3D.new()
+			group.name = kind
+			root.add_child(group)
+			for xf: Transform3D in placed[kind]:
+				_stand_kit(group, kind, xf, NEAR)
+			return root
 		var mesh := _mesh(kind)
 		if mesh == null:
 			continue
@@ -312,7 +328,7 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 		mmi.name = kind
 		mmi.multimesh = mm
 		mmi.material_override = _material()
-		mmi.visibility_range_end = NEAR if kind in SMALL else FAR
+		mmi.visibility_range_end = FAR
 		root.add_child(mmi)
 		return root
 	if not later:
@@ -512,6 +528,8 @@ static func make_ahead(items: Array) -> void:
 			_jet_ready(String(f.kind))
 		elif f.get("kind") == "shelter":
 			_shelter_ready(_shelter_kind(f.size))
+	if items.any(func(f): return f.get("kind") == "shelter" or f.get("kind") in SMALL):
+		_kit_ready()
 
 
 ## The furniture kind of a shelter of `size` [length, width] (m): one mesh per size.
@@ -567,7 +585,7 @@ static func lights(b: Dictionary) -> Array:
 
 
 ## The shelters of one size (`key` "shelter <length> <width>") at transforms `at`: their shells and their insides as
-## a MultiMesh each under the node "shelter", the inside's two lamps each.
+## a MultiMesh each under the node "shelter", their equipment and two lamps each.
 static func _shelters(root: Node3D, key: String, at: Array) -> void:
 	var lw := key.split(" ")
 	var l := float(lw[1])
@@ -596,6 +614,9 @@ static func _shelters(root: Node3D, key: String, at: Array) -> void:
 			mmi.material_override = _inside_material()
 			group.set_meta(INSIDES, group.get_meta(INSIDES, []) + at.map(func(xf): return [xf, l, w]))
 		group.add_child(mmi)
+	for xf: Transform3D in at:
+		for it: Array in meshes[2]:
+			_stand_kit(group, it[0], xf * (it[1] as Transform3D).translated(Vector3.UP * FLOOR_UP), KIT_FAR)
 	# Shadowless, so each lamp's reach stays inside the shell (none reaches the ground beside the walls).
 	for xf: Transform3D in at:
 		for dz in [-0.25, 0.25]:
@@ -700,7 +721,7 @@ static func _material() -> StandardMaterial3D:
 	return m
 
 
-## Kind → its mesh: unit shapes scaled by each row's footprint, the tower, the sunshade and the vehicles at size.
+## Kind → its mesh: unit shapes scaled by each row's footprint, the tower and the sunshade at size.
 static func _mesh(kind: String) -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -722,34 +743,17 @@ static func _mesh(kind: String) -> Mesh:
 			# A unit length of it (cable_pieces), the pendant lifted off the runway on its rubber supports (inferred: a
 			# 1.25 in steel cable about 5 cm up).
 			_box(st, Vector3(0, CABLE_UP, 0), Vector3(1, CABLE_D, CABLE_D), SHADOW)
-		"gpu":
-			_box(st, Vector3(0, 0.75, 0), Vector3(1.4, 1.1, 2.4), YELLOW)
-			_wheels(st, 1.4, 2.4)
-		"fuel_truck":
-			_box(st, Vector3(0, 1.6, 2.6), Vector3(2.4, 2.4, 2.0), OLIVE)
-			_box(st, Vector3(0, 0.85, 2.0), Vector3(2.4, 0.9, 3.2), OLIVE)
-			_box(st, Vector3(0, 2.2, 3.55), Vector3(2.2, 0.7, 0.05), GLASS)
-			_box(st, Vector3(0, 1.9, -1.4), Vector3(2.4, 2.2, 6.0), OLIVE)
-			_box(st, Vector3(0, 0.6, 0), Vector3(2.3, 0.4, 8.8), SHADOW)
-			_wheels(st, 2.3, 7.0)
-		"extinguisher":
-			_box(st, Vector3(0, 0.75, 0), Vector3(0.6, 1.1, 0.9), RED)
-			_wheels(st, 0.6, 0.6)
-		"tug":
-			_box(st, Vector3(0, 0.7, 0), Vector3(2.0, 0.9, 3.6), YELLOW)
-			_box(st, Vector3(0, 1.6, -0.9), Vector3(1.2, 1.0, 1.2), GLASS)
-			_wheels(st, 2.0, 2.6)
 		_:
 			return null
 	return st.commit()
 
 
-## A shelter of length `l` and width `w` (m) as [the shell, the inside]: the shell (seen from the air) is the earth
-## over a buried arch, a flat headwall across the front with the door's opening, its two concrete leaves slid open to
-## the sides on their rails under a track beam, a lamp over the door, and a back wall with an exhaust opening to one
-## side (Ramon's and Uvda's shelters: modern-iaf/docs/base-furniture.md section 5); the inside (seen near) is the
-## ribbed steel liner on its straight side walls, its hanging lamps, the floor, its markings and the ground equipment
-## by the walls. On a worker thread (_shelter_ready).
+## A shelter of length `l` and width `w` (m) as [the shell, the inside, the equipment (_kit)]: the shell (seen from the
+## air) is the earth over a buried arch, a flat headwall across the front with the door's opening, its two concrete
+## leaves slid open to the sides on their rails under a track beam, a lamp over the door, and a back wall with an
+## exhaust opening to one side (Ramon's and Uvda's shelters: modern-iaf/docs/base-furniture.md section 5); the inside
+## (seen near) is the ribbed steel liner on its straight side walls, its hanging lamps, the floor, its markings. On a
+## worker thread (_shelter_ready).
 static func _shelter(l: float, w: float) -> Array:
 	var h := w * ARCH_RISE
 	var ai := w / 2 - SHELL
@@ -961,9 +965,8 @@ static func _shelter(l: float, w: float) -> Array:
 			_box(ins, Vector3(x, y - 1.15, z), Vector3(0.6, 0.3, 0.6), STEEL * 0.6)
 			_box(ins, Vector3(x, y - 1.32, z), Vector3(0.5, 0.04, 0.5), LAMP)
 		z += LAMP_EVERY
-	_kit(ins, ai, hi, wi, zb, zw, ow)
 	var inside := ins.commit()
-	return [shell, inside]
+	return [shell, inside, _kit(ai, hi, wi, zb, zw, ow)]
 
 
 ## The earth's height at `x` over a shelter of half width `a`, its crown `h`: from a metre under the ground at the
@@ -999,48 +1002,68 @@ static func _liner_xs(a: float) -> Array:
 	return range(ARCH_STEPS + 1).map(func(i): return a * cos(PI * i / ARCH_STEPS))
 
 
-## The ground equipment by the walls (inferred, as a maintenance shelter): a tool cabinet, a work bench, an
-## extinguisher trolley on the left; the ground power cart, the nitrogen cart and a maintenance stand on the right; a
-## fire-hose box each side on the headwall. Left out where the arch is too low beside the jet's wing tips.
-static func _kit(st: SurfaceTool, ai: float, hi: float, wi: float, zb: float, zw: float, ow: float) -> void:
+## The ground equipment by the walls (inferred, as a maintenance shelter): an extinguisher, a work bench and a tool
+## cabinet on the left; a power cart, the nitrogen cart and a maintenance stand on the right; a fire hose's cabinet each
+## side on the headwall. Each piece as [kind, its place in the shelter]; left out where the arch is too low, or it would
+## reach the jet's wing tips.
+static func _kit(ai: float, hi: float, wi: float, zb: float, zw: float, ow: float) -> Array:
+	var out := []
 	for sx in [-1.0, 1.0]:
-		_box(st, Vector3(sx * (ow + 1.4), 1.3, zw - 0.15), Vector3(0.8, 0.8, 0.3), RED)
+		out.append(["hose_cabinet", _turned(PI, sx * minf(ow + 1.4, ai - 0.85), zw)])
 	if hi < KIT_ROOM:
-		return
-	var x := ai * sqrt(1.0 - pow(maxf(0.0, KIT_ROOM - wi) / (hi - wi), 2)) - 0.6
-	if x - 0.6 < KIT_CLEAR:  # the widest item's inner side
-		return
-	# [kind, side, metres from the back, size, colour]
+		return out
+	var x := ai * sqrt(1.0 - pow(maxf(0.0, KIT_ROOM - wi) / (hi - wi), 2))
+	# [kind, side, metres from the back, its reach from the wall and half its length along it (m), its turn]
 	var items := [
-		["cart", -1.0, 2.5, Vector3(0.6, 1.1, 1.0), RED],
-		["bench", -1.0, 5.0, Vector3(0.8, 0.9, 2.2), STEEL],
-		["cart", -1.0, 7.5, Vector3(0.5, 1.0, 0.5), RED],
-		["cart", 1.0, 3.0, Vector3(1.0, 1.0, 1.6), YELLOW],
-		["bottles", 1.0, 6.0, Vector3(0.8, 0.25, 1.3), OLIVE],
-		["stand", 1.0, 9.0, Vector3(1.2, 1.6, 2.0), STEEL],
+		["extinguisher", -1.0, 2.5, 0.85, 0.6, 0.0],
+		["bench", -1.0, 5.0, 0.8, 1.1, PI / 2],
+		["tool_cabinet", -1.0, 7.5, 0.6, 0.6, PI / 2],
+		["gpu", 1.0, 3.0, 1.75, 2.2, 0.0],
+		["nitrogen_cart", 1.0, 7.0, 1.5, 1.7, 0.0],
+		["stand", 1.0, 10.8, 1.05, 1.5, 0.0],
 	]
 	for it: Array in items:
 		var z: float = zb + it[2]
-		var s: Vector3 = it[3]
-		if z + s.z / 2 > zw - 3.0:
-			continue
-		var cx: float = it[1] * (x - s.x / 2 + 0.6)
-		match it[0]:
-			"bottles":  # the nitrogen cart: its bottles on a low frame
-				_box(st, Vector3(cx, 0.35, z), s, SHADOW)
-				for dz in [-0.3, 0.3]:
-					_box(st, Vector3(cx, 1.25, z + dz), Vector3(0.35, 1.6, 0.35), OLIVE)
-			"stand":  # the maintenance stand: a platform on four legs
-				_box(st, Vector3(cx, s.y, z), Vector3(s.x, 0.1, s.z), YELLOW)
-				for lx in [-0.5, 0.5]:
-					for lz in [-0.9, 0.9]:
-						_box(st, Vector3(cx + lx * s.x, s.y / 2, z + lz * s.z / 2), Vector3(0.08, s.y, 0.08), STEEL)
-			_:
-				_box(st, Vector3(cx, s.y / 2 + 0.15, z), s, it[4])
-				if it[0] == "cart":
-					for wx in [-0.45, 0.45]:
-						for wz in [-0.4, 0.4]:
-							_box(st, Vector3(cx + wx * s.x, 0.15, z + wz * s.z), Vector3(0.12, 0.3, 0.3), SHADOW)
+		if x - it[3] >= KIT_CLEAR and z + it[4] <= zw - 3.0:
+			out.append([it[0], _turned(it[5], it[1] * (x - it[3] / 2), z)])
+	return out
+
+
+static func _turned(angle: float, x: float, z: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, angle), Vector3(x, 0, z))
+
+
+static var _kit_meshes := {}  # the nodes of KIT_MODEL: name -> its mesh, its material on it
+
+
+## Whether the ground equipment's file is parsed; starts it on a worker thread the first time (headless: Gltf.ahead).
+static func _kit_ready() -> bool:
+	if not _kit_meshes.is_empty():
+		return true
+	Gltf.parse_file_ahead(KIT_MODEL)
+	return Gltf.parsed_ahead(KIT_MODEL)
+
+
+## The mesh `name` of the ground equipment's file.
+static func kit_mesh(name: String) -> Mesh:
+	if _kit_meshes.is_empty():
+		var scene: Node3D = Gltf.instance(Gltf.model(KIT_MODEL))
+		for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			_kit_meshes[String(mi.name)] = mi.mesh
+		scene.free()
+	return _kit_meshes[name]
+
+
+## Stands the piece `kind` under `parent` at `xf`: its near model and its far one, drawn to `far` (m).
+static func _stand_kit(parent: Node3D, kind: String, xf: Transform3D, far: float) -> void:
+	for k in 2:
+		var mi := MeshInstance3D.new()
+		mi.name = kind + ["", "_far"][k]
+		mi.mesh = kit_mesh(kind + ["", "_far"][k])
+		mi.transform = xf
+		mi.visibility_range_begin = [0.0, KIT_NEAR][k]
+		mi.visibility_range_end = [KIT_NEAR, far][k]
+		parent.add_child(mi, true)
 
 
 static func _wheels(st: SurfaceTool, w: float, l: float) -> void:

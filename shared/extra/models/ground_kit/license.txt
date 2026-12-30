@@ -1,0 +1,7 @@
+Model Information:
+* title:	Ground equipment at the aircraft
+* source:	Modern IAF, tools/ground_kit/equipment.py (modern-iaf/docs/base-furniture.md section 5.1)
+* author:	Modern IAF (our own model)
+
+Model License:
+* the repository's licence (LICENSE)

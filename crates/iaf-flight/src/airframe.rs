@@ -143,6 +143,9 @@ pub struct Airframe {
     /// Modern IAF's dual ejection: the front seat fires this long after the rear (s; terrain_view.gd
     /// `_front_seat_delay`); a jet without it throws its seats together.
     pub front_seat_delay: Option<f32>,
+    /// Modern IAF's ejection: the seat's canopy, a node of shared/extra/models/parachute (terrain_view.gd `_own_seat`):
+    /// `igq6000` (the F-35's US16E); none: `c9` (the ACES II's).
+    pub parachute: Option<String>,
     /// The jet's radios heard by channel (`"f15e"`: the F-15E's two UHF radios with guard, the KY-58 and Have Quick;
     /// `iaf_avionics::comms`, radio.gd `radios`, docs/f15i.md §4.5); a jet without it hears every radio call.
     pub radios: Option<String>,
@@ -554,8 +557,9 @@ mod tests {
     /// only Modern IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike`, `cg_aft_m`, `ecs`,
     /// `high_alpha`, `emergencies`, `engine_stall` and `brake_heat`, which only the 6-DoF reads, `course`, which only
     /// Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
-    /// which only Modern IAF's Loadout screen reads, and `front_seat_delay`, which only Modern IAF's ejection reads
-    /// (terrain_view.gd `_front_seat_delay`: the 1998 game's seats leave together).
+    /// which only Modern IAF's Loadout screen reads, `front_seat_delay`, which only Modern IAF's ejection reads
+    /// (terrain_view.gd `_front_seat_delay`: the 1998 game's seats leave together), and `parachute`, which only its
+    /// `_own_seat` reads.
     #[test]
     fn switches_off_give_the_1998_values() {
         let off = Switches { f16: "barak", f15: "baz" };
@@ -589,6 +593,7 @@ mod tests {
                         "course",
                         "below_light",
                         "front_seat_delay",
+                        "parachute",
                     ]
                     .contains(k)
                 }),

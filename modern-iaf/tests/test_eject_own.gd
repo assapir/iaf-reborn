@@ -1,6 +1,6 @@
 # Modern IAF's ejection (docs/f15i.md §4.7): a two-seat jet's rear seat leaves 0.4 s before the front (its
 # definition's front_seat_delay: the F-15I, the Sufa, the Barak), the F-35I's one seat at 2 s; each is the jet's own
-# crew figure, and the parachuter it becomes has a canopy and a survival kit.
+# crew figure, and the parachuter it becomes hangs under the canopy of its seat, the survival kit on its line.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --fixed-fps 60 --path modern-iaf \
 #     -s ../modern-iaf/tests/test_eject_own.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
@@ -43,8 +43,15 @@ func run() -> void:
 		check(tv._parachuters.size() == want.size(), "%s: %d parachutes" % [jet, tv._parachuters.size()])
 		check(tv._chute != null, "%s: the view has the player's parachute" % jet)
 		for pc: Dictionary in tv._parachuters:
-			var meshes: Array = pc.node.find_children("*", "MeshInstance3D", true, false)
-			check(meshes.size() > 2, "%s: the crew figure under the canopy (%d meshes)" % [jet, meshes.size()])
+			var canopy := "igq6000" if jet == "f35i" else "c9"
+			var seen: Array = pc.node.find_children("*", "MeshInstance3D", true, false).filter(
+				func(m): return m.is_visible_in_tree()
+			)
+			var names := seen.map(func(m): return String(m.name))
+			names.sort()
+			var want_seen := [canopy, canopy + "_lines", "kit_line", "pilot", "pilot_head", "survival_kit"]
+			want_seen.sort()
+			check(names == want_seen, "%s: the pilot under the seat's own canopy %s" % [jet, names])
 			var kit: Node3D = pc.node.find_child("survival_kit", true, false)
 			check(kit != null and kit.position.y < -1.0, "%s: the survival kit on its line" % jet)
 

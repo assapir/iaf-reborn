@@ -48,6 +48,7 @@
   "rcs": { "front_m2": 0.0015, "side_m2": 0.05, "rear_m2": 0.01, "bays_open_m2": 1.0, "store_m2": 0.5 },
   "receptacle": [2.5, 0.0, 1.15],
   "receptacle_door": "up",
+  "parachute": "igq6000",
   "course": {"empty_kg": 13290, "takeoff_kt": [[13290, 153], [21568, 181], [29000, 202]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 360},
   "engine_stall": {
     "clear_s": 1.5, "stagnates_s": 8, "rpm": 50, "falls_s": 12, "ftit_c": [900, 1100], "engine_s": 90,
@@ -61,6 +62,7 @@
     "ecs": "the power and thermal management system cools and pressurises the cockpit, supplies the pilot's oxygen and defogs the canopy; with its integrated power package (IPP) lost the oxygen generator and the pressure go and a backup oxygen supply takes over (sources: modern-iaf/docs/cockpit.md 5.14). ALTN as NORM and the 15 to 30 deg C inferred; the backup's duration is open, so it does not run out; DUMP vents smoke, inferred from the F-16's step (T.O. GR1F-16CJ-1 p. 3-131, AIR SOURCE to RAM): no F-35 procedure is public",
     "receptacle": "on the spine behind the cockpit (modern-iaf/docs/research/air-refuelling.md §6): read off the model, 1.4 m behind the canopy's aft end on the spine's top (inferred)",
     "jammer": "Modern IAF only: the self-protection jamming of the AN/ASQ-239 suite (BAE: \"evasion, engagement, countermeasure, and jamming options\") and the AN/APG-81's electronic attack (Northrop Grumman, via Wikipedia), with Israel's own Elbit EW equipment in the F-35I (Aviation Week 2011, Flight International 2012; via Wikipedia, second-hand; details not public): docs/f35i.md §7.1. The J key stands in for its controls (open); the share is the Sufa's 0.3 (inferred: no jammer's power is published); against the jet's small cross-section it holds a radar to a short burn-through (docs/ai.md §15.6)",
+    "parachute": "the US16E seat's canopy, the IGQ 6000, an aeroconical one in four colours (Martin-Baker's US16E data sheet, 2026: docs/f15i.md §4.7)",
     "receptacle_door": "its doors open upward (modern-iaf/docs/research/air-refuelling.md §6, second-hand); one leaf about its aft edge: inferred",
     "rcs": "front 0.0015 m2: the low end of GlobalSecurity's 0.0015-0.005 for the F-35 (quoted by MiGFlug, second-hand; disputed); side, rear, the open bays (1 m2) and 0.5 m2 per loaded external station inferred (external stores 'drastically increase' it, National Interest); docs/ai.md 15.2",
     "tail_strike": "the 6-DoF: no public F-35 figure; read off our model, its lowest aft point (the engine's tail) 3.9 m behind the main wheels' bottoms, 21 deg above them (inferred)",

@@ -1,0 +1,10 @@
+Model Information:
+* title:	Parachutes (C-9, IGQ 6000), the pilot in the harness, the survival kit
+* source:	Modern IAF, tools/ground_kit/parachute.py (docs/f15i.md section 4.7)
+* author:	Modern IAF (our own model)
+* body:		MakeHuman system assets, made with MPFB 2 (https://static.makehumancommunity.org/mpfb.html), CC0 1.0
+* flight suit:	based on "elvs_male_coveralls_1" by Elvaerwyn, MakeHuman Suits03 asset pack
+		(https://static.makehumancommunity.org/assets/assetpacks/suits03.html), CC BY; reposed, reduced and recoloured by us
+
+Model License:
+* the repository's licence (LICENSE); the flight suit CC BY, the body CC0 1.0
