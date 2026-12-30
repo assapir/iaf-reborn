@@ -300,7 +300,16 @@ pub(crate) fn fly(m: &mut Member) -> Status {
         return run(m, &t, agl);
     }
     let off = Vec3::new(p[0] - t.pos[0], p[1] - t.pos[1], 0.0);
-    if off.length() > EGRESS_M {
+    // The flight lead after its own stand-off release: on until the wingmen's bombs are away, then the route's next
+    // waypoint, past the target (the way home).
+    if let Some(due) = m.wing_due.filter(|_| m.strike.kit.is_some() && m.strike.released) {
+        if !due {
+            if m.wp_action == 5 {
+                m.order.wp_index = Some(m.wp_index + 1);
+            }
+            return end(m, Some("done"));
+        }
+    } else if off.length() > EGRESS_M {
         let call = if m.strike.released { "done" } else { "unable" };
         return end(m, Some(call));
     }

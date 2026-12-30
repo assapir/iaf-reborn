@@ -479,6 +479,9 @@ pub struct Member {
     pub(crate) lead_low: bool,
     /// The flight lead flies its attack's run or egress: no slot to keep on it ([`strike`]).
     pub(crate) lead_striking: bool,
+    /// The flight lead's only (None: a wingman): a wingman is still in its run, or waits with its GPS bomb in range
+    /// ([`strike`]).
+    pub(crate) wing_due: Option<bool>,
     /// Another jet of the flight flies its attack's run (one run at a time, [`strike`]).
     pub(crate) run_busy: bool,
     /// The threat on it this frame ([`Flight::threat`]); when it was first seen, the level called (1 a lock, 2 a
@@ -851,6 +854,7 @@ impl Flight {
             lead_low: false,
             lead_striking: false,
             run_busy: false,
+            wing_due: None,
             threat: None,
             rwr: false,
             launch_decoy: false,
@@ -1931,8 +1935,21 @@ impl Flight {
                 .map(|o| o.v.pos.distance(me.v.pos))
                 .fold(f64::MAX, f64::min);
             let busy = (0..self.members.len()).any(|j| j != i && self.members[j].strike.phase == Phase::Run);
+            let wing_due = (i == self.lead).then(|| {
+                let in_range = |o: &Member| {
+                    let at = self.ground.map(|g| g.pos);
+                    o.strike.kit.zip(at).is_some_and(|(k, at)| k.lar(o.v.pos, o.v.vel, at).in_range)
+                };
+                (self.members.iter().enumerate()).any(|(j, o)| {
+                    j != i && o.alive && match o.strike.phase {
+                        Phase::Run => true,
+                        Phase::Wait => in_range(o),
+                        _ => false,
+                    }
+                })
+            });
             let m = &mut self.members[i];
-            m.run_busy = busy;
+            (m.run_busy, m.wing_due) = (busy, wing_due);
             let t = table(m.number);
             m.slot = [t[0] - lead_slot[0], t[1] - lead_slot[1], t[2] - lead_slot[2]];
             let mut rejoin = None;
