@@ -1933,11 +1933,13 @@ impl Flight {
                     o.strike.kit.zip(at).is_some_and(|(k, at)| k.lar(o.v.pos, o.v.vel, at).in_range)
                 };
                 (self.members.iter().enumerate()).any(|(j, o)| {
-                    j != i && o.alive && match o.strike.phase {
-                        Phase::Run => true,
-                        Phase::Wait => in_range(o),
-                        _ => false,
-                    }
+                    j != i
+                        && o.alive
+                        && match o.strike.phase {
+                            Phase::Run => true,
+                            Phase::Wait => in_range(o),
+                            _ => false,
+                        }
                 })
             });
             let m = &mut self.members[i];
