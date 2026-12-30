@@ -38,7 +38,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   strike near a battery that can fire hears "vector, target" or "vector, home plate" at a decision point 220 km short,
   and the Adirs "vector, home plate" at 72 km. An AI flight lead turns home by itself after its release. A wingman
   fired at inside a long-range site's ring leaves it low. A loaded jet's climb on the autopilot gives way to the speed
-  held. Open: at 10,500 m the loaded Adirs burn about 2,900 kg more each than at 7,600 m and a wingman
+  held. Open: a lead ahead of its time on target slows to 188 m/s at 11 km, where heavy wingmen holding its slot
+  run dry before the target (measured in `lead.rs` with the route's times 1.3 times longer past 650 km). Open: at 10,500 m the loaded Adirs burn about 2,900 kg more each than at 7,600 m and a wingman
   runs dry on the way home (`the_adirs_stand_off_run_flies_home_on_one_refuelling`, ignored; at 7,600 m all land, but
   IN RNG is then 55 km, inside the radar's 63 km). Open: a lead flown by the AI still flies on to the target after a
   stand-off release.
