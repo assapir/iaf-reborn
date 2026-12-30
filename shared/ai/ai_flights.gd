@@ -1069,7 +1069,9 @@ func _release(ai, n: int, ent: Dictionary, t: Dictionary) -> void:
 		var points: Array = range_node.aim_points() if range_node != null else []
 		var at_t: Vector3 = runtime._world_of(t)
 		if points.any(func(p): return p.distance_to(at_t) < AIM_SITE_M):
-			u.ripple_points = points
+			# Each jet starts where the one before it ends, so a few bombs a jet still cover the parts.
+			var from: int = (n - 1) * r.y % points.size()
+			u.ripple_points = points.slice(from) + points.slice(0, from)
 	if combat.release(ent, aim):
 		ai.released(n, runtime.now)
 

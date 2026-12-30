@@ -289,7 +289,7 @@ impl IafAi {
         let kit = (|| {
             Some(Kit { glide: f("glide")?, min_speed: f("min_speed")?, max_speed: f("max_speed")?, max_g: f("max_g")? })
         })();
-        self.flight.ground_kit(number as u8, kit);
+        self.flight.ground_kit(number.clamp(0, 255) as u8, kit);
     }
 
     /// The release of an attack from the pylons `pylons` (as `set_ground_pylons`): (the pylon, the stores of one
