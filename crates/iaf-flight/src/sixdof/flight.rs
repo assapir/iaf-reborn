@@ -267,6 +267,9 @@ pub struct SixDof {
     gear_overspeed: bool,
     /// The brakes' heat.
     brakes: Brakes,
+    /// The other aircraft's wakes (the player's jet alone is fed them), and their air here at the last step.
+    wakes: super::wake::Wakes,
+    wake: super::wake::Air,
     /// The F-15's own systems (a jet with an F-15's tank set).
     f15: Option<F15Systems>,
     /// The cabin's air and the oxygen (a jet whose definition has them: [`Jet::ecs`]).
@@ -314,8 +317,12 @@ pub struct LimitsState {
     pub gear_overspeed: bool,
     /// Burst tyres.
     pub tyres_burst: u32,
-    /// The braking the brakes' heat leaves, 1…0.
+    /// The braking the brakes' heat leaves, 1…0; each main wheel's brake [left, right]: its energy, million ft-lb, hot,
+    /// on fire ([`limits::BrakeHeat`]).
     pub brakes_left: f64,
+    pub brake_energy: [f64; 2],
+    pub brake_hot: [bool; 2],
+    pub wheel_fire: [bool; 2],
     /// The c.g., fraction of the chord, and the aft limit passed.
     pub xcg: f64,
     pub cg_aft: bool,
@@ -353,6 +360,32 @@ impl SixDof {
         self.jet.gear.ground_at[0] -= d[1];
         self.jet.gear.ground_at[1] -= d[0];
         self.arrest.rebase_origin(d);
+        self.wakes.rebase(Vec3::new(d[1], d[0], 0.0));
+    }
+
+    /// Another aircraft leaves its wake for this jet to cross ([`super::wake`]), once a frame: `pos`, `vel`, `right` in
+    /// the game's frame (ENU).
+    pub fn wake_of(&mut self, id: i64, s: super::wake::Source) {
+        let s = super::wake::Source { pos: ned(s.pos), vel: ned(s.vel), right: ned(s.right), ..s };
+        self.wakes.feed(id, &s, atmosphere(-s.pos.z).0, self.t);
+    }
+
+    /// This jet as another's wake's source.
+    pub fn wake_source(&self) -> super::wake::Source {
+        let b = &self.body;
+        super::wake::Source {
+            pos: enu(b.pos),
+            vel: enu(b.att.rotate(b.vel)),
+            right: enu(b.att.rotate(Vec3::new(0.0, 1.0, 0.0))),
+            mass_kg: self.mass(),
+            g: if self.on_ground { 0.0 } else { -self.accel_g.z },
+            span: self.jet.airframe.b,
+        }
+    }
+
+    /// The wakes' air here ([`super::wake::Air`]).
+    pub fn wake(&self) -> super::wake::Air {
+        self.wake
     }
 
     /// Starts `jet` as the original's `Aircraft::start` does (`st`): on the ground with the gear down, brakes on,
@@ -463,6 +496,8 @@ impl SixDof {
             over_speed: 0,
             gear_overspeed: false,
             brakes: Brakes::default(),
+            wakes: Default::default(),
+            wake: Default::default(),
         };
         s.autopilot.f15c = jet.tank_set != TankSet::F16 && !jet.f15e_systems;
         s.fcs = Fcs::new(jet.g_limits, jet.roll.map(|r| (r, jet.airframe.b)))
@@ -767,6 +802,29 @@ impl SixDof {
         self.jet.emergencies.is_some_and(|p| self.failures.em.gearbox_burnt(p))
     }
 
+    /// The engines' compressors over a frame of `dt` s, and the engine a stall destroyed stopped: each by its own
+    /// throttle, the jet's own flight disturbing them only by hand (an autopilot loop's limiter keeps out of it).
+    fn stall_step(&mut self, dt: f64) {
+        let Some(p) = self.jet.engine_stall else { return };
+        let b = &self.body;
+        let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(self.wind), ..*b });
+        let free = !self.on_ground && !self.ap_flying && !self.invulnerable;
+        let disturbed = free && p.departed.disturbs(flow.alpha, flow.beta, (flow.p.to_degrees(), flow.r.to_degrees()));
+        let alt_ft = -b.pos.z / super::FT;
+        let twin = self.twin_split();
+        for k in if twin { vec![RIGHT, LEFT] } else { vec![RIGHT] } {
+            let (seq, running) =
+                if k == RIGHT { (&self.start_seq, self.engine_on) } else { (&self.left_seq, self.engine2_on) };
+            let lever = (if twin { self.lever(k) } else { self.controls.throttle }) as f64;
+            let i = super::emergencies::Flow { lever, running, fuel_on: seq.fuel_on(), disturbed, alt_ft };
+            self.failures.em.surge_step(p, &i, k, dt);
+            // A twin's dead engines are stopped with its other emergencies' ([`SixDof::emergency_step`]).
+            if !twin && self.failures.em.dead(k) && self.start_seq.flame_out(self.rpm() as f64) {
+                self.engine_on = false;
+            }
+        }
+    }
+
     /// The F-15s' emergencies over a frame of `dt` s ([`super::emergencies`]): each engine by its own throttle.
     fn emergency_step(&mut self, dt: f64, cas_kt: f64) {
         let Some(p) = self.jet.emergencies else { return };
@@ -897,12 +955,12 @@ impl SixDof {
 
     /// The turbine temperature an emergency drives engine `i` to, °C; None: its own.
     pub fn forced_ftit_c(&self, i: usize) -> Option<f32> {
-        self.failures.em.ftit_c(self.jet.emergencies?, i).map(|c| c as f32)
+        self.failures.em.ftit_c(self.jet.engine_stall?, self.jet.emergencies, i).map(|c| c as f32)
     }
 
     /// A running engine's RPM from the one its power gives: a stagnated compressor's falls.
     fn surged_rpm(&self, i: usize, rpm: f64) -> f32 {
-        self.jet.emergencies.map_or(rpm, |p| self.failures.em.rpm(p, i, rpm)) as f32
+        self.jet.engine_stall.map_or(rpm, |p| self.failures.em.rpm(p, i, rpm)) as f32
     }
 
     /// The left engine's RPM, %, as [`SixDof::rpm`]'s (a twin's).
@@ -1313,6 +1371,15 @@ impl SixDof {
         // The F-35I's air comes from its IPP, which runs on with the engine out.
         let air = running || (self.jet.start.starter_emergency && self.power() == 2);
         let (twin, push) = (self.twin_split(), self.twin_sys.fire_push);
+        // An electrical source burns while its buses have power: a twin's main ones (TO 1F-15E-1 p. 3-19: "generators -
+        // OFF" for the last), a single engine's nonessential equipment's switches (HAF T.O. GR1F-16CJ-1 p. 3-131; which
+        // ones, inferred: the SNSR PWR panel's four).
+        let electrical = if twin {
+            self.twin_sys.power.main
+        } else {
+            let sensors = &super::start::SYSTEMS[super::start::AVIONICS..];
+            sensors.iter().any(|n| self.start_seq.system(&self.jet.start, n))
+        };
         let Some(e) = self.ecs.as_mut() else { return };
         // A twin's engines give their own bleed air, each until its fire push-light shuts it off.
         let own = if twin { [self.engine2_on && !push[LEFT], self.engine_on && !push[RIGHT]] } else { [air; 2] };
@@ -1323,13 +1390,17 @@ impl SixDof {
             engines: own,
             oat_c: sound * sound / (1.4 * 287.05) - 273.15,
             g: -self.accel_g.z,
-            // Oil comes with the engines' bleed air; an electrical source burns while the main buses have power (TO
-            // 1F-15E-1 p. 3-19: "generators - OFF" for the last).
+            // Oil comes with the engines' bleed air.
             smoke_oil: self.failures.em.smoke == Some(0),
-            smoke_electrical: self.failures.em.smoke == Some(1) && self.twin_sys.power.main,
+            smoke_electrical: self.failures.em.smoke == Some(1) && electrical,
         };
         e.step(dt, &i);
-        let vented = e.emer_vent || e.canopy_off;
+        let vented = e.venting() || e.canopy_off;
+        // The F-35I has no switches for its equipment: an electrical source has burnt out once its smoke is vented
+        // (inferred).
+        if i.smoke_electrical && self.jet.start.fadec && vented && e.smoke == 0.0 {
+            self.failures.em.smoke = None;
+        }
         self.failures.em.smoky = e.smoke > 0.05 || !vented && (i.smoke_electrical || i.smoke_oil && e.air_on);
     }
 
@@ -1727,6 +1798,7 @@ impl SixDof {
             fuel_cut: !self.engine_on || !self.fuel_feeds(),
             running: self.engine_on || self.engine2_on,
         };
+        self.wakes.prune(self.t);
         self.failures.step(&fi, dt);
         let flameout = self.failures.take_started() & Failure::Flameout.bit() != 0;
         // The F-35I has one starter/generator (its main one); the F-16s a main and a standby generator.
@@ -1750,6 +1822,7 @@ impl SixDof {
             let alt = -b.pos.z;
             (crate::atmosphere::cas(flow.v as f32, alt as f32) as f64 * 1.943844, alt / super::FT)
         });
+        self.stall_step(dt);
         if self.twin_split() {
             self.emergency_step(dt, self.start_seq.air.map_or(fi.ground_kt, |a| a.0));
             self.twin_step();
@@ -2059,6 +2132,13 @@ impl SixDof {
         } else {
             self.wind + ned(crate::near_ground::gust(enu(self.wind), self.t, (ground_z - b.pos.z) as f32))
         };
+        // The other aircraft's wakes, in the air. The autopilot loops, the AI's too, fly in clean air.
+        self.wake = if self.on_ground || self.ap_flying {
+            Default::default()
+        } else {
+            self.wakes.at(b.pos, &b.att, self.jet.airframe.b, self.t, ground_z, self.wind)
+        };
+        let air = air + self.wake.wind;
         let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(air), ..b });
         let qbar = 0.5 * rho * flow.v * flow.v;
         let (max_g, min_g) = self.jet.g_limits;
@@ -2193,7 +2273,10 @@ impl SixDof {
         } else {
             c.throttle
         };
-        let travel = if self.engine_on && fuel_left { lever_to_travel(throttle) } else { 0.0 };
+        // A stalled single engine turns and burns its idle's fuel, without thrust (a twin's: `Split`).
+        let burning = self.engine_on && fuel_left;
+        let lit = burning && !self.failures.em.no_thrust(RIGHT);
+        let travel = if lit { lever_to_travel(throttle) } else { 0.0 };
         // A twin's engines apart: each on its own lever (OFF its fuel cut, `start_step`), its damage (left 4, right 8;
         // the afterburners 0x80, 0x100), its control mode (SEC: no afterburner); none of it with both alike.
         if self.twin_split() {
@@ -2225,7 +2308,7 @@ impl SixDof {
                 if sec && wheels { e.sec_idle(&self.jet.engine, self.jet.sec_idle, flow.v / sound, alt) } else { 0.0 }
             });
             self.split = Split { on, sec, inlet_loss, idle_add };
-        } else if self.engine_on && fuel_left {
+        } else if lit {
             self.engine.step(&self.jet.engine, travel, dt);
         } else {
             // A stopped engine winds down to idle power and then gives no thrust (inferred).
@@ -2243,11 +2326,7 @@ impl SixDof {
                     qbar * a.s * a.b * p.split_flap_cl * self.tef_split / self.jet.tef_deg
                 }),
             stores_cd_asym: self.stores_cd_asym,
-            engine_on: if self.twin_split() {
-                self.split.on[0] || self.split.on[1]
-            } else {
-                self.engine_on && fuel_left
-            },
+            engine_on: if self.twin_split() { self.split.on[0] || self.split.on[1] } else { lit },
             // One engine of a twin dead: half the thrust (a twin's split: each engine's own, `Split`); the secondary mode.
             thrust_k: if self.eng_sec { self.jet.sec_k(self.engine, flow.v / sound, alt) } else { 1.0 }
                 * if bits & 0xc != 0 && !self.twin_split() { 0.5 } else { 1.0 },
@@ -2258,6 +2337,7 @@ impl SixDof {
             },
             high_alpha: self.high_alpha_inputs(af, &pilot),
             wind: air,
+            wake_roll: self.wake.roll,
             // From the CAT III line at the jet's load factor (it rises with g, figure 1-44).
             cat3_alpha: (self.cat3_load && self.jet.limits.categories)
                 .then(|| super::fcs::cat3_alpha_limit(self.mass() / LB, (-self.accel_g.z).max(1.0))),
@@ -2295,7 +2375,7 @@ impl SixDof {
         // Fuel.
         let thrust = if running { engine.thrust(&self.jet.engine, flow.v / sound, alt) } else { 0.0 };
         self.thrust_n = thrust * self.jet.engines as f64 * jc.thrust_k + if running { jc.thrust_add } else { 0.0 };
-        let ff = if running {
+        let ff = if running || burning && !twin {
             engine.fuel_flow(&self.jet.engine, thrust, flow.v / sound, alt) * self.jet.engines as f64
         } else {
             0.0
@@ -2443,17 +2523,27 @@ impl SixDof {
         let gs = b.att.rotate(b.vel);
         let gs = gs.x.hypot(gs.y);
         let loads = if self.gear < GEAR_UP { self.jet.gear_loads(b, ground_z) } else { [0.0; 3] };
-        let mut watts = 0.0;
+        let mut watts = [0.0; 2];
         let brake = self.wheels(&self.controls).brake;
+        // An autopilot loop's braking keeps its brakes cool: the AI's jets and a guided landing have no hot brakes.
+        let kept_cool = self.jet.brake_heat.filter(|_| self.ap_flying).map_or(f64::INFINITY, |h| 0.95 * h.hot);
+        let taken = self.brakes.energy();
         for (n, &load) in loads.iter().enumerate().skip(1) {
             if load > 0.0 && gs * 1.943844 > l.tyre_kt && self.jet.gear.up != Some(n) {
                 self.jet.gear.burst[n] = true;
             }
-            if !self.jet.gear.burst[n] {
-                watts += super::gear::TYRES.braking * brake * load * gs;
+            if !self.jet.gear.burst[n] && taken[n - 1] < kept_cool {
+                watts[n - 1] = super::gear::TYRES.braking * brake * load * gs;
             }
         }
         self.brakes.step(watts, dt);
+        // What the hot brakes do to their wheels, in the player's hands (an autopilot loop's jet stays whole).
+        if let Some(h) = self.jet.brake_heat.filter(|_| !self.ap_flying) {
+            let i = limits::Wheels { on_ground: self.on_ground, still: gs < 0.5, parked: self.parking_brake };
+            for (n, down) in self.brakes.heat(h, &i, dt).into_iter().enumerate() {
+                self.jet.gear.burst[n + 1] |= down;
+            }
+        }
     }
 
     /// The player's load aboard, each station's store's weapon type (0 empty): the limits it adds on a jet with them
@@ -2482,15 +2572,27 @@ impl SixDof {
             gear_overspeed: self.gear_overspeed,
             tyres_burst: self.jet.gear.burst.iter().filter(|&&b| b).count() as u32,
             brakes_left: self.brakes.left(self.brake_limit()),
+            brake_energy: self.brakes.energy(),
+            brake_hot: self.jet.brake_heat.map_or([false; 2], |h| self.brakes.hot(h)),
+            wheel_fire: self.brakes.fire(),
             xcg: x,
             cg_aft: x > limits::XCG_AFT,
         }
     }
 
-    /// The brakes' energy limit, J, at 1.4 × the jet's reference weight (inferred: a heavy landing weight with stores
-    /// aboard; [`limits::brake_limit`]).
+    /// The main wheels' places, left and right, ENU.
+    pub fn main_wheels(&self) -> [Vec3; 2] {
+        let b = &self.body;
+        [1, 2].map(|n| enu(b.pos + b.att.rotate(self.jet.gear.struts[n].pos)))
+    }
+
+    /// The brakes' energy limit, J: the definition's ([`limits::BrakeHeat`]), else at 1.4 × the jet's reference weight
+    /// (inferred: a heavy landing weight with stores aboard; [`limits::brake_limit`]).
     fn brake_limit(&self) -> f64 {
-        limits::brake_limit(&self.jet.limits, 1.4 * (self.empty_kg + self.jet.fuel_lb * LB))
+        self.jet.brake_heat.map_or_else(
+            || limits::brake_limit(&self.jet.limits, 1.4 * (self.empty_kg + self.jet.fuel_lb * LB)),
+            limits::heat_limit,
+        )
     }
 
     /// Touchdowns and crashes: a gear-down touchdown inside the landing limits counts as a landing; outside them,

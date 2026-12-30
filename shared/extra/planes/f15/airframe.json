@@ -28,11 +28,15 @@
     },
     "recovery": {"above": 41.5, "after_s": 5, "below": 30}
   },
+  "engine_stall": {
+    "clear_s": 1.5, "stagnates_s": 8, "rpm": 48, "falls_s": 12, "ftit_c": [900, 1150], "engine_s": 90,
+    "departed": {"aoa_deg": [-15, 40], "beta_deg": 20, "yaw_dps": 30, "above_ft": 0, "lever": 0.74, "advance": null, "after_s": 3}
+  },
+  "brake_heat": {"hot": 23, "fire": 35.5, "max": 48, "plug_s": [180, 1200]},
   "emergencies": {
     "fire": {"out_s": 3, "back_s": 10, "gearbox_s": 90, "engine_s": 240},
     "oil": {"psi_s": 1.5, "psi": 4, "rpm": 65, "engine_s": 150},
     "overtemp": {"ftit_c": 1150, "rpm": 80, "engine_s": 90},
-    "stall": {"clear_s": 1.5, "stagnates_s": 8, "rpm": 48, "falls_s": 12, "ftit_c": [900, 1150], "engine_s": 90},
     "bleed_spread_s": 180,
     "cooling": {"ram_kt": [250, 450], "hot_s": 300},
     "pumps": {"start_ft": 15000, "start_s": 30, "lever": 0.5, "hold_s": 180, "two_ft": 30000, "flameout_s": [8, 16]},
@@ -65,7 +69,9 @@
     "emergencies.fire": "the AMAD fire: the push-light and the extinguisher, else the affected generator off (p. 3-19); all four times inferred",
     "emergencies.oil": "the normal range is 8 to 100 psi: IDLE outside it, OFF below 8 (p. 3-20B); how fast it falls, where it ends and how long the engine lasts inferred",
     "emergencies.overtemp": "the warning at 1,107 deg C, then 80 percent RPM or less (pp. 1-9, 3-12); the temperature reached and the engine's time inferred",
-    "emergencies.stall": "chop the throttle to IDLE (MIL from afterburner); a stagnated engine falls under 60 percent RPM with its temperature rising past the warning, and only the throttle at OFF ends it (pp. 3-11, 3-12); the times, 48 percent and 900 deg C inferred",
+    "engine_stall.departed": "the afterburner alone stalls an engine out of control: \"No engine anomaly has occurred during stall, vertical stall or tailslide at MIL or IDLE throttle setting\", while \"very slow airspeed/high AOA has resulted in AB blowout and engine stall\" (TO 1F-15A-1 p. 6-8, TO 1F-15E-1 p. 6-8); the yaw rate is the departure warning tone's 30 deg/s; the angles and the 3 s inferred",
+    "brake_heat": "million ft-lb on one brake: overheated past 23, the tyre let down by its fuse plug \"generally\" within 20 minutes of the braking, hydraulic fluid fires past 48 (TO 1F-15E-1 section III, Brake overheat). The fire from 35.5, half way between, and the plug's 3 minutes there are inferred, and the Baz's all of it: TO 1F-15A-1 gives no figure",
+    "engine_stall": "chop the throttle to IDLE (MIL from afterburner); a stagnated engine falls under 60 percent RPM with its temperature rising past the warning, and only the throttle at OFF ends it (pp. 3-11, 3-12); the times, 48 percent and 900 deg C inferred",
     "emergencies.bleed_spread_s": "the leak ends with the opposite air source, both with the source OFF (p. 3-20A); its spread inferred",
     "emergencies.cooling": "ram air with the cockpit temperature switch at OFF, best at 400 kt; 250 to 450 kt from TO 1F-15A-1 p. 3-19; the radar is the most heat sensitive; its time inferred",
     "emergencies.pumps": "without pumps a flameout is likely in the first 30 s above 15,000 ft and at low power: high power for 3 minutes; two pumps failed: below 30,000 ft (p. 3-20C; TO 1F-15A-1 p. 3-20 says only a lower altitude: the 30,000 ft inferred for the F-15C); the throttle's half and the seconds to the flameout inferred",

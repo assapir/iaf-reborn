@@ -16,7 +16,7 @@ A stall that does not clear can become a *stagnation*: the RPM stays below 60~% 
 #in-sim[
   - *A simulated compressor stall* of either engine #then[bangs, and no thrust from that engine.] Chop its throttle to IDLE: after 1.5 seconds it is clear. Left for 8 seconds it stagnates: the RPM falls to 40~%, its generator drops off and the FTIT climbs to 1,150~°C.
   - *A simulated stagnation or overtemperature.* Throttle to OFF, then the restart; for an overtemperature alone IDLE brings the FTIT back. Left for 90 seconds, the engine is lost.
-  - The times, the RPM and the FTIT of a stagnated engine are inferred. A stall comes as a simulated failure only: no manoeuvre or throttle movement causes one.
+  - The times, the RPM and the FTIT of a stagnated engine are inferred. A stall comes as a simulated failure, from a failed intake (@emergency-inlet), or out of control in afterburner (@handling-high-aoa).
 ]
 
 === Flight on one engine <emergency-single-engine>

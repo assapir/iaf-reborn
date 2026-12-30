@@ -44,6 +44,21 @@ The actions are the air start, below, or the flameout landing (@emergency-flameo
   - With the engine stopped in flight #sym.arrow.r *the EPU starts by itself: EPU run, AIR and HYDRAZN light and EPU FUEL falls.* *While the EPU runs, the displays and the avionics stay up*; with its hydrazine spent (10 minutes) or its switch at OFF they go dark. The flight controls keep working with it or without it (@hydraulic).
 ]
 
+=== Compressor stall <emergency-stall>
+#state("part")
+
+#idx("Compressor stall")A stall is a break of the airflow in the engine. You recognise it by *bangs or pops*, a loss of thrust and *the #term("RPM") falling while the FTIT rises*. A stall that does not clear holds the RPM below 60~%, and the engine does not answer the throttle.
+
++ In afterburner: throttle back to military power at once.
++ Still stalling: throttle to IDLE.
++ RPM below 60~% and no answer to the throttle: throttle to OFF, then the air start (@emergency-airstart)#fm[section III, "Engine stalls", #if sufa [pages 3-68 and 3-69] else [pages 3-88 and 3-89, the General Electric engine's]].
+
+#in-sim[
+  - The engine stalls only out of control (@emergency-deep-stall). Throttle to IDLE #sym.arrow.r *it is clear after 1.5 seconds.* Leave the throttle there until the jet dives and picks up speed.
+  - Left for 8 seconds it stays stalled: *the RPM falls to 50~% and the FTIT climbs to 1,100~°C.* Only OFF and an air start bring it back. Left for 90 seconds more, the engine is lost.
+  - The times, the RPM and the FTIT are inferred.
+]
+
 === Air start <emergency-airstart>
 #state("part")
 

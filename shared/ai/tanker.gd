@@ -18,6 +18,9 @@ const CLASS_AIRCRAFT := 0x1c
 ## stronger). The spans (m): the KC-46A's 47.57 and the Boeing 707-320's 44.42 (Wikipedia).
 const STRENGTH := 300.0
 const SPANS := {"kc46": 47.57, "reem": 44.42}
+## Its mass for its wake (IafFlight.wake_at), kg: about half way between empty and full, from Wikipedia's weights (the
+## KC-46A 82,378 and 188,240, the 707-320C 66,406 and 151,320; the fuel left inferred).
+const MASSES := {"kc46": 135_000.0, "reem": 109_000.0}
 ## Each kind's model and the callsign the radio uses (radio.gd TANKERS).
 const MODELS := {
 	"kc46": "res://shared/extra/models/tanker/kc46.glb",
@@ -414,6 +417,10 @@ func _place_model() -> void:
 	var pose: Dictionary = tk.pose()
 	position = pose.position
 	basis = Basis(pose.right, pose.up, -pose.forward)
+	# The player's jet crosses its wake (iaf-flight wake.rs); the boom's and the wing's stations lie ahead of it.
+	var jet = host.get("flight")
+	if jet != null and jet.has_method("wake_at"):
+		jet.wake_at(-1, pose.position, pose.velocity, pose.right, Vector2(MASSES[kind], SPANS[kind]))
 	var b: Dictionary = tk.boom()
 	if _pivot != null:
 		_pivot.basis = Basis(Vector3.UP, float(b.azimuth)) * Basis(Vector3.RIGHT, float(b.elevation))

@@ -36,6 +36,6 @@ What each station may carry, and each store's limits of speed, g and release, ar
   - *Touchdown.* Sinking faster than 10 ft/s #sym.arrow.r *the gear is damaged.* Sinking faster than 13 ft/s, more than 10° of bank or the nose below −5° #sym.arrow.r *the jet is lost.* Above 15° of pitch #sym.arrow.r *a tail strike, and the jet is lost.*
   - *Crosswind.* No limit. The jet keeps to the runway in a 25 kt crosswind.
   - *Centre of gravity.* The fuselage tanks' fuel moves it; the wing and external tanks and the stores sit at it. With ENG FEED left at FWD it passes the aft limit, and the jet is less stable in pitch. The tanks' positions and the limit are inferred.
-  - *Brakes.* A full stop from about 150 kt at a heavy landing weight (1.4 times the #jet.short's weight with full internal fuel) takes them to their energy limit; past it they fade, and they are gone at 1.25 times it. They cool over about 15 minutes. The figures are inferred.
+  - *Brakes.* Past 10.5 million ft-lb a brake the tyre may go down, past 17 million the wheel burns (@emergency-hot-brakes). Past 23.5 million, the flight manual's most, they fade, and they are gone at 1.25 times it. They cool over about 15 minutes. The 10.5 million is second-hand; the fire's figure, the fade and the cooling are inferred.
   - #term("Not modelled"): the #jet.short's hook and engagement limits, the stores' own limits.
 ]

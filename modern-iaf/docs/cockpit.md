@@ -1340,7 +1340,7 @@ they show. Only a jet the player flies has the system: an AI jet's crew never la
 
 | Control (node) | What it does |
 |---|---|
-| AIR SOURCE (`AirSource_knob`: OFF, NORM, DUMP, RAM) | NORM keeps the cabin on its schedule; DUMP lets the pressure out and keeps the conditioned air; OFF and RAM have no bleed air: no pressure, and no air on the canopy |
+| AIR SOURCE (`AirSource_knob`: OFF, NORM, DUMP, RAM) | NORM keeps the cabin on its schedule; DUMP lets the pressure out and keeps the conditioned air; OFF and RAM have no bleed air: no pressure, and no air on the canopy; RAM also clears smoke (flight-model.md §9.29) |
 | TEMP (`TEMP_knob`: TEMP OFF, AUTO) | AUTO holds 18 °C, the middle of the manual's 10 to 26.7 °C; TEMP OFF gives air of 1.7 °C. FlightGear's knob has two positions, so MAN is not modelled |
 | DEFOG (`DEFOG`, a slide) | under a quarter of its travel the canopy can fog (in a descent, the glass still cold from height); above, it clears in 30 s, from three quarters on in 8 s (inferred) |
 | supply lever (`PBG`: PBG, ON, OFF) | OFF shuts the oxygen; PBG acts as ON |
@@ -1368,7 +1368,7 @@ they show. Only a jet the player flies has the system: an AI jet's crew never la
 
 | Control (node) | What it does |
 |---|---|
-| CABIN PRESSURE (`CABIN_PRESS`: DUMP, NORM, ALTN) | DUMP lets the pressure out; NORM and ALTN hold the schedule (ALTN's meaning and the schedule inferred) |
+| CABIN PRESSURE (`CABIN_PRESS`: DUMP, NORM, ALTN) | DUMP lets the pressure out and clears smoke (flight-model.md §9.29; inferred); NORM and ALTN hold the schedule (ALTN's meaning and the schedule inferred) |
 | DEFOG (`DEFOG`, a slide) | as the F-16s' (inferred) |
 | IPP EMER OFF (`IPP_EMER_OFF`), or the IPP switch at OFF | shuts the IPP down: no cabin pressure, no air on the canopy, the backup oxygen; the IPP switch at ON brings them back |
 

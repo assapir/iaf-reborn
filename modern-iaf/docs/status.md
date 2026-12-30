@@ -3,6 +3,13 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Smoke, hot brakes, engine stalls and wakes in every jet (2026-12-30; [flight-model.md](flight-model.md) §9.20,
+  §9.29, §9.30, [training.md](training.md) §15):** smoke in the cockpit of the F-16s and the F-35I, cleared by each
+  jet's own controls; brakes that smoke, let their tyres down and burn after a heavy or fast stop, with the ground
+  crew's calls; an engine that stalls out of control by its type's throttle rule; the wake of the tanker and of the
+  other jets, a bump and a roll held under 5 m/s and 34° a second. Inferred: the F-35I's figures, the wheel fire's
+  energy, the stall's angles and the wake's ageing. The AI's jets and the autopilot's loops feel no wake and have no
+  hot brakes. The wheel's fire crew is a radio call: no fire engine is drawn.
 - **The S-300 and the Tor launch straight up (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §15.1,
   [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.7):** the missile turns over a few hundred metres up and
   reaches a jet over the whole published range, 3–200 km and 1.5–12 km. The crew waits for the salvo's time to the
@@ -27,6 +34,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Keys only in the Baz: the compass's PUSH TO SYNC and latitude, the emergency air refuelling switch, the anti-g and CAS
   tests and the stick's nose-wheel steering button. The American manual names or draws some of them, but the photos of a
   Baz show a different compass panel and do not show the others legibly.
+- **The GBU-28 and the 610 gal tank have their pictures on the Arming page (2026-12-30; [front-end.md](front-end.md)
+  §10):** dragging either shows it on the pointer, as every other store.
 - **Lessons 1.2 to 1.4 warn before they fail (2026-12-28; [training.md](training.md) §3.3, §7.1, §16.4):** the taxi call
   comes before the brake's release in every text, as the jet rolls at idle; the instructor warns of a start or a roll
   without clearance and the fail waits until 5 s after that warning, a roll has 60 m to stop, a switch that did nothing
@@ -2371,18 +2380,18 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   other tones 10 to 25 km wide, also south-west of Ramon. The terrain step redoes
   the theatre's 8 m and 2 m nodes, about 1 h 40. It downloads nothing while the cache holds every 10 m tile
   under them whole ([terrain.md](terrain.md) §4).
-- **The jets' limits have consequences (2026-11-19):** on the 6-DoF an over-g or an overspeed is counted, past
-  1.15 × the g limit (1.1 × the speed limit) the structure is damaged (more drag, "Structural damage", the master
-  caution), past 1.5 × the g limit (1.15 × the speed limit, flutter) it fails; the gear lowered past its speed is
-  damaged, main tyres past 225 kt of ground speed burst, hot brakes fade, the fuselage fuel moves the c.g., and a
-  category III load departs more easily at CAT I and has a rolling g limit ([flight-model.md](flight-model.md) §9.20).
-  Inferred: the margins, the brakes' energy, the tank arms and the aft c.g. limit; open: the stores supplement's
+- **The jets' limits have consequences (2026-11-19):** on the 6-DoF an over-g or an overspeed is counted, past 1.15 ×
+  the g limit (1.1 × the speed limit) the structure is damaged (more drag, "Structural damage", the master caution),
+  past 1.5 × the g limit (1.15 × the speed limit, flutter) it fails; the gear lowered past its speed is damaged, main
+  tyres past 225 kt of ground speed burst, hot brakes fade, the fuselage fuel moves the c.g., and a category III load
+  departs more easily at CAT I and has a rolling g limit ([flight-model.md](flight-model.md) §9.20). Inferred: the
+  margins, the F-35I's and the Baz's brake energy, the tank arms and the aft c.g. limit; open: the stores supplement's
   limits. A full push holds about −3 g (the control system's push and negative g limiter, 2026-11-19,
-  [flight-model.md](flight-model.md) §9.11; before it a full push or the autopilot's descent broke the airframe at
-  −3.9 g); a slow push at full throttle still counts an over-g (to −3.41 g), and the Ra'am passes its −2 g there as the
-  real F-15 can. The pitch loop's gain continues past the last q̄ of its schedule (2026-11-19, §9.11): low down at
-  high speed the jets now fly steadily (before it the Barak's g swung −0.1 to 2.1 g with the stick centred at
-  400 m/s, 500 m, and a full pull reached 11.5 g), a full pull peaks at 9.51 g and a full push at −3.07 g.
+  [flight-model.md](flight-model.md) §9.11; before it a full push or the autopilot's descent broke the airframe at −3.9
+  g); a slow push at full throttle still counts an over-g (to −3.41 g), and the Ra'am passes its −2 g there as the real
+  F-15 can. The pitch loop's gain continues past the last q̄ of its schedule (2026-11-19, §9.11): low down at high speed
+  the jets now fly steadily (before it the Barak's g swung −0.1 to 2.1 g with the stick centred at 400 m/s, 500 m, and a
+  full pull reached 11.5 g), a full pull peaks at 9.51 g and a full push at −3.07 g.
 - **[C2](plan.md#c2-the-6-dof) stage (c), the 6-DoF flies the sim's jets (2026-11-03):** TP-1538's control system (g command, α limiter, roll
   and yaw), `Fm { Original, SixDof }` behind `IafFlight` chosen by `Model = 6dof` in the own data (the original game's
   data never reaches it, tested), fuel burn, Mach effects (inferred), the validation rows on the 6-DoF, a real Sufa

@@ -1,8 +1,9 @@
 //! The F-15s' emergencies of the engines, their gearboxes, the bleed air, the fuel pumps, the gear and the flaps, as
-//! section III of TO 1F-15E-1 and TO 1F-15A-1 describe them (modern-iaf/docs/flight-model.md §9.29): what each one
-//! does to the jet, what its lights show, and the pilot's steps that end it. The figures are the jet's definition's
+//! section III of TO 1F-15E-1 and TO 1F-15A-1 describe them (modern-iaf/docs/flight-model.md §9.29): what each one does
+//! to the jet, what its lights show, and the pilot's steps that end it. The figures are the jet's definition's
 //! (`shared/extra/planes/f15/airframe.json` `emergencies`, each with its page in `notes`). A lesson starts them
-//! ([`super::failures::Failure`]); [`super::flight::SixDof`] gives the inputs and applies the effects.
+//! ([`super::failures::Failure`]), a spin its engine's stall ([`Stall`], every jet's); [`super::flight::SixDof`] gives
+//! the inputs and applies the effects.
 //!
 //! Engines count as in [`super::twin`]: [`RIGHT`] 0, [`LEFT`] 1.
 
@@ -20,7 +21,6 @@ pub struct Spec {
     pub burn_through: Option<BurnThrough>,
     pub oil: Oil,
     pub overtemp: Overtemp,
-    pub stall: Stall,
     /// A bleed air leak left alone spreads to the other side after this long.
     pub bleed_spread_s: f64,
     pub cooling: Cooling,
@@ -88,8 +88,9 @@ pub struct Overtemp {
     pub engine_s: f64,
 }
 
-/// A stall clears `clear_s` after the throttle is chopped, or stagnates after `stagnates_s`; a stagnated engine falls
-/// to `rpm` in `falls_s`, its turbine at `ftit_c` ([stalled, stagnated]), and is destroyed after `engine_s`.
+/// A definition's `engine_stall`, every jet's: a stall clears `clear_s` after the throttle is chopped, or stagnates
+/// after `stagnates_s`; a stagnated engine falls to `rpm` in `falls_s`, its turbine at `ftit_c` ([stalled, stagnated]),
+/// and is destroyed after `engine_s`. Units as [`Spec`]'s.
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Stall {
@@ -99,6 +100,44 @@ pub struct Stall {
     pub falls_s: f64,
     pub ftit_c: [f64; 2],
     pub engine_s: f64,
+    pub departed: Departed,
+}
+
+/// What disturbs the inlet's flow out of control, and the throttle that stalls the engine in it: the angle of attack
+/// out of `aoa_deg`, the sideslip past `beta_deg` or the yaw rate past `yaw_dps` and the roll rate (a spin yaws faster
+/// than it rolls, a roll under control does not); then, for `after_s`, a throttle over
+/// `lever` (0 idle … 1) in a departure that began above `above_ft`, or one moved forward by `advance` at any height
+/// (None: the engine stands it).
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Departed {
+    pub aoa_deg: [f64; 2],
+    pub beta_deg: f64,
+    pub yaw_dps: f64,
+    pub above_ft: f64,
+    pub lever: f64,
+    pub advance: Option<f64>,
+    pub after_s: f64,
+}
+
+impl Departed {
+    /// The flow at `aoa`, `beta` (deg) and the roll and yaw rates (deg/s) disturbs the inlet.
+    pub fn disturbs(&self, aoa: f64, beta: f64, (roll, yaw): (f64, f64)) -> bool {
+        !(self.aoa_deg[0]..=self.aoa_deg[1]).contains(&aoa)
+            || beta.abs() > self.beta_deg
+            || yaw.abs() > self.yaw_dps.max(roll.abs())
+    }
+}
+
+/// What an engine's compressor meets each frame ([`Emergencies::surge_step`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Flow {
+    pub lever: f64,
+    pub running: bool,
+    pub fuel_on: bool,
+    /// The jet out of control ([`Departed::disturbs`]), and its height, ft.
+    pub disturbed: bool,
+    pub alt_ft: f64,
 }
 
 /// Ram air cools the avionics between these speeds; uncooled for `hot_s`, the radar fails.
@@ -196,6 +235,23 @@ enum Surge {
     Stagnated(f64),
 }
 
+impl Surge {
+    const STALL: Surge = Surge::Stalled { s: 0.0, lever: f64::NAN, chopped_s: 0.0 };
+}
+
+/// An engine in a jet out of control: the departure began high, the lowest throttle since, how long the throttle has
+/// stalled it and how long the flow has been calm again.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Adrift {
+    high: bool,
+    low: f64,
+    s: f64,
+    calm_s: f64,
+}
+
+/// Back under control once the flow has been calm this long, s (inferred: a spin's angles swing).
+const CALM_S: f64 = 2.0;
+
 /// One engine's state.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Engine {
@@ -212,6 +268,7 @@ struct Engine {
     hot: bool,
     hot_s: f64,
     surge: Surge,
+    adrift: Option<Adrift>,
     /// The bleed air leak, and the time its duct has been fed.
     leak: bool,
     leak_s: f64,
@@ -297,7 +354,7 @@ impl Emergencies {
             Failure::Oil(i) => self.e[side(i)].oil_s = Some(0.0),
             Failure::Overtemp(i) => self.overtemp[side(i)] = true,
             Failure::Stall(i) => {
-                self.e[side(i)].surge = Surge::Stalled { s: 0.0, lever: f64::NAN, chopped_s: 0.0 };
+                self.e[side(i)].surge = Surge::STALL;
                 self.bangs += 1;
             }
             Failure::Stagnation(i) => {
@@ -414,7 +471,7 @@ impl Emergencies {
         let low = e.off_schedule && running && i.mach > p.inlet.mach && lever < MIL - 0.01;
         e.low_s = if low { e.low_s + dt } else { 0.0 };
         if e.low_s >= p.inlet.stall_s && e.surge == Surge::None {
-            e.surge = Surge::Stalled { s: 0.0, lever: f64::NAN, chopped_s: 0.0 };
+            e.surge = Surge::STALL;
             e.low_s = 0.0;
             self.bangs += 1;
         }
@@ -438,17 +495,46 @@ impl Emergencies {
         e.hot = self.overtemp[k] && running && i.rpm[k] > p.overtemp.rpm;
         e.hot_s += if e.hot { dt } else { 0.0 };
         e.dead |= e.hot_s >= p.overtemp.engine_s;
+        e.leaking = e.leak && i.bleed_from[k] && running && !i.eng_push[k];
+        e.leak_s += if e.leaking { dt } else { 0.0 };
+    }
+
+    /// Engine `k`'s compressor over a frame: a stall out of control ([`Departed`]), and the disturbed flow's own
+    /// course.
+    pub fn surge_step(&mut self, p: &Stall, i: &Flow, k: usize, dt: f64) {
+        let e = &mut self.e[k];
+        if i.disturbed {
+            let d = e.adrift.get_or_insert(Adrift {
+                high: i.alt_ft >= p.departed.above_ft,
+                low: i.lever,
+                ..Adrift::default()
+            });
+            (d.low, d.calm_s) = (d.low.min(i.lever), 0.0);
+            let over = d.high && i.lever > p.departed.lever + 0.01;
+            let pushed = p.departed.advance.is_some_and(|a| i.lever > d.low + a);
+            d.s = if over || pushed { d.s + dt } else { 0.0 };
+            if i.running && d.s >= p.departed.after_s && e.surge == Surge::None {
+                d.s = 0.0;
+                e.surge = Surge::STALL;
+                self.bangs += 1;
+            }
+        } else if let Some(d) = e.adrift.as_mut() {
+            d.calm_s += dt;
+            if d.calm_s >= CALM_S {
+                e.adrift = None;
+            }
+        }
         e.surge = match e.surge {
             // The throttle to OFF, the fuel cut or the engine out ends either.
-            _ if !running || !i.fuel_on[k] => Surge::None,
+            _ if !i.running || !i.fuel_on => Surge::None,
             Surge::None => Surge::None,
             Surge::Stalled { s, lever: at, chopped_s } => {
                 // "CHOP TO IDLE (MIL if in AB)": from where the throttle stood.
-                let at = if at.is_nan() { if lever > MIL { MIL } else { IDLE } } else { at };
-                let chopped_s = if lever <= at { chopped_s + dt } else { 0.0 };
-                if chopped_s >= p.stall.clear_s {
+                let at = if at.is_nan() { if i.lever > MIL { MIL } else { IDLE } } else { at };
+                let chopped_s = if i.lever <= at { chopped_s + dt } else { 0.0 };
+                if chopped_s >= p.clear_s {
                     Surge::None
-                } else if s + dt >= p.stall.stagnates_s {
+                } else if s + dt >= p.stagnates_s {
                     self.bangs += 1;
                     Surge::Stagnated(0.0)
                 } else {
@@ -456,12 +542,10 @@ impl Emergencies {
                 }
             }
             Surge::Stagnated(s) => {
-                e.dead |= s >= p.stall.engine_s;
+                e.dead |= s >= p.engine_s;
                 Surge::Stagnated(s + dt)
             }
         };
-        e.leaking = e.leak && i.bleed_from[k] && running && !i.eng_push[k];
-        e.leak_s += if e.leaking { dt } else { 0.0 };
     }
 
     /// The fuel an engine gets without its pumps.
@@ -570,19 +654,19 @@ impl Emergencies {
     }
 
     /// A stagnated engine's RPM, from the `rpm` it would turn at.
-    pub fn rpm(&self, p: &Spec, k: usize, rpm: f64) -> f64 {
+    pub fn rpm(&self, p: &Stall, k: usize, rpm: f64) -> f64 {
         match self.e[k].surge {
-            Surge::Stagnated(s) => rpm.min(rpm + (p.stall.rpm - rpm) * (s / p.stall.falls_s).min(1.0)),
+            Surge::Stagnated(s) => rpm.min(rpm + (p.rpm - rpm) * (s / p.falls_s).min(1.0)),
             _ => rpm,
         }
     }
 
     /// The turbine's temperature the emergency drives engine `k` to, °C; None: its own.
-    pub fn ftit_c(&self, p: &Spec, k: usize) -> Option<f64> {
+    pub fn ftit_c(&self, stall: &Stall, p: Option<&Spec>, k: usize) -> Option<f64> {
         match self.e[k].surge {
-            Surge::Stalled { .. } => Some(p.stall.ftit_c[0]),
-            Surge::Stagnated(_) => Some(p.stall.ftit_c[1]),
-            Surge::None => self.e[k].hot.then_some(p.overtemp.ftit_c).or(self.start.ftit_c(k)),
+            Surge::Stalled { .. } => Some(stall.ftit_c[0]),
+            Surge::Stagnated(_) => Some(stall.ftit_c[1]),
+            Surge::None => p.filter(|_| self.e[k].hot).map(|p| p.overtemp.ftit_c).or(self.start.ftit_c(k)),
         }
     }
 

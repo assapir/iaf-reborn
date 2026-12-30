@@ -18,8 +18,9 @@
 #     the AMAD fire put out by its push-light and the extinguisher's key, the burn-through at IDLE, one leg jammed up
 #     until the emergency handle, and the radar failed without cooling (pp. 3-19, 3-20A, 3-32); the central computer's
 #     backup formats and CC RESET, the attitude and the air data computer (pp. 3-26 to 3-28B).
+# - a tanker's wake on the jet behind it (flight-model.md §9.30).
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
-#     -s ../modern-iaf/tests/test_failures.gd --log-file <temp>
+#     -s ../modern-iaf/tests/test_failures.gd --log-file <temp> [-- --barak]
 extends "res://tests/test_mvp.gd"
 
 const ALT_M := 3048.0
@@ -41,6 +42,9 @@ func run() -> void:
 	await hydraulics(tv)
 	await generators(tv)
 	await standby_gains(tv)
+	await wake(tv)
+	if OS.get_cmdline_user_args().has("--barak"):
+		return
 	var f35 := await _start("nevatim_takeoff")
 	f35.addon.rules = {}
 	await frames(5)
@@ -337,6 +341,24 @@ func raam(tv: Node) -> void:
 	tv.cockpit_3d.clickable._system_put("sys:alt_gear!", 1.0)
 	await fly(tv, 10.0)
 	check(tv.cockpit.gear_legs.all(func(v): return int(v) == 0), "F-15I: RESET, the gear back up by its handle")
+
+
+## 1 km behind a tanker the air goes down; in the clean air beside it nothing.
+func wake(tv: Node) -> void:
+	await _air(tv)
+	Engine.time_scale = 1.0
+	check(tv.flight.state().wake == Vector2.ZERO, "wake: none alone")
+	var most := 0.0
+	for i in 100:
+		var st: Dictionary = tv.flight.state()
+		var v: Vector3 = st.forward * float(st.speed)
+		tv.flight.wake_at(
+			-1, st.position + st.forward * 1000.0, v, v.cross(Vector3.UP).normalized(), Vector2(135e3, 47.6)
+		)
+		await fly(tv, 0.1)
+		most = maxf(most, tv.flight.state().wake.x)
+	check(most > 1.0, "wake: %.1f m/s behind a tanker" % most)
+	Engine.time_scale = 2.0
 
 
 ## The F-15s' own emergencies (flight-model.md §9.29) through the cockpit's controls, their lamps and the recording.

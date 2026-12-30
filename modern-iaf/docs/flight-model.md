@@ -1401,7 +1401,7 @@ original model never reaches these rules.
 | speed | 800 KCAS, Mach 2.05 | 700 KCAS, Mach 1.6 | 800 KCAS, Mach 2.5; by its load less (below) | F-16: the flight manual p. 5-2[^to-f16cj]; Adir: the F-35A placard (inferred, §9.9) and Lockheed Martin's top speed[^lm-f35]; Ra'am: inferred |
 | gear down or moving | 300 KCAS, Mach 0.65 | the F-16's | the F-16's | F-16: figure 5-6[^to-f16cj]; Ra'am: the F-16's (inferred, below)[^bms-f15]; the one source is the aircraft definition's `gear_limit` (`airframe.json`), which the 6-DoF and the game's gear damage both read |
 | main tyres | 225 kt ground speed | the F-16's | the F-16's | F-16: p. 5-2[^to-f16cj]; others inferred |
-| brakes | a stop from 150 kt at 1.4 × the reference weight | the F-16's | from 161 kt, 48 million ft-lb a brake (§9.24) | inferred: the brake energy charts are in a supplement, not public |
+| brakes | 23.5 million ft-lb a brake | 33.1 million | 48 million (§9.24) | F-16: p. 5-2[^to-f16cj]; Adir: inferred (below); Ra'am: TO 1F-15E-1 section III[^to-f15e] |
 | load categories | CAT I / CAT III | none | none | the F-16's STORES CONFIG switch |
 
 **g and speed.** Each step in the air the load factor and the speed get one of four grades:
@@ -1461,6 +1461,37 @@ braking's power (braking friction × the main struts' loads × the ground speed)
 past their energy they fade, to nothing at 1.25 × it. The Preferences' Invulnerable turns every consequence here
 off.
 
+**Hot brakes and wheel fires** (`limits.rs` `BrakeHeat`, `Brakes::heat`; the definition's `brake_heat`). Each main
+wheel's brake holds its own heat. A long, heavy or fast stop, or an aborted take-off, takes it past these energies, in
+million ft-lb on one brake:
+
+| | hot: the fuse plug may let the tyre down | a wheel fire | the brake's limit | the tyre goes down after |
+|---|---|---|---|---|
+| Barak, Sufa | 10.5 | 17 | 23.5 | 3 to 15 min |
+| Adir | 14.8 | 24 | 33.1 | 3 to 15 min |
+| Ra'am, Baz | 23 | 35.5 | 48 | 3 to 20 min |
+
+- *Sources.* The F-16's limit is p. 5-2's, its 15 minutes p. 3-28's and its 3 minutes the danger zone's on p.
+  5-2[^to-f16cj]. Its 10.5 million is T.O. 1F-16CJ-1-1 p. B3-20's caution zone, second-hand: a search engine's quote of
+  an Air Force safety magazine's column[^brake-column]. The F-15E's 23 and 48 million and its 20 minutes are its "Brake
+  overheat"[^to-f15e]; the Baz takes them (inferred: TO 1F-15A-1 gives no figure).
+- *Inferred.* The fire's energy, half way between the other two; the F-15s' 3 minutes; all of the Adir's (the F-16's ×
+  1.41, the energy of a stop from 150 kt at 1.4 × its reference weight against the F-16's).
+- *The tyre.* The plug melts by the most the brake took: the longest time at the first energy, the shortest at the
+  fire's. The parking (holding) brake melts it three times as fast: the manual has the brakes released "to minimize heat
+  transfer between the brake surfaces and the wheel" (p. 3-28[^to-f16cj]; the three inferred).
+- *The fire.* It starts 15 s after the brake passes its energy. A jet that stands has it put out by the fire crew after
+  90 s; the wind of the flight blows it out after a lift-off (all inferred).
+- *What the pilot gets.* None of the jets has a light for it. The ground crew says on the radio that a brake smokes,
+  that a wheel burns, and that the fire is out; from outside the wheel smokes or burns; the tyre's bang is heard and the
+  jet pulls to that side.
+- *What to do* is on the notebook's EMERGENCY tab: clear the runway, stop away from other jets with the nose into the
+  wind, no parking brake, and with a fire stop at once and shut down once the crew is there (pp. 3-28, 3-29[^to-f16cj];
+  "Brake overheat"[^to-f15e]).
+
+A brake cools for good at a quarter of its first energy (inferred). The autopilot's landings do not heat the brakes, so
+the AI's jets have neither.
+
 **Centre of gravity.** The fuselage tanks move the c.g.: the aft system's 2.0 m behind the reference c.g. (0.35 c̄),
 the forward system's 2.97 m ahead, so the full tanks balance at the reference (inferred: the tank arms are not
 public). ENG FEED left at FWD moves the c.g. aft (the forward system feeds the engine and the aft tanks), at AFT
@@ -1469,8 +1500,9 @@ their mass. The aerodynamics take the c.g. through TP-1538's c.g. terms (§9.2).
 (inferred; the real one is in a supplement): with ENG FEED left at FWD the c.g. passes it, and behind it the
 jet is less stable in pitch and overshoots the α limiter. The real jet gives no cue but the fuel gauge's pointers.
 
-The tests: unit tests in `limits.rs`; `crates/iaf-flight/tests/sixdof.rs` flies each limit (`over_g_damages_then_breaks_the_airframe`,
-`overspeed_and_flutter`, `gear_tyres_and_brakes`, `the_cg_and_a_category_iii_load`).
+The tests: unit tests in `limits.rs` (`hot_brakes_melt_the_plugs_and_burn`); `crates/iaf-flight/tests/sixdof.rs` flies
+each limit (`over_g_damages_then_breaks_the_airframe`, `overspeed_and_flutter`, `gear_tyres_and_brakes`,
+`the_cg_and_a_category_iii_load`).
 
 ### 9.21 The MiG-29A, the first AI type of its own (2026-11-22)
 
@@ -1657,7 +1689,7 @@ Ra'am until its own tables replace them (inferred: the lift factor's fit takes t
 | chord | 191.33 in (15.94 ft) | second-hand: the F-15 A–D's %MAC formula as the FlightGear F-15's JSBSim model quotes it from its USAF sources[^fg-f15] |
 | inertia | TP-1538's × weight × (42.8 / 30)² (§9.9) | inferred; within 10 % of the FlightGear F-15's 28,700 / 165,100 / 187,900 slug-ft² at 28,000 lb scaled to the same weight (second-hand[^fg-f15]), so kept |
 | tail strike | 15° pitch, the tail 7.3 m behind the main wheels | sourced: "Limit pitch attitude to 15° to avoid dragging the tail" (TO, landing); inferred: the length, off the model's bounds |
-| brakes | a stop from 161 kt at 1.4 × 59,665 lb (§9.20's measure): 48 million ft-lb on each of the two | sourced: the TO's warning for "brake energies in excess of 48 million foot pounds" (hot brakes from 23 million, not modelled); inferred: the fade past it (§9.20). Tried first (2026-12-14): the fade from 23 million; the Ra'am at full fuel then ran off the end of Ramat David's 2.9 km runway in `landing_circuit_on_the_sixdof` |
+| brakes | a stop from 161 kt at 1.4 × 59,665 lb (§9.20's measure): 48 million ft-lb on each of the two | sourced: the TO's warning for "brake energies in excess of 48 million foot pounds" (hot brakes from 23 million, §9.20); inferred: the fade past it (§9.20). Tried first (2026-12-14): the fade from 23 million; the Ra'am at full fuel then ran off the end of Ramat David's 2.9 km runway in `landing_circuit_on_the_sixdof` |
 | gear limit | 300 KCAS | sourced: the gear extended, clean or missiles only, with or without CFTs (TO fig. 5-4); 250 KCAS with other stores (§9.20) |
 | nose-wheel steering | ±45° | the F-15C row's (open: the TO's normal range is ±15°, its manoeuvring range was cut off in the scan's text) |
 
@@ -2177,11 +2209,12 @@ other jets, and the F-15s on an autopilot loop, to positions, speeds and angles 
 
 ### 9.29 The F-15s' emergencies (2026-12-25)
 
-Both F-15s have the emergencies of section III of TO 1F-15E-1[^to-f15e] and of TO 1F-15A-1[^to-f15a] that a lesson, a check
-ride or a mission starts ([training.md](training.md) §15 has the ids). Each shows its real sign, has a consequence when
-left alone, and ends by the TO's steps. The rules are `sixdof/emergencies.rs`, the figures the definition's `emergencies`
-(`shared/extra/planes/f15/airframe.json`; `f15i` and `f15c` hold the differences), each with its page under `notes`. A
-jet without the table (every other jet) cannot be given one: `Failure::allowed` refuses it.
+Both F-15s have the emergencies of section III of TO 1F-15E-1[^to-f15e] and of TO 1F-15A-1[^to-f15a] that a lesson, a
+check ride or a mission starts ([training.md](training.md) §15 has the ids). Each shows its real sign, has a consequence
+when left alone, and ends by the TO's steps. The rules are `sixdof/emergencies.rs`, the figures the definition's
+`emergencies` (`shared/extra/planes/f15/airframe.json`; `f15i` and `f15c` hold the differences), each with its page
+under `notes`. A jet without the table (every other jet) cannot be given one: `Failure::allowed` refuses it. The smoke
+in the cockpit is every jet's.
 
 | emergency | the sign | left alone | the steps that end it | pages (E; A) |
 |---|---|---|---|---|
@@ -2189,7 +2222,7 @@ jet without the table (every other jet) cannot be given one: `Failure::allowed` 
 | afterburner burn-through (the Ra'am) | L or R BURN THRU | in afterburner the engine fails after 60 s | the throttle at IDLE for 30 s, or at MIL or below for 60 s; the afterburner lights it again | 3-19; none |
 | oil pressure | the pressure falls 1.5 psi/s, then L or R OIL PRESS | the engine seizes after 150 s above 65 % RPM | at 65 % RPM or less it lasts four times as long, at OFF it is saved; the pressure does not come back | 3-20B; 3-19 |
 | overtemperature | FTIT 1,150 °C, the voice call | the engine fails after 90 s | the RPM at or below 80 % (the Baz: 65 %) | 3-12; 3-11 |
-| compressor stall | bangs, no thrust | stagnates after 8 s | the throttle at IDLE for 1.5 s | 3-11, 3-12; 3-11 |
+| compressor stall (every jet: below) | bangs, no thrust | stagnates after 8 s | the throttle at IDLE for 1.5 s | 3-11, 3-12; 3-11 |
 | stagnation | RPM falling to 48 % (the Baz: 40 %), the generator lost, the FTIT rising to 1,150 °C | the engine fails after 90 s | the throttle OFF, then the air start | 3-11, 3-12; 3-11 |
 | bleed air leak | L or R BLEED AIR | spreads to the other side after 180 s | AIR SOURCE at the other engine, or the leaking engine OFF; both lights: AIR SOURCE OFF | 3-20A; 3-19 |
 | cooling | ECS | the radar fails after 300 s | the cockpit temperature switch or AIR SOURCE at OFF, or the emergency vent, at 250 to 450 kt | 3-20A; 3-19 |
@@ -2210,7 +2243,7 @@ jet without the table (every other jet) cannot be given one: `Failure::allowed` 
 | attitude (INS) | ATTITUDE, no velocity vector, the ADI's X | the attitude hold lets go; the PP source at A/D | none; the AHRS and the standby indicator | 3-27; 3-26, 3-27 |
 | air data computer | the main airspeed, altitude and vertical speed stand still, the gear's light and tone | the HUD's ladder and heading only | none; the standby instruments | 3-26, 3-27; 3-26, 3-27 |
 | air inlet | L or R INLET with ENGINE | above Mach 1.0 less thrust and, with the throttle under MIL for 2 s, a compressor stall; above Mach 0.95 past +4 / −1 g the over-g is counted and from 1.15 × it the structure is damaged | the INLET RAMP switch at EMERG (the light goes out), and the speed below Mach 1.0 | 3-17; 3-14 |
-| smoke in the cockpit, from oil in the bleed air or electrical | a haze over the view, no light | the view goes in 25 s; the crew without 100 % or EMERGENCY oxygen blacks out in about 3 minutes | the emergency vent (15 s) or the canopy jettisoned (at once); the source off: the cockpit's air for the oil, both main generators for the electrical. The smoke comes back when the vent is closed or the generators are on again while its source lasts | 3-19; 3-18 |
+| smoke in the cockpit (every jet: below), from oil in the bleed air or electrical | a haze over the view, no light | the view goes in 25 s; the crew without 100 % or EMERGENCY oxygen blacks out in about 3 minutes | the emergency vent (15 s) or the canopy jettisoned (at once); the source off: the cockpit's air for the oil, both main generators for the electrical. The smoke comes back when the vent is closed or the generators are on again while its source lasts | 3-19; 3-18 |
 | blocked pitot probes | every airspeed too high in a climb, too low in a descent; LAT STK LMT | the same | none; attitude and power | the sim's own |
 
 **The start faults** (`sixdof/start_faults.rs`) wait for the next start on the ground and show on the engine it turns. The JFS
@@ -2241,6 +2274,34 @@ and shut its bypass door, whatever its controller does, so a healthy jet with a 
 failed one. The +4 / −1 g, the Mach 0.95 and 1.0 and the throttle at MIL are the TOs'; the thrust lost (0.3 of it per
 Mach above 1.0) and the 2 s to the stall are inferred. The Baz's caution panel has a lamp for each side.
 
+**The smoke in the other jets** (`ecs.rs`). The haze, its two sources and its times are the F-15s'. The steps are the
+jet's own:
+
+| | the crew's air | the smoke out of the cockpit | the source off |
+|---|---|---|---|
+| Barak, Sufa: "Smoke or fumes", pp. 3-131, 3-132[^to-f16cj] | the regulator ON, 100% and EMER | AIR SOURCE at RAM below 25,000 ft and 500 kt (15 s); CANOPY JETTISON (at once) | oil: AIR SOURCE at RAM; electrical: the FCR, RDR ALT and both HDPT switches OFF (which equipment is "nonessential": inferred) |
+| Adir (inferred: no F-35 procedure is public) | the oxygen mask is always on pure oxygen | CABIN PRESS at DUMP | oil: DUMP; electrical: it has burnt out once the smoke is vented |
+
+The setting is `air_source`'s `vent` in the definition's `ecs`.
+
+**A compressor stall out of control** (`emergencies.rs` `Stall`, `Departed`; the definition's `engine_stall`). In a
+departure or a spin the air no longer meets the intake straight. Past an angle of attack, a sideslip or a yaw rate (faster than
+the jet rolls: a roll under control yaws too), for 3 s, an engine above its throttle limit stalls: bangs, no thrust, the FTIT rising. The throttle back for 1.5 s ends it;
+left alone it stagnates and needs OFF and an air start, as in the table above. The rule applies to a player's flight in
+the air, not to the autopilot's or to an Invulnerable jet.
+
+| | the throttle that stalls it | from | α, sideslip, yaw rate | source |
+|---|---|---|---|---|
+| Barak (F110) | above IDLE, or pushed forward | 25,000 ft | 35°, 20°, 30°/s | "Retard the throttle to IDLE after a departure. Do not advance the throttle until beginning the dive recovery": section VI[^to-f16cj], the GE-129's; the Barak's GE-100 inferred the same |
+| Sufa (F100-PW-229) | afterburner, or pushed forward | 25,000 ft | the same | "If in AB during an out-of-control situation, retard the throttle to MIL. If at MIL or below, do not move the throttle": section VI[^to-f16cj] |
+| Adir (F135) | as the Sufa | 25,000 ft | 60°, 25°, 45°/s | inferred: no F135 procedure is public |
+| Ra'am, Baz (F100) | afterburner only | any height | 40° (the Baz: 50°, past the 46° its full pull reaches), 20°, 30°/s | "No engine anomaly has occurred during stall, vertical stall or tailslide at MIL or IDLE throttle setting"; at very slow speed and high angle of attack the afterburner blew out and the engine stalled: p. 6-8 of both TOs[^to-f15e][^to-f15a] |
+
+The F-16's height is where its manual puts these stalls, "at high altitude"; the 25,000 ft, a throttle push of 15 % and
+more at any height, the angles and the 3 s are inferred. The 30°/s is the F-15s' departure tone and the F-16's spin. A
+single engine's stagnation holds at 50 % RPM (inferred), and its loss takes the generators and pumps with it as a
+flameout does.
+
 **What is inferred.** The TOs give the signs, the steps, the burn-through's 30 s, the pumps' 3 minutes, 30 s and 15,000 ft (the 30,000 ft is TO 1F-15E-1's; TO 1F-15A-1 says only a lower altitude, so the Baz's is inferred), the
 ram air's speeds and the overtemperature's limits. The times to a failed engine, the RPM and FTIT of a stagnated one, the
 gearbox's losses, half the fires being fed by the generator, the number of brake applications, what frees a jammed leg and the roll of a split
@@ -2250,8 +2311,54 @@ has no burn-through procedure, so it is refused there.
 **A leg up on the ground.** The jet rests on the two legs that are down and on a skid point: a main leg's 4 m out at 8° of bank, the nose's at
 5° nose down (inferred), with the friction of a burst tyre. With the wing held up to the last the jet stops without a crash.
 
-Tests: `crates/iaf-flight/tests/emergencies.rs` flies each row on both jets, each side in turn, left alone and by its steps;
-`the_other_jets_fly_as_they_did` holds the F-16s and the F-35I to the same flight with and without them.
+Tests: `crates/iaf-flight/tests/emergencies.rs` flies each row on both jets, each side in turn, left alone and by its
+steps; `the_other_jets_fly_as_they_did` holds the F-16s and the F-35I to the same flight with and without them;
+`every_other_jets_smoke_ends_by_its_own_controls` and `a_departure_stalls_the_engine_by_its_throttle` fly the other
+jets' own; `hard_flying_stalls_no_engine`.
 
+### 9.30 Wake turbulence (2026-12-30)
+
+Every aircraft leaves two vortices that turn the air behind it. The player's jet that crosses them gets a bump and a
+roll (`sixdof/wake.rs`). Every jet that flies this flight model, friend or enemy, and the tanker leave them
+(`ai_flights.gd`, `tanker.gd`).
+
+| what | rule | source |
+|---|---|---|
+| strength | the circulation Γ = weight × load factor / (air density × speed × the vortices' distance): heavy, slow and turning is stronger | the lift of a wing; the FAA: a heavy weight, a high angle of attack and a clean wing[^ac90-23] |
+| distance between them | π/4 of the span | an elliptic lift; Delisi and others[^wake-core] |
+| core | 5 % of the span | the numerical models' 5 to 12 %; measured cores are nearer 1 %[^wake-core] |
+| sinking | at Γ / (2π × their distance), 200 to 600 ft/min behind the tanker, for five times their distance, 500 to 900 ft | the FAA: "several hundred feet per minute", to 500 to 900 ft below the flight path[^ac90-23]; the five inferred |
+| near the ground | they stay half their distance above it | inferred |
+| age | full strength for the time they take to sink four times their distance, then fading; forgotten after nine, five minutes at most | inferred |
+| rolling up | nothing nearer than 3 spans behind the aircraft, full strength from 12 | inferred |
+
+The effect on the jet is the air's own: over nine strips of the wing its mean moves the jet and its slope along the span
+rolls it; the FAA: a short wing is influenced more than a long one, "even in a high-performance aircraft"[^ac90-23].
+
+**The most a jet feels** is a gust of 5 m/s and a roll of 34° a second (`MOST`; ours, for play). The rule's own air is
+stronger: 170° a second in the core of a tanker's vortex, and 80 m/s behind a fighter in a 7 g turn, which breaks the
+airframe of a jet that crosses it. Held so, measured with a scripted pilot (2026-12-30) in all five jets:
+
+| what the pilot does | bank | g |
+|---|---|---|
+| flies up to the tanker from straight behind, in its wake, with a third of the stick | up to 38° | 0.5 to 1.5 |
+| flies up to it from the side, or from 300 m below | as in still air | as in still air |
+| crosses 150 or 300 m behind a fighter in a 7 g turn | up to 5° | 0.1 to 1.8 |
+| takes off 6 or 10 s behind a jet of the same type | up to 22° | as in still air, 0.1 less |
+| takes off 20 s behind it | as in still air | as in still air |
+
+**Formation and refuelling fly in clean air.** The boom, the pre-contact place, fingertip and route formation lie inside
+the first three spans or outside the wake's reach (`the_boom_and_close_formation_fly_in_clean_air`). The diamond's last
+place, 120 m straight behind the lead, is in the lead's wake: up to 16° of bank.
+
+**The autopilot's loops ignore it**: the AI's jets and the player's jet on a guided autopilot route or landing feel no
+wake, since their loops are tuned in still air. An aircraft moved along a path without a flight model leaves none, but
+for the tanker.
+
+[^brake-column]: "F-16 brake energy limits", a United States Air Force safety magazine's column, The Free Library: <https://www.thefreelibrary.com/F-16+brake+energy+limits.-a0150696566>
+    (second-hand: read in a search engine's quote; the site refuses automated access)
+[^ac90-23]: FAA, Advisory Circular 90-23H, *Aircraft Wake Turbulence*: <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_90-23H.pdf>
+[^wake-core]: D. P. Delisi and others, "Aircraft Wake Vortex Core Size Measurements":
+    <https://ntlrepository.blob.core.windows.net/lib/46000/46000/46044/Delisi_AircraftWakeVortexCore.pdf>
 [^to-f15a]: USAF, TO 1F-15A-1, *F-15A/B/C/D Aircraft, Block 7 and up*, 15 January 1984, change 5 of 1 March 1986, Internet
     Archive: https://archive.org/details/f-15-a-b-c-d-block7-flight-manual

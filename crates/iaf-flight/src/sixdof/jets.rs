@@ -171,6 +171,10 @@ pub struct Jet {
     pub high_alpha: Option<&'static HighAlpha>,
     /// The F-15s' own emergencies (the airframe definition's `emergencies`, [`super::emergencies`]); None: none.
     pub emergencies: Option<&'static super::emergencies::Spec>,
+    /// Its engines' compressor stalls (`engine_stall`) and its brakes' heat (`brake_heat`); None: none (the AI-only
+    /// jets).
+    pub engine_stall: Option<&'static super::emergencies::Stall>,
+    pub brake_heat: Option<&'static limits::BrakeHeat>,
     /// The limits its load adds ([`limits::Carriage`]).
     pub carriage: Option<&'static limits::Carriage>,
     /// A twin's engines' thrust lines this far either side of the centreline, m: their thrust difference yaws the jet
@@ -207,6 +211,16 @@ fn ecs(id: &str) -> Option<&'static EcsSpec> {
 /// The airframe definition `id`'s emergencies.
 fn emergencies(id: &str) -> Option<&'static super::emergencies::Spec> {
     crate::airframe::get(id)?.emergencies.as_ref()
+}
+
+/// The airframe definition `id`'s engine stalls.
+fn engine_stall(id: &str) -> Option<&'static super::emergencies::Stall> {
+    crate::airframe::get(id)?.engine_stall.as_ref()
+}
+
+/// The airframe definition `id`'s brake heat.
+fn brake_heat(id: &str) -> Option<&'static limits::BrakeHeat> {
+    crate::airframe::get(id)?.brake_heat.as_ref()
 }
 
 /// The airframe definition `id`'s limits by its load.
@@ -372,6 +386,8 @@ pub fn mig29a() -> Jet {
         ecs: None,
         high_alpha: None,
         emergencies: None,
+        engine_stall: None,
+        brake_heat: None,
         carriage: None,
         engine_y: 0.0,
     }
@@ -445,6 +461,8 @@ pub fn yak130() -> Jet {
         ecs: None,
         high_alpha: None,
         emergencies: None,
+        engine_stall: None,
+        brake_heat: None,
         carriage: None,
         engine_y: 0.0,
     }
@@ -524,6 +542,8 @@ pub fn g550() -> Jet {
         ecs: None,
         high_alpha: None,
         emergencies: None,
+        engine_stall: None,
+        brake_heat: None,
         carriage: None,
         engine_y: 0.0,
     }
@@ -567,6 +587,8 @@ pub fn tp1538() -> Jet {
         ecs: ecs("f16"),
         high_alpha: None,
         emergencies: None,
+        engine_stall: engine_stall("f16"),
+        brake_heat: brake_heat("f16"),
         carriage: None,
         engine_y: 0.0,
     }
@@ -777,6 +799,8 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f16"),
             high_alpha: None,
             emergencies: None,
+            engine_stall: engine_stall("f16"),
+            brake_heat: brake_heat("f16"),
             carriage: None,
             engine_y: 0.0,
         },
@@ -819,6 +843,8 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f16i"),
             high_alpha: None,
             emergencies: None,
+            engine_stall: engine_stall("f16i"),
+            brake_heat: brake_heat("f16i"),
             carriage: None,
             engine_y: 0.0,
         },
@@ -864,6 +890,8 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f35i"),
             high_alpha: None,
             emergencies: None,
+            engine_stall: engine_stall("f35i"),
+            brake_heat: brake_heat("f35i"),
             carriage: None,
             engine_y: 0.0,
         },
@@ -924,6 +952,8 @@ pub fn all() -> [Jet; 4] {
             ecs: ecs("f15i"),
             high_alpha: high_alpha("f15i"),
             emergencies: emergencies("f15i"),
+            engine_stall: engine_stall("f15i"),
+            brake_heat: brake_heat("f15i"),
             carriage: carriage("f15i"),
             engine_y: 0.71,
         },
@@ -974,6 +1004,8 @@ pub fn baz() -> Jet {
         ecs: ecs("f15c"),
         high_alpha: high_alpha("f15c"),
         emergencies: emergencies("f15c"),
+        engine_stall: engine_stall("f15c"),
+        brake_heat: brake_heat("f15c"),
         carriage: carriage("f15c"),
         ..raam
     }
@@ -1068,6 +1100,8 @@ pub struct Controls {
     pub stores_cd_asym: f64,
     /// The air mass's velocity, world NED, m/s (the mission's wind).
     pub wind: Vec3,
+    /// The roll rate another aircraft's wake adds to the flow over the wing, rad/s ([`super::wake::Air`]).
+    pub wake_roll: f64,
     /// A category III load aboard: the CAT III limiter's α at 1 g, deg ([`limits::cat3_cn`]); None: category I.
     pub cat3_alpha: Option<f64>,
     /// The flight's inputs to the jet's own handling at high angle of attack ([`Jet::high_alpha`]); None: the tables'.
@@ -1228,7 +1262,8 @@ impl Jet {
     ) -> (Vec3, Vec3, [f64; 3]) {
         let alt = -b.pos.z;
         let a = air(alt as f32);
-        let flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(c.wind), ..*b });
+        let mut flow = Flow::from_body(&Body { vel: b.vel - b.att.rotate_inv(c.wind), ..*b });
+        flow.p += c.wake_roll;
         let qbar = 0.5 * a.rho as f64 * flow.v * flow.v;
         let mach = flow.v / a.sound as f64;
         let high = self.high_alpha.zip(c.high_alpha.as_ref());

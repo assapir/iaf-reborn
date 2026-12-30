@@ -15,7 +15,7 @@ The one public source is a United States Air Force flying instruction from the j
 Every fault is a message of the ICAWS on the #term("PCD"), with a tone or the voice and #row("lamp_master_caution_0") (@warnings). A fire has its own red light, #row("lamp_eng_fire_0").
 
 #in-sim[
-  - A fault comes from three causes: battle or handling damage (a hit, lowering the gear too fast, or a hard touchdown), an out-of-order start action, or a set failure. Set failures trigger an engine fire, a flameout, a generator failure, degraded flight controls or a gear fault at a planned time or on the take-off roll. Systems fail only from these three causes.
+  - A fault comes from three causes: battle or handling damage (a hit, lowering the gear too fast, or a hard touchdown), an out-of-order start action, or a set failure. Set failures trigger an engine fire, a flameout, a generator failure, degraded flight controls, smoke in the cockpit or a gear fault at a planned time or on the take-off roll. Systems fail only from these three causes.
   - A set failure #then[lights MASTER CAUTION, sounds "Warning" or "Caution", and shows its line on the ICAWS.] The #term("notebook")'s emergency tab (the #other("game", "notebook")) holds the steps the sim answers to; they are inferred from the F-16's, as the jet's own are not public.
   - Every piece of damage #then[lights MASTER CAUTION and speaks "Caution" (with "Warning" for a fire or a dead engine).] A missile's hit also shakes the jet.
   - #key("Damage page") shows the ICAWS format. Its lines: *ENG FIRE, ENGINE FAIL, AB FAIL, FUEL LEAK, ELEC FAIL, FCS DEGD, FCS FAIL, FLAPS FAIL, GEAR FAIL, BRAKES FAIL, AP FAIL, #term("INS") FAIL, RADAR FAIL, RWR FAIL, ECM FAIL, #term("HMD") FAIL, WPN FAIL* and *GUN FAIL*.

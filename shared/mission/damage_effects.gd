@@ -46,6 +46,8 @@ const SMALL_FIRE_M := 4.0
 ## start (m; 3× at its end): the 1998 puff's 12.8 m, 38 m at its end, merged a falling jet's trail into one wall.
 const SMOKE_M := 4.0
 const PUFF_TIME := 2.5
+## A wheel fire's sprite (`wheel_fire`; its flames fill about the middle half), m.
+const WHEEL_FIRE_M := 3.0
 ## Modern IAF's intercept (`intercept`): the flash at least FLASH_ROWS of the view's height wide and FLASH_GAIN
 ## bright, the glow round it SKY_GLOW of the light's reach across at SKY_GAIN (inferred: the footage's flashes that
 ## "illuminated the sky"; a share of the view, so a flash 10–20 km off still reads as one, whatever the resolution).
@@ -395,6 +397,12 @@ func _fire(pos: Vector3, life: float, width: float, d: float) -> void:
 		gpu.fireball(pos, minf(d, FIRE_MAX_M))
 		return
 	_add_puff(pos, Vector3.ZERO, life, width, width, 250, true, 0.0)
+
+
+## A burning wheel at `pos`: a small fire and its dark smoke, called several times a second while it burns.
+func wheel_fire(pos: Vector3) -> void:
+	_add_puff(pos, Vector3.ZERO, 0.6, WHEEL_FIRE_M, WHEEL_FIRE_M, 250, true, 0.0)
+	smoke_puff(pos + Vector3.UP * 0.5, false, PUFF_TIME, 1.0)
 
 
 func _add_puff(

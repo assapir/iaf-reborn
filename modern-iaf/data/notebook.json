@@ -115,6 +115,29 @@
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
+        {"title": {"en": "SMOKE IN THE COCKPIT", "he": "עשן בתא"}, "steps": [
+          {"en": "Oxygen regulator: 100% and EMER", "he": "וסת החמצן: ‏100% ו־EMER"},
+          {"en": "Below 25,000 ft and 500 kt: AIR SOURCE — RAM", "he": "מתחת ל־25,000 רגל ו־500 קשר: ‏AIR SOURCE — ‏RAM"},
+          {"en": "Electrical smoke that stays: FCR, RDR ALT and both HDPT switches — OFF", "he": "עשן חשמלי שנמשך: מתגי FCR, ‏RDR ALT ושני ה־HDPT — ‏OFF"},
+          {"en": "The view still blocked: slow to 180 kt, CANOPY JETTISON — PULL", "he": "הראות עדיין חסומה: האטה ל־180 קשר, CANOPY JETTISON — משיכה"},
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "OUT OF CONTROL, SPIN", "he": "אובדן שליטה, סחרור"}, "steps": [
+          {"en": "THROTTLE: Barak — IDLE; Sufa — MIL if in afterburner, else leave it", "he": "מצערת: ברק — ‏IDLE; סופה — ‏MIL אם במבער, אחרת לא להזיז"},
+          {"en": "Stick and pedals — RELEASE", "he": "סטיק ודוושות — שחרור"},
+          {"en": "Still out of control: MPO — OVRD and hold; rock the nose with the stick", "he": "עדיין אין שליטה: ‏MPO — ‏OVRD ולהחזיק; לנדנד את האף עם הסטיק"},
+          {"en": "Throttle forward only once the jet dives and picks up speed", "he": "מצערת קדימה רק כשהמטוס צולל וצובר מהירות"}
+        ]},
+        {"title": {"en": "COMPRESSOR STALL, STAGNATION", "he": "הזדקרות מדחס, סטגנציה"}, "steps": [
+          {"en": "Bangs, the thrust gone: THROTTLE — MIL if in afterburner, then IDLE", "he": "נפצים ואין דחף: מצערת — ‏MIL אם במבער, ואז IDLE"},
+          {"en": "RPM stuck below 60 %: THROTTLE — OFF, then the air start", "he": "הסל\"ד תקוע מתחת ל־60%: מצערת — ‏OFF, ואז התנעה באוויר"}
+        ]},
+        {"title": {"en": "HOT BRAKES, WHEEL FIRE", "he": "בלמים חמים, אש בגלגל"}, "steps": [
+          {"en": "Clear the runway, stop well away from other jets, the nose into the wind", "he": "לפנות את המסלול, לעצור הרחק ממטוסים אחרים, האף אל הרוח"},
+          {"en": "Do not set the parking brake: the heat goes into the wheel", "he": "לא להפעיל בלם חניה: החום עובר לגלגל"},
+          {"en": "The tyres may go down within 15 minutes: do not taxi on", "he": "הצמיגים עלולים להתרוקן בתוך 15 דקות: לא להמשיך להסיע"},
+          {"en": "A wheel on fire: stop at once; the fire crew puts it out, then shut down", "he": "אש בגלגל: לעצור מיד; צוות הכיבוי מכבה, ואז לכבות מנוע"}
+        ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handle, between the knees — PULL", "he": "ידית הנטישה, בין הברכיים — משיכה"}
         ]}
@@ -186,6 +209,26 @@
         {"title": {"en": "TRIM RUNAWAY", "he": "בריחת קיזוז"}, "steps": [
           {"en": "The jet rolls by itself; the trim switch does nothing: hold the stick against it", "he": "המטוס מתגלגל מעצמו ומתג הקיזוז אינו מגיב: להחזיק את הסטיק נגד הגלגול"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
+        ]},
+        {"title": {"en": "SMOKE IN THE COCKPIT", "he": "עשן בתא"}, "steps": [
+          {"en": "Oxygen mask on: the smoke does not reach it", "he": "מסיכת החמצן על הפנים: העשן אינו חודר אליה"},
+          {"en": "Below 25,000 ft: CABIN PRESS — DUMP", "he": "מתחת ל־25,000 רגל: ‏CABIN PRESS — ‏DUMP"},
+          {"en": "LAND AS SOON AS POSSIBLE", "he": "נחיתה בהקדם האפשרי"}
+        ]},
+        {"title": {"en": "OUT OF CONTROL, SPIN", "he": "אובדן שליטה, סחרור"}, "steps": [
+          {"en": "THROTTLE — MIL if in afterburner, else leave it", "he": "מצערת — ‏MIL אם במבער, אחרת לא להזיז"},
+          {"en": "Stick and pedals — RELEASE", "he": "סטיק ודוושות — שחרור"},
+          {"en": "Throttle forward only once the jet dives and picks up speed", "he": "מצערת קדימה רק כשהמטוס צולל וצובר מהירות"}
+        ]},
+        {"title": {"en": "COMPRESSOR STALL, STAGNATION", "he": "הזדקרות מדחס, סטגנציה"}, "steps": [
+          {"en": "Bangs, the thrust gone: THROTTLE — MIL if in afterburner, then IDLE", "he": "נפצים ואין דחף: מצערת — ‏MIL אם במבער, ואז IDLE"},
+          {"en": "RPM stuck below 60 %: THROTTLE — OFF, then the air start", "he": "הסל\"ד תקוע מתחת ל־60%: מצערת — ‏OFF, ואז התנעה באוויר"}
+        ]},
+        {"title": {"en": "HOT BRAKES, WHEEL FIRE", "he": "בלמים חמים, אש בגלגל"}, "steps": [
+          {"en": "Clear the runway, stop well away from other jets, the nose into the wind", "he": "לפנות את המסלול, לעצור הרחק ממטוסים אחרים, האף אל הרוח"},
+          {"en": "Do not set the parking brake: the heat goes into the wheel", "he": "לא להפעיל בלם חניה: החום עובר לגלגל"},
+          {"en": "The tyres may go down within 15 minutes: do not taxi on", "he": "הצמיגים עלולים להתרוקן בתוך 15 דקות: לא להמשיך להסיע"},
+          {"en": "A wheel on fire: stop at once; the fire crew puts it out, then shut down", "he": "אש בגלגל: לעצור מיד; צוות הכיבוי מכבה, ואז לכבות מנוע"}
         ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handle, between the knees — PULL", "he": "ידית הנטישה, בין הברכיים — משיכה"}
@@ -410,6 +453,12 @@
           {"en": "LAT STK LMT on: no more than half the stick's sideways travel", "he": "LAT STK LMT דולקת: עד חצי ממהלך הסטיק לצדדים"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
+        {"title": {"en": "HOT BRAKES, WHEEL FIRE", "he": "בלמים חמים, אש בגלגל"}, "steps": [
+          {"en": "Clear the runway, stop well away from other jets, the nose into the wind", "he": "לפנות את המסלול, לעצור הרחק ממטוסים אחרים, האף אל הרוח"},
+          {"en": "Do not set the holding brake: the heat goes into the wheel", "he": "לא להפעיל בלם חניה: החום עובר לגלגל"},
+          {"en": "The tyres may go down within 20 minutes: do not taxi on", "he": "הצמיגים עלולים להתרוקן בתוך 20 דקות: לא להמשיך להסיע"},
+          {"en": "A wheel on fire: stop at once; the fire crew puts it out, then shut down", "he": "אש בגלגל: לעצור מיד; צוות הכיבוי מכבה, ואז לכבות מנוע"}
+        ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
         ]}
@@ -633,6 +682,12 @@
           {"en": "LAT STK LMT on: no more than half the stick's sideways travel", "he": "LAT STK LMT דולקת: עד חצי ממהלך הסטיק לצדדים"},
           {"en": "LAND AS SOON AS PRACTICAL", "he": "נחיתה בהקדם המעשי"}
         ]},
+        {"title": {"en": "HOT BRAKES, WHEEL FIRE", "he": "בלמים חמים, אש בגלגל"}, "steps": [
+          {"en": "Clear the runway, stop well away from other jets, the nose into the wind", "he": "לפנות את המסלול, לעצור הרחק ממטוסים אחרים, האף אל הרוח"},
+          {"en": "Do not set the holding brake: the heat goes into the wheel", "he": "לא להפעיל בלם חניה: החום עובר לגלגל"},
+          {"en": "The tyres may go down within 20 minutes: do not taxi on", "he": "הצמיגים עלולים להתרוקן בתוך 20 דקות: לא להמשיך להסיע"},
+          {"en": "A wheel on fire: stop at once; the fire crew puts it out, then shut down", "he": "אש בגלגל: לעצור מיד; צוות הכיבוי מכבה, ואז לכבות מנוע"}
+        ]},
         {"title": {"en": "EJECT", "he": "נטישה"}, "steps": [
           {"en": "Ejection handles, on the seat's sides — PULL", "he": "ידיות הנטישה, בצדי המושב — משיכה"}
         ]}
@@ -666,17 +721,17 @@
     "calls": "the tower's answers (modern-iaf/docs/training.md §8)",
     "pages.f16.landing": "inferred, the on-speed AOA 13° open",
     "pages.f16.weapons": "the F-16 cockpit's switch places as the 3D cockpit draws them (ST STA on the AVIONIC POWER panel, MASTER ARM on the MISC panel); the keys are the sim's key table (data/keys.json); the steps are the shared weapons code's (docs/weapons.md)",
-    "pages.f16.emergency": "the hot start after the T.O. checklist (training.md [^ep], weak); the fire on the ground and the ejection inferred; the in-flight emergencies T.O. GR1F-16CJ-1 section III: the take-off fire and the fire p. 3-61, the air start pp. 3-79 and 3-80, the hydraulic systems p. 3-123, the generators pp. 3-43 and 3-44, STBY GAIN p. 3-108 (modern-iaf/docs/training.md §15); the trim runaway inferred",
-    "pages.f35i.emergency": "inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15); the trim runaway inferred",
+    "pages.f16.emergency": "the smoke T.O. GR1F-16CJ-1 pp. 3-131 and 3-132 (which equipment is nonessential: inferred), out of control section VI, the stall pp. 3-68 and 3-88, the hot brakes pp. 3-28 and 3-29; the hot start after the T.O. checklist (training.md [^ep], weak); the fire on the ground and the ejection inferred; the in-flight emergencies T.O. GR1F-16CJ-1 section III: the take-off fire and the fire p. 3-61, the air start pp. 3-79 and 3-80, the hydraulic systems p. 3-123, the generators pp. 3-43 and 3-44, STBY GAIN p. 3-108 (modern-iaf/docs/training.md §15); the trim runaway inferred",
+    "pages.f35i.emergency": "the smoke, out of control, the stall and the hot brakes inferred: the F-16's; inferred from the F-16's procedures; the straight-in landing with a flight control fault, the AFI's paragraph 7.4.3; GEAR FAIL the Eielson board's lesson (research/training.md §3.4) (modern-iaf/docs/training.md §15); the trim runaway inferred",
     "pages.f35i": "inferred",
     "gauges": "the F-16 model's RPM gauge for the JFS, the idle and the main power off steps; the F-35I's RPM readout at the PCD strip's left end (pcd.gd _draw_fab; panel px) for the ENG step and the self test's wait, while the engine runs up. The F-15I's two RPM readouts on the engine monitor display (f15_emd.gd: centres and radius as fractions of the glass's width and height) for the throttles' step, IDLE at 18 % RPM (the card's item, data/checklists/f15i.json). The F-16's gauge is found by its needle's property (f16.json animations); the dial's radius measured on a render (2026-11-15)",
     "pages.f15c.landing": "TO 1F-15A-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15C's 3D cockpit (modern-iaf/docs/research/f15baz.md §10.9)",
     "pages.f15c.weapons": "the Baz's stores, displays and keys (modern-iaf/docs/research/f15baz.md §2.3, §11): the shared weapons code's steps, without the pages, pods and bombs it lacks",
-    "pages.f15c.emergency": "TO 1F-15A-1 section III: the start faults pp. 3-2 to 3-4, the air data computer, the attitude and the central computer pp. 3-26 to 3-28, the fire during the start, on take-off and in flight pp. 3-2, 3-8 and 3-17, the restart and the JFS-assisted restart pp. 3-12 and 3-13, the generators pp. 3-23 and 3-24, the runaway trim and the CAS p. 3-25, the transfer pump p. 3-21, utility circuit A pp. 3-30 to 3-32, the inlet p. 3-14, the smoke p. 3-18 (modern-iaf/docs/research/f15baz.md §10.11); leaving the jet, the straight-in landing with a flight control fault, the height for the ejection without a restart and what stays lit on the emergency generator (the 3D cockpit's) inferred",
+    "pages.f15c.emergency": "the hot brakes TO 1F-15E-1 section III (inferred for the Baz); TO 1F-15A-1 section III: the start faults pp. 3-2 to 3-4, the air data computer, the attitude and the central computer pp. 3-26 to 3-28, the fire during the start, on take-off and in flight pp. 3-2, 3-8 and 3-17, the restart and the JFS-assisted restart pp. 3-12 and 3-13, the generators pp. 3-23 and 3-24, the runaway trim and the CAS p. 3-25, the transfer pump p. 3-21, utility circuit A pp. 3-30 to 3-32, the inlet p. 3-14, the smoke p. 3-18 (modern-iaf/docs/research/f15baz.md §10.11); leaving the jet, the straight-in landing with a flight control fault, the height for the ejection without a restart and what stays lit on the emergency generator (the 3D cockpit's) inferred",
     "gauges.f15c": "the right engine's RPM needle (it starts first), by its name in the model; the dial's radius from the model's build (tools/f15c/front.json)",
     "pages.f15i.landing": "TO 1F-15E-1 section II (the on-speed AOA 20 to 22 units; the flaps down for the landing); the places in the F-15I's 3D cockpit (docs/f15i.md §4.1)",
     "pages.f15i.weapons": "the Ra'am's stores and keys as its flight manual gives them (modern-iaf/manuals/text/en/f15i/ch6: stores.typ, aa-weapons.typ, ag-weapons.typ, hotas.typ; modern-iaf/docs/weapons.md §10): the weapon mode select switch, the BOAT switch, the nosewheel steering button and the laser fire button on the F-15 switches' keys (data/keys.json); the emergency jettison takes the AIM-7Ms (TO 1F-15E-1 p. 1-164); MASTER ARM on the armament panel (docs/f15i.md §4.1)",
-    "pages.f15i.emergency": "TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the start faults, the central computer, the INS and the air data computer, the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS, the inlet p. 3-17, the smoke p. 3-19), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
+    "pages.f15i.emergency": "the hot brakes section III, Brake overheat; TO 1F-15E-1 section III, as the Ra'am's flight manual gives it (modern-iaf/manuals/text/en/f15i/ch3: the start faults, the central computer, the INS and the air data computer, the fire on take-off, the fire in flight, the spool-down restart with the throttle OFF then midrange, a generator, the CAS, the inlet p. 3-17, the smoke p. 3-19), in the sim's terms (the fire's extinguisher, the relight from OFF); the fire on the ground, the trim runaway, the transfer pump and the ejection inferred"
   },
   "footnotes": {
     "oa_llrm": "OurAirports, Ramon Airbase (LLRM), frequencies, https://ourairports.com/airports/LLRM/",

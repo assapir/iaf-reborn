@@ -3,9 +3,11 @@
 # - every start leaves a crew awake and a clear canopy with no switch touched: a cold jet started by its keys, a hot
 #   start, an air start, and lessons (the cockpit, the flameout with its airstart, the night circuit);
 # - in the air each control, clicked in the 3D cockpit, does what its switch says: the F-16s' regulator, AIR SOURCE,
-#   TEMP, DEFOG and CANOPY JETTISON, the F-35I's CABIN PRESS and DEFOG; the F-35I's formation strips.
+#   TEMP, DEFOG and CANOPY JETTISON, the F-35I's CABIN PRESS and DEFOG; the F-35I's formation strips;
+#   smoke in the cockpit goes out at AIR SOURCE RAM and CABIN PRESS DUMP;
+# - a take-off aborted at 180 kt: hot brakes, a wheel on fire and the fire crew (flight-model.md §9.20), each told.
 #   IAF_DEFAULT_SETTINGS=1 godot --headless --audio-driver Dummy --path modern-iaf \
-#     -s ../modern-iaf/tests/test_jets_cabin.gd --log-file <temp> [-- --jet f16i] [-- --only starts|controls]
+#     -s ../modern-iaf/tests/test_jets_cabin.gd --log-file <temp> [-- --jet f16i] [-- --only starts|controls|brakes]
 extends "res://tests/test_mvp.gd"
 
 const NightLights := preload("res://shared/terrain/night_lights.gd")
@@ -30,10 +32,12 @@ func run() -> void:
 	for id: String in ["f16i", "f16", "f35i"]:
 		if jet != "" and id != jet:
 			continue
-		if only != "controls":
+		if only in ["", "starts"]:
 			await _starts(id)
-		if only != "starts":
+		if only in ["", "controls"]:
 			await _controls(id)
+		if only in ["", "brakes"]:
+			await _hot_brakes(id)
 	Engine.time_scale = 1.0
 
 
@@ -130,6 +134,41 @@ func _fog(id: String) -> void:
 	check(pane != null and not pane.visible, "%s: a clear canopy" % id)
 
 
+## Smoke in the cockpit (flight-model.md §9.29): the haze, its own steps' switch that clears it, no light.
+func _smoke(id: String, node: String, switch: String, vent: int, rest: int) -> void:
+	await _to(node, switch, rest)
+	check(tv.addon.start_failure("smoke_oil") == "", "%s: smoke starts" % id)
+	await fly(tv, 20.0)
+	var pane: Control = tv.g_effects._smoke_pane
+	check(pane != null and pane.visible and tv.g_effects.smoke > 0.6, "%s: a haze over the cockpit" % id)
+	await _to(node, switch, vent)
+	await fly(tv, 18.0)
+	check(tv.g_effects.smoke == 0.0 and not pane.visible, "%s: %s clears it" % [id, node])
+	check(not tv.addon._failures_now.has("smoke_oil"), "%s: the smoke over for the recording" % id)
+	await _to(node, switch, rest)
+
+
+func _hot_brakes(id: String) -> void:
+	await _free(id, "runway")
+	tv.flight.set_invulnerable(false)
+	await fly(tv, 2.0)
+	Engine.time_scale = 2.0
+	tv.flight.set_switch("parking_brake", 0)  # a ground start is held by it
+	tv.brakes = false
+	tv.throttle = 1.0
+	await _until(tv, func(): return float(tv.flight.state().speed_kt) > 180.0, 60.0)
+	tv.throttle = 0.0
+	tv.brakes = true
+	await _until(tv, func(): return float(tv.flight.state().speed_kt) < 1.0, 90.0)
+	var st: Dictionary = tv.flight.state()
+	check(bool(st.on_ground) and not bool(st.crashed), "%s: aborted, stopped" % id)
+	check(st.brake_hot.has(true) and tv.addon._hot >= 1, "%s: hot brakes told (%s)" % [id, st.brake_energy])
+	await _until(tv, func(): return tv.addon._hot == 2, 30.0)
+	check(tv.flight.state().wheel_fire.has(true), "%s: a wheel on fire" % id)
+	await _until(tv, func(): return tv.addon._hot < 2, 120.0)
+	check(not tv.flight.state().wheel_fire.has(true), "%s: the crew has the fire out" % id)
+
+
 func _f16(id: String) -> void:
 	tv.throttle = 0.7
 	tv._command([292, 0, 1])  # the autopilot's PITCH switch up twice: ALT HOLD, the clicks take minutes
@@ -157,6 +196,7 @@ func _f16(id: String) -> void:
 	await fly(tv, 20.0)
 	check(tv.g_effects.hypoxia == 0.0, "%s: oxygen brings the pilot back" % id)
 	await _to("AirSource_knob", "air_source", 1)
+	await _smoke(id, "AirSource_knob", "air_source", 3, 1)
 	await _fog(id)
 	await _click_control(tv, "CANOPY_JETT")
 	await fly(tv, 4.0)
@@ -174,7 +214,7 @@ func _f35() -> void:
 	await _to("CABIN_PRESS", "cabin_press", 0)
 	await fly(tv, 60.0)
 	check(_cabin().oxygen, "the F-35I: DUMP leaves the oxygen on")
-	await _to("CABIN_PRESS", "cabin_press", 1)
+	await _smoke("f35i", "CABIN_PRESS", "cabin_press", 0, 1)
 	await fly(tv, 1.0)
 	var held := float(_cabin().cabin_alt_ft)
 	await _lift_guard(tv, "IPP_EMER_OFF", "IPP_EMER_OFF_GUARD")

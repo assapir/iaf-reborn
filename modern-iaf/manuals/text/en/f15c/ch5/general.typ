@@ -29,5 +29,6 @@ The flight manual gives these angles of attack for flight without its charts: 12
   - *Trim.* The control system holds the commanded g, so the jet needs little pitch trim.
   - *CAS off.* The jet flies on the mechanical controls: pitch slower and less damped, roll by the stick alone, no yaw damping. EMERG on a ratio locks it mid-range (@flight-controls).
   - *Weight.* A heavier jet turns and climbs less, and approaches faster (@handling-performance).
+  - #idx("Wake turbulence")*Wake turbulence.* Behind a tanker or another jet the air whirls off its wing tips, sinks slowly and fades in a few minutes. Crossing it #then[a bump and a roll.] The heavier and slower the other aircraft, the stronger it is; straight behind a tanker it can bank the jet 40° if you do not hold it with the stick. Fly above the other aircraft's path; join a tanker from the side or from below. On the boom, before contact and in close formation the air is calm, and with an autopilot flying you feel none (the sim's own rules, inferred).
   - #term("Not modelled"): the stick's forces, the throw of continuous rolls.
 ]

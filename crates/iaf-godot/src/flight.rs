@@ -361,6 +361,8 @@ impl IafFlight {
         d.set("unsafe_leg", em.unsafe_leg.map_or(-1, |n| n as i64));
         d.set("radar_hot", em.radar_hot());
         d.set("bangs", em.bangs());
+        // An engine without thrust, its compressor stalled or stagnated.
+        d.set("stalled", em.no_thrust(0) || em.no_thrust(1));
         d.set("hang_store", i64::from(f.hang_store()));
         let ([ha, hb], [gm, gs]) = (f.hyd_ok(), f.gens_ok());
         d.set("hyd", &varray![ha, hb]);
@@ -1078,6 +1080,34 @@ impl IafFlight {
         self.aircraft.as_ref().map_or(0.0, |ac| ac.fuel_flow() as f64)
     }
 
+    /// The main wheels' places on the runway (scene), left and right; empty without the 6-DoF.
+    #[func]
+    fn main_wheels(&self) -> PackedVector3Array {
+        let Some(Fm::SixDof(f)) = self.aircraft.as_ref() else { return PackedVector3Array::new() };
+        f.main_wheels().into_iter().map(to_godot).collect()
+    }
+
+    /// Aircraft `id`'s wake for this jet to cross (iaf_flight sixdof wake.rs), fed once a frame after its step: another
+    /// jet's flight.
+    #[func]
+    fn wake_of(&mut self, id: i64, other: Gd<IafFlight>) {
+        let other = other.bind();
+        if let (Some(Fm::SixDof(f)), Some(Fm::SixDof(o))) = (self.aircraft.as_mut(), other.aircraft.as_ref()) {
+            f.wake_of(id, o.wake_source());
+        }
+    }
+
+    /// As [`IafFlight::wake_of`], an aircraft without a flight model (the tanker): its place, velocity and right wing's
+    /// direction (scene), its mass (kg) and span (m), in level flight.
+    #[func]
+    fn wake_at(&mut self, id: i64, pos: Vector3, vel: Vector3, right: Vector3, size: Vector2) {
+        if let Some(Fm::SixDof(f)) = self.aircraft.as_mut() {
+            let (pos, vel, right) = (to_enu(pos), to_enu(vel), to_enu(right));
+            let (mass_kg, span) = (size.x as f64, size.y as f64);
+            f.wake_of(id, iaf_flight::sixdof::wake::Source { pos, vel, right, mass_kg, g: 1.0, span });
+        }
+    }
+
     /// The scene frame's origin moved by `d` (world east, north, m; terrain_view.gd `_move_origin`, rendering.md §11):
     /// the jet, its autopilot and the cached origin, so the path goes on unchanged.
     #[func]
@@ -1514,7 +1544,12 @@ impl IafFlight {
             Some(Fm::SixDof(f)) if f.twin_split() => Some(f),
             _ => None,
         };
-        self.temps.forced = [1, 0].map(|k| six.and_then(|f| f.forced_ftit_c(k)));
+        self.temps.forced = match self.aircraft.as_ref() {
+            Some(Fm::SixDof(f)) if f.twin_split() => [1, 0].map(|k| f.forced_ftit_c(k)),
+            // The one engine's gauge is both.
+            Some(Fm::SixDof(f)) => [f.forced_ftit_c(0); 2],
+            _ => [None; 2],
+        };
         let temps = self.temps.update_each(s.time, rpms, abs, dmg);
         let better: Vec<f32> =
             (0..2).flat_map(|e| instruments::better_engine_needles(rpms[e], abs[e], temps[e], dmg[e])).collect();
@@ -1735,6 +1770,10 @@ impl IafFlight {
             d.set("gear_overspeed", l.gear_overspeed);
             d.set("tyres_burst", l.tyres_burst as i64);
             d.set("brakes_left", l.brakes_left);
+            // Each main wheel [left, right]: its brake's energy (million ft-lb), hot, on fire.
+            d.set("brake_energy", &varray![l.brake_energy[0], l.brake_energy[1]]);
+            d.set("brake_hot", &varray![l.brake_hot[0], l.brake_hot[1]]);
+            d.set("wheel_fire", &varray![l.wheel_fire[0], l.wheel_fire[1]]);
             d.set("xcg", l.xcg);
             d.set("cg_aft", l.cg_aft);
         }
@@ -1784,6 +1823,11 @@ impl IafFlight {
             d.set("lightoff_rpm", ac.lightoff_rpm() / 100.0);
         }
         d.set("vortex", ac.vortex());
+        // The other aircraft's wakes here: the air's speed (m/s) and the roll rate it gives the wing (deg/s).
+        if let Fm::SixDof(f) = ac {
+            let w = f.wake();
+            d.set("wake", Vector2::new(w.wind.length() as f32, w.roll.to_degrees() as f32));
+        }
         // A twin in the air on its emergency generator alone, both main generators off line (TO 1F-15E-1 p. 3-23).
         if let Fm::SixDof(f) = ac {
             let p = f.twin_sys.power;

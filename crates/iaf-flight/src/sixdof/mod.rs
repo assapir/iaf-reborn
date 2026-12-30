@@ -27,6 +27,7 @@ pub mod start;
 pub mod start_faults;
 pub mod tables;
 pub mod twin;
+pub mod wake;
 
 pub use aero::{Coeffs, Flow, Surfaces, coefficients};
 pub use body::{Airframe, Body, Quat};

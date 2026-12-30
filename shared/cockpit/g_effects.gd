@@ -22,7 +22,7 @@ var redout := 0.0
 var hypoxia := 0.0
 const HYPOXIA_FROM := 0.3
 const HYPOXIA_BLACK := 0.95
-## The smoke in the F-15s' cockpit (iaf-flight ecs.rs): 0 … 1, a haze over the cockpit's view. `smoke_shown` holds it
+## The smoke in the cockpit (iaf-flight ecs.rs): 0 … 1, a haze over the cockpit's view. `smoke_shown` holds it
 ## for the screenshots (-1: the flight model's).
 var smoke := 0.0
 var smoke_shown := -1.0

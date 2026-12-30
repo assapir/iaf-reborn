@@ -59,7 +59,17 @@ The brakes can fail in three ways: one of two circuits (both brakes work but nee
 
 Brakes that have absorbed a lot of energy, after an aborted take-off or a heavy landing, can set leaking hydraulic fluid on fire, and the wheels' fuse plugs may let the tyres down within 15 minutes of the stop. The pilot keeps the engine running until the fire crew is there and leaves the parking brake off#fm[section III, "Abort", page 3-34]. Normal braking technique is in @landing-roll.
 
-#in-sim[The brakes heat and fade above their energy limit (about a 150 kt stop at a heavy landing weight), reach zero braking at 1.25 times that limit, and cool over about 15 minutes (@limits-weight). #term("Not modelled"): brake fires, fuse plugs and deflated tyres.]
++ Clear the runway if you can, stop away from other jets with the nose into the wind, and ask for the fire crew.
++ Use the brakes as little as you can. Leave #row("SW_PARKING_BRAKE") off: it drives the heat into the wheel.
++ Shut down when the fire crew is there, and leave the jet by the front. The danger is to the sides of the wheels, out to 300 ft#fm[section III, "Hot brakes", pages 3-28 and 3-29].
+
+#in-sim[
+  - Past 10.5 million ft-lb a brake #sym.arrow.r *the ground crew says "your brakes are smoking" and the wheel smokes.* 3 to 15 minutes after that #sym.arrow.r *the tyre may go down with a bang*, sooner the hotter the brake and with the parking brake set.
+  - Past 17 million ft-lb #sym.arrow.r *the wheel burns, and the ground crew says so.* Stop at once: the fire crew puts it out in about 90 seconds. Then shut down.
+  - Past 23.5 million ft-lb the brakes fade; at 1.25 times that they are gone. They cool over about 15 minutes (@limits-weight).
+  - No light shows a hot brake. The fire's energy and its times are inferred.
+  - #term("Not modelled"): the hot-brake area, the wheels' chocks, leaving the jet.
+]
 
 === Nosewheel steering failure <emergency-nws>
 #state("none")

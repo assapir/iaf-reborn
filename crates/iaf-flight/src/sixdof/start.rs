@@ -76,7 +76,7 @@ fn jfs_runs(e: JfsAir, kcas: f64, ft: f64) -> bool {
 /// on 5L, the targeting pod on 5R; modern-iaf/docs/weapons.md §7.3); IafFlight command 219's p2 indexes them.
 pub const SYSTEMS: [&str; 8] = ["mmc", "st_sta", "mfd", "ufc", "fcr", "rdr_alt", "l_hdpt", "r_hdpt"];
 /// The first `AVIONICS` of `SYSTEMS` make the avionics step.
-const AVIONICS: usize = 4;
+pub const AVIONICS: usize = 4;
 
 /// The F-16's INS knob's positions, in FlightGear's values 0–5 (`f16/avionics/ins-knob`: its HUD shows ALIGN at 2 and
 /// 4, NAV at 3; modern-iaf/docs/cockpit.md §5.2). OFF: no INS; STOR HDG and NORM align; NAV and IN FLT ALIGN go on

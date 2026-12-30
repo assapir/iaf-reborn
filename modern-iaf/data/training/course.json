@@ -42,7 +42,7 @@
     "attitude": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Attitude source failure", "he": "אובדן נתוני המצב המרחבי"}},
     "air_data": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Air data failure", "he": "תקלה בנתוני האוויר"}},
     "inlet": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Inlet failure", "he": "תקלה בכונס האוויר"}},
-    "smoke": {"at": "airborne", "window_s": [120, 900], "jets": ["f15i", "f15c"], "label": {"en": "Smoke in the cockpit", "he": "עשן בתא"}},
+    "smoke": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Smoke in the cockpit", "he": "עשן בתא"}},
     "hung_store": {"at": "airborne", "window_s": [60, 240], "check": "ground_attack", "label": {"en": "Hung store", "he": "חימוש שלא השתחרר"}},
     "ab_blowout": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Afterburner blow-out", "he": "כיבוי מבער"}},
     "electrical": {"at": "airborne", "window_s": [120, 900], "label": {"en": "Electrical failure", "he": "תקלת חשמל"}}

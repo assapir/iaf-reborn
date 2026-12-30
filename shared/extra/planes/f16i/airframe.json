@@ -32,7 +32,9 @@
     }
   },
   "course": {"empty_kg": 8573, "takeoff_kt": [[9072, 147], [21772, 199]], "final_aoa_deg": 13, "slow_kt": 200, "corner_kt": 385},
+  "engine_stall": {"departed": {"lever": 0.74}},
   "notes": {
+    "engine_stall.departed": "the F100-PW-229: \"If in AB during an out-of-control situation, retard the throttle to MIL. If at MIL or below, do not move the throttle. Do not advance the throttle until beginning the dive recovery\" (T.O. GR1F-16CJ-1 section VI)",
     "sixdof": "Physics Flight model on 6-DoF: Modern IAF's 6-DoF from its own data (modern-iaf/docs/flight-model.md §9; docs/deviations.md §2)",
     "": "Every F-16 (type 100) with Extras \"F-16 version\" on Sufa, the player's and the AI's (docs/f16i.md).",
     "label": "the TSD's selected-unit label",

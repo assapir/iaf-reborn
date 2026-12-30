@@ -95,8 +95,9 @@ An #term("ECS") caution on the ground with both engines running means the coolin
 + Leave the jet along its nose line. Stay out of a 45° cone at least 300 ft out from each side of the axle until the brakes have cooled or the plugs have let the tyres down#to[section III, "Brake overheat", page 3-5].
 
 #in-sim[
-  - The brakes fade past 48 million ft-lb a brake (the fade is the sim's own model of the energy limit).
-  - #term("Not modelled"): the tyres' fuse plugs, the wheel fire.
+  - *Hot brakes.* Past 23 million ft-lb a brake #then[the ground crew says "your brakes are smoking" and the wheel smokes.] 3 to 20 minutes after that #then[the tyre may go down with a bang], sooner the hotter the brake and with the parking brake set. Past 35.5 million ft-lb #then[the wheel burns, and the ground crew says so.] Stop at once: the fire crew puts it out in about 90 seconds. Then shut down. Past 48 million the brakes fade.
+  - No light shows a hot brake. The fire's energy, its times and the fade are inferred.
+  - #term("Not modelled"): the wheels' chocks, the hydraulic fluid's fire.
 ]
 
 === Loss of brakes <emergency-brakes>

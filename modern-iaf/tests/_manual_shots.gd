@@ -258,7 +258,8 @@ const MARK_ON := {
 	"f15i/p_stick": {"side_stick": [0.0, 0.0, 1.0, 1.0, 0.76, 0.7]},
 	"f15i/p_displays": {"emis_lmt": [0.0, 0.0, 0.1, 1.0], "lamp_master_caution_0": [1.0, 0.6, 3.0, 1.0]},
 	"f15i/p_right_instruments": {"FUEL_QTY_SEL": [0.0, 0.0, 1.0, 0.6]},
-	"f15i/p_gear": {"gear_handle": [0.05, 0.2, 0.4, 0.5]},
+	"f15i/p_gear":  # the wheel beside its light's band; the NOSE light's top, over the LEFT one
+	{"gear_handle": [0.05, 0.2, 0.4, 0.5, 0.07, 0.35], "lamp_gear_nose_0": [0.0, 0.0, 1.0, 1.0, 0.6, 0.15]},
 	"f15i/p_canopy": {"CANOPY": [0.0, 0.0, 1.0, 1.0, 0.13, 0.9]},
 	"f15i/p_jfs_panel": {"JFS_HANDLE": [0.0, 0.0, 0.4, 0.3]},
 	"f15i/p_pedestal": {"EMER_BRAKE": [0.0, 0.0, 0.2, 1.0], "PEDAL_ADJ": [0.8, 0.0, 1.0, 1.0]},

@@ -50,8 +50,9 @@ An out-of-control manoeuvre can stall an engine so that it must be shut down and
   - *The stall.* No limiter holds the jet when you fly by hand. With the stick fully back the angle of attack settles near 38 units. The buffet shakes the view from 15 units, up to 23; stores bring it on earlier and make it stronger. Above 30 units the wings rock and the stick rolls the jet less.
   - *Departures* start as described above: a sideslip between 40 and 44 units at Mach 0.45 to 0.76, a heavy wing, or full sideways stick after a departure with the stick not fully back.
   - *Spins.* The oscillatory, flat and inverted spins fly and recover as in the table. A flat spin takes full stick into the spin: about 2½ turns, 11 seconds and 4,100 ft. The spin recovery mode gives full aileron at any fore and aft position once the yaw has been above 41.5° a second for 5 seconds, until it is below 30°.
+  - *The engines.* Out of control in afterburner for 3 seconds #then[an engine stalls: bangs, and no thrust from it.] Bring the throttles back to military power, then to IDLE (@emergency-stall). At military power or below they do not stall. The 3 seconds and the angles are inferred.
   - *The autopilot* keeps the angle of attack below 25.2° (inferred). In 1~g flight at that angle, power off and flaps up, the jet flies at 155 KCAS at 59,665 lb.
   - *Warning tones* (@ows). With the gear up a 900~Hz tone beeps from 28 units, faster from 30, and is steady from 33; with the gear down a 1600~Hz tone beeps from 30 units, faster as the angle of attack rises. The yaw-rate tone, 900~Hz, beeps from 30° a second of yaw and fastest at 60° a second. The units are a secondary source's fit to degrees (second-hand); the beep rates between the flight manual's levels are inferred.
   - *Inferred.* The moments that produce the spins, the strength of the buffet, and the gauge's units in degrees.
-  - #term("Not modelled"): autorolls, the low-rate spin, an engine stall in a departure.
+  - #term("Not modelled"): autorolls, the low-rate spin.
 ]

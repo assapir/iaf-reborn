@@ -95,6 +95,10 @@ pub struct Airframe {
     /// The 6-DoF's emergencies of the engines, the bleed air, the pumps, the gear and the flaps
     /// (`sixdof::emergencies`, the F-15s'); a jet without it has none.
     pub emergencies: Option<crate::sixdof::emergencies::Spec>,
+    /// The 6-DoF's compressor stalls (`sixdof::emergencies::Stall`) and its brakes' heat (`sixdof::limits::BrakeHeat`);
+    /// a jet without them has none.
+    pub engine_stall: Option<crate::sixdof::emergencies::Stall>,
+    pub brake_heat: Option<crate::sixdof::limits::BrakeHeat>,
     /// The 6-DoF's c.g., m behind the model's origin: the flight draws the model this far ahead of the flight model's
     /// position, so the drawn main wheels stand where the 6-DoF's touch (terrain_view.gd `_fit_model_to_flight`,
     /// docs/aircraft-models.md §1.1); none: the model at the flight model's position.
@@ -254,13 +258,15 @@ pub enum Oxygen {
 }
 
 /// One position of [`EcsSpec::air_source`]: its placard, the engines whose bleed air it takes [left, right] (both: a
-/// single engine's), and whether it pressurises the cabin.
+/// single engine's), whether it pressurises the cabin, and whether it vents it: smoke in the cockpit goes out.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct AirSource {
     pub name: String,
     pub engines: [bool; 2],
     pub pressure: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub vent: bool,
 }
 
 /// `course`: the jet's empty mass (kg) and its take-off speed by gross mass (`[[kg, kt]]`, linear between), the final's
@@ -544,10 +550,10 @@ mod tests {
     /// exactly the 1998 values; only what the original has no table for (the model file it is, the 3D cockpit and
     /// its HUD) and `drag_chute: false`, as the 1998 F-16 (its model has no `Parach` part, docs/part-animation.md),
     /// `gear_limit` and `carriage`, which only Flight data Real and the 6-DoF read, `rcs`, which only Modern IAF's enemy
-    /// radars
-    /// read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which only Modern
-    /// IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike` and `cg_aft_m`, which only the
-    /// 6-DoF reads, `ecs`, `high_alpha` and `emergencies`, which only the 6-DoF reads, `course`, which only Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
+    /// radars read (`iaf_ai::site`), `canopy_deg`, which only Modern IAF's cold start reads, and `receptacle`, which
+    /// only Modern IAF's tanker reads (shared/ai/tanker.gd: the 1998 game has none), `tail_strike`, `cg_aft_m`, `ecs`,
+    /// `high_alpha`, `emergencies`, `engine_stall` and `brake_heat`, which only the 6-DoF reads, `course`, which only
+    /// Modern IAF's training course reads (`iaf_tools::training`), `below_light`,
     /// which only Modern IAF's Loadout screen reads, and `front_seat_delay`, which only Modern IAF's ejection reads
     /// (terrain_view.gd `_front_seat_delay`: the 1998 game's seats leave together).
     #[test]
@@ -578,6 +584,8 @@ mod tests {
                         "ecs",
                         "high_alpha",
                         "emergencies",
+                        "engine_stall",
+                        "brake_heat",
                         "course",
                         "below_light",
                         "front_seat_delay",

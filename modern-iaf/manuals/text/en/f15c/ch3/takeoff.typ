@@ -12,10 +12,11 @@
 #warning[After hard braking keep the engines running until the fire crew is there: fuel that drains at the shutdown can reach a hot brake#to[page 3-8].]
 
 #in-sim[
-  - *Stopping.* The throttles at idle and the wheel brakes stop the jet. The brakes fade when they get too hot (@limits-weight).
+  - *Stopping.* The throttles at idle and the wheel brakes stop the jet. The brakes fade when they get too hot, and a wheel can burn (@limits-weight).
   - *The cable.* Where the runway has one, #row("HOOK") down catches it at up to 165~kt over the ground (@gear).
   - *Tyres.* A main tyre bursts past 225~kt over the ground (inferred) #then[its wheel runs on the rim: it drags and does not brake.]
-  - *#term("Not modelled").* A fire at a hot brake.
+  - *Hot brakes.* Past 23 million ft-lb a brake #then[the ground crew says "your brakes are smoking" and the wheel smokes.] 3 to 20 minutes after that #then[the tyre may go down with a bang], sooner the hotter the brake and with the parking brake set. Past 35.5 million ft-lb #then[the wheel burns, and the ground crew says so.] Stop at once: the fire crew puts it out in about 90 seconds. Then shut down. Past 48 million the brakes fade.
+  - No light shows a hot brake. The figures are the F-15E's (inferred for the #jet.short); the fire's energy, its times and the fade are inferred.
 ]
 
 === Jettison of the stores <emergency-jettison>

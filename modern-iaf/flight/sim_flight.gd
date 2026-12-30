@@ -156,6 +156,8 @@ const BASE_NAMES := {
 ## The radio menu closes by itself this long after it opened or after its last key, s (the user, 2026-11-15: "the
 ## radio menu should disappear after few seconds if not in use"; the original game has no such menu: inferred).
 const MENU_S := 6.0
+## A hot brake's smoke and a burning wheel's flames come this often, s (ours).
+const WHEEL_PUFF_S := 0.12
 ## A take-off is scored once airborne (every 3 s until it passes), a start-up once the engine idles with the avionics
 ## up; either this long past its time budget. A pass is kept and the flight goes on. The run's state (when it is
 ## scored, its fail, 3 failed scores in a row ending it, the hold before the debrief) is IafTraining's run
@@ -268,6 +270,9 @@ var _failures_plan: Array = []
 var _failures_seen: Array = []
 var _failures_now := PackedStringArray()  # those whose sign showed at the last check (`failure_over` once it ends)
 var _bangs := 0  # the compressor stall's bangs heard
+var _hot := 0  # the hot brakes as the pilot was last told (`_wheels`): 0 none, 1 hot, 2 a wheel on fire
+var _burst := 0  # the tyres' bangs heard
+var _wheel_s := 0.0
 var _fire_cut := false  # an engine fire came and its shutdown on the ground is not made yet (throttle_off)
 var _fire_was := false  # the engine fire burnt at the last check
 const STEP_IDS := ["main_power", "starter", "engine", "avionics", "ins", "canopy"]
@@ -1089,6 +1094,7 @@ func _process(delta: float) -> void:
 		kneeboard.refresh()
 	_canopy(delta)
 	_failures()
+	_wheels(delta)
 	if rules.is_empty() or trainer.run_finished() or host.flight == null or host.get("_log") == null:
 		return
 	var t: float = host._log_t
@@ -1210,6 +1216,36 @@ func _failures() -> void:
 	if int(d.get("bangs", 0)) > _bangs:
 		host.damage_sound("SFX_AIRCRAFT_DAMAGED", "DAMAGED_INSIDE")
 	_bangs = int(d.get("bangs", 0))
+
+
+## The brakes' heat (flight-model.md §9.20): a hot brake smokes, a burning wheel burns, and the ground tells the pilot,
+## who has no light for either; a tyre let down is heard.
+func _wheels(delta: float) -> void:
+	if host.flight == null or host.get("effects") == null:
+		return
+	var st: Dictionary = host.flight_state()
+	var fire: Array = st.get("wheel_fire", [false, false])
+	var hot: Array = st.get("brake_hot", [false, false])
+	var now := 2 if fire.has(true) else int(hot.has(true))
+	if now > _hot or (_hot == 2 and now < 2):
+		ui.subtitle(ui.s(["wheel_fire_out", "hot_brakes", "wheel_fire"][now if now > _hot else 0]))
+		host._log_event(st, {"event": "brakes", "hot": now >= 1, "fire": now == 2})
+		_fire_cut = _fire_cut or now == 2
+	_hot = now
+	var burst := int(st.get("tyres_burst", 0))
+	if burst > _burst:
+		host.damage_sound("SFX_AIRCRAFT_DAMAGED", "DAMAGED_INSIDE")
+	_burst = burst
+	_wheel_s += delta
+	if now == 0 or _wheel_s < WHEEL_PUFF_S:
+		return
+	_wheel_s = 0.0
+	var at: PackedVector3Array = host.flight.main_wheels()
+	for n in 2:
+		if fire[n]:
+			host.effects.wheel_fire(at[n])
+		elif hot[n]:
+			host.effects.smoke_puff(at[n], true, 2.0, 0.5)
 
 
 func _log_failure(event: String, id: String) -> void:
@@ -1666,13 +1702,14 @@ func _idle_step_due() -> bool:
 func throttle_off() -> void:
 	if host.flight == null:
 		return
+	var stalled := bool(host.flight.failures().get("stalled", false))
 	var fault: String = host.flight.start_step("cutoff")
 	if trainer != null and not rules.is_empty():
-		# A lesson's own shutdown, its card's item to do now, is no fault, nor is the one after an engine fire,
-		# on the ground and once (training.md §16.2).
+		# A lesson's own shutdown, its card's item to do now, is no fault, nor is the one after an engine or
+		# wheel fire, on the ground and once, nor a stalled engine's (training.md §16.2).
 		var fire: bool = _fire_cut and bool(host.flight.state().on_ground)
 		_fire_cut = _fire_cut and not fire
-		fault = String(trainer.step_fault("cutoff", fault, String(card.current().get("id", "")), fire))
+		fault = String(trainer.step_fault("cutoff", fault, String(card.current().get("id", "")), fire or stalled))
 	var e := {"event": "checklist", "step": "cutoff"}
 	if fault != "":  # the fuel was on: the start's steps to take again (a cold or cranking engine keeps them)
 		e["fault"] = fault

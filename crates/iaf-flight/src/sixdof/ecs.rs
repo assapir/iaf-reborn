@@ -239,6 +239,12 @@ impl Ecs {
         self.source() == [false; 2] || self.temp_mode == 2 || self.emer_vent
     }
 
+    /// Outside air blows through the cockpit and carries its smoke out: the vent handle, or the air source at a
+    /// position that vents ([`crate::airframe::AirSource::vent`]).
+    pub fn venting(&self) -> bool {
+        self.emer_vent || self.spec.air_source[self.air_source as usize].vent
+    }
+
     /// Oxygen reaches the mask: the supply on with LOX left; a generator's backup supply holds it when it stops.
     pub fn oxygen(&self) -> bool {
         match self.spec.oxygen {
@@ -276,17 +282,19 @@ impl Ecs {
         // The gauge's test runs the needle to 0, the release back (inferred: 2 l/s).
         let to = if self.lox_test { 0.0 } else { self.lox_l };
         self.lox_shown += (to - self.lox_shown).clamp(-2.0 * dt, 2.0 * dt);
-        // The smoke: the emergency vent carries it out faster than a source makes it (inferred), the canopy gone at once.
+        // The smoke: the vent carries it out faster than a source makes it (inferred), the canopy gone at once.
         let source = i.smoke_electrical || i.smoke_oil && air;
-        self.smoke = match (self.canopy_off, self.emer_vent, source) {
+        self.smoke = match (self.canopy_off, self.venting(), source) {
             (true, ..) => 0.0,
             (_, true, _) => self.smoke - dt / SMOKE_VENT_S,
             (.., true) => self.smoke + dt / SMOKE_S,
             _ => self.smoke - dt / SMOKE_CLEAR_S,
         }
         .clamp(0.0, 1.0);
-        // The mask on cockpit air (the diluter at NORM without EMERGENCY's pressure) breathes the smoke.
-        let choking = self.smoke > 0.5 && !(self.oxygen() && (self.oxy_100 || self.oxy_emerg == 0));
+        // The mask on cockpit air (the diluter at NORM without EMERGENCY's pressure) breathes the smoke; a jet without
+        // the regulator's switches gives its pilot oxygen alone (the F-35I; inferred).
+        let pure = !self.has("oxy_100") || self.oxy_100 || self.oxy_emerg == 0;
+        let choking = self.smoke > 0.5 && !(self.oxygen() && pure);
         // Hypoxia: above 10,000 ft without oxygen it grows to unconsciousness in the time of useful consciousness.
         if !self.oxygen() && self.cabin_ft > HYPOXIA_FT {
             let tuc = TUC.iter().rev().find(|(ft, _)| self.cabin_ft >= *ft).map_or(1_800.0, |t| t.1);

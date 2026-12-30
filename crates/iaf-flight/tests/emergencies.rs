@@ -394,6 +394,8 @@ fn the_other_jets_fly_as_they_did() {
                 for f in Failure::ALL
                     .into_iter()
                     .filter(|f| f.emergency() && !matches!(f, Failure::Utility | Failure::SplitFlap))
+                    // Every jet's own (`engine_stall`).
+                    .filter(|f| !matches!(f, Failure::Stall(_) | Failure::Stagnation(_)))
                 {
                     h.f.failures.start(f);
                 }
@@ -747,6 +749,129 @@ fn smoke_fills_the_cockpit_until_the_vent_or_the_canopy_clears_it() {
         h.set("canopy_jett", 1);
         h.run(1.0);
         assert!(h.f.ecs().unwrap().smoke == 0.0 && !h.now(Failure::Smoke(1)), "{jet}: the canopy gone");
+    }
+}
+
+/// The F-16s' and the F-35I's smoke: AIR SOURCE at RAM, or CABIN PRESS at DUMP, clears it; the F-16s' regulator at 100
+/// % keeps the crew, as the canopy gone does, and their electrical smoke ends with the SNSR PWR switches.
+#[test]
+fn every_other_jets_smoke_ends_by_its_own_controls() {
+    for (jet, switch, vent) in [("F-16", "air_source", 3), ("F-16I", "air_source", 3), ("F-35I", "cabin_press", 0)] {
+        for source in [0, 1] {
+            let mut h = Held::new(jet, 350.0, 10_000.0);
+            h.f.failures.start(Failure::Smoke(source));
+            h.run(90.0);
+            let choked = h.f.ecs().unwrap().hypoxia;
+            assert!(h.f.ecs().unwrap().smoke > 0.9 && h.now(Failure::Smoke(source)), "{jet} {source}");
+            assert_eq!(choked > 0.1, jet != "F-35I", "{jet} {source}: {choked}");
+            if jet != "F-35I" {
+                h.set("oxy_100", 1);
+                h.run(60.0);
+                assert!(h.f.ecs().unwrap().hypoxia < choked, "{jet} {source}");
+            }
+            h.set(switch, vent);
+            h.run(20.0);
+            assert!(h.f.ecs().unwrap().smoke == 0.0 && !h.now(Failure::Smoke(source)), "{jet} {source}: vented");
+            // The vent closed: the source goes on, but the F-35I's electrical one has burnt out.
+            h.set(switch, 1);
+            h.run(20.0);
+            assert_eq!(h.now(Failure::Smoke(source)), (jet, source) != ("F-35I", 1), "{jet} {source}: closed again");
+        }
+        if jet == "F-35I" {
+            continue;
+        }
+        let mut h = Held::new(jet, 300.0, 10_000.0);
+        h.f.failures.start(Failure::Smoke(1));
+        h.run(30.0);
+        for n in ["fcr", "rdr_alt", "l_hdpt", "r_hdpt"] {
+            assert!(h.now(Failure::Smoke(1)));
+            h.f.start_switch(n, -1).unwrap();
+        }
+        h.run(100.0);
+        assert!(h.f.ecs().unwrap().smoke == 0.0 && !h.now(Failure::Smoke(1)), "{jet}: its power off");
+        let mut h = Held::new(jet, 300.0, 10_000.0);
+        h.f.failures.start(Failure::Smoke(1));
+        h.run(30.0);
+        h.set("canopy_jett", 1);
+        h.run(1.0);
+        assert!(h.f.ecs().unwrap().smoke == 0.0, "{jet}: the canopy gone");
+    }
+}
+
+/// Out of control (the jet held flat, its nose 60° and more over its path) each engine stalls by its manual's throttle:
+/// the F110's over IDLE, the F100's and the F135's over MIL or on a push forward, the F-15s' in afterburner alone. A
+/// stagnated single engine goes OFF and starts again.
+#[test]
+fn a_departure_stalls_the_engine_by_its_throttle() {
+    // The jet falling at 120 kt with its nose level, at `ft`.
+    let fall = |jet: &str, ft: f64, throttle: f32| {
+        let mut h = Held::new(jet, 350.0, ft);
+        h.throttle(throttle);
+        h.b.vel = Vec3::new(20.0, 0.0, 60.0);
+        h.f.set_body(h.b);
+        h
+    };
+    let bangs = |mut h: Held, s: f64| {
+        h.run(s);
+        h.f.failures.em.bangs() > 0
+    };
+    for (jet, mil, push) in [
+        ("F-16", true, true),
+        ("F-16I", false, true),
+        ("F-35I", false, true),
+        ("F-15I", false, false),
+        ("F-15C", false, false),
+    ] {
+        assert!(bangs(fall(jet, 35_000.0, 1.0), 5.0), "{jet}: afterburner");
+        assert_eq!(bangs(fall(jet, 35_000.0, MILITARY), 5.0), mil, "{jet}: MIL");
+        assert!(!bangs(fall(jet, 35_000.0, 0.0), 30.0), "{jet}: IDLE");
+        let mut h = fall(jet, 15_000.0, 0.0);
+        h.run(5.0);
+        h.throttle(MILITARY);
+        assert_eq!(bangs(h, 5.0), push, "{jet}: IDLE to MIL");
+        // Level flight in afterburner: never.
+        let mut h = Held::new(jet, 350.0, 35_000.0);
+        h.throttle(1.0);
+        assert!(!bangs(h, 20.0), "{jet}: level");
+    }
+    for jet in ["F-16", "F-16I", "F-35I"] {
+        let mut h = fall(jet, 35_000.0, 1.0);
+        h.run(4.0);
+        assert!(h.f.failures.em.no_thrust(RIGHT) && h.f.forced_ftit_c(RIGHT).is_some(), "{jet}: stalled");
+        h.throttle(0.0);
+        h.run(4.0);
+        assert!(!h.f.failures.em.no_thrust(RIGHT) && h.f.state().rpm > 55.0, "{jet}: cleared at IDLE");
+        // Left in afterburner: stagnated, and only OFF and an air start bring it back.
+        let mut h = fall(jet, 25_500.0, 1.0);
+        h.run(20.0);
+        h.b.vel = Vec3::new(180.0, 0.0, 0.0);
+        h.throttle(0.0);
+        h.run(5.0);
+        assert!(h.f.failures.em.no_thrust(RIGHT) && h.f.state().rpm < 60.0 && h.f.state().thrust_n == 0.0, "{jet}");
+        h.f.start_step("cutoff").ok(); // it answers "shutdown"
+        h.run(3.0);
+        assert!(!h.f.failures.em.no_thrust(RIGHT), "{jet}: OFF");
+        h.f.start_step("engine").unwrap();
+        h.run(60.0);
+        assert!(h.f.state().rpm >= 60.0 && !h.f.failures.em.no_thrust(RIGHT), "{jet}: relit {}", h.f.state().rpm);
+    }
+}
+
+/// Hard flying under control stalls no engine: full rolls, and a full pull held in afterburner until the jet is slow.
+#[test]
+fn hard_flying_stalls_no_engine() {
+    for jet in ["F-16", "F-16I", "F-35I", "F-15I", "F-15C"] {
+        for (what, stick_x, stick_y) in [("rolls", 1.0, 0.0), ("pull", 0.0, 1.0)] {
+            let mut f = free(jet, 400.0, 30_000.0);
+            f.unlimited_fuel = true;
+            let mut alpha = 0.0f32;
+            for _ in 0..20 * 60 {
+                f.set_controls(Controls { stick_x, stick_y, throttle: 1.0, ..f.controls() });
+                f.step(1.0 / 60.0);
+                alpha = alpha.max(f.state().alpha.to_degrees());
+            }
+            assert_eq!(f.failures.em.bangs(), 0, "{jet}: {what}, {alpha} deg of angle of attack");
+        }
     }
 }
 

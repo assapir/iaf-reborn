@@ -321,9 +321,10 @@ impl Failure {
 
     /// The one rule every screen, mission and the flight take: whether the jet has this failure. The F-16s (the EPU,
     /// hydraulic systems A and B) and the F-15I (the emergency generator, PC1, PC2 and the utility system) have them
-    /// but the CAS and its ratios (the F-15s alone) and the standby gains (the others); the F-35I (IPP, its surfaces on their own electric actuators) has the fire, the flameout, its generator
-    /// and its control system's degraded mode. The burn-through's warning lights are the F-15I's alone
-    /// (`burn_through`: the jet's [`super::emergencies::Spec::burn_through`]; TO 1F-15A-1 has none). Err: why not.
+    /// but the CAS and its ratios (the F-15s alone) and the standby gains (the others); the F-35I (IPP, its surfaces on
+    /// their own electric actuators) has the fire, the flameout, its generator and its control system's degraded mode.
+    /// Smoke in the cockpit is every jet's. The burn-through's warning lights are the F-15I's alone (`burn_through`:
+    /// the jet's [`super::emergencies::Spec::burn_through`]; TO 1F-15A-1 has none). Err: why not.
     pub fn allowed(self, systems: Systems, burn_through: bool) -> Result<(), &'static str> {
         match self {
             Failure::HydA | Failure::HydB if systems == Systems::None => Err("no_hydraulic_systems"),
@@ -333,6 +334,7 @@ impl Failure {
             Failure::Cas(_) | Failure::Ratio(_) if systems != Systems::F15 => Err("no_cas"),
             Failure::StandbyGains if systems == Systems::F15 => Err("no_standby_gains"),
             Failure::BurnThrough(_) if !burn_through => Err("no_burn_through_light"),
+            Failure::Smoke(_) => Ok(()),
             _ if self.emergency() && systems != Systems::F15 => Err("no_f15_emergencies"),
             _ => Ok(()),
         }
@@ -767,10 +769,12 @@ mod tests {
                 Failure::XferPump => Err("no_transfer_pump_caution"),
                 Failure::Cas(_) | Failure::Ratio(_) => Err("no_cas"),
                 Failure::BurnThrough(_) => Err("no_burn_through_light"),
+                Failure::Smoke(_) => Ok(()),
                 _ if f.emergency() => Err("no_f15_emergencies"),
                 _ => Ok(()),
             };
-            assert!(!f.emergency() || f.allowed(Systems::None, false).is_err(), "the F-35I, {f:?}");
+            let own = f.emergency() && !matches!(f, Failure::Smoke(_));
+            assert!(!own || f.allowed(Systems::None, false).is_err(), "the F-35I, {f:?}");
             let f15 = if f == Failure::StandbyGains { Err("no_standby_gains") } else { Ok(()) };
             assert_eq!(f.allowed(Systems::F16, false), f16, "the Ra'am's own, {f:?}");
             assert_eq!(f.allowed(Systems::F15, true), f15, "the Ra'am's in its own terms, {f:?}");

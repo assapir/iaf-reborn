@@ -1323,6 +1323,9 @@ func _fly(delta: float) -> void:
 		for i in host.time_factor:
 			p.flight.step(delta / host.time_factor)
 		p._state = p.flight.state()
+		# The player's jet crosses the others' wakes (iaf-flight wake.rs); the AI jets feel none.
+		if Settings.new_ai() and host.get("flight") != null:
+			host.flight.wake_of(int(ent.id), p.flight)
 		p._state["position_world"] = host.scene_to_world(p._state.position)
 		ent.world = p._state.position_world
 		ent.alt = ent.world.z

@@ -42,5 +42,6 @@ How the thrust is used on the approach is in @handling-takeoff-landing.
   - The stick grows no heavier above 15°: a keyboard or a spring stick cannot show it. The tone above about 27° is the cue.
   - *Engine.* Idle to military power takes about 3 seconds#if sufa [, to full afterburner about 3.5 seconds]#if not sufa [ (inferred from the F100's time)].
   - *Trim.* Roll and pitch (@flight-controls).
+  - #idx("Wake turbulence")*Wake turbulence.* Behind a tanker or another jet the air whirls off its wing tips, sinks slowly and fades in a few minutes. Crossing it #sym.arrow.r *a bump and a roll.* The heavier and slower the other aircraft, the stronger it is; straight behind a tanker it can bank the jet 40° if you do not hold it with the stick. Fly above the other aircraft's path; join a tanker from the side or from below. On the boom, before contact and in close formation the air is calm, and with an autopilot flying you feel none (the sim's own rules, inferred).
   - #term("Not modelled"): the change of gains with the gear down (the stick commands g there too), the stick's forces, the small oscillations and roll hesitations the manual lists, the yaw trim.
 ]

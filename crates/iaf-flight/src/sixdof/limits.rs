@@ -16,6 +16,7 @@
 
 use super::fuel::{AFT, FUSELAGE, FWD, RSVR, Tanks};
 use crate::units::LB;
+use serde::{Deserialize, Serialize};
 
 /// The over-g report's loads as fractions of the F-16's +9 / −3 g (9.5 / 9 and 3.2 / 3).
 pub const INSPECT: (f64, f64) = (9.5 / 9.0, 3.2 / 3.0);
@@ -106,9 +107,9 @@ pub struct Limits {
     pub categories: bool,
 }
 
-/// The F-16 (T.O. GR1F-16CJ-1): 800 KCAS to 30,000 ft, Mach 2.05 above (p. 5-2); the gear 300 KCAS / Mach 0.65
-/// (figure 5-6); the main tyres 225 kt of ground speed (p. 5-2). The brakes: a stop from 150 kt (inferred: the
-/// brake energy charts are in the performance supplement, not public).
+/// The F-16 (T.O. GR1F-16CJ-1): 800 KCAS to 30,000 ft, Mach 2.05 above (p. 5-2); the gear 300 KCAS / Mach 0.65 (figure
+/// 5-6); the main tyres 225 kt of ground speed (p. 5-2). The brakes: a stop from 150 kt (inferred), used where the
+/// definition has no [`BrakeHeat`].
 pub const F16: Limits =
     Limits { kcas: 800.0, mach: 2.05, gear: (300.0, 0.65), tyre_kt: 225.0, brake_kt: 150.0, categories: true };
 /// The F-35A's 700 KCAS placard (inferred: `jets.rs`) and Mach 1.6 (Lockheed Martin's top speed); the gear, the
@@ -205,10 +206,49 @@ pub fn gear_over(cas_kt: f64, mach: f64, l: &Limits) -> bool {
     cas_kt > l.gear.0 || mach > l.gear.1
 }
 
-/// The brakes' heat: the energy they have taken up, cooling over [`Brakes::COOL_S`].
+/// A definition's `brake_heat`, energies in million ft-lb on one brake: hot from `hot`, a wheel fire from `fire`, the
+/// braking fades past `max` ([`Brakes::left`]); a hot wheel's fuse plug lets its tyre down after `plug_s` ([at `fire`,
+/// at `hot`]), s.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct BrakeHeat {
+    pub hot: f64,
+    pub fire: f64,
+    pub max: f64,
+    pub plug_s: [f64; 2],
+}
+
+/// A million ft-lb, J.
+const MFLB: f64 = 1.355_817_9e6;
+
+/// The brakes' heat: the energy each main wheel's has taken up [left, right], cooling over [`Brakes::COOL_S`], and what
+/// a hot one does to its wheel.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Brakes {
-    pub joules: f64,
+    pub joules: [f64; 2],
+    wheels: [HotWheel; 2],
+    /// The jet has stood with a hot brake this long, s: the fire crew comes.
+    stood_s: f64,
+}
+
+/// A hot brake's wheel: the most its brake took, million ft-lb, its fuse plug's melting 0…1, the time over the fire's
+/// energy, burning, the fire put out (it does not come back until the brake has cooled).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct HotWheel {
+    peak: f64,
+    plug: f64,
+    soak_s: f64,
+    fire: bool,
+    out: bool,
+}
+
+/// What the wheels do in a frame ([`Brakes::heat`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Wheels {
+    pub on_ground: bool,
+    /// The jet stands; the parking (holding) brake set.
+    pub still: bool,
+    pub parked: bool,
 }
 
 impl Brakes {
@@ -216,16 +256,74 @@ impl Brakes {
     pub const COOL_S: f64 = 900.0;
     /// Past the limit the braking falls to nothing at this × the limit (inferred).
     pub const GONE: f64 = 1.25;
+    /// The heat reaches the grease and the dirt on the wheel, which burn, after this long, s (inferred).
+    pub const SOAK_S: f64 = 15.0;
+    /// The fire crew reaches a jet that stands and has the fire out after this long, s (inferred).
+    pub const CREW_S: f64 = 90.0;
+    /// A brake cooled to this × `hot` is cold again: its plug held (inferred; the heat goes on into the wheel long
+    /// after the stop, T.O. GR1F-16CJ-1 p. 3-28: up to 15 minutes).
+    pub const COLD: f64 = 0.25;
+    /// The parking brake set presses the heat into the wheel: the plug melts this × as fast (inferred; T.O.
+    /// GR1F-16CJ-1 p. 3-28: release the brakes "to minimize heat transfer between the brake surfaces and the wheel").
+    pub const PARKED: f64 = 3.0;
 
-    /// One step of `dt` s with the brakes taking up `watts`.
-    pub fn step(&mut self, watts: f64, dt: f64) {
-        self.joules = self.joules * (-dt / Self::COOL_S).exp() + watts.max(0.0) * dt;
+    /// One step of `dt` s with each brake taking up `watts`.
+    pub fn step(&mut self, watts: [f64; 2], dt: f64) {
+        for (j, w) in self.joules.iter_mut().zip(watts) {
+            *j = *j * (-dt / Self::COOL_S).exp() + w.max(0.0) * dt;
+        }
     }
 
-    /// The braking left, 1…0: full to `limit_j`, none at [`Brakes::GONE`] × it.
+    /// The hot brakes' wheels over a frame of `dt` s; true for a tyre whose fuse plug lets it down now.
+    pub fn heat(&mut self, h: &BrakeHeat, i: &Wheels, dt: f64) -> [bool; 2] {
+        let e = self.energy();
+        let hot = self.hot(h);
+        self.stood_s = if i.on_ground && i.still && hot.contains(&true) { self.stood_s + dt } else { 0.0 };
+        let crew = self.stood_s >= Self::CREW_S;
+        let mut down = [false; 2];
+        for n in 0..2 {
+            let w = &mut self.wheels[n];
+            w.peak = if hot[n] { w.peak.max(e[n]) } else { w.peak };
+            if w.peak == 0.0 || e[n] < h.hot * Self::COLD {
+                *w = HotWheel::default();
+                continue;
+            }
+            // The plug: from its longest time at `hot` to its shortest at `fire`.
+            let k = ((w.peak - h.hot) / (h.fire - h.hot)).clamp(0.0, 1.0);
+            let s = h.plug_s[1] + (h.plug_s[0] - h.plug_s[1]) * k;
+            let was = w.plug;
+            w.plug += dt / s * if i.parked { Self::PARKED } else { 1.0 };
+            down[n] = was < 1.0 && w.plug >= 1.0;
+            w.soak_s = if e[n] >= h.fire { w.soak_s + dt } else { 0.0 };
+            // The airstream blows it out (inferred), the crew puts it out.
+            w.out |= w.fire && (crew || !i.on_ground);
+            w.fire = (w.fire || w.soak_s >= Self::SOAK_S) && !w.out && i.on_ground;
+        }
+        down
+    }
+
+    /// Each brake's energy, million ft-lb.
+    pub fn energy(&self) -> [f64; 2] {
+        self.joules.map(|j| j / MFLB)
+    }
+
+    /// The hot brakes, and the wheels on fire, [left, right].
+    pub fn hot(&self, h: &BrakeHeat) -> [bool; 2] {
+        self.energy().map(|e| e >= h.hot)
+    }
+    pub fn fire(&self) -> [bool; 2] {
+        self.wheels.map(|w| w.fire)
+    }
+
+    /// The braking left, 1…0: full to `limit_j` on both together, none at [`Brakes::GONE`] × it.
     pub fn left(&self, limit_j: f64) -> f64 {
-        (1.0 - (self.joules / limit_j - 1.0) / (Self::GONE - 1.0)).clamp(0.0, 1.0)
+        (1.0 - ((self.joules[0] + self.joules[1]) / limit_j - 1.0) / (Self::GONE - 1.0)).clamp(0.0, 1.0)
     }
+}
+
+/// The two brakes' energy limit of a jet with a [`BrakeHeat`], J.
+pub fn heat_limit(h: &BrakeHeat) -> f64 {
+    2.0 * h.max * MFLB
 }
 
 /// The brakes' energy limit, J: a stop from `l.brake_kt` at `ref_kg`.
@@ -329,12 +427,44 @@ mod tests {
     fn brakes_fade_and_cool() {
         let lim = brake_limit(&F16, 13_000.0);
         let mut b = Brakes::default();
-        b.step(lim, 1.0);
+        b.step([lim / 2.0; 2], 1.0);
         assert!((b.left(lim) - 1.0).abs() < 1e-9);
-        b.step(0.2 * lim, 1.0);
+        b.step([0.2 * lim, 0.0], 1.0);
         assert!(b.left(lim) < 0.3, "{}", b.left(lim));
-        b.step(0.0, 3_600.0);
+        b.step([0.0; 2], 3_600.0);
         assert_eq!(b.left(lim), 1.0);
+    }
+
+    /// Hot brakes let the tyre down in the TO's time, burn past the fire's energy, and the crew puts it out.
+    #[test]
+    fn hot_brakes_melt_the_plugs_and_burn() {
+        for id in ["f16", "f16i", "f35i", "f15i", "f15c"] {
+            let h = crate::airframe::get(id).unwrap().brake_heat.as_ref().unwrap();
+            let roll = Wheels { on_ground: true, ..Wheels::default() };
+            // The time to the left tyre's release and to its fire, from `e` million ft-lb.
+            let run = |e: f64, w: Wheels| {
+                let mut b = Brakes { joules: [e * MFLB, 0.0], ..Brakes::default() };
+                let (mut plug, mut fire, mut out) = (None, None, None);
+                for s in 0..3_600 {
+                    let down = b.heat(h, &w, 1.0);
+                    assert!(!down[1] && !b.fire()[1], "{id}: the cold brake");
+                    plug = plug.or(down[0].then_some(s));
+                    fire = fire.or(b.fire()[0].then_some(s));
+                    out = out.or((fire.is_some() && !b.fire()[0]).then_some(s));
+                    b.step([0.0; 2], 1.0);
+                }
+                (plug, fire, out)
+            };
+            assert_eq!(run(h.hot * 0.95, roll), (None, None, None), "{id}: a normal stop");
+            let (plug, fire, _) = run(h.fire * 0.97, roll);
+            assert!(
+                (h.plug_s[0] as i32..=h.plug_s[1] as i32).contains(&plug.unwrap()) && fire.is_none(),
+                "{id}: {plug:?}"
+            );
+            assert!(run(h.fire * 0.97, Wheels { parked: true, ..roll }).0 < plug, "{id}: the parking brake");
+            let (_, fire, out) = run(h.fire * 1.1, Wheels { still: true, ..roll });
+            assert_eq!((fire, out.map(|s| s > 60 && s < 120)), (Some(14), Some(true)), "{id}: {out:?}");
+        }
     }
 
     #[test]

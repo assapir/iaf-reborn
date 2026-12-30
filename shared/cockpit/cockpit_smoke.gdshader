@@ -2,11 +2,17 @@ shader_type canvas_item;
 // Smoke in the cockpit (iaf-flight ecs.rs): a drifting haze over the whole view, thinner in streaks until it is thick.
 uniform float smoke = 0.0;
 uniform vec3 tint : source_color = vec3(0.63);
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// In whole numbers: a sine's rounding differs between a cell and its neighbour on some GPUs, and the cells' edges show.
+float hash(ivec2 p) {
+	uint h = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
+	h = (h ^ (h >> 13u)) * 1274126177u;
+	return float((h ^ (h >> 16u)) & 65535u) / 65535.0;
+}
 float noise(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
+	ivec2 i = ivec2(floor(p));
+	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+	return mix(mix(hash(i), hash(i + ivec2(1, 0)), f.x), mix(hash(i + ivec2(0, 1)), hash(i + ivec2(1, 1)), f.x), f.y);
 }
 void fragment() {
 	vec2 p = UV * vec2(3.2, 1.8);

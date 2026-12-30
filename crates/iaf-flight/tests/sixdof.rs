@@ -285,6 +285,7 @@ const BRAKES: Controls = Controls {
     stores_roll: 0.0,
     stores_cd_asym: 0.0,
     wind: Vec3::ZERO,
+    wake_roll: 0.0,
     cat3_alpha: None,
     high_alpha: None,
 };
@@ -1879,6 +1880,26 @@ fn gear_tyres_and_brakes() {
     }
     println!("Barak, three stops from 140 kt: braking left {left:?}");
     assert!(left[0] == 1.0 && left[2] < 1.0, "{left:?}");
+    // Every jet, on the brakes from the 100 kt its aerodynamic braking ends at: cool at a landing's weight. A take-off
+    // aborted at 180 kt, heavy: a wheel burns.
+    for jet in jets::all().into_iter().chain([jets::baz()]) {
+        let run = |k: f64, kt: f64, ap: bool| {
+            let mut f = flight(jet.at_weight(k * jet.airframe.mass / iaf_flight::units::LB), 0.0, 0.0, false);
+            f.set_ap_flying(ap);
+            f.step(1.0 / 60.0);
+            let mut b = *f.body();
+            b.vel = Vec3::new(kt * KT, 0.0, 0.0);
+            f.set_body(b);
+            fly_for(&mut f, 60.0, |f| iaf_flight::Controls { brakes: true, throttle: 0.0, ..f.controls() });
+            f.limits()
+        };
+        let (landing, abort) = (run(1.0, 100.0, false), run(1.5, 180.0, false));
+        println!("{}: {:?} / {:?} million ft-lb", jet.name, landing.brake_energy, abort.brake_energy);
+        assert!(landing.brake_hot == [false; 2], "{}: {landing:?}", jet.name);
+        assert!(abort.wheel_fire.contains(&true), "{}: {abort:?}", jet.name);
+        let ap = run(1.5, 180.0, true);
+        assert!(ap.brake_hot == [false; 2] && ap.brakes_left == 1.0, "{}: an autopilot loop's {ap:?}", jet.name);
+    }
     let mut f = flight(barak, 300.0, 960.0 * KT, true);
     f.invulnerable = true;
     f.step(1.0 / 60.0);

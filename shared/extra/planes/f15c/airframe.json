@@ -36,7 +36,8 @@
     "unstable": {"mach": [0.5, 0.76]},
     "recovery": {"above": 60, "after_s": 0, "below": 30}
   },
-  "emergencies": { "overtemp": { "rpm": 65 }, "stall": { "rpm": 40 } },
+  "engine_stall": { "rpm": 40, "departed": { "aoa_deg": [-15, 50] } },
+  "emergencies": { "overtemp": { "rpm": 65 } },
   "gun_rounds": 940,
   "weapons": {
     "modern": "always",
@@ -52,6 +53,7 @@
   "notes": {
     "": "Modern IAF's F-15C Baz, a single-seater: the F-15 (type 110) with the F-15 switch on \"f15c\" (modern-iaf/sim_settings.gd set_jet). The 1998 game's Baz is the definition f15. TO 1F-15A-1's figures (page numbers in modern-iaf/docs/research/f15baz.md) where they are marked TO; the IAF's upgraded jet may differ.",
     "fm": "the flight-model type (iaf_flight::data_set TYPES / REAL) and the 6-DoF's jet (sixdof::jets::baz)",
+    "engine_stall.departed": "past 50 deg of angle of attack, for the control system's full pull reaches 46 deg under control (inferred); the rest the F-15I's",
     "sixdof": "Modern IAF's 6-DoF from its own data (modern-iaf/docs/flight-model.md §9.27)",
     "canopy_sound": "the F-15I's: the same clamshell canopy on a hydraulic actuator (TO p. 1-33)",
     "hyd_light_resets": "resetting MASTER CAUTION also resets the HYDRAULIC light (TO p. 1-22)",

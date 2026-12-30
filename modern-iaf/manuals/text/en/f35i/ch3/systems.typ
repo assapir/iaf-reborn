@@ -25,6 +25,13 @@ No public source gives the #jet.short's procedures for electrical or flight cont
   - Each surface runs on its own electric actuator, so hydraulic failures do not apply to this jet.
 ]
 
+=== Smoke in the cockpit <emergency-smoke>
+#state("part")
+
+#open-proc The pilot breathes through the mask, and #row("CABIN_PRESS") at DUMP lets the cockpit's air out (their use against smoke is inferred from the F-16's procedure).
+
+#in-sim[*A simulated smoke*, from the engine's air or electrical, fills the cockpit in about 25 seconds and hides more and more of the view. No light goes with it. #row("CABIN_PRESS") at DUMP #then[clears it in about 15 seconds]; do it below 25,000 ft. Smoke from the engine's air comes back when the switch leaves DUMP; electrical smoke has burnt out by then. The mask always gives pure oxygen, so the smoke does not reach you. All of it is inferred. #term("Not modelled"): a fire in the cockpit.]
+
 === Loss of the displays or of orientation <emergency-displays>
 #state("none")
 

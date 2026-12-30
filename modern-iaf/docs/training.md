@@ -1188,7 +1188,7 @@ checklist's score reads. A failure without a sign of its own when it comes (the 
 | attitude (`attitude`) | the F-15s | ATTITUDE, an X on the ADI format, no velocity vector | the attitude hold lets go, the present position goes on with the air data | the AHRS and the standby attitude indicator | p. 3-27[^raam-to]; TO 1F-15A-1 pp. 3-26, 3-27 |
 | air data (`air_data`, `pitot`) | the F-15s | the main instruments still with the gear's light and tone; or, with the probes blocked, every airspeed wrong | the HUD keeps the ladder and the heading (`air_data`) | the standby instruments; with the probes blocked, attitude and power | pp. 3-26, 3-27[^raam-to]; the probes the sim's own |
 | air inlet (`inlet_l`, `inlet_r`) | the F-15s | L or R INLET (the Ra'am's with ENGINE) | less thrust above Mach 1.0; a stall with the throttle under MIL there | the INLET RAMP switch at EMERG, below Mach 1.0 | p. 3-17[^raam-to]; TO 1F-15A-1 p. 3-14 |
-| smoke (`smoke_oil`, `smoke_electrical`) | the F-15s | a haze that fills the cockpit | the view gone, then the crew | 100 % oxygen, the emergency vent or the canopy jettisoned | p. 3-19[^raam-to]; TO 1F-15A-1 p. 3-18 |
+| smoke (`smoke_oil`, `smoke_electrical`) | all | a haze that fills the cockpit | the view gone, then the crew | the F-15s: 100 % oxygen, the emergency vent or the canopy jettisoned; the F-16s: 100 % and EMER, AIR SOURCE at RAM or the canopy; the F-35I: CABIN PRESS at DUMP (flight-model.md §9.29) | p. 3-19[^raam-to]; TO 1F-15A-1 p. 3-18; T.O. GR1F-16CJ-1 p. 3-131[^haf3]; the F-35I's: inferred |
 | standby gains (`standby_gains`) | the F-16s, the F-35I | STBY GAINS and the FLCS light, STBY GAIN and FLCS ADC FAIL on the fault list, FLCS FAULT (the F-35I: FCS DEGD) | the flight controls take fixed gains, those of sea level at 600 kt with the gear handle up and 230 kt with it down, the leading-edge flaps at 0° and 15° | 1 g, AOA 12° or less, 240 to 650 kt with the gear up, FLCS RESET, land as soon as practical | p. 3-108[^haf3]; the F-35I's: inferred |
 
 Not modelled: a reset that brings a generator back or leaves the standby gains (ELEC CAUTION RESET and FLCS RESET
@@ -1320,17 +1320,17 @@ comes from; null for an item of the whole flight), the debrief's pin; `comment`,
 An item without its measure here reads as not flown (Unsatisfactory): a phase adds its items' measures with its
 lessons.
 
-**The card in a lesson** (`card.gd`): the jet's card holds only the items the mission's `checklist` asks for, with
-its sections' read-only items; a section with none is left out. A lesson that asks for no item of an airborne
-section is flown on the ground: its `landed` sections (the shutdown) open on the ground with the jet stopped within
-30 m of the spot it started from, and in a lesson with a `runway` (a taxi out and back) only once it has left the
-spot. A card item with `"lesson": true` (the night lighting: the F-16s' and the F-15I's `interior_lights`, the F-35I's
-`hmd_night`; the F-15I's power-down, `gen_off`)
-is only on a lesson's card that asks for it; elsewhere, and in the manuals, it is left out. The throttle to OFF with
-the engine running is the shutdown a lesson teaches when its card holds `throttle_off`: its `checklist` names it, or
-it names no item and flies the whole card (phases 2 on) (`Watch::step_fault`):
-no fault while the card's item to do now is `throttle_off`, so the lesson goes on. After an engine fire one cut-off on
-the ground is no fault either, in any training mission: the EMERGENCY tab asks for it. Any other cut-off fails the mission (§7.2).
+**The card in a lesson** (`card.gd`): the jet's card holds only the items the mission's `checklist` asks for, with its
+sections' read-only items; a section with none is left out. A lesson that asks for no item of an airborne section is
+flown on the ground: its `landed` sections (the shutdown) open on the ground with the jet stopped within 30 m of the
+spot it started from, and in a lesson with a `runway` (a taxi out and back) only once it has left the spot. A card item
+with `"lesson": true` (the night lighting: the F-16s' and the F-15I's `interior_lights`, the F-35I's `hmd_night`; the
+F-15I's power-down, `gen_off`) is only on a lesson's card that asks for it; elsewhere, and in the manuals, it is left
+out. The throttle to OFF with the engine running is the shutdown a lesson teaches when its card holds `throttle_off`:
+its `checklist` names it, or it names no item and flies the whole card (phases 2 on) (`Watch::step_fault`): no fault
+while the card's item to do now is `throttle_off`, so the lesson goes on. After an engine fire or a wheel fire one
+cut-off on the ground is no fault either, in any training mission, nor is a stalled engine's anywhere: the EMERGENCY tab
+asks for them. Any other cut-off fails the mission (§7.2).
 
 **The power off too early.** A lesson that ends dark names in its `end`, beside `power_off`, a step that comes late in
 it (the radio check, the alignment, the jet moved and parked again). The power off before that step ends nothing: the

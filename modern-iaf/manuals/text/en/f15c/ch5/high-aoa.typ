@@ -51,8 +51,9 @@ A violent out-of-control manoeuvre can stall an engine so that it must be shut d
   - *The stall.* No limiter holds the jet when you fly by hand. With the stick fully back the angle of attack settles near 45 units. The buffet shakes the view from 18 units, up to 23; stores bring it on earlier and make it stronger. Above 30 units the wings rock and the stick rolls the jet less.
   - *Departures* start as described above: a sideslip between 40 and 44 units at Mach 0.50 to 0.76, a heavy wing, or full sideways stick after a departure with the stick not fully back.
   - *Spins.* The oscillatory, flat and inverted spins fly and recover as in the table. A flat spin takes full stick into the spin: about 2½ turns, 11 seconds and 3,700 ft. The spin recovery mode gives full aileron at any fore and aft position above 60° a second of yaw, until it is below 30°.
+  - *The engines.* Out of control in afterburner for 3 seconds #then[an engine stalls: bangs, and no thrust from it.] Bring the throttles back to military power, then to IDLE (@emergency-stall). At military power or below they do not stall. The 3 seconds and the angles are inferred.
   - *The autopilot* keeps the angle of attack below 25.2° (inferred). In 1~g flight at that angle, power off and flaps up, the jet flies at 135 kt at 45,000 lb.
   - *Warning tones.* With the gear down a high tone beeps from 30 units, faster as the angle grows. With the gear up a lower tone beeps from 30° a second of yaw, at its fastest at 60°.
   - *Inferred.* The moments that produce the spins, the strength of the buffet, and the gauge's units in degrees.
-  - #term("Not modelled"): autorolls, the low-rate spin, an engine stall in a departure.
+  - #term("Not modelled"): autorolls, the low-rate spin.
 ]

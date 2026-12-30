@@ -33,4 +33,6 @@ A jet that stands for long with the engine running in icing weather has its inta
 
 With the brakes lost on the ground the pilot lowers the hook: it is the signal to the ground crew#afi[paragraph 3.2.6]. A jet stopped with hot brakes goes to the airfield's hot-brake area#afi[paragraph 7.3.2]. The steps in the cockpit are open.
 
-#in-sim[Damage to the brakes #then[shows BRAKES FAIL; #key("Wheel brakes (hold)") and the keys for the speedbrakes do nothing.] #row("PARK_BRAKE") still holds the wheels. #row("HOOK") moves only.]
+#in-sim[Damage to the brakes #then[shows BRAKES FAIL; #key("Wheel brakes (hold)") and the keys for the speedbrakes do nothing.] #row("PARK_BRAKE") still holds the wheels. #row("HOOK") moves only.
+
+*Hot brakes.* After a long, heavy or fast stop #then[the ground crew says "your brakes are smoking" and the wheel smokes;] 3 to 15 minutes later #then[the tyre may go down with a bang], sooner with #row("PARK_BRAKE") set. Hotter still #then[the wheel burns, and the ground crew says so.] Stop at once: the fire crew puts it out in about 90 seconds. Then shut down. No light shows a hot brake (inferred), and the figures are the F-16's by the jet's weight (inferred).]
