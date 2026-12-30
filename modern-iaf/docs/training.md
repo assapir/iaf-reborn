@@ -834,7 +834,7 @@ it:
 | `set` | each control is at its position (or within `[lo, hi]`) |
 | `test` | each control has been at its test position (a held test switch's moment: `cockpit3d_controls.gd` `moved`) |
 | `lamp_off` | that cockpit lamp is dark (MASTER CAUTION, CANOPY, ENGINE) |
-| `switch` | the flight model's switch is at its value, for one with no control in the cockpit model (the F-15s' seat safety lever, `seat_arm`) |
+| `switch` | the flight model's switch is at its value, whether a key or a click moved it (the F-15s' seat safety lever, `seat_arm`) |
 | `state` | the flight state's values (the generators' power, the engine running, the F-35I's self test) |
 | `gear` | the gear handle up or down |
 | `throttle_off` | the throttle at OFF |

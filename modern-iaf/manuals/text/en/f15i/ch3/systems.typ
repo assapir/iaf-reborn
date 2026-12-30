@@ -147,7 +147,7 @@ With a hydraulic or electrical failure the air closes the speed brake. If it wil
 #in-sim[
   - *A simulated central computer failure* #then[the left #term("MPD") shows the air-to-air radar, the MPCD the ADI and the right MPD the TEWS (@displays); the HUD draws its back-up mode (@hud).] Fly by the standby instruments and press #row("CC_RESET") after 30 seconds (inferred): the computer starts again.
   - *A simulated attitude failure* #then[the ATTITUDE caution, an X on the ADI format, OFF beside INS, and no velocity vector on the HUD.] The attitude, the heading and the HUD's ladder come from the AHRS, and the present position goes on with the air data (A/D, @navigation). The attitude hold lets go.
-  - *A simulated air data computer failure* #then[the main airspeed indicator, the altimeter and the vertical speed indicator stand still with their OFF flags, the gear handle's light and tone come on, and the HUD keeps the ladder and the heading scale.] The standby instruments are right.
+  - *A simulated air data computer failure* #then[the vertical speed indicator stands still, it and the angle-of-attack indicator show their OFF flags, the gear handle's light and tone come on, and the HUD keeps the ladder and the heading scale.] The standby instruments are right.
   - *Simulated blocked pitot probes* #then[every airspeed goes on as if the pressure had not changed: too high in a climb, too low in a descent.] Fly attitude and power (the failure's form is inferred).
   - A hit can take the instruments or the HUD.
   - *#term("Not modelled").* The effect on the inlets, the cabin air and the altitude hold's own error.

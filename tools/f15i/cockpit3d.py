@@ -211,6 +211,7 @@ class Mats(f35.Mats):
         self.pickle = m("pickle_red", (0.42, 0.012, 0.010), roughness=0.45)  # the grip's red buttons (a Baz's photos of 2005)
         self.bow_seal = m("bow_seal", (0.30, 0.28, 0.23), roughness=0.8)  # the canopy's front seal: P4's pale beige
         self.bow_print = m("bow_print", (0.35, 0.35, 0.33), roughness=0.6)  # the compass card's and READY's white print
+        self.flag = m("flag_red", (0.60, 0.075, 0.035), roughness=0.6)  # the instruments' OFF flags (P1's standby attitude)
         self.bow_black = m("bow_black", (0.014, 0.014, 0.014), roughness=0.8)  # the frame's parts: black in P4
         self.bow_mirror = m("bow_mirror", (0.8, 0.8, 0.8), metallic=1.0, roughness=0.1)  # the game's: bow_mirror.gdshader
         # unlit: a tenth of the lit colour; the engine fire lights near black (P1: their unlit lenses read 18-25)
@@ -325,6 +326,36 @@ def needle(node, m, r, mats, prop, factor=0.0, offset=0.0, table=None, ticks=12,
     else:
         rec.update(factor=factor, offset=offset)
     anim(node, parts, m @ Vector((0, 0, 0.0145 if case else 0.0025)), [rec])
+
+
+def off_flag(node, m, prop, mats, at=(0, 0), size=(0, 0), turn=0, z=0.0024, word=None, mat=None, outline=None):
+    """An instrument's flag on the face `m`: a bar of `size` at `at` (m) turned `turn` degrees, or the shape `outline`, `word`
+    printed on it in black; in view while `prop` is 1, else behind the face."""
+    name, mat = node + "_flag", mat or mats.flag
+    if outline:
+        f35.prism(name, outline, m, z - 0.0002, z + 0.0002, mat)
+    else:
+        f35.placed(m, lambda: kit.box(name, (*at, z), (*size, 0.0004), mat, rot=(0, 0, turn), bevel=0))
+    p = [bpy.data.objects[name]]
+    if word:
+        bpy.context.view_layer.update()
+        p.append(printed(lambda u, v: m @ Matrix.Translation((at[0] + u, at[1] - v, z + 0.0002)), 0, 0, word, size[1] * 0.62,
+                         mats.bow_black, node + "_word", off=0.0001))
+    anim(node + "_FLAG", p, m @ Vector((*at, z)), [{"prop": prop, "type": "translate", "axis": face_axis(m, (0, 0, 1)),
+                                                    "table": [[0, -0.006 / PRESENT_SCALE], [1, 0]]}])
+
+
+def cage_knob(at, mats):
+    """The standby attitude indicator's knob on a stem at its case's lower right corner, pulled to cage the gyro and held
+    out (FO-3 and FO-2 give its place, P1 and the Baz's photos of 2005 its shape; its 10 mm of travel is inferred)."""
+    node = "SBY_CAGE"
+    f35.placed(at, lambda: (kit.cyl("m_" + node, (0, 0, 0.0025), 0.0062, 0.005, mats.dial, rot=(0, 0, 0), verts=24),
+                            kit.cyl(f"c_{node}_stem", (0, 0, 0.008), 0.0021, 0.020, mats.alu, rot=(0, 0, 0), verts=12),
+                            kit.cyl(f"c_{node}_rim", (0, 0, 0.0190), 0.0056, 0.008, mats.gear_knob, rot=(0, 0, 0), verts=24),
+                            kit.cyl(f"c_{node}_face", (0, 0, 0.0231), 0.0038, 0.0006, mats.dial, rot=(0, 0, 0), verts=20),
+                            kit.cyl(f"c_{node}_screw", (0, 0, 0.0234), 0.0016, 0.0006, mats.alu, rot=(0, 0, 0), verts=12)))
+    f35.put_push(node, at, mats, "f15/standby/cage", travel=0.010, pull=True,
+                 parts=[f"c_{node}_{k}" for k in ("stem", "rim", "face", "screw")])
 
 
 def screen(name, m, w, h, mat):
@@ -517,12 +548,20 @@ def main_panel(mats):
                   [700, 323], [800, 339]], case=False)
     needle("ALT", fo3(396, 960, 0.012, "L"), 30 * px, mats, "instrumentation/altimeter/indicated-altitude-ft",
            factor=0.36, case=False)
+    # Their OFF flags in the windows FO-3 draws; the standby attitude's red crescent as P1 shows it.
+    off_flag("AOA", fo3(232, 1038, 0.012, "L"), "f15/flag/adc", mats, (-13.2 * px, 0), (11 * px, 4.2 * px), z=0.0014, word="OFF")
+    off_flag("VVI", fo3(312, 1038, 0.012, "L"), "f15/flag/adc", mats, (0, -12.5 * px), (11 * px, 4.2 * px), z=0.0014, word="OFF")
     needle("AOA", fo3(232, 1038, 0.012, "L"), 30 * px, mats, "fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated",
            table=[[0, 263], [10, 182], [20, 100], [30, 30], [40, -31], [45, -60]], case=False)
     needle("VVI", fo3(312, 1038, 0.012, "L"), 30 * px, mats, "f16/avionics/vvi-indicated-speed-fps",
            table=[[-100, 88], [-66.7, 122], [-33.3, 162], [-16.7, 200], [-8.33, 236], [0, 270], [8.33, 304],
                   [16.7, 340], [33.3, 378], [66.7, 418], [100, 452]], case=False)  # 1000 ft/min = 16.7 ft/s
-    adi(fo3(308, 962, 0.012, "L"), 34 * px, mats, case=False)
+    at, rad = fo3(308, 962, 0.012, "L"), 34 * px
+    adi(at, rad, mats, case=False)
+    turns = [math.radians(a) for a in np.linspace(252, 322, 12)]
+    off_flag("SBY_ADI", at, "f15/standby/flag", mats, z=0.0045,
+             outline=[(k * rad * math.sin(a), k * rad * math.cos(a)) for k, way in ((0.74, 1), (0.52, -1)) for a in turns[::way]])
+    cage_knob(at @ Matrix.Translation((27 * px, -26 * px, 0)), mats)
     # The round gauges' glasses, over their needles, as wide as the dials (build.py ROUND, DISCS).
     for name, x, y, r, g, d in (("ASI", 234.5, 961, 24.8, "L", 0.012), ("ALT", 396, 960, 31, "L", 0.012), ("AOA", 232, 1038, 27, "L", 0.012),
                                 ("VVI", 312, 1038, 29.9, "L", 0.012), ("ADI", 308, 962, 27, "L", 0.0155), ("CLOCK", 734, 960, 32.7, "R", 0.012),
@@ -662,6 +701,11 @@ def main_panel(mats):
         x, y = ((128, 1115), (112, 1129), (144, 1129))[k]  # FO-3's three light boxes, each with its word
         lamp(f"lamp_{key}_0", fo3(x, y, 0.004, "L"), 22 * px, 13 * px, mats, key, "green")
         lens_print(f"lamp_{key}_0", ("NOSE", "LEFT", "RIGHT")[k], 4.5 * px, mats, fo3(x, y, 0.004, "L"))
+    # The gear warning's silence button over its words: a low black button in a white ring (150817-F-IO108-010; FO-3's place).
+    m = fo3(156.5, 1155, 0.004, "L")
+    f35.placed(m, lambda: (kit.cyl("m_TONE_SIL", (0, 0, 0.0005), 0.0045, 0.0010, mats.needle, rot=(0, 0, 0), verts=24),
+                           kit.cyl("c_TONE_SIL", (0, 0, 0.0015), 0.0036, 0.0026, mats.hat, rot=(0, 0, 0), verts=24)))
+    f35.put_push("TONE_SIL", m, mats, "f15i/tone-sil", travel=0.0012, parts=["c_TONE_SIL"])
     f35.put_toggle("PITCH_RATIO", fo3(192, 1180, 0.004, "L"), mats, "f15i/pitch-ratio", modelled=1.0)
     # The left knee panel: the arresting hook switch (item 36), the emergency landing gear handle (39).
     f35.put_toggle("HOOK", fo3(380, 1291, 0.004, "WL"), mats, "f15i/hook", modelled=0.0)
@@ -1858,6 +1902,49 @@ def tub(mats):
                   [(s * 0.2375, 0.4765 + 0.080 * u, -0.752 + 0.102 * v) for u, v in arch], ref=(1, 0, 0))
         kit.sweep(f"ejectm_web{s}", mats.knob, [(0.076 * u, 0.098 * v) for u, v in arch],
                   [(s * 0.2375 - 0.0095, 0.4765, -0.752), (s * 0.2375 + 0.0095, 0.4765, -0.752)], ref=(0, 1, 0))
+    seat_lever(mats)
+
+
+SEAT_LEVER = (-0.2355, 0.383, -0.7175)  # the safety lever's hinge, on the shell's hinge pin aft of the left handle
+SEAT_LOCKED, SEAT_ARMED = 60.0, 175.4  # its angle up from straight ahead: leaning on the handle; flat on the seat's rail
+
+
+def seat_lever(mats):
+    """The ejection controls' safety lever just aft of the left handle (TO 1F-15A-1 / 1F-15E-1 "Ejection Controls Safety
+    Lever", FO-8; the Baz's photos of 2005 and the USAF's 150817-F-IO108-010): up and forward it locks the handles and
+    shows its yellow and black placard; aft and down they are armed and its other face shows the black and white one
+    (its words and colours are the TO's, its layout the locked one's: inferred)."""
+    node, (x, y, z) = "SEAT_SAFETY", SEAT_LEVER
+    a = math.radians(SEAT_LOCKED)
+    d, n = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
+    frame = lambda up, out: Matrix(((1, 0, 0, x), (0, up.y, out.y, y), (0, up.z, out.z, z), (0, 0, 0, 1)))
+    m = frame(d, n)  # x right, y along the lever, z off its locked face
+    wide, y0, y1, low, top = 0.025, 0.012, 0.080, -0.004, 0.008
+    mid, long, parts = (y0 + y1) / 2, y1 - y0, []
+    f35.placed(m, lambda: parts.extend([
+        kit.box(f"c_{node}_body", (0, mid, (low + top) / 2), (wide, long, top - low), mats.knob, bevel=0.0015),
+        kit.box(f"c_{node}_stem", (0, y0 / 2 + 0.001, 0.002), (wide * 0.55, y0 + 0.004, 0.008), mats.knob, bevel=0.001),
+        kit.box(f"c_{node}_edge", (wide / 2, mid, top - 0.0012), (0.0010, long - 0.004, 0.0012), mats.alu, bevel=0),
+        kit.cyl(f"c_{node}_pin", (0, 0, 0), 0.0030, wide * 0.95, mats.alu, rot=(0, 90, 0), verts=12)]))
+    for tag, face, pale, word in (("locked", m @ Matrix.Translation((0, mid, top)), mats.yellow, "LOCKED"),
+                                  ("armed", frame(-d, -n) @ Matrix.Translation((0, -mid, -low)), mats.needle, "ARMED")):
+        w, h = wide - 0.005, long - 0.008
+        f35.placed(face, lambda: parts.extend([
+            kit.box(f"c_{node}_{tag}", (0, 0, 0.0002), (w, h, 0.0006), pale, bevel=0),
+            kit.box(f"c_{node}_{tag}_strip", (0, 0, 0.0004), (w * 0.32, h - 0.001, 0.0006), mats.bow_black, bevel=0)]))
+        step = h / 9
+        for s in (-1, 1):
+            for k in range(9):
+                c = (s * w * 0.33, (k - 4) * step)
+                f35.prism(f"c_{node}_{tag}_{s}_{k}", [(c[0] + u * w * 0.16, c[1] + v * step * 0.46) for u, v in ((0, 1), (1, 0), (0, -1), (-1, 0))],
+                          face, 0.0004, 0.0007, mats.bow_black)
+                parts.append(bpy.data.objects[f"c_{node}_{tag}_{s}_{k}"])
+        bpy.context.view_layer.update()
+        parts.append(printed(lambda u, v, face=face: face @ Matrix.Translation((u, -v, 0.0007)), 0, 0, "EJECTION CONTROLS " + word,
+                             0.0030, mats.needle, f"c_{node}_{tag}_print", rot=-90, off=0.0001, reach=0.004))
+    f35.reg(node, [o.name for o in parts], (x, y, z),
+            [{"centre": [0, 0, 0], "axis": [1.0, 0.0, 0.0], "factor": SEAT_ARMED - SEAT_LOCKED, "offset": 0.0}],
+            {"prop": "f15/seat/armed", "mode": "cycle", "min": 0.0, "max": 1.0, "step": 1.0, "wrap": True, "modelled": 0.0})
 
 
 def console_legends():
@@ -1897,9 +1984,11 @@ HEEL = [(0.28, -0.956), (0.48, -0.956), (0.690, -0.932), (0.730, -0.928), (0.965
 CUSHION_CUT = (0.085, 0.285)  # the cushion's cut-out (half width, back edge y): 1 cm clear of the stick over its whole travel
 DAMPER = False  # the damper in the right footwell (the Baz's; the Ra'am's right knee panel is in its place)
 WINGS = ()  # the panel's side plates down to the consoles' forward ends, the right one's outline (the Baz's: tools/f15c)
-# The shell's faces the game leaves out, by their centres (x, y, z m about the eye, from .. to): its seat pan under
+# The shell's faces the game leaves out, by their centres (boxes, x, y, z m about the eye, from .. to): its seat pan under
 # the cushion, whose own cut-out ends 1 cm ahead of the stick's column; the pan's front edge stays. well() lines the opening.
-SHELL_CUT = ((-0.190, 0.130, -0.862), (0.190, 0.478, -0.740))
+# And its own still safety lever ("EJECTION CONTROLS ACTIVATED"), where seat_lever's moves.
+LEVER_CUT = ((-0.254, 0.300, -0.7248), (-0.222, 0.3815, -0.700))
+SHELL_CUT = (((-0.190, 0.130, -0.862), (0.190, 0.478, -0.740)), LEVER_CUT)
 MODEL_K = Matrix.Translation(Vector((EYE_G[0], -EYE_G[2], EYE_G[1]))) @ Matrix.Scale(1.0 / PRESENT_SCALE, 4)
 
 
@@ -2048,12 +2137,11 @@ def bake_fill(objs):
             o.matrix_world = k @ o.matrix_world
     if SHELL_CUT:  # as the game leaves them out (cockpit3d.gd _cut_shell)
         bpy.context.view_layer.update()
-        lo, hi = SHELL_CUT
         for o in (o for o in walls_ if o.type == "MESH"):
             to = MODEL_K.inverted() @ o.matrix_world
             bm = bmesh.new()
             bm.from_mesh(o.data)
-            inside = [f for f in bm.faces if all(a <= v <= b for a, v, b in zip(lo, to @ f.calc_center_median(), hi))]
+            inside = [f for f in bm.faces if any(all(a <= v <= b for a, v, b in zip(lo, to @ f.calc_center_median(), hi)) for lo, hi in SHELL_CUT)]
             bmesh.ops.delete(bm, geom=inside, context='FACES')
             bm.to_mesh(o.data)
             bm.free()
@@ -2369,9 +2457,9 @@ def export(out):
                                      [1.0, THROTTLE_AB / PRESENT_SCALE]]}]
                    for node, side in (("throttle", "r"), ("throttle_l", "l"))}}}
     if SHELL_CUT:
-        ex, ey, ez = EYE_G  # the box in the shell's frame (glTF)
-        (x0, y0, z0), (x1, y1, z1) = SHELL_CUT
-        meta["shell_cut"] = [[round(v, 4) for v in (ex + x0, ey + z0, ez - y1)], [round(v, 4) for v in (ex + x1, ey + z1, ez - y0)]]
+        ex, ey, ez = EYE_G  # the boxes in the shell's frame (glTF)
+        meta["shell_cut"] = [[round(v, 4) for v in at] for (x0, y0, z0), (x1, y1, z1) in SHELL_CUT
+                             for at in ((ex + x0, ey + z0, ez - y1), (ex + x1, ey + z1, ez - y0))]
     for node, (parts, pivot, recs) in ANIMS.items():
         meta["animations"][node] = recs
     # The grips' switches and the key commands that press them (keys.json `press`: [command] or [command, p1]); the

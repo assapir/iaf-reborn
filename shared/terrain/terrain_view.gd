@@ -92,8 +92,8 @@ const JET_SWITCHES := [
 	["cc_reset", "", []],  # the F-15s' central computer
 	["ramp_l", "L INLET RAMP ", ["AUTO", "EMERG"]],
 	["ramp_r", "R INLET RAMP ", ["AUTO", "EMERG"]],
-	["seat_arm", "Seat safety lever ", ["LOCKED", "ARMED"]],  # the F-15s' (their models have no lever: keys only)
-	["sby_cage", "", []],  # their standby attitude's knob, held out
+	["seat_arm", "Seat safety lever ", ["LOCKED", "ARMED"]],  # the F-15s' (SEAT_SAFETY)
+	["sby_cage", "", []],  # their standby attitude's knob, held out (SBY_CAGE)
 ]
 ## Modern IAF (Settings.origin_moves): when the shift reaches ORIGIN_M on X or Z, the scene frame's origin moves by it
 ## (_move_origin): every kept position less the shift, so the sim's positions stay within ORIGIN_M + REBASE_M of the

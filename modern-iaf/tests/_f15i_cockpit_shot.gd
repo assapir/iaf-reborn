@@ -11,8 +11,11 @@
 #   - ahead, up, down, the consoles, the throttles and the stick, the right wall;
 #   - throttle, handles, panel_l, panel_r: close on the throttle grips, the handles on the left, the consoles' panels;
 #   - arch, arch_l, arch_r: the windscreen's arch and the canopy's front frame with its parts, close and to each side;
+#   - seat, standby, gear: close on the left ejection handle and its safety lever, the standby instruments, the gear
+#     panel;
 #   - "rear": the rear cockpit past the seat;
 #   - the intake and the wings either side, past the seat's head box (the exterior's cockpit cut).
+# SHOT_COLD=1: every view of the cold jet (*_cold.png): no power, the instruments' flags in view, the seat LOCKED.
 # SHOT_PROBE=1: the main panel's light terms printed and knocked out one by one (_probe).
 # SHOT_ONLY=<name>[,<name>…]: only those. Night: pass `-- --hour 22` (files *_night.png).
 # SHOT_SCRAMBLE=<s>: that long into the Scramble, which starts in the air with enemies, not the start on the ground.
@@ -56,6 +59,9 @@ const VIEWS := [
 	["panel_l", -42.0, -42.0, 40.0],
 	["panel_r", 46.0, -44.0, 40.0],
 	["stick", 0.0, -55.0, 70.0],
+	["seat", -36.0, -56.0, 34.0],
+	["standby", -14.0, -21.0, 16.0],
+	["gear", -27.0, -27.0, 20.0],
 	["wall_r", 85.0, -30.0, 0.0],
 	["displays", 0.0, -24.0, 42.0],
 	["ufc", 0.0, -4.0, 30.0],
@@ -93,6 +99,9 @@ func run() -> void:
 	var only := OS.get_environment("SHOT_ONLY").split(",", false)
 	var s := settings()
 	var mpd := OS.get_environment("SHOT_MPD")
+	var cold := OS.get_environment("SHOT_COLD") != ""
+	if cold:
+		night += "_cold"
 	var scramble := float(OS.get_environment("SHOT_SCRAMBLE"))
 	var fc := {"flight": 2, "area": "Ramon", "home": "Hatzerim", "seed": 7, "start": "air"}
 	if OS.get_environment("SHOT_SEED") != "":
@@ -135,13 +144,13 @@ func run() -> void:
 				tv, tv.world_to_scene(tv.weapons.own().pos), deg_to_rad(float(OS.get_environment("SHOT_HEADING")))
 			)
 			await fly(tv, 3.0)
-	else:
+	elif not cold:
 		tv._press([200, 0, 0])  # Start engine: the whole start, the displays powered
 		Engine.time_scale = 8.0
 		await fly(tv, 90.0)
 	Engine.time_scale = 1.0
 	await fly(tv, 1.0)
-	check(tv.cockpit.power == 2, "powered after the start (%s)" % tv.cockpit.power)
+	check(cold or tv.cockpit.power == 2, "powered after the start (%s)" % tv.cockpit.power)
 	if mpd != "" and tv.cockpit.mpd != null:
 		tv.cockpit.mpd.set_master(3)  # INST: the A/A radar, the ADI, the HSI
 		if mpd == "menu":
@@ -188,7 +197,8 @@ func run() -> void:
 			await _shot(tv, v, dir, night)
 	if OS.get_environment("SHOT_PROBE") != "":
 		await _probe(tv, dir)
-	await _gens(tv)
+	if not cold:
+		await _gens(tv)
 
 
 func _face(tv: Node, dist: float) -> void:

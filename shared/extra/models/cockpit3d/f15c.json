@@ -997,6 +997,48 @@
     "offset": 15.0
    }
   ],
+  "ASI_FLAG": [
+   {
+    "prop": "f15/flag/adc",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ],
+  "MACH_FLAG": [
+   {
+    "prop": "f15/flag/adc",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ],
   "ASI": [
    {
     "prop": "f15c/main-ias-kt",
@@ -1058,6 +1100,27 @@
     ]
    }
   ],
+  "ALT_FLAG": [
+   {
+    "prop": "f15/flag/adc",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ],
   "ALT": [
    {
     "prop": "f15c/main-alt-ft",
@@ -1072,6 +1135,27 @@
      0.0,
      -0.0,
      -1.0
+    ]
+   }
+  ],
+  "AOA_FLAG": [
+   {
+    "prop": "f15c/hsi/flag",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
     ]
    }
   ],
@@ -1130,6 +1214,27 @@
      0.0,
      -0.0,
      -1.0
+    ]
+   }
+  ],
+  "VVI_FLAG": [
+   {
+    "prop": "f15/flag/adc",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
     ]
    }
   ],
@@ -2209,6 +2314,19 @@
      0.89337
     ],
     "factor": 0.01,
+    "offset": 0.0
+   }
+  ],
+  "SBY_CAGE": [
+   {
+    "prop": "f15/standby/cage",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "factor": 0.005,
     "offset": 0.0
    }
   ],
@@ -5516,6 +5634,23 @@
     "offset": 0.0
    }
   ],
+  "SEAT_SAFETY": [
+   {
+    "prop": "f15/seat/armed",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "factor": 115.4,
+    "offset": 0.0
+   }
+  ],
   "lamp_master_caution_0": [
    {
     "type": "translate",
@@ -5582,6 +5717,18 @@
    }
   ]
  },
+ "shell_cut": [
+  [
+   -0.254,
+   0.4275,
+   -5.7378
+  ],
+  [
+   -0.222,
+   0.4523,
+   -5.6563
+  ]
+ ],
  "hotas": {
   "hotas_mic": {
    "prop": "f15i/hotas/mic",
@@ -5994,6 +6141,13 @@
    "max": 1.0,
    "step": 1.0,
    "wrap": true,
+   "modelled": 0.0
+  },
+  "SBY_CAGE": {
+   "prop": "f15/standby/cage",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
    "modelled": 0.0
   },
   "BAZ_HSI_HDG": {
@@ -7629,6 +7783,15 @@
   },
   "CANOPY": {
    "prop": "f15i/canopy",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "SEAT_SAFETY": {
+   "prop": "f15/seat/armed",
    "mode": "cycle",
    "min": 0.0,
    "max": 1.0,

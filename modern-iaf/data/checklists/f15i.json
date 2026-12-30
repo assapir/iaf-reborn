@@ -55,7 +55,7 @@
 ]},
 {"id": "before_takeoff", "en": "BEFORE TAKEOFF", "he": "לפני המראה", "items": [
   {"id": "harness", "en": "Harness – check", "he": "רתמות – בדיקה"},
-  {"id": "seat_arm", "en": "Ejection controls safety lever – ARMED", "he": "ידית הנצירה של כיסא המפלט – ‏ARMED", "how": {"en": "the Seat safety lever key; at LOCKED the ejection handles do nothing", "he": "מקש ידית הנצירה; במצב LOCKED ידיות הנטישה אינן פועלות"}, "check": {"switch": {"seat_arm": 1}}, "key": 325},
+  {"id": "seat_arm", "en": "Ejection controls safety lever – ARMED", "he": "ידית הנצירה של כיסא המפלט – ‏ARMED", "how": {"en": "the lever behind the left ejection handle, or its key; at LOCKED the ejection handles do nothing", "he": "הידית שמאחורי ידית הנטישה השמאלית, או המקש שלה; במצב LOCKED ידיות הנטישה אינן פועלות"}, "check": {"switch": {"seat_arm": 1}}, "control": ["SEAT_SAFETY"], "key": 325},
   {"id": "flight_controls_free", "en": "Flight controls – check free", "he": "היגוי – בדיקה, תנועה חופשית"},
   {"id": "flaps_down", "en": "FLAP – DN", "he": "FLAP – ‏DN", "check": {"set": {"FLAP": 1}}, "control": ["FLAP"], "key": 19},
   {"id": "trim_check", "en": "T/O trim – check", "he": "קיזוז ההמראה – בדיקה"},
@@ -76,7 +76,7 @@
   {"id": "flaps_ldg", "en": "FLAP – DN", "he": "FLAP – ‏DN", "check": {"set": {"FLAP": 1}}, "control": ["FLAP"], "key": 19}
 ]},
 {"id": "after_landing", "en": "AFTER LANDING", "he": "אחרי נחיתה", "when": "landed", "items": [
-  {"id": "seat_safe", "en": "Ejection controls safety lever – LOCKED", "he": "ידית הנצירה של כיסא המפלט – ‏LOCKED", "how": {"en": "the Seat safety lever key; at LOCKED the ejection handles do nothing", "he": "מקש ידית הנצירה; במצב LOCKED ידיות הנטישה אינן פועלות"}, "check": {"switch": {"seat_arm": 0}}, "key": 325},
+  {"id": "seat_safe", "en": "Ejection controls safety lever – LOCKED", "he": "ידית הנצירה של כיסא המפלט – ‏LOCKED", "how": {"en": "the lever behind the left ejection handle, or its key; at LOCKED the ejection handles do nothing", "he": "הידית שמאחורי ידית הנטישה השמאלית, או המקש שלה; במצב LOCKED ידיות הנטישה אינן פועלות"}, "check": {"switch": {"seat_arm": 0}}, "control": ["SEAT_SAFETY"], "key": 325},
   {"id": "sensors_stby", "en": "RADAR – STBY; TF RADAR – OFF", "he": "RADAR – ‏STBY; ‏TF RADAR – ‏OFF", "where": {"en": "SENSOR panel, left console", "he": "לוח SENSOR, הקונסולה השמאלית"}, "check": {"set": {"RADAR": 0.5, "TF_RADAR": 0}}, "control": ["RADAR", "TF_RADAR"]},
   {"id": "flaps_up_ldg", "en": "FLAP – UP", "he": "FLAP – ‏UP", "check": {"set": {"FLAP": 0}}, "control": ["FLAP"], "key": 19},
   {"id": "taxi_light_in", "en": "LDG/TAXI light – TAXI", "he": "LDG/TAXI – ‏TAXI", "check": {"set": {"LAND_TAXI": 1}}, "control": ["LAND_TAXI"]},

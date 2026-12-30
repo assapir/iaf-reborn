@@ -21,7 +21,7 @@ The air data computer corrects the probes' data, computes the speeds, the height
   fill: (_, y) => if calc.even(y) { paper },
   [#row("ASI")], [Works straight from the pitot and static pressures: 60 to 850 kt#to[section I, "Standby airspeed indicator"].],
   [#row("ALT")], [Works straight from the static pressure. The pressure setting is set on the front one only#to[section I, "Standby altimeter"].],
-  [#row("ADI_ball")], [A gyro of its own, with roll through 360° and pitch to 90° up and 78° down; past these stops it tumbles. Pulling its knob cages it level; it needs a minute of power first. The OFF flag shows no power or a caged gyro#to[section I, "Standby attitude indicator"].],
+  [#row("ADI_ball")], [A gyro of its own, with roll through 360° and pitch to 90° up and 78° down; past these stops it tumbles. Pulling its knob, #row("SBY_CAGE"), cages it level; it needs a minute of power first. The OFF flag shows no power or a caged gyro#to[section I, "Standby attitude indicator"].],
   [#row("VVI")], [From the air data computer; an OFF flag when it has no power or no valid data#to[section I, "Vertical velocity indicator"].],
   [#row("AOA")], [Front cockpit only: 0 to 45 units (#term("AOA")). A T-shaped index marks the approach's angle of attack, 20 to 22 units#to[section I, "Angle-of-attack (AOA) indicator"].],
   [*Standby compass*], [On the canopy arch, front cockpit only#to[section I, "Standby magnetic compass"].],
@@ -41,6 +41,7 @@ The LOW ALT light, at the top of the instrument panel in both cockpits, comes on
   - *A hit.* Damage to the instruments shows on the damage page only: the gauges go on reading (the sim's own rule).
   - *Radar altimeter.* #row("RDR_ALT") at ON powers it, and the HUD shows the radar height; OFF and OVERRIDE turn it off.
   - *Low altitude warning.* Its height is set and enabled on the UFC's MENU 1. #then[The voice says "Low altitude" once as the radar height falls through that height after the jet was above it, and once when the radar altimeter is turned off.] The LOW ALT light comes on with the call and stays on until the jet is above the height again, the height is set lower or the warning is turned off. It also comes on below 75~% of the terrain-following set clearance with the gear up, and with the warning on while the radar altimeter is already off, both with no call.
-  - *Standby attitude.* #key("Standby attitude knob pulled: cage (held) (F-15C, F-15I)") pulls its knob #then[the ball goes level.] Cage it in level flight only: let go in a bank or a climb, it takes that attitude for level and comes back by about 4° a minute (the rate is inferred). Past 90° up or 78° down it tumbles half a turn in roll; cage it again.
+  - *Standby attitude.* #key("Standby attitude knob pulled: cage (held) (F-15C, F-15I)"), or the mouse button held on #row("SBY_CAGE"), pulls its knob #then[the ball goes level and its OFF flag shows.] Cage it in level flight only: let go in a bank or a climb, it takes that attitude for level and comes back by about 4° a minute (the rate is inferred). Past 90° up or 78° down it tumbles half a turn in roll; cage it again. Without electrical power it goes on reading for 9 minutes with its OFF flag in view; then it stands still (inferred).
+  - *OFF flags.* The angle of attack's and the vertical velocity's show without power and when the air data computer fails.
   - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks (its failure is in @emergency-air-data).
 ]

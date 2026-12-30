@@ -408,6 +408,8 @@ foldouts give their places and words[^to-a1], a public domain photo of an F-15A'
 | lower left | gear lights and handle, tone silence, pitch ratio gauge and switch, hook, emergency gear handle, flap lights, radio call plate | 2005, TO |
 | lower right | starter handle, cabin altimeter, caution lights, emergency vent handle | 2005, TO |
 | left wall | a plate with printed lines between large fasteners, under the windscreen's sill ahead of the bow's foot (its words cannot be read); the canopy jettison grip, yellow with thin black lines, on a thin black rod, so that the hook switch and the flap lights under it stay in sight | 2005 |
+| the seat's left side | the ejection controls' safety lever behind the yellow handle, a black lever with a yellow and black checked placard, EJECTION CONTROLS LOCKED; at ARMED its other face shows a black and white one, laid out alike (inferred) | 2005, the USAF museum's F-15A[^c-nmusaf], TO |
+| instruments' flags | OFF and MACH red in the airspeed's windows, orange across the altitude's counter, OFF red in the vertical velocity's and the angle of attack's, a red crescent on the standby attitude; its knob on a stem at the case's lower right | 2005, TO |
 | right wall | a unit with three windows and a guarded yellow switch under the hood's end (its use inferred: countermeasures); from it to the bow's foot, three small checklist cards in a row along the sill; the canopy handle: a black lever; behind it the ribbed green oxygen hose and its black cable, their coupling on the rail | 2005 |
 | both walls | riveted sheet with frames, stringers and a clamped bundle of cables; a moulding along the rail's inner edge, worn to the metal | 2005 (the cables' run inferred) |
 | knobs | light blue-grey on the consoles and at the steer mode; the displays' dark | 2005, 2024 |
@@ -850,7 +852,7 @@ conformal tanks: STOP / NORM, and an emergency transfer switch L / NORM / R. A s
 | oil pressure | below 8 psi: IDLE; 0 or 100 psi: OFF | 3-19 |
 | boost pump failure | descend; military power for 3 minutes at least | 3-20 |
 | transfer failure | below 3,500 lb/h an engine, 250 kt | 3-21 |
-| both generators out | the emergency generator runs the essential systems; the HUD is blank; the standby attitude reads for 9 minutes | 3-23, 3-24 |
+| both generators out | the emergency generator runs the essential systems; the HUD is blank; with no generator at all the standby attitude reads for 9 minutes | 3-23, 3-24 |
 | pitch ratio at EMERG | below 250 kt, a flat approach at 18 units | 3-25 |
 | emergency gear extension | on the JFS accumulator's pressure | 3-32 |
 

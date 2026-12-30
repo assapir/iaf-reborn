@@ -944,13 +944,13 @@ sun's patches barely show.
 |---|---|
 | `canopy_light`: [share, fill] | that share of the fill comes as a light from above and behind the pilot, on the cockpit's parts only, without a shadow map. The parts' fill is less by the same share, so a face turned to the pilot keeps its brightness and one turned away darkens. Out at the cockpit's night |
 | `baked_fill`: a material's name | that material's fill is a picture of its own, its paint times the sky's light as Blender computes it inside the jet's shell. The hood shades the panel, the sills shade the consoles |
-| `shell_cut`: [from, to] | the shell's triangles whose centres lie in that box (m, the jet's frame) are left out, where the jet's own parts open the shell: the F-15I's seat pan round its stick |
+| `shell_cut`: [from, to, …] | the shell's triangles whose centres lie in one of these boxes (a pair of corners each, m, the jet's frame) are left out, where the jet's own parts open the shell: the F-15I's seat pan round its stick, both F-15s' still safety lever on the seat |
 | a material named `gauge_glass` | a round instrument's glass: it adds what it reflects and draws nothing else |
 | `glass_edge`: [width, darkness] | the bezel's shadow round a display's glass, over its picture; the width is a share of the glass |
 | a node named `…_flat` | printed words, screw heads and glasses: too thin to shade anything, so they cast no shadow and the sun's shadow map draws fewer triangles |
 | `pixel_lit`: [material names] | the large faces, lit per pixel; every other material, the shell's too, is lit per vertex (the knobs, switches, words and dials have more corners than they need). The F-15I lists its shell too: lit per vertex, the seat's few large faces lose the sun. Without it the Baz's cockpit takes about 1.6 ms more looking ahead and 0.9 ms more to the left on the Iris Xe |
 
-The Baz sets all of them but `shell_cut` ([research/f15baz.md](research/f15baz.md) §3.3); the F-15I sets all but
+The Baz sets all of them ([research/f15baz.md](research/f15baz.md) §3.3); the F-15I sets all but
 `glass_edge` ([../../docs/f15i.md](../../docs/f15i.md) §4.1 "The finish").
 The F-35I sets `canopy_light`, `baked_fill`, `pixel_lit` and the `…_flat` node, for its whole cockpit
 ([../../docs/f35i.md](../../docs/f35i.md) §4.6).

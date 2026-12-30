@@ -36,7 +36,7 @@ r.CUSHION_CUT = (0.090, 0.320)  # clears the stick by 1 cm over its whole travel
 r.WINGS = [(0.385, 0.712, -0.300), (0.385, 0.712, -0.720), (0.600, 0.712, -0.720), (0.588, 0.712, -0.668), (0.546, 0.712, -0.565),
            (0.490, 0.712, -0.464)]
 r.DAMPER = True
-r.OWN_NODES, r.SHELL_CUT = (), ()  # its stick stands ahead of the shell's cut-out
+r.OWN_NODES, r.SHELL_CUT = (), (r.LEVER_CUT,)  # its stick stands ahead of the shell's cut-out
 # The canopy frame's parts as the photo of January 2024 shows them (arch.py): the mirrors long and hanging clear of the
 # frame, the hand grips low, the lock / shoot lights on the windscreen's arch (windscreen()); its paint black, worn to
 # the metal at the edges, its outer edge a rust-brown sealant line and the jet's grey.
@@ -266,15 +266,15 @@ def attitude(name, m, r_, mats):
                                kit.cyl("adi_slip_ball", (0, -r_ * 0.93, 0.0022), r_ * 0.046, 0.0012, mats.dial, rot=(0, 0, 0), verts=16),
                                [kit.box(f"adi_slip_mark{e}", (e * r_ * 0.065, -r_ * 0.93, 0.0022), (r_ * 0.018, r_ * 0.095, 0.0006), mats.dial, bevel=0)
                                 for e in (-1, 1)]))
-    flag(name, m, (-r_ * 0.60, r_ * 0.52), (r_ * 0.40, r_ * 0.15), 38, mats)
+    r.off_flag(name, m, "f15c/hsi/flag" if main else "f15/standby/flag", mats, (-r_ * 0.60, r_ * 0.52), (r_ * 0.40, r_ * 0.15), 38)
 
 
-def flag(name, m, at, size, turn, mats):
-    """A red flag on the face at `at` (m), behind it while the jet has power."""
-    p = []
-    f35.placed(m, lambda: p.append(kit.box(name + "_flag", (*at, 0.0024), (*size, 0.0004), mats.flag, rot=(0, 0, turn), bevel=0)))
-    r.anim(name + "_FLAG", p, m @ Vector((*at, 0.0024)), [{"prop": "f15/standby/flag" if name == "SBY_ADI" else "f15c/hsi/flag", "type": "translate", "axis": r.face_axis(m, (0, 0, 1)),
-                                                            "table": [[0, -0.006 / r.PRESENT_SCALE], [1, 0]]}])
+# The air data instruments' flags in the windows FO-2 draws, their colours the photos' of 2005 (TO 1F-15A-1 section I: OFF
+# without power, or while what it shows is not valid; the angle of attack's without power alone): node: dial, share of the
+# dial's radius (x, y, width, height), property, word.
+FLAGS = {"ASI": ("ASI", (0.74, 0.0, 0.27, 0.115), "f15/flag/adc", "OFF"), "MACH": ("ASI", (0.27, -0.71, 0.25, 0.115), "f15/flag/adc", "MACH"),
+         "ALT": ("ALT", (0.0, 0.26, 1.08, 0.19), "f15/flag/adc", None), "VVI": ("VVI", (0.02, -0.38, 0.33, 0.13), "f15/flag/adc", "OFF"),
+         "AOA": ("AOA", (-0.42, 0.0, 0.36, 0.13), "f15c/hsi/flag", "OFF")}
 
 
 def instruments(mats):
@@ -288,6 +288,10 @@ def instruments(mats):
                                                  rot=(0, 0, 0), verts=40))
         photo("dial_" + name, m, rad, at, half)
         rim("rim_" + name, m, rad, mats)
+        for node, (dial, (u, v, w, h), of, word) in FLAGS.items():
+            if dial == name:
+                r.off_flag(node, m, of, mats, (u * rad, v * rad), (w * rad, h * rad), z=0.0009, word=word,
+                           mat=mats.flag_orange if node == "ALT" else None)
         if isinstance(scale, tuple):
             recs = [{"prop": prop, "factor": scale[0], "offset": scale[1]}]
         else:
@@ -308,7 +312,7 @@ def instruments(mats):
     for name, long, rate in (("CLOCK_H", 0.55, 360.0 / 43200.0), ("CLOCK_M", 0.88, 360.0 / 3600.0)):
         pointer(name, m @ Matrix.Translation((0, 0, 0.0006 * (name[-1] == "M"))), rad, mats,
                 [{"prop": "instrumentation/clock/indicated-sec", "factor": rate, "offset": 0.0}], long=long)
-    # The two attitude balls.
+    # The two attitude balls; the standby one's knob.
     for name, k in (("ADI", 1.22), ("SBY_ADI", 1.20)):
         x, y, rp = F["dials"][name]
         m, rad = pg(x, y, DIAL_D), rp * S
@@ -323,6 +327,7 @@ def instruments(mats):
         attitude(name, m, rad * k, mats)
         photo("ring_" + name, m @ Matrix.Translation((0, 0, 0.0009)), rad * k * 0.76, (128, 3150), 38, ring=rad * k * 0.70)
         rim("rim_" + name, m, rad * k * 0.77, mats, d=0.0035)
+    r.cage_knob(pg(1011.8, 1230.4, DIAL_D), mats)
     r.ANIMS["ADI_ball"] = main_ball
     # The horizontal situation indicator: its compass card turns under a fixed lubber line and jet.
     x, y, rp = F["dials"]["HSI"]
@@ -337,7 +342,7 @@ def instruments(mats):
     f35.placed(m, lambda: (kit.box("hsi_lubber", (0, rad * 0.94, 0.0012), (0.0014, rad * 0.14, 0.0004), mats.needle, bevel=0),
                            kit.box("hsi_jet", (0, 0, 0.0012), (0.0014, 0.012, 0.0004), mats.needle, bevel=0),
                            kit.box("hsi_jet_wing", (0, 0.001, 0.0012), (0.011, 0.0014, 0.0004), mats.needle, bevel=0)))
-    flag("HSI", m, (-rad * 0.30, rad * 0.32), (rad * 0.34, rad * 0.13), 0, mats)
+    r.off_flag("HSI", m, "f15c/hsi/flag", mats, (-rad * 0.30, rad * 0.32), (rad * 0.34, rad * 0.13))
     # Its range window (shuttered red and white: no TACAN range on this HSI, inferred) and course window's frames.
     for k, wx in enumerate((-0.98, 0.98)):
         f35.placed(pg(x, y, CASE_D), lambda: (
@@ -724,7 +729,7 @@ def low_left(mats):
     r.LAMPS["lamp_gear_transit_0"] = (gear[-1], "gear_transit", "gear")
     r.anim("gear_handle", gear, gm @ Vector((0, 0, 0)), [{"prop": "controls/gear/gear-down", "centre": [0, 0, 0],
                                                           "axis": r.face_axis(gm, (1, 0, 0)), "factor": -30.0, "offset": 15.0}])
-    f35.put_push("BAZ_TONE_SIL", pg(573, 1213), mats, "f15i/console/baz_tone_sil", w=0.009, round_=True)
+    f35.put_push("BAZ_TONE_SIL", pg(586, 1194), mats, "f15i/console/baz_tone_sil", w=0.009, round_=True)
     f35.put_toggle("PITCH_RATIO", pg(631, 1222), mats, "f15i/pitch-ratio", modelled=1.0, length=0.011)
     f35.put_toggle("HOOK", pg(488, 1117, 0.0, "WL"), mats, "f15i/hook", modelled=0.0)
     stripes("emerg_lg", 434, 1112, 62, 22, 0.0008, mats, "WL")
@@ -1194,7 +1199,7 @@ def hidden_labels():
                 by[hit.name] = by.get(hit.name, 0) + 1
         n = sum(by.values())
         if n > 0.1 * len(pts):
-            out.append(f"{words!r} {100 * n // len(pts)} % behind {', '.join(sorted(by, key=by.get, reverse=True)[:3])}")
+            out.append(f"{words!r} at {tuple(round(v, 3) for v in pts[0])} {100 * n // len(pts)} % behind {', '.join(sorted(by, key=by.get, reverse=True)[:3])}")
     return out
 
 
@@ -1247,6 +1252,7 @@ def extra_materials(m, flat):
         m.strip_grey, m.heel = mk("strip_grey", (0.0276, 0.0313, 0.0368), roughness=0.6), mk("heel_grey", (0.062, 0.071, 0.085), roughness=0.7)
     m.key_dark = mk("key_dark", (0.026, 0.028, 0.031), roughness=0.5)  # the lower left display's keys (the 2005 photos)
     m.flag = mk("flag_red", (0.60, 0.075, 0.035), roughness=0.6)
+    m.flag_orange = mk("flag_orange", (0.72, 0.27, 0.03), roughness=0.6)  # the altimeter's (the 2005 photos)
     m.sky = mk("baz_adi_sky", (0.15, 0.17, 0.18), roughness=0.5)  # the attitude ball's pale sky (the 2005 photos)
     m.hood_edge = mk("hood_edge", (0.036, 0.036, 0.037), roughness=0.8)  # the rubber's rubbed edge
     m.glass_edge = mk("glass_edge", (0.045, 0.055, 0.050), roughness=0.3)

@@ -41,7 +41,7 @@ The flight manual gives every angle of attack in these units, and so does this m
 #facts(
   [#row("SBY_ASI")], [Works straight from the pitot and static pressures: 60 to 850 kt.],
   [#row("SBY_ALT")], [Works straight from the static pressure.],
-  [#row("SBY_ADI_ball")], [A gyro of its own. It shows roll through 360°, and pitch to 90° up and 78° down. Pulling its knob cages it level, after a minute of power. The OFF flag shows no power or a caged gyro.],
+  [#row("SBY_ADI_ball")], [A gyro of its own. It shows roll through 360°, and pitch to 90° up and 78° down. Pulling its knob, #row("SBY_CAGE"), cages it level, after a minute of power. The OFF flag shows no power or a caged gyro.],
   [#row("compass_card")], [A magnetic compass on the canopy arch.],
 )
 The figures are the flight manual's#to[page 1-59].
@@ -50,6 +50,7 @@ The figures are the flight manual's#to[page 1-59].
   - *Instruments.* Every dial above, #row("CLOCK_H") and #row("CABIN_ALT") are driven.
   - *HSI.* The bearing pointer hangs straight down when its source gives no bearing. #row("BAZ_HSI_HDG") and #row("BAZ_HSI_CRS") also set the marker and the course of the colour display's HSI page (@displays).
   - *A hit.* It can take the navigation set's data and, with it, attitude hold. The dials go on reading.
-  - *Standby attitude.* #key("Standby attitude knob pulled: cage (held) (F-15C, F-15I)") pulls its knob #then[the ball goes level and its OFF flag shows.] Cage it in level flight only: let go in a bank or a climb, it takes that attitude for level and comes back by about 4° a minute (the rate is inferred). Past 90° up or 78° down it tumbles half a turn in roll; cage it again.
+  - *Standby attitude.* #key("Standby attitude knob pulled: cage (held) (F-15C, F-15I)"), or the mouse button held on #row("SBY_CAGE"), pulls its knob #then[the ball goes level and its OFF flag shows.] Cage it in level flight only: let go in a bank or a climb, it takes that attitude for level and comes back by about 4° a minute (the rate is inferred). Past 90° up or 78° down it tumbles half a turn in roll; cage it again. Without electrical power it goes on reading for 9 minutes with its OFF flag in view; then it stands still (inferred).
+  - *Flags.* The airspeed's, the altimeter's and the vertical velocity's show without power and when the air data computer fails; the angle of attack's, without power.
   - *#term("Not modelled").* Pitot heat and icing; the air data computer's checks (its failure is in @emergency-air-data); the attitude indicator's trim knob.
 ]

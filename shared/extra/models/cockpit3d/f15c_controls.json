@@ -70,6 +70,8 @@
   "TEWS_LAUNCH_VOL": {"system": "msl_vol"},
   "RIC_WPN": {"system": "wpn_vol"},
   "FUEL_BINGO_SET": {"click": [326, 2, 1], "turn": [326, 2, -1], "drag_px": 20, "prop": "f15i/fuel/bingo-set", "on": 1, "off": 0},
+  "SEAT_SAFETY": {"system": "sys:seat_arm"},
+  "SBY_CAGE": {"system": "sys:sby_cage"},
   "PWR_UFCD": {"system": "mpd"},
   "BAZ_UHF_VOL": {"system": "uhf1_vol"},
   "BAZ_STEER_MODE": {"system": "f15c_steer"},

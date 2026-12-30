@@ -418,6 +418,18 @@
 "status": "works",
 "note": "Three pulls within a second eject, as the E key."
 },
+"SEAT_SAFETY": {
+"status": "works",
+"note": "The ejection controls' safety lever, aft of the left handle (TO: Ejection Controls Safety Lever): up and forward, its yellow and black placard in view, the handles and the E key do not eject; aft and down, its black and white placard in view, they do. Ctrl + Shift + E. The armed placard's layout is inferred."
+},
+"SBY_CAGE": {
+"status": "works",
+"note": "Held, the knob is pulled: the standby attitude indicator cages to 0° of pitch and roll, its OFF flag in view (Ctrl + Shift + A)."
+},
+"TONE_SIL": {
+"status": "works",
+"note": "Silences the landing gear warning's tone (Ctrl + Shift + W)."
+},
 "MPD_L": {
 "status": "works",
 "note": "The F-15E's display formats through MENU 1 and 2: the radar's A/A and A/G formats, TSD, ADI, HSI, ARMT, TEWS, TF and TGT IR; ENG, OWS, BIT, VTRS, DTM and the HUD repeater; WPN 1 and 2 serve a video weapon, which the Ra'am does not carry."
@@ -448,6 +460,18 @@
 },
 "ADI_ball": {
 "status": "works"
+},
+"SBY_ADI_FLAG": {
+"status": "works",
+"note": "The red OFF flag: the gyro caged, or no power. Without power the indicator reads for 9 minutes more."
+},
+"AOA_FLAG": {
+"status": "works",
+"note": "The OFF flag: no power, or the air data computer failed."
+},
+"VVI_FLAG": {
+"status": "works",
+"note": "The OFF flag: no power, or the air data computer failed."
 },
 "CLOCK_H": {
 "status": "works"

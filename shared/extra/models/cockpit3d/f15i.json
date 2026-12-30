@@ -797,6 +797,48 @@
     "offset": 0.0
    }
   ],
+  "AOA_FLAG": [
+   {
+    "prop": "f15/flag/adc",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ],
+  "VVI_FLAG": [
+   {
+    "prop": "f15/flag/adc",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
+  ],
   "AOA": [
    {
     "prop": "fdm/jsbsim/fcs/fly-by-wire/pitch/alpha-indicated",
@@ -929,6 +971,27 @@
     ],
     "factor": 1.0,
     "offset": 0.0
+   }
+  ],
+  "SBY_ADI_FLAG": [
+   {
+    "prop": "f15/standby/flag",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "table": [
+     [
+      0,
+      -0.003
+     ],
+     [
+      1,
+      0
+     ]
+    ]
    }
   ],
   "CLOCK_H": [
@@ -1234,6 +1297,19 @@
     "offset": -90.0
    }
   ],
+  "SBY_CAGE": [
+   {
+    "prop": "f15/standby/cage",
+    "type": "translate",
+    "axis": [
+     0.0,
+     0.01319,
+     0.99991
+    ],
+    "factor": 0.005,
+    "offset": 0.0
+   }
+  ],
   "FUEL_QTY_SEL": [
    {
     "prop": "f15i/fuel/qty-sel",
@@ -1397,6 +1473,19 @@
      -0.99991
     ],
     "factor": 0.0015,
+    "offset": 0.0
+   }
+  ],
+  "TONE_SIL": [
+   {
+    "prop": "f15i/tone-sil",
+    "type": "translate",
+    "axis": [
+     0.0,
+     -0.01319,
+     -0.99991
+    ],
+    "factor": 0.0006,
     "offset": 0.0
    }
   ],
@@ -3835,6 +3924,23 @@
     "offset": 0.0
    }
   ],
+  "SEAT_SAFETY": [
+   {
+    "prop": "f15/seat/armed",
+    "centre": [
+     0,
+     0,
+     0
+    ],
+    "axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "factor": 115.4,
+    "offset": 0.0
+   }
+  ],
   "lamp_master_caution_0": [
    {
     "type": "translate",
@@ -3911,6 +4017,16 @@
    0.19,
    0.4123,
    -5.4863
+  ],
+  [
+   -0.254,
+   0.4275,
+   -5.7378
+  ],
+  [
+   -0.222,
+   0.4523,
+   -5.6563
   ]
  ],
  "hotas": {
@@ -4230,6 +4346,13 @@
   "specular": 0.03
  },
  "controls": {
+  "SBY_CAGE": {
+   "prop": "f15/standby/cage",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
   "FUEL_QTY_SEL": {
    "prop": "f15i/fuel/qty-sel",
    "mode": "cycle",
@@ -4314,6 +4437,13 @@
   },
   "EMER_JETT": {
    "prop": "f15i/armt/emer-jett",
+   "mode": "push",
+   "press": 1.0,
+   "rest": 0.0,
+   "modelled": 0.0
+  },
+  "TONE_SIL": {
+   "prop": "f15i/tone-sil",
    "mode": "push",
    "press": 1.0,
    "rest": 0.0,
@@ -5494,6 +5624,15 @@
   },
   "CANOPY": {
    "prop": "f15i/canopy",
+   "mode": "cycle",
+   "min": 0.0,
+   "max": 1.0,
+   "step": 1.0,
+   "wrap": true,
+   "modelled": 0.0
+  },
+  "SEAT_SAFETY": {
+   "prop": "f15/seat/armed",
    "mode": "cycle",
    "min": 0.0,
    "max": 1.0,

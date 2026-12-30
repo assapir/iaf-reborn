@@ -199,8 +199,9 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 			# the F-15E's tub is black, P2)
 			var tint: Array = meta.get("shell_tint", [1.0, 1.0, 1.0])
 			for mi: MeshInstance3D in shell.find_children("*", "MeshInstance3D", true, false):
-				if meta.has("shell_cut"):
-					_cut_shell(mi, _under(mi, shell), meta.shell_cut)
+				var cuts: Array = meta.get("shell_cut", [])
+				for i in range(0, cuts.size(), 2):
+					_cut_shell(mi, _under(mi, shell), cuts.slice(i, i + 2))
 				for si in mi.mesh.get_surface_count():
 					var sm_mat := mi.get_active_material(si)
 					if sm_mat != null:
@@ -395,6 +396,7 @@ const F15_PROPS := [
 	"f15c/hsi/heading",
 	"f15c/hsi/bearing",
 	"f15c/hsi/flag",
+	"f15/flag/adc",
 ]
 
 
@@ -1090,8 +1092,8 @@ static func _under(node: Node3D, top: Node3D) -> Transform3D:
 
 
 ## The shell's mesh `mi` (at `xf` in the jet's frame) without the triangles whose centres lie in `box` (<model>.json
-## `shell_cut`: [from, to], m, the jet's frame): where our own parts open FlightGear's, the F-15I's seat pan round the
-## stick.
+## `shell_cut`: [from, to] of each box, m, the jet's frame): where our own parts open FlightGear's, the F-15I's seat pan
+## round the stick, both F-15s' safety lever on the seat.
 static func _cut_shell(mi: MeshInstance3D, xf: Transform3D, box: Array) -> void:
 	var cut := PackedVector3Array([Vector3.ZERO, _v3(box[0]), _v3(box[1])])
 	if not (xf * mi.get_aabb()).intersects(AABB(cut[1], cut[2] - cut[1])):
@@ -1513,6 +1515,8 @@ func _f15_levers(tv: Object) -> void:
 		_readouts.vtrs_min.text = "%02d" % ceili(float(cockpit.mpd.vtrs().tape_min))
 	if not cockpit.displays.is_empty():
 		_f15c_hsi()
+	# the air data instruments' OFF flags: no power, or what they show not valid
+	switches["f15/flag/adc"] = float(cockpit.power < 2 or cockpit.adc_out)
 
 
 ## The F-15C's horizontal situation indicator's hands (tools/f15c/cockpit3d.py hsi_hands) from the cockpit's course,

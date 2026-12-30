@@ -23,6 +23,9 @@ func run() -> void:
 		["ufcd", 0.0, -14.0, 24.0],
 		["fuel", 18.0, -20.0, 25.0],
 		["gear", -30.0, -28.0, 30.0],
+		["seat", -36.0, -56.0, 34.0],
+		["standby", 0.0, -36.0, 20.0],
+		["dials", 0.0, -26.0, 42.0],
 		["side_l", -62.0, -6.0, 100.0],  # its own jet from the seat: the sill and the intake, then the wing
 		["wing_l", -135.0, -14.0, 80.0],
 		["wing_r", 135.0, -14.0, 80.0],

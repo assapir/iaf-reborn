@@ -118,6 +118,8 @@ const PLACE := {
 	"f15i/overview_all": [Vector3(0.0, 1.47, -4.98), -45.0, 60.0, 0.47],
 	"f35i/overview_all": [Vector3(0.0, 1.3, -4.93), -52.0, 62.0, 0.35],
 	"f15i/p_throttle": [Vector3(-0.15, 1.06, -5.2), -41.0, 32.0, 0.03],
+	"f15c/p_seat": [Vector3(-0.08, 1.127, -5.381), -62.0, 40.0, 0.04],  # both handles, the safety lever behind the left
+	"f15i/p_seat": [Vector3(-0.08, 1.127, -5.381), -62.0, 40.0, 0.04],
 	"f35i/start_panel": [Vector3(-0.17, 1.04, -4.95), -69.0, 40.0, 0.06],
 	"f35i/p_start_panel": [Vector3(-0.17, 1.04, -4.95), -69.0, 40.0, 0.06],
 	"f35i/engine": [Vector3(-0.17, 1.02, -5.04), -68.0, 40.0, 0.04],
@@ -144,7 +146,10 @@ const TIP := {
 ## F-15I's seat above its cushion, which would stand before the stick, the throttles and the consoles.
 const SHELL_CUT := {"f15i/overview_all": [[-0.3, 0.12, -5.42], [0.3, 1.5, -4.9]]}
 ## A panel marked in the whole cockpit's picture on these controls: the middle of all of them is a bare place.
-const OVERVIEW_ON := {"f15i": {"bow": ["lamp_ar_ready"], "fittings": ["AERP_KNOB"]}}
+const OVERVIEW_ON := {
+	"f15c": {"seat": ["SEAT_SAFETY"]},
+	"f15i": {"bow": ["lamp_ar_ready"], "fittings": ["AERP_KNOB"], "seat": ["SEAT_SAFETY"]}
+}
 ## A square picture's view (degrees): narrow, so a panel's far rows are seen as square as its near ones.
 const SQUARE_FOV := 30.0
 ## A square picture cuts away what is nearer to the camera than this (m) before the panel's nearest marked part.
@@ -163,14 +168,7 @@ const WIDE := [
 ## The least half height (m) a square picture shows: a panel of one switch keeps its surroundings.
 const LEAST := 0.07
 ## Its own least half height: a panel of small controls close together, taken nearer. A jet's name: all its panels.
-const LEAST_OF := {
-	"p_hud_panel": 0.02,
-	"f15c/p_caution": 0.028,
-	"f15c/p_seat": 0.12,
-	"f15i": 0.035,
-	"f15i/p_seat": 0.12,
-	"f15i/hud_brt": 0.03
-}
+const LEAST_OF := {"p_hud_panel": 0.02, "f15c/p_caution": 0.028, "f15i": 0.035, "f15i/hud_brt": 0.03}
 ## The panel whose plane a square picture is taken on: its own marks are one control or one row, which gives none.
 const PLANE_OF := {
 	"f16/jfs": "p_audio",

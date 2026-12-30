@@ -25,7 +25,7 @@ Each cockpit has an ACES II ejection seat, a catapult and a rocket that work by 
 Each seat has a primary and a redundant firing system: if the canopy has not gone, the seat breaks through it. In a dual ejection the rear seat fires first, 0.4 seconds before the front#to[section I, "Ejection seat system", and figure 1-54].
 
 - *The ejection handles* (#row("EJECT_HANDLE")), one on each side at the front of the seat, are linked: either one fires the seat, with a pull of about 45 lb#to[section I, "Ejection control handles"].
-- *The safety lever*, behind the left handle, locks both handles when up and forward (the placard EJECTION CONTROLS LOCKED) and arms them when aft and down (EJECTION CONTROLS ARMED)#to[section I, "Ejection controls safety lever"].
+- *The safety lever* (#row("SEAT_SAFETY")), behind the left handle, locks both handles when up and forward (the placard EJECTION CONTROLS LOCKED) and arms them when aft and down (EJECTION CONTROLS ARMED)#to[section I, "Ejection controls safety lever"].
 - *The command selector valve*, in the rear cockpit, chooses who goes: at NORM the rear handle ejects the rear seat only, the front handle both seats, rear first; at AFT INITIATION either handle ejects both; at SOLO only the front seat can eject#to[section I, "Command selector valve"].
 
 When to eject is in @ejection.
@@ -38,6 +38,6 @@ Later jets breathe from an oxygen concentrator (#term("MSOGS")), which takes the
   - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") forward closes and locks it, aft opens it. The CAN UNLKD light, over the right #term("MPD"), is on until the canopy is closed and locked. #row("CANOPY_JETT") pulled throws it off, only while it is closed and locked.
   - *Seat height.* #row("SEAT_ADJUST") held UP or DN moves the seat, and your eye with it, up or down: 5 inches in all, from the middle of the travel at the start.
   - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects both seats: the rear leaves first, the front 0.4 seconds later, as with the command selector valve at AFT INITIATION.
-  - *Safety lever.* #key("Seat safety lever LOCKED / ARMED (F-15C, F-15I)") moves it, and a note says where it stands. The jet starts cold with it at LOCKED #then[the ejection key and handles do nothing.] Set ARMED before the take-off and LOCKED after the landing. It is at ARMED when you start in flight or with the engines running, and after the start engine command.
+  - *Safety lever.* #key("Seat safety lever LOCKED / ARMED (F-15C, F-15I)"), or a click on #row("SEAT_SAFETY"), moves it, and a note says where it stands. The jet starts cold with it at LOCKED #then[the ejection key and handles do nothing.] Set ARMED before the take-off and LOCKED after the landing. It is at ARMED when you start in flight or with the engines running, and after the start engine command.
   - *#term("Not modelled").* The seat's modes and the command selector valve's other positions; the canopy's seal and the accumulator. The oxygen system is in @ecs.
 ]

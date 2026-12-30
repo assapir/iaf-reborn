@@ -21,7 +21,7 @@ The jet has an ACES II ejection seat, a catapult and a rocket that work by thems
 - *Mode 2*, at high speed: a small drogue parachute first slows the seat, then the parachute opens.
 - *Mode 3*, high up: the drogue opens as in mode 2, and the parachute waits until the seat has fallen to a safe height.
 
-#row("EJECT_HANDLE"), one on each side of the seat, fire it: either one is enough. When to eject, and how, is in @ejection.
+#row("EJECT_HANDLE"), one on each side of the seat, fire it: either one is enough. #row("SEAT_SAFETY"), behind the left handle, locks both when it is up and forward, and arms them when it is aft and down. When to eject, and how, is in @ejection.
 
 === Oxygen <oxygen>
 
@@ -40,6 +40,6 @@ The pilot breathes from a liquid oxygen supply through a regulator on the right 
   - *Canopy.* #key("Canopy") opens or closes it. #row("CANOPY") aft opens it, forward closes and locks it. #row("CANOPY_JETT") pulled throws a closed and locked canopy off.
   - *Ejection.* #key("Eject (press 3 times)"), pressed three times within a second, ejects. Three pulls of #row("EJECT_HANDLE") do the same.
   - *Oxygen.* The 5 litres are used faster at 100% and at EMERGENCY. With the supply at OFF and the cabin above 10,000 ft #then[the view narrows into a tunnel, then the pilot loses consciousness.]
-  - *Safety lever.* #key("Seat safety lever LOCKED / ARMED (F-15C, F-15I)") moves it, and a note says where it stands. The jet starts cold with it at LOCKED #then[the ejection key and handles do nothing.] Set ARMED before the take-off and LOCKED after the landing. It is at ARMED when you start in flight or with the engines running, and after the start engine command.
+  - *Safety lever.* #key("Seat safety lever LOCKED / ARMED (F-15C, F-15I)"), or a click on #row("SEAT_SAFETY"), moves it, and a note says where it stands. The jet starts cold with it at LOCKED #then[the ejection key and handles do nothing.] Set ARMED before the take-off and LOCKED after the landing. It is at ARMED when you start in flight or with the engines running, and after the start engine command.
   - *#term("Not modelled").* The seat's three modes; the canopy's accumulator; the seat's oxygen bottle.
 ]

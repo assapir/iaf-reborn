@@ -17,6 +17,16 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   fuel for two engines. A jet sent home short of its joker flies at its cruise speed, 180 m/s near the base, and one
   below its reserve goes before the others. On the Baz's day against Tehran the
   wingmen stop at Tel Nof with 1,563, 1,355 and 1,039 kg.
+- **The F-15s' missing cockpit parts (2026-12-29, the user: "there should be NO GAPS"; [../../docs/f15i.md](../../docs/f15i.md)
+  §4.1, [research/f15baz.md](research/f15baz.md) §3.3):** both cockpits have the seat's safety lever, which a click moves
+  between LOCKED and ARMED, and the standby attitude's knob, held to cage it. The OFF flags show without power and when
+  the air data computer fails: the angle of attack's and the vertical velocity's in the Ra'am, the Baz's main airspeed and
+  altimeter too. The Ra'am has the button that silences the gear warning's tone; the Baz's stands above its words, as in the
+  photo. The checklist cards ring the lever in the cockpit. Without power the standby attitude
+  reads for 9 minutes. Open: no source gives the standby attitude's knob a trim, so it has none.
+  Keys only in the Baz: the compass's PUSH TO SYNC and latitude, the emergency air refuelling switch, the anti-g and CAS
+  tests and the stick's nose-wheel steering button. The American manual names or draws some of them, but the photos of a
+  Baz show a different compass panel and do not show the others legibly.
 - **Lessons 1.2 to 1.4 warn before they fail (2026-12-28; [training.md](training.md) §3.3, §7.1, §16.4):** the taxi call
   comes before the brake's release in every text, as the jet rolls at idle; the instructor warns of a start or a roll
   without clearance and the fail waits until 5 s after that warning, a roll has 60 m to stop, a switch that did nothing
