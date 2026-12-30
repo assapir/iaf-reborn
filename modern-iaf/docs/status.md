@@ -116,6 +116,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The Ra'am's cockpit in the Baz's finish (2026-12-28; [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The finish"):** worn
   paint, the glareshield's shade on the panel, glass on the round gauges, painted walls and sills. Every control keeps
   its place and click; the frame costs what it did.
+- **The F-16s' small cockpit details (2026-12-30, on its branch until the user approves it; [cockpit.md](cockpit.md)
+  §5.16):** screws, worn edges, plates of different greys, glass that mirrors by day, fittings on the right wall, folds
+  in the seat. Every control keeps its place, label and click. Open: the manuals' pictures.
 - **The F-15s' handles, levers and switch types (2026-12-28; [../../docs/f15i.md](../../docs/f15i.md) §4.1 "The handles,
   levers and switch types"):** real throttle grips on their arched quadrant, each switch on the grip the manual names;
   the gear, emergency, canopy and JFS handles in their real shapes; lever-lock, bat, paddle and guarded switches told

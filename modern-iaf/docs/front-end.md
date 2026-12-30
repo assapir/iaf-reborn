@@ -1475,6 +1475,7 @@ The bisect switch turns graphics features off for one run, whatever the settings
 | `patches` | the terrain close up's colour patches off (`terrain_patches` 0) |
 | `glass` | no combiner glass in the 3D cockpit; the HUD drawn plain (no `hud_glass.gdshader`: unclipped, not added) |
 | `hudglow` | the HUD drawn over the scene in its plain colours, not added as light |
+| `details` | the F-16s' cockpits without their screws, wear, glass and fittings (cockpit.md §5.16) |
 
 Each name in force is logged at the start (`safe: sky off (sky atmospheric -> original)`); an unknown name is a warning. The
 settings file keeps the player's own values. To find a failure, start with `all`, then turn half the names back on per

@@ -29,6 +29,7 @@ const Mirrors := preload("res://shared/cockpit/cockpit3d_mirrors.gd")
 ## `hud_3d`, and their glasses).
 const Pcd := preload("res://shared/cockpit/pcd.gd")
 const Img := preload("res://shared/util/img.gd")
+const Details := preload("res://shared/cockpit/cockpit3d_details.gd")
 const Gauges := preload("res://shared/cockpit/gauges.gd")
 ## The block panel sheet the model's materials carry (FlightGear's Block 50: the Sufa's).
 const BLOCK_SHEET := "blck50-panels1"
@@ -60,6 +61,7 @@ var camera: Camera3D
 var command: Callable
 ## The clickable controls' layer (cockpit3d_controls.gd), null without Settings.cockpit_controls or a table.
 var clickable: Node
+var details: Details  # Modern IAF's F-16s: screws, wear, fittings, glass (cockpit3d_details.gd)
 ## The switches' FlightGear values (cockpit3d_controls.gd set_switch: Modern IAF's start-up); a switch of SWITCH_PROPS
 ## not set stays as modelled.
 var switches := {}
@@ -346,6 +348,10 @@ func setup(c: Control, cam: Camera3D, type_code: int) -> bool:
 		_sight_todo = top.find_children("*", "MeshInstance3D", true, false)
 	_setup_instruments(n)
 	_setup_light(n)
+	details = null
+	if Settings.cockpit_details() and FileAccess.file_exists(Settings.readable(path.get_basename() + "_details.glb")):
+		details = Details.new()
+		_lit_mats.append_array(details.setup(n, path.get_basename(), _screen_mats))
 	_type = type_code
 	_cabin = n
 	_chart = null
@@ -1019,6 +1025,8 @@ func _lighting() -> void:
 	for mat: BaseMaterial3D in _night_mats:
 		var e: Array = _night_mats[mat]
 		mat.emission = (e[0] * n.x + e[2] * n.y) if cockpit.night else e[1] * day
+	if details != null:
+		details.light(cockpit.night)
 
 
 ## Ours, the windshield's or canopy's fog (iaf-flight ecs.rs; modern-iaf/docs/cockpit.md §5.14): a soft pane before the

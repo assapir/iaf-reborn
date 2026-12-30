@@ -15,7 +15,8 @@ the same way.
 The pilot's bodies (`f16_pilot.glb`, `f16_pilot_female.glb`, `f35i_pilot.glb`, `f35i_pilot_female.glb`,
 `f15i_pilot.glb`, `f15i_pilot_female.glb`, `f15c_pilot.glb`, `f15c_pilot_female.glb`) have their own section, "The pilot's bodies", at the end. The rest of this file is the FlightGear F-16's.
 
-`f16.glb`, `f16.json`, `f16_light.png`, `f16_legends.webp`, `f16_legends.json` and `barak_panels.webp` are derived works of the FlightGear F-16 and are licensed under the
+`f16.glb`, `f16.json`, `f16_light.png`, `f16_legends.webp`, `f16_legends.json`, `f16_details.glb`, `f16_wear.ktx2`,
+`f16_grain.png`, `f16_glass.png`, `f16_seat_folds.ktx2` and `barak_panels.webp` are derived works of the FlightGear F-16 and are licensed under the
 **GNU GPL, version 2 or (at your option) any later version**, as their source is. This repository distributes them
 under GPL-3.0-or-later.
 
@@ -133,6 +134,10 @@ Made by `tools/f16d/cockpit3d.py` (re-runnable; docs/cockpit.md "3D cockpit"):
     `tools/f16d/split_control.py`). The lamps' words drawn again as type over FlightGear's sheets, in their places and
     colours (`f16_legends.webp`, `tools/f16d/legends.py`; set in Noto Sans and Liberation Sans, both SIL OFL 1.1;
     no font file is in the repository for it).
+24. The small details (2026-12-30, `tools/f16d/details.py`): screws, worn edges, plate greys, dust, fittings, cables,
+    the dials' glasses and the seat's folds, ours, as files of their own beside `f16.glb`; `f16_glass.png` is rendered
+    from `f16.glb` and the pilot's body below. The photographs they follow, none of them in the files, are named in
+    modern-iaf/docs/cockpit.md §5.16.
 
 ## The pilot's bodies
 

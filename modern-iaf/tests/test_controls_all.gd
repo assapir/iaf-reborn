@@ -199,6 +199,7 @@ func _c4b(tv: Node, c3d: Node, ctl: Node, id: String) -> void:
 	for m: MeshInstance3D in c3d.find_children("*", "MeshInstance3D", true, false):
 		if (
 			m.mesh != null
+			and m.name != "DETAIL_glass"  # the dials' clear covers
 			and m.is_visible_in_tree()
 			and (c3d.pilot_body == null or not c3d.pilot_body.is_ancestor_of(m))
 		):

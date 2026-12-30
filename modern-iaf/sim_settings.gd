@@ -79,6 +79,7 @@ const SAFE := {
 	"upscaling": {"upscaling": "off"},
 	"cockpit_origin": {},
 	"patches": {},
+	"details": {},
 	"glass": {},
 	"hudglow": {},
 	"look": {},
@@ -770,6 +771,11 @@ func north(at: Vector2) -> float:
 ## origin all the way to Iran.
 func origin_moves() -> bool:
 	return true
+
+
+## The F-16 cockpits' screws, wear, fittings and glass (shared/cockpit/cockpit3d_details.gd).
+func cockpit_details() -> bool:
+	return not safe_off("details")
 
 
 ## The sun at its real place over the camera and the sim's own sky colours by its height

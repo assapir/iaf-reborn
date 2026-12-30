@@ -1426,6 +1426,54 @@ F-16's seat cloth and belts, and the pedals from close by.
 [^fm-lever]: T.O. GR1F-16CJ-1, pages 1-161 and 1-162 (the seat); section I, "Rudder Pedals": "The rudder
     pedals are force-sensing units".
 
+### 5.16 The F-16s' small details (2026-12-30, on its branch until the user approves it)
+
+The Sufa's and the Barak's front cockpit has screws, worn edges, plates of different greys, glass that mirrors, fittings
+on the right wall and folds in the seat. `tools/f16d/details.py` makes them beside `f16.glb` (its header has the command) and
+`shared/cockpit/cockpit3d_details.gd` adds them to the finished cockpit. Every place, size, label and clickable area
+is `f16.glb`'s own. `f16.glb` itself is not written, and the 1998 game's cockpit does not load the details.
+
+| Detail | What it is | Photographs |
+|---|---|---|
+| Screws | Heads with worn slots at the plates' corners, over the sheets' painted ones | [^seat-tw][^det-fc] |
+| Plate edges | A worn line on each outer edge, a thin shade where plates meet | [^seat-tw] |
+| Greys | Each plate its own grey (`PLATES`), read from the photograph beside the caution panel's | [^seat-tw] |
+| Dust and scuffs | Dust in the corners and on the consoles, fine scuffs in the paint, never on a label, a dial or a display | [^seat-tw] |
+| Glareshield | The edge rubbed to its yellowish primer, a cable bundle with a clip behind each eyebrow panel | [^det-nm][^det-fc] |
+| Glass | The dials' covers and the displays mirror the canopy frame, the sky and the pilot, by day only | [^det-nm] |
+| Right wall | Wrist rest and its bracket, arm rest on its strut, a lug and a turnbuckle on the sill, the utility light on its green hose | [^seat-efka][^seat-ohj] |
+| Seat | Folds in the cloth and across the belts | [^seat-tw][^seat-efka][^det-nm] |
+
+- **The plates' wear** is one sheet (`f16_wear.ktx2`, 2048², BC7) on the model's baked-light coordinates, drawn in the
+  baked light's own pass (`cockpit3d_light.gdshader` `worn`), so it adds no draw. It changes dark paint only: light and
+  coloured parts, and so every label, keep their colour. A control keeps its own grey and
+  has no dust, only half of the wear on its edges.
+- **The screws** multiply the lit paint below, so they take its light, shade and night.
+- **The seat's folds** are in a sheet of their own (`f16_seat_folds.ktx2`), which takes the place of the model's.
+- **The mirror picture** (`f16_glass.png`) is rendered from this cockpit and its pilot. It fades with the daylight and is
+  off at night.
+- **The cost** on the Iris Xe at 1920 × 1080, 4× MSAA, the world not drawn, is 0.35 ms as measured, looking ahead and
+  looking down (the GPU at 67 to 70 % of its full clock); at the full clock, 1.35 GHz, 0.21 and 0.24 ms. The glass is
+  about half of it. The textures and meshes take some 13 MB of graphics memory (computed from their sizes).
+- **To switch it off** for a fault search: `IAF_SAFE=details` (front-end.md, the safe names).
+
+Left out: the loose leads and the bag of the Twenthe photograph and the loose wiring of the Asian Aerospace one, which are
+a parked or opened jet's. Open: no open photograph shows an Israeli front seat this close, so the wear is that of the
+European and US jets above.
+
+The manuals' pictures that show this cockpit, to be taken again once the look is approved: in
+`modern-iaf/manuals/pictures/f16` and `f16d` every picture without a `d_` name, and `d_hud_lock`; in `game` and
+`game-he` `flight_band`, `flight_mfd_view`, `flight_pause`, `flight_accomplished`, `notebook_radio`, `notebook_raised`
+and `notebook_training`.
+
+Tests: `modern-iaf/tests/test_cockpit_details.gd`. Pictures and the GPU time: `modern-iaf/tests/_cockpit_details_shot.gd`.
+
+[^det-fc]: "Fighter cockpit", GeertBoogaard, Wikimedia Commons, public domain,
+    https://commons.wikimedia.org/wiki/File:Fighter_cockpit.jpg
+[^det-nm]: "General Dynamics F-16A Fighting Falcon Cockpit FrontPanel Wide Cold War NMUSAF 26Sep09 (14620247703)",
+    Valder137, Wikimedia Commons, CC BY 2.0,
+    https://commons.wikimedia.org/wiki/File:General_Dynamics_F-16A_Fighting_Falcon_Cockpit_FrontPanel_Wide_Cold_War_NMUSAF_26Sep09_(14620247703).jpg
+
 ### 5.4 The AoA probe (2026-11-11, from the user's Mac)
 
 On the ground the AoA gauge and the indexer jumped about: the 6-DoF's α is the angle of the body's velocity, which

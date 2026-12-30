@@ -10,6 +10,16 @@ render_mode blend_mul, unshaded, fog_disabled, depth_draw_never, cull_back;
 uniform sampler2D light : hint_default_white, filter_linear_mipmap;
 uniform sampler2D sheet : hint_default_white, filter_linear_mipmap_anisotropic;
 uniform bool clip = false;
+// Modern IAF's F-16s (cockpit3d_details.gd): `worn` (0 or 1) of `wear` on the UV2: r the plate's own grey and the thin
+// shade beside a box (0.5 = the sheet's), g dust, b paint worn off; `grain` the paint's scuffs, tiling. On the paint
+// only (`paint` x the sheet), never on a label.
+uniform float worn = 0.0;
+uniform sampler2D wear : filter_linear_mipmap;
+uniform sampler2D grain : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec3 paint : source_color = vec3(1.0);
+const float GRAIN_TILES = 37.0;  // one tile some 15 cm wide
+const vec3 DUST = vec3(0.115, 0.108, 0.095);
+uniform vec3 bare = vec3(0.12, 0.118, 0.113);  // what the worn paint shows: metal, or the primer
 uniform float strength = 0.85;
 uniform float relief = 0.0;
 // Modern IAF's daylight look (cockpit3d.gd _look_passes): `deep` (0 to 1) of a deeper occlusion, and of the light's
@@ -34,7 +44,8 @@ float height(vec2 uv) {
 }
 
 void fragment() {
-	if (clip && texture(sheet, UV).a < 0.5) {
+	vec4 own = texture(sheet, UV);
+	if (clip && own.a < 0.5) {
 		discard;
 	}
 	float open = texture(light, UV2).r;
@@ -53,11 +64,30 @@ void fragment() {
 		float m = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
 		// One screen pixel's step on the sheet (at least a texel): the relief at the size it is drawn.
 		vec2 texel = max(1.0 / vec2(textureSize(sheet, 0)), fwidth(UV));
-		vec2 g = vec2(height(UV + vec2(texel.x, 0.0)) - height(UV - vec2(texel.x, 0.0)),
-				height(UV + vec2(0.0, texel.y)) - height(UV - vec2(0.0, texel.y)));
+		vec2 g = vec2(height(UV + vec2(texel.x, 0.0)), height(UV + vec2(0.0, texel.y)));
+		if (worn > 0.0) {  // from here to the next step, twice: two reads fewer, which pay for the wear's
+			g = (g - dot(own.rgb, vec3(0.3, 0.59, 0.11))) * 2.0;
+		} else {
+			g -= vec2(height(UV - vec2(texel.x, 0.0)), height(UV - vec2(0.0, texel.y)));
+		}
 		// The slope tilts the normal against the height's rise: the faces toward the light brighten.
 		float lit = -(g.x * dot(t * m, sky) + g.y * dot(b * m, sky));
 		k *= clamp(1.0 + relief * lit, 1.0 - relief, 1.0 + relief);
 	}
-	ALBEDO = vec3(k);
+	vec3 tint = vec3(1.0);
+	if (worn > 0.0) {
+		vec3 raw = own.rgb;  // exactly as the part draws it: a near-black's error would tint the wear
+		raw = mix(raw / 12.92, pow((raw + 0.055) / 1.055, vec3(2.4)), step(0.04045, raw));
+		vec3 a = max(raw * paint, vec3(0.0008));
+		vec3 w = texture(wear, UV2).rgb;
+		float g = texture(grain, UV2 * GRAIN_TILES).r * 2.0 - 1.0;
+		vec3 t = a * (w.r * 2.0) * (1.0 + 0.4 * g);
+		t = mix(t, DUST, clamp(w.g * (1.0 + g), 0.0, 1.0));
+		t = mix(t, bare, w.b * smoothstep(-0.35, 0.25, g));
+		float hi = max(a.r, max(a.g, a.b));
+		float lo = min(a.r, min(a.g, a.b));
+		float painted = (1.0 - smoothstep(0.12, 0.25, hi)) * (1.0 - smoothstep(0.35, 0.6, (hi - lo) / hi));
+		tint = mix(tint, min(t / a, vec3(8.0)), painted * worn);
+	}
+	ALBEDO = k * tint;
 }

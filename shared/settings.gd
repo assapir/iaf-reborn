@@ -1683,6 +1683,11 @@ func origin_moves() -> bool:
 	return false
 
 
+## Ours, the small details of Modern IAF's F-16 cockpits (shared/cockpit/cockpit3d_details.gd). The 1998 game: never.
+func cockpit_details() -> bool:
+	return false
+
+
 ## The time of day by the sun's real place over the camera and our own sky colours (shared/terrain/time_of_day.gd,
 ## modern-iaf/docs/terrain.md §17): Modern IAF. The 1998 game keeps the original's sun and its colour table.
 func real_sun() -> bool:
