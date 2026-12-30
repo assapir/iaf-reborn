@@ -1894,8 +1894,8 @@ Shahed-238 is 1.96 million faces, JamesMartinCNS's "Quds 1" is not downloadable.
   so the game draws it with the Paveh's model (`paveh`); its 0.34 m diameter is the one measured size[^acw-quds].
 - **The launch points:** David's Sling's twelve canister mouths are 6.15 m up, at x = ±0.28 and ±0.84 m across and
   z = −1.40, −1.96 and −2.52 m along (glTF metres, the front at −Z; `missiles.py` prints them as `TOP`).
-- **Not started:** the batteries' radars (Arrow's Green Pine / EL/M-2080, the EL/M-2084 of David's Sling and Iron
-  Dome); the batteries are placed by their launchers.
+- **The batteries' radars** (Arrow's Super Green Pine, the EL/M-2084 of David's Sling and of Iron Dome) are our own
+  models: [../../docs/ai.md](../../docs/ai.md) §27.6.
 
 ### 16.10 The strike targets' models
 

@@ -102,6 +102,26 @@ func jet(mission: String, unit: String, load: int) -> void:
 		ground.size() == readable.targets.size() and ground.all(func(e): return e.node != null and e.node.visible),
 		"%s: the %d ground targets drawn" % [unit, ground.size()]
 	)
+	check(
+		ground.any(func(e): return int(e.klass) == 15 and e.node.find_child("target_barge", true, false) != null),
+		"%s: the barge drawn as its model" % unit
+	)
+	# A 500 lb bomb at the barge's middle, bow and stern counts as a hit that sinks it, 60 m off it does not.
+	var barge: Dictionary = ground.filter(func(e): return int(e.klass) == 15)[0]
+	var bow := Vector3(sin(deg_to_rad(barge.heading)), cos(deg_to_rad(barge.heading)), 0.0)
+	var bomb: Dictionary = s.load_json("res://data/db/weapons/mk-82.json")
+	var share := func(m: float) -> float:
+		return (
+			load("res://shared/mission/damage_model.gd").blast(
+				barge.world, barge.size, barge.world + bow * m, float(bomb.power), float(bomb.blast_m)
+			)
+			/ barge.strength
+		)
+	var shares := [0.0, 14.5, -14.5, 60.0].map(share)
+	check(
+		shares.slice(0, 3).all(func(d): return d >= 1.0) and shares[3] < 0.1,
+		"%s: the barge is hit over its length (size %.1f, %s)" % [unit, barge.size, shares]
+	)
 	# Drone 3 (drone_evade): a jet 5 km behind it, at its speed: inside 9 km it breaks (0x13) or runs (0x12) at its next
 	# decision (every 3 s).
 	var d3 = drones.filter(func(p): return String(p.ent.name).begins_with("Drone 3"))[0]

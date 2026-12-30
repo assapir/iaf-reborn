@@ -148,7 +148,7 @@ static func vehicle(h: Node, id: String, key: String, n: int, pos: Vector3, head
 	if rec.has("hardness_m"):
 		obj["hardness_m"] = float(rec.hardness_m)  # a hardened target's (target_shelter; area_damage)
 	MissionRuntime._init_damage(ent, obj)
-	# A record without a model (target_barge) stands undrawn.
+	# A record without a model stands undrawn.
 	var path := String(rec.get("model", ""))
 	var model = Gltf.model(Gltf.objects_path(path)) if path != "" else null
 	ent.node = Gltf.instance(model) if model != null else Node3D.new()

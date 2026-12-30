@@ -452,7 +452,7 @@
         "speed_kmh": "inferred"
       },
       "notes": {
-        "": "a sea target for the radar's SEA mode: a target barge with a hulk on it, at sea off the coast, steaming slowly west and back three times (an hour) (inferred)"
+        "": "a sea target for the radar's SEA mode: a target barge at sea off the coast, steaming slowly west and back three times (an hour) (inferred)"
       }
     }
   ],

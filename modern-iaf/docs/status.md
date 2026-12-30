@@ -58,6 +58,10 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   without clearance and the fail waits until 5 s after that warning, a roll has 60 m to stop, a switch that did nothing
   ends nothing, and the debrief says what to do next time. `test_taxi_lesson.gd` flies lesson 1.3 to the instructor's
   word in each jet.
+- **Israel's radars and the range's target barge (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §27.6,
+  [data-formats.md](data-formats.md) §5.1):** Iron Dome's and David's Sling's EL/M-2084 and Arrow's Super Green Pine are
+  models shaped after photographs, and Target 6 at sea is a rusty deck barge, hit anywhere on its deck.
+  Setup step: `iaf-sim db`; nothing to download. Open: which EL/M-2084 David's Sling has (no source found).
 - **The F-15s' missing details (2026-12-28, the user: "btw why we are still 'partially modeled' everwheer in the
   raam?"; [../../docs/f15i.md](../../docs/f15i.md) §4.1):** the Ra'am's OBST light comes on with the terrain following's
   obstacle fly-up, and a bell rings when automatic terrain following ends. It has the gear warning's light and low tone,

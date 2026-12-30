@@ -5,27 +5,27 @@
   "label": "Target barge",
   "class": "ship",
   "type": -1,
-  "model": "mig29/mig29_h.gltf",
+  "model": "res://shared/extra/models/target_barge/target_barge.glb",
   "scale": 1.0,
-  "radius_m": 5.68,
+  "radius_m": 15.0,
   "strength": 600,
   "loadout": {},
   "pylons": {},
   "sources": {
     "type": "inferred",
     "scale": "inferred",
-    "radius_m": "w-mig29",
+    "radius_m": "dvids-barge",
     "strength": "inferred"
   },
   "notes": {
-    "": "The weapons range's sea target: a retired MiG-29 airframe on a target barge, towed slowly at sea (inferred). Class \"ship\" (15, a boat): the radar's SEA mode lists only ships (docs/radar.md §9.7). The repo holds no ship model, so the hulk is drawn on the water and the barge is not drawn.",
+    "": "The weapons range's sea target: a target barge, towed slowly at sea (inferred). Class \"ship\" (15, a boat): the radar's SEA mode lists only ships (docs/radar.md §9.7). The barge is 30 m long and 10.9 m wide; its middle is the aim point.",
     "type": "-1: no type code, as the original's static objects",
-    "model": "the MiG-29 hulk's (target_mig29); nothing of the original's is read",
+    "model": "our deck barge with two containers (tools/enemy_models/israel_radars.py, docs/credits.md); nothing of the original's is read",
     "scale": "1: our models are built true size",
-    "radius_m": "the hulk's: half the MiG-29's span, 11.36 m",
+    "radius_m": "half the barge's 30 m length (its size read off the photograph, inferred)",
     "strength": "as the hulks' (inferred)"
   },
   "footnotes": {
-    "w-mig29": "Wikipedia, \"Mikoyan MiG-29\" (span 11.36 m), https://en.wikipedia.org/wiki/Mikoyan_MiG-29"
+    "dvids-barge": "D. S. Resch, U.S. Marine Corps, a target barge near MCAS Cherry Point, 22 January 2024 (public domain), https://www.dvidshub.net/image/8217959"
   }
 }

@@ -436,6 +436,12 @@ const UNITS := {
 	"IRON DOME LAUNCHER": "res://shared/extra/models/irondome_launcher/irondome_launcher.glb",
 	"ARROW LAUNCHER": "res://shared/extra/models/arrow_launcher/arrow_launcher.glb",
 	"DAVIDS SLING LAUNCHER": "res://shared/extra/models/davids_sling_launcher/davids_sling_launcher.glb",
+	# The batteries' radars (docs/ai.md §27.6): Iron Dome's EL/M-2084 is the family's smaller one.
+	"EL/M-2084 RADAR TAMIR": "res://shared/extra/models/mmr_iron_dome/mmr_iron_dome.glb",
+	"EL/M-2084 RADAR": "res://shared/extra/models/mmr_davids_sling/mmr_davids_sling.glb",
+	"GREEN PINE RADAR": "res://shared/extra/models/green_pine/green_pine.glb",
+	# The weapons range's (its unit record target_barge names the file, as target_t72's).
+	"TARGET BARGE": "res://shared/extra/models/target_barge/target_barge.glb",
 	# The campaign's strike targets: their unit records name the files (modern-iaf/docs/campaign-plan.md §16.10).
 	"EMAD TEL": "res://shared/extra/models/emad_tel/emad_tel.glb",
 	"MATLA-UL-FAJR": "res://shared/extra/models/matla_ul_fajr/matla_ul_fajr.glb",

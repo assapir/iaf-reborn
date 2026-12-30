@@ -39,8 +39,8 @@ out of scope (parked in this project).
 
 **Units** (`modern-iaf/data/db/units/`): the flyable and drone jets (`f15c`, `f15i`, `f16d`, `f16i`, `f35i`,
 `drone_f16`, `drone_f35`), the enemy `mig29a`, and five range targets: `target_f16` and `target_mig29` (range hulks
-made from our jet models), `target_t72`, `target_ural`, and `target_barge`, whose note says "The repo holds no ship model,
-so the hulk is drawn on the water and the barge is not drawn". No ship model exists.
+made from our jet models), `target_t72`, `target_ural`, and `target_barge` (our own barge,
+`tools/enemy_models/israel_radars.py`). It is the only vessel among the models.
 
 **The bases** ([airbases.md](../airbases.md) §2, §9): Ramon, Hatzerim, Nevatim, Ramat David and Tel Nof. The airbases
 step draws runways, taxiways, aprons and signs, and paves the shelters' pads. Each base's shelters, hangars,
@@ -205,7 +205,7 @@ Looked for and not found under a usable licence; these would be modelled in-hous
 |---|---|---|---|
 | Air-base furniture | the FlightGear scenery models database set in §3.4 (shelters, hangars, sunshades, tower, trucks, GPU, tug, crash tender, BAK-12, wind sock, light poles, fence, beacon, barracks), plus the F-16's `Models/Ramp/` on disk | one source covers nearly every row, low poly (kilobytes each), `.ac` our converters already read; the TAB-VEE is by J Maverick 16, already credited | about 3.1 MiB; the F-16's ramp props 0 |
 | Air (parked, targets) | our own jets for the IAF fighters; the FGAddon 707 for the tankers (GPL-3.0-or-later: ships); FlightGear low-poly C-130, KC-135, HH-60 for parked transports and helicopters; then mgg8's CC0 Apache, Mi-24, F-4, MiG-21 / MiG-23 | no download for the fighters; the low-poly static models suit rows of parked aircraft on a laptop GPU (inferred); mgg8 is the widest CC0 set but "approximate" and 90–250k faces each, so decimated for distance (inferred) | 0.7 MiB low poly; 707 unknown without download; mgg8 picks about 17 MB |
-| Sea | FlightGear barge, Oliver Perry frigate, PSC9, LCM-6 | the barge is the range target the sim lacks; same source and pipeline as the bases | about 2.3 MiB |
+| Sea | FlightGear barge, Oliver Perry frigate, PSC9, LCM-6 | ships for the sea (the range's barge is our own model); same source and pipeline as the bases | about 2.3 MiB |
 | Ground targets | FlightGear SA-2, van, radar shelter, Humvee, truck, bunker, tanks, container, bridge; Sketchfab CC BY T-72, Ural, BM-21, MAZ-543, Hilux; the S-300 and ZSU from threats.md | no single clean source; the FlightGear pieces share the base pipeline, the Sketchfab vehicles are the only usable modern vehicles found | about 5 MiB FlightGear; about 66 MB Sketchfab (most of it the 2048 px textures of the T-72 and the S-300) |
 
 **Order that gives the most for the least** (inferred):

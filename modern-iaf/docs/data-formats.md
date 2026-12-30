@@ -447,9 +447,12 @@ sim's own (the user's decision of 17 Nov 2026, avionics-plan.md §8, item 1); no
   command post, a production plant, an airbase's hardened aircraft shelter; class `vehicle`, type −1, no brain), drawn
   with our models ([campaign-plan.md](campaign-plan.md) §16.10) at the record's `scale`. A building's `clear_m` [width, length] (m) is the ground its
   model covers: the town's own buildings and trees there are not drawn ([scenery.md](scenery.md) §4).
-- **Sea target** (`target_barge.json`): class `ship` (15, a boat, which the radar's SEA mode lists), the MiG-29 hulk
-  on a target barge, towed off the coast as each range's Target 6 (docs/radar.md §9.7). The repo has no ship model,
-  so the barge is not drawn.
+- **Sea target** (`target_barge.json`): class `ship` (15, a boat, which the radar's SEA mode lists), a target barge
+  towed off the coast as each range's Target 6 (docs/radar.md §9.7). The model is our own
+  (`tools/enemy_models/israel_radars.py`, 4,278 triangles, 1.0 MB, textures of 2048 px): a steel deck barge
+  30 m long and 10.9 m wide, its deck 2.7 m above the water, with a 20 ft container at each end, after a barge the US
+  Marine Corps turned into a bombing target[^dvids-barge]. The aim point is its middle, and `radius_m` is half its
+  length (15 m), so a hit anywhere on the deck counts.
 - **Brains** (`data/db/brains/<id>.json`): `id`, `number` (the bdb brain id, 1..999), `name`, `rules`, `notes`. A
   rule is `{"if": [[measure, op, value], …], "then": [action, …]}`; `["always"]` is a condition that always holds.
   Measures (docs/ai.md §4): `always` 0, `altitude_m` 4, `speed_kt` 6, `target_range_m` 13, `random` 15 (0..100),
@@ -994,3 +997,5 @@ it ([front-end.md](front-end.md) §10).
 [^bf21]: Janes, "Wide range of SAMs simulated during exercise Blue Flag in Israel" (2021): the SA-2, SA-3, SA-6, SA-8
     and the Pantsir-S1 simulated by threat emitters; quoted by a search engine, paywalled (second-hand),
     https://www.janes.com/defence-news/wide-range-of-sams-simulated-during-exercise-blue-flag-in-israel/
+[^dvids-barge]: D. S. Resch, U.S. Marine Corps, a target barge moved by tug near MCAS Cherry Point, 22 January 2024, DVIDS image 8217959 and
+    its series, public domain: https://www.dvidshub.net/image/8217959

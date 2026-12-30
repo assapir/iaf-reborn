@@ -69,6 +69,12 @@ func run() -> void:
 		friendly.all(func(x): return x.ents.all(func(e): return e.node is Node3D and e.node.is_inside_tree())),
 		"each part drawn"
 	)
+	var radars := {"arrow3": "green_pine", "davids_sling": "mmr_davids_sling", "iron_dome": "mmr_iron_dome"}
+	for k in radars:
+		check(
+			parts[k].any(func(e): return e.node.find_child(radars[k], true, false) != null),
+			"%s's radar drawn as its model" % k
+		)
 
 	var bal: Node = load("res://shared/ai/ballistic.gd").of(tv)
 	var flight: float = IafBallistic.create("EMAD", aim, 90.0).flight()

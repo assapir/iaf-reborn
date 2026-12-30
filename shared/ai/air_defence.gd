@@ -151,7 +151,10 @@ func _add(site, heading: float, side: int, mast: bool, friendly := false) -> Arr
 	for i in s.parts.size():
 		var p: Dictionary = s.parts[i]
 		var tower: bool = mast and p.track and not p.search
-		var ent := _part(p, at[i], heading, side, " MAST" if tower else "", bool(ir.get("ir", false)))
+		var look := " MAST" if tower else ""
+		if p.track and ir.get("name") == "TAMIR":  # Iron Dome's own radar (Gltf.UNITS)
+			look = " TAMIR"
+		var ent := _part(p, at[i], heading, side, look, bool(ir.get("ir", false)))
 		if ir.get("vertical", false):
 			ent.vertical = true  # its launch straight up (combat.gd _release)
 		s.units.append(cb.add_ground_unit(ent, record) if int(p.rounds) > 0 and not record.is_empty() else null)

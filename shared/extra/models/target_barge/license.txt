@@ -1,0 +1,8 @@
+Model Information:
+* title:	Target barge
+* source:	Modern IAF, tools/enemy_models/israel_radars.py (docs/ai.md section 27.6)
+* author:	Modern IAF (our own model)
+* textures:	ambientCG (https://ambientcg.com), CC0 1.0: Metal016, Rubber004
+
+Model License:
+* the repository's licence (LICENSE)

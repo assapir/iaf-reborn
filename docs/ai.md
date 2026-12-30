@@ -3225,6 +3225,30 @@ replaced; the cost in ../modern-iaf/docs/campaign-plan.md §16.6):
 - The cost (main's scripts against these on one library, the big fight): the AI jets 6.3 → 4.9 ms a frame on the
   Iris Xe (the process 54–56 → 51 ms), 3.6 → 2.4–2.8 ms on the build PC (../modern-iaf/docs/campaign-plan.md §16.6).
 
+### 27.6 The radars' models
+
+Each battery's radar is drawn as our own model (`tools/enemy_models/israel_radars.py`; `Gltf.UNITS`), set up to fire,
+its antenna towards the battery's heading and still.
+
+| battery | radar drawn | antenna (width × height) | triangles, file |
+|---|---|---|---|
+| Iron Dome | the EL/M-2084 family's smaller M-MMR[^w-elm2084], dark green | 2.63 × 2.7 m, leaned back 11° | 3,034, 0.3 MB |
+| David's Sling | the EL/M-2084 with the full-size antenna, green | 2.63 × 4.4 m, leaned back 11° | 3,034, 0.3 MB |
+| Arrow 2, Arrow 3 | the EL/M-2080S Super Green Pine, sand | 9.0 × 3.13 m, leaned back 17° | 3,360, 0.4 MB |
+
+- **Which version.** The manufacturer names one family, the MMR, as the radar of both Iron Dome and David's
+  Sling[^iai-mmr]; Wikipedia gives Iron Dome's battery the smaller antenna[^w-elm2084]. Which one David's Sling has is
+  open (no source found): the full size and its green are inferred. Israel's Arrow has the Super Green Pine since 2012,
+  beside the first Green Pines[^w-elm2080].
+- **The sizes** are fitted from one photograph each: a camera and the main edges solved together, on a 20 ft pallet
+  (6.06 × 2.44 m, inferred) for the EL/M-2084[^c-dome-radar] and on the published 9 × 3 m antenna[^w-elm2080] for
+  the Green Pine[^c-greenpine]. The full-size antenna is after the manufacturer's picture[^iai-mmr] and a photograph
+  in its test chamber[^c-mmr-testing]. The small fittings, and the Green Pine's back, are inferred.
+- **The mounts.** The EL/M-2084 stands on its pallet's four legs, the power unit behind it; the Green Pine on its
+  platform's jacks, the cooling pipes led to the ground.
+- **The cost.** One material a radar, two textures of 1024 px (colour, normal), compressed at the load, with
+  simplified versions for the distance (`gltf.gd`). The pictures: `modern-iaf/tests/_radars_barge_shot.gd`.
+
 ## 28. Modern IAF's raid on Israel: the prologue's flow (ours)
 
 The prologue, The Great Drone Night (../modern-iaf/docs/campaign-plan.md §13; the user, 6 December 2026: "the first
@@ -3418,5 +3442,11 @@ Open questions in this document:
 [^jdn-eitam]: JDN (from IAF material), "הכירו: האנשים שמזהים ומתריעים מפני איומים אוויריים הרחק מגבולות המדינה", 16 January 2024 (read 2026-11-25): https://www.jdn.co.il/news/2121657/
 [^jdn-uav]: JDN, "חרבות ברזל: כיצד מיירטים כטב"ם אויב", 17 October 2023 (read 2026-11-25): https://www.jdn.co.il/news/2056122/
 [^hamichlol-control]: Hamichlol, "מערך הבקרה האווירית" (read 2026-11-25): https://www.hamichlol.org.il/%D7%98%D7%99%D7%99%D7%A1%D7%AA_505
+[^w-elm2084]: Wikipedia, "EL/M-2084" (Iron Dome's battery uses the M-MMR, a scaled-down variant with a smaller antenna; read 2026-12-29): https://en.wikipedia.org/wiki/EL/M-2084
+[^w-elm2080]: Wikipedia, "EL/M-2080 Green Pine" (the antenna 9 m by 3 m; the Super Green Pine operational in Israel in 2012; read 2026-12-29): https://en.wikipedia.org/wiki/EL/M-2080_Green_Pine
+[^iai-mmr]: IAI ELTA, "MMR family" brochure (the sensor of Iron Dome and David's Sling; its picture of the full-size antenna; read 2026-12-29): https://www.iai.co.il/wp-content/uploads/2025/10/MMR_family-full-AESA-4D-02.pdf
+[^c-dome-radar]: IDF / Natan Flayer, "Iron Dome radar", Wikimedia Commons, CC BY-SA 2.0: https://commons.wikimedia.org/wiki/File:Iron_Dome_radar.jpg
+[^c-mmr-testing]: JamesBondonMission, "MMR-Testing", June 2025, Wikimedia Commons, CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:MMR-Testing.jpg
+[^c-greenpine]: "ELM-2080-2080S 1", uploaded by Devansh Bansal, Wikimedia Commons, CC BY-SA 4.0 by its page (looked at only; it looks like the manufacturer's picture): https://commons.wikimedia.org/wiki/File:ELM-2080-2080S_1_825x515_0.jpg
 [^walla-dogfight]: Walla, "בלדה לקרבות אויר", 14 May 2010 (read 2026-11-25): https://www.walla.co.il/news/israel/1674210
 [^ynet-uav]: ynet, Yoav Zitun, "הפלה בגיחה הראשונה: 'רשאי אש חופשית – המטרה הופלה'" (two F-15 pilots on downing a drone, with the radio audio: "יצרנו מגע מכ"מי ראשוני"; read 2026-11-25): https://www.ynet.co.il/news/article/ryZCtM5rD
