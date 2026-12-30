@@ -46,10 +46,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   and the Adirs "vector, home plate" at 72 km. An AI flight lead turns home by itself after its release. A wingman
   fired at inside a long-range site's ring leaves it low. A loaded jet's climb on the autopilot gives way to the speed
   held. Open: a lead ahead of its time on target slows to 188 m/s at 11 km, where heavy wingmen holding its slot
-  run dry before the target (measured in `lead.rs` with the route's times 1.3 times longer past 650 km). Open: at 10,500 m the loaded Adirs burn about 2,900 kg more each than at 7,600 m and a wingman
-  runs dry on the way home (`the_adirs_stand_off_run_flies_home_on_one_refuelling`, ignored; at 7,600 m all land, but
-  IN RNG is then 55 km, inside the radar's 63 km). Open: a lead flown by the AI still flies on to the target after a
-  stand-off release.
+  run dry before the target (measured in `lead.rs` with the route's times 1.3 times longer past 650 km).
 - **The S-300 and the Tor launch straight up (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §15.1,
   [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.7):** the missile turns over a few hundred metres up and
   reaches a jet over the whole published range, 3–200 km and 1.5–12 km. The crew waits for the salvo's time to the
