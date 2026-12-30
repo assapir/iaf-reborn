@@ -1508,7 +1508,8 @@ renders nothing. When the model's converted descriptor is missing (no `assets/co
 no model load is tried, and when the model does not load, a still picture of the jet takes its place, `modern-iaf/data/hangar/<unit>.webp` (rendered by `_hangar_shot.gd` `STILLS=1`).
 The still picture also stands while a jet comes in for the first time in a run (its model read and its shaders compiled
 off the main thread), and on a first start until the shader warm-up ends (rendering.md §1.6 "The Hangar's jet"); the
-Loadout screen shows its callouts without the jet and the lines meanwhile.
+Loadout screen shows its callouts without the jet and the lines meanwhile, and puts them in their stations' order when
+the jet comes in.
 
 The jet stands still; the player orbits the camera round it (the user, 15 November 2026: "the planes in the hangar
 should be able to look from all directions, not only move right to left and not move by default"):

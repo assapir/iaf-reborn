@@ -23,6 +23,7 @@ func run() -> void:
 	fe = current_scene
 	await _open("")
 	check(_held("2") == "aim-9m" and _held("3") == "aim-9m", "the take-off's own load: AIM-9M on 2 and 3")
+	await _jet_later()
 	var kg0 := _kg()
 	# Back onto STORES (the documented way).
 	await _drag(_slot("2"), _live("Inventory").get_global_rect().get_center())
@@ -71,6 +72,36 @@ func _open(lo: String) -> void:
 	await frames(2)
 	fe.show_page("arming")
 	await frames(6)
+
+
+## The jet coming in after the page (Turntable.at_once off, a first start): the callouts work without it, and end in
+## the places they have when it is there at once.
+func _jet_later() -> void:
+	var places := _places()
+	var Turntable: GDScript = load("res://shared/aircraft/turntable.gd")
+	var warm: GDScript = load("res://shared/util/shader_warmup.gd")
+	var was := [warm._over, warm._asked]
+	warm._over = false
+	warm._asked = true  # no finished warm-up on the disk
+	Turntable.at_once = false
+	await _open("")
+	check(not _live("Jet").shown and _held("2") == "aim-9m", "the shaders not made: the callouts without the jet")
+	warm._over = true
+	var t0 := Time.get_ticks_msec()
+	while not _live("Jet").shown and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	await frames(1)
+	check(_live("Jet").shown and _places() == places, "the jet in: the callouts in their places")
+	Turntable.at_once = true
+	warm._over = was[0]
+	warm._asked = was[1]
+
+
+func _places() -> Dictionary:
+	var out := {}
+	for st in _live("Loadout").callouts:
+		out[st] = _slot(st).position.round()
+	return out
 
 
 func _slot(st: String) -> Control:

@@ -902,7 +902,12 @@ Now a jet the run shows for the first time comes in over frames (`turntable.gd _
 end, its model is read on worker threads, its shaders compile, then its pipelines for MSAA 4× with the jet in the world
 but out of the camera's sight, and then it shows. Its still picture stands meanwhile. The end of a warm-up is written to
 `user://shader_cache/warm-up.txt` with Godot's version, the GPU's driver, the anti-aliasing and the list's length, so a
-later start does not wait for it.
+later start does not wait for it. One run waits at most 240 s for the warm-up, whatever jets are picked.
+
+A page's first use of a kind of 2D drawing also waits behind the queue: the briefing map's fills and lines held the first
+mission page opened in the warm-up for 13.4 s in one frame. The warm-up draws those kinds once, clear, before its queue
+(`_draw_strokes`); the same page then draws in 0.04 s, and its longest frame, 3.9 s, is the page's own reading and
+building beside the compiles (one cold run each).
 
 Iris Xe laptop, Godot 4.8, the player's settings, one run each (`modern-iaf/tests/_menu_stall_bench.gd`). The after
 column's mission page is the warm one's with the briefing map's change (below); the before column's is the cold one's:

@@ -76,11 +76,17 @@ static var _yaw_rtl := false
 ## Shows the jet in show_jet itself: the tests and pictures, which look at it at once.
 static var at_once: bool = DisplayServer.get_name() == "headless" or Settings.isolated()
 
+## When the run stops waiting for the warm-up (ticks, ms; 0 before the first wait): one wait of WARM_S, not one a jet.
+static var _warm_end := 0
 ## The jets (their model files) this run compiled for the menus' view: they show at once.
 static var _compiled := {}
 
 var failed := false
-var shown := false
+## The view's picture is on the screen only then: one never drawn holds old video memory (coloured noise).
+var shown := false:
+	set(v):
+		shown = v
+		texture = vp.get_texture() if v else null
 ## Seen from beneath, fixed, the bays open (set before show_jet).
 var below := false
 ## The light's energy from beneath when `below` (the aircraft definition's `below_light`; the sun's without).
@@ -129,7 +135,6 @@ func _init() -> void:
 	_cam = Camera3D.new()
 	_cam.fov = FOV
 	vp.add_child(_cam)
-	texture = vp.get_texture()
 	resized.connect(fit)
 	visibility_changed.connect(_update_mode)
 	focus_entered.connect(queue_redraw)
@@ -171,8 +176,9 @@ func show_jet(plane: String, stores: Dictionary) -> bool:
 ## otherwise: they compiled while drawing, one after the other); then in sight.
 func _bring_in(plane: String, stores: Dictionary) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var end := Time.get_ticks_msec() + int(WARM_S * 1000.0)
-	while not ShaderWarmup.ready() and Time.get_ticks_msec() < end:
+	if _warm_end == 0:
+		_warm_end = Time.get_ticks_msec() + int(WARM_S * 1000.0)
+	while not ShaderWarmup.ready() and Time.get_ticks_msec() < _warm_end:
 		await tree.process_frame
 	var files := [_file(plane)]
 	for i in stores:
