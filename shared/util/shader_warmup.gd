@@ -62,6 +62,8 @@ const WARM_FILE := "user://shader_cache/warm-up.txt"
 
 const SETTLE_MS := 180000
 
+static var _strokes: Node2D = null  # _draw_strokes()'s
+
 ## Shaders by their code (shader()): the list's own, registered as they load, and every shader made by shader().
 static var _by_code := {}
 static var _code_lock := Mutex.new()
@@ -162,12 +164,17 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 			var f := FileAccess.open(WARM_FILE, FileAccess.WRITE)
 			if f != null:
 				f.store_string(_key())
+	if _strokes != null and _node != null:
+		_strokes.queue_free()
+		_strokes = null
 	if _state == IDLE and _quick >= SETTLED:
 		_state = DONE
 		if DisplayServer.get_name() != "headless" and ResourceLoader.exists(file(0)):
 			ResourceLoader.load_threaded_request(file(0))
 			_file = 0
 			_state = LOADING
+			_strokes = _draw_strokes()
+			tree.root.add_child(_strokes)
 		else:
 			_over = true
 	if (
@@ -192,6 +199,27 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 	_node.set_meta("materials", _unmade.duplicate())  # the sky's and the canvas items' too (they have no node)
 	tree.root.add_child(_node)
 	print("shader warm-up: %d materials" % _unmade.size())
+
+
+## The kinds of 2D drawing the first pages have not used (the briefing map's fills, lines and smooth lines), drawn clear
+## before the warm-up's queue: a mission page opened first behind the queue waited 13 s in one frame for their pipelines.
+static func _draw_strokes() -> Node2D:
+	var n := Node2D.new()
+	n.name = "ShaderWarmUpStrokes"
+	n.draw.connect(
+		func():
+			var c := Color(1, 1, 1, 0)
+			var tri := PackedVector2Array([Vector2.ZERO, Vector2(2, 0), Vector2(0, 2)])
+			n.draw_colored_polygon(tri, c)
+			n.draw_polyline(tri, c)
+			n.draw_polyline(tri, c, 2.0, true)
+			n.draw_multiline(PackedVector2Array([Vector2.ZERO, Vector2(2, 2)]), c)
+			n.draw_line(Vector2.ZERO, Vector2(2, 2), c)
+			n.draw_line(Vector2.ZERO, Vector2(2, 2), c, 2.0, true)
+			n.draw_circle(Vector2.ONE, 1.0, c)
+			n.draw_circle(Vector2.ONE, 1.0, c, false, 1.0, true)
+	)
+	return n
 
 
 ## The step for this frame's stall line (Settings.ran; the autoload by node, as RENDER_OPTIONS is loaded when used).
@@ -228,6 +256,9 @@ static func stop() -> void:
 	if _view != null:
 		_view.queue_free()
 		_view = null
+	if _strokes != null:
+		_strokes.queue_free()
+		_strokes = null
 
 
 ## Whether a 3D view in the menus finds its shaders in Godot's caches: the warm-up is over, or an earlier run finished

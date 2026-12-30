@@ -1884,7 +1884,8 @@ var _click_at := 0
 func ran(what: String, since := -1) -> void:
 	if since >= 0:
 		what += " %d ms" % (Time.get_ticks_msec() - since)
-	_ran.append(what)
+	if what not in _ran:
+		_ran.append(what)
 	if timed_log != null:
 		timed_log.ran = what
 

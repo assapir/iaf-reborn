@@ -232,7 +232,7 @@ func _jet_in() -> void:
 	if tt.failed:
 		tt.queue_free()
 		tt = null
-	lines.queue_redraw()
+	_layout()  # the callouts by the stations' places on the model, known now
 
 
 ## Each station's place on the stage (station → px) from the model seen from beneath (its pylon's attach point).
