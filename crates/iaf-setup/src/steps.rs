@@ -349,8 +349,8 @@ pub(crate) fn textures_into(assets: &Path, pr: &dyn Progress, cancel: &AtomicBoo
 }
 
 /// Whether our server holds copies of ambientCG's zips (`ground::pack_copies` lists them for the upload): they are then
-/// asked for first. Off until they are published.
-const TEXTURE_COPIES: bool = false;
+/// asked for first.
+const TEXTURE_COPIES: bool = true;
 
 /// The server that holds them.
 fn texture_copies() -> Option<String> {
@@ -913,11 +913,10 @@ mod textures_tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// Our copies are asked for first, once they are published: a file that is there is kept, the others are left to
-    /// ambientCG (here away: the step is skipped, a later run goes on). Until then no copy is asked for.
+    /// Our copies are asked for first: a file that is there is kept, the others are left to ambientCG (here away: the
+    /// step is skipped, a later run goes on).
     #[test]
     fn our_copies_of_the_textures_come_first() {
-        assert_eq!(texture_copies(), None, "published: say so in docs/imagery-package.md, and drop this line");
         let dir = std::env::temp_dir().join(format!("iaf-setup-copies-{}", std::process::id()));
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         l.set_nonblocking(true).unwrap();
