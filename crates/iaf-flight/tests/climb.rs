@@ -16,7 +16,7 @@ fn a_heavy_jet_climbs_without_running_out_of_speed() {
         return println!("skipped: no assets/converted/own (iaf-sim fm)");
     }
     let mut slow = Vec::new();
-    for ty in ["F-16I", "F-16D", "F-35I", "F-15I", "F-15C"] {
+    for ty in ["F-16I", "F-16", "F-35I", "F-15I", "F-15C"] {
         for (load, stores, fuel, di) in [("light", 500.0, 0.5, 10.0), ("heavy", 4000.0, 1.0, 100.0)] {
             for formation in [false, true] {
                 let (prm, env) = iaf_flight::load_with(&dir, ty, DataSet::Original).unwrap();
