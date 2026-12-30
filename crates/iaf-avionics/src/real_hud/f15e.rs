@@ -523,7 +523,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool, lost: bool) -> Frame
                 f15::lcos(p, i, c);
             }
         }
-        5 | 6 if gps.is_some() => gps_cues(p, o, i, (f, held_in), (sx, sy, half), i.mr(4.0), false),
+        5 | 6 if gps.is_some() => gps_cues(p, o, i, (f, held_in), (sx, sy, half), i.mr(4.0), None),
         4..=6 => {
             // The reticle's place (p. 1-71): the impact point (CDIP, the gun), the velocity vector (AUTO, LADD), or the
             // pilot's depression under the gun cross (DIRECT, MANUAL), held on the field (inferred).

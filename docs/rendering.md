@@ -2349,7 +2349,7 @@ compression). The noise texture is generated at run time with FastNoiseLite.
   vertices in all), 8 flames; Modern IAF's flares' smoke has 32 ribbons of its own.
 - **Modern IAF** (modern-iaf/docs/weapons.md §2 "Missile smoke"): a point every 10 m of the way rather than one a
   frame, each end-on puff a capsule reaching back to the point before it, a darker shadow side, earlier swelling and
-  a break-up into lumps with age (the shader's `modern`); the 1998 game's Detailed smoke is unchanged.
+  a break-up into lumps with age, a soft edge up close and at the ground (the shader's `modern`); the 1998 game's Detailed smoke is unchanged.
 - **No stutter**: both materials are drawn once behind the loading screen (`damage_effects.gd warm_up`), so the first
   missile compiles nothing.
 - **Where the points go** is Rust (`IafSmoke`, `crates/iaf-avionics/src/smoke.rs`): `missile_fx.gd point` queues each

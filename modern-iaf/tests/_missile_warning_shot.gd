@@ -3,7 +3,8 @@
 # a drone launches a radar-guided missile (an AIM-120, kind 600), then an infrared one (an AIM-9X, kind 570) at the jet.
 # - the Sufa and the Barak: <unit>_<kind>_rwr.png, the 3D cockpit's RWR scope face (its 256 px, scaled 3x);
 # - the Adir: f35i_<kind>_twd.png and f35i_<kind>_das.png (portal 0 cropped from the PCD's glass, 1920 wide) and
-#   f35i_<kind>_helmet.png (the frame looking ahead).
+#   f35i_<kind>_helmet.png (the frame looking ahead), f35i_three_helmet.png and _aside.png (three missiles close
+#   together, looking ahead and 60° aside).
 # SHOT_JETS=f16i,f35i picks the jets. A real render: run it hidden, one at a time,
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_missile_warning_shot.gd --log-file <temp>
@@ -104,10 +105,35 @@ func _jet(unit: String) -> void:
 			root.get_texture().get_image().save_png(dir.path_join("%s_%s_helmet.png" % [unit, kind]))
 		else:
 			await _scope("%s_%s_rwr" % [unit, kind])
+		if unit == "f35i" and kind == "radar":
+			await _pair(o, dr)
 		w.rwr.missile_end(String(dr.ent.key), {"id": n, "m": m})
 		await fly(tv, 1.0)
 	tv.queue_free()
 	await frames(5)
+
+
+## The helmet with two more missiles beside the first, 4° and 7° from it (f35i_three_helmet.png), and looking 60° aside
+## (f35i_three_aside.png).
+func _pair(o: Dictionary, dr) -> void:
+	var more := []
+	for k in 2:
+		var m := FakeMissile.new()
+		var d: Vector3 = o.fwd.rotated(Vector3(0, 0, 1), -0.25 + 0.07 + 0.05 * k)
+		m.p0 = o.pos + d * (12000.0 + 5000.0 * k)
+		m.v = -d * 700.0
+		m.t0 = w.now
+		more.append({"id": 9400 + k, "pos": m.p0, "decoy": false, "m": m, "weapon": 600})
+		w.rwr.launch(String(dr.ent.key), more[k])
+	await fly(tv, 0.6)
+	for v in [["helmet", 0.0], ["aside", -60.0]]:
+		tv.views.snap = Vector2(deg_to_rad(v[1]), 0.0)
+		await fly(tv, 0.6)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(dir.path_join("f35i_three_%s.png" % v[0]))
+	tv.views.snap = Vector2.ZERO
+	for x in more:
+		w.rwr.missile_end(String(dr.ent.key), x)
 
 
 ## The flashing symbols (a launch, the MAW's M) in their lit half: the RWR scope's 167 ms phases, the PCD's 300 ms.

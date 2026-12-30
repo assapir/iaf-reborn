@@ -300,7 +300,7 @@ pub(super) fn frame(f: Field, i: &Input, gs_captured: bool) -> Frame {
         5 | 6 if gps.is_some() => {
             let half = i.mr(4.0);
             let edge = held(gps.and_then(|g| g.at).map_or(0.0, |at| at.0 + half));
-            gps_cues(p, o, i, (f, edge), (range_x, tape_y, range_half), half, i.fit.is_none());
+            gps_cues(p, o, i, (f, edge), (range_x, tape_y, range_half), half, i.fit.is_none().then_some(range_x + 4.0));
             if let (Some(at), Some(c)) = (cue, gps.and_then(|g| super::gps_cue(&g.lar))) {
                 o.push(text(at, c, Align::Right));
             }

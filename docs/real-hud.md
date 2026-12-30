@@ -101,10 +101,22 @@ test-pilot accounts[^f16net].
   - **Bars bend toward the horizon increasingly with pitch** (test-pilot account[^f16net] + figure). The exact "half
     the angle" rule is MIL-STD-1787 convention, as the simulator references give it[^falconpedia][^fg-hud].
   - The real scales stand ±138 mrad out, clear of the bars' ends at 4° (70 mrad) and their numbers. Ours stand
-    closer on Modern IAF's F-16s (Sufa ±85, Barak ±64 mrad; see "Text and symbol sizes"), so a bar's numbers can
-    land on the scales' labels or the data windows (on the original game's field, the g readout). Ours leaves out a bar's number that would print on any of the
-    HUD's texts, 1 px clear (`f16.rs` `clear_of_text`; inferred, as the vertical velocity scale leaves out its `0`
-    beside `AR`). The bar itself stays.
+    closer on Modern IAF's F-16s (Sufa ±85, Barak ±64 mrad; see "Text and symbol sizes"). There the bars end where
+    their number still fits inside the scales' ticks (Sufa 55, Barak 34 mrad out), the horizon line ends at the ticks,
+    and the centre gap narrows with the bars, to 1° at the least (`f16.rs` `ladder_reach`; the order is the real
+    one, the lengths inferred).
+  - The ladder slides with the drift and turns with the bank. A bar's number that would then print on one of the
+    HUD's texts or a scale's lines, 1 px clear, is left out (`f16.rs` `clear_of_text`; inferred, as the vertical
+    velocity scale leaves out its `0` beside `AR`). A bar and the horizon
+    line stop short of a text they would cross (the g readout). The original game's field keeps the real
+    bar length and leaves out only a number on a text (the g readout).
+- On Modern IAF's F-16s nothing prints on a number of the scales (`f16.rs`, the test `no_text_prints_on_another`;
+  inferred): the g readout ends left of the heading scale's steering tick, which shares its row in the A-G modes; an
+  altitude of six characters (`49,990`) is drawn a tenth smaller, inside its box; a scale's label sliding into the
+  boxed readout's edge is left out; `ALIGN` replaces the airspeed scale's lowest number.
+- On Modern IAF's F-16s a steerpoint diamond held at the edge moves in along its line until it is clear of every text
+  (the g readout, a range scale's number), and a GPS bomb's range cue (`TMR 1:05`) ends at the altitude scale's ticks,
+  right of the steering line (`f16.rs` `off_texts`; inferred).
 - Zenith / nadir: straight up a star (a circle with eight spokes), straight down the earth (a circle with a cross),
   in place of the ±90° bars (inferred). This is the MIL-STD-1787 convention; no public F-16 figure shows them.
 - FPM: 10 mr circle, 10 mr wings, 5 mr tail; an X over it when limited.
@@ -555,6 +567,11 @@ The forward virtual HUD:
 Off-boresight: the virtual HUD stays with the airframe. The helmet shows a reduced head-stabilised set: bare airspeed
 / altitude, heading, steerpoint, targets[^lm-slides]. With the AIM-9X selected ours adds the DASH's seeker diamond,
 seeker limit, SHOOT and LOAL cues ("DASH helmet"; inferred).
+
+Missile warnings (Modern IAF; the DAS's helmet symbols are not public, ours inferred, `f35.rs` `maw_cues`): an `M` at
+each missile's bearing on a ring about the boresight (ahead is up), under the heading tape's caret, with the class and
+the seconds to impact below it (`AAM 7`). Missiles whose `M`s would touch share one, the soonest one's. Their lines
+stand under it, the soonest first, each on the first row clear of every other text and level line.
 
 Navigation. No public source names the helmet's navigation symbols or says how they behave.
 The F-35 flight manual and the Collins symbology are not public; Collins, Elbit, Code One and the Aviation Today

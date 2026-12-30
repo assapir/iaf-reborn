@@ -521,6 +521,8 @@ func setup(gltf_scene: Node3D, descriptor: Dictionary, type := -1, on_ground := 
 	type_code = type if type >= 0 else int(desc.get("type", 100))
 	canopy_up = deg_to_rad(float(Settings.airframe(type_code).get("canopy_deg", 30.0)))
 	add_child(scene)
+	if not Settings.original_art():
+		_matte_nozzle()
 	root_frame = scene.find_child(str(desc.get("root", "")), true, false) as Node3D
 	if root_frame == null:
 		root_frame = scene.get_child(0) as Node3D if scene.get_child_count() > 0 else scene
@@ -615,6 +617,18 @@ var _lights: Array = []
 var _strobes: Array = []
 var _strobe_phase := 0.0
 var _lit := true
+
+
+## Modern IAF: the F-35I's nozzle in the photos' matte brown grey (docs/f35i.md §5.1). The model's near-black metal is
+## a mirror (metallic 0.85, roughness 0.35): in the air it showed the sky's blue.
+func _matte_nozzle() -> void:
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count() if mi.mesh != null else 0:
+			var m := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if m != null and m.resource_name == "nozzle_metal":
+				m.albedo_color = Color(0.38, 0.33, 0.3)
+				m.metallic = 0.1
+				m.roughness = 0.75
 
 
 ## Puts navigation lights and a strobe on `to`, this jet's cockpit-view model (`<plane>_bc`, its own wingtips, tail and

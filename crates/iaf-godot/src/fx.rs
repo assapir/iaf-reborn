@@ -30,6 +30,12 @@ impl IafFx {
         }
     }
 
+    /// A chaff cloud's `n` strips as a MultiMesh's buffer (`fx::chaff_cloud`: transform, colour, custom data).
+    #[func]
+    fn chaff_cloud(n: i64, seed: i64) -> PackedFloat32Array {
+        fx::chaff_cloud(n.max(0) as usize, seed as u64).into()
+    }
+
     /// Threat `name`'s burst `height` m up, `t` s after its flash (`fx::Burst::at`): [flash, fireball diameter share,
     /// fireball brightness, light, sphere diameter share, sphere brightness, done (1 once every look has died)].
     #[func]

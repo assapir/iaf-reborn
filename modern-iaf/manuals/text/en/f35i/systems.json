@@ -115,7 +115,7 @@
   "MM": "Millimetre"
  },
  "words": [
-  "HUNG", "MIN",
+  "HUNG", "STA", "MIN",
   "ACT", "EGRESS", "LOW", "MOVING", "RUDDER", "STATUS", "STEP", "TOW",
   "CONTACT", "DISC", "DOOR", "OPEN", "POINT", "AREA",
   "BRAKES", "DEGD", "ELEC", "FAIL", "FLAPS", "GUN", "LEAK", "RADAR", "RECOVERY", "WPN",

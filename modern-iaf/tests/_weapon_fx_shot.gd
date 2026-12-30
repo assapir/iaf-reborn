@@ -4,6 +4,9 @@
 # jets are _promo_movie.gd's; the MiGs are not shielded: the rounds and the missile kill them by the game's rules.
 #   FXS=stills  pictures FXS_OUT/<FXS_TAG>_<shot>.png, each effect against the sky and against the ground;
 #   FXS=clip    the missile kill and the gun kill for --write-movie, "SEG <name> <first> <last>" frames to cut;
+#   FXS=chaff   six chaff bundles from a break, 0.3, 1, 2 and 4 s after the first, from outside and from near the first;
+#   FXS=smoke   a stand-in missile's smoke from close by: beside it, along it, down it, end on, inside it, a low one
+#               over the ground and a vertical launch's foot;
 #   FXS=bench   a busy fight from the cockpit (flares, gunfire, missiles, kills), "BENCH" frame times in ms.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 FXS=stills FXS_OUT=<dir> \
 #     FXS_TAG=after -- --log-file <temp> --resolution 1920x1080 --path modern-iaf --fixed-fps 30 \
@@ -46,6 +49,11 @@ func run() -> void:
 	match mode:
 		"bench":
 			await _bench()
+		"chaff":
+			mode = "stills"
+			await _flares(true)
+		"smoke":
+			await _smoke()
 		_:
 			await _gun(true)
 			await _missile(true)
@@ -272,8 +280,8 @@ func _missile(sky: bool) -> void:
 
 
 ## A hard break with six flares, from beside the jet (`sky` below it, else above it), the stills 1 and 2 s after
-## the first; both looks.
-func _flares() -> void:
+## the first; both looks. `chaff`: chaff bundles in their place, the later stills from near the first bundle's spot.
+func _flares(chaff := false) -> void:
 	var w = tv.weapons
 	for sky in [true, false]:
 		var k := "sky" if sky else "ground"
@@ -281,17 +289,86 @@ func _flares() -> void:
 		# Beside the jet, off the side it breaks away from: the flares falling back behind it in a line.
 		var off: Vector3 = -f0[0] * 60.0 + f0[1] * 170.0 + Vector3(0, 0, -25.0 if sky else 90.0)
 		_cam_fn = func() -> Array: return [_me() + off, _me() - f0[0] * 110.0 + Vector3(0, 0, -25.0), 55.0]
+		if chaff:
+			off = -f0[0] * 75.0 + f0[1] * 45.0 + Vector3(0, 0, -10.0 if sky else 22.0)
+			var at := [Vector3.ZERO]
+			_cam_fn = func() -> Array:
+				if _shot_t < 1.05:
+					at[0] = _me()
+					return [_me() + off, _me() - f0[0] * 45.0, 60.0]
+				return [at[0] - f0[0] * 200.0 + off, at[0] - f0[0] * 170.0, 60.0]
 		tv.throttle = 1.0
 		tv._throttle_event()
 		var brk := func(i: int):
 			tv.scripted_stick = Vector2(-0.6, 0.0) if i < 10 else Vector2(-0.1, 0.7)
 			if i % 6 == 0 and i < 36:
-				w.dispense(w.Stores.FLARE)
+				w.dispense(w.Stores.CHAFF if chaff else w.Stores.FLARE)
 			return false
-		await _frames(110, brk, [[30, "flares_%s_1.0" % k], [60, "flares_%s_2.0" % k]])
+		if chaff:
+			await _frames(
+				130,
+				brk,
+				[[9, "chaff_%s_0.3" % k], [30, "chaff_%s_1.0" % k], [60, "chaff_%s_2.0" % k], [120, "chaff_%s_4.0" % k]]
+			)
+		else:
+			await _frames(110, brk, [[30, "flares_%s_1.0" % k], [60, "flares_%s_2.0" % k]])
 		await _let_go()
 		await _in_air(2500.0, 230.0, Vector3.INF, NORTH)
 		await fly(tv, 2.0)
+
+
+## A stand-in missile's smoke (its trail's heads given as the game gives them, trails.gd), from cameras close to it.
+func _smoke() -> void:
+	mode = "stills"
+	var fr: Array = _fr()
+	var up := Vector3(0, 0, 1)
+	var air: Vector3 = _me() - fr[1] * 400.0
+	# name -> [the start, the direction, the views: [name, the camera, what it looks at, field of view]].
+	var low: Vector3 = air + fr[0] * 1500.0
+	low.z = _gnd(low) + 2.0
+	var pad: Vector3 = low + fr[1] * 600.0
+	pad.z = _gnd(pad) + 1.0
+	var runs := [
+		[
+			air,
+			fr[0],
+			[
+				# The missile 862 m on when this one is taken: from just behind it, then from ahead, back at its smoke.
+				["chase", air + fr[0] * 825.0 + fr[1] * 6.0 + up * 1.5, air + fr[0] * 862.0, 60.0],
+				["ahead", air + fr[0] * 960.0 + fr[1] * 9.0, air + fr[0] * 850.0, 60.0],
+				["beside", air + fr[0] * 300.0 + fr[1] * 14.0, air + fr[0] * 320.0, 60.0],
+				["along", air + fr[0] * 200.0 + fr[1] * 7.0 + up * 2.0, air + fr[0] * 260.0, 60.0],
+				["down", air - fr[0] * 40.0 + up * 4.0, air + fr[0] * 1000.0, 30.0],
+				["endon", air + fr[0] * 1500.0 + fr[1] * 60.0, air + fr[0] * 500.0, 20.0],
+				["inside", air + fr[0] * 250.0 + fr[1] * 1.0, air + fr[0] * 330.0, 60.0]
+			]
+		],
+		[
+			low,
+			fr[0],
+			[
+				["ground", low + fr[0] * 120.0 + fr[1] * 40.0 + up * 6.0, low + fr[0] * 180.0, 60.0],
+				["ground_near", low + fr[0] * 150.0 + fr[1] * 10.0 + up * 3.0, low + fr[0] * 175.0, 60.0]
+			]
+		],
+		[pad, up, [["launch", pad + fr[1] * 45.0 + up * 3.0, pad + up * 12.0, 60.0]]],
+	]
+	for r in runs:
+		var at: Vector3 = r[0]
+		var dir: Vector3 = r[1]
+		var views: Array = r[2]
+		var v := [views[0]]
+		_cam_fn = func() -> Array: return [v[0][1], v[0][2], v[0][3]]
+		var fly_it := func(i: int):
+			var t := i / FPS
+			if i < 75:
+				tv.trails.emit("fxs_%d" % runs.find(r), _sc(at + dir * (30.0 * t + 150.0 * t * t)), tv.trails.MISSILE)
+			v[0] = views[clampi((i - 66) / 4, 0, views.size() - 1)]
+			return false
+		var shots := []
+		for k in views.size():
+			shots.append([69 + 4 * k, "smoke_" + String(views[k][0])])
+		await _frames(75 + 4 * views.size(), fly_it, shots)
 
 
 ## A busy fight from the cockpit: four MiGs ahead, a Python 5 at each of the two far ones just before, then the gun in

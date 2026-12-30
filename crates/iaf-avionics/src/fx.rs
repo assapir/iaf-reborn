@@ -144,6 +144,25 @@ pub fn pieces(kg: f64, seed: u64) -> Vec<Piece> {
         .collect()
 }
 
+/// A chaff cloud's `n` strips as a MultiMesh's buffer, 20 numbers a strip (`shared/weapons/decoy_fx.gd` moves them in
+/// its shader): an identity transform (12), the colour = its place in the cloud's unit ball (x, y, z) and how far it
+/// trails along the release path (0..1), the custom data = its spin axis (azimuth rad, height -1..1), its spin
+/// (rad/s) and its size (a share of a strip's). One batch serves every cloud, turned by the cloud's own angle.
+pub fn chaff_cloud(n: usize, seed: u64) -> Vec<f32> {
+    let mut rng = Rng(seed);
+    let mut out = Vec::with_capacity(n * 20);
+    for _ in 0..n {
+        // Denser toward the middle: a radius uniform in 0..1 rather than by the volume's cube root.
+        let (z, a, r) = (rng.range(-1.0, 1.0), rng.range(0.0, std::f64::consts::TAU), rng.range(0.05, 1.0));
+        let h = (1.0 - z * z).sqrt();
+        out.extend([1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]);
+        out.extend([r * h * a.cos(), r * z, r * h * a.sin(), rng.next()].map(|v| v as f32));
+        let spin = [rng.range(0.0, std::f64::consts::TAU), rng.range(-1.0, 1.0), rng.range(3.0, 14.0)];
+        out.extend([spin[0], spin[1], spin[2], rng.range(0.6, 1.4)].map(|v| v as f32));
+    }
+    out
+}
+
 impl Burst {
     /// Its looks `t` s after the flash: the flash dying away at once; the fireball swelling from 40 % to its full
     /// size in about half a second as it burns out (brightness (1 − t / fire_s)², 0 after); the light (`pulse`); the
@@ -204,6 +223,20 @@ impl Rng {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_chaff_cloud_fills_its_ball() {
+        let b = chaff_cloud(400, 1);
+        assert_eq!(b.len(), 400 * 20);
+        let mut mean = Vec3::new(0.0, 0.0, 0.0);
+        for s in b.chunks(20) {
+            let at = Vec3::new(f64::from(s[12]), f64::from(s[13]), f64::from(s[14]));
+            assert!(at.length() <= 1.0 + 1e-6 && (0.0..=1.0).contains(&s[15]) && s[19] > 0.5, "{s:?}");
+            mean += at * (1.0 / 400.0);
+        }
+        assert!(mean.length() < 0.1, "round about its centre: {mean:?}");
+        assert_eq!(b, chaff_cloud(400, 1), "a seed repeats");
+    }
 
     #[test]
     fn bursts_scale_with_the_charge() {

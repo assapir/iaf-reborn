@@ -812,9 +812,7 @@ func sms(r: Rect2) -> Dictionary:
 		text(at + Vector2(-1.2, -9.5 * k), "%d" % STATION_OF[i], 3.6, GREY)
 		if n > 0 and t > 0:
 			_store(at, t, k)
-			if int(wp.get("hung", -1)) == i:
-				text(at + Vector2(1.6 * k, 8.5 * k), "HUNG", 3.6, YELLOW)
-			elif n > 1:
+			if n > 1:
 				text(at + Vector2(1.6 * k, 8.5 * k), "%d" % n, 3.6, GREEN)
 		else:
 			line(at + Vector2(-1.5, 0), at + Vector2(1.5, 0), DARK_GREY.lightened(0.3), THIN)
@@ -865,6 +863,13 @@ func sms(r: Rect2) -> Dictionary:
 			HORIZONTAL_ALIGNMENT_RIGHT,
 			r.size.x - 2.0
 		)
+	# A hung store, large enough to read from the seat, right of the weapon's box, clear of the planform and the
+	# seeker's word (ours: the real page's place is open).
+	var hung := int(wp.get("hung", -1))
+	if hung >= 0:
+		var line_s := "HUNG STA %d" % STATION_OF[hung]
+		var room := r.end.x - lb.end.x - (22.0 if not head.is_empty() else 6.0)
+		text(Vector2(lb.end.x + 4.0, lb.end.y), line_s, 8.0 * minf(1.0, room / text_width(line_s, 8.0)), YELLOW)
 	var cm := Rect2(Vector2(r.get_center().x - 16.0, y + 11.0), Vector2(32.0, 15.0))
 	box(cm, GREY, THIN)
 	text(Vector2(cm.position.x + 2.0, cm.position.y + 6.0), "CHAFF", 4.6, WHITE)

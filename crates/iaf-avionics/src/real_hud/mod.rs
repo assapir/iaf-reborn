@@ -993,7 +993,7 @@ fn dlz_scale(p: &mut Vec<Prim>, x: f64, y0: f64, half: f64, t: Target, z: Dlz) -
 ///   outside;
 /// - the azimuth steering line: through the aim along the rolled vertical; the pilot puts the marker on it;
 /// - the LAR staple at `x` (centred on `y0`, `half` px high, 0 at the bottom, the scale's NM above): a bracket from
-///   Rmin to Rmax opening left, the range caret on its left; with `cue`, under it, ending at the bracket, the range cue
+///   Rmin to Rmax opening left, the range caret on its left; with `cue`, under it, ending at that x, the range cue
 ///   ([`gps_cue`]; the F-15E puts it in its window 19 instead).
 ///
 /// Field symbols go to `p`, the scale to `o`. The lines end on the field `f`; the box is held in `held` (the F-15E's
@@ -1005,7 +1005,7 @@ fn gps_cues(
     (f, held): (Field, Field),
     (x, y0, half): (f64, f64, f64),
     box_half: f64,
-    cue: bool,
+    cue: Option<f64>,
 ) {
     let Some(g) = i.weapons.gps else { return };
     if let Some(at) = g.at {
@@ -1043,8 +1043,8 @@ fn gps_cues(
     let r = y(l.range);
     o.push(line((x, r), (x - 3.0, r - 2.0)));
     o.push(line((x, r), (x - 3.0, r + 2.0)));
-    if let Some(c) = gps_cue(&l).filter(|_| cue) {
-        o.push(text((x + 4.0, y0 + half + 10.0), c, Align::Right));
+    if let Some((c, end)) = gps_cue(&l).zip(cue) {
+        o.push(text((end, y0 + half + 10.0), c, Align::Right));
     }
 }
 

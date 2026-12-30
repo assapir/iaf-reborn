@@ -54,7 +54,7 @@ sources and tests: [../../docs/real-weapons.md](../../docs/real-weapons.md) §1.
 | `gunfire.tga` | the muzzle flash: the original's two crossed quads, 0.6 m wide, 0.85–1.15 m long, while the gun fires | a flame white-hot at the muzzle, tapering forward to an orange tip |
 | `afterburn.png` | the afterburner: two nested cones from the nozzle, added (`afterburner.gd`) | a blue-white core at the nozzle, then yellow-white and orange fading to the tip, three shock diamonds as brighter bands |
 | `missflr.png` | a flare and a missile's motor glow without Detailed effects (`decoy_fx.gd`, `trails.gd`) | a white-hot point about 1 m across in a tight yellow glow, a faint warm halo, clear well inside the rim: released flares show as separate bright points |
-| `chaff.png` | the chaff pieces (`decoy_fx.gd`) | grey foil with bright glints |
+| `chaff.png` | nothing: the chaff cloud draws its own strips ("Chaff" below) | grey foil with bright glints |
 | `trail.png` | the smoke trails without Detailed effects, the wingtip trails (`trails.gd`) | white smoke, dense when young, wider and thinner with age |
 | `w_splash.png`, `w_circle.png` | a hit's splash and ring on the water (`damage_effects.gd`) | a spray column wide at the water; a foam ring |
 
@@ -80,6 +80,14 @@ it ages. Flares have their own 32 smoke trails apart from the missiles' 24 (the 
 effects the flare is `missflr.png` with a thin `trail.png` ribbon (`trails.gd` `FLARE`: 0.2 m wide, 1.2 s) in place of
 the original's white puffs (3.2 → 9.6 m every 1/30 s), which around the sim's sprites read as one cloud of smoke.
 
+**Chaff** (`decoy_fx.gd` `CLOUD_SHADER`, ours; 2026-12-30): each chaff decoy is one cloud of 900 thin foil strips
+(28 × 3 cm, drawn at least about a pixel wide, a thinner one fainter instead). The cloud flies and stops with the
+decoy, some strips trailing back toward the jet. It opens to about 8 m around within a second, then spreads by 0.9 m/s,
+sinks by about 0.5 m/s, drifts with the wind and fades out over 9 s. Each strip tumbles and flashes as its face turns the sun
+to the camera; the light is the missile smoke's, so it is dark at night. The strips are one batch from Rust
+(`iaf_avionics::fx::chaff_cloud`), shared by every cloud and turned for each. The sizes and times are inferred (real
+strips are hair-thin and hang for minutes).
+
 **Tracers** (`player_weapons.gd` `tracer` and `TRACER_SHADER`, ours; 2026-12-02): the rounds of a gun record without
 a model, the player's and the AI's and the anti-aircraft guns' alike, draw as one streak along the round's way. Its
 length is the way the round flew over the last frame (at most 1/45 s, and never past the muzzle), as a camera's exposure
@@ -95,6 +103,11 @@ back to the point before it, so the trail is one plume rather than a row of disc
 as 30 % of its sunlit side, its billows' light and shade are twice as strong, it swells and narrows within 1.5 s of
 leaving the motor, and from 0.4 s on it breaks up along its length into lumps and gaps, fully by 5 s. Its sunlit side
 keeps the spotting brightness floor (0.95, 0.7 up close); beyond about 250 m the floor applies per pixel, as in the 1998 game's smoke.
+Within about 250 m of the camera its edge thins out over the whole width, bent by billows of 2 to 6 m, with no
+sub-metre noise (the shared shader's cuts the smoke into flakes there). It fades out over its last 3 m before the
+ground, a jet or a building, and toward the camera from 3 m plus two widths. The end-on puffs that overlap thin each
+other, and stay off where they stand further apart than the smoke is wide (just behind the motor), so they never show
+as the rungs of a ladder.
 
 **Fireballs** (`damage_effects.gd` `_fire`, `gpu_fx.gd` `fireball`, ours; 2026-12-02; inferred from air-to-air kill and
 warhead test footage): every fireball and small fire of the shared explosions (a missile's burst, a hit unit's

@@ -1,10 +1,11 @@
 [gd_resource type="ShaderMaterial" format=4]
 
-[sub_resource type="Shader" id="Shader_rttmo"]
+[sub_resource type="Shader" id="Shader_tr5c2"]
 code = "
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform float now;
 uniform float life = 20.0;
 uniform vec3 wind = vec3(0.0);
@@ -86,6 +87,13 @@ void vertex() {
 	// At least MIN_PX wide on screen, so a far trail stays a clear line; below that the alpha thins instead.
 	float px = px_m > 0.0 ? length(to_cam) * px_m : 2.0 * length(to_cam) / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
 	float wd = max(w, min_px * px);
+	if (modern) {
+		// Puffs join into one plume only where they overlap: where the points stand further apart on the screen than
+		// the smoke is wide (near the nozzle), their round ends doubled up as the rungs of a ladder. There the ribbon
+		// stays. 10 m: the points' spacing (smoke.rs SPACING_M).
+		float apart = 10.0 * sqrt(max(1.0 - cos_view * cos_view, 0.0)) / max(0.5 * wd, 1e-3);
+		v_end *= 1.0 - smoothstep(0.5, 1.5, apart);
+	}
 	v_cover = w / wd;
 	v_px = wd / px;
 	VERTEX = p + side * UV.x * 0.5 * wd;
@@ -144,6 +152,12 @@ void fragment() {
 	// Up close a third, sub-metre octave churns faster: the turbulent edge of a young column.
 	float n3 = texture(noise, m * 0.9 + vec2(0.31 + v_f * 12.0, 0.57 - v_f * 6.0)).r;
 	float n = smoothstep(0.2, 0.8, mix(n1 * 0.6 + n2 * 0.4, n1 * 0.25 + n2 * 0.3 + n3 * 0.45, v_near));
+	if (modern) {
+		// Up close: smooth billows of a metre or two. The finest octave cut the smoke into flakes there.
+		float b = texture(noise, m * 0.16 + vec2(0.31 + v_f * 2.0, 0.57 - v_f)).r;
+		float c = texture(noise, m * 0.45 + vec2(0.13 - v_f * 3.0, 0.29 + v_f * 4.0)).r;
+		n = mix(n, smoothstep(0.2, 0.8, n1 * 0.3 + b * 0.45 + c * 0.25), v_near);
+	}
 	// Billowing edges: the noise eats the sides, more as the smoke ages.
 	// A trail only a few pixels wide keeps a plain soft profile: eroding it would break the line.
 	// Seen along its length the noise would stack into rings: there the smoke is a plain soft cone.
@@ -153,6 +167,11 @@ void fragment() {
 	float shape = smoothstep(1.0, mix(mix(0.35, -0.1, v_near), -0.3, v_align), r + (0.5 - n) * erode);
 	// A puff is a soft ball: its edge fades over most of its radius, broken a little by the noise.
 	shape = mix(shape, smoothstep(1.0, 0.0, r + (0.5 - n) * 0.35), v_disc);
+	if (modern && v_disc < 0.5) {
+		// Up close the edge thins out over the whole radius, the billows bending it: no cut-out holes, no hard rim.
+		float e = clamp(1.0 - r * r, 0.0, 1.0);
+		shape = mix(shape, e * smoothstep(0.0, 1.0, e * 1.6 + (n - 0.5) * 1.1), v_near * (1.0 - v_align));
+	}
 	if (shape <= 0.0) { discard; }
 	float depth = sqrt(max(1.0 - r * r, 0.0));
 	// A tube's normal across the ribbon (a ball's on a puff), bumped by the noise.
@@ -205,16 +224,26 @@ void fragment() {
 	dens = max(dens, hot);
 	float cam_d = length(v_pos - CAMERA_POSITION_WORLD);
 	float near_fade = smoothstep(0.5, 1.5 + v_w, cam_d);
+	float puff_a = puff_alpha;
+	if (modern) {
+		// Twice as far, so no card shows where the smoke passes the camera.
+		near_fade = smoothstep(1.0, 3.0 + 2.0 * v_w, cam_d);
+		// The puffs that overlap here thin each other: together as dense as one plume, its edge still soft.
+		puff_a = 1.0 - pow(0.12, 1.0 / (1.0 + 2.0 / (v_cap + 0.15)));
+		// It fades into the ground, a jet or a building over up to 3 m in place of a cut line.
+		vec4 q = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
+		near_fade *= smoothstep(0.0, clamp(0.5 * v_w, 0.3, 3.0), VERTEX.z - q.z / q.w);
+	}
 	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, cam_d, col);
 	ALPHA = clamp(shape * mix(0.75, 1.0, depth) * (0.65 + 0.7 * n) * thin * fade * max(v_cover, hot)
 		* (1.0 - 0.15 * v_align) * dens * near_fade
-		* mix(1.0 - 0.9 * v_end, puff_alpha * v_end, v_disc), 0.0, 1.0);
+		* mix(1.0 - 0.9 * v_end, puff_a * v_end, v_disc), 0.0, 1.0);
 }
 "
 
 [resource]
 render_priority = 0
-shader = SubResource("Shader_rttmo")
+shader = SubResource("Shader_tr5c2")
 shader_parameter/now = 0.0
 shader_parameter/life = 20.0
 shader_parameter/wind = Vector3(0, 0, 0)

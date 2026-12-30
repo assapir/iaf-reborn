@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **Chaff, missile smoke, the Adir's warnings and nozzle, the F-16s' pitch ladder (2026-12-30; [weapons.md](weapons.md)
+  §2, [../../docs/real-hud.md](../../docs/real-hud.md), [../../docs/f35i.md](../../docs/f35i.md) §5.1):** chaff is a
+  cloud of small glinting strips; the missile smoke is soft up close and where it meets the ground; the helmet's
+  missile warnings never print on each other or on the heading tape; a hung store reads from the seat (`HUNG STA 3` on the SMS); the nozzle
+  is matte brown grey; on the Barak and the Sufa the ladder's bars and numbers stay inside the scales. Tests: `fx.rs`,
+  `real_hud/f16.rs`, `real_hud/f35.rs`.
 - **Smoke, hot brakes, engine stalls and wakes in every jet (2026-12-30; [flight-model.md](flight-model.md) §9.20,
   §9.29, §9.30, [training.md](training.md) §15):** smoke in the cockpit of the F-16s and the F-35I, cleared by each
   jet's own controls; brakes that smoke, let their tyres down and burn after a heavy or fast stop, with the ground

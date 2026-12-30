@@ -28,6 +28,9 @@ class Widest:
 	func frame(field: Rect2, _i: Dictionary) -> Dictionary:
 		return rh.frame(field, over)
 
+	func frame_packed(field: Rect2, _i: Dictionary):
+		return rh.frame_packed(field, over)
+
 
 func run() -> void:
 	var k := float(OS.get_environment("SHOT_SCALE")) if OS.get_environment("SHOT_SCALE") != "" else 1.0

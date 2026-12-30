@@ -6,6 +6,7 @@
 //! Looking Forward" frame). The gun and A-G graphics are not public: the F-16's funnel and pipper stand in
 //! (reconstruction). Green.
 
+use super::f16::{bbox, near};
 use super::*;
 use crate::aiff::Ident;
 
@@ -151,7 +152,9 @@ pub(super) fn frame(_hud: Field, i: &Input, max_g: f64) -> Frame {
         f,
         matches!(mode, 1 | 2) && i.target.zip(i.dlz).is_some_and(|(t, z)| t.range_m < z.min),
     );
-    maw_cues(p, i, i.boresight, i.deg(MAW_RING_DEG));
+    // The ring stays under the heading tape's steering caret (its lowest line, 20 px under the field's top).
+    let r = i.deg(MAW_RING_DEG).min(i.boresight.1 - f.top - 28.0);
+    maw_cues(p, o, i, i.boresight, r);
     match mode {
         1 => {
             // Larger uncaged and tracking (the F-16's rule; inferred for the helmet).
@@ -168,7 +171,7 @@ pub(super) fn frame(_hud: Field, i: &Input, max_g: f64) -> Frame {
             }
         }
         3 => funnel(p, i, 3000.0),
-        5 | 6 if gps => gps_cues(p, o, i, (f, f), (0.5 * f.right, y0, 18.0), i.mr(4.0), true),
+        5 | 6 if gps => gps_cues(p, o, i, (f, f), (0.5 * f.right, y0, 18.0), i.mr(4.0), Some(0.5 * f.right + 4.0)),
         4..=6 => {
             if let Some(c) = w.pipper {
                 pipper(p, c, i.mr(0.5).max(0.8), i.mr(6.0));
@@ -226,7 +229,7 @@ fn off_boresight(i: &Input) -> Frame {
         let (q, _) = field.clamp_from((0.0, 0.0), at);
         lock_symbol(o, q, i.mr(12.0), t.ident);
     }
-    maw_cues(o, i, (0.0, 0.0), h * 0.8);
+    maw_cues(o, &[], i, (0.0, 0.0), h * 0.8);
     // The AIM-9X's seeker, shoot and LOAL cues (as the DASH's).
     super::dash::hobs_cues(o, i, (0.0, 0.0), h);
     // A GPS bomb's aim: its TD box, held at the set's edge with an X over it when outside (as on the forward set).
@@ -259,13 +262,46 @@ fn lock_symbol(p: &mut Vec<Prim>, q: P, h: f64, ident: Option<Ident>) {
 /// The DAS's missile warnings (modern-iaf/docs/avionics-plan.md E5, G19; the DAS gives "missile detection and
 /// tracking" and the launch point, its helmet graphics are not public): an "M" at each missile's bearing on a ring of
 /// radius `r` about `c` (ahead up, as the TWD's), its class and the seconds to impact under it ("AAM 7"). Inferred,
-/// after the RWR scope's MAW cue (modern-iaf/docs/ews.md §3).
-fn maw_cues(p: &mut Vec<Prim>, i: &Input, c: P, r: f64) {
-    for (b, label) in &i.maw {
-        let at = (c.0 + r * b.sin(), c.1 - r * b.cos());
-        p.push(text(at, "M", Align::Centre));
-        p.push(text((at.0, at.1 + ROW), label.as_str(), Align::Centre));
+/// after the RWR scope's MAW cue (modern-iaf/docs/ews.md §3). Missiles whose "M"s would touch share the soonest one's;
+/// the labels stand under their "M", the soonest first, each on the first row clear of every text and level line (`p`'s and
+/// `other`'s; inferred).
+fn maw_cues(p: &mut Vec<Prim>, other: &[Prim], i: &Input, c: P, r: f64) {
+    let secs = |l: &str| l.rsplit(' ').next().and_then(|s| s.parse::<f64>().ok()).unwrap_or(f64::INFINITY);
+    let mut maw: Vec<_> = i.maw.iter().collect();
+    maw.sort_by(|a, b| secs(&a.1).total_cmp(&secs(&b.1)));
+    let mut marks: Vec<Prim> = Vec::new();
+    let mut labels = Vec::new();
+    for (b, label) in maw {
+        let m = text((c.0 + r * b.sin(), c.1 - r * b.cos()), "M", Align::Centre);
+        let (at, wide) = (bbox(&m), 4.0); // an M is drawn wider than its cell; a gap between two
+        let at = (at.0 - wide, at.1, at.2 + wide, at.3);
+        let k = marks.iter().position(|o| near(bbox(o), at)).unwrap_or(marks.len());
+        if k == marks.len() {
+            marks.push(m);
+        }
+        labels.push((k, label));
     }
+    // The texts and the level lines (a ladder bar, the horizon).
+    let blocks = |t: &&Prim| match t {
+        Prim::Text { .. } => true,
+        Prim::Line { a, b } => (a.1 - b.1).abs() < 2.0,
+        _ => false,
+    };
+    let mut taken: Vec<_> = p.iter().chain(other).chain(&marks).filter(blocks).map(bbox).collect();
+    for (k, label) in labels {
+        let Prim::Text { at, .. } = marks[k] else { continue };
+        // Never without a free row: each thing taken blocks two rows at most.
+        for n in 1..=2 * taken.len() + 1 {
+            let t = text((at.0, at.1 + n as f64 * ROW), label.as_str(), Align::Centre);
+            let b = bbox(&t);
+            if !taken.iter().any(|o| near(*o, b)) {
+                taken.push(b);
+                p.push(t);
+                break;
+            }
+        }
+    }
+    p.append(&mut marks);
 }
 
 /// The master mode and the selected weapon ("AA1" / "2 AIM-A"); NAV without one.
@@ -424,9 +460,39 @@ mod tests {
         let fr = frame(FIELD, &i, 1.9);
         let t = texts(&fr.outer);
         assert!(t.iter().filter(|x| **x == "M").count() == 2 && t.contains(&"AAM 7") && t.contains(&"SAM --"), "{t:?}");
-        let r = i.deg(MAW_RING_DEG);
+        let r = i.deg(FIELD_H_DEG * 0.35) - 28.0; // under the caret
         let right = (i.boresight.0 + r, i.boresight.1);
         assert!(fr.outer.iter().any(|p| matches!(p, Prim::Text { at, text, .. } if text == "M" && (at.0 - right.0).abs() < 1e-9 && (at.1 - right.1).abs() < 1e-9)), "a missile from the right on the ring's right");
+    }
+
+    #[test]
+    fn missile_warnings_never_print_on_each_other() {
+        for aside in [false, true] {
+            for deg in 0..360 {
+                let mut i = Input { off_boresight: aside, ..input(Jet::F35) };
+                i.maw = [(0.0, "AAM 12"), (4.0, "AAM 7"), (9.0, "SAM --"), (30.0, "SAM 21")]
+                    .map(|(d, l)| (f64::from(deg + d as i32).to_radians(), l.to_string()))
+                    .to_vec();
+                let all = frame(FIELD, &i, 1.9).outer;
+                let warns = |p: &&Prim| matches!(p, Prim::Text { text, .. } if text == "M" || text.starts_with("AAM ") || text.starts_with("SAM "));
+                let mine: Vec<_> = all.iter().filter(warns).collect();
+                assert_eq!(mine.iter().filter(|p| matches!(p, Prim::Text { text, .. } if text != "M")).count(), 4);
+                for (n, a) in mine.iter().enumerate() {
+                    for b in &mine[n + 1..] {
+                        assert!(!near(bbox(a), bbox(b)), "{deg}° aside {aside}: {a:?} on {b:?}");
+                    }
+                }
+                if deg == 0 {
+                    let y = |s: &str| {
+                        all.iter().find_map(|p| match p {
+                            Prim::Text { at, text, .. } if text == s => Some(at.1),
+                            _ => None,
+                        })
+                    };
+                    assert!(y("AAM 7") < y("AAM 12") && y("AAM 12") < y("SAM --"), "the soonest first");
+                }
+            }
+        }
     }
 
     #[test]

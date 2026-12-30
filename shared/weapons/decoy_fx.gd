@@ -13,7 +13,8 @@ extends Node3D
 ## original_art()) draws a flare's smoke as a thin trail ribbon (trails.gd FLARE) in place of the 1998 puffs, which
 ## at its own sprites' scale read as a smoke cloud rather than flares (modern-iaf/docs/weapons.md §2). With its
 ## Detailed effects (always on) the flare is the missile smoke's (missile_fx.gd): a white-hot light (flare_head) and a
-## smoke trail along its falling path (`point` with flare).
+## smoke trail along its falling path (`point` with flare). Its chaff is a cloud of thin strips (CLOUD_SHADER): one per
+## decoy, flying and stopping with it, spreading, glinting and fading (modern-iaf/docs/weapons.md §2).
 
 const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 const Stores := preload("res://shared/weapons/stores.gd")
@@ -65,6 +66,76 @@ void fragment() {
 }
 """
 
+## Modern IAF's chaff cloud (ours): its strips, their data one batch from Rust (iaf_avionics fx.rs `chaff_cloud`), and
+## its life (s; inferred: a real cloud hangs for minutes, too thin to see long before).
+const STRIPS := 900
+const CLOUD_LIFE := 9.0
+## Each strip is a flat ribbon facing the camera around its own axis, tumbling; it flashes as its face turns the sun
+## toward the camera. At least a pixel wide: below that its alpha thins instead.
+const CLOUD_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform float now;
+uniform float life = 9.0;
+uniform vec3 wind = vec3(0.0);
+uniform vec3 sun_dir = vec3(0.3, 0.8, 0.5);
+uniform vec3 sun_col : source_color = vec3(1.0);
+uniform vec3 ambient : source_color = vec3(0.72, 0.78, 0.86);
+uniform float day = 1.0;
+uniform float px_m = 0.0;
+instance uniform float born = 0.0;
+instance uniform float turn = 0.0;
+instance uniform vec3 path = vec3(0.0);  // from the cloud back to the release point
+varying vec3 v_col;
+varying float v_a;
+void vertex() {
+	// COLOR: the place in the unit ball, how far it trails along the release path; INSTANCE_CUSTOM: the spin axis
+	// (azimuth, height), the spin (rad/s), the size.
+	float t = now - born;
+	if (t < 0.0 || t > life) {
+		VERTEX = vec3(0.0);
+		v_a = 0.0;
+	} else {
+		float c = cos(turn);
+		float s = sin(turn);
+		mat3 r = mat3(vec3(c, 0.0, -s), vec3(0.0, 1.0, 0.0), vec3(s, 0.0, c));
+		// It blooms within about a second, then drifts apart.
+		float spread = 0.8 + 7.0 * (1.0 - exp(-t / 0.7)) + 0.9 * t;
+		vec3 p = r * COLOR.rgb * spread + path * 0.6 * pow(COLOR.a, 3.0) + wind * t;
+		p.y -= 0.5 * t * (0.6 + 0.8 * COLOR.a);
+		float ax = INSTANCE_CUSTOM.x + turn;
+		float h = sqrt(max(1.0 - INSTANCE_CUSTOM.y * INSTANCE_CUSTOM.y, 0.0));
+		vec3 k = vec3(h * cos(ax), INSTANCE_CUSTOM.y, h * sin(ax));
+		vec3 u = normalize(cross(k, abs(k.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+		vec3 w = cross(k, u);
+		float ang = INSTANCE_CUSTOM.z * t + 40.0 * COLOR.a;
+		vec3 along = normalize(u * cos(ang) + w * sin(ang) + k * 0.35);
+		vec3 face = normalize(cross(along, k));
+		vec3 to_cam = INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz - p;
+		float d = length(to_cam);
+		vec3 view = to_cam / max(d, 1e-3);
+		float px = px_m > 0.0 ? d * px_m : 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		float wide = 0.03 * INSTANCE_CUSTOM.w;
+		float tall = 0.28 * INSTANCE_CUSTOM.w;
+		float wd = max(wide, 1.1 * px);
+		float ld = max(tall, 1.6 * px);
+		vec3 side = cross(along, view);
+		side = length(side) > 1e-3 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
+		VERTEX = p + side * VERTEX.x * wd + along * VERTEX.y * ld;
+		vec3 sun = normalize(sun_dir);
+		float glint = pow(abs(dot(face, normalize(sun + view))), 24.0);
+		v_col = (ambient * 0.4 + sun_col * (0.7 * abs(dot(face, sun)) + 3.0 * glint)) * day;
+		// The share of a pixel it covers, softened: a far cloud stays a faint shimmer.
+		v_a = sqrt(clamp(wide * tall / (wd * ld), 0.0, 1.0)) * (0.55 + 0.45 * glint)
+			* smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.35 * life, life, t)) * smoothstep(0.5, 2.0, d);
+	}
+}
+void fragment() {
+	ALBEDO = v_col;
+	ALPHA = v_a;
+}
+"""
+
 ## damage_effects.gd (the flare's smoke puffs); null = no smoke.
 var effects: Node
 ## trails.gd (Modern IAF's flare smoke trails); null = none.
@@ -80,10 +151,15 @@ var _mat: ShaderMaterial
 var _cursor := 0
 ## The live chaff bursts (time, scene position), for tests: pieces are drawn until time + 0.29 + 3.
 var bursts: Array = []
+## Modern IAF's chaff clouds: decoy -> its node; `_mm` is then the one batch they all show.
+var _clouds := {}
 
 
 func _ready() -> void:
 	_flare_tex = _texture("missflr.png", "missflr.tga")
+	if not Settings.original_art():
+		_make_cloud()
+		return
 	_mat = ShaderMaterial.new()
 	_mat.shader = ShaderWarmup.shader(CHAFF_SHADER)
 	_mat.set_shader_parameter("tex", _texture("chaff.png", "chaff.bmp"))
@@ -110,6 +186,22 @@ func _ready() -> void:
 	add_child(inst)
 
 
+func _make_cloud() -> void:
+	_mat = ShaderMaterial.new()
+	_mat.shader = ShaderWarmup.shader(CLOUD_SHADER)
+	_mat.set_shader_parameter("life", CLOUD_LIFE)
+	var strip := QuadMesh.new()
+	strip.material = _mat
+	_mm = MultiMesh.new()
+	_mm.transform_format = MultiMesh.TRANSFORM_3D
+	_mm.use_colors = true
+	_mm.use_custom_data = true
+	_mm.mesh = strip
+	_mm.instance_count = STRIPS
+	_mm.buffer = IafFx.chaff_cloud(STRIPS, 1)
+	_cloud(-1e6)  # one long faded cloud from the start: the first chaff in flight compiles no shader
+
+
 ## The converted sprite (assets/converted/objects, 4× Lanczos), else the install's original; Modern IAF's own
 ## (Settings.effect_art); a soft dot when there is none.
 static func _texture(png: String, original: String) -> Texture2D:
@@ -122,7 +214,7 @@ static func _texture(png: String, original: String) -> Texture2D:
 
 ## The flare and chaff art decoded on worker threads ahead of the flight (terrain_preload.gd).
 static func prefetch() -> void:
-	for f in ["missflr.png", "chaff.png"]:
+	for f in ["missflr.png", "chaff.png"] if Settings.original_art() else ["missflr.png"]:
 		Img.prefetch(Settings.effect_art("objects".path_join(f)), true)
 
 
@@ -164,6 +256,12 @@ func update(now: float, decoys: Array, pos_at: Callable) -> void:
 				if effects != null and not ribbon:
 					effects.smoke_puff(pos_at.call(dc, f.next), true, FLARE_SMOKE_LIFE, FLARE_SMOKE_W)
 				f.next += step
+		elif not Settings.original_art():
+			if not _clouds.has(dc):
+				_clouds[dc] = _cloud(float(dc.r.t0))
+			var at: Vector3 = pos_at.call(dc, stop)
+			_clouds[dc].position = at
+			_clouds[dc].set_instance_shader_parameter("path", pos_at.call(dc, float(dc.r.t0)) - at)
 		else:
 			if not _chaff_next.has(dc):
 				_chaff_next[dc] = dc.r.t0
@@ -172,6 +270,14 @@ func update(now: float, decoys: Array, pos_at: Callable) -> void:
 				_chaff_next[dc] += step
 	while not bursts.is_empty() and bursts[0][0] + CHAFF_MAX_DELAY + CHAFF_LIFE < now:
 		bursts.pop_front()
+	for dc in _clouds.keys():
+		if now > float(dc.r.t0) + CLOUD_LIFE:
+			_clouds[dc].queue_free()
+			_clouds.erase(dc)
+	var lit = _smoke.get("_smoke_mat") if _smoke != null and not _clouds.is_empty() else null
+	if lit != null:  # the missile smoke's daylight
+		for k in ["sun_dir", "sun_col", "ambient", "day", "px_m"]:
+			_mat.set_shader_parameter(k, lit.get_shader_parameter(k))
 	_mat.set_shader_parameter("now", now)
 	_mat.set_shader_parameter("wind", GpuFx.wind)
 
@@ -179,6 +285,8 @@ func update(now: float, decoys: Array, pos_at: Callable) -> void:
 ## The scene frame's origin moved by `s` (terrain_view.gd `_move_origin`): the live chaff bursts' pieces less `s`
 ## (the flares are placed each frame).
 func move_origin(s: Vector3) -> void:
+	for c in _clouds.values():
+		c.position -= s
 	for b in bursts:
 		b[1] -= s
 	for k in mini(bursts.size() * CHAFF_PIECES, CAP):
@@ -186,6 +294,19 @@ func move_origin(s: Vector3) -> void:
 		var t := _mm.get_instance_transform(i)
 		t.origin -= s
 		_mm.set_instance_transform(i, t)
+
+
+## Modern IAF: the cloud of a chaff decoy released at `t0`.
+func _cloud(t0: float) -> MultiMeshInstance3D:
+	var c := MultiMeshInstance3D.new()
+	c.multimesh = _mm
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The strips move in the shader: the box holds the way flown, the spread and the wind's drift.
+	c.custom_aabb = AABB(Vector3.ONE * -400.0, Vector3.ONE * 800.0)
+	c.set_instance_shader_parameter("born", t0)
+	c.set_instance_shader_parameter("turn", _rng.randf() * TAU)
+	add_child(c)
+	return c
 
 
 ## One chaff event 0x10004 (scale 2) at scene position `p`, time `t`.
@@ -223,7 +344,7 @@ func _flare_node() -> MeshInstance3D:
 
 ## Live counts, for tests: flares drawn, chaff pieces drawn at `now`.
 func counts(now: float) -> Dictionary:
-	var pieces := 0
+	var pieces := _clouds.size() * STRIPS
 	for b in bursts:
 		if now >= b[0] and now <= b[0] + CHAFF_MAX_DELAY + CHAFF_LIFE:
 			pieces += CHAFF_PIECES

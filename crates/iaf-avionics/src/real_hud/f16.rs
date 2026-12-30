@@ -66,11 +66,19 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
     // The TFR's speed band: outside it the scale flashes (research/pods.md §3.3).
     let flash = pn.tf.as_ref().is_some_and(|t| t.speed_out) && !flash_on(i.time_s);
     airspeed(o, sc.left, tape_y, kt, letter, scales && !flash);
-    o.push(text((sc.left + 3.0, tape_y - TAPE_HALF - 4.0), format!("{:.1}", i.g), Align::Left));
+    // The g readout above the scale. Modern IAF's F-16s: ending clear of the heading scale's steering tick, which is on
+    // its row in the upper position (held at -HDG_HALF).
+    let g_y = tape_y - TAPE_HALF - 4.0;
+    let g_end = (sc.left + 18.0).min(-HDG_HALF - 2.0);
+    match i.columns {
+        Some(_) => o.push(text((g_end, g_y), format!("{:.1}", i.g), Align::Right)),
+        None => o.push(text((sc.left + 3.0, g_y), format!("{:.1}", i.g), Align::Left)),
+    }
     // The HUD as the SOI: an asterisk at the upper left (the dash-34 as simulator forums quote it, docs/real-hud.md;
     // inferred place: left of the g readout).
     if pn.soi {
-        o.push(text((sc.left - 8.0, tape_y - TAPE_HALF - 4.0), "*", Align::Left));
+        let x = if i.columns.is_some() { g_end - 26.0 } else { sc.left - 8.0 };
+        o.push(text((x, g_y), "*", Align::Left));
     }
     let alt_x = sc.right + if dlz.is_some() || gps { ALT_OUT } else { 0.0 };
     // The altitude by the ALT switch: RADAR the radar altitude (AR), AUTO the radar altitude's thermometer below
@@ -123,7 +131,12 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
     if let Some(ready) = pn.align
         && (!ready || flash_on(i.time_s))
     {
-        o.push(text((lx, ly - ROW), "ALIGN", Align::Right));
+        let t = text((lx, ly - ROW), "ALIGN", Align::Right);
+        if i.columns.is_some() {
+            // The airspeed scale's lowest number gives way to it.
+            o.retain(|p| !matches!(p, Prim::Text { .. }) || !near(bbox(p), bbox(&t)));
+        }
+        o.push(t);
     }
     if pn.sim || mode > 0 {
         o.push(text((lx, ly), if pn.sim { "SIM" } else { "ARM" }, Align::Right));
@@ -204,11 +217,12 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
     // The FP MARKER switch: ATT/FPM the ladder and the marker, FPM the marker alone, OFF neither.
     let fpm_at = i.fpm.filter(|_| pn.fpm != FpmSwitch::Off);
     if let Some(fpm) = fpm_at {
+        let (gap, len, horizon_len) = ladder_reach(i, sc);
         let style = LadderStyle {
-            gap: i.deg(1.4),
-            len: i.deg(2.6),
-            horizon_gap: i.deg(1.4),
-            horizon_len: i.deg(4.2),
+            gap,
+            len,
+            horizon_gap: gap,
+            horizon_len,
             tip: i.deg(0.35),
             inner_tips: false,
             bend: true,
@@ -248,15 +262,20 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
             p.push(line(fpm, c));
         }
     }
+    let mut held = None;
     if let Some(s) = i.steerpoint.filter(|_| !matches!(mode, 1..=3))
         && let Some(at) = s.at
     {
         // Held inside the scales' ticks, so it and its X stay off their labels (on the Barak's narrower glass the field's
         // edge put them over the altitude scale's "7,0", 2026-11-13).
         let (q, limited) = steer_limit(sc, i.mr(3.0)).clamp_from(i.boresight, at);
-        diamond(p, q, i.mr(3.0));
-        if limited {
-            x_over(p, q, i.mr(3.0));
+        if limited && i.columns.is_some() {
+            held = Some(q); // once every text is drawn
+        } else {
+            diamond(p, q, i.mr(3.0));
+            if limited {
+                x_over(p, q, i.mr(3.0));
+            }
         }
     }
     if let Some(t) = i.target
@@ -293,7 +312,13 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
             }
         }
         3 => eegs(p, i, f),
-        5 | 6 if gps => gps_cues(p, o, i, (f, f), (sc.right - DLZ_IN, tape_y, DLZ_HALF), i.mr(4.0), true),
+        5 | 6 if gps => {
+            let x = sc.right - DLZ_IN;
+            // Modern IAF's F-16s: the range cue ends at the altitude scale's ticks, so it starts right of the steering
+            // line in the middle of their narrower glass.
+            let end = if i.columns.is_some() { alt_x - 7.0 } else { x + 4.0 };
+            gps_cues(p, o, i, (f, f), (x, tape_y, DLZ_HALF), i.mr(4.0), Some(end));
+        }
         5 | 6 if let Some(d) = dv.filter(|_| computed) => delivery_cues(p, i, f, d),
         5 | 6 if let Some((d, t)) = delayed => delayed_ccip(p, i, f, d, t),
         4..=6 => {
@@ -315,22 +340,94 @@ pub(super) fn frame(f: Field, i: &Input, max_g: f64, fuel_reset: bool) -> Frame 
         p.push(Prim::Dot { c, r: i.mr(1.0).max(0.8) });
     }
     ground_cues(p, i, f, dlz.is_some_and(|(t, z)| t.range_m < z.min));
-    clear_of_text(&mut rungs, &fr.outer);
+    if i.columns.is_some() {
+        off_the_boxes(&mut fr.outer);
+    }
+    if let Some(q) = held {
+        let q = off_texts(q, i.boresight, i.mr(3.0) + 1.0, &fr.outer);
+        diamond(p, q, i.mr(3.0));
+        x_over(p, q, i.mr(3.0));
+    }
+    clear_of_text(&mut rungs, &fr.outer, &fr.field, i.columns.is_some());
     fr.field.splice(rungs_at..rungs_at, rungs);
     fr
 }
 
+/// The ladder's centre gap, its bars' length and the horizon line's (px). The real bars end 4° (70 mrad) out, their
+/// numbers beside them, inside the scales at ±138 mrad. Modern IAF's F-16s (`columns`) have their scales closer (`sc`),
+/// so there the bars end where their number still fits inside the scales' ticks and the horizon line ends at the ticks;
+/// the gap narrows with them, never under 1° (the marker's wings reach 0.9°; docs/real-hud.md "Ladder / markers").
+fn ladder_reach(i: &Input, sc: Field) -> (f64, f64, f64) {
+    let (gap, end, horizon) = (i.deg(1.4), i.deg(4.0), i.deg(5.6));
+    if i.columns.is_none() {
+        return (gap, i.deg(2.6), i.deg(4.2));
+    }
+    let ticks = sc.right.min(-sc.left) - 6.0; // the 5 px major ticks, 1 px clear
+    let fit = end.min(ticks - 4.0 - 2.0 * CHAR_W); // `ladder`'s 4 px, two figures
+    let gap = (gap * fit / end).max(i.deg(1.0));
+    (gap, (fit - gap).max(0.0), (horizon.min(ticks) - gap).max(0.0))
+}
+
 /// Leaves out the ladder's labels that would print on a text of the scales and data windows, 1 px clear (as `vvi`
-/// leaves out its `0` beside `AR`). The real scales stand ±138 mrad out, clear of the rungs' 4° (70 mrad) ends; the
-/// glass of Modern IAF's F-16s puts the scales inside them (the Barak's ±64 mrad), so a rung's labels land on the
-/// scales' labels (docs/real-hud.md "Ladder / markers"; the rule ours, inferred).
-fn clear_of_text(rungs: &mut Vec<Prim>, outer: &[Prim]) {
-    let taken: Vec<_> = outer.iter().filter(|t| matches!(t, Prim::Text { .. })).map(bbox).collect();
+/// leaves out its `0` beside `AR`): the ladder slides with the drift and turns with the bank. `all` (Modern IAF's
+/// F-16s): also on the scales' lines and on the field's texts (LOW, LIMIT), and the bars and the horizon line stop
+/// where a text begins. The rule is ours, inferred
+/// (docs/real-hud.md "Ladder / markers").
+fn clear_of_text(rungs: &mut Vec<Prim>, outer: &[Prim], field: &[Prim], all: bool) {
+    let is_text = |t: &&Prim| matches!(t, Prim::Text { .. });
+    let mut taken: Vec<_> = outer.iter().filter(|t| all || is_text(t)).map(bbox).collect();
+    if all {
+        let texts: Vec<_> = outer.iter().chain(field).filter(is_text).map(bbox).collect();
+        taken.extend(field.iter().filter(is_text).map(bbox));
+        // A bar, its tip and the horizon line stop where a text begins (they are drawn from their inner end).
+        rungs.retain_mut(|r| {
+            let Prim::Line { a, b } = r else { return true };
+            let (a, end) = (*a, *b);
+            let n = (b.0 - a.0).hypot(b.1 - a.1).ceil().max(1.0) as i64;
+            let at = |k: i64| (a.0 + (end.0 - a.0) * k as f64 / n as f64, a.1 + (end.1 - a.1) * k as f64 / n as f64);
+            let hit = (0..=n).find(|&k| texts.iter().any(|t| near((at(k).0, at(k).1, at(k).0, at(k).1), *t)));
+            if let Some(k) = hit {
+                *b = at((k - 1).max(0));
+            }
+            hit != Some(0)
+        });
+    }
     rungs.retain(|r| !matches!(r, Prim::Text { .. }) || !taken.iter().any(|b| near(bbox(r), *b)));
 }
 
+/// Modern IAF's F-16s: what the scales' own lines run through. A six-character altitude (`49,990`) is wider than its box:
+/// drawn a tenth smaller, inside it; a scale's label sliding into the boxed readout's edge is left out, as the ones
+/// under the box are. `outer`: the frame's scales and data.
+fn off_the_boxes(outer: &mut Vec<Prim>) {
+    for t in outer.iter_mut() {
+        if let Prim::Text { text, align: Align::Right, size, .. } = t
+            && text.len() == 6
+            && text.as_bytes()[2] == b','
+        {
+            *size = 0.9;
+        }
+    }
+    let lines: Vec<_> = outer.iter().filter(|l| matches!(l, Prim::Line { .. })).map(bbox).collect();
+    outer.retain(|t| {
+        let label = matches!(t, Prim::Text { text, .. } if text.len() <= 4 && text.bytes().all(|c| c.is_ascii_digit() || c == b','));
+        let a = bbox(t);
+        !label || !lines.iter().any(|l| a.0 < l.2 && l.0 < a.2 && a.1 < l.3 && l.1 < a.3)
+    });
+}
+
+/// A held symbol (half size `h`) moved from `q` toward `c`, along its own line, until it is clear of `outer`'s texts (the
+/// g readout, a range scale's number; Modern IAF's F-16s, inferred).
+fn off_texts(q: P, c: P, h: f64, outer: &[Prim]) -> P {
+    let texts: Vec<_> = outer.iter().filter(|t| matches!(t, Prim::Text { .. })).map(bbox).collect();
+    (0..20)
+        .map(|n| 1.0 - f64::from(n) * 0.05)
+        .map(|k| (c.0 + (q.0 - c.0) * k, c.1 + (q.1 - c.1) * k))
+        .find(|a| !texts.iter().any(|t| near((a.0 - h, a.1 - h, a.0 + h, a.1 + h), *t)))
+        .unwrap_or(q)
+}
+
 /// Two boxes (`bbox`) closer than 1 px.
-fn near(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
+pub(super) fn near(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
     a.0 < b.2 + 1.0 && b.0 < a.2 + 1.0 && a.1 < b.3 + 1.0 && b.1 < a.3 + 1.0
 }
 
@@ -754,7 +851,7 @@ fn heading(p: &mut Vec<Prim>, y: f64, hdg: f64, bearing: Option<f64>) {
 const CHAR_W: f64 = 5.0;
 
 /// A primitive's box (x0, y0, x1, y1): a text by its 5 px cells and 7 px capitals above the baseline, at its size.
-fn bbox(p: &Prim) -> (f64, f64, f64, f64) {
+pub(super) fn bbox(p: &Prim) -> (f64, f64, f64, f64) {
     match p {
         Prim::Text { at, text, align, size } => {
             let w = CHAR_W * size * text.chars().count() as f64;
@@ -986,6 +1083,176 @@ mod tests {
         let mut i = input(Jet::F16);
         (i.horizon, i.fpm) = ((0.0, 0.0), Some((0.0, 0.0)));
         assert_eq!(texts(&frame(FIELD, &i, 1.0, false).field), ["5", "5"]);
+    }
+
+    /// A steerpoint diamond held at the edge in any direction keeps off every text on Modern IAF's F-16s, and a GPS
+    /// bomb's range cue starts right of the steering line.
+    #[test]
+    fn a_held_steerpoint_and_the_range_cue_keep_clear() {
+        for (half, columns) in [(72.0, SUFA_COLUMNS), (58.0, BARAK_COLUMNS)] {
+            let f = Field { left: -half, top: -61.0, right: half, bottom: 67.0 };
+            for (gps, deg) in [false, true].into_iter().flat_map(|g| (0..360).step_by(3).map(move |d| (g, d))) {
+                let mut i = input(Jet::F16);
+                i.columns = Some(columns);
+                i.boresight = (0.0, -34.0);
+                i.weapons.hud_mode = 5;
+                if gps {
+                    let lar = crate::gps::Lar {
+                        range: 20_000.0,
+                        rmin: 2000.0,
+                        rmax: 12_000.0,
+                        in_range: false,
+                        tmr: Some(64.2),
+                    };
+                    i.weapons.gps = Some(GpsCue { pre: true, at: Some((0.0, 40.0)), lar });
+                }
+                let a = f64::from(deg).to_radians();
+                let mut none = i.clone();
+                none.steerpoint.as_mut().unwrap().at = None;
+                i.steerpoint.as_mut().unwrap().at = Some((2000.0 * a.cos(), 2000.0 * a.sin()));
+                let plain = frame(f, &none, 1.0, false);
+                let fr = frame(f, &i, 1.0, false);
+                let own: Vec<_> =
+                    fr.field.iter().filter(|p| !plain.field.contains(p) && matches!(p, Prim::Line { .. })).collect();
+                assert!(!own.is_empty());
+                for t in fr.outer.iter().filter(|t| matches!(t, Prim::Text { .. })) {
+                    for l in &own {
+                        let (a, b) = (bbox(l), bbox(t));
+                        assert!(
+                            !(a.0 < b.2 && b.0 < a.2 && a.1 < b.3 && b.1 < a.3),
+                            "{columns} gps {gps} {deg}°: {l:?} on {t:?}"
+                        );
+                    }
+                    if matches!(t, Prim::Text { text, .. } if text.starts_with("TMR")) {
+                        assert!(bbox(t).0 > 4.0, "{t:?} on the steering line");
+                    }
+                }
+            }
+        }
+    }
+
+    /// The bars, their numbers and the horizon line end inside the scales on Modern IAF's F-16s, the numbers drawn.
+    #[test]
+    fn the_ladder_ends_inside_the_scales() {
+        for (half, columns) in [(72.0, SUFA_COLUMNS), (58.0, BARAK_COLUMNS)] {
+            let f = Field { left: -half, top: -61.0, right: half, bottom: 67.0 };
+            let mut i = input(Jet::F16);
+            i.columns = Some(columns);
+            // 7° nose up: the +10° bar's numbers have two figures.
+            (i.horizon, i.fpm) = ((0.0, 84.0), Some((0.0, 10.0)));
+            let ticks = half - INSET - 5.0;
+            let mut rungs = Vec::new();
+            let (gap, len, horizon) = ladder_reach(&i, f.inset(INSET));
+            assert!(gap >= i.mr(15.0) && len > 10.0 && gap + horizon <= ticks, "{gap} {len} {horizon}");
+            for t in frame(f, &i, 1.0, false).field {
+                if matches!(&t, Prim::Text { text, .. } if text == "10" || text == "5") {
+                    let b = bbox(&t);
+                    assert!(b.0 >= -ticks && b.2 <= ticks, "{t:?} on the scales (±{ticks})");
+                    rungs.push(t);
+                }
+            }
+            assert!(rungs.len() >= 2, "the numbers are drawn: {rungs:?}");
+            // No line of the ladder through a number as it passes up and down (the g readout beside the bars' ends).
+            for y in -120..120 {
+                i.g = -1.5;
+                i.horizon = (0.0, f64::from(y));
+                let fr = frame(f, &i, 1.0, false);
+                i.panel.fpm = FpmSwitch::Fpm;
+                let bare = frame(f, &i, 1.0, false).field;
+                i.panel.fpm = FpmSwitch::AttFpm;
+                for l in fr.field.iter().filter(|l| matches!(l, Prim::Line { .. }) && !bare.contains(l)) {
+                    for t in fr.outer.iter().filter(|t| matches!(t, Prim::Text { .. })) {
+                        let (a, b) = (bbox(l), bbox(t));
+                        assert!(
+                            !(a.0 < b.2 && b.0 < a.2 && a.1 < b.3 && b.1 < a.3),
+                            "{columns} {y}: {l:?} through {t:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /// Every text of the display against every other, on both of Modern IAF's F-16 fields, in every mode and switch
+    /// position, at the widest numbers.
+    #[test]
+    fn no_text_prints_on_another() {
+        let sufa = (Field { left: -72.0, top: -66.0, right: 72.0, bottom: 67.0 }, SUFA_COLUMNS);
+        let barak = (Field { left: -58.0, top: -61.0, right: 58.0, bottom: 67.0 }, BARAK_COLUMNS);
+        let mut hits = std::collections::BTreeSet::new();
+        for (f, columns) in [sufa, barak] {
+            for (mode, over) in [(0, 0), (1, 0), (1, 1), (2, 0), (2, 2), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0)]
+            {
+                for (alt, scales) in [AltSwitch::Baro, AltSwitch::Auto, AltSwitch::Radar]
+                    .into_iter()
+                    .flat_map(|a| [Scales::Vah, Scales::VvVah, Scales::Off].map(|s| (a, s)))
+                {
+                    for (kt, ft, agl) in [(520.0, 3020.0, 900.0), (1005.0, 45_450.0, 19_870.0), (152.0, 990.0, 640.0)] {
+                        for (hy, roll, gear) in
+                            [(0.0, 0.0, false), (25.0, 0.0, true), (-37.0, 0.0, false), (18.0, 25.0, false)]
+                        {
+                            let mut i = input(Jet::F16);
+                            i.columns = Some(columns);
+                            i.weapons.hud_mode = mode;
+                            (i.kcas, i.alt_ft, i.agl_ft, i.g, i.mach) = (kt, ft, Some(agl), -1.5, 1.85);
+                            (i.roll_deg, i.gear_down) = (roll, gear);
+                            (i.horizon, i.fpm) = ((4.0, hy), Some((4.0, 10.0)));
+                            (i.panel.alt, i.panel.scales, i.panel.over, i.panel.soi) = (alt, scales, over, true);
+                            // The steerpoint's diamond held at the edge, all round.
+                            i.steerpoint.as_mut().unwrap().at = Some((900.0 * roll.cos() - 1000.0, -20.0 * hy - 400.0));
+                            if mode == 6 {
+                                let lar = crate::gps::Lar {
+                                    range: 20_000.0,
+                                    rmin: 2000.0,
+                                    rmax: 12_000.0,
+                                    in_range: false,
+                                    tmr: Some(64.2),
+                                };
+                                i.weapons.gps = Some(GpsCue { pre: true, at: Some((0.0, 40.0)), lar });
+                            }
+                            if matches!(mode, 1 | 2) {
+                                i.target = Some(Target {
+                                    range_m: 9000.0,
+                                    closure: 120.0,
+                                    at: Some((10.0, -8.0)),
+                                    aspect: None,
+                                    ident: None,
+                                });
+                                i.dlz = Some(Dlz { max: 19_000.0, min: 900.0 });
+                            }
+                            i.panel.align = Some(true);
+                            let fr = frame(f, &i, 9.0, false);
+                            let t: Vec<_> = fr
+                                .outer
+                                .iter()
+                                .chain(&fr.field)
+                                .filter_map(|p| match p {
+                                    Prim::Text { text, .. } => Some((text, bbox(p))),
+                                    _ => None,
+                                })
+                                .collect();
+                            // A scale's line or tick through a text (1 px of a cell's side is blank).
+                            for l in fr.outer.iter().filter(|l| matches!(l, Prim::Line { .. })).map(bbox) {
+                                for (a, ab) in &t {
+                                    if ab.0 + 1.0 < l.2 && l.0 + 1.0 < ab.2 && ab.1 < l.3 && l.1 < ab.3 {
+                                        hits.insert(format!("columns {columns} mode {mode}/{over} {alt:?} {scales:?} gear {gear}: a line through {a}"));
+                                    }
+                                }
+                            }
+                            for (n, (a, ab)) in t.iter().enumerate() {
+                                for (b, bb) in &t[n + 1..] {
+                                    // A figure is drawn a little wider than its 5 px cell (docs/real-hud.md: 7.9 mrad).
+                                    if ab.0 < bb.2 + 0.5 && bb.0 < ab.2 + 0.5 && ab.1 < bb.3 && bb.1 < ab.3 {
+                                        hits.insert(format!("columns {columns} mode {mode}/{over} {alt:?} {scales:?} gear {gear}: {a} on {b}"));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(hits.is_empty(), "{} overlaps:\n{}", hits.len(), hits.into_iter().collect::<Vec<_>>().join("\n"));
     }
 
     #[test]

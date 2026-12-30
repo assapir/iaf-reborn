@@ -1,0 +1,78 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="Shader_jmb0d"]
+code = "
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform float now;
+uniform float life = 9.0;
+uniform vec3 wind = vec3(0.0);
+uniform vec3 sun_dir = vec3(0.3, 0.8, 0.5);
+uniform vec3 sun_col : source_color = vec3(1.0);
+uniform vec3 ambient : source_color = vec3(0.72, 0.78, 0.86);
+uniform float day = 1.0;
+uniform float px_m = 0.0;
+instance uniform float born = 0.0;
+instance uniform float turn = 0.0;
+instance uniform vec3 path = vec3(0.0);  // from the cloud back to the release point
+varying vec3 v_col;
+varying float v_a;
+void vertex() {
+	// COLOR: the place in the unit ball, how far it trails along the release path; INSTANCE_CUSTOM: the spin axis
+	// (azimuth, height), the spin (rad/s), the size.
+	float t = now - born;
+	if (t < 0.0 || t > life) {
+		VERTEX = vec3(0.0);
+		v_a = 0.0;
+	} else {
+		float c = cos(turn);
+		float s = sin(turn);
+		mat3 r = mat3(vec3(c, 0.0, -s), vec3(0.0, 1.0, 0.0), vec3(s, 0.0, c));
+		// It blooms within about a second, then drifts apart.
+		float spread = 0.8 + 7.0 * (1.0 - exp(-t / 0.7)) + 0.9 * t;
+		vec3 p = r * COLOR.rgb * spread + path * 0.6 * pow(COLOR.a, 3.0) + wind * t;
+		p.y -= 0.5 * t * (0.6 + 0.8 * COLOR.a);
+		float ax = INSTANCE_CUSTOM.x + turn;
+		float h = sqrt(max(1.0 - INSTANCE_CUSTOM.y * INSTANCE_CUSTOM.y, 0.0));
+		vec3 k = vec3(h * cos(ax), INSTANCE_CUSTOM.y, h * sin(ax));
+		vec3 u = normalize(cross(k, abs(k.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+		vec3 w = cross(k, u);
+		float ang = INSTANCE_CUSTOM.z * t + 40.0 * COLOR.a;
+		vec3 along = normalize(u * cos(ang) + w * sin(ang) + k * 0.35);
+		vec3 face = normalize(cross(along, k));
+		vec3 to_cam = INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz - p;
+		float d = length(to_cam);
+		vec3 view = to_cam / max(d, 1e-3);
+		float px = px_m > 0.0 ? d * px_m : 2.0 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		float wide = 0.03 * INSTANCE_CUSTOM.w;
+		float tall = 0.28 * INSTANCE_CUSTOM.w;
+		float wd = max(wide, 1.1 * px);
+		float ld = max(tall, 1.6 * px);
+		vec3 side = cross(along, view);
+		side = length(side) > 1e-3 ? normalize(side) : INV_VIEW_MATRIX[0].xyz;
+		VERTEX = p + side * VERTEX.x * wd + along * VERTEX.y * ld;
+		vec3 sun = normalize(sun_dir);
+		float glint = pow(abs(dot(face, normalize(sun + view))), 24.0);
+		v_col = (ambient * 0.4 + sun_col * (0.7 * abs(dot(face, sun)) + 3.0 * glint)) * day;
+		// The share of a pixel it covers, softened: a far cloud stays a faint shimmer.
+		v_a = sqrt(clamp(wide * tall / (wd * ld), 0.0, 1.0)) * (0.55 + 0.45 * glint)
+			* smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.35 * life, life, t)) * smoothstep(0.5, 2.0, d);
+	}
+}
+void fragment() {
+	ALBEDO = v_col;
+	ALPHA = v_a;
+}
+"
+
+[resource]
+render_priority = 0
+shader = SubResource("Shader_jmb0d")
+shader_parameter/now = 0.0
+shader_parameter/life = 9.0
+shader_parameter/wind = Vector3(0, 0, 0)
+shader_parameter/sun_dir = Vector3(0.3, 0.8, 0.5)
+shader_parameter/sun_col = Color(1, 1, 1, 1)
+shader_parameter/ambient = Color(0.72, 0.78, 0.86, 1)
+shader_parameter/day = 1.0
+shader_parameter/px_m = 0.0
