@@ -1435,8 +1435,9 @@ What opens the crash page:
 | a mission the compiled list lacks | `flight/fly.gd start` |
 | the terrain's `meta.json` missing | `shared/terrain/terrain.gd` |
 
-An engine error counts also when the engine recovers from it. A sound device that goes away on Windows while a flight
-starts is one (`WASAPI: GetBufferSize error`; Godot[^wasapi] then opens the device again).
+The errors of Godot's sound driver (`audio_driver_*`, raised on the driver's own thread) are the sound device's, not the
+loading's: a device that goes away while a flight starts leaves its lines in the log and the flight loads on
+([sound.md](sound.md) §1.14). Every other engine error counts, also one the engine recovers from.
 
 The original game keeps its behaviour: there `Settings.crash` does nothing more than the error already in the log.
 
@@ -1718,4 +1719,3 @@ two configurations' Iris Xe frame times (§14.1). Before the first flight the pa
 | Graphics with the pane on Buildings and trees | ![Settings, the pane](pictures/front-end/prefs_about_en.webp) | ![Settings, the pane, Hebrew](pictures/front-end/prefs_about_he.webp) |
 | a search | ![Settings, a search](pictures/front-end/prefs_search_en.webp) | ![Settings, a search, Hebrew](pictures/front-end/prefs_search_he.webp) |
 
-[^wasapi]: Godot 4.7.2, `thread_func` in [drivers/wasapi/audio_driver_wasapi.cpp](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/wasapi/audio_driver_wasapi.cpp).

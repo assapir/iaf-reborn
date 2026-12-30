@@ -493,6 +493,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	load("res://shared/util/gltf.gd").read_airframe_models()  # on the main thread (gltf.gd says why)
+	add_child(preload("res://shared/audio/sound_device.gd").new())
 	# The original defaults, for the DEFAULT button (§12.2).
 	for section in PREFS:
 		for key in PREFS[section]:
@@ -557,6 +558,8 @@ func _log_startup() -> void:
 			]
 		)
 	)
+	# "Dummy" on a player's computer: no sound device at the start, and Godot looks for one at a start only.
+	print("sound driver: %s" % AudioServer.get_driver_name())
 	var log_path: String = ProjectSettings.get_setting("debug/file_logging/log_path", "user://logs/godot.log")
 	# The game's own log (a --log-file run writes elsewhere; Godot does not show scripts that argument).
 	print(

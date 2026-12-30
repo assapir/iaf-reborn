@@ -11,7 +11,8 @@ const TAIL := 60
 ## A main thread with no frame this long (ms) is logged as hung, once per hang.
 const HANG_MS := 30000
 
-## Called deferred on the main thread with an error's one line and where it came from (_source; not for warnings).
+## Called deferred on the main thread with an error's one line and where it came from (_source; not for warnings
+## and not for the sound driver's own errors, from_sound_driver).
 var on_error: Callable
 ## Set by Settings every frame (Time.get_ticks_msec) and by the flight's loading (the step and sub-step under way,
 ## step_at when it began).
@@ -138,8 +139,15 @@ func _log_error(
 		_lock.lock()
 		shader_errors.append("%s%s" % [what, " (%s:%d)" % [file, line] if file != "" else ""])
 		_lock.unlock()
-	if error_type != ERROR_TYPE_WARNING and on_error.is_valid():
+	if error_type != ERROR_TYPE_WARNING and on_error.is_valid() and not from_sound_driver(file):
 		on_error.call_deferred(what, _source(file, line, script_backtraces))
+
+
+## Raised by Godot's sound driver (drivers/*/audio_driver_*.cpp, on its own thread): the sound device went away, changed
+## or came back. The driver opens it again, and no work of the game failed: the log keeps the line, and
+## audio/sound_device.gd carries the sounds over it.
+static func from_sound_driver(file: String) -> bool:
+	return file.replace("\\", "/").get_file().begins_with("audio_driver_")
 
 
 ## Where an error came from, `file:line`: the game's script that was running when the engine raised it, else the error's

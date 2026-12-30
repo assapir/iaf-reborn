@@ -34,6 +34,8 @@ Godot writes everything the game prints, and every error and warning, with the s
   (flight-model section, type code, model, cockpit) and the Arming screen's picks; the blackbox file.
 - **During the flight:** a crash with its reason, an ejection, a jump to another aircraft.
 - **At the flight's end:** the mission, debrief or exit, and the sim time flown.
+- **The sound device** ([sound.md](../modern-iaf/docs/sound.md) §1.14): `sound driver: <name>` at the start,
+  `sound device: away, …` and `sound device: back after 1.6 s` when it goes and returns.
 - **A stall:** a frame longer than 250 ms gets a `stall:` line with its length, the scene (in the menus, the screen)
   and the last mouse click (button, double or not, where, how long before). A scene that loads in one frame shows as
   one; the flight's start is spread over frames behind the loading screen (rendering.md §1.5). A test script's frames

@@ -122,6 +122,25 @@ func run() -> void:
 	check(paused and tv.waiting_for_ground, "the loading stopped under the page")
 	_dismiss()
 
+	# The sound device goes away during the loading (Godot's driver logs it from its own thread, then opens the device
+	# again): the flight loads on.
+	_fly.start(2012)
+	tv = null
+	while tv == null or tv.get("_loading") == null or tv.get("flight") == null:
+		await process_frame
+		tv = current_scene
+	var none: Array[ScriptBacktrace] = []
+	var driver := "drivers/wasapi/audio_driver_wasapi.cpp"
+	var t := Thread.new()
+	t.start(
+		func(): s.timed_log._log_error("thread_func", driver, 778, "", "WASAPI: GetBufferSize error", false, 0, none)
+	)
+	t.wait_to_finish()
+	var by := Time.get_ticks_msec() + 120000
+	while tv.waiting_for_ground and not s.crashed and Time.get_ticks_msec() < by:
+		await process_frame
+	check(not s.crashed and not tv.waiting_for_ground, "a lost sound device during the loading: the flight loads on")
+
 	# A mission the compiled list lacks.
 	_fly.start(99999)
 	await frames(2)

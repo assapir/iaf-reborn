@@ -419,6 +419,37 @@ public, so a TACAN sends two letters from the base's ICAO indicator and a locali
 Tests: `ident.rs`, `airbase.rs` `the_localizer_reaches_18_miles_on_its_course_and_10_beside_it`,
 `modern-iaf/tests/test_station_tones.gd`.
 
+### 1.14 When the sound device goes away
+Headphones switched, a Bluetooth headset out of reach or a screen with speakers that sleeps takes the sound device away,
+in the menus, while a flight loads or in the air. The game goes on, and the sound is back with the device.
+
+- **Godot's part.** Its driver closes the lost device and tries to open the default one again until it can[^wasapi]. It
+  mixes nothing meanwhile, so the loops, the music and every clip stand still and then go on from there. On Windows
+  Godot 4.7.2 logs the loss as an error (`WASAPI: GetBufferSize error`, or `Release buffer error` when it falls inside a
+  write); Godot 4.8 logs a warning in the first case[^wasapi-fix] and still an error in the second.
+- **The loading.** The crash page's guard leaves the sound driver's errors in the log
+  (`shared/util/timed_log.gd` `from_sound_driver`; [front-end.md](front-end.md) §11).
+- **The clips.** Without a mix a clip never ends, and the radio's queue, its subtitles and the instructor would wait for
+  it. `shared/audio/sound_device.gd` sees that nothing has been mixed for 0.5 s and ends each clip when its length has
+  passed. The calls keep the flight's time, and the old ones do not play in a pile at the return. The loops and the music
+  wait for the device.
+- **The log** has `sound device: away, the game goes on without sound` and `sound device: back after 1.6 s`, beside
+  Godot's own lines, and `sound driver: WASAPI` at the start.
+
+Both games do this. Two limits are Godot's, in 4.7.2 and 4.8, and a script cannot lift them:
+
+- **No device at the start.** Godot picks its driver once, at the start, and takes the silent one
+  (`sound driver: Dummy`)[^driver-pick]. The game plays without sound; a device connected later sounds from the next
+  start.
+- **A Windows write refused for a reason other than a lost device** (`WASAPI: Get buffer error`). It ends the driver's
+  thread[^wasapi-end]: silence until the next start.
+
+Setting `AudioServer.output_device` opens no device in either case: the silent driver ignores it, and on Windows only
+the driver's thread, which has ended, reads it.
+
+Test: `modern-iaf/tests/test_sound_device.gd` raises the driver's errors during a loading and stops the mix;
+`test_start_watch.gd` raises one in a flight's real loading.
+
 ## 2. Earlier voice chains (2–8 November 2026, replaced)
 E1b (2 November) and E1c (3–8 November) made the voices with Piper text to speech and its `radio_voice.py`
 (removed on 9 November; in the history). The user's verdict of 3 November on them: Betty was not intense like the real
@@ -1063,3 +1094,14 @@ music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md)
 [^caab-ident]: Civil Aviation Authority of Botswana, *Civil Aviation (Radio Navigation Aids) Regulations*, 2022
     (second-hand, from a search engine's quote):
     https://www.caab.co.bw/wp-content/uploads/CIVIL-AVIATION-RADIO-NAVIGATION-AIDS-REGULATIONS-2022.pdf
+
+[^wasapi]: Godot 4.7.2, `thread_func` in [drivers/wasapi/audio_driver_wasapi.cpp](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/wasapi/audio_driver_wasapi.cpp).
+
+[^wasapi-fix]: Godot pull request 104839, [Suppress error when device is invalidated after `IAudioClient::GetBufferSize`](https://github.com/godotengine/godot/pull/104839),
+    merged for 4.8.
+
+[^driver-pick]: Godot 4.7.2, `AudioDriverManager::initialize` in [servers/audio/audio_server.cpp, line 227](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/audio/audio_server.cpp#L227);
+    the empty `set_output_device` the silent driver inherits is in [audio_server.h, line 109](https://github.com/godotengine/godot/blob/4.7.2-stable/servers/audio/audio_server.h#L109).
+
+[^wasapi-end]: Godot 4.7.2, [audio_driver_wasapi.cpp, lines 837–838](https://github.com/godotengine/godot/blob/4.7.2-stable/drivers/wasapi/audio_driver_wasapi.cpp#L837-L838)
+    (`exit_thread.set()`; 4.8: lines 833–834). The thread starts only in `init` (line 602) and reads the chosen device at line 869.
