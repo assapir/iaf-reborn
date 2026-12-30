@@ -518,6 +518,7 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   | `shared/terrain/scenery.gd` | the scenery's cell reads, up to `MAX_JOBS` | `Scenery._exit_tree` → `_stop_jobs` |
   | `shared/terrain/base_furniture.gd` | a parked jet, a size of shelter, the fence | `BaseFurniture.finish_jets` from `Settings`' quit path |
   | `shared/terrain/airbases.gd` | the nearest base's mask, one at a time | `Airbases.finish_mask` from `Settings`' quit path |
+  | `shared/util/shader_warmup.gd` (two sites) | the marks that show the queued compiles are done, one per processor, and a step's drain | `ShaderWarmup.finish` from `Settings`' quit path |
   | `modern-iaf/menu/briefing_map.gd` | the briefing map's tile decodes, up to `TILE_JOBS` | its `_exit_tree` |
 
   Two gaps were closed on 2026-11-09. The preload terrain's `prepare()` had no waiter: a quit from the mission
