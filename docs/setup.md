@@ -78,7 +78,8 @@ the step is up to date without the network; new packing code packs again from th
 its check is removed and downloaded once more. A try that is cut or stalls keeps what it brought and the next goes on
 from there, for as long as each brings something. A file the server refuses is asked for again after the others, after
 10, 30 and 90 seconds; when three in a row bring nothing (under 64 kB), the rest waits for the next round. If it still
-does not come the step fails, the other files stay, and the next run downloads only what is missing. When a file is
+does not come the step fails, the other files stay, and the next run downloads only what is missing. The CLI reads
+ambientCG alone. When a file is
 missing and ambientcg.com cannot be reached the step is skipped with a note, and Graphics → MORE → Ground textures and
 Model detail stay Original. A checksum mismatch (the file on ambientCG changed) fails the step and leaves nothing
 behind.
