@@ -7,7 +7,7 @@
 # looking down the nose's way: the way out). The site's base
 # pictures (site/full/bases_ramon_shelter_*) are inside (day) and outside (`--hour 22`), with the Graphics
 # "everything" preset. The same script
-# runs on main (before pictures). Night: `-- --hour 22`.
+# runs on main (before pictures). Night: `-- --hour 22`. SHOT_COST=1: also the GPU ms of the shade under the jet.
 # A real render:
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> SHOT_NAME=<n> \
 #     -- --log-file <temp> --resolution 1600x900 --path modern-iaf -s ../modern-iaf/tests/_shelter_shot.gd \
@@ -32,6 +32,27 @@ func _save(path: String) -> void:
 	var img := root.get_viewport().get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	img.save_jpg(path, 0.9)
+
+
+## The frame's GPU ms with and without the shade under the jet, in turn (the `inside` view).
+func _cost(tv: Node) -> void:
+	var shade: MeshInstance3D = tv.rig.get_node("shade")
+	var rid := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var sums := {true: [], false: []}
+	for turn in 16:
+		var on := turn % 2 == 0
+		shade.layers = 1 << 18 if on else 0
+		await frames(10)
+		var ms := []
+		for i in 60:
+			await RenderingServer.frame_post_draw
+			ms.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		ms.sort()
+		sums[on].append(ms[30])
+	for on in sums:
+		sums[on].sort()
+		print("COST shade %s: median %.3f ms of %s" % [on, (sums[on][3] + sums[on][4]) / 2.0, sums[on]])
 
 
 func run() -> void:
@@ -86,6 +107,8 @@ func run() -> void:
 		_fov = v[3]
 		_xf = Transform3D(Basis.looking_at(at - pos, Vector3.UP), pos)
 		await _save(dir.path_join("%s_%s.jpg" % [stem, v[0]]))
+	if OS.get_environment("SHOT_COST") != "":
+		await _cost(tv)
 	print("RESULT PASS")
 	tv.queue_free()
 	await frames(3)

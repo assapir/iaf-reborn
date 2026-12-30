@@ -107,6 +107,18 @@ static func apply() -> void:
 		RenderingServer.global_shader_parameter_set("airbase_info", Vector4.ZERO)
 
 
+## Now and then in a flight: the player's jet `rig` and the other jets of `entities` in the nearest base's shelters get
+## their shade.
+static func shade_jets(rig: Node3D, entities: Dictionary) -> void:
+	if not is_instance_valid(_furniture) or Engine.get_process_frames() % 15 != 0:
+		return
+	var jets := [rig]
+	for e: Dictionary in entities.values():
+		if not e.player and int(e.klass) in [2, 3, 0x1c] and is_instance_valid(e.get("node")) and e.node.visible:
+			jets.append(e.node)
+	BaseFurniture.shade_jets(_furniture, jets)
+
+
 ## Per frame with the camera's position: the nearest base's surface to the shader.
 static func update_view(cam: Vector3, terrain: Node) -> void:
 	if terrain == null or (not _on and not _has_signs()):

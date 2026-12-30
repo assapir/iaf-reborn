@@ -176,7 +176,9 @@ lamps glow):
   a near-grey daylight of the hour (`light_insides`; its strength and colour are inferred): the walls and the floor
   take it in their shader, and a reflection probe in each of the six shelters nearest the camera, within 400 m, gives
   it to the jets there, whose shine mirrors the inside and a bright doorway. So the paint of a jet in a shelter,
-  parked or the player's, has its colours of the open air.
+  parked or the player's, has its colours of the open air. The lamps cast no shadows, so a soft dark sheet lies on the
+  floor under each jet, the parked ones and those of the flight while they stand inside (`shade_jets`); it fades as a
+  jet rolls out through the door, where the sun gives the jet its own shadow.
   A sealed floor carries a red and white hatched band 3 m deep
   across the floor inside the door (Uvda's band across the door, Nevatim's hatched boxes by the nose
   wheel[^bf2019][^nv2017]), a yellow lead-in line from the back out 12 m over the door's apron, a nose wheel stop
@@ -312,6 +314,9 @@ inside (the liner's ribs and walls, the hanging lamps), about 0.4 MB a size, 4.5
 Tried and dropped (2026-11-19): the parked jets as the full model (62k triangles each, with shadows) cost 11 ms more
 at both cameras (3.8 million more primitives a frame with the shadow passes). They are now the importer's simplified
 copies (§5) and cast no shadow (they stand in the shelters' shade).
+
+The shade under the player's jet in its shelter (2026-12-30, Ramon, an Iris Xe laptop, 1600 × 900, the medians of 8
+turns with it and 8 without): +0.06 to +0.08 ms of the graphics chip, less than the spread between turns (about 1 ms).
 
 The buildings with walls and roofs (2026-12-28, Ramat David's 399 buildings and 4 hangars, 1600 × 900, the median of 8
 × 60 frames, one run each on a busy machine; a run on a quiet one is owed), against the plain blocks:

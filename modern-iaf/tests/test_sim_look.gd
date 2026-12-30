@@ -160,12 +160,33 @@ func run() -> void:
 		)
 		check(fur.get_node_or_null("fence") != null, "Ramon: the fence")
 		# The shelters' own light: no blue of the open sky under the roof (base_furniture.gd light_insides).
-		load("res://shared/terrain/base_furniture.gd").light_insides(fur)
+		var bf = load("res://shared/terrain/base_furniture.gd")
+		bf.light_insides(fur)
 		var probes := sh.find_children("*", "ReflectionProbe", false, false) if sh != null else []
 		check(
 			not probes.is_empty() and probes.all(func(p): return p.ambient_color.b <= p.ambient_color.r),
 			"Ramon: the light in the nearest shelters (%d) is not the sky's blue" % probes.size()
 		)
+		# The player's jet has its shade on the shelter's floor, and none once it has left.
+		if sh != null:
+			var probe := Node3D.new()
+			tv.add_child(probe)
+			var place: Transform3D = sh.global_transform * (sh.get_meta(bf.INSIDES)[0][0] as Transform3D)
+			probe.global_position = place * Vector3(0, 2, 0)
+			bf.shade_jets(fur, [probe])
+			var shade := probe.get_node_or_null("shade") as MeshInstance3D
+			check(shade != null and shade.visible, "Ramon: a jet in a shelter has its shade")
+			var up: float = (place.affine_inverse() * shade.global_position).y
+			check(absf(up - bf.FLOOR_UP - bf.SHADE_UP) < 0.01, "Ramon: on the floor (%.2f m)" % up)
+			check(shade.transparency < 0.01, "Ramon: the whole shade in the middle")
+			var room: float = sh.get_meta(bf.INSIDES)[0][1] / 2.0
+			probe.global_position = place * Vector3(0, 2, room - 0.1)
+			bf.shade_jets(fur, [probe])
+			check(shade.visible and shade.transparency > 0.95, "Ramon: faded out in the door")
+			probe.global_position = place * Vector3(0, 2, 60)
+			bf.shade_jets(fur, [probe])
+			check(not shade.visible, "Ramon: none outside")
+			probe.free()
 	await _mouse_look(tv)
 	check(s.rejected.is_empty(), "no original data read (%s)" % [s.rejected])
 

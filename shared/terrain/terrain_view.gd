@@ -5879,6 +5879,8 @@ func _process(delta: float) -> void:
 		var cam_at := to_local(get_viewport().get_camera_3d().global_position) + origin_shift
 		RenderOptions.update_view(($WorldEnvironment as WorldEnvironment).environment, cam_at, terrain)
 		Airbases.update_view(cam_at, terrain)
+		if runtime != null:
+			Airbases.shade_jets(rig, runtime.entities)
 		GroundRoads.update_view(cam_at, terrain)
 	hud_label.visible = Settings.show_info
 	if not Settings.info_line_full():  # Modern IAF: the mission and the FPS

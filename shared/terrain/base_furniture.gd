@@ -64,6 +64,8 @@ const LAMP_ENERGY := 2.0
 ## A shelter's floor over its place, and over the highest ground under it (m).
 const FLOOR_UP := 0.04
 const FLOOR_CLEAR := 0.015
+## The sheet of a jet's shade over the floor (m).
+const SHADE_UP := 0.02
 ## The length and width a jet outside a shelter stands on (m, about its wheels').
 const JET_STANCE := [12.0, 6.0]
 ## The light in a shelter (light_insides): its walls and floor by INSIDE_SHADER; for the jet in it a probe in each of
@@ -482,28 +484,71 @@ static func _park(parent: Node3D, kind: String, xf: Transform3D, o: Vector2, bas
 	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # in the shelters' shade
 	var id := "%.0f %.0f" % [xf.origin.x + o.x, o.y - xf.origin.z]
 	TailNumber.mark(jet, model, TailNumber.next(model, id, base))
-	# The shelters' lamps cast no shadows: a soft shade on the floor, or the jet seems to float.
-	var shade := Decal.new()
-	shade.name = "shade"
-	shade.texture_albedo = _shade()
-	shade.size = Vector3(9.0, 0.5, 15.0)
-	shade.normal_fade = 0.9  # the floor alone, not the tyres
-	shade.distance_fade_enabled = true
-	shade.distance_fade_begin = 200.0
-	shade.distance_fade_length = 50.0
-	shade.transform = _jet_frames[kind].affine_inverse()
+	var shade := _shade_sheet(Vector2(9.0, 15.0))
+	shade.transform = _jet_frames[kind].affine_inverse().translated_local(Vector3.UP * SHADE_UP)
 	jet.add_child(shade)
 	parent.add_child(jet)
 
 
+## The shade on a shelter's floor under a jet `size` m wide and long: the lamps cast no shadows, and without it the jet
+## seems to float. A sheet over the floor, not a decal: that dims only the lamps' light, not the floor's own daylight.
+static func _shade_sheet(size: Vector2) -> MeshInstance3D:
+	if _shade_mat == null:
+		_shade_mat = StandardMaterial3D.new()
+		_shade_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shade_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_shade_mat.albedo_texture = _shade()
+	var shade := MeshInstance3D.new()
+	shade.name = "shade"
+	shade.mesh = PlaneMesh.new()
+	shade.mesh.size = size
+	shade.material_override = _shade_mat
+	shade.layers = NightLights.LAYER  # visible light: no infrared camera has it
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shade.visibility_range_end = 250.0
+	return shade
+
+
+## Gives each of the flying `jets` (the player's, the flight's) that stands in a shelter of the base `root` its shade on
+## the floor. It fades as it reaches out of the door, where the sun gives the jet a shadow, and is gone outside.
+static func shade_jets(root: Node3D, jets: Array) -> void:
+	var group := root.get_node_or_null("shelter")
+	if group == null:
+		return
+	for jet: Node3D in jets:
+		var on = null  # the jet's place on the floor
+		var room := 0.0  # from there to the shelter's nearer end (m)
+		for s: Array in group.get_meta(INSIDES, []):
+			var xf: Transform3D = group.global_transform * (s[0] as Transform3D)
+			var at := xf.affine_inverse() * jet.global_position
+			if absf(at.x) < s[2] / 2 and absf(at.z) < s[1] / 2 and at.y > -1.0 and at.y < s[2] * ARCH_RISE:
+				var nose := xf.basis.inverse() * jet.global_basis.z
+				var turn := Basis(Vector3.UP, atan2(nose.x, nose.z))
+				on = xf * Transform3D(turn, Vector3(at.x, FLOOR_UP + SHADE_UP, at.z))
+				room = s[1] / 2 - absf(at.z)
+		var shade := jet.get_node_or_null("shade") as MeshInstance3D
+		if shade != null:
+			shade.visible = on != null
+		if on == null:
+			continue
+		if shade == null:
+			var box := Gltf.model_aabb(jet).size  # a parked Sufa's 9 by 15 m by its span of 10
+			shade = _shade_sheet(Vector2(clampf(0.9 * box.x, 8.0, 12.5), clampf(box.z, 14.0, 19.5)))
+			jet.add_child(shade)
+		shade.global_transform = on
+		shade.transparency = 1.0 - clampf(room / (shade.mesh.size.y / 2), 0.0, 1.0)
+
+
 static var _shade_tex: GradientTexture2D
+static var _shade_mat: StandardMaterial3D
 
 
 static func _shade() -> Texture2D:
 	if _shade_tex == null:
 		var g := Gradient.new()
-		g.set_color(0, Color(0, 0, 0, 0.6))
+		g.set_color(0, Color(0, 0, 0, 0.7))
 		g.set_color(1, Color(0, 0, 0, 0))
+		g.add_point(0.55, Color(0, 0, 0, 0.5))
 		_shade_tex = GradientTexture2D.new()
 		_shade_tex.gradient = g
 		_shade_tex.fill = GradientTexture2D.FILL_RADIAL
