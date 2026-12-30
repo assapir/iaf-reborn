@@ -9,7 +9,8 @@ on:
     - cron: "17 3 * * *" # nightly: the full Godot test sweep
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # A run on main is left to finish: only it saves the build caches, and a cancelled run saves nothing.
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -67,7 +68,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Windows takes 14 minutes with its cache and more when Cargo.lock has changed; a stopped run saves no cache.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 25 || 15 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3

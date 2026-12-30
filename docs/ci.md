@@ -1,7 +1,8 @@
 # Continuous integration
 
 GitHub Actions runs [the CI workflow](../.github/workflows/ci.yml) on every push to any branch and on every pull
-request. A newer push to the same branch cancels the run still going.
+request. A newer push to the same branch cancels the run still going; every run on
+`main` is left to finish, because only it saves the caches.
 
 CI never reads or downloads game data: no CD image, no `assets/`. It runs only what works without them. The Rust tests
 that need data skip themselves with a message.
@@ -12,7 +13,7 @@ that need data skip themselves with a message.
 |---|---|---|---|
 | lint | Linux | 15 min | `cargo fmt --all --check`, clippy with warnings as errors, gdformat (`--line-length 120`) and gdlint on every tracked `.gd` file, `tools/doclint.py`, `tests/test_flight_timeline.py` |
 | telemetry | Linux | 15 min | in `backend/telemetry`: `npm ci`; the TypeScript types regenerated from the JSON Schema must match the committed ones; `tsc` over the Worker and the dashboard; the dashboard's Vite build; `npm test`: the schema's valid and invalid samples (`schema/samples/`), then the Worker under a local `wrangler dev` (local D1, no account). It never deploys |
-| rust | Linux, macOS (arm64), Windows | 15 min | `cargo test --workspace --no-fail-fast` (every crate runs, all failures in one log) |
+| rust | Linux, macOS (arm64), Windows | 15 min; Windows 25 min | `cargo test --workspace --no-fail-fast` (every crate runs, all failures in one log) |
 | godot | Linux, macOS (arm64), Windows; Linux twice | 15 min | builds the extension (`cargo build --release -p iaf-godot`), installs the official Godot build (`tools/ci_install_godot.sh`: 4.7.2 on every system, 4.8 in a second Linux job), imports both projects (`iaf-reborn`, `modern-iaf`), parse-checks every script of each (`tools/gdparse.gd`), checks that every script and shader has its tracked `.uid` (`tools/check_uids.sh`) and runs the 9 Godot tests that pass without data |
 | godot-sweep | Linux, macOS (arm64), Windows | 20 min | on `main`, by hand (Run workflow), nightly at 03:17 UTC, and for a push whose commit message holds `[sweep]`: every Godot test without data (below); informational |
 
@@ -41,6 +42,9 @@ GitHub keeps 10 GB of caches for the repository and deletes the ones unused for 
 the compiled dependencies there (`Swatinem/rust-cache`). Only a run on `main` saves them, about 2.7 GB for all jobs and
 systems. A branch reads `main`'s and saves none, so branches cannot push `main`'s out. The Nightly workflow reads the
 godot job's cache (`shared-key: godot`): it builds the same library.
+
+A stopped or cancelled run saves no cache, so every time limit leaves room for a run after a `Cargo.lock` change, which
+compiles most dependencies again. On Windows the rust job takes 14 minutes with its cache.
 
 ## Godot tests without data
 
