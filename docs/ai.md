@@ -917,6 +917,18 @@ F12–F14). The 1998 game sets none of it. Every figure is inferred, tuned on th
   November 2026); they stay the enemy's. Check: `cargo test -p iaf-ai --test intercept fighter_laws_only_when_asked`
   (without the laws the turns climb to the metre as before the change), `--test intercept defence_by_the_tactics`,
   `--test dogfight defensive_break`.
+- **The pull-out** (every jet on the steer loop; inferred): a path steeper than 15° below the horizon gives up its turn
+  for lift upward, all of the order's load factor from 35°, and turns once it is shallow again. A defence often takes
+  over from a dogfight's 60° dive; with the turn first and 2 g upward at most, the break rolls such a dive on to the
+  vertical, where the jet breaks up or falls into a deep stall. A level or low defence never meets it. Check:
+  `cargo test -p iaf-ai --test lowlevel defence`.
+- **The nose-over** (every AI jet on the steer, the BFM and the slot loop; inferred): a climb steeper than 30° that runs
+  out of speed ends before the jet stalls. It starts when the wing's load factor at 15° α, times the cosine of the
+  climb (what is left once the jet has turned over to the horizon), falls under 1.2, and ends over 1.8. The jet rolls
+  over and pulls 0.6 of what its wing gives down to a 30° climb, flies weightless to a path 20° below the horizon and
+  holds that, with the full afterburner. Without it a jet hangs on its nose, slides back and falls in a deep stall,
+  which its control system cannot leave. The fly-up (§20) goes before it. Check:
+  `cargo test -p iaf-ai --test lowlevel nose`.
 - The steer loop's throttle is the speed law's, at most the order's (0.74, military: the
   afterburner stays out). The ground watch stays on. A far point is a heading; a near one is circled.
 - **The elements:** #2 flies on #1 and #4 on #3. In the shape each wingman keeps its slot in the lead's frame, so #4's
@@ -2470,6 +2482,7 @@ they say otherwise.
 |---|---|---|
 | floor | 30 m (100 ft) above the terrain, every AI jet | inferred |
 | fly-up | a roll to wings level, then 5 g, to a 20° climb | the F-16's Auto GCAS: "roll to wings-level and 5-g pull"[^gcas]; the climb inferred |
+| steeper fly-up | 30°, 45° or 60°, the first that clears the ground ahead; when none does, 60° at the jet's full load factor | inferred |
 | fly-up prediction | the roll going on away from wings level for 0.25 s, then back at 5 rad/s² up to the jet's roll rate; from wings level 1 g, building at 2 g/s; the speed gained in the pull-out; the climb 3 s on, every 0.1 s | measured on the 6-DoF Sufa's fly-ups in BFM dives (`crates/iaf-ai/tests/lowlevel.rs`) |
 | low level | 150 to 500 ft (46 to 152 m) above the terrain ahead, by order; the lead's radio order 300 ft (91 m) | inferred |
 | terrain following | the terrain 10 s ahead along the track, cleared when climbed to at 10° from 1.5 s before it; a path 15° down to 30° up; 0.2 to 3 g | inferred |
@@ -2486,7 +2499,9 @@ they say otherwise.
   formation, the defence), at least military power, until its prediction clears the floor by half again and the jet
   climbs. It runs beside the original's watch-ground (§8.0: wings level and climb when the point 4 s ahead, plus the
   descent / 15, is less than 200 m over the terrain); a jet flying low has the fly-up alone, since the watch-ground's
-  200 m would hold it up.
+  200 m would hold it up. When the 20° climb does not clear a mountain's flank the fly-up climbs steeper; when no
+  climb at 5 g does, it pulls the jet's full load factor (the 6-DoF comes up to 5 g over about 4 s, sooner the more it
+  is asked).
 - **Low level** (`Flight::low`, `IafAi.set_low`; the dev hook `ai_flights.gd flight_low(agl_m)`; no mission sets it
   yet). The lead orders it: the radio menu's flight page "Low level" / "Back to altitude" (`Flight::command` "low" /
   "high" to the flight, 300 ft, `LOW_ORDER_M`, inferred), or record 257 (`Ctrl + \`), which gives the one of the two not
@@ -2517,8 +2532,11 @@ they say otherwise.
 - **Tests:** `cargo test -p iaf-ai --test lowlevel` (over hills with 6° slopes: a Sufa and a MiG-29A at 200 ft for
   40 km, the least 56 m, the mean 66 m; a Sufa over 50 m knolls, 46 to 120 m; a MiG-29A's BFM dive at the ground, upright and inverted, with and without the
   low level, pulled out 76 m or more over the hills; the four-ship's low pop-up attack: the run-in at 55 to 66 m, the
-  apex 2,517 m, the store 2 m from the target, never under the floor); `modern-iaf/tests/test_low_level.gd`
-  (headless over the Negev: Kidon 1-2's low pop-up attack on a 64N6E2, and an S-300's march on the roads).
+  apex 2,517 m, the store 2 m from the target, never under the floor; a Sufa's and a MiG-29A's fight over ridges of 15°
+  to 45°, 800 to 1,500 m high, 64 starts, the least 35 m; a missile's warning in a steep dive, three jets, 120 cases,
+  the path never past 61°; the defence at 250 m within 237 to 264 m; three jets' zooms out of speed, 36 starts,
+  none in a deep stall); `modern-iaf/tests/test_low_level.gd` (headless over the Negev: Kidon 1-2's low pop-up
+  attack on a 64N6E2, and an S-300's march on the roads).
 
 [^gcas]: NASA / AFRL, "Automatic Ground Collision Avoidance System" (ntrs.nasa.gov, 20090035618): the maneuver
     phase, a roll to wings level and a 5 g pull. <https://ntrs.nasa.gov/api/citations/20090035618/downloads/20090035618.pdf>

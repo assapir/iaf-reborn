@@ -1110,6 +1110,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   named the AI's terrain following for attack runs; [ai-plan.md](ai-plan.md) K17; [../../docs/ai.md](../../docs/ai.md)
   §20):** every AI jet, ours and the enemy's, predicts a fly-up (a roll to wings level and 5 g, as the F-16's Auto
   GCAS) and flies it before it would come within 30 m of the terrain, in every mode but the take-off and the landing.
+  It climbs steeper than 20° where a mountain's flank asks it. A missile defence that begins in a dogfight's dive pulls
+  out of the dive before it turns. A climb that runs out of speed noses over before the jet stalls.
   A flight ordered low (150 to 500 ft; the dev hook `ai_flights.gd flight_low`) follows the terrain 10 s ahead, and
   its bomb runs come in low and pop up into the dive 4 nm out. A SAM site's move to its next position keeps to the
   roads. The lead orders the low level (300 ft) and its end from the radio menu's flight page or with `Ctrl + \` (record

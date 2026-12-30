@@ -339,6 +339,11 @@ const STEER_BANK_MAX: f64 = 85.0;
 /// The steer loop goes down (at most 1 g of lift upward) for a [`Steer::fighter`] point this far below the jet (m): a
 /// defence's descent (`iaf_ai::fighter`'s 500 m), not a level point's small error.
 pub const STEER_DOWN_M: f64 = 200.0;
+/// The steer loop's pull-out (deg below the horizon; inferred): a path steeper than the first gives up its turn for lift
+/// upward, all of it at the second. A defence takes over from a dogfight's dive at up to [`BFM_STEEP`]: with the turn
+/// first and 2 g upward at most, the dive steepened to the vertical and the jet broke up or hit the ground (30 December
+/// 2026). A descent the loop orders itself stays near 10°.
+const STEER_DIVE_DEG: (f64, f64) = (15.0, 35.0);
 /// The enemy fighters' laws ([`Steer::fighter`]; inferred, 22 November 2026): the roll rate asked per radian of bank
 /// error (1/s), within the jet's MaxRollRate, and the height law's natural frequency (rad/s; the damping is the steer
 /// loop's). The 1998 roll law (`5c9bc0`) rolls in with a time constant near 1.3 s on the 6-DoF: a 6.5 g turn was still
@@ -382,12 +387,26 @@ const BFM_STEEP_LEAD_S: f32 = 0.75;
 ///     maneuver phase is a roll to wings level and a 5 g pull.
 pub const FLY_UP_G: f32 = 5.0;
 const FLY_UP_DEG: f64 = 20.0;
+/// The fly-up's steeper climbs, deg, in turn: the first whose prediction clears the ground ahead the climb at
+/// [`FLY_UP_DEG`] does not (a mountain's flank; inferred). When none does, the last at the jet's full load
+/// factor: the 6-DoF comes up to a load factor over 2 s, sooner the more it is asked.
+const FLY_UP_STEEP_DEG: [f64; 3] = [30.0, 45.0, 60.0];
 const FLY_UP_ONSET: f64 = 2.0;
 const FLY_UP_ROLL_ACC: f64 = 5.0;
 const FLY_UP_REACT_S: f64 = 0.25;
 const FLY_UP_LOOK_S: f64 = 3.0;
 const FLY_UP_STEP_S: f64 = 0.25;
 const FLY_UP_CHECK_S: f64 = 0.1;
+/// Ours, an AI jet in the steer, the BFM or the slot loop that climbs out of its speed noses over: on a climb steeper
+/// than [`NOSE_OVER_DEG`]`.0`, the load factor its wing gives at the real circuit's α limit ([`ApView::circuit`])
+/// times the cosine of the climb (what is left of it once the jet has turned over to the horizon) under the first
+/// starts it, over the second ends it. Without it a jet that zoomed or broke up into a near-vertical climb hung on its
+/// nose, slid back and fell in a deep stall, which its control system cannot leave (inferred).
+const NOSE_OVER_N: (f64, f64) = (1.2, 1.8);
+/// ... on that climb it rolls over and pulls this share of what the wing gives; then it is weightless down to the
+/// second path, held there, deg.
+const NOSE_OVER_PULL: f64 = 0.6;
+const NOSE_OVER_DEG: (f64, f64) = (30.0, -20.0);
 /// Ours, the terrain following ([`Autopilot::follow`], docs/ai.md §20; inferred): the terrain this far ahead along the
 /// track (s of flight, one sample a second) is cleared by its height when climbed to at [`FOLLOW_DEG`]. The height law:
 /// the height's own rate (the same profile a second on) plus a climb rate of [`FOLLOW_K`] per m of height error (1/s),
@@ -407,9 +426,9 @@ fn track(v: &ApView) -> Vec3 {
     Vec3::new(v.vel[0], v.vel[1], 0.0).try_normalize().unwrap_or(Vec3::new(h.sin(), h.cos(), 0.0))
 }
 
-/// Ours, the least clearance (m) over the terrain `ground` of a fly-up started now at `n` g ([`FLY_UP_G`]), along the
-/// jet's present track.
-pub fn fly_up_clearance(v: &ApView, ground: Ground, n: f64) -> f64 {
+/// Ours, the least clearance (m) over the terrain `ground` of a fly-up started now at `n` g ([`FLY_UP_G`]) to a climb
+/// of `deg`, along the jet's present track.
+pub fn fly_up_clearance(v: &ApView, ground: Ground, n: f64, deg: f64) -> f64 {
     let g = G as f64;
     let mut speed = (v.speed as f64).max(50.0);
     let th = track(v);
@@ -424,7 +443,7 @@ pub fn fly_up_clearance(v: &ApView, ground: Ground, n: f64) -> f64 {
     let (mut bank, mut away) = (roll.abs(), v.rates[1] as f64 * roll.signum());
     let rate = (v.max_roll_rate as f64).max(0.5);
     let mut load: Option<f64> = None;
-    let up = FLY_UP_DEG.to_radians();
+    let up = deg.to_radians();
     let (mut s, mut h, mut t, mut end) = (0.0, v.pos[2], 0.0, f64::INFINITY);
     let mut low = h - ground(v.pos[0], v.pos[1]) as f64;
     while t < end && t < 30.0 {
@@ -2365,8 +2384,11 @@ pub struct Autopilot {
     /// afterburner is the wingman's margin); going home it keeps its speed brake in until its landing pattern: its
     /// idle alone slows it as a wingman in close formation can follow.
     pub formation: bool,
-    /// The fly-up flies; the next prediction's time.
+    /// The fly-up flies, to this climb (deg) at this load factor (g); the next prediction's time.
     fly_up: bool,
+    fly_up_to: (f64, f32),
+    /// ... the nose-over ([`NOSE_OVER_N`]) flies.
+    nose_over: bool,
     fly_up_next: f64,
     mode: u8,
     /// The last [`Autopilot::set_mode_arg`]'s argument: the host's unit id of its target, leader or own unit (-1 none).
@@ -2507,6 +2529,8 @@ impl Autopilot {
             pace: None,
             formation: false,
             fly_up: false,
+            fly_up_to: (FLY_UP_DEG, FLY_UP_G),
+            nose_over: false,
             fly_up_next: 0.0,
             mode: 0,
             arg: -1,
@@ -3028,16 +3052,39 @@ impl Autopilot {
             l.stick(y, x);
             period = period.min(0.1);
         }
+        // The fight's loops and the way back to the slot: a climb out of speed noses over (the fly-up below goes before).
+        self.nose_over = floor.is_some()
+            && matches!(lp, Loop::Steer | Loop::Bfm(_) | Loop::Slot { .. })
+            && v.circuit.is_some_and(|c| {
+                let climb = (v.vel[2] / v.speed.max(1.0) as f64).clamp(0.0, 1.0);
+                let left = c.0 as f64 * (1.0 - climb * climb).sqrt();
+                let steep = climb > NOSE_OVER_DEG.0.to_radians().sin();
+                if self.nose_over { left < NOSE_OVER_N.1 } else { steep && left < NOSE_OVER_N.0 }
+            });
+        if self.nose_over {
+            let (y, x) = nose_over_stick(&l);
+            l.stick(y, x);
+            l.throttle(1.0);
+            l.brakes(false);
+            period = period.min(BFM_PERIOD);
+        }
         if let Some(floor) = floor {
             let n = FLY_UP_G.min(v.max_g);
             if self.fly_up || v.t >= self.fly_up_next {
                 self.fly_up_next = v.t + FLY_UP_CHECK_S;
-                let low = fly_up_clearance(&v, ground, n as f64);
+                let clears = |deg: f64| fly_up_clearance(&v, ground, n as f64, deg);
+                let low = clears(FLY_UP_DEG);
                 let floor = floor as f64;
                 self.fly_up = low < floor || self.fly_up && (low < 1.5 * floor || v.vel[2] < 0.0);
+                self.fly_up_to = if self.fly_up && low < floor {
+                    let steep = FLY_UP_STEEP_DEG.into_iter().find(|&deg| clears(deg) >= floor);
+                    steep.map_or((FLY_UP_STEEP_DEG[2], v.max_g), |deg| (deg, n))
+                } else {
+                    (FLY_UP_DEG, n)
+                };
             }
             if self.fly_up {
-                let (y, x) = fly_up_stick(&l, n);
+                let (y, x) = fly_up_stick(&l, self.fly_up_to);
                 l.stick(y, x);
                 let thr = l.out.thr.unwrap_or(crate::aircraft::MILITARY).max(crate::aircraft::MILITARY);
                 l.throttle(thr);
@@ -3428,6 +3475,10 @@ impl Autopilot {
             (h - v.pos[2], rate)
         });
         let hw = if s.fighter { FIGHTER_STEER_W } else { STEER_W };
+        let n = s.g.min(v.max_g) as f64;
+        // The share of the lift a steep dive takes from the turn.
+        let below = -t[2].clamp(-1.0, 1.0).asin().to_degrees();
+        let dive = ((below - STEER_DIVE_DEG.0) / (STEER_DIVE_DEG.1 - STEER_DIVE_DEG.0)).clamp(0.0, 1.0);
         let a_up = if self.follow.is_some() {
             let (down, up) = (FOLLOW_PATH_DEG.0.to_radians().sin(), FOLLOW_PATH_DEG.1.to_radians().sin());
             let vz = (rate + FOLLOW_K * dz).clamp(-down * v.speed as f64, up * v.speed as f64);
@@ -3435,17 +3486,17 @@ impl Autopilot {
         } else {
             (hw * hw * dz - 2.0 * STEER_ZETA * hw * v.vel[2]).clamp(-g, g)
         };
+        let a_up = a_up + ((n - 1.0).max(1.0) * g - a_up) * dive;
         // A fighter's turn: what the load factor leaves once the height law's lift upward is held.
         let a_max = if s.fighter {
-            let n = s.g.min(v.max_g) as f64 * g;
-            (n * n - (g + a_up).powi(2)).max(0.0).sqrt()
+            ((n * g).powi(2) - (g + a_up).powi(2)).max(0.0).sqrt()
         } else {
-            ((s.g * s.g) as f64 - 1.0).max(0.0).sqrt() * g
+            ((s.g * s.g) as f64 - 1.0).max(0.0).sqrt() * g * (1.0 - dive)
         };
         let a_turn = (STEER_K * v.speed as f64 * e).clamp(-a_max, a_max);
         let lift = Vec3::UP.cross(th) * a_turn + Vec3::UP * (g + a_up);
         // A fighter's lift upward: 1 g at most going down, else the height law's.
-        let hold = s.fighter.then_some(if dz < -STEER_DOWN_M { g } else { g + a_up });
+        let hold = s.fighter.then_some(if dz < -STEER_DOWN_M && dive == 0.0 { g } else { g + a_up });
         let (mut y, mut x) = lift_stick(l, lift - t * lift.dot(t), hold, None);
         let mut thr = l.thr(s.speed).min(s.thr_max);
         l.watch_ground(&mut x, &mut y, &mut thr);
@@ -3510,16 +3561,32 @@ impl Autopilot {
 }
 
 /// Ours, the fly-up's stick ([`FLY_UP_G`]): the lift rolled onto the world's up across the flight path at the
-/// fighter's roll rate, `n` g until the path climbs at [`FLY_UP_DEG`], then gravity's share across it (the climb held).
-fn fly_up_stick(l: &Laws, n: f32) -> (f32, f32) {
+/// fighter's roll rate, `n` g until the path climbs at `deg`, then gravity's share across it (the climb held).
+fn fly_up_stick(l: &Laws, (deg, n): (f64, f32)) -> (f32, f32) {
     let t = l.v.vel.try_normalize().unwrap_or(Vec3::NORTH);
     let w = Vec3::UP - t * t[2];
-    let lift = if t[2] < FLY_UP_DEG.to_radians().sin() {
+    let lift = if t[2] < deg.to_radians().sin() {
         w.try_normalize().unwrap_or(track(l.v)) * (n as f64 * G as f64)
     } else {
         w * G as f64
     };
     lift_stick_in(l, lift, std::f64::consts::PI, 0.0, n, Some(f64::INFINITY), None)
+}
+
+/// Ours, the nose-over's stick ([`NOSE_OVER_N`]).
+fn nose_over_stick(l: &Laws) -> (f32, f32) {
+    let v = l.v;
+    let t = v.vel.try_normalize().unwrap_or(Vec3::NORTH);
+    let w = Vec3::UP - t * t[2];
+    let give = NOSE_OVER_PULL * v.circuit.map_or(1.0, |c| c.0) as f64;
+    let lift = if t[2] > NOSE_OVER_DEG.0.to_radians().sin() {
+        w.try_normalize().unwrap_or(track(v)) * -give
+    } else if t[2] > NOSE_OVER_DEG.1.to_radians().sin() {
+        return (l.inv_g(0.0), 0.0);
+    } else {
+        w * give.min(1.0)
+    };
+    lift_stick_in(l, lift * G as f64, std::f64::consts::PI, f64::NEG_INFINITY, v.max_g, None, None)
 }
 
 /// The stick (pitch, roll) that flies the lift `lift` (m/s², world, across the flight path): a bank about the flight
