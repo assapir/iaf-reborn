@@ -58,6 +58,7 @@ func run() -> void:
 	await frames(30)
 	var mid: Dictionary = JSON.parse_string(IafCampaign.state(db, pilot, CID))
 	check(int(mid.day) == 1 and cd.result.is_empty(), "on the ground: nothing written")
+	await _strike_day_parts(tv, sf, cd, rg)
 	var hit: Dictionary = placed[0]
 	hit.state = 3
 	cd.db = db
@@ -80,3 +81,33 @@ func run() -> void:
 	check(String(copy.get("id", "")) == String(rec.get("mission", "")), "its day's own mission copy, by its own id")
 	IafCampaign.forget(db, pilot, CID)
 	quit()
+
+
+## A strike day's parts in the scene: a site with a part the war destroyed, the aim points, the decision point's call.
+func _strike_day_parts(tv: Node, sf: Node, cd: Node, rg: Node) -> void:
+	var was: Array = rg.placed.sites.duplicate()
+	var at: Vector3 = tv.player_world() + Vector3(5000, 5000, 0)
+	var site := {"kind": "s300", "at": [at.x, at.y], "heading": 0.0, "cid": "hurt", "lost": [1]}
+	var whole := {"kind": "s300", "at": [at.x + 3000.0, at.y], "heading": 0.0, "cid": "whole"}
+	rg.spec.sites = [site, whole]
+	rg.spec.nets = []
+	rg.spec.aim = ["whole"]
+	rg._place_sites()
+	await frames(5)
+	check(rg.placed.sites.size() == was.size() + 2, "two sites stood")
+	var hurt: Dictionary = rg.placed.sites[was.size()]
+	var fine: Dictionary = rg.placed.sites[was.size() + 1]
+	check(int(hurt.ents[1].state) >= 3, "the lost track radar stands as a wreck")
+	var u: Dictionary = cd.live().units.filter(func(x): return x.id == "hurt")[0]
+	check(u.gone == [1] and u.was == [1] and u.out, "its record: %s" % [u])
+	check(not u.hit, "a wreck alone is no hit")
+	var aims: Array = rg.aim_points()
+	var parts: Array = fine.ents.map(func(e): return e.world)
+	check(aims.size() == parts.size() and aims[0] == parts[1], "the track radar first")
+	check(aims.slice(1, 5) == parts.slice(2, 6), "then the launchers")
+	rg.placed.sites = was
+	var p: Vector3 = tv.player_world()
+	sf._decide = {"km": 100.0, "go": false, "at": [p.x, p.y]}
+	sf._decide_next = 0.0
+	await frames(30)
+	check(sf._decide.is_empty(), "the decision point's call made, once")
