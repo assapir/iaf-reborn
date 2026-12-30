@@ -92,6 +92,11 @@ func run() -> void:
 	check(tv.stick == Vector2(0, -0.5), "x 0.2 in the dead zone → 0; y −0.625 → push 0.5 (%s)" % str(tv.stick))
 	check(js.last_x == 0 and js.last_y == 50, "original values x 0, y +50 (%d, %d)" % [js.last_x, js.last_y])
 	check(js.poll().is_empty(), "unchanged axes send nothing")
+	# A movement under 1 % is rounded away here; Modern IAF passes it on (modern-iaf/tests/test_joy_hotplug.gd).
+	axis(JOY_AXIS_LEFT_Y, -0.627)  # 50.27
+	tv._read_controls(DT)
+	check(js.last_y is int and tv.stick == Vector2(0, -0.5), "a movement under 1 %% sends nothing (%s)" % str(tv.stick))
+	axis(JOY_AXIS_LEFT_Y, -0.625)
 	# The pitch / roll keys are dropped while the stick axis is used.
 	set_key(KEY_UP, true)
 	tv._read_controls(DT)

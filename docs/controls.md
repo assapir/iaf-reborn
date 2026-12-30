@@ -594,6 +594,9 @@ the same code).
     the POV, as in DirectInput. The flight and the Keyboard page use it.
   * `tools/joyprobe/probe.gd` prints what Godot reports for a stick: name, GUID, known gamepad, each button index
     pressed and each axis' range (`REMAP=1` = with our mapping). Run: `godot --path tools/joyprobe -s probe.gd`.
+  * `tools/joyprobe/measure.swift` (macOS only) measures the stick itself, in its own raw steps before Godot scales
+    them: jitter and centre offset at rest, range, smallest step and a suggested dead zone per axis. It only listens.
+    Run: `swift tools/joyprobe/measure.swift`.
 * **Menus**: a joypad axis never moves the keyboard focus in a menu (front end, Preferences, the pause menu, the setup
   wizards, the mission editor; both projects). Godot's built-in `ui_*` actions carry the left stick (axes 0 / 1),
   so a flight stick resting off centre or a noisy one walked the focus from control to control. `Joystick._ready`
@@ -671,4 +674,15 @@ the same code).
   * The flight model adds the trim to the stick in the airborne roll command, `p_cmd = MaxRollRate · clamp(stick +
     trim, −1, 1)`, scaled by the stick's damage factor (flight-model.md §8). It holds a heavy wing with Better physics
     "Asymmetric stores". The trim starts at 0 each flight.
-  * Events are still sent only when the integer value changes.
+  * Events are still sent only when the value changes (whole numbers; Modern IAF's roll and pitch: below).
+* **Ours, Modern IAF only: roll and pitch are not rounded** (`Joystick._stick_value`). The flight model gets stick x and
+  y as they are after the invert, the dead zone and the curve, and an event goes out on every change. The 1998 game
+  keeps the original's whole numbers.
+  * Why: a 10-bit stick (the T.Flight Hotas X, 0..1023) has about 4 steps for each whole number with Linear, and
+    about 12 near the centre with Soft centre.
+  * Throttle, rudder and hat are the same in both games. The autopilot's ±51 rule reads the unrounded value:
+    the stick takes over just past 51, where the 1998 game's whole numbers wait for 52 (at most 2 raw steps later on a
+    10-bit stick).
+  * On the 6-DoF flight model the first 5 to 7 % of the command moves nothing: the real F-16's control laws ignore
+    that little stick force (`fcs.rs` `PITCH_GRADIENT`, `ROLL_GRADIENT`). The finer steps count from there on.
+  * Tests: `modern-iaf/tests/test_joy_hotplug.gd` (unrounded), `tests/godot/test_joystick.gd` (whole numbers).

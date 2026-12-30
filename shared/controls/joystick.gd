@@ -2,9 +2,10 @@
 # idle frame (FUN_004e1df0), ported onto Godot's joypad API (SDL). One device: the first connected joypad (the original
 # used the first DirectInput joystick its EnumDevices callback FUN_004e0f90 could open); in Modern IAF a role's axis may
 # sit on a second device (role_names). Each poll turns the axes into the original's game events, sent only when the
-# integer value changes: GEV 1 stick (x, y ±100), GEV 9 throttle (0..100), GEV 10 rudder (±100) and GEV 22 from the POV
-# hat (the snap views). Buttons reach the key table in the scenes (FUN_004e0dc0 → record +0x1c); in Modern IAF a second
-# device's buttons too (button_devices, button_of).
+# value changes: GEV 1 stick (x, y ±100), GEV 9 throttle (0..100), GEV 10 rudder (±100) and GEV 22 from the POV hat
+# (the snap views). The values are whole numbers; in Modern IAF the stick's are not rounded (_stick_value).
+# Buttons reach the key table in the scenes (FUN_004e0dc0 → record +0x1c); in Modern IAF a second device's buttons too
+# (button_devices, button_of).
 extends Node
 
 ## The original's DirectInput axes lX, lY, lZ, lRz as Godot axis numbers: Settings.joy_axes
@@ -86,8 +87,9 @@ const BUTTON_SLOT := 1000
 ## dropped (the original's poller runs in the menus too).
 var consumer: Node = null
 ## The last values sent (this+0x144 x, +0x148 y, +0x14c throttle, +0x150 rudder; kept across flights).
-var last_x := 0
-var last_y := 0
+## The stick's are untyped: whole numbers in the 1998 game, floats in Modern IAF (_stick_value).
+var last_x = 0
+var last_y = 0
 var last_throttle := 0
 var last_rudder := 0
 ## POV: the last state (DAT_0064acdc, 0xffff = centred at start), whether a direction was sent
@@ -417,11 +419,11 @@ func poll() -> Array:
 		return out
 	if Settings.flight_controls == 1:
 		# MulDiv(lX, 200, max − min) − 100 and MulDiv(lY, −200, max − min) + 100 (@4df6b8, 4df770).
-		var x := _lin(shaped(0), 200) - 100
+		var x = _stick_value(shaped(0))
 		if x != last_x:
 			last_x = x
 			out.append([1, last_x, last_y])
-		var y := 100 - _lin(shaped(1), 200)
+		var y = -_stick_value(shaped(1))
 		if y != last_y:
 			last_y = y
 			out.append([1, last_x, last_y])
@@ -449,6 +451,12 @@ func poll() -> Array:
 				_pov_release = [-1, -int(v[1])]
 			_pov_last = pov
 	return out
+
+
+## Stick axis v (−1..1) as ±100: the original's whole number; ours (Modern IAF, role_names set) unrounded, so the jet
+## gets every step the stick reports.
+func _stick_value(v: float) -> Variant:
+	return _lin(v, 200) - 100 if role_names.is_empty() else clampf(v, -1.0, 1.0) * 100.0
 
 
 ## Ours (Modern IAF, role_names set): a stick or pedals pulled out mid-flight leave their axis centred, not held where

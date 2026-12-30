@@ -3,6 +3,10 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The joystick's full precision for roll and pitch (2026-12-30; [../../docs/controls.md](../../docs/controls.md)
+  §5.2):** the flight model gets the stick as it is after the dead zone and the curve, not in whole per cents. The 1998
+  game keeps its whole numbers. `test_joy_hotplug.gd`, `test_devices.gd`. Open: whether the T.Flight Hotas X reports
+  every raw step just past its centre.
 - **The targets look like themselves (2026-12-30; [data-formats.md](data-formats.md) §4, §5.2,
   [campaign-plan.md](campaign-plan.md) §16.10):** the F-16 and MiG-29 hulks are derelict; the moving target is a sled
   on a cable behind a tractor; the Ovda range has its scoring rings on the ground and strafe panels; the convoy's wheels

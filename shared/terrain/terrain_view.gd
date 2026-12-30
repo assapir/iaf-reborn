@@ -6262,8 +6262,8 @@ func _read_controls(delta: float) -> void:
 		flight.set_load(weapons.stores.types())
 
 
-## One event of the joystick poller (FUN_004df560): GEV 1 stick (x, y ±100), 9 throttle (0..100), 10 rudder,
-## 22 the hat's snap views. Original y +100 (stick pushed) = our stick forward (−1).
+## One event of the joystick poller (FUN_004df560): GEV 1 stick (x, y ±100; unrounded in Modern IAF),
+## 9 throttle (0..100), 10 rudder, 22 the hat's snap views. Original y +100 (stick pushed) = our stick forward (−1).
 func _joy_event(e: Array) -> void:
 	match int(e[0]):
 		1:

@@ -206,7 +206,7 @@ func joystick(fe: Control) -> void:
 	check(js.last_y == 0, "inside the 10 %% dead zone: 0 (%d)" % js.last_y)
 	axis(3, 0.55)
 	js.poll()
-	check(js.last_y == 50, "0.55 inverted past 10 %%: +50 (%d)" % js.last_y)
+	check(is_equal_approx(js.last_y, 50.0), "0.55 inverted past 10 %%: +50 (%.4f)" % js.last_y)
 	check(not js.rudder_used(), "no rudder axis: the rudder keys stay")
 	# Roll None: the roll keys fly the roll, the pitch stays the joystick's.
 	scr._axis_rows[0].role.item_selected.emit(0)
@@ -244,8 +244,9 @@ func joystick(fe: Control) -> void:
 
 
 ## The axis mapping against the 1998 game's table (reborn: Settings.joy_axes [0, 1, 2, 3], `tune` empty): with the
-## Hotas X's defaults every role sends the event reborn sends, and every bar fills the way the jet responds (the Mac
-## finding of 2026-11-11: the throttle lever forward showed an empty bar). Joystick.role_value is the one sense.
+## Hotas X's defaults every role sends the event reborn sends (roll and pitch unrounded), and every bar fills the
+## way the jet responds (the Mac finding of 2026-11-11: the throttle lever forward showed an empty bar).
+## Joystick.role_value is the one sense.
 func mapping(scr: Node, js: Node) -> void:
 	var s := settings()
 	s.flight_controls = 1
@@ -255,16 +256,20 @@ func mapping(scr: Node, js: Node) -> void:
 	s.apply_devices()
 	scr.refresh()
 	var sim_tune: Array = js.tune
+	var sim_names: Array = js.role_names
 	for v in [-1.0, -0.6, 0.0, 0.4, 1.0]:
 		for a in 4:
 			axis(a, v)
 		js.tune = []
+		js.role_names = []
 		js.poll()
 		var reborn := [js.last_x, js.last_y, js.last_throttle, js.last_rudder]
 		js.tune = sim_tune
+		js.role_names = sim_names
 		js.poll()
 		var sim := [js.last_x, js.last_y, js.last_throttle, js.last_rudder]
-		check(sim == reborn, "axes at %.1f: the sim sends reborn's events %s (%s)" % [v, str(reborn), str(sim)])
+		var same := range(4).all(func(i): return absf(sim[i] - reborn[i]) <= (0.501 if i < 2 else 0.0))
+		check(same, "axes at %.1f: the sim sends reborn's events, unrounded: %s (%s)" % [v, str(reborn), str(sim)])
 		scr._process(0.0)
 		var centred := [sim[0], sim[1], sim[2] * 2 - 100, sim[3]]
 		for a in 4:

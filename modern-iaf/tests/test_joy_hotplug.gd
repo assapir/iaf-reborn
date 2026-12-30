@@ -1,6 +1,8 @@
 # Devices plugged in and out during a flight, and a second device (modern-iaf/docs/front-end.md §9.2, the gaps list's
 # row 16 of 2026-11-25). The Barak's take-off mission, the jet put in the air, fake devices (Joystick.fake_devices):
 # - a stick plugged in mid-flight flies the jet from the next frame, with its device map's buttons (the Hotas X's);
+# - roll and pitch movements under 1 % reach the flight model (the 1998 game rounds them: tests/godot/test_joystick.gd),
+#   and the autopilot keeps the stick within ±51 % and lets go beyond;
 # - rudder pedals as a second device: the rudder role on their axis 3 moves the rudder, the stick's twist does not;
 #   the stick's throttle lever still drives the throttle;
 # - a button on the pedals bound to the gear lever raises the gear; the stick's button of the same number stays its own;
@@ -49,6 +51,7 @@ func run() -> void:
 	js.fake_devices = [0]
 	await frames(5)
 	check(js.device() == 0 and tv.stick.x > 0.7, "a stick plugged in: it rolls the jet at once (%s)" % tv.stick)
+	await fine(tv, js)
 	var gun: int = tv.keys.find_joystick(0, s.key_bindings)
 	check(gun == GUN, "its map's buttons at once: button 1 the gun (record %d)" % gun)
 	# Rudder pedals: the rudder on their axis 3, set as the Joystick screen sets it.
@@ -113,6 +116,31 @@ func run() -> void:
 	DirAccess.remove_absolute(s.devices_path)
 	s.devices_path = ""
 	s.apply_devices()
+
+
+## The stick unrounded, read back from the flight model (linear, the 25 % dead zone: 0.4 → 0.2, 0.403 → 0.204).
+func fine(tv: Node, js: Node) -> void:
+	for a in 2:
+		var got := []
+		for v in [0.4, 0.403]:
+			axis(a, v)
+			await frames(3)
+			got.append(float(tv.flight.state()["stick_x" if a == 0 else "stick_y"]))
+		var ok := absf(got[0] - 0.2) < 1e-4 and absf(got[1] - 0.204) < 1e-4
+		check(ok, "axis %d: a movement under 1 %% reaches the flight model %s" % [a, got])
+	check(js.poll().is_empty(), "an unchanged stick sends nothing")
+	axis(1, 0.0)
+	await frames(3)
+	check(tv.flight.state().stick_y == 0.0, "inside the dead zone: exactly 0")
+	tv.autopilot._engage(1)
+	axis(0, 0.632)  # 50.93
+	await frames(3)
+	check(tv.autopilot.mode == 1, "the stick at 50.9 %: the autopilot keeps it")
+	axis(0, 0.634)  # 51.2
+	await frames(3)
+	check(tv.autopilot.mode == 0 and absf(tv.stick.x - 0.512) < 1e-4, "at 51.2 %%: it lets go (%s)" % tv.stick)
+	axis(0, 0.85)
+	await frames(3)
 
 
 func button(b: int, device: int, pressed := true) -> InputEventJoypadButton:

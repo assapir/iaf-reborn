@@ -979,7 +979,7 @@ How the flight reads it:
   Default and Reset all; with a fake joystick, axis 4 given the pitch inverted with a 10 % dead zone drives the
   poller's stick y (+100 at +1, 0 inside the dead zone, +50 at 0.55); a button and the hat bound by pressing them;
   the axis mapping against the 1998 game's table (with the Hotas X's defaults every role sends reborn's event at five
-  positions, every bar has its event's sign and size, the lever forward is a full throttle bar); the hat through the
+  positions, roll and pitch unrounded, every bar has its event's sign and size, the lever forward is a full throttle bar); the hat through the
   1998 game's poller (up then up-right sends the front-right view, centred releases it) and binds nothing; 238 commands listed (no drag chute), one head-look set;
   the Hotas X's map; with `Settings.laptop_keys` on, the laptop map: the rudder on Z / X, no key on two records, no
   numpad key, Ctrl + Q, Ctrl + M and Ctrl + H named with Ctrl on macOS, a stored key wins over it; a `devices.json` from before 2026-11-14 and a settings file with reborn's
