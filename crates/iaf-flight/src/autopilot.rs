@@ -1233,8 +1233,13 @@ impl Fly2Wp {
             V_NO_ETA
         };
         // Ours, on the 6-DoF: an AI jet ahead of its time loses it no slower than its economical cruise, and arrives
-        // early. Slower, it burnt more for the same way, and a heavy wingman holding its slot ran dry.
+        // early. Slower, a lead fell to 188 m/s at 11 km and the heavy wingmen holding its slot ran dry. (A leg's
+        // planned speed is no guide: the way from the tanker is planned slow by the refuelling's minutes.)
+        // Its climb still gives way to the speed asked, or to the slack under the cruise where that is faster: held to
+        // the cruise itself, a loaded formation's climb took half as long again.
+        let mut climb = v;
         if let (Some(_), Some(econ)) = (l.real, l.econ) {
+            climb = v.max(econ - CLIMB_SLACK_MS);
             v = v.max(econ);
         }
         if let Some(cap) = self.cap
@@ -1258,7 +1263,7 @@ impl Fly2Wp {
                 if self.pass_alt.test(pos, self.t[0], self.t[1]) || (pos[2] - self.t[2]).abs() < 250.0 {
                     Leaf::Done
                 } else {
-                    change_alt(l, self.t[2], Some(v));
+                    change_alt(l, self.t[2], Some(climb.min(v)));
                     Leaf::Run
                 }
             }

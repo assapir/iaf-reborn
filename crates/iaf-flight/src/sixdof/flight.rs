@@ -2991,30 +2991,37 @@ pub fn level_trim(jet: &Jet, af: &super::body::Airframe, alt_m: f64, v: f64, sto
     LevelTrim { alpha: a, dh, thrust_needed, qbar }
 }
 
+/// Ours (inferred): the economical cruise burns at most this much over the least fuel per metre. The route's speed law
+/// holds a jet about 11 m/s over its command, so this far under the least it flies at the least, and not past the drag
+/// rise just above it.
+const ECONOMY_MARGIN: f64 = 1.05;
+
 /// The economical cruise (m/s, true) of `jet` at its reference weight in level flight at `alt_m` with stores of drag
-/// index × 10⁻⁴ `stores_cd`: the speed of the least fuel per metre at or under military power (1 % steps from
-/// 100 m/s, the first rise after the least ends the search). None: military power holds no level speed there.
+/// index × 10⁻⁴ `stores_cd`: the slowest speed within [`ECONOMY_MARGIN`] of the least fuel per metre at or under
+/// military power (1 % steps from 100 m/s, to the first rise past the margin). None: military power holds no level
+/// speed there.
 pub fn economy_speed(jet: &Jet, alt_m: f64, stores_cd: f64) -> Option<f64> {
     let sound = atmosphere(alt_m).2;
     let military = Engine { power: 50.0 };
     let engines = jet.engines as f64;
-    let mut best: Option<(f64, f64)> = None;
+    let (mut held, mut least) = (Vec::new(), f64::INFINITY);
     let mut v = 100.0;
     while v < 400.0 {
         let mach = v / sound;
         let need = level_trim(jet, &jet.airframe, alt_m, v, stores_cd).thrust_needed;
         if need <= military.thrust(&jet.engine, mach, alt_m) * engines {
             let per_m = military.fuel_flow(&jet.engine, need / engines, mach, alt_m) * engines / v;
-            match best {
-                Some((_, least)) if per_m > least => break,
-                _ => best = Some((v, per_m)),
+            least = least.min(per_m);
+            if per_m > least * ECONOMY_MARGIN {
+                break;
             }
-        } else if best.is_some() {
+            held.push((v, per_m));
+        } else if !held.is_empty() {
             break;
         }
         v *= 1.01;
     }
-    best.map(|b| b.0)
+    held.into_iter().find(|h| h.1 <= least * ECONOMY_MARGIN).map(|h| h.0)
 }
 
 /// The top level speed (m/s) of `jet` at its reference weight at `alt_m` with stores of drag index × 10⁻⁴
