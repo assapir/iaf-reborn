@@ -752,7 +752,7 @@ fn out_of_action_and_guidance() {
     assert!(team.guides(&[false]), "its seeker needs no radar");
 }
 
-/// The Adir's stand-off release, 75 km out at 10,500 m: its bay doors open for a ripple give the battery no launch, at
+/// The Adir's stand-off release, 78 km out at 10,500 m: its bay doors open for a ripple give the battery no launch, at
 /// any skill, with the jet side-on or not; doors left open are fired at.
 #[test]
 fn a_short_bay_opening_at_the_release_range_is_safe() {
@@ -760,13 +760,13 @@ fn a_short_bay_opening_at_the_release_range_is_safe() {
         let dir = Vec3::new(0.0, -250.0, 0.0);
         let nose = Vec3::new(bearing.to_radians().sin(), -bearing.to_radians().cos(), 0.0);
         let adir =
-            Target { nose, dlz: (200_000.0, 3_000.0), ..jet("a", "f35i", Vec3::new(0.0, 75_000.0, 10_500.0), dir) };
+            Target { nose, dlz: (200_000.0, 3_000.0), ..jet("a", "f35i", Vec3::new(0.0, 78_000.0, 10_500.0), dir) };
         let mut site = Site::new(Kind::S300, Vec3::ZERO, 0.0, &[]);
         site.skill = Skill::enemy(skill);
         let mut sim = Sim::new(site, vec![adir]);
         sim.still = true;
         sim.run(30.0);
-        assert!(sim.launches().is_empty(), "a clean Adir is not held at 75 km: {bearing}");
+        assert!(sim.launches().is_empty(), "a clean Adir is not held at 78 km: {bearing}");
         sim.targets[0].bays_open = true;
         sim.run(open_s);
         sim.targets[0].bays_open = false;
@@ -775,8 +775,44 @@ fn a_short_bay_opening_at_the_release_range_is_safe() {
     };
     for skill in 0..3 {
         for bearing in [0.0, 45.0] {
-            assert_eq!(launches(2.0, skill, bearing), 0, "skill {skill}, {bearing} deg off");
+            for open_s in [2.0, 5.0] {
+                assert_eq!(launches(open_s, skill, bearing), 0, "skill {skill}, {bearing} deg off, {open_s} s");
+            }
         }
         assert!(launches(60.0, skill, 0.0) > 0, "skill {skill}: doors left open");
     }
+}
+
+/// The turn home after that release: begun at 70 km with 45 degrees of bank, the battery gets no launch at any skill;
+/// begun at 60 km, it does.
+#[test]
+fn a_turn_begun_at_seventy_kilometres_is_not_fired_at() {
+    let launches = |from_m: f64, skill: i64| {
+        const SPEED: f64 = 270.0;
+        let rate = 9.81 * 45f64.to_radians().tan() / SPEED;
+        let dir = Vec3::new(0.0, -SPEED, 0.0);
+        let adir = Target {
+            nose: Vec3::new(0.0, -1.0, 0.0),
+            dlz: (200_000.0, 3_000.0),
+            ..jet("a", "f35i", Vec3::new(0.0, from_m, 10_500.0), dir)
+        };
+        let mut site = Site::new(Kind::S300, Vec3::ZERO, 0.0, &[]);
+        site.skill = Skill::enemy(skill);
+        let mut sim = Sim::new(site, vec![adir]);
+        sim.still = true;
+        // (The site's tick is 0.5 s: `Sim::run`.)
+        for i in 0..300 {
+            let turned = (rate * f64::from(i) * 0.5).min(std::f64::consts::PI);
+            let nose = Vec3::new(turned.sin(), -turned.cos(), 0.0);
+            let t = &mut sim.targets[0];
+            (t.nose, t.vel) = (nose, nose * SPEED);
+            t.pos += t.vel * 0.5;
+            sim.run(0.5);
+        }
+        sim.launches().len()
+    };
+    for skill in 0..3 {
+        assert_eq!(launches(70_000.0, skill), 0, "skill {skill}: turned at 70 km");
+    }
+    assert!((0..3).any(|skill| launches(60_000.0, skill) > 0), "turned at 60 km");
 }
