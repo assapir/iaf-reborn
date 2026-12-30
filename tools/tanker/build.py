@@ -6,12 +6,13 @@
 #   blender -b --factory-startup -P tools/tanker/build.py -- reem shared/extra/models/tanker/reem.glb
 #
 # Blender frame: +Y forward (glTF and Godot -Z), +Z up, +X right; metres; the origin at about the wing's quarter
-# chord, `z0` under the line the shape's tables measure from. Nodes: <type> (the airframe), boom_pivot (the boom's
-# hinge: its local -Y aft, the boom along it at zero elevation), boom (the fixed tube), boom_inner (the telescope at
-# zero extension: tanker.gd moves it aft by the extension), nozzle (the tip, a marker), pdl_l / pdl_r (the pilot
-# director lights' rows on the belly, markers: tanker.gd draws their lamps), tail_light (the white navigation light at
-# the tail cone's tip, a marker: shared/terrain/night_lights.gd). The boom's figures match crates/iaf-ai/src/tanker.rs
-# (KC46, REEM): the hinge `pivot` (forward, right, up), the nozzle at `boom_len` + the extension from the hinge.
+# chord, `z0` under the line the shape's tables measure from. Nodes: <type> (the fuselage), airframe (the rest that does
+# not move), boom_pivot (the boom's hinge: its local -Y aft, the boom along it at zero elevation), boom (the fixed
+# tube), boom_inner (the telescope at zero extension: tanker.gd moves it aft by the extension), nozzle (the tip, a
+# marker), pdl_l / pdl_r (the pilot director lights' rows on the belly, markers: tanker.gd draws their lamps),
+# tail_light (the white navigation light at the tail cone's tip, a marker: shared/terrain/night_lights.gd). The boom's
+# figures match crates/iaf-ai/src/tanker.rs (KC46, REEM): the hinge `pivot` (forward, right, up), the nozzle at
+# `boom_len` + the extension from the hinge.
 # Dimensions (sources in modern-iaf/docs/research/air-refuelling.md §8.1 and shared/extra/models/tanker/SOURCES.md):
 # KC-46A 50.5 m long, 47.6 m span, 15.9 m high, two engines; 707-320C 46.6 m long, 44.4 m span, 12.9 m high, four
 # engines. The shapes between those, the paint and the markings are measured in photographs of the IAF's own aircraft;
@@ -34,6 +35,8 @@ FT = 0.3048
 # fuse: s, half width, top, bottom.
 # wing, stab: x, the leading edge's s and z, the trailing edge's s and z, the thickness to the chord.
 # fin: z, the leading edge's s, the trailing edge's s, the thickness to the chord.
+# fairing: the wing root's fairing under the fuselage: s, half width, top, bottom (from the photographs from below and
+# from the side, by eye); its first and last rings lie inside the fuselage.
 # engines: x, the inlet's s, z, and whether the right and the left pylon's front carry a compressor's fairing with its
 # small round inlet (the Re'em's: three of the four, the left outer engine has none).
 # nacelle, front to back: m aft of the inlet's lip, radius, how far its underside sags (the Re'em's fan ducts), the
@@ -63,6 +66,10 @@ TYPES = {
                  (9.31, 48.0, 1.5, 48.87, 1.54, 0.05)],
         "fin": [(1.2, 36.8, 46.3, 0.07), (2.5, 37.5, 46.86, 0.08), (3.1, 39.4, 47.1, 0.1), (11.2, 47.85, 50.4, 0.09),
                 (11.35, 48.2, 50.45, 0.05)],
+        "fairing": [
+            (12.6, 1.5, -1.7, -2.85), (14.2, 2.35, -1.0, -3.1), (17.0, 2.64, -0.62, -3.2), (22.0, 2.7, -0.55, -3.22),
+            (26.5, 2.64, -0.62, -3.2), (29.2, 2.3, -1.0, -3.1), (31.2, 1.5, -1.7, -2.85),
+        ],
         "engines": [(7.8, 15.9, -2.52, (False, False))],
         "nacelle": [
             (0.95, 0.02, 0, 2), (1.2, 0.26, 0, 2), (1.35, 1.12, 0, 0), (0.06, 1.12, 0, 1), (0.0, 1.21, 0, 1),
@@ -95,6 +102,11 @@ TYPES = {
         "fin": [
             (1.3, 36.3, 43.2, 0.075), (2.35, 37.35, 43.45, 0.1), (8.95, 42.25, 44.77, 0.09), (9.08, 42.6, 44.7, 0.05),
         ],
+        "fairing": [
+            (13.2, 1.1, -1.3, -2.15), (14.6, 1.72, -0.95, -2.36), (17.5, 1.97, -0.75, -2.46),
+            (22.5, 2.02, -0.65, -2.47), (26.2, 2.0, -0.6, -2.4), (28.4, 1.86, -0.72, -2.16),
+            (30.2, 1.6, -0.92, -1.9), (31.8, 1.2, -1.05, -1.6),
+        ],
         "engines": [(10.3, 16.9, -1.58, (True, True)), (16.2, 21.55, -0.62, (True, False))],
         "nacelle": [
             (0.42, 0.02, 0, 1), (0.6, 0.17, 0, 2), (0.75, 0.56, 0, 0), (0.0, 0.645, 0, 1), (0.1, 0.69, 0, 0),
@@ -107,6 +119,28 @@ TYPES = {
     },
 }
 T = TYPES[KIND]
+
+
+def smooth(table, step):
+    """The table's rows and more between them, at most `step` m apart, on a monotone cubic through them (Fritsch and
+    Carlson): the measured stations stay, the body bends between them."""
+    a = np.array(table, float)
+    s, v = a[:, 0], a[:, 1:]
+    h = np.diff(s)[:, None]
+    d = np.diff(v, axis=0) / h
+    m = np.vstack([d[:1], np.where(d[:-1] * d[1:] > 0, 2 * d[:-1] * d[1:] / np.where(d[:-1] + d[1:] == 0, 1,
+                                                                                      d[:-1] + d[1:]), 0), d[-1:]])
+    out = [a[0]]
+    for i in range(len(h)):
+        n = math.ceil(h[i, 0] / step)
+        for t in np.arange(1, n + 1) / n:
+            p = ((1 + 2 * t) * (1 - t) ** 2 * v[i] + t * (1 - t) ** 2 * h[i] * m[i] + t * t * (3 - 2 * t) * v[i + 1]
+                 + t * t * (t - 1) * h[i] * m[i + 1])
+            out.append(np.concatenate([[s[i] + t * h[i, 0]], p]))
+    return np.array(out)
+
+
+T["fuse"] = [tuple(r) for r in smooth(T["fuse"], 1.9)]
 HERE = os.path.dirname(os.path.abspath(__file__))
 # sRGB, roughness, metallic.
 PAINT = {
@@ -118,7 +152,7 @@ PAINT = {
     "metal": ((182, 184, 188), 0.3, 0.85),
     # The hot section's metal: the KC-46A's bronze-brown, the 707's bare.
     "exhaust": (T["exhaust"], *((0.35, 0.8) if KIND == "kc46" else (0.5, 0.35))),
-    "nozzle": ((206, 208, 212), 0.22, 0.9),  # the nozzle's machined aluminium
+    "nozzle": ((206, 208, 212), 0.42, 0.6),  # the nozzle's machined aluminium
     "collar": ((150, 178, 140), 0.5, 0.0),  # the nozzle assembly's pale green housing
     "ring": ((58, 64, 78), 0.4, 0.3),  # the dark blue-grey ring between the housing and the nozzle
     "black": ((18, 18, 18), 0.5, 0.0),
@@ -126,6 +160,8 @@ PAINT = {
     "telescope": ((58, 62, 60), 0.45, 0.1),  # the boom's inner tube: dark, its range bands (telescope_image)
     "belly": (T.get("belly", T["grey"]), 0.5, 0.0),
     "cowl": (T.get("cowl", T["grey"]), 0.45, 0.1),
+    "wing": (T["grey"], 0.5, 0.0),  # the wings, the tailplane and the fin (wing_image)
+    "pod": (T["grey"], 0.5, 0.0),  # the KC-46A's fairing before the hinge (pod_image)
     "door": ((150, 150, 146), 0.5, 0.1),  # the nacelles' blow-in doors, in shade
     "badge": ((34, 104, 168), 0.5, 0.0),  # the squadron's badge: its blue disc
     "blue": ((22, 38, 128), 0.5, 0.0),  # the star's
@@ -143,7 +179,7 @@ def lin(c):
 
 
 MATS = {}
-SKIN = (1024, 1024)  # px round the fuselage, along it (5 cm a pixel along the KC-46A)
+SKIN = (1024, 4096)  # px round the fuselage, along it: 1.5 cm and 1.2 cm a pixel on the KC-46A
 
 
 def packed(name, rgb):
@@ -162,33 +198,96 @@ def grid(w, h):
     return np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
 
 
+def mottle(shape, cells, amp, seed):
+    """Paint that is not quite even: 1 +- `amp`, smooth between `cells` (down, across) random points."""
+    g = np.random.default_rng(seed).uniform(-1, 1, (cells[0] + 1, cells[1] + 1))
+    g[:, -1] = g[:, 0]  # it meets itself round the fuselage
+    y, x = (np.linspace(0, c, k, endpoint=False, dtype=np.float32) for c, k in zip(cells, shape))
+    yi, xi = y.astype(int), x.astype(int)
+    fy, fx = (np.float32(3) * f * f - np.float32(2) * f ** 3 for f in (y - yi, x - xi))
+    g = g.astype(np.float32)
+    low, high = (g[yi + k][:, xi] * (1 - fx) + g[yi + k][:, xi + 1] * fx for k in (0, 1))
+    return 1 + amp * (low * (1 - fy)[:, None] + high * fy[:, None])
+
+
+def outline(a, b, a0, a1, b0, b1, w=0.012):
+    """A rectangle's outline, its lines 2 w wide."""
+    return np.abs(np.maximum(np.abs(a - (a0 + a1) / 2) - (a1 - a0) / 2, np.abs(b - (b0 + b1) / 2) - (b1 - b0) / 2)) < w
+
+
+def inside(a, b, a0, a1, b0, b1):
+    return (a > a0) & (a < a1) & (b > b0) & (b < b1)
+
+
+def rgb8(*c):
+    return np.array(c, np.float32) / 255
+
+
 def places(n=1):
     """The fuselage image's pixels, `n` x `n` samples each, as places on the aircraft: the turn round from the right
     (deg), s, x, z."""
-    uu, vv = grid(SKIN[0] * n, SKIN[1] * n)
+    uu, vv = (g.astype(np.float32) for g in grid(SKIN[0] * n, SKIN[1] * n))
     st = np.array(T["fuse"])
     s = (1.0 - vv) * st[-1, 0]
-    rx, top, bot = (np.interp(s, st[:, 0], st[:, k]) for k in (1, 2, 3))
+    rx, top, bot = (np.interp(s, st[:, 0], st[:, k]).astype(np.float32) for k in (1, 2, 3))
     a = uu * 2 * math.pi
     return uu * 360.0, s, rx * np.cos(a), (top + bot) / 2 + (top - bot) / 2 * np.sin(a)
 
 
 def kc46_skin_image():
-    """The Gideon's fuselage on its lathe's UVs, from the photographs of No. 301 (SOURCES.md): one blue-grey, a shade
-    darker toward the belly; the radome's seam and faint panel lines; the flight deck's windows in white frames; the
+    """The Gideon's fuselage on its lathe's UVs, from the photographs of No. 301 (SOURCES.md): one blue-grey, the
+    radome's seam and faint panel lines; the flight deck's windows in white frames; the
     black marks on the head for the receptacle; the front doors outlined in black, the exits over the wing and the aft
-    doors dashed; a window behind each front door; the yellow belly line and the hinge opening's dark seal."""
-    deg, s, x, z = places(3)
+    doors dashed; a window behind each front door; the belly's doors, black arcs, vents and lights' slots, and its
+    yellow line."""
+    deg, s, x, z = places(2)
     up, ax = np.sin(np.radians(deg)) > 0, np.abs(x)
-    shade = 1.0 - 0.1 * np.clip(-np.sin(np.radians(deg)), 0.0, None)
-    rgb = (np.array(T["grey"], float) / 255.0)[None, None, :] * shade[:, :, None]
+    # One flat colour: the game's texture compression turns a faint shade or mottle into tinted blotches.
+    rgb = np.broadcast_to(rgb8(*T["grey"]), (*s.shape, 3)).copy()
     line = np.abs(s - 0.85 - 0.1 * (z + 0.7)) < 0.02
     for at in np.arange(7.0, 48.0, 5.3):
-        line |= np.abs(s - at) < 0.025
-    for a in (5, 175, 215, 325):
-        line |= (np.abs(deg - a) < 0.18) & (s > 4) & (s < 44)
-    rgb[line] *= 0.93
-    black, white = (np.array(c, float) / 255.0 for c in ((24, 27, 32), (225, 228, 228)))
+        line |= np.abs(s - at) < 0.014
+    for a in (5, 40, 140, 175, 215, 240, 300, 325):
+        line |= (np.abs(deg - a) < 0.12) & (s > 4) & (s < 44)
+    rgb[line] *= 0.86
+    faint = np.zeros(s.shape, bool)
+    for at in np.arange(4.35, 46.0, 1.77):  # the skin's joints between
+        faint |= np.abs(s - at) < 0.009
+    faint |= inside(s, np.abs(z - 1.3), 10, 34, -1, 0.01)
+    rgb[faint] *= 0.95
+    down = ~up
+    rgb[down & (outline(s, ax, 5.2, 7.9, -0.42, 0.42) | ((ax < 0.01) & (s > 5.2) & (s < 7.9)))] *= 0.55  # nose gear
+    # The belly between the wings: the bays' and the main gear's doors, their joints, two small vents with light rims,
+    # the scoops at the wing's root.
+    door = outline(s, ax, 14.9, 21.2, 0.34, 1.62) | outline(s, ax, 21.6, 26.4, 0.34, 2.3)
+    door |= outline(s, ax, 23.6, 26.4, 1.25, 2.3, 0.008) | outline(s, ax, 27.0, 28.6, 1.2, 1.75, 0.008)
+    door |= outline(s, ax, 33.9, 35.9, 0.0, 0.78, 0.008)  # the hatch ahead of the boom operator's cameras
+    rgb[down & door] *= 0.55
+    rgb[down & inside(s, ax, 17.0, 17.42, 0.42, 0.72)] = rgb8(205, 208, 210)
+    rgb[down & inside(s, ax, 17.06, 17.36, 0.48, 0.66)] = rgb8(84, 92, 104)
+    rgb[down & (np.abs(s - 14.35) < 0.22) & (np.abs(ax - 1.45) < 0.5 * (s - 14.1))] = rgb8(36, 40, 46)
+    # Black arcs across the belly beside the cameras' fairing and the pod; the blisters' dark tips beside the fairing;
+    # a window on its left with a red rim; the side cameras aft of it.
+    for at, x0, x1 in ((28.9, 0.16, 1.0), (32.2, 0.62, 1.2), (36.45, 0.0, 1.15), (39.5, 0.8, 1.45), (42.4, 0.66, 1.4)):
+        rgb[down & (np.abs(s - at + 0.12 * ax * ax) < 0.022) & (ax > x0) & (ax < x1)] = rgb8(30, 33, 38)
+    for bx, bs in ((0.98, 38.0), (1.22, 38.25), (1.46, 38.5)):
+        rgb[down & (np.hypot(ax - bx, (s - bs) * 0.6) < 0.05)] = rgb8(30, 33, 38)
+    rgb[down & inside(s, x, 38.75, 39.2, -1.42, -1.02)] = rgb8(186, 88, 84)
+    rgb[down & inside(s, x, 38.775, 39.175, -1.395, -1.045)] = rgb8(66, 76, 88)
+    # The pilot director lights' slots, rimmed, and the small aerials between them.
+    slot = np.hypot(ax - 0.8, np.clip(np.abs(s - 9.82) - 1.55, 0, None))
+    rgb[down & (slot < 0.29)] = rgb8(196, 200, 202)
+    rgb[down & (slot < 0.25)] = rgb8(34, 37, 43)
+    for at in (8.6, 9.6, 10.7):
+        rgb[down & (np.hypot(ax - 0.33, s - at) < 0.035)] = rgb8(222, 225, 226)
+    # Small light plates, dark ports and an access panel on the sides.
+    for at, zc, r in ((10.5, -0.62, 0.07), (12.0, 0.18, 0.07), (12.7, 0.34, 0.09), (29.7, -0.95, 0.07),
+                      (31.6, -1.1, 0.08), (31.6, -1.5, 0.08), (31.0, -2.0, 0.07)):
+        rgb[np.hypot(s - at, z - zc) < r] = rgb8(214, 218, 220)
+    for at, zc, r in ((15.0, 0.3, 0.06), (26.0, 0.35, 0.06), (35.1, 0.36, 0.13), (17.2, 0.22, 0.1)):
+        rgb[np.hypot(s - at, z - zc) < r] = rgb8(34, 38, 44)
+    rgb[outline(s, z, 5.8, 6.8, -1.42, -1.02)] *= 0.55
+    black, white = (rgb8(*c) for c in ((24, 27, 32), (225, 228, 228)))
     zone = up & (z > 0.3) & (z < 0.98) & (s < 2.95)  # the windows: a white band round the head, its panes
     rgb[zone & (s > 0.9)] = white
     post = ax + 0.15 * (z - 0.36)  # the windscreen's posts lean inward, the side windows' aft
@@ -205,9 +304,9 @@ def kc46_skin_image():
         rgb[(np.abs(np.maximum(np.abs(s - at) - hw, np.abs(z - zc) - hh)) < 0.035) & on] = black
     for at, zc in ((7.92, 0.36), (20.15, 0.42)):
         rgb[(np.abs(s - at) < 0.11) & (np.abs(z - zc) < 0.17)] = black
-    rgb[(np.abs(deg - 270) < 1.2) & (s > 13.0) & (s < 37.0)] = np.array((222, 178, 30), float) / 255.0
-    rgb[~up & (np.abs(np.maximum(np.abs(s - 41.35) - 1.05, ax - 0.48)) < 0.03)] = 0.08
-    return packed("skin", rgb.reshape(SKIN[1], 3, SKIN[0], 3, 3).mean((1, 3)))
+    rgb[down & (ax < 0.12) & (s > 13.0) & (s < 36.3)] = rgb8(222, 170, 34)
+    rgb[down & (ax < 0.12) & (np.abs(s - 23.2) < 0.32)] = rgb8(150, 160, 172)
+    return packed("skin", rgb.reshape(SKIN[1], 2, SKIN[0], 2, 3).mean((1, 3)))
 
 
 def reem_skin_image():
@@ -215,28 +314,54 @@ def reem_skin_image():
     photographs (SOURCES.md): white above, grey below a line under the windows, rising to the tailplane; the black tip
     of the nose; the flight deck's windows; the cabin windows in their two groups; the doors and the exits over the wing
     outlined in yellow; on the belly the red stripe right of the middle and the two dark strips; faint panel lines."""
-    deg, s, x, z = places()
-    left, up = x < 0, np.sin(np.radians(deg)) > 0
-    white, grey = (np.array(T[k], float) / 255.0 for k in ("grey", "belly"))
+    deg, s, x, z = places(2)
+    left, up, ax = x < 0, np.sin(np.radians(deg)) > 0, np.abs(x)
+    down = ~up
+    white, grey = (rgb8(*T[k]) for k in ("grey", "belly"))
     split = np.interp(s, (0.5, 2.7, 6.0, 25.0, 30.0, 35.0, 39.0, 44.2), (-0.35, -0.3, 0.0, 0.0, 0.2, 0.35, 0.68, 0.85))
     rgb = np.where((z < split)[:, :, None], grey, white)
+    # The belly's wear between the wings and aft of them, oil run back along it, two lighter patches aft.
+    run = mottle(s.shape, (9, 60), 1.0, 5) - 1
+    worn = np.exp(-(((s - 22.5) / 6.5) ** 4)) * np.clip((-1.2 - z) / 0.9, 0, 1)
+    rgb *= (1 - worn * (0.17 + 0.13 * run))[:, :, None]
+    rgb[(outline(s, z, 37.9, 38.7, -0.2, 0.25, 0.01)) | (outline(s, z, 31.0, 31.7, -0.45, -0.05, 0.01))] *= 1.05
     line = np.zeros(s.shape, bool)
     for at in np.arange(5.9, 36.0, 5.1):
-        line |= np.abs(s - at) < 0.022
-    for a in (35, 145, 215, 325):
-        line |= (np.abs(deg - a) < 0.18) & (s > 5) & (s < 42)
-    rgb[line] *= 0.93
+        line |= np.abs(s - at) < 0.013
+    for a in (35, 65, 115, 145, 200, 215, 240, 300, 325, 340):
+        line |= (np.abs(deg - a) < 0.15) & (s > 5) & (s < 42)
+    line |= outline(s, ax, 3.5, 5.5, -0.4, 0.4) | (down & (ax < 0.01) & (s > 3.5) & (s < 5.5))
+    line |= np.abs(s - 0.95) < 0.012  # the radome's seam
+    rgb[line] *= 0.87
+    faint = np.zeros(s.shape, bool)
+    for at in np.arange(3.35, 43.0, 1.27):
+        faint |= np.abs(s - at) < 0.008
+    rgb[faint] *= 0.955
+    # The main gear's doors and the panels round them, the keel's joints; the pale oval between the two dark strips.
+    door = outline(s, ax, 20.4, 25.4, 0.12, 1.02) | outline(s, ax, 14.8, 20.0, 0.12, 0.8, 0.008)
+    door |= outline(s, ax, 22.4, 25.4, 1.02, 1.6, 0.009) | outline(s, ax, 25.8, 27.6, 0.12, 0.8, 0.008)
+    rgb[down & door] *= 0.55
+    rgb[down & (inside(s, x, 21.3, 21.75, -0.4, -0.1) | inside(s, x, 24.2, 24.5, -0.75, -0.5))] = rgb8(62, 62, 60)
+    oval = np.hypot(ax / 0.36, (s - 30.6) / 1.05)
+    rgb[down & (oval < 1.07)] = rgb8(96, 96, 92)
+    rgb[down & (oval < 1.0)] = rgb8(204, 203, 190)
+    rgb[down & (np.abs(np.hypot(ax / 1.15, (s - 28.0) / 2.2) - 1) < 0.012) & (s < 28.0)] *= 0.6
     yellow, dark = np.array((232, 176, 40), float) / 255.0, np.array((24, 27, 32), float) / 255.0
     for lf, at, zc, hw, hh in ((1, 5.05, 0.6, 0.45, 0.95), (1, 36.3, 0.5, 0.45, 0.92), (0, 7.55, 0.2, 0.42, 0.64),
                                (0, 34.85, 0.17, 0.42, 0.62), (1, 18.3, 0.47, 0.27, 0.53), (0, 18.3, 0.47, 0.27, 0.53),
                                (1, 20.3, 0.47, 0.27, 0.53), (0, 20.3, 0.47, 0.27, 0.53)):
         d = np.maximum(np.abs(s - at) - hw, np.abs(z - zc) - hh)
-        rgb[(left == bool(lf)) & (np.abs(d) < 0.032)] = yellow
+        mine = left == bool(lf)
+        rgb[mine & (np.abs(d) < 0.032)] = yellow
+        if hh > 0.6:  # a door's window and handle
+            rgb[mine & (np.hypot(s - at, z - zc - 0.45 * hh) < 0.07)] = dark
+            rgb[mine & (np.abs(s - at) < 0.16) & (np.abs(z - zc) < 0.02)] *= 0.6
     for lf, groups in ((1, ((6.08, 24.0), (27.5, 35.2))), (0, ((9.1, 24.0), (27.5, 33.0)))):
         for s0, s1 in groups:
+            rim = (np.abs((s - s0 + 0.254) % 0.508 - 0.254) < 0.15) & (np.abs(z - 0.56) < 0.205)
+            rgb[rim & (left == bool(lf)) & (s > s0 - 0.2) & (s < s1 + 0.2)] = rgb8(200, 203, 205)
             pane = (np.abs((s - s0 + 0.254) % 0.508 - 0.254) < 0.115) & (np.abs(z - 0.56) < 0.17)
             rgb[pane & (left == bool(lf)) & (s > s0 - 0.2) & (s < s1 + 0.2)] = dark
-    ax = np.abs(x)
     wind = up & (s > 1.45) & (s < 2.12) & (ax > 0.03) & (ax < 0.66) & (z > 0.36)  # the windshield's two panes
     wind |= up & (s > 1.62) & (s < 2.42) & (ax > 0.74) & (z > 0.36) & (z < 0.98 - 0.2 * (2.42 - s))
     wind |= up & (s > 2.52) & (s < 3.2) & (z > 0.4 + 0.35 * np.clip(s - 2.8, 0, 1)) & (z < 1.02)
@@ -246,7 +371,146 @@ def reem_skin_image():
     for lo, hi in ((286.5, 293.5), (246.0, 253.5)):
         rgb[(s > 28.6) & (s < 32.3) & (deg > lo) & (deg < hi)] = dark
     rgb[(s > 17.9) & (s < 26.0) & (np.abs(deg - 312.0) < 1.5)] = np.array((196, 44, 34), float) / 255.0
-    return packed("skin", rgb)
+    return packed("skin", rgb.reshape(SKIN[1], 2, SKIN[0], 2, 3).mean((1, 3)))
+
+
+# The wings', the tailplane's and the fin's image, in bands (v from, to): along u the span from the root's station to
+# the tip's, along v the chord from the leading edge to the trailing one. Each side shares them.
+BANDS = {"wing_top": (0.0, 0.33), "wing_low": (0.335, 0.665), "stab": (0.67, 0.83), "fin": (0.835, 1.0)}
+WINGS = (2048, 2048)
+
+
+def wing_image():
+    """The flying surfaces' paint: the leading edge's metal, the slats', flaps', ailerons', spoilers', elevators' and
+    rudder's outlines, the tanks' oval covers, the skin's joints; the Re'em's dark ailerons and the soot by its engines
+    (SOURCES.md; the joints and the upper sides inferred)."""
+    kc = KIND == "kc46"
+    img = np.ones((WINGS[1], WINGS[0], 3), np.float32)
+    for band, (v0, v1) in BANDS.items():
+        r0, r1 = (round(v * WINGS[1]) for v in (v0, v1))
+        table = T["fin" if band == "fin" else "stab" if band == "stab" else "wing"]
+        xs = np.array([r[0] for r in table])
+        s0, s1 = ([r[k] for r in table] for k in ((1, 2) if band == "fin" else (1, 3)))
+        u, f = (g.astype(np.float32) for g in grid(WINGS[0] * 2, (r1 - r0) * 2))
+        x = xs[0] + u * (xs[-1] - xs[0])
+        chord = np.interp(x, xs, np.array(s1) - np.array(s0)).astype(np.float32)
+        base = rgb8(*(T["grey"] if kc or band == "fin" else T["belly"]))
+        a = np.broadcast_to(base, (*x.shape, 3)).copy()
+
+        def along(at, x0, x1, w=0.012):  # a line at a share of the chord, w m each side of it
+            return (np.abs(f - at) * chord < w) & (x > x0) & (x < x1)
+
+        def across(at, f0, f1, w=0.012):
+            return (np.abs(x - at) < w) & (f > f0) & (f < f1)
+
+        line, faint = np.zeros(x.shape, bool), np.zeros(x.shape, bool)
+        if band == "stab":
+            tip = xs[-2]
+            hinge = 0.66 if kc else 0.72
+            line = along(hinge, 0, tip) | across(tip - 0.25, hinge, 1) | across(0.42 * tip, hinge, 1)
+            faint = along(0.12, 0, 99) | along(0.4, 0, 99)
+            for at in np.arange(1.6, tip, 1.5):
+                faint |= across(at, 0.12, hinge)
+        elif band == "fin":
+            if kc:
+                line = along(0.67, 2.6, 11.0) | across(2.6, 0.67, 1) | across(11.0, 0.2, 1) | across(10.6, 0.3, 1)
+                for at in (6.9, 7.7, 8.5):  # the rudder's light dashes
+                    a[along(0.7, at, at + 0.4, 0.03)] = rgb8(206, 210, 212)
+            faint = along(0.14, 0, 99) | along(0.42, 0, 99)
+            for at in np.arange(2.4, xs[-1], 1.4):
+                faint |= across(at, 0.14, 0.64)
+        else:
+            low = band == "wing_low"
+            flap, ail = (0.74, (17.3, 21.9)) if kc else (0.75, (16.7, 20.9))
+            inner = (7.3, 8.8) if kc else (10.7, 12.9)
+            line = along(flap, 0, ail[1]) | across(ail[0], flap, 1) | across(ail[1], flap, 1)
+            line |= across(inner[0], flap, 1) | across(inner[1], flap, 1)
+            line |= along(0.1, 3.0, xs[-2], 0.01)
+            for at in (4.9, 7.3, 8.4, 11.3, 14.2, 17.1, 20.0) if kc else (4.6, 10.3, 13.2, 16.2, 19.0):
+                line |= across(at, 0, 0.1)
+            for at in (0.24, 0.42, 0.6):
+                faint |= along(at, 0, 99)
+            for at in np.arange(3.4, xs[-1], 1.55):
+                faint |= across(at, 0.1, flap)
+            if low:
+                for at in np.arange(9.4, 21.5, 1.35) if kc else np.arange(17.2, 21.0, 0.78):  # the tanks' covers
+                    oval = np.hypot((x - at) / 0.27, (f - (0.36 if kc else 0.4)) * chord / 0.16)
+                    line |= np.abs(oval - 1) < 0.07
+                a *= (1 - 0.13 * np.exp(-((x - xs[0]) / 2.2)))[:, :, None]  # shade by the fuselage
+            else:  # the spoilers, two groups a side
+                for x0, x1, n in ((3.6, 7.0, 2), (9.2, 16.6, 4)) if kc else ((4.2, 9.6, 2), (13.2, 16.4, 2)):
+                    line |= along(flap - 0.11, x0, x1)
+                    for at in np.linspace(x0, x1, n + 1):
+                        line |= across(at, flap - 0.11, flap)
+            if not kc and low:
+                # Soot by the engines, inboard of each at the leading edge, thinning aft; grime toward the flaps.
+                for at, k in ((8.9, 0.42), (14.4, 0.55)):
+                    near = np.exp(-((x - at) / 1.15) ** 2 - ((f - 0.2) / 0.16) ** 2)
+                    trail = 0.3 * np.exp(-((x - at) / 0.9) ** 2) * np.clip(f, 0, 1)
+                    a *= (1 - k * near - 0.4 * trail)[:, :, None]
+                a *= (1 - 0.1 * np.clip(mottle(x.shape, (4, 70), 1.0, 8) - 1, 0, 1) * f)[:, :, None]
+                a[(f > flap + 0.02) & (inside(x, f, *ail, 0, 2) | inside(x, f, *inner, 0, 2))] = rgb8(44, 48, 56)
+        a[faint] *= 0.94
+        a[line] *= 0.66
+        if kc:  # the leading edges' bare metal
+            a[(f * chord < 0.2) & (x < xs[-1] - 0.3)] = rgb8(214, 217, 220)
+        elif band != "fin":
+            a[f * chord < 0.09] *= 1.06
+        a = np.clip(a, 0, 1)
+        img[r0:r1] = a.reshape(r1 - r0, 2, WINGS[0], 2, 3).mean((1, 3))
+    return packed("wing", img)
+
+
+def pod_image():
+    """The KC-46A's fairing before the boom's hinge seen from below: u across it (1.8 m), v aft (s 36.8 to 41): the
+    round camera in its dark panel, the white plate, the dark window behind them, the lamps' strip, the hinge's seal
+    (a US Air Force photograph from below, SOURCES.md)."""
+    n = 1024
+    uu, vv = grid(n, n)
+    x, s = (uu - 0.5) * 1.8, 36.8 + vv * 4.2
+    ax = np.abs(x)
+    rgb = np.broadcast_to(rgb8(*T["grey"]), (n, n, 3)).copy()
+    rgb[(np.abs(s - 40.35) < 0.01) | (np.abs(ax - 0.3 - 0.06 * (40.4 - s)) < 0.007) & (s > 39.0) & (s < 40.35)] *= 0.6
+    panel = (s > 37.25) & (s < 38.2) & (ax < 0.36 + 0.13 * (s - 37.25))
+    rgb[panel] = rgb8(108, 110, 106)
+    d = np.hypot(x, s - 37.62)
+    rgb[d < 0.25] = rgb8(26, 27, 29)
+    spokes = (np.abs(np.sin(8 * np.arctan2(x, s - 37.62))) < 0.3) & (d > 0.07) & (d < 0.17)
+    rgb[spokes] = rgb8(116, 118, 116)
+    rgb[(ax < 0.29) & (np.abs(s - 38.13 - 0.25 * x * x) < 0.05)] = rgb8(232, 234, 232)
+    for at in (-0.18, 0.0, 0.18):
+        rgb[(np.abs(x - at) < 0.055) & (np.abs(s - 38.36) < 0.05)] = rgb8(196, 200, 196)
+    rgb[(s > 38.5) & (s < 38.88) & (ax < 0.36 + 0.35 * (s - 38.5))] = rgb8(24, 26, 29)
+    rgb[(s > 38.66) & (s < 38.82) & (ax < 0.33)] = rgb8(92, 104, 112)
+    rgb[inside(s, ax, 39.05, 40.15, -1, 0.095)] = rgb8(92, 100, 110)
+    for at in (39.33, 39.86):
+        rgb[(ax < 0.045) & (np.abs(s - at) < 0.18)] = rgb8(226, 230, 206)
+    rgb[(np.abs(s - 40.62 + 0.35 * ax * ax) < 0.045)] = rgb8(24, 26, 29)
+    return packed("pod", rgb)
+
+
+def cowl_image():
+    """The engines' cowls on the lathe's UVs: their joints, the split along the bottom with its latches, and on the
+    Re'em the soot and streaks aft (No. 272's photograph). v runs from the lathe's first ring to its last."""
+    n = 1024
+    uu, vv = grid(n, n)
+    d0, d1 = T["nacelle"][0][0], T["nacelle"][-1][0]
+    d = d0 + vv * (d1 - d0)
+    d = np.where(d > T["nacelle"][-2][0], d - (d1 - d0), d)  # the lip lies before the first ring: v below 0, wrapped
+    rgb = np.broadcast_to(rgb8(*T.get("cowl", T["grey"])), (n, n, 3)).copy()
+    line = np.abs(uu - 0.75) < 0.0016
+    for at in (0.9, 2.45) if KIND == "kc46" else (0.46, 1.1, 2.3, 3.1):
+        line |= np.abs(d - at) < 0.012
+    for u in (0.12, 0.38, 0.62, 0.88):
+        line |= (np.abs(uu - u) < 0.0014) & (d > (0.9 if KIND == "kc46" else 1.72))
+    for at in np.arange(1.1, 3.8, 0.45):
+        line |= (np.abs(uu - 0.75) < 0.006) & (np.abs(d - at) < 0.05)
+    rgb[line] *= 0.6
+    if KIND == "reem":
+        aft = np.clip((d - 1.9) / 2.0, 0, 1)
+        run = np.clip(mottle((n, n), (3, 34), 1.0, 11) - 0.7, 0, 1)
+        rgb *= (1 - 0.3 * aft * run)[:, :, None]
+    return packed("cowl", rgb)
 
 
 def boom_image():
@@ -304,7 +568,7 @@ def telescope_image():
 
 
 IMAGES = {"skin": reem_skin_image if KIND == "reem" else kc46_skin_image, "boom": boom_image,
-          "telescope": telescope_image}
+          "telescope": telescope_image, "wing": wing_image, "pod": pod_image, "cowl": cowl_image}
 
 
 def material(name):
@@ -400,7 +664,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 nose, Z0 = T["nose"], T["z0"]
 FUSE = [(nose - s, w, (t - b) / 2, (t + b) / 2 + Z0) for s, w, t, b in reversed(T["fuse"])]
 bm = bmesh.new()
-lathe(bm, FUSE)
+lathe(bm, FUSE, 40)
 body = obj(KIND, bm, "skin")
 
 
@@ -413,26 +677,68 @@ def section(y):
     return FUSE[-1][1:] if y > nose else FUSE[0][1:]
 
 
-def flight_surface(name, stations, mats, vertical=False):
+# The flying surfaces' section: its points' shares of the chord, front to back, and half the thickness there (the NACA
+# four-digit series' form, 0.5 at its thickest).
+CHORD = np.array((0.0, 0.007, 0.03, 0.09, 0.2, 0.36, 0.56, 0.78, 1.0))
+HALF = 5 * (0.2969 * np.sqrt(CHORD) - 0.126 * CHORD - 0.3516 * CHORD**2 + 0.2843 * CHORD**3 - 0.1036 * CHORD**4)
+
+
+def flight_surface(name, stations, bands, vertical=False):
     """A wing, a tailplane half or the fin lofted through `stations`: (x, the leading edge's s and z, the trailing
     edge's s and z, thickness to chord); vertical: x is the height and the z's the sideways place.
-    `mats`: the skin's and, if it differs, the leading edge's."""
+    `bands`: the image's band (BANDS) of its upper and its lower side."""
     bm = bmesh.new()
+    uv = bm.loops.layers.uv.verify()
+    a = np.array(stations, float)
+    span = lambda x: (x - a[0, 0]) / (a[-1, 0] - a[0, 0])  # noqa: E731
+    full = [a[0]]
+    for p, q in zip(a, a[1:]):  # shorter pieces, so that the image follows the chord's taper
+        n = math.ceil(abs(q[0] - p[0]) / 2.0)
+        full += [p + (q - p) * k / n for k in range(1, n + 1)]
+    pts = [(f, h) for f, h in zip(CHORD, HALF)] + [(f, -h) for f, h in zip(CHORD[-2:0:-1], HALF[-2:0:-1])]
+    m = len(CHORD) - 1
     rings = []
-    for x, s0, z0, s1, z1, t in stations:
+    for x, s0, z0, s1, z1, t in full:
         ring = []
-        for f, up in ((0.0, 0.0), (0.08, 0.36), (0.38, 0.5), (1.0, 0.0), (0.38, -0.5), (0.08, -0.36)):
+        for f, up in pts:
             y, z = nose - s0 - f * (s1 - s0), z0 + f * (z1 - z0) + up * t * (s1 - s0)
             ring.append(bm.verts.new((z, y, x + Z0) if vertical else (x, y, z + Z0)))
         rings.append(ring)
-    for a, b in zip(rings, rings[1:]):
-        for j in range(6):
-            f = bm.faces.new((a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]))
-            f.material_index = int(j in (0, 5) and len(mats) > 1)
-    bm.faces.new(rings[0][::-1])
-    bm.faces.new(rings[-1])
+    k = len(pts)
+    for (r0, r1), (s0, s1) in zip(zip(rings, rings[1:]), zip(full, full[1:])):
+        for j in range(k):
+            f = bm.faces.new((r0[j], r0[(j + 1) % k], r1[(j + 1) % k], r1[j]))
+            v0, v1 = BANDS[bands[int(j >= m)]]
+            # A mipmap's reach inside the band's edges.
+            for loop, (jj, st) in zip(f.loops, ((j, s0), (j + 1, s0), (j + 1, s1), (j, s1))):
+                loop[uv].uv = (0.004 + 0.992 * span(st[0]), v0 + (v1 - v0) * (0.012 + 0.976 * pts[jj % k][0]))
+    for ring, st in ((rings[0][::-1], full[0]), (rings[-1], full[-1])):
+        f = bm.faces.new(ring)
+        for loop in f.loops:
+            loop[uv].uv = (0.004 + 0.992 * span(st[0]), sum(BANDS[bands[0]]) / 2)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return sharp(obj(name, bm, mats, body))
+    return sharp(obj(name, bm, "wing", body))
+
+
+def root_fairing():
+    """The wing root's fairing under the fuselage, on the fuselage's image by the angle round it."""
+    rows = smooth(T["fairing"], 0.9)[::-1]
+    bm = bmesh.new()
+    lathe(bm, [(nose - s, w, (t - b) / 2, (t + b) / 2 + Z0) for s, w, t, b in rows], 36, sq=2.35)
+    uv = bm.loops.layers.uv.verify()
+    length = T["fuse"][-1][0]
+    for f in bm.faces:
+        for loop in f.loops:
+            x, y, z = loop.vert.co
+            rx, rz, zc = section(y)
+            u = math.atan2((z - zc) / rz, x / rx) / (2 * math.pi) % 1.0
+            loop[uv].uv = (u, 1.0 - (nose - y) / length)
+        us = [loop[uv].uv.x for loop in f.loops]
+        if max(us) - min(us) > 0.5:  # a face across the image's seam
+            for loop in f.loops:
+                if loop[uv].uv.x < 0.5:
+                    loop[uv].uv.x += 1.0
+    sharp(obj("root_fairing", bm, "skin", body), 60)
 
 
 def sharp(o, deg=35):
@@ -491,13 +797,23 @@ def nacelle(name, x, s, z, side):
     """One engine in its nacelle."""
     bm = bmesh.new()
     mats = [k for *_, k in T["nacelle"][:-1]]
-    n = 24 if KIND == "kc46" else 16  # the Gideon's are twice as wide
+    n = 32 if KIND == "kc46" else 24
     lathe(bm, [(-d, r, r + sag, -sag) for d, r, sag, _ in T["nacelle"]], n, [k % 4 for k in mats],
           (1, T["nacelle"][-1][3]))
     bm.faces.ensure_lookup_table()
     for j in range(n if 4 in mats else 0):  # the blow-in doors: every other face of their ring
         bm.faces[n * mats.index(4) + j].material_index = 4 if j % 2 else 0
     sharp(obj(name, bm, ["cowl", "metal", "dark", "exhaust", "door"], body, (side * x, nose - s, z + Z0)))
+    if KIND == "kc46":  # the strake on the cowl's inner shoulder
+        bm = bmesh.new()
+        a = math.radians(48)
+        c, h = np.array((-side * math.cos(a), math.sin(a))), z + Z0
+        for w in (0.012, -0.012):
+            q = [(1.33, 1.5), (1.72, 2.0), (1.72, 2.55), (1.33, 2.75)]
+            bm.faces.new([bm.verts.new((side * x + r * c[0] + w * c[1], nose - s - d, h + r * c[1] - w * c[0]))
+                          for r, d in (q if w > 0 else q[::-1])])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        obj("strake", bm, "grey", body)
 
 
 def pylon(name, x, s, z, side, fairing):
@@ -529,22 +845,22 @@ def pylon(name, x, s, z, side, fairing):
 
 def airframe():
     """The engines, the wings and the tail."""
-    edge = ["metal"] if KIND == "kc46" else []  # the leading edges: the Gideon's bare metal
+    root_fairing()
     for i, (x, s, z, fairings) in enumerate(T["engines"]):
         for side, end, fairing in ((1, "r", fairings[0]), (-1, "l", fairings[1])):
             nacelle("engine_%s%d" % (end, i), x, s, z, side)
             pylon("pylon_%s%d" % (end, i), x, s, z, side, fairing)
     for side, end in ((1, "r"), (-1, "l")):
-        flight_surface("wing_" + end, [(side * x, *rest) for x, *rest in T["wing"]], ["belly", *edge])
-        flight_surface("stab_" + end, [(side * x, *rest) for x, *rest in T["stab"]], ["belly", *edge])
+        flight_surface("wing_" + end, [(side * x, *rest) for x, *rest in T["wing"]], ("wing_top", "wing_low"))
+        flight_surface("stab_" + end, [(side * x, *rest) for x, *rest in T["stab"]], ("stab", "stab"))
     flight_surface("fin", [(z, s0, 0.0, s1, 0.0, t) for z, s0, s1, t in T["fin"]],
-                   ["grey", *edge], True)
+                   ("fin", "fin"), True)
 
 
 def fin_half(s, z):
     """Half the fin's thickness at (s, z): flight_surface's section."""
     s0, s1, t = (np.interp(z, [f[0] for f in T["fin"]], [f[k] for f in T["fin"]]) for k in (1, 2, 3))
-    return np.interp((s - s0) / (s1 - s0), (0.0, 0.08, 0.38, 1.0), (0.0, 0.36, 0.5, 0.0)) * t * (s1 - s0)
+    return np.interp((s - s0) / (s1 - s0), CHORD, HALF) * t * (s1 - s0)
 
 
 def kc46_details():
@@ -557,26 +873,44 @@ def kc46_details():
         y = nose - s + 0.2
         plate(bm, ((0.0, y, z), 0.7 * size), ((0.0, y - 0.6 * size, z + up * size), 0.35 * size), 0.12, 0.1, "z")
         obj("antenna", bm, mat, body)
-    # The fairing before the boom's hinge: a teardrop with the boom operator's dark camera windows on its underside.
+    # The fairing before the boom's hinge: a teardrop with the boom operator's cameras on its underside (pod_image).
     bm = bmesh.new()
-    lathe(bm, [(nose - s, w, h, section(nose - s)[2] - section(nose - s)[1]) for s, w, h in
-               ((40.6, 0.45, 0.12), (39.2, 0.7, 0.3), (38.95, 0.72, 0.31), (38.4, 0.74, 0.3), (37.7, 0.66, 0.24),
-                (37.0, 0.1, 0.04))], 16)
-    bm.faces.ensure_lookup_table()
-    for ring in (1, 3):
-        for j in (10, 11, 12, 13):
-            bm.faces[16 * ring + j].material_index = 1
-    sharp(obj("camera_fairing", bm, ["grey", "dark"], body), 50)
+    rows = smooth([(36.8, 0.08, 0.03), (37.1, 0.5, 0.2), (37.7, 0.7, 0.33), (38.6, 0.76, 0.38), (39.6, 0.68, 0.37),
+                   (40.4, 0.52, 0.3), (40.9, 0.46, 0.16)], 0.35)[::-1]
+    lathe(bm, [(nose - s, w, h, section(nose - s)[2] - section(nose - s)[1]) for s, w, h in rows], 28, sq=2.5)
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        for loop in f.loops:
+            loop[uv].uv = (0.5 + loop.vert.co.x / 1.8, (nose - loop.vert.co.y - 36.8) / 4.2)
+    sharp(obj("camera_fairing", bm, "pod", body), 50)
+    # The blisters beside it (the image draws their tips), the side cameras aft, the drains on the belly.
+    bm = bmesh.new()
+    for x, s, r in ((0.98, 38.0, 0.06), (1.22, 38.25, 0.06), (1.46, 38.5, 0.06), (1.5, 42.9, 0.08)):
+        for side in (1, -1):
+            rx, rz, zc = section(nose - s)
+            z = zc - rz * math.sqrt(1 - (x / rx) ** 2)
+            first = len(bm.verts)
+            lathe(bm, [(-0.16, 0.7 * r, 0.7 * r, 0), (-0.13, r, r, 0), (0.05, r, r, 0), (0.4, 0.01, 0.01, 0.03)], 8,
+                  [1, 0, 0], (1, 0))
+            bm.verts.ensure_lookup_table()
+            for v in bm.verts[first:]:
+                v.co += mathutils.Vector((side * x, nose - s, z - 0.3 * r))
+    for x, s in ((0.95, 34.2), (0.4, 33.95), (-0.4, 33.95), (0.0, 27.6)):
+        rx, rz, zc = section(nose - s)
+        plate(bm, ((x, nose - s + 0.15, zc - rz + 0.06), 0.3), ((x, nose - s - 0.05, zc - rz - 0.28), 0.16), 0.12, 0.1,
+              "z")
+    sharp(obj("blisters", bm, ["grey", "dark"], body), 50)
     # The pod on the belly behind the wing; the flap tracks' fairings under the wing.
     bm = bmesh.new()
     pod = ((30.5, 0.1, 0.05), (30.9, 0.55, 0.36), (32.6, 0.55, 0.42), (33.6, 0.1, 0.06))
-    lathe(bm, [(nose - s, w, h, Z0 - 3.03) for s, w, h in pod], 12)
+    lathe(bm, [(nose - s, w, h, Z0 - 3.03) for s, w, h in smooth(pod, 0.6)], 20, sq=3.0)
     for side in (1, -1):
         for x, s in ((6.4, 24.9), (10.9, 25.9), (16.2, 28.6)):
             z = np.interp(x, [w[0] for w in T["wing"]], [w[4] for w in T["wing"]]) + Z0 - 0.28
             first = len(bm.verts)
             lathe(bm, [(nose - s - d, w, h, z + 0.05 * d) for d, w, h in
-                       ((-1.0, 0.03, 0.03), (-0.3, 0.2, 0.26), (1.4, 0.2, 0.26), (2.9, 0.03, 0.03))], 8)
+                       ((-1.0, 0.03, 0.03), (-0.7, 0.13, 0.17), (-0.2, 0.2, 0.27), (1.2, 0.2, 0.27),
+                        (2.2, 0.12, 0.16), (2.9, 0.03, 0.03))], 12)
             bm.verts.ensure_lookup_table()
             for v in bm.verts[first:]:
                 v.co.x += side * x
@@ -687,14 +1021,18 @@ if KIND == "reem":
             (-(BOOM_LEN - 0.35), 0.21, 0.21, 0), (-BOOM_LEN, 0.21, 0.21, 0), (-BOOM_LEN, 0.18, 0.18, 0),
             (-(BOOM_LEN - 0.3), 0.17, 0.17, 0)]
 bm = bmesh.new()
-lathe(bm, BOOM, 16,
+lathe(bm, BOOM, 24,
       [0] * (len(BOOM) - 2) + [1], (0, 1),
       sq=4.0 if KIND == "kc46" else 2.0, vspan=-(BOOM_LEN + 0.9))  # the shroud's inside dark
 boom = obj("boom", bm, ["boom", "dark"], pivot)
 for s, side in ((1, "r"), (-1, "l")):  # the ruddevators: a V on the shroud, swept, their tips toward the tanker
     bm = bmesh.new()
     if KIND == "kc46":
-        plate(bm, ((s * 0.3, -BOOM_LEN + 1.75, 0.0), 1.35), ((s * 1.95, -BOOM_LEN + 1.35, 0.0), 0.85), 0.1, 0.07)
+        plate(bm, ((s * 0.3, -BOOM_LEN + 1.75, 0.0), 1.35), ((s * 1.95, -BOOM_LEN + 1.55, 0.0), 1.15), 0.1, 0.08)
+        # The end plates across the tips, swept, higher above than below.
+        plate(bm, ((s * 1.95, -BOOM_LEN + 1.75, -0.02), 1.35), ((s * 2.0, -BOOM_LEN + 1.15, 0.8), 0.7), 0.06, 0.05, "z")
+        plate(bm, ((s * 1.95, -BOOM_LEN + 1.75, 0.02), 1.35), ((s * 1.98, -BOOM_LEN + 1.3, -0.55), 0.85), 0.06, 0.05,
+              "z")
     else:
         plate(bm, ((s * 0.2, -BOOM_LEN + 1.9, 0.0), 1.05), ((s * 1.95, -BOOM_LEN + 1.75, 0.0), 0.95), 0.08, 0.07)
     o = obj("ruddevator_" + side, bm, "rudder", boom)
@@ -731,5 +1069,16 @@ empty("pdl_l", body, (-0.8, nose - 0.2 * L, pdl_z))
 empty("pdl_r", body, (0.8, nose - 0.2 * L, pdl_z))
 empty("tail_light", body, (0.0, nose - L - 0.05, FUSE[0][3]))
 
-bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_apply=True)
+# Everything that does not move, but the fuselage (<type>, the tail light's reference in test_air_refuel.gd), is one
+# mesh, a surface a material: fewer draw calls.
+bpy.ops.object.select_all(action="DESELECT")
+rest = [o for o in body.children if o.type == "MESH"]
+fin = next(o for o in rest if o.name == "fin")
+for o in rest:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = fin
+bpy.ops.object.join()
+fin.name = "airframe"
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_apply=True,
+                          export_image_format="JPEG", export_image_quality=88)
 print("wrote", OUT)

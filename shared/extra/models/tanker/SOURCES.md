@@ -5,7 +5,10 @@ Our own low-poly models, built by `tools/tanker/build.py` in Blender (no free mo
 refuelling boom as separate nodes (`boom_pivot`, `boom`, `boom_inner`, `nozzle`) and two markers for the pilot director
 lights (`pdl_l`, `pdl_r`), which `shared/ai/tanker.gd` moves and lights, and a marker for the white navigation light
 (`tail_light`, `shared/terrain/night_lights.gd`) at the tail cone's tip. The KC-46A has a white cover there[^p-below]
-[^p-side]; on the Re'em the place is inferred (no photograph found shows the lamp).
+[^p-side]; on the Re'em the place is inferred (no photograph found shows the lamp). The fuselage is one mesh and the rest
+that does not move another; the paint is four images (the fuselage's, the flying surfaces', the engines' cowls' and the
+boom's) and on the KC-46A a fifth for the fairing before the boom's hinge. The KC-46A has 12,020 triangles, the Re'em
+10,915.
 
 | file | aircraft | dimensions used | source |
 |---|---|---|---|
@@ -37,8 +40,10 @@ cameras and laid over the photographs.
 | flight deck | three windows a side in white frames; black bars for the receptacle on top of the head | [^g-05] [^g-06] [^g-07] |
 | doors | the front doors outlined in black; the exits over the wing and the aft doors in dashed black | [^g-03] [^g-05] [^g-07] |
 | markings | a black 301 on both sides of the nose; on the right side a blue star on a white disc aft of it[^g-07]; the serial 25-46421 in a white frame on the fin | [^g-03] [^g-05] [^g-06] [^g-07] |
-| underside | a pod behind the wing[^g-03]; three flap track fairings under each wing[^p-below]; the yellow line on the belly up to the boom's fairing, a teardrop with the boom operator's dark camera windows, and the hinge's dark seal | [^p-below] [^p-boom] |
-| boom | a rounded square tube with its joints, seams and access panels, a wider box at the hinge and a wider open shroud at its end, dark inside; dark grey swept ruddevators on the shroud; the dark telescope with its range bands on each side (from the nozzle: pale yellow-green, orange, red, orange with black ticks, yellow and green ticks) and a dark rail along each side; the nozzle assembly: a pale green housing with its fitting and light, a dark blue-grey ring, the machined aluminium nozzle with its latches | [^p-boom] [^p-cockpit] |
+| underside | a deep fairing round the wing's root, wider than the fuselage; on it the doors of the main gear and the bays, two small vents with light rims and two scoops at its front; a pod behind the wing[^g-03]; three flap track fairings under each wing[^p-below]; the yellow line on the belly up to the boom's fairing; black arcs across the belly; two long slots for the director lights behind the nose | [^p-below] [^p-boom] |
+| boom operator's cameras | a teardrop fairing with a round camera in a dark panel, a white plate, a dark window and a strip with two lamps, and the hinge's dark seal; beside it three small blisters a side, a window with a red rim on the left, a camera a side further aft | [^p-below] [^p-boom] |
+| wings and tailplane | bare-metal leading edges; the outlines of the slats, the flaps, the ailerons and the elevators; a strake on the engine cowl's inner shoulder | [^p-below] |
+| boom | a rounded square tube with its joints, seams and access panels, a wider box at the hinge and a wider open shroud at its end, dark inside; dark grey ruddevators on the shroud, each with a swept plate across its tip; the dark telescope with its range bands on each side (from the nozzle: pale yellow-green, orange, red, orange with black ticks, yellow and green ticks) and a dark rail along each side; the nozzle assembly: a pale green housing with its fitting and light, a dark blue-grey ring, the machined aluminium nozzle with its latches | [^p-boom] [^p-cockpit] |
 
 The blue-grey is sRGB 147, 164, 186 in the model. It reads greyer in the sim, whose light from the ground is warm: at
 midday under a clear sky, seen as in the taxiing picture[^g-05], the sunlit side has 19 more blue than red (of 255)
@@ -52,7 +57,7 @@ and the shaded side 13. The photographs of No. 301 have about 25 to 45 on the li
   wings' upper side and the right wing's underside. The model has no roundel there; the left wing's underside has none in
   the photograph[^g-05].
 - The number and the serial are in a plain typeface, the aircraft's in a squarer one.
-- Inferred: the range bands' lengths, the panel lines' and the belly antenna's places, the nozzle's light.
+- Inferred: the joints and the spoilers on the wings' upper side, the range bands' lengths, the panel lines' and the belly antenna's places, the nozzle's light.
 
 ## The Re'em
 
@@ -75,6 +80,8 @@ the photographs within 3 to 7 pixels (root mean square, pictures 1,024 to 1,920 
 | nacelle, rear | a bare-metal tail pipe that narrows to a round, open, dark nozzle; no plug is seen in it | [^r-275] [^r-272] |
 | engine places | 10.3 m and 16.2 m from the middle, the inlets 16.9 m and 21.6 m aft of the nose, 5.6 m long | the six |
 | pylons | slim, from the nacelle's top to the wing's leading edge and back under the wing; on three of the four the front carries a rounded fairing with a small inlet, the left outer one has none | [^r-front] [^r-260] [^r-nellis] [^r-275] |
+| underside | a fairing round the wing's root that runs out in a point behind the wing[^r-272]; the main gear's doors and the panels round them, worn dark; a pale oval between the two dark strips | [^r-below] [^r-272] |
+| wing, below | the ailerons, the outer one and the short one behind the inner engine, are dark; soot at the leading edge inboard of each engine; the tanks' oval covers toward the tip | [^r-below] [^r-below2] |
 | wing and tail | a straight leading edge, the trailing edge with a kink by the inner engine; a thin rod aft of each wingtip; the fin with a fillet at its root and a probe forward of its tip; a blunt tail end | [^r-below] [^r-below2] [^r-275] [^r-side] |
 | paint | the upper half and the fin white; the lower half grey, the line just under the windows; the wings and the tailplane grey below; the nose's tip black | [^r-nose] [^r-nose2] [^r-nellis] [^r-260] |
 | markings | the black number on the nose and the fin; 120 Squadron's badge on the nose; aft of the last door a blue star, on a white disc; doors and exits outlined in yellow; a red stripe on the belly under the wing, right of the middle; no roundel under the wing | [^r-nose] [^r-below] [^r-below2] [^r-260] |
@@ -86,7 +93,7 @@ the photographs within 3 to 7 pixels (root mean square, pictures 1,024 to 1,920 
   (published by June 2024, its day unknown) the tip is white and no number is seen.
 - The badge is a plain blue disc: its drawing is finer than the model shows from a receiver's place.
 - The star's disc on No. 275's left side is inferred from its right side[^r-below2] and from No. 260[^r-260].
-- Dark panels along the wing's and the tailplane's trailing edges, seen from below[^r-below] [^r-below2], are left out.
+- The dark band along the tailplane's trailing edge, seen on one side only from below[^r-below], is left out.
 - Open, in no photograph found: the wing's upper side (it carries no markings on the model), the left ruddevator's inner
   face (it has no lettering), the nozzle's inside.
 - The nozzle assembly at the telescope's end has the KC-46A's shape (inferred).

@@ -418,6 +418,9 @@ const UNITS := {
 	"SHAHED-136": "res://shared/extra/models/shahed136/shahed136.glb",
 	"T-72": "res://shared/extra/models/t72/t72.glb",
 	"EITAM": "res://shared/extra/models/eitam/eitam.glb",
+	# The tankers (tanker.gd MODELS names the files too), listed here for the LODs and the compressed textures.
+	"KC-46A": "res://shared/extra/models/tanker/kc46.glb",
+	"RE'EM": "res://shared/extra/models/tanker/reem.glb",
 	# The prologue's threats and Israel's batteries (modern-iaf/docs/campaign-plan.md §16.2, §16.9; docs/ai.md §27).
 	"SHAHED-238": "res://shared/extra/models/shahed238/shahed238.glb",
 	"PAVEH": "res://shared/extra/models/paveh/paveh.glb",
