@@ -3300,6 +3300,52 @@ inferred unless it says otherwise.
   `crates/iaf-campaign/tests/campaign.rs` `a_launcher_group_is_hunted_and_its_launchers_come_out_by_the_tot`;
   `modern-iaf/tests/test_campaign_hunt.gd` (the hunt's mission flown: hidden, out, the boost drawn, a TEL lost).
 
+## 30. Modern IAF's AI crews eject (ours)
+
+When a crewed AI jet is shot down in the air, its crew may eject: the canopy, the seat or the two seats, then a parachute
+that comes down to the ground. The 1998 game has none of it. The rule and the ways of the seats are in
+`crates/iaf-ai/src/eject.rs`; `shared/aircraft/crew_ejections.gd` draws them with the player's seat, parachute and swing
+([f15i.md](f15i.md) §4.7).
+
+**Who gets out** (`eject::ejects`), decided once, at the loss:
+
+| condition | value | source |
+|---|---|---|
+| the jet has crew figures to throw | the tanker and the Eitam have none, a target drone has nobody aboard | |
+| a weapon brought it down in the air | a jet that flies into the ground or into another jet: nobody | |
+| the crew lives through the hit | 60 of 100 losses, by a draw; the others blow up at once | inferred: no published figure found |
+| speed when each seat leaves | at most 600 knots equivalent | the ACES II's and the US16E's limit[^gm-seats]; the K-36DM's is 1,400 km/h[^w-k36], and it takes the same 600 |
+| height when each parachute opens | at least 50 m above the ground under the jet at the loss | the player's low limit; as a limit on the opening: inferred |
+
+**When.** The crew pulls 1 s after the hit (inferred). The rest is the player's: the first seat leaves 2 s after the
+pull, a definition's `front_seat_delay` later the front one, and a seat becomes a parachuter 100 m up. The Yak-130's two
+seats leave together (open: its real order).
+
+**The way down.** The seat rises along the jet's up axis at 60 m/s while the air stops its way along (time constant 1 s,
+inferred). Under the parachute the crew member sinks at 7.3 m/s: a 28 ft C-9 canopy's 22 to 26 ft/s[^dcs-c9]
+(second-hand). The player's parachuter keeps the original game's formula, which gains speed all the way; the player's
+flight ends some 9 s after the pull, before it shows. On the ground the parachute falls over and is gone after 30 s
+(inferred). There is no wind on it, and it opens at any height, as the player's.
+
+**The jet.** A missile's hit takes a jet straight to its final state: in 15 of 15 losses of three big fights (§22).
+When its crew gets out, the jet stays drawn after the burst: it falls on, burning and empty, by the
+destruction motion of [damage.md](damage.md) §3.3, and explodes on the ground. When nobody gets out it blows up and is
+gone.
+
+**What it does not change.** It is a picture: the unit's state, the score, the kill credit, the mission's result, the
+campaign's losses and the debrief are set at the hit, as without it. No sensor, seeker or gun sees a parachute. The
+draws are its own, so a fight goes on the same with and without it. It makes no radio call: the calls of a loss are
+the ones there are ([radio.md](radio.md) §4).
+
+**The cap.** At most 8 crew members are drawn; the oldest goes first.
+
+Tests: `cargo test -p iaf-ai eject`, `modern-iaf/tests/test_others_eject.gd`. Pictures and frame cost:
+`modern-iaf/tests/_others_eject_shot.gd`.
+
+[^gm-seats]: GlobalMilitary.net, "ACES II vs Martin-Baker US16E: How Zero-Zero Ejection Seats Get Pilots Out" (0 to 600 KEAS, up to 50,000 ft for both; second-hand: a search engine's quote, read 2026-12-30): https://www.globalmilitary.net/news/aces-ii-vs-martin-baker-us16e-how-zero-zero-ejection-seats-work-explainer/
+[^w-k36]: Wikipedia, "NPP Zvezda K-36" (the K-36DM: 0 to 1,400 km/h, 0 to 25 km; second-hand: a search engine's quote, read 2026-12-30): https://en.wikipedia.org/wiki/NPP_Zvezda_K-36
+[^dcs-c9]: DCS World forum, "Parachute descent rate" (a 28 ft C-9: 22 to 26 ft/s; a forum post, second-hand: a search engine's quote, read 2026-12-30): https://forum.dcs.world/topic/158090-parachute-descent-rate/
+
 [^mako-hunt]: Mako, ""ציד המשגרים" באיראן, המשמעות בירי לישראל - והספק", through a search engine's summary,
     https://www.mako.co.il/pzm-soldiers/Article-1cad7f91d07dc91026.htm
 
