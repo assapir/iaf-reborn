@@ -55,6 +55,13 @@ impl IafFx {
         Vector3::new(d as f32, db as f32, cut as f32)
     }
 
+    /// A sound `dist` m away, at full level to `near` m: (delay s, volume dB, low-pass Hz), as `boom`.
+    #[func]
+    fn heard(dist: f64, near: f64) -> Vector3 {
+        let [d, db, cut] = fx::heard(dist, near);
+        Vector3::new(d as f32, db as f32, cut as f32)
+    }
+
     /// The afterburner flame's triangles (iaf_flight::flame::afterburner, FUN_004121e0): [vertices, UVs]; empty
     /// when unlit. `u0` holds each cone's texture offset.
     #[func]

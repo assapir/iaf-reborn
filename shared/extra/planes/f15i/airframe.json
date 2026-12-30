@@ -14,6 +14,8 @@
   "wso": true,
   "front_seat_delay": 0.4,
   "canopy_sound": "F15",
+  "ejector_stations": "CDFG",
+  "engine_sound": "F15",
   "ecs": {
     "switches": ["oxy_supply", "oxy_100", "oxy_emerg", "lox_test", "air_source", "temp_mode", "temp_knob", "anti_fog", "anti_g_test", "emer_vent", "canopy_jett"],
     "jett_locked": true,
@@ -73,6 +75,8 @@
     "exterior_lights": "Points on the exterior model (+X right, +Y up, +Z aft, m), read off TO 1F-15E-1 p. 1-137's places; the exact spots inferred. tail_flood: [lamp, aim]. formation: strips [x (its side), y, z, length, height, the aft end's rise] laid on the skin.",
     "chart_light": "The chart light on the canopy bow, in the cockpit model's frame (the airframe's), inferred.",
     "front_seat_delay": "a dual ejection fires the rear seat first, \"0.4 second delay between rear and front seat catapult initiation\" (TO 1F-15E-1 fig. 1-54); docs/f15i.md §4.7",
+    "ejector_stations": "the LAU-106 missile launchers in the CFTs' lower rows, stations C, D, F and G here (docs/f15i.md §3; TO 1F-15E-1 fig. 5-9): an ejector pushes the missile off; the wing's LAU-128 is a rail",
+    "engine_sound": "two F-15s recorded idling on the ramp and an F-15's burner take-off (modern-iaf/docs/sound.md §1.16)",
     "canopy_sound": "the F-15's clamshell canopy moves on a hydraulic actuator and locks on latches along the sill (TO 1F-15E-1 p. 1-155): its own door sounds, soundprop.json rows SFX_DOOR_CLOSE / SFX_DOOR_OPEN sub F15 (modern-iaf/docs/sound.md §1.7)",
     "below_light": "the Loadout screen's light from beneath (turntable.gd): weak daylight on the belly, matched by eye to a ground photo of F-15I 232 (21 Dec 2026; the F-16s share the pale grey belly); the full sun drew the pale grey near white",
     "course.empty_kg": "the sim's operating weight without fuel, 37,000 lb (crates/iaf-flight jets.rs, the F-15I REAL row)",

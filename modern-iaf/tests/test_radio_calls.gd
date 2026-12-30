@@ -163,7 +163,7 @@ func _hebrew(tv: Node, r: Node, at: int) -> void:
 	var calls := [[0, ""], [1, ""], [3, ""], [4, ""], [5, ""], [6, ""], [8, ""], [9, ""], [10, ""], [12, ""]]
 	calls += [[13, ""], [14, ""], [15, ""], [16, ""], [17, ""], [18, ""]]
 	for from in [2, 3, 4]:
-		for id in ["ack", "lead_change", "fuel_state"] + r.WING_WORDS.keys():
+		for id in ["ack", "lead_change", "down_%d" % from, "fuel_state"] + r.WING_WORDS.keys():
 			calls.append([from, id])
 	var clips := 0
 	for c in calls:
@@ -178,8 +178,9 @@ func _hebrew(tv: Node, r: Node, at: int) -> void:
 				clips += 1
 				check(w in plain or he != "", "%s %s: a Hebrew clip for %s" % [c, p.template, w])
 				if c[1] != "" and he != "" and p.template.begins_with("WNG"):
-					var v: String = cast.wingman[c[0] - 2]
-					check(he.contains("/he/%s/" % v), "#%d's call in his voice %s: %s" % [c[0], v, he])
+					var lost: bool = c[1].begins_with("down_")  # a lost jet's call has two voices (sound.md §3.3)
+					var v: String = (cast.lost if lost else cast.wingman)[c[0] - 2]
+					check(he.contains("/he/%s/" % v), "#%d's call %s in the voice %s: %s" % [c[0], c[1], v, he])
 		if c[0] == 0 and c[1] == "":
 			var w0: Array = r.said[n0].wavs
 			check(

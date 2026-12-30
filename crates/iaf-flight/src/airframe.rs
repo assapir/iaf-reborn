@@ -74,6 +74,12 @@ pub struct Airframe {
     /// Modern IAF: the sub of the canopy's door sounds (`SFX_DOOR_CLOSE` / `SFX_DOOR_OPEN`, sim_flight.gd `_canopy_sub`;
     /// "None" without; "F15" the F-15I's hydraulic canopy).
     pub canopy_sound: Option<String>,
+    /// Modern IAF: the station letters whose radar missile an ejector pushes off before its motor lights
+    /// (player_weapons.gd `launch_sound`); the others leave a rail.
+    pub ejector_stations: Option<String>,
+    /// Modern IAF: the sub of the engine loops' rows (`SFX_START_ENGINE`, `SFX_DRY_THRUST`, `SFX_AFTERBURNER_THRUST`;
+    /// flight_sounds.gd `_engine_table`), the F-16's without.
+    pub engine_sound: Option<String>,
     /// Modern IAF: MASTER CAUTION pushed puts the HYD light out too (the F-15C's, TO 1F-15A-1 p. 1-22; the F-15E's stays
     /// on, TO 1F-15E-1 p. 1-20).
     pub hyd_light_resets: Option<bool>,

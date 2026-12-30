@@ -469,9 +469,40 @@ impl Sounds {
     }
 }
 
+/// The launch sound of missile `name` (the soundprop.json sub code) and the seconds until its motor lights, as in the
+/// clip (modern-iaf/docs/sound.md §1.15): thrown up out of its canister by a catapult (the S-300's and the Tor's,
+/// docs/real-weapons.md §2.7), popped out of a `shoulder` tube, pushed off by an ejector (`ejected`), else its motor lit
+/// on the rail.
+pub fn launch(name: &str, shoulder: bool, ejected: bool) -> (&'static str, f64) {
+    match name {
+        "48N6E2" | "9M331" => ("LAUNCH_COLD", 1.0),
+        _ if shoulder => ("LAUNCH_SHOULDER", 0.35),
+        _ if ejected => ("LAUNCH_EJECT", 0.45),
+        _ => ("LAUNCH_RAIL", 0.0),
+    }
+}
+
+/// The burst's sound of a bomb or a missile by its record's `power` (its explosive, 50 a kg): the 1,000 lb class and up
+/// is large.
+pub fn burst(power: f64) -> &'static str {
+    if power >= 8000.0 { "BURST_LARGE" } else { "BURST_SMALL" }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn launches_and_bursts_have_their_own_sounds() {
+        assert_eq!(launch("48N6E2", false, false).0, "LAUNCH_COLD");
+        assert_eq!(launch("IGLA", true, false).0, "LAUNCH_SHOULDER");
+        assert_eq!(launch("AIM-120", false, true), ("LAUNCH_EJECT", 0.45));
+        assert_eq!(launch("AIM-120", false, false), ("LAUNCH_RAIL", 0.0)); // the F-16's wing rail
+        assert_eq!(launch("TAMIR", false, false).0, "LAUNCH_RAIL");
+        // The weapon records' powers: Mk-83 and Mk-84; Mk-82, GBU-39 and a missile.
+        assert_eq!([10100.0, 21450.0].map(burst), ["BURST_LARGE"; 2]);
+        assert_eq!([4350.0, 800.0, 400.0].map(burst), ["BURST_SMALL"; 3]);
+    }
 
     #[test]
     fn twin_jfs_runs_between_the_starts() {

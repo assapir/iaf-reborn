@@ -10,7 +10,8 @@ start (equal power) so it repeats with no seam; then the voiced RMS (vrms, the s
 the row's level and a soft limit at -1 dBFS. A tone: computed here (`TONES`), ours (CC0).
 
 Run (downloads each preview into its own new folder under DL, never inside the repo):
-    VENV/bin/python -I tools/modern-iaf/sounds.py DL      # VENV: numpy + scipy; ffmpeg on the PATH
+    VENV/bin/python -I tools/modern-iaf/sounds.py DL [CLIP…]      # VENV: numpy + scipy; ffmpeg on the PATH
+With CLIP names only those are written: another machine's ffmpeg encodes the same samples into other bytes.
 """
 
 import json
@@ -28,7 +29,7 @@ from scipy.signal import butter, find_peaks, sosfiltfilt
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "modern-iaf/data/sounds")
 SR = 22050
-UA = {"User-Agent": "linux-iaf-research/1.0"}
+UA = {"User-Agent": "sounds.py/1.0"}
 CC0 = "CC0 1.0"
 FADE_OUT = 0.05
 XFADE = 0.25
@@ -43,6 +44,10 @@ CLIPS = {
                          "the F-16's steady idle, 30-33 s"),
     "sfx_afterburner_thrust": (343746, "Rudmer_Rotteveel", "2 Royal Dutch Airforce F-16 Fighting Falcons flyby", CC0,
                                16.5, 19.5, -8, True, "the take-off roar's closest pass, the highs lifted, its level flattened"),
+    "sfx_start_engine_f15": (221667, "daveincamas", "PracticeScramble.WAV", "CC BY 4.0", 290.0, 296.0, -14, True,
+                             "two F-15s idling on the ramp, 290-296 s, its level flattened"),
+    "sfx_afterburner_thrust_f15": (221666, "daveincamas", "AnotherPairOfF-15s-SecondWithAfterburner.WAV", "CC BY 4.0",
+                                   27.6, 30.6, -9, True, "an F-15's burner take-off closing, its level flattened"),
     "sfx_button": (423957, "pillwave", "Toggle Switch", CC0, 0.0, 0.4, -20, False, "whole"),
     "sfx_landing_gear": (425273, "77Pacer", "Landing Gear", CC0, 0.0, 4.0, -10, False, "whole"),
     "sfx_flaps": (425274, "77Pacer", "Airplane flaps,", CC0, 0.0, 2.5, -14, False, "first 2.5 s"),
@@ -197,10 +202,138 @@ def ab_light(x):
     return low * (t / 0.3) * np.exp(1 - t / 0.3) * np.minimum(1, (1.2 - t) / 0.2)
 
 
-# name: (the CLIPS recording it is made from, what it is, function of that cut, level dB vrms)
+def at(n, *parts):
+    """`n` s of silence with each (start s, gain, samples) added to it."""
+    y = np.zeros(int(n * SR))
+    for t, g, x in parts:
+        i = int(t * SR)
+        y[i:i + len(x)] += g * x[: len(y) - i]
+    return y
+
+
+def env(n, *points):
+    """An envelope of `n` s through (s, dB) points."""
+    t, db = zip(*points)
+    return 10 ** (np.interp(np.arange(int(n * SR)) / SR, t, db) / 20)
+
+
+def band(x, lo, hi):
+    return sosfiltfilt(butter(2, (lo, hi), "bandpass", fs=SR, output="sos"), x)
+
+
+def pitched(x, k):
+    """x played k times as fast (lower and longer for k < 1)."""
+    return np.interp(np.arange(0, len(x) - 1, k), np.arange(len(x)), x)
+
+
+def air(n, lo, hi, seed):
+    """`n` s of noise between lo and hi Hz at 1 vrms: a hot jet's hiss, a gas generator's burst, foil strips."""
+    x = band(np.random.default_rng(seed).standard_normal(int(n * SR)), lo, hi)
+    return x / vrms(x)
+
+
+def thump(f, tau, n=0.6):
+    """A low blow: f Hz falling a third as it dies over tau s."""
+    t = np.arange(int(n * SR)) / SR
+    return np.sin(2 * np.pi * f * (t - 0.33 * t * t / (2 * n))) * np.exp(-t / tau)
+
+
+def unit(x):
+    return x / vrms(x)
+
+
+def tame(x):
+    """The mix with its crest held at 7.6 dB over its vrms, so a blow does not leave the encoder over full scale."""
+    return 2.4 * np.tanh(unit(x) / 2.4)
+
+
+def motor(rocket, n, k=1.0):
+    """`n` s of a solid rocket motor's roar from the steady thrust recording, played k times as fast."""
+    return unit(hyd_run(pitched(unit(rocket), k), int(n * SR)))
+
+
+# The launches and bursts of modern-iaf/docs/sound.md §1.15; the timings are game choices unless it names a source.
+def rail(shot, rocket):
+    """A rail launch beside the cockpit: the motor's crack, then its roar and hiss tearing away ahead."""
+    n = 1.8
+    roar = unit(shot[: int(n * SR)]) + 0.6 * motor(rocket, n, 1.3) + 0.7 * air(n, 1500, 7000, 1)
+    return tame(roar) * env(n, (0, 0), (0.25, -2), (0.9, -16), (n, -45))
+
+
+def ejector(clonk, shot, rocket):
+    """The ejector's two cartridges push the missile down, a short fall, then its motor lights below and goes ahead."""
+    n, lit = 2.6, 0.45
+    fire = rail(shot, rocket)
+    return tame(at(n, (0, 1.0, unit(clonk)), (0, 4.0, thump(70, 0.07)), (0.02, 0.05, air(lit, 200, 2500, 2)),
+                   (lit, 0.9, band(fire, 60, 5000))))
+
+
+def cold(blast, rocket):
+    """A cold launch: the catapult's gas throws the missile up out of its canister, it coasts, then the motor lights."""
+    n, lit = 6.0, 1.0
+    gas = air(0.9, 80, 1800, 3) * env(0.9, (0, 0), (0.15, -4), (0.9, -40))
+    roar = (motor(rocket, n - lit, 0.75) + 0.5 * air(n - lit, 300, 5000, 4)) * env(
+        n - lit, (0, -14), (0.12, 0), (1.5, -1), (n - lit, -30))
+    rise = air(lit, 200, 1500, 8) * env(lit, (0, -20), (lit, -30))
+    return tame(at(n, (0, 2.5, thump(48, 0.16, 0.9)), (0, 1.3, gas), (0, 0.6, unit(blast[: int(0.5 * SR)])),
+                   (0, 1.0, rise), (lit, 1.1, roar)))
+
+
+def shoulder(pop, rocket):
+    """A shoulder missile: the launch motor's pop inside the tube, then the main motor a few metres out, thin."""
+    n, lit = 2.2, 0.35
+    fizz = (0.6 * motor(rocket, n - lit, 1.9) + air(n - lit, 900, 7000, 5)) * env(
+        n - lit, (0, -8), (0.05, 0), (0.5, -8), (n - lit, -42))
+    return tame(at(n, (0, 2.0, unit(pop[: int(0.3 * SR)])), (0, 2.0, thump(130, 0.04)), (lit, 0.8, fizz)))
+
+
+def large(blast, dod):
+    """A 1,000 or 2,000 lb bomb: the blast played lower and longer, a second one under it, and the ground's rumble."""
+    n = 5.0
+    low = air(n, 25, 140, 6) * env(n, (0, -3), (0.4, -5), (2.0, -16), (n, -45))
+    under = unit(pitched(lead_cut(dod), 0.7))
+    return tame(at(n, (0, 1.0, unit(pitched(blast, 0.6))), (0.03, 0.6, under), (0, 0.8, low)))
+
+
+def small(sharp, blast):
+    """A missile's or a 250 or 500 lb bomb's burst: a hard crack on a short blast."""
+    n = 1.6
+    y = tame(at(n, (0, 2.0, unit(sharp)), (0, 0.7, unit(pitched(blast, 1.25)))))
+    return y * env(n, (0, 0), (0.5, -4), (n, -40))
+
+
+def shell(sharp, metal):
+    """A cannon round's hit: a small charge's snap with the metal it strikes."""
+    n = 0.35
+    return tame(at(n, (0, 1.5, unit(pitched(sharp, 1.8))), (0, 0.7, unit(lead_cut(metal)[: int(n * SR)])))) * env(
+        n, (0, 0), (0.1, -8), (n, -40))
+
+
+def chaff(clonk):
+    """A chaff cartridge: a dull knock in the dispenser and the strips' rush of air, with no flame."""
+    n = 0.4
+    rush = air(n, 2500, 9000, 7) * env(n, (0, -4), (0.06, -8), (n, -40))
+    return at(n, (0, 1.2, thump(150, 0.025, 0.3)), (0, 0.5, band(unit(clonk), 100, 1200)), (0, 0.45, rush))
+
+
+_SHOT, _ROCKET = "sfx_aircraft_fired_weapon_ost_heatmissile", "sfx_object_specific_ost_heatmissile"
+_CLONK, _BLAST = "sfx_aircraft_fired_weapon_ost_bomb", "sfx_weapon_exploded_ost_bomb"
+_SHARP, _METAL = "sfx_weapon_exploded_ost_rocket", "sfx_aircraft_damaged_damaged_gun_bullets"
+# name: (the CLIPS recordings it is made from, what it is, function of their cuts, level dB vrms)
 DERIVED = {
-    "sfx_ab_light": ("sfx_afterburner_thrust", "the light-off thump: the roar below 150 Hz under a 1.2 s swell",
+    "sfx_ab_light": (("sfx_afterburner_thrust",), "the light-off thump: the roar below 150 Hz under a 1.2 s swell",
                      ab_light, -19),
+    "sfx_launch_rail": ((_SHOT, _ROCKET), "a missile leaving a rail: the crack and the roar tearing away", rail, -14.5),
+    "sfx_launch_eject": ((_CLONK, _SHOT, _ROCKET), "a missile pushed off by its ejector, its motor lit 0.45 s later",
+                         ejector, -15),
+    "sfx_launch_cold": ((_BLAST, _ROCKET), "a cold launch: the catapult's thump, the motor lit 1 s later", cold, -13),
+    "sfx_launch_shoulder": ((_SHARP, _ROCKET), "a shoulder missile: the tube's pop, the motor lit 0.35 s later",
+                            shoulder, -15.5),
+    "sfx_burst_large": ((_BLAST, "sfx_aircraft_exploded"), "a large bomb: both blasts lower and longer, with a rumble",
+                        large, -10),
+    "sfx_burst_small": ((_SHARP, _BLAST), "a missile's or small bomb's burst: a crack on a short blast", small, -12.5),
+    "sfx_burst_shell": ((_SHARP, _METAL), "a cannon round's hit: a snap on metal", shell, -14),
+    "sfx_chaff": ((_CLONK,), "a chaff cartridge: a dull knock and a rush of air", chaff, -18),
 }
 
 
@@ -265,7 +398,17 @@ def canopy_open(x):
 
 
 # CLIPS processed before the fades and the level
-PROCESS = {"sfx_afterburner_thrust": ab_roar, "sfx_aircraft_fired_weapon_ost_gunbullet": gun_rate,
+def ramp_idle(x, mid_db=12):
+    """The F-15s' idle: without the 118 Hz hum of the ramp (a ground machine's, inferred), its band from 150 Hz to 1 kHz
+    up mid_db, so that it is as loud as the F-16's idle through the cockpit's low-pass (modern-iaf/docs/sound.md
+    §1.16), then flattened."""
+    x = sosfiltfilt(butter(3, 150, "highpass", fs=SR, output="sos"), x)
+    return tame(flatten(x + (10 ** (mid_db / 20) - 1) * band(x, 150, 1000)))
+
+
+PROCESS = {"sfx_afterburner_thrust": ab_roar, "sfx_start_engine_f15": ramp_idle,
+           "sfx_afterburner_thrust_f15": lambda x: tame(flatten(x)),
+           "sfx_aircraft_fired_weapon_ost_gunbullet": gun_rate,
            "sfx_touchdown": touchdown, "sfx_door_close_f15": canopy_close, "sfx_door_open_f15": canopy_open}
 
 
@@ -341,22 +484,30 @@ def ogg(path, y):
 
 
 def main():
-    dl = sys.argv[1]
+    dl, only = sys.argv[1], sys.argv[2:]
+    want = [n for n in [*CLIPS, *DERIVED, *TONES] if n in only or not only]
+    assert len(want) == len(only) or not only, f"no clip of that name in {only}"
+    needed = {src for n in want if n in DERIVED for src in DERIVED[n][0]} | set(want)
     cuts = {}
     for name, (sid, user, title, lic, a, b, level, loop, note) in CLIPS.items():
+        if name not in needed:
+            continue
         x = decode(preview(dl, sid, user))
         x = x[int(a * SR): int((b + (XFADE if loop else 0)) * SR)]
         x = PROCESS.get(name, lambda y: y)(x)
         x = x if loop else lead_cut(x)
         cuts[name] = x
-        ogg(os.path.join(OUT, name + ".ogg"), finish(x, level, "loop" if loop else "once"))
-    for name, (src, what, fn, level) in DERIVED.items():
-        ogg(os.path.join(OUT, name + ".ogg"), finish(fn(cuts[src]), level, "once"))
+        if name in want:
+            ogg(os.path.join(OUT, name + ".ogg"), finish(x, level, "loop" if loop else "once"))
+    for name, (srcs, what, fn, level) in DERIVED.items():
+        if name in want:
+            ogg(os.path.join(OUT, name + ".ogg"), finish(fn(*(cuts[c] for c in srcs)), level, "once"))
     for name, (what, fn, level, loop) in TONES.items():
-        ogg(os.path.join(OUT, name + ".ogg"), finish(fn(), level, "as-is" if loop else "once"))
+        if name in want:
+            ogg(os.path.join(OUT, name + ".ogg"), finish(fn(), level, "as-is" if loop else "once"))
     with open(os.path.join(OUT, "SOURCES.md"), "w", encoding="utf-8") as f:
         f.write(sources_md())
-    print(f"{len(CLIPS) + len(DERIVED) + len(TONES)} clips -> {OUT}")
+    print(f"{len(want)} clips -> {OUT}")
 
 
 def sources_md():
@@ -366,10 +517,12 @@ def sources_md():
         url = f"https://freesound.org/people/{user}/sounds/{sid}/"
         how = f"{a:g}-{b:g} s ({note}), {'loop, ' if loop else ''}{level} dB vrms"
         rows.append(f"| `{name}.ogg` | [{title}]({url}) | {user} | {lic} | {how} |")
-    for name, (src, what, fn, level) in DERIVED.items():
-        sid, user, title, lic = CLIPS[src][:4]
-        url = f"https://freesound.org/people/{user}/sounds/{sid}/"
-        rows.append(f"| `{name}.ogg` | [{title}]({url}) | {user} | {lic} | {what} (from `{src}`), {level} dB vrms |")
+    for name, (srcs, what, fn, level) in DERIVED.items():
+        cs = [CLIPS[c][:4] for c in srcs]
+        links = ", ".join(f"[{t}](https://freesound.org/people/{u}/sounds/{i}/)" for i, u, t, _ in cs)
+        who, lic = (", ".join(dict.fromkeys(c[k] for c in cs)) for k in (1, 3))
+        made = ", ".join(f"`{c}`" for c in srcs)
+        rows.append(f"| `{name}.ogg` | {links} | {who} | {lic} | {what} (from {made}), {level} dB vrms |")
     for name, (what, fn, level, loop) in TONES.items():
         rows.append(f"| `{name}.ogg` | {what} | Modern IAF (computed by this script) | {CC0} | "
                     f"{'loop, ' if loop else ''}{'' if level is None else f'{level} dB vrms'} |")
@@ -387,8 +540,8 @@ Betty's chain or the radio chain, made by `iaf-sim voices` (`crates/iaf-tools/sr
 `tools/modern-iaf/kokoro_tts.py`; modern-iaf/docs/sound.md §5); their texts and voices are in [voices.json](voices.json).
 Kokoro-82M v1.0 and its voice packs are Apache-2.0; its training data is public-domain, permissively licensed and
 synthetic speech plus two CC BY sets, Koniwa `tnc` (CC BY 3.0) and SIWIS (CC BY 4.0). `kch2` (the radio click),
-`key_on` / `key_off` (the press-to-talk click and the squelch tail around a call) and `twr_pause` (0.2 s of radio
-hiss) are computed.
+`key_on` / `key_off` (the press-to-talk click and the squelch tail around a call), `twr_pause` (0.2 s of radio
+hiss), `radio_gap` (0.6 s of silence) and `wso_gap` (0.5 s of silence) are computed.
 
 The Hebrew radio clips (`he/<voice>/<file>`) are machine-generated speech by [BlueTTS BlueV3](https://github.com/maxmelichov/BlueTTS) through the same radio
 chain, made once by `iaf-sim voices --he` (`tools/modern-iaf/blue_tts.py`; modern-iaf/docs/sound.md §3.1) from each

@@ -91,6 +91,25 @@ pub const RADIO: Radio = Radio {
 /// microphone inside the helmet: more low-mid, less air (a lower band top, a softer pre-emphasis). Inferred values.
 pub const HELMET: Radio = Radio { band: (300.0, 2600.0), emphasis: 0.75, low_mid_db: 4.0, ..RADIO };
 
+/// A pilot just hit (`Mode::Hit`, sound.md §3.3): the radio chain overdriven and 2 dB louder, the microphone and the
+/// modulator past their limits. Inferred values.
+pub const HIT: Radio = Radio { drive: 5.0, mix: 0.6, vrms_db: -15.9, ..RADIO };
+
+/// How a pilot just hit is made to sound clipped and cold (sound.md §3.3), before the [`HIT`] chain.
+#[derive(Debug)]
+pub struct Clipped {
+    /// The longest closure of a consonant and pause inside a take, seconds: a breath in a pause goes with it.
+    pub stop: f32,
+    /// The pause between two takes, seconds.
+    pub gap: f32,
+    /// The most a quiet syllable is raised towards the loud ones, dB.
+    pub even_db: f32,
+    /// The most a consonant's attack is raised, dB.
+    pub attack_db: f32,
+}
+
+pub const CLIPPED: Clipped = Clipped { stop: 0.05, gap: 0.075, even_db: 5.0, attack_db: 4.0 };
+
 /// Seconds from the player's call's key-off to the tower's key-on (`radio_gap.ogg`; inferred: a controller's reply,
 /// approved with item A21).
 pub const RADIO_GAP: f32 = 0.6;
@@ -330,6 +349,8 @@ pub enum Mode {
     Phrase,
     /// A part of the player's own call: the [`HELMET`] chain and hiss, no clicks (radio.gd frames the call).
     Helmet,
+    /// A pilot just hit: the clip's `takes` made clipped ([`clipped`]), the [`HIT`] chain and hiss, no clicks.
+    Hit,
 }
 
 impl Mode {
@@ -338,8 +359,9 @@ impl Mode {
             "betty" => Mode::Betty,
             "radio" => Mode::Radio,
             "helmet" => Mode::Helmet,
+            "hit" => Mode::Hit,
             "phrase" | "particle" => Mode::Phrase,
-            m => bail!("voices: mode \"{m}\" is not betty / radio / helmet / phrase / particle"),
+            m => bail!("voices: mode \"{m}\" is not betty / radio / helmet / hit / phrase / particle"),
         })
     }
 }
@@ -374,7 +396,11 @@ pub fn betty(x: &[f32], c: &Betty, repeat: usize) -> Vec<f32> {
 
 /// The radio chain on Kokoro's speech `x`.
 pub fn radio(x: &[f32], mode: Mode, noise: &mut Noise) -> Vec<f32> {
-    let c = if mode == Mode::Helmet { &HELMET } else { &RADIO };
+    let c = match mode {
+        Mode::Helmet => &HELMET,
+        Mode::Hit => &HIT,
+        _ => &RADIO,
+    };
     let mut x = trim(x, 0.01, 0.01);
     x = [vec![x[0]], x.windows(2).map(|w| w[1] - c.emphasis * w[0]).collect()].concat(); // a headset mic's presence lift
     drive(&mut x, c.drive, c.mix);
@@ -428,6 +454,144 @@ fn read_wav(bytes: &[u8]) -> Result<Vec<f32>> {
         i += 8 + len + (len & 1);
     }
     bail!("WAV without data")
+}
+
+/// The `p`th percentile of `x`, between its neighbours.
+fn percentile(x: &[f32], p: f32) -> f32 {
+    let mut s = x.to_vec();
+    s.sort_by(f32::total_cmp);
+    let at = p / 100.0 * s.len().saturating_sub(1) as f32;
+    let (a, b) = (at.floor() as usize, at.ceil() as usize);
+    s.get(a).map_or(0.0, |v| v + (s[b] - v) * at.fract())
+}
+
+/// The stretches of `x` 30 dB under its loud syllables for 20 ms or more, inside it: a consonant's closure, a pause.
+fn quiet(x: &[f32]) -> Vec<(usize, usize)> {
+    const STEP: usize = 120;
+    let e: Vec<f32> = (0..x.len().saturating_sub(2 * STEP))
+        .step_by(STEP)
+        .map(|i| (x[i..i + 2 * STEP].iter().map(|v| v * v).sum::<f32>() / (2 * STEP) as f32).sqrt())
+        .collect();
+    let low = percentile(&e, 98.0) * 10f32.powf(-30.0 / 20.0);
+    let (mut out, mut from) = (vec![], None);
+    for i in 0..=e.len() {
+        match (e.get(i).is_some_and(|v| *v < low), from) {
+            (true, None) => from = Some(i),
+            (false, Some(s)) => {
+                if i - s >= 4 && s > 2 && i + 2 < e.len() {
+                    out.push((s * STEP, (i + 1) * STEP));
+                }
+                from = None;
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `x` with every closure at most `stop` seconds long and every pause (over 0.13 s) at most `pause`, silent.
+fn tighten(x: &[f32], stop: f32, pause: f32) -> Vec<f32> {
+    let k = (0.004 * SR) as usize; // the fades into and out of a cut
+    let (mut x, mut out, mut from) = (x.to_vec(), vec![], 0);
+    for (a, b) in quiet(&x) {
+        let s = (b - a) as f32 / SR;
+        out.extend(&x[from..a + k]);
+        let n = out.len();
+        (0..k).for_each(|i| out[n - k + i] *= 1.0 - i as f32 / (k - 1) as f32);
+        out.extend(silence(s.min(if s > 0.13 { pause } else { stop }) - 2.0 * k as f32 / SR));
+        from = b - k;
+        (0..k).for_each(|i| x[from + i] *= i as f32 / (k - 1) as f32);
+    }
+    out.extend(&x[from..]);
+    out
+}
+
+/// Every syllable of `x` near one loudness and the consonants' attacks raised ([`CLIPPED`]).
+fn harden(x: &[f32], c: &Clipped) -> Vec<f32> {
+    let w = (0.12 * SR) as usize;
+    let hann: Vec<f32> =
+        (0..w).map(|i| 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / (w - 1) as f32).cos()).collect();
+    let sum: f32 = hann.iter().sum();
+    let loud: Vec<f32> = (0..x.len())
+        .map(|i| {
+            let from = (i + w / 2).saturating_sub(x.len() - 1);
+            let to = w.min(i + w / 2 + 1);
+            ((from..to).map(|j| hann[j] * x[i + w / 2 - j].powi(2)).sum::<f32>() / sum).sqrt()
+        })
+        .collect();
+    let (top, most) = (percentile(&loud, 90.0), peak(&loud));
+    let db = |v: f32| 20.0 * v.log10();
+    let up: Vec<f32> = loud
+        .iter()
+        .map(|r| if db(*r) > db(most) - 34.0 { db(top / r.max(1e-5)).clamp(0.0, c.even_db) } else { 0.0 })
+        .collect();
+    // The raise smoothed over 20 ms.
+    let n = (0.02 * SR) as usize;
+    let mut run = 0.0;
+    let mut y: Vec<f32> = (0..x.len() + n / 2)
+        .map(|i| {
+            run += up.get(i).copied().unwrap_or(0.0) - if i >= n { up[i - n] } else { 0.0 };
+            run / n as f32
+        })
+        .skip(n / 2)
+        .zip(x)
+        .map(|(g, v)| v * 10f32.powf(g / 20.0))
+        .collect();
+    let env = |x: &[f32], attack: f32, release: f32| -> Vec<f32> {
+        let (ga, gr) = ((-1.0 / (attack * SR)).exp(), (-1.0 / (release * SR)).exp());
+        let mut e = 0f32;
+        x.iter()
+            .map(|v| {
+                let g = if v.abs() > e { ga } else { gr };
+                e = g * e + (1.0 - g) * v.abs();
+                e
+            })
+            .collect()
+    };
+    let (fast, slow) = (env(&y, 0.001, 0.03), env(&y, 0.02, 0.06));
+    for (v, (f, s)) in y.iter_mut().zip(fast.iter().zip(slow)) {
+        *v *= 10f32.powf(db((f + 1e-4) / (s + 1e-4)).clamp(0.0, c.attack_db) / 20.0);
+    }
+    y
+}
+
+/// `x` `ratio` times as long and `semitones` higher, its formants kept, by rubberband's finer engine (its command).
+fn stretch(x: &[f32], ratio: f64, semitones: f64, tmp: &Path) -> Result<Vec<f32>> {
+    let (from, to) = (tmp.join("take.wav"), tmp.join("taken.wav"));
+    let k = 0.7 / peak(x).max(1e-9);
+    ffmpeg(&x.iter().map(|v| v * k).collect::<Vec<_>>(), &["-c:a", "pcm_f32le"], &from, tmp)?;
+    let st = Command::new("rubberband")
+        .args(["-3", "-F", "-q", "-t", &format!("{ratio:.4}"), "-p", &format!("{semitones:.3}")])
+        .args([&from, &to])
+        .status()
+        .context("the rubberband command (rubberband 3 or later) is needed for a clip with \"takes\"")?;
+    ensure!(st.success(), "rubberband failed");
+    let out = Command::new("ffmpeg").args(["-v", "error", "-i"]).arg(&to).args(["-f", "f32le", "-"]).output()?;
+    ensure!(out.status.success(), "ffmpeg failed on rubberband's answer");
+    let y: Vec<f32> = out.stdout.as_chunks::<4>().0.iter().map(|c| f32::from_le_bytes(*c)).collect();
+    let p = peak(&y).max(1e-9);
+    Ok(y.iter().map(|v| v / p).collect())
+}
+
+/// A clip's `takes` as one clipped call (sound.md §3.3): each one trimmed, its closures and pauses cut short, cut at its
+/// `end`, `stretch` times as long and `semitones` higher; joined [`Clipped::gap`] apart; then [`harden`].
+fn clipped(takes: &[Value], said: &[Said], tmp: &Path) -> Result<Vec<f32>> {
+    let c = &CLIPPED;
+    let mut out = vec![];
+    for (t, (x, _)) in takes.iter().zip(said) {
+        let num = |k: &str| t[k].as_f64().with_context(|| format!("voices.json: a take without \"{k}\""));
+        let pause = t["pause"].as_f64().map_or(c.stop, |p| p as f32);
+        let mut x = tighten(&trim(x, 0.015, 0.015), c.stop, pause);
+        x.truncate((num("end")? * f64::from(SR)) as usize);
+        fade(&mut x, 0.0, 0.02);
+        let mut y = stretch(&x, num("stretch")?, num("semitones")?, tmp)?;
+        fade(&mut y, 0.003, 0.003);
+        if !out.is_empty() {
+            out.extend(silence(c.gap));
+        }
+        out.extend(y);
+    }
+    Ok(harden(&out, c))
 }
 
 /// `x` (at SR) through ffmpeg with the output options `opts` into `out` (raw 32-bit float in).
@@ -499,6 +663,8 @@ pub struct Line {
     pub speed: f64,
     /// BlueTTS: the line's words read as this IPA (voices.json `he.ipa`); null for Kokoro.
     pub ipa: Value,
+    /// The speech engine's seed; none: BlueTTS's own, Kokoro unseeded.
+    pub seed: Option<u64>,
 }
 
 /// Kokoro's speech of each line, with the ";" split times where the line has one (kokoro_tts.py).
@@ -514,7 +680,7 @@ fn speak(repo: &Path, script: &str, python_var: &str, lines: &[Line], tmp: &Path
         .enumerate()
         .map(|(i, l)| {
             let out = tmp.join(format!("raw{i}.wav"));
-            json!({"text": l.text, "voice": l.voice, "speed": l.speed, "ipa": l.ipa, "out": out})
+            json!({"text": l.text, "voice": l.voice, "speed": l.speed, "ipa": l.ipa, "seed": l.seed, "out": out})
         })
         .collect();
     let mut child = Command::new(&python)
@@ -572,9 +738,21 @@ fn pitched(c: &Value, voice: &Value) -> Value {
     c
 }
 
-/// One clip of the voice set: Kokoro's speech made into the clip of `mode`.
-fn make(x: &[f32], split: Option<[f32; 2]>, c: &Value, mode: Mode, noise: &mut Noise, tmp: &Path) -> Result<Vec<f32>> {
+/// `clip` with `voice`'s own takes of the voices.json entry `c` (`takes`: a list for each voice), none where it has none.
+fn with_takes(clip: &mut Value, c: &Value, voice: &str) {
+    if c["takes"].is_object() {
+        clip["takes"] = c["takes"][voice].clone();
+    }
+}
+
+/// One clip of the voice set: its speech (one line, or one a take) made into the clip of `mode`.
+fn make(said: &[Said], c: &Value, mode: Mode, noise: &mut Noise, tmp: &Path) -> Result<Vec<f32>> {
+    let (x, split) = said.first().context("nothing said")?;
     match mode {
+        Mode::Hit => {
+            let takes = c["takes"].as_array().context("voices.json: a \"hit\" clip without \"takes\"")?;
+            Ok(radio(&clipped(takes, said, tmp)?, mode, noise))
+        }
         Mode::Betty => Ok(betty(&pitch(x, BETTY.semitones, tmp)?, &BETTY, c["repeat"].as_u64().unwrap_or(1) as usize)),
         _ => {
             let x = match c["cut"].as_str() {
@@ -601,11 +779,11 @@ const BLUE_MODEL: &str = "bluetts BlueV3 int8 git 91b1789, renikudplus int8";
 /// holds) should remake every clip.
 const CHAIN: u32 = 1;
 
-/// One clip to make: its file under `<data>/sounds`, the line to say, its voices.json entry (`cut`, `repeat`), its
+/// One clip to make: its file under `<data>/sounds`, the line to say (a clip with `takes`: one a take), its voices.json entry (`cut`, `repeat`), its
 /// chain, the seconds of silence after it, and `key`, a hash of all of them with the model and the chain's settings.
 struct Job {
     out: String,
-    line: Line,
+    lines: Vec<Line>,
     clip: Value,
     mode: Mode,
     tail: f32,
@@ -619,6 +797,7 @@ impl Job {
             Mode::Radio => format!("{RADIO:?} {KEY:?}"),
             Mode::Phrase => format!("{RADIO:?}"),
             Mode::Helmet => format!("{HELMET:?} {RADIO:?}"), // the hiss is in RADIO's band
+            Mode::Hit => format!("{CLIPPED:?} {HIT:?}"),
         };
         let mut all = json!({
             "model": model, "text": line.text, "voice": line.voice, "speed": line.speed, "ipa": line.ipa,
@@ -628,8 +807,22 @@ impl Job {
         if !clip["semitones"].is_null() {
             all["semitones"] = clip["semitones"].clone(); // only where set: the other clips' keys stay
         }
+        // A clip said in takes (`mode` "hit"): each take's line, seed and numbers; the other clips' keys stay.
+        let lines = match clip["takes"].as_array() {
+            Some(takes) => {
+                all["takes"] = clip["takes"].clone();
+                let of = |t: &Value| Line {
+                    text: t["say"].as_str().unwrap_or("").into(),
+                    speed: t["speed"].as_f64().unwrap_or(1.0),
+                    seed: t["seed"].as_u64(),
+                    ..line.clone()
+                };
+                takes.iter().map(of).collect()
+            }
+            None => vec![line],
+        };
         let key = Sha256::digest(all.to_string()).iter().take(8).map(|b| format!("{b:02x}")).collect();
-        Job { out, line, clip, mode, tail, key }
+        Job { out, lines, clip, mode, tail, key }
     }
 }
 
@@ -654,7 +847,7 @@ fn run(
     jobs: &[Job],
     force: bool,
     say: impl FnOnce(&[Line]) -> Result<Vec<Said>>,
-    mut write: impl FnMut(&Job, &Said) -> Result<()>,
+    mut write: impl FnMut(&Job, &[Said]) -> Result<()>,
     pr: &dyn Progress,
     cancel: &AtomicBool,
 ) -> Result<(usize, usize)> {
@@ -667,11 +860,14 @@ fn run(
         return Ok((0, kept));
     }
     check(cancel)?;
-    let said = say(&due.iter().map(|j| j.line.clone()).collect::<Vec<_>>())?;
+    let said = say(&due.iter().flat_map(|j| j.lines.clone()).collect::<Vec<_>>())?;
+    let mut said = said.as_slice();
     let mut made = 0;
     let res: Result<()> = (|| {
-        for (j, s) in due.iter().zip(&said) {
+        for j in &due {
             check(cancel)?;
+            let (s, rest) = said.split_at_checked(j.lines.len()).context("fewer lines said than asked")?;
+            said = rest;
             write(j, s)?;
             lock.insert(j.out.clone(), j.key.clone());
             made += 1;
@@ -684,9 +880,9 @@ fn run(
 }
 
 /// A job's clip from its speech into `<sounds>/<out>`, its hiss seeded by its key (the same input, the same clip).
-fn write_clip(sounds: &Path, j: &Job, (x, split): &Said, tmp: &Path) -> Result<()> {
+fn write_clip(sounds: &Path, j: &Job, said: &[Said], tmp: &Path) -> Result<()> {
     let mut noise = Noise(SEED ^ u64::from_str_radix(&j.key, 16)?);
-    let mut y = make(x, *split, &j.clip, j.mode, &mut noise, tmp)?;
+    let mut y = make(said, &j.clip, j.mode, &mut noise, tmp)?;
     y.extend(silence(j.tail));
     let path = sounds.join(&j.out);
     std::fs::create_dir_all(path.parent().context("a clip's folder")?)?;
@@ -696,8 +892,10 @@ fn write_clip(sounds: &Path, j: &Job, (x, split): &Said, tmp: &Path) -> Result<(
 /// The English clips of voices.json and the instructor's calls (those `only` picks).
 fn en_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
     let job = |out: String, text: &str, voice: &str, speed: f64, c: &Value| -> Result<Job> {
-        let line = Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Null };
-        Ok(Job::new(out, line, c.clone(), Mode::of(c["mode"].as_str().unwrap_or(""))?, 0.0, KOKORO_MODEL))
+        let line = Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Null, seed: None };
+        let mut clip = c.clone();
+        with_takes(&mut clip, c, voice);
+        Ok(Job::new(out, line, clip, Mode::of(c["mode"].as_str().unwrap_or(""))?, 0.0, KOKORO_MODEL))
     };
     let mut jobs = vec![];
     // A clip without `say` is Hebrew only (voices --he). Each clip in its role's voice into `<file>`, and again in the
@@ -750,10 +948,13 @@ fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
     };
     let speed = |voice: &str| v["he"]["voices"][voice]["speed"].as_f64().unwrap_or(1.0);
     // The head and tail cuts are whole lines: BlueTTS gives no word times.
-    let job = |voice: &str, sub: &str, file: &str, text: &str, mode: Mode, tail: f32| {
-        let line = Line { text: text.into(), voice: voice.into(), speed: speed(voice), ipa: fixes(text, sub) };
+    let job = |voice: &str, sub: &str, file: &str, text: &str, c: &Value, mode: Mode, tail: f32| {
+        let line =
+            Line { text: text.into(), voice: voice.into(), speed: speed(voice), ipa: fixes(text, sub), seed: None };
         let out = if sub.is_empty() { format!("he/{voice}/{file}") } else { format!("he/{voice}/{sub}/{file}") };
-        Job::new(out, line, pitched(&json!({"say": text}), &v["he"]["voices"][voice]), mode, tail, BLUE_MODEL)
+        let mut clip = json!({"say": text, "semitones": c["semitones"]});
+        with_takes(&mut clip, c, voice);
+        Job::new(out, line, pitched(&clip, &v["he"]["voices"][voice]), mode, tail, BLUE_MODEL)
     };
     let mut jobs = vec![];
     for c in v["clips"].as_array().context("voices.json: no \"clips\"")? {
@@ -763,7 +964,7 @@ fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
         }
         let mode = Mode::of(c["mode"].as_str().unwrap_or(""))?;
         for voice in he.voices_of(crate::sim::role_he(c)) {
-            jobs.push(job(voice, "", file, text, mode, 0.0));
+            jobs.push(job(voice, "", file, text, c, mode, 0.0));
         }
     }
     // The instructor's calls (training.md §17.3): each line as said (sim.rs `instructor_he`), in the instructor's voice,
@@ -772,9 +973,9 @@ fn he_jobs(data: &Path, v: &Value, only: Option<&str>) -> Result<Vec<Job>> {
     let voice = v["he"]["instructor"].as_str().context("voices.json: no \"he.instructor\"")?;
     for c in said.into_iter().filter(|c| picked(only, &c.file)) {
         let (mode, tail) = if c.radio { (Mode::Radio, 0.0) } else { (Mode::Helmet, KEY.quiet_after) };
-        jobs.push(job(voice, "", &c.file, &c.say_he, mode, tail));
+        jobs.push(job(voice, "", &c.file, &c.say_he, &Value::Null, mode, tail));
         if let Some(f) = &c.say_he_f {
-            jobs.push(job(voice, "f", &c.file, f, mode, tail));
+            jobs.push(job(voice, "f", &c.file, f, &Value::Null, mode, tail));
         }
     }
     Ok(jobs)
@@ -923,10 +1124,10 @@ pub fn say(data: &Path, repo: &Path, role_name: &str, mode: &str, text: &str, ou
     let v: Value = serde_json::from_str(&std::fs::read_to_string(data.join("sounds/voices.json"))?)?;
     let (voice, speed) = role(&v, role_name)?;
     let tmp = tmp_dir()?;
-    let said = kokoro(repo, &[Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Null }], &tmp.0)?;
-    let (x, split) = &said[0];
+    let said =
+        kokoro(repo, &[Line { text: text.into(), voice: voice.into(), speed, ipa: Value::Null, seed: None }], &tmp.0)?;
     let c = pitched(&json!({"say": text, "repeat": if mode == "betty" { 2 } else { 1 }}), &v["voices"][role_name]);
-    let y = make(x, *split, &c, Mode::of(mode)?, &mut Noise(SEED), &tmp.0)?;
+    let y = make(&said, &c, Mode::of(mode)?, &mut Noise(SEED), &tmp.0)?;
     write_ogg(&y, out, &tmp.0)
 }
 
@@ -1043,7 +1244,47 @@ mod tests {
         let v: Value =
             serde_json::from_str(&std::fs::read_to_string(data.join("sounds/voices.json")).unwrap()).unwrap();
         let jobs = en_jobs(&data, &v, Some("ins_ground_cockpit_batt")).unwrap();
-        assert!(jobs[0].line.text.contains("F L C S power test, on the TEST panel"), "{}", jobs[0].line.text);
+        assert!(jobs[0].lines[0].text.contains("F L C S power test, on the TEST panel"), "{}", jobs[0].lines[0].text);
+    }
+
+    /// A pause and a closure cut to their lengths, the syllables kept; the quiet one of two raised by at most 5 dB.
+    #[test]
+    fn a_clipped_call_has_short_pauses() {
+        let part = |s: f32, k: f32| tone(200.0, s).iter().map(|v| v * k).collect::<Vec<_>>();
+        let x = [part(0.2, 1.0), silence(0.3), part(0.2, 0.25), silence(0.1), part(0.2, 1.0)].concat();
+        let y = tighten(&x, 0.05, 0.07);
+        let s = y.len() as f32 / SR;
+        assert!((s - 0.72).abs() < 0.03, "{s}");
+        assert!(quiet(&y).iter().all(|(a, b)| ((b - a) as f32) < 0.09 * SR));
+        let at = |x: &[f32]| 20.0 * (rms(&x[(0.32 * SR) as usize..(0.42 * SR) as usize]) / rms(&x[2400..4000])).log10();
+        let up = at(&harden(&y, &CLIPPED)) - at(&y);
+        assert!(up > 3.0 && up < CLIPPED.even_db + CLIPPED.attack_db, "{up}");
+    }
+
+    /// The call of a jet lost (sound.md §3.3): said in takes in each of its voices, one line a take; the voice is the
+    /// wingman's own where it has takes, else david's, or jonathan's where david is a wingman of the same flight.
+    #[test]
+    fn a_lost_jets_call_has_its_takes_and_voices() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data");
+        let v: Value =
+            serde_json::from_str(&std::fs::read_to_string(data.join("sounds/voices.json")).unwrap()).unwrap();
+        let only = Some("flt_wng_down_");
+        let jobs: Vec<Job> =
+            [en_jobs(&data, &v, only).unwrap(), he_jobs(&data, &v, only).unwrap()].into_iter().flatten().collect();
+        assert_eq!(jobs.len(), 3 * 3, "am_eric, david and jonathan");
+        for j in &jobs {
+            assert_eq!(j.mode, Mode::Hit);
+            assert_eq!(j.lines.len(), if j.out.starts_with("he/") { 2 } else { 1 }, "{}", j.out);
+            assert!(j.lines.iter().all(|l| l.seed.is_some() && !l.text.is_empty()), "{}", j.out);
+        }
+        for cast in v["he"]["casts"].as_array().unwrap() {
+            let of = |k: &str| cast[k].as_array().unwrap().iter().map(|n| n.as_str().unwrap()).collect::<Vec<_>>();
+            let wing = of("wingman");
+            let other = if wing.contains(&"david") { "jonathan" } else { "david" };
+            let want: Vec<&str> =
+                wing.iter().map(|n| if ["david", "jonathan"].contains(n) { *n } else { other }).collect();
+            assert_eq!(of("lost"), want);
+        }
     }
 
     /// `--only`'s comma-separated parts; the clips still to make in either language, whichever run came first.
@@ -1081,7 +1322,7 @@ mod tests {
         std::fs::create_dir_all(dir.0.join("sounds")).unwrap();
         let data = dir.0.as_path();
         let job = |out: &str, text: &str, speed: f64| {
-            let line = Line { text: text.into(), voice: "v".into(), speed, ipa: Value::Null };
+            let line = Line { text: text.into(), voice: "v".into(), speed, ipa: Value::Null, seed: None };
             Job::new(out.into(), line, json!({"say": text}), Mode::Phrase, 0.0, KOKORO_MODEL)
         };
         let said = std::cell::RefCell::new(vec![]);
@@ -1091,7 +1332,7 @@ mod tests {
                 said.borrow_mut().extend(l.iter().map(|l| l.text.clone()));
                 Ok(l.iter().map(|_| (vec![0.0], None)).collect())
             };
-            let write = |j: &Job, _: &Said| {
+            let write = |j: &Job, _: &[Said]| {
                 ensure!(fail != Some(j.out.as_str()), "fails");
                 let p = data.join("sounds").join(&j.out);
                 std::fs::create_dir_all(p.parent().unwrap())?;
@@ -1117,16 +1358,17 @@ mod tests {
         assert!(again.iter().all(|j| lock[&j.out] == j.key));
         // The key: the same input, the same key; any part of it changes it.
         assert_eq!(job("a.ogg", "x", 1.0).key, again[0].key);
-        let other_mode = Job::new("a.ogg".into(), again[0].line.clone(), json!({"say": "x"}), Mode::Helmet, 0.0, "");
+        let other_mode =
+            Job::new("a.ogg".into(), again[0].lines[0].clone(), json!({"say": "x"}), Mode::Helmet, 0.0, "");
         let tail =
-            Job::new("a.ogg".into(), again[0].line.clone(), json!({"say": "x"}), Mode::Phrase, 1.0, KOKORO_MODEL);
+            Job::new("a.ogg".into(), again[0].lines[0].clone(), json!({"say": "x"}), Mode::Phrase, 1.0, KOKORO_MODEL);
         assert!(other_mode.key != again[0].key && tail.key != again[0].key);
         // A voice's semitones: in the key only where set, so the other clips keep theirs.
         let clip = json!({"say": "x"});
         let plain = pitched(&clip, &json!({"model": "m"}));
         let higher = pitched(&clip, &json!({"model": "m", "semitones": 2.0}));
         assert_eq!(plain, clip);
-        let key = |c: &Value| Job::new("a.ogg".into(), again[0].line.clone(), c.clone(), Mode::Helmet, 0.0, "").key;
+        let key = |c: &Value| Job::new("a.ogg".into(), again[0].lines[0].clone(), c.clone(), Mode::Helmet, 0.0, "").key;
         assert_eq!(key(&plain), other_mode.key);
         assert_ne!(key(&higher), other_mode.key);
     }

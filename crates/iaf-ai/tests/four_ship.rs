@@ -361,6 +361,13 @@ fn airborne_four_ship_holds_slots_changes_shape_rejoins_and_promotes() {
     assert_eq!(w.jets[2].1.mode(), 7, "the new lead flies the route");
     assert_eq!(w.jets[2].1.wp_index, 1, "on from the lost lead's waypoint");
     assert!(promoted <= 30.0, "after the promotion {promoted}");
+    // The lost lead is told by the new one's call. Then #4 is lost: its own pilot calls it, once.
+    let downs = |w: &World| w.calls.iter().filter(|(_, c)| c.id.starts_with("down_")).count();
+    assert_eq!(downs(&w), 0);
+    w.alive[3] = false;
+    w.run(30.0);
+    assert!(w.said(4, "down_4").is_some());
+    assert_eq!(downs(&w), 1);
     assert!(w.sep_air > 30.0, "separation {}", w.sep_air);
 }
 

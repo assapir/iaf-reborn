@@ -51,6 +51,19 @@ pub struct IafFlightSounds {
 
 #[godot_api]
 impl IafFlightSounds {
+    /// Modern IAF: the launch sound's sub code and the seconds until the motor lights (`sound_rules::launch`).
+    #[func]
+    fn launch(name: GString, shoulder: bool, ejected: bool) -> VarArray {
+        let (sub, lit) = sound_rules::launch(&name.to_string(), shoulder, ejected);
+        varray![sub, lit]
+    }
+
+    /// Modern IAF: the burst's sound by the weapon's `power` (`sound_rules::burst`).
+    #[func]
+    fn burst(power: f64) -> GString {
+        sound_rules::burst(power).into()
+    }
+
     /// The F-15I's OWS maximum allowable g at gross weight `weight_lb` and Mach `mach` (`iaf_flight::ows`).
     #[func]
     fn allowable_g(weight_lb: f64, mach: f64) -> f64 {

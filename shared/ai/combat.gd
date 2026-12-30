@@ -742,7 +742,8 @@ func _launch(u: Unit, t: Dictionary, now: float) -> bool:
 	_spent(u, u.cur)
 	# FUN_00454b70 (an AI shooter, 570..610): q 1.0, less against a jamming target (the player with its ECM on).
 	var roll = float(randi() & 0x7fff) / 32767.0 if t.get("player", false) and _jamming() else null
-	host.weapons.launch_homing(u.w, o.pos, o, String(t.key), IafRelease.ai_launch_q(roll), u.ent)
+	var mis = host.weapons.launch_homing(u.w, o.pos, o, String(t.key), IafRelease.ai_launch_q(roll), u.ent)
+	host.weapons.launch_sound(mis, u.cur)
 	return true
 
 
@@ -769,7 +770,7 @@ func release(ent: Dictionary, given := {}) -> bool:
 		u.gun_next = now
 	elif type in AA_TYPES or type in HOMING:
 		_spent(u, u.cur)
-		host.weapons.launch_homing(u.w, o.pos, o, String(t.key), 1.0, u.ent)
+		host.weapons.launch_sound(host.weapons.launch_homing(u.w, o.pos, o, String(t.key), 1.0, u.ent), u.cur)
 	else:
 		return false
 	return true
@@ -1154,6 +1155,7 @@ func _release(u: Unit, t: Dictionary, aim: Vector3, now: float, truce: bool, fla
 		null if not t.is_empty() else aim
 	)
 	u.missile.set_meta("flag", flag)
+	host.weapons.launch_sound(u.missile)
 
 
 ## The selected weapon flies the fixed motion (class 0x17: 560 rockets, 565 gun): rounds, not a missile.

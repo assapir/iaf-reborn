@@ -138,6 +138,8 @@ const TRAIL: usize = 2;
 const SPREAD_TURN_DEG: f32 = 15.0;
 /// Who leads when the lead is lost: #3 is the deputy (ai-plan F6).
 const PROMOTION: [u8; 4] = [1, 3, 2, 4];
+/// A lost jet's call waits this long for a quiet moment, s ([`Flight::call_losses`]).
+const LOSS_HELD_S: f64 = 15.0;
 /// A split's point farther than this from the flight lead is refused: the elements' targets are in one area, m.
 pub const SAME_AREA_M: f64 = 40_000.0;
 /// Every AI jet's ground collision avoidance floor (m above the terrain; `Autopilot::floor`, docs/ai.md §20; inferred:
@@ -489,6 +491,9 @@ pub struct Member {
     pub(crate) cue: Option<f64>,
     pub(crate) called_level: u8,
     mate_called: bool,
+    /// When it was lost, and its loss is said or told by the new lead's call ([`Flight::call_losses`]).
+    lost_at: Option<f64>,
+    loss_said: bool,
     pub defending: bool,
     pub(crate) clear_since: Option<f64>,
     /// Element 2's lead while split, or a jet engaging: its task ([`Flight::split`], [`Flight::engage`]).
@@ -851,6 +856,8 @@ impl Flight {
             cue: None,
             called_level: 0,
             mate_called: false,
+            lost_at: None,
+            loss_said: false,
             defending: false,
             clear_since: None,
             task: None,
@@ -1777,6 +1784,7 @@ impl Flight {
             && let Some(i) = PROMOTION.iter().filter_map(|&n| self.index(n)).find(|&i| self.members[i].alive)
         {
             let wp = self.members[self.lead].wp_index;
+            self.members[self.lead].loss_said = true; // the new lead's call tells it
             self.lead = i;
             // "The gear up once" is the new lead's to show while it is on the ground (it starts no landing sequence).
             if self.members[i].v.on_ground {
@@ -2066,8 +2074,26 @@ impl Flight {
             self.calls.push((now + mate.skill.reaction_s, Call { from: mate.number, id }));
             self.members[i].mate_called = true;
         }
+        self.call_losses(now);
         self.pairs_take_off(now);
         self.tower_calls(now);
+    }
+
+    /// A wingman lost: its own pilot says it, once; not while the player has a threat, and not at all once it is
+    /// [`LOSS_HELD_S`] old.
+    fn call_losses(&mut self, now: f64) {
+        let busy = self.members.iter().any(|m| !m.ai && m.threat.is_some());
+        for m in self.members.iter_mut().filter(|m| !m.alive && m.ai && !m.loss_said) {
+            let late = now - *m.lost_at.get_or_insert(now) > LOSS_HELD_S;
+            if busy && !late {
+                continue;
+            }
+            m.loss_said = true;
+            if !late {
+                let id = ["down_1", "down_2", "down_3", "down_4"][usize::from(m.number.clamp(1, 4) - 1)];
+                self.calls.push((now, Call { from: m.number, id }));
+            }
+        }
     }
 
     /// A pairs take-off's bookkeeping: each AI jet's time lined up on the runway, and a wingman lined up beside its

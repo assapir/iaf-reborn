@@ -57,6 +57,8 @@ var table: RefCounted
 
 ## Engine object sound (slot 0): the current code and pitch (FUN_004c3e00).
 var engine_code := ""
+## Modern IAF: the jet's own engine loops, the engine rows' sub (airframe.json `engine_sound`), "None" the F-16's.
+var _engine_sub := "None"
 var engine_pitch := 1.0
 var _engine: AudioStreamPlayer3D
 ## A twin's left engine (Modern IAF, the F-15I: st.twin_rpm): its own loop by its own RPM, the engine rules' second
@@ -183,6 +185,8 @@ func _ready() -> void:
 	_f15c = String(Settings.airframe(type_code).get("warnings", "")) == "f15c"
 	_ows = _f15c or bool(Settings.airframe(type_code).get("ows", false))
 	table = SoundTable.load_table()
+	if Settings.core_sound_real():
+		_engine_sub = String(Settings.airframe(type_code).get("engine_sound", "None"))
 	if _ows and (Settings.core_sound_real() or not table.betty_rows.is_empty()):
 		# The F-15I speaks only its own voice warnings (_f15_warnings, TO 1F-15E-1 p. 1-39): none of the game's calls
 		# (Modern IAF, or Extras Real Betty).
@@ -334,6 +338,12 @@ func _engine_only() -> void:
 	_update_3d()
 
 
+## The engine row of `code`: the jet's own, else the one every jet has.
+func _engine_table(code: String) -> Dictionary:
+	var own: Dictionary = table.row(code, _engine_sub)
+	return own if not own.is_empty() else table.row(code)
+
+
 func _update_engine(stage: int, rpm: float, inside: bool, twin := false) -> void:
 	var dt := get_process_delta_time()
 	var playing := (1 if _engine.playing else 0) | (2 if _tail.playing else 0)
@@ -350,7 +360,7 @@ func _update_engine(stage: int, rpm: float, inside: bool, twin := false) -> void
 	if out & 1:
 		# Stage 1 <-> 2: the same burner, no restart.
 		engine_code = code
-		_engine_row = table.row(code)
+		_engine_row = _engine_table(code)
 	elif out & 2:
 		if out & 8:
 			_start_tail()
@@ -360,7 +370,7 @@ func _update_engine(stage: int, rpm: float, inside: bool, twin := false) -> void
 		# cut's tail fades, the burner goes on from where the tail is.
 		engine_code = code
 		_engine.stop()
-		_engine_row = table.row(code)
+		_engine_row = _engine_table(code)
 		var s: AudioStream = table.stream(_engine_row)
 		_engine.stream = _looped(s) if s != null and _engine_row.cyclic else s
 		if s != null:
@@ -402,13 +412,13 @@ func _update_engine2(stage: int, rpm: float, inside: bool) -> void:
 	if out & 2:
 		var code: String = _rules2.code()
 		_engine2.stop()
-		_engine2_row = table.row(code)
+		_engine2_row = _engine_table(code)
 		var s: AudioStream = table.stream(_engine2_row)
 		_engine2.stream = _looped(s) if s != null and _engine2_row.cyclic else s
 		if s != null and code != "SFX_LANDING":
 			_engine2.play()
 	elif out & 1:
-		_engine2_row = table.row(_rules2.code())
+		_engine2_row = _engine_table(_rules2.code())
 	_engine2.pitch_scale = _rules2.pitch()
 	_engine2.set_meta("base_volume", _row_volume(_engine2_row, inside) * _rules2.gain() * TWIN_GAIN)
 
@@ -675,11 +685,11 @@ func play(code: String, sub1 := "None") -> Node:
 ## Modern IAF: a far explosion's boom (an intercept, terrain_view.gd `_intercepted`): the clip of `code` played at
 ## `at` (global) `delay` s later (the sound's way at 343 m/s), `db` fainter and, as the air takes the highs
 ## (IafFx.boom's cut-off `cut` Hz), pitched down to 0.6; out of the distance rule (that floors at its 3 km). Nothing
-## when silenced.
-func far_boom(code: String, at: Vector3, delay: float, db: float, cut: float) -> void:
+## when silenced. `sub`: the row's sub code.
+func far_boom(code: String, at: Vector3, delay: float, db: float, cut: float, sub := "None") -> void:
 	if silenced or table == null:
 		return
-	var r: Dictionary = table.row(code, "None")
+	var r: Dictionary = table.row(code, sub)
 	var s: AudioStream = table.stream(r) if not r.is_empty() else null
 	if s == null:
 		return
@@ -697,9 +707,20 @@ func far_boom(code: String, at: Vector3, delay: float, db: float, cut: float) ->
 	p.top_level = true
 	add_child(p)
 	p.global_position = at
-	played.append("%s/far" % code)
+	played.append("%s/far" % (code if sub == "None" else sub))
 	p.finished.connect(p.queue_free)
 	p.play()
+
+
+## Modern IAF: the row `code` / `sub` heard from the scene point `at` (global) as it happens there: later by the sound's
+## way, fainter with no floor and duller (IafFx.heard, full level to the row's near distance). Nothing 60 dB down.
+func heard(code: String, sub: String, at: Vector3) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if table == null or cam == null:
+		return
+	var h: Vector3 = IafFx.heard(cam.global_position.distance_to(at), float(table.row(code, sub).get("min_d", 50.0)))
+	if h.y > -60.0:
+		far_boom(code, at, h.x, h.y, h.z, sub)
 
 
 ## A plain wav of resource/soundfiles on the phrase channel (FUN_004c5470(file, 0, 1) and every part of a

@@ -1027,6 +1027,7 @@ English is NATO brevity[^brevity]:
 | `mud` | "Kidon 1-2, mud" | "כידון 1-2, נעילה מהקרקע" (ours around נעילה) | NATO MUD, "RWR ground threat displayed with no launch indication" |
 | `defending` | "Kidon 1-2, defending" | "כידון 1-2, בהתחמקות" (ours around מתחמק) | NATO DEFENDING, "in a defensive position and maneuvering with reference to a radar threat"; Hebrew: מתחמק[^mako-102] |
 | `break_left` / `break_right` | "Kidon 1-3, break left!" | none found. Ours: "כידון 1-3, שבירה שמאלה" | NATO BREAK (direction), "an immediate maximum performance turn"; Hebrew open |
+| `down_2` … `down_4` | "Kidon 1-3, I'm hit!" | "כידון 1-3, הופלתי!" (the user's word, 30 December 2026: [radio-terms.md](../modern-iaf/docs/research/radio-terms.md)) | a jet of the flight lost, said once by its own pilot, not while the player has a threat; a lost lead is told by "has the lead" ([sound.md](../modern-iaf/docs/sound.md) §3.3) |
 | `contact` | "Kidon 1-2, contact." | "כידון 1-2, מגע" (the user's pick, A113, 25 Nov 2026) | NATO CONTACT, "sensor information at the stated position"; Hebrew: no IAF source found |
 | split | "Kidon 1, element 3–4, split." | none found. Ours: "כידון 1, זוג 3–4, פיצול" (the pair: זוג) | NATO SPLIT, "flight member is leaving formation to pursue a separate attack"; Hebrew open |
 | regroup | "Kidon 1, element 3–4, rejoin." | "כידון 1, זוג 3–4, הצטרפות" | the four-ship's rejoin term (slice 3's research) |

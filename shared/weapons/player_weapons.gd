@@ -2003,7 +2003,10 @@ func gun_hit_effect(at: Vector3) -> void:
 		_place_sound(host.sounds.play("SFX_SPLASH"), at)
 		return
 	host.effects.explosion(sp, DamageEffects.F_SMALL_FIRE, 1.5, 1.2, g if g != null else sp.y)
-	_place_sound(host.sounds.play("SFX_WEAPON_EXPLODED", "OST_GUNBULLET"), at)
+	if Settings.original_art():
+		_place_sound(host.sounds.play("SFX_WEAPON_EXPLODED", "OST_GUNBULLET"), at)
+	else:
+		host.sounds.heard("SFX_WEAPON_EXPLODED", "BURST_SHELL", host.to_global(sp))
 
 
 # --- homing weapons (class 0x18: 570, 580, 590, 600, 610, 635; docs/weapons.md §5, §11) ---------------
@@ -2070,9 +2073,12 @@ func _release_missile() -> void:
 			radar.lock_stt()
 			semi_active.append(mis)
 	if not mis.has_meta("sim"):
-		_place_sound(
-			host.sounds.play("SFX_AIRCRAFT_FIRED_WEAPON", WEAPON_OST.get(int(w.type), "OST_RADARMISSILE")), mis.p0
-		)
+		if Settings.original_art():
+			_place_sound(
+				host.sounds.play("SFX_AIRCRAFT_FIRED_WEAPON", WEAPON_OST.get(int(w.type), "OST_RADARMISSILE")), mis.p0
+			)
+		else:
+			launch_sound(mis, i)
 		_log_fire(w)
 		_vtrs_release(w, mis)
 	stores.fired(i)
@@ -2116,6 +2122,51 @@ func _release_tv() -> void:
 	stores.fired(i)
 	_push_stores()
 	_update_store_nodes()
+
+
+## Modern IAF: the launch of `mis` from station `i` (-1: none, a site or a team) heard as what it is (sound_rules.rs
+## launch, modern-iaf/docs/sound.md §1.15), its flight loop from the motor's light-off. The own jet's launch stays with
+## the jet (heard inside through its structure), any other's is heard from where it left.
+func launch_sound(mis: RefCounted, i := -1) -> void:
+	if Settings.original_art() or mis.has_meta("sim"):
+		return
+	var owner: Dictionary = mis.get_meta("owner", {})
+	var mine := is_same(owner, _me())
+	var def: Dictionary = Settings.airframe(jet_type if mine else int(owner.get("type_code", -1)))
+	var ejected: bool = (
+		int(mis.weapon.type) in [600, 610]
+		and i in Stores.PYLONS
+		and Stores.LETTERS[i] in String(def.get("ejector_stations", ""))
+	)
+	var l: Array = IafFlightSounds.launch(String(mis.weapon.name), owner.get("shoulder", false), ejected)
+	if mine:
+		host.sounds.play("SFX_AIRCRAFT_FIRED_WEAPON", l[0])
+	else:
+		host.sounds.heard("SFX_ENTITY_FIRED_WEAPON", l[0], host.to_global(to_scene(mis.p0)))
+	var loop = mis.get_meta("sound")
+	if loop != null and l[1] > 0.0:
+		loop.stop()  # (a pause set before a 3-D player's first physics frame is lost)
+		await get_tree().create_timer(l[1], false).timeout
+		if is_instance_valid(loop) and not host.sounds.silenced:
+			loop.play()
+
+
+## The burst of weapon `w` at world point `p`: the original's row `ost`; Modern IAF's by its explosive (sound_rules.rs
+## burst), a rocket's its own.
+func _burst_sound(ost: String, w: Dictionary, p: Vector3) -> void:
+	if Settings.original_art():
+		_place_sound(host.sounds.play("SFX_WEAPON_EXPLODED", ost), p)
+		return
+	var sub: String = ost if ost == "OST_ROCKET" else IafFlightSounds.burst(float(w.power))
+	host.sounds.heard("SFX_WEAPON_EXPLODED", sub, host.to_global(to_scene(p)))
+
+
+## A unit hit at world point `p`: its debris (Modern IAF: with its burst, as late and faint).
+func _hit_sound(p: Vector3) -> void:
+	if Settings.original_art():
+		_place_sound(host.sounds.play("SFX_WEAPON_HIT_TARGET"), p)
+	else:
+		host.sounds.heard("SFX_WEAPON_HIT_TARGET", "None", host.to_global(to_scene(p)))
 
 
 ## One guided weapon (640 / 650) leaves its launcher (FUN_004d5d10 -> FUN_00563f90) toward the aim point; its
@@ -2507,9 +2558,9 @@ func _missile_detonate(mis: RefCounted) -> void:
 		host.effects.explosion(sp, DamageEffects.F_SPLASH | DamageEffects.F_RING, 3.0, 95.0, g if g != null else sp.y)
 	else:
 		host.effects.explosion(sp, DamageEffects.F_FIREBALL | DamageEffects.F_PUFF, 1.0, 5.0, g if g != null else sp.y)
-	_place_sound(host.sounds.play("SFX_WEAPON_EXPLODED", WEAPON_OST.get(int(mis.weapon.type), "OST_HEATMISSILE")), p)
+	_burst_sound(WEAPON_OST.get(int(mis.weapon.type), "OST_HEATMISSILE"), mis.weapon, p)
 	if not hit.is_empty():
-		_place_sound(host.sounds.play("SFX_WEAPON_HIT_TARGET"), p)
+		_hit_sound(p)
 	_missile_remove(mis, owner)
 
 
@@ -3470,9 +3521,9 @@ func _bomb_detonate(bm: Dictionary, p: Vector3) -> void:
 			_log_hit(w, hit)
 	var type := int(w.type)
 	_explosion_effect(p, type, float(w.power))
-	_place_sound(host.sounds.play("SFX_WEAPON_EXPLODED", OST.get(type, "OST_BOMB")), p)
+	_burst_sound(OST.get(type, "OST_BOMB"), w, p)
 	if not hit.is_empty():
-		_place_sound(host.sounds.play("SFX_WEAPON_HIT_TARGET"), p)
+		_hit_sound(p)
 	if bm.node != null:
 		bm.node.queue_free()
 	if bm.sound != null:
@@ -3899,6 +3950,8 @@ func release_decoy(type: int, p0: Vector3, o: Dictionary, key: String, ab: bool,
 	decoys.append(dc)
 	_decoy_by_id[_decoy_id] = dc
 	var ost := "OST_CHAFF" if type == Stores.CHAFF else "OST_FLARE"
+	if type == Stores.CHAFF and not Settings.original_art():
+		ost = "CHAFF"
 	_place_sound(host.sounds.play("SFX_AIRCRAFT_FIRED_WEAPON", ost), p0)
 	_decoy_effect(type, _decoy_id, key, ab, g_load, o)
 	return true

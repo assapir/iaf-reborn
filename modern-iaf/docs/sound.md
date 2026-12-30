@@ -28,8 +28,8 @@ header gives Kokoro's (§5.3). A `voices` run makes only the clips whose input c
 bit-exact and only when its bytes change. Kokoro's output may differ slightly between machines and versions (inferred).
 
 ## 1. The sound set
-One clip per sound code the shared flight code plays (docs/sound.md §3–§5): 29 CC0 recordings from freesound[^fs], one
-clip made from one of them (the afterburner's light-off, §1.2) and 8 computed tones (with the JFS whine, §1.4). Each clip's source, author, licence and cut: [SOURCES.md](../data/sounds/SOURCES.md).
+One clip per sound code the shared flight code plays (docs/sound.md §3–§5): 31 recordings from freesound[^fs] (CC0, the F-15s' three CC BY 4.0), nine
+clips made from them (the afterburner's light-off, §1.2; the launches, bursts and chaff, §1.15) and 8 computed tones (with the JFS whine, §1.4). Each clip's source, author, licence and cut: [SOURCES.md](../data/sounds/SOURCES.md).
 - **Format:** 22050 Hz mono Ogg Vorbis, quality 4 (about 45 kbit/s), named by code
   (`sfx_weapon_exploded_ost_bomb.ogg`); since 3 November 2026 (item E1c), before that 16-bit WAV. `sound_table.gd`
   opens a clip by its extension, and a name "x.wav" the code opens by name (`KCH2.WAV`, `EndWorld.wav`,
@@ -45,10 +45,10 @@ clip made from one of them (the afterburner's light-off, §1.2) and 8 computed t
   a `once` row whose onset is more than 20 ms into the file. Two kinds of `once` clip are left out: `sfx_ab_light`,
   a swell that rises over 0.3 s by design (§1.2), and the speech clips, whose radio chain opens with its key click
   (the radio calls `voc_*` 0.1–0.3 s, Betty's `voc_bbetty_*` 19–34 ms).
-- **Rows** (`soundprop.json`, 114 rows): the columns of docs/sound.md §1 by name (`category` engine / effect /
-  speech, `play` loop / once, `3d`, `min_m` / `max_m`, `volume_in` / `volume_out`, `channel`). The weapon sub codes
-  share clips by kind: every missile one launch, flight loop and explosion; every bomb one release, fall loop and
-  explosion. `SFX_DRY_THRUST` and `SFX_AFTERBURNER_THRUST` (AB stages 1 and 2) share the AB loop, which the sim plays at
+- **Rows** (`soundprop.json`): the columns of docs/sound.md §1 by name (`category` engine / effect /
+  speech, `play` loop / once, `3d`, `min_m` / `max_m`, `volume_in` / `volume_out`, `channel`). The launches,
+  the bursts and the chaff have sub codes of their own (§1.15), the F-15s' engine loops the sub `F15` (§1.16). The 1998
+  weapon sub codes (`OST_…`) share clips by kind; the original game's "Extra sounds" plays those rows. `SFX_DRY_THRUST` and `SFX_AFTERBURNER_THRUST` (AB stages 1 and 2) share the AB loop, which the sim plays at
   its own pitch (§1.2); `SFX_AB_LIGHT` is the sim's own row for the light-off, `SFX_JFS` for the JFS whine (§1.4). Our values (inferred): the engine at 0.6
   in the cockpit, the gear and flaps at 0.75, explosions heard to 3 km.
 - **By name** (`soundprop.json` `by_name`): the files the shared code opens by name, not by code: `cock_g_02.wav`
@@ -74,7 +74,7 @@ original's clips of the same codes were measured for level only: ours are mostly
 | `sfx_aircraft_fired_weapon_ost_bomb` | 0.38 | -14.4 | -1.3 | a metal clonk as the rack release |
 | `sfx_aircraft_fired_weapon_ost_flare` | 0.72 | -14.0 | -4.5 | a vintage flare gun; the shells falling to the floor may be in the cut |
 | `sfx_aircraft_fired_weapon_ost_gunbullet` | 1.09 | -12.0 | -2.9 | M61A2 burst loop at 100 rounds a second (§1.5): check for a rhythm break at the seam |
-| `sfx_aircraft_fired_weapon_ost_heatmissile` | 3.00 | -13.3 | -1.1 | a ground anti-tank launch standing in for an air-launched missile |
+| `sfx_aircraft_fired_weapon_ost_heatmissile` | 3.00 | -13.3 | -1.1 | a ground anti-tank launch (§1.15) |
 | `sfx_button` | 0.26 | -20.0 | -2.5 | a guitar-pedal toggle; longer than the original's 30 ms click |
 | `sfx_door_close` | 4.25 | -18.0 | -2.7 | cut by the loudness envelope only; check the lock thump is in it |
 | `sfx_door_open` | 3.71 | -18.0 | -4.2 | the canopy motor's second run (§1.7; USC vintage optical recording, noisy) |
@@ -84,6 +84,8 @@ original's clips of the same codes were measured for level only: ours are mostly
 | `sfx_fire_extinguisher` | 1.19 | -17.2 | -1.2 | one burst of a real extinguisher |
 | `sfx_flaps` | 2.50 | -14.0 | -2.2 | 3 dB quieter than the original's; a steady motor, cut at 2.5 s with a fade |
 | `sfx_jfs` | 1.00 | -20.0 | -9.0 | our JFS whine (§1.4): check it does not sound like an organ |
+| `sfx_afterburner_thrust_f15` | 3.00 | -8.9 | 0.0 | the F-15s' burner (§1.16): check the highs are not harsh from outside |
+| `sfx_start_engine_f15` | 6.00 | -13.8 | -3.3 | F-15s' idle (§1.16): check no ramp hum is left, and its pitch at 1.3 |
 | `sfx_jfs_f15` | 3.00 | -20.0 | -7.9 | an F-15's JFS running free on the ramp (§1.4), looped |
 | `sfx_ir_lock` | 1.00 | -16.0 | -14.5 | our lock tone |
 | `sfx_ir_seek` | 1.00 | -18.0 | -15.4 | our growl; compare with a real AIM-9 tone |
@@ -450,6 +452,58 @@ the driver's thread, which has ended, reads it.
 Test: `modern-iaf/tests/test_sound_device.gd` raises the driver's errors during a loading and stops the mix;
 `test_start_watch.gd` raises one in a flight's real loading.
 
+### 1.15 The launches, the bursts and the chaff
+Each kind of launch and burst has its own clip. The rule that picks it is `iaf_flight::sound_rules` (`launch`, `burst`);
+`player_weapons.gd` (`launch_sound`, `_burst_sound`) plays it for every jet, site and team. The clips are made by
+`sounds.py` (`rail`, `ejector`, `cold`, `shoulder`, `large`, `small`, `shell`, `chaff`) from recordings the sim already
+has and computed parts (thumps, noise). They are measured, not heard.
+
+| clip | played for | what is in it | s | vrms dB |
+|---|---|---|---|---|
+| `sfx_launch_rail` | a missile off a rail; a site's hot launch (Tamir, the Arrows, Stunner) | the motor's crack, its roar and hiss tearing away | 1.80 | -14.0 |
+| `sfx_launch_eject` | a radar missile off a station in the jet's `ejector_stations`: the F-15s' fuselage, the F-35I's bays | the ejector's knock, the motor 0.45 s later | 2.30 | -14.8 |
+| `sfx_launch_cold` | the S-300's 48N6E2, the Tor's 9M331 | the catapult's thump and gas, the motor 1 s later | 6.00 | -12.9 |
+| `sfx_launch_shoulder` | a shoulder-fired team's missile | the tube's pop, the motor 0.35 s later | 2.20 | -15.2 |
+| `sfx_burst_large` | a bomb of the 1,000 lb class and up (the record's `power` 8,000 or more) | two blasts played lower and longer, the ground's rumble | 5.00 | -10.0 |
+| `sfx_burst_small` | a smaller bomb, a missile | a hard crack on a short blast | 1.06 | -12.7 |
+| `sfx_burst_shell` | a cannon or anti-aircraft round | a snap on metal | 0.34 | -14.0 |
+| `sfx_chaff` | a chaff cartridge | a dull knock and a rush of air | 0.41 | -18.2 |
+
+- **The sources.** The cold launch's order (thrown out, then lit) is sourced in
+  [real-weapons.md](../../docs/real-weapons.md) §2.7; every time and level is inferred. A missile's flight loop starts
+  when its motor lights.
+- **The AIM-120 on the F-16s** leaves a wing rail, so it sounds as a rail launch; so does the MiG-29's R-27R (inferred).
+- **The own jet's launch** is heard at its row's level through the weapons' path (§1.9) and stays with the jet.
+- **Distance.** Every other launch, every burst, hit and destroyed unit is played by `flight_sounds.gd` `heard`: later by
+  the sound's way at 343 m/s, at full level to the row's `min_m` and 6 dB fainter for each doubling after it, duller with
+  the distance (`iaf_avionics::fx::heard`, the far boom's rule); nothing below −60 dB. Its level is the one at the
+  moment of the event.
+- **An anti-tank missile** keeps the recording of an anti-tank launch (`sfx_aircraft_fired_weapon_ost_heatmissile`,
+  sub codes `OST_…`); nothing in Modern IAF fires one.
+- The original game plays none of this (`Settings.original_art()`).
+
+Tests: `sound_rules.rs` `launches_and_bursts_have_their_own_sounds`, `fx.rs`, `tests/test_sound_onsets.py`,
+`modern-iaf/tests/test_launch_sounds.gd`.
+
+### 1.16 The F-15s' engines, and the F-35I's
+The F-15I and the F-15C play engine loops of F-15 recordings: the rows' sub `F15`, chosen by the airframe's
+`engine_sound`. Every other jet plays the F-16's.
+- **The dry loop** (`sfx_start_engine_f15`): F-15s idling on the ramp[^f15idle], 290–296 s. The recording has the engines'
+  2,740 Hz whine and a 118 Hz hum (a ground machine's, inferred). `ramp_idle` cuts below 150 Hz and lifts 150 Hz to 1 kHz
+  by 12 dB, so the loop is as loud as the F-16's through the cockpit's low-pass (−26.8 against −28.1 dB at idle, −29.7
+  against −31.1 dB at military).
+- **The burner** (`sfx_afterburner_thrust_f15`): an F-15 closing on its take-off with the burner lit[^f15ab], 27.6–30.6 s,
+  flattened. Its power below 150 Hz / 150–1500 Hz / above 1.5 kHz is about −11 / −2 / −8 dB, near the hush house's
+  −13 / −1 / −9 dB (§1.2). Through the cockpit's low-pass it is about 2 dB under the F-16's.
+- **Which engine:** the recordist names the jets (F-15s of an Air National Guard base), not the engine; every F-15A to D
+  has the F100 (inferred for these jets). The F-15I's F100-PW-229 is a later version of it.
+- **The F-35I is open.** Searched on 30 December 2026: freesound ("F-35", "F35 jet", "F-15 jet", "F15 engine", "F100 engine
+  jet"), Wikimedia Commons (no sound file; its video search gave no result) and the web (F135 runs in a hush house: photos
+  and articles only). Openly licensed F-35 recordings exist, none fit for a loop: an F-35A's low
+  flyby[^f35fly] and a four-ship's flyover[^f35four] (power setting unnamed, the pitch falling through the pass), jets
+  high up[^f35high], and an F-35B's vertical landing[^f35b] (the lift fan is heard, 1.8 % of its samples clipped). None
+  has the idle.
+
 ## 2. Earlier voice chains (2–8 November 2026, replaced)
 E1b (2 November) and E1c (3–8 November) made the voices with Piper text to speech and its `radio_voice.py`
 (removed on 9 November; in the history). The user's verdict of 3 November on them: Betty was not intense like the real
@@ -670,6 +724,12 @@ November 2026, "it say male, not mile"; nikud does not help, the G2P ignores it)
 בינגו (bˈinɡo), ג'וקר (dʒˈokeʁ), רוג'ר (ʁˈodʒeʁ), כידון (kidˈon). The digits keep the G2P's formal
 stress (χamˈeʃ, ʃalˈoʃ).
 
+A word the G2P reads right in some lines and wrong in others is written with nikud in the wrong lines only, and
+`he.ipa` gives that spelling's reading, so the other lines' clips stay as they are: גֹּבַהּ (ɡˈova), שֶׁבַע (ʃˈeva),
+בַּקָּשַׁת (bakaʃˈat). A lesson's words keep their plain spelling on the screen; a `he.terms` row swaps them for the
+voice ("הלילה נפיל", נַפִּיל, napˈil). A hard or soft פ, ב or כ is decided by the word's meaning in its sentence:
+נפיל and ונפיל, "shoot down", have a hard p.
+
 **The clips**: `iaf-sim voices --he` says each line in every voice its role takes across the casts, through the
 English clip's own chain (§5.2: `radio`, `phrase` or `helmet`), into `modern-iaf/data/sounds/he/<voice>/<file>`, the
 English clip's file name. A head or a runway that the English cuts from a sentence (§3) is said on its own in Hebrew:
@@ -683,9 +743,9 @@ callsign particles (Kidon 5–8's, כידון חמש to כידון שמונה, f
 2026). A clip's
 Hebrew role is its `voice`, or its `role_he` where the two differ (none since 25 November 2026: the friendly-fire calls
 are the wingman's in both languages, and "Eject, eject, eject!", which plays when the player is hit, is the player's).
-1354 clips (the tower's and the boom operator's 167 lines × 2 voices, the AWACS's 199 × 2,
-the player's calls, readbacks, requests to the AWACS and the ejection 131 × 2, the wingmen's 60 × 6), as Ogg Vorbis,
-committed: the setup only copies them.
+1456 clips (the tower's and the boom operator's 167 lines × 2 voices, the AWACS's 222 × 2, the player's calls,
+readbacks, requests to the AWACS and the ejection 134 × 2, the WSO's 22 × 2, the wingmen's 60 × 6, a lost jet's 3 × 2),
+as Ogg Vorbis, committed: the setup only copies them.
 
 **The instructor** (since 3 December 2026; the user asked "how complictaed it to generate the instractor also in
 hebrew?" and, after the plan, "so lets do it"): with the game in Hebrew the instructor's calls
@@ -804,6 +864,42 @@ voice of `role` said by member `who` in this flight's cast (`cast()`):
 AWACS, another flight's friendly-fire call, the ejection) in both languages for both picks and checks that each
 speaker keeps one voice, that the player's has the gender picked and that no wingman takes it.
 
+### 3.3 The 1998 radio reports
+The 1998 radio reports five events in phrases the sim has no words for (docs/radio.md §1). Each is covered another way:
+
+| event | in the sim |
+|---|---|
+| a jet passes a waypoint | no words: the wingmen fly the lead's route in formation, so a report would come from every jet at every point |
+| a jet airborne | no words: the player says "airborne" in a Scramble, the wingmen say "in position" |
+| a jet landed | the tower: "cleared to land", then "welcome back, taxi to parking" |
+| a jet crashed or shot down | "Kidon 1-3, I'm hit!", its own pilot: the flight's call `down_3` |
+| the player ejected | "Eject, eject, eject!" before it; the ejection ends the sortie and its radio |
+
+**A jet of the flight lost** (`iaf_ai::flight` `call_losses`): its own pilot says it once, as the jet is lost, ahead
+of the routine calls waiting. The call waits while the player has a lock or a missile on the jet, and is dropped after
+15 s. A lost lead is told by the new lead's "has the lead". Hebrew: "כידון 1-3, הופלתי!"
+([radio-terms.md](research/radio-terms.md)).
+- **One clip a jet** (`flt_wng_down_2` to `_4`): the callsign and the words, clipped and cold, said once (the user's pick
+  of two deliveries, 30 December 2026). No alarm, no breath, no cut transmission.
+- **The voices.** English: `am_eric`, every wingman's voice. Hebrew: `david` or `jonathan`, the two voices the user heard
+  and picked the delivery in. A cast's `lost` row names the voice for each wingman: the wingman's own where it is one of
+  the two; else `david`, or `jonathan` in a flight where `david` flies as another wingman. So a woman's or `ariel`'s
+  call of being hit is said in another voice than the wingman's others; the callsign tells who it is.
+- **The takes** (`voices.json` `takes`, by voice): the callsign and "הופלתי" are two takes in Hebrew, one in English. Each
+  has its `seed` (the same speech every time), its engine `speed`, where it ends (`end`, seconds), its `stretch` and its
+  `semitones`, the formants kept. The numbers bring the callsign to about 0.8 of the voice's routine callsign's length and
+  the pitch to about a semitone over the voice's normal one or less.
+- **The mode `hit`** (`CLIPPED`, `HIT`): the pauses and closures cut to 0.05 s (0.07 s between the English words), the takes
+  0.075 s apart, the syllables brought near one loudness, the consonants' attacks raised; then the radio chain (§5.2)
+  overdriven and 2 dB louder. Inferred values.
+- **Tested and dropped** (30 December 2026, the user: "all sound like they are crying"): the pitch 4 to 14 semitones
+  higher, vowels drawn to 0.3 s, a rise and fall drawn into each word, a rasp, breaths, a cockpit alarm, the
+  transmission cut off.
+- **The quiet after it.** The radio's closing key ends in 1 s of quiet (§5.2), over the WSO's 0.5 s.
+
+Tests: `crates/iaf-ai/tests/four_ship.rs`, `modern-iaf/tests/test_radio_calls.gd` (a clip in both languages, in the
+cast's voice), `sim_voices.rs` `a_lost_jets_call_has_its_takes_and_voices`, `a_clipped_call_has_short_pauses`.
+
 ## 4. Keys
 `data/keys.json` holds 289 records (indices 0–288): the 117 of docs/controls.md §3 and our own after them, each
 with our own English and Hebrew labels, the default key as text ("Ctrl + Q"), the laptop map's key (`laptop`), the
@@ -917,7 +1013,7 @@ hiss.
 Kokoro runs only where the clips are made, never at the player's setup: the clips ship in the repository.
 - **Setup** (once, outside the repo): `python3 -m venv --system-site-packages VENV`, then `VENV/bin/pip install
   "kokoro>=0.9.4" scipy num2words spacy phonemizer-fork espeakng-loader`, the system packages `espeak-ng` and ffmpeg
-  with libvorbis and rubberband. The model and voice packs download from Hugging Face into its cache on the first run
+  with libvorbis and rubberband, and the `rubberband` command (version 3 or later, for the clips with `takes`, §3.3). The model and voice packs download from Hugging Face into its cache on the first run
   (about 330 MB); spaCy downloads `en_core_web_sm`.
 - **Licences**, checked on the model card and repository[^kokoro] on 9 November 2026: the model is Apache-2.0; the
   voice packs (`voices/*.pt`) are files of the same repository, which declares Apache-2.0 and gives them no other
@@ -964,8 +1060,8 @@ A run (`voices` or `voices --he`) makes a clip only when it is due. `modern-iaf/
 the clips, records each clip's file (under `modern-iaf/data/sounds/`) and its key. The key is a hash of everything
 that shapes the clip:
 - the line said: the English text, or the Hebrew text with the IPA of its words (`he.ipa`, `he.ipa_f`);
-- the voice and its speed;
-- the chain (`mode`) with its settings (`BETTY`, `RADIO`, `HELMET` or `KEY`), the limit, the Ogg quality and the
+- the voice, its speed and its `semitones`, or the clip's `takes` in that voice (§3.3);
+- the chain (`mode`) with its settings (`BETTY`, `RADIO`, `HELMET`, `CLIPPED` with `HIT`, or `KEY`), the limit, the Ogg quality and the
   sample rate; `cut` and `repeat`;
 - the silence after the clip (an instructor's intercom call: 1 s);
 - the speech engine and its model (`KOKORO_MODEL`, `BLUE_MODEL`) and the chain code's revision (`CHAIN`), all in
@@ -999,16 +1095,18 @@ music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md)
   and gap (§5.1; the clips on the approval page, item A5).
 - Loops as Ogg Vorbis: a looped ogg may click at its seam where the WAV did not (listen to the engine, the gun and the
   air-brake wind).
-- The waypoint and flight-report phrases (`radio.gd`'s other templates have no particles yet, so they are silent).
+- The 1998 waypoint and flight reports (`radio.gd`'s other templates) are silent on purpose: §3.3.
   The wingman commands and the flight's calls are voiced ([ai-plan.md](ai-plan.md) F5), and so are the
   AWACS's contact calls ([ews.md](ews.md) §7).
 - The cockpit sound model (§1.9): the canopy's real transmission loss, the helmet in flight, the air-conditioning
   hiss, and the user's listening.
 - The core sounds (§1.3–§1.8): the cockpit's idle-to-military step, the wind's real spectrum, the gun's spin-up, a
   real canopy's run time, the gear and flaps clips against a real F-16, the F-35I's own IPP.
-- One engine sound set for all three jets (one clip per code in the shared table).
+- The F-35I's engine loops are the F-16's: no usable F135 recording was found (§1.16).
+- The launches, bursts, chaff and F-15 loops (§1.15, §1.16) by ear, and the calls of a lost Kidon 1-2 and 1-4 (§3.3;
+  the user heard 1-3's): measured, not heard.
 - The afterburner (§1.2): the light-off delay after the detent, the level in the cockpit, a comparison with
-  FlightGear's F-16 sounds, and the F-35I's F135, which shares the F-16's burner.
+  FlightGear's F-16 sounds.
 
 ## 8. Checks
 - `cargo test -p iaf-tools --lib sim::`: every row's clip and every particle's clip exists and is a 22050 Hz mono
@@ -1042,6 +1140,12 @@ music, FluidR3_GM); their human copy is [docs/credits.md](../../docs/credits.md)
 | radio (eject, friendly fire, map edge) | 5 | −20.3 … −18.6 LUFS | ≤ −1.8 dBTP |
 
 [^fs]: Freesound, each sound's page linked in SOURCES.md; CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+[^f15idle]: daveincamas, "PracticeScramble.WAV", freesound, CC BY 4.0: https://freesound.org/people/daveincamas/sounds/221667/
+[^f15ab]: daveincamas, "AnotherPairOfF-15s-SecondWithAfterburner.WAV" ("The second one was using his afterburner which he shut off when he was right in front of us"), freesound, CC BY 4.0: https://freesound.org/people/daveincamas/sounds/221666/
+[^f35fly]: johnnythesalesman, "F35 Jet Low-Flyby.mp3", freesound, CC BY 3.0 (measured only): https://freesound.org/people/johnnythesalesman/sounds/431473/
+[^f35four]: dwightsabeast, "Slow-Jet-Flover.wav", freesound, CC BY 3.0 (measured only): https://freesound.org/people/dwightsabeast/sounds/515947/
+[^f35high]: klankbeeld, "high altitude Lockheed Martin F35 fighter jets", freesound, CC BY 4.0 (measured only): https://freesound.org/people/klankbeeld/sounds/860170/
+[^f35b]: qubodup, "F-35B Jet Vertical Landing.flac", freesound, CC0 1.0 (measured only): https://freesound.org/people/qubodup/sounds/162439/
 [^hush]: "F-16 Engine run with afterburner in hush house", YouTube (reference only): https://www.youtube.com/watch?v=IYQT__FP5_w
 [^osh]: "F-16 Fighting Falcon Afterburner Takeoff at Oshkosh 2021", YouTube (reference only): https://www.youtube.com/watch?v=itiPxCPupiA
 [^rr1]: Rudmer_Rotteveel, "2 Royal Dutch Airforce F-16 Fighting Falcons flyby", freesound, CC0 1.0: https://freesound.org/people/Rudmer_Rotteveel/sounds/343746/

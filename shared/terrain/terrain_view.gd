@@ -2358,7 +2358,11 @@ func _class_explosion(ent: Dictionary) -> Vector3:
 		effects.explosion(
 			pos, e.flags, e.scale, e.duration, g, maxf(ent.size, 3.0), aircraft if ent.player else ent.node
 		)
-		if not (ent.player and crashed):
+		if not Settings.original_art():
+			# Modern IAF: heard as late and faint as it is far; an intercept has its own boom (_intercepted).
+			if not (ent.player and crashed) and not ent.has("intercepted"):
+				sounds.heard("SFX_AIRCRAFT_EXPLODED", "None", to_global(pos))
+		elif not (ent.player and crashed):
 			var p = sounds.play("SFX_AIRCRAFT_EXPLODED")
 			if p is Node3D:
 				p.top_level = true

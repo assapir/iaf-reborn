@@ -1150,11 +1150,12 @@ func hold_calls(on: bool) -> void:
 
 
 ## Ours (Modern IAF): the flight AI's call `id` from jet `from` (IafAi.step) said and subtitled: "Kidon 1-2." (ack),
-## "Kidon 1-2, unable", "Kidon 1-3 has the lead", "Kidon 1-2, six point two" (an ops check's fuel state, `fuel_kg` in
-## thousands of pounds); a break is called to the element mate (#2 calls "Kidon 1-1, break left" when a missile flies
-## at #1). The tower's landing calls to the jet at `at` (world): "Kidon 1-2, cleared to land runway 25 left" on its
-## turn to final (tower_land), "Kidon 1-2, welcome back, taxi to parking" after its roll (tower_park), from the
-## talking tower in range, each answered with the callsign (docs/ai.md §8.7).
+## "Kidon 1-2, unable", "Kidon 1-3 has the lead", "Kidon 1-3, I'm hit!" (the lost pilot's own, id down_3),
+## "Kidon 1-2, six point two" (an ops check's fuel state, `fuel_kg` in thousands of pounds); a break is called to the
+## element mate (#2 calls "Kidon 1-1, break left" when a missile flies at #1). The tower's landing calls to the jet at
+## `at` (world): "Kidon 1-2, cleared to land runway 25 left" on its turn to final (tower_land), "Kidon 1-2, welcome
+## back, taxi to parking" after its roll (tower_park), from the talking tower in range, each answered with the callsign
+## (docs/ai.md §8.7).
 func flight_call(from: int, id: String, fuel_kg := 0.0, at := Vector3.INF) -> void:
 	if _holding:
 		_held.append([from, id, fuel_kg, at])
@@ -1181,6 +1182,9 @@ func flight_call(from: int, id: String, fuel_kg := 0.0, at := Vector3.INF) -> vo
 				parts.append("WNG_D" + ch)
 			parts.append("WNG_D%d" % (tenths % 10))
 			say("WNG_FUEL" if whole.length() == 1 else "WNG_FUEL2", parts)
+		_ when id.begins_with("down_"):
+			# A jet of the flight lost, said by its own pilot (the voice: sound.md §3.3), one clip; ahead of the routine calls.
+			say("WNG_LOSS", ["WNG_" + id.to_upper()], [], true, "", true)
 		_ when id.begins_with("lead_"):
 			# An AI lead's order to its flight (IafAi.lead_order, the player its wingman): "Kidon 1, tac right".
 			say("LEAD_CALL", ["WNG_KIDON1", "WNG_L_" + id.trim_prefix("lead_").to_upper()])

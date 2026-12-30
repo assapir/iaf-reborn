@@ -5,7 +5,7 @@ Reads a JSON list on stdin, [{"text": "<Hebrew>", "voice": "david", "speed": 1.0
 "out": "/abs/raw.wav"}, ...], and writes each line's speech as a 24000 Hz mono 32-bit float WAV (BlueTTS speaks at
 44100 Hz; ffmpeg resamples), with no other processing: the radio chain, the trim and the level are iaf-sim's, as for
 Kokoro (kokoro_tts.py). `ipa` replaces the G2P's reading of those words (voices.json `he.ipa`). Prints a JSON list on
-stdout, one {"out", "split": null} per line. Each line starts from the same seed, so a run repeats.
+stdout, one {"out", "split": null} per line. Each line starts from the same seed, or its own `seed`, so a run repeats.
 
 Setup (once, outside the repo; modern-iaf/docs/research/hebrew-voices.md §6 lists each file with its licence):
     a folder named by IAF_BLUE_DIR (required) holding src/BlueTTS (github.com/maxmelichov/BlueTTS, git 91b1789),
@@ -63,7 +63,7 @@ def main():
         v = line["voice"]
         if v not in styles:
             styles[v] = load_voice_style([f"{E}/models/bluev3/voices/{v}.json"])
-        np.random.seed(SEED)
+        np.random.seed(SEED if line.get("seed") is None else line["seed"])
         x, sr = tts.synthesize(ipa(g2p, line["text"], line.get("ipa") or {}), lang="he", style=styles[v],
                                speed=float(os.environ.get("IAF_BLUE_SPEED", line["speed"])), text_is_phonemes=True)
         raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",

@@ -196,8 +196,11 @@ pub fn pulse(t: f64, light_s: f64) -> f64 {
 /// full level (the explosions' 3 km, `sound.md`), then 6 dB fainter per doubling; the air takes the highs with the
 /// distance (inferred: 8 kHz at 1 km, 400 Hz at 20 km).
 pub fn boom(dist: f64, kg: f64) -> [f64; 3] {
-    let k = (kg.max(1.0) / 89.0).cbrt();
-    let near = 3000.0 * k;
+    heard(dist, 3000.0 * (kg.max(1.0) / 89.0).cbrt())
+}
+
+/// A sound `dist` m away that keeps its full level to `near` m, as [`boom`].
+pub fn heard(dist: f64, near: f64) -> [f64; 3] {
     let db = if dist <= near { 0.0 } else { -20.0 * (dist / near).log10() };
     let cut = (8000.0 * (1000.0 / dist.max(1000.0))).max(400.0);
     [dist.max(0.0) / SOUND_SPEED, db, cut]
@@ -275,6 +278,9 @@ mod tests {
         assert!((delay - 50.0).abs() < 1e-9);
         assert!(db < -5.0 && cut < 1000.0);
         assert_eq!(boom(500.0, 50.0)[1], 0.0);
+        // A launch 5 km off (its row's full level to 50 m): 14.6 s late, 40 dB down.
+        let [delay, db, _] = heard(5000.0, 50.0);
+        assert!((delay - 14.6).abs() < 0.1 && (db + 40.0).abs() < 0.01, "{delay} {db}");
         assert!(pulse(0.0, 0.5) == 1.0 && pulse(0.6, 0.5) == 0.0);
     }
 }

@@ -2220,7 +2220,7 @@
       "voice": "pilot",
       "say": "[Kidon](/kidˈOn/) seven.",
       "mode": "helmet",
-      "say_he": "כידון שבע."
+      "say_he": "כידון שֶׁבַע."
     },
     {
       "file": "plt_kidon8.ogg",
@@ -4768,6 +4768,72 @@
       "say_he": "בהובלה."
     },
     {
+      "file": "flt_wng_down_2.ogg",
+      "voice": "wingman",
+      "role_he": "lost",
+      "say": "[Kidon](/kidˈOn/) one-two. I'm hit.",
+      "say_he": "כידון אחד שתיים, הופלתי.",
+      "mode": "hit",
+      "takes": {
+        "am_eric": [
+          {"say": "[Kidon](/kidˈOn/) one-two. I'm hit.", "speed": 1.35, "seed": 0, "pause": 0.07, "end": 0.975, "stretch": 1.0, "semitones": -1.45}
+        ],
+        "david": [
+          {"say": "כידון אחד שתיים,", "speed": 1.2, "seed": 2, "end": 0.995, "stretch": 0.913, "semitones": 0.17},
+          {"say": "הופלתי.", "speed": 1.1, "seed": 6, "end": 0.615, "stretch": 0.75, "semitones": 1.85}
+        ],
+        "jonathan": [
+          {"say": "כידון אחד שתיים,", "speed": 1.2, "seed": 2, "end": 1.03, "stretch": 0.944, "semitones": -2.15},
+          {"say": "הופלתי.", "speed": 1.1, "seed": 0, "end": 0.63, "stretch": 0.737, "semitones": 0.7}
+        ]
+      },
+      "note": "a jet of the flight lost, said by its own pilot, clipped and cold (sound.md §3.3); the user's pick, version 1 of round three (30 Dec 2026); Hebrew: the user's word (A282); English ours (radio-terms.md, tenth search)"
+    },
+    {
+      "file": "flt_wng_down_3.ogg",
+      "voice": "wingman",
+      "role_he": "lost",
+      "say": "[Kidon](/kidˈOn/) one-three. I'm hit.",
+      "say_he": "כידון אחד שלוש, הופלתי.",
+      "mode": "hit",
+      "takes": {
+        "am_eric": [
+          {"say": "[Kidon](/kidˈOn/) one-three. I'm hit.", "speed": 1.35, "seed": 0, "pause": 0.07, "end": 0.945, "stretch": 1.0, "semitones": -1.18}
+        ],
+        "david": [
+          {"say": "כידון אחד שלוש,", "speed": 1.2, "seed": 0, "end": 1.06, "stretch": 0.964, "semitones": -1.25},
+          {"say": "הופלתי.", "speed": 1.1, "seed": 6, "end": 0.615, "stretch": 0.75, "semitones": 1.85}
+        ],
+        "jonathan": [
+          {"say": "כידון אחד שלוש,", "speed": 1.2, "seed": 10, "end": 0.985, "stretch": 0.84, "semitones": 0.19},
+          {"say": "הופלתי.", "speed": 1.1, "seed": 0, "end": 0.63, "stretch": 0.737, "semitones": 0.7}
+        ]
+      },
+      "note": "a jet of the flight lost, said by its own pilot, clipped and cold (sound.md §3.3); the user's pick, version 1 of round three (30 Dec 2026); Hebrew: the user's word (A282); English ours (radio-terms.md, tenth search)"
+    },
+    {
+      "file": "flt_wng_down_4.ogg",
+      "voice": "wingman",
+      "role_he": "lost",
+      "say": "[Kidon](/kidˈOn/) one-four. I'm hit.",
+      "say_he": "כידון אחד ארבע, הופלתי.",
+      "mode": "hit",
+      "takes": {
+        "am_eric": [
+          {"say": "[Kidon](/kidˈOn/) one-four. I'm hit.", "speed": 1.35, "seed": 0, "pause": 0.07, "end": 1.005, "stretch": 1.0, "semitones": -0.53}
+        ],
+        "david": [
+          {"say": "כידון אחד ארבע,", "speed": 1.2, "seed": 0, "end": 0.975, "stretch": 0.9, "semitones": 0.5},
+          {"say": "הופלתי.", "speed": 1.1, "seed": 6, "end": 0.615, "stretch": 0.75, "semitones": 1.85}
+        ],
+        "jonathan": [
+          {"say": "כידון אחד ארבע,", "speed": 1.2, "seed": 8, "end": 0.935, "stretch": 0.795, "semitones": 1.78},
+          {"say": "הופלתי.", "speed": 1.1, "seed": 0, "end": 0.63, "stretch": 0.737, "semitones": 0.7}
+        ]
+      },
+      "note": "a jet of the flight lost, said by its own pilot, clipped and cold (sound.md §3.3); the user's pick, version 1 of round three (30 Dec 2026); Hebrew: the user's word (A282); English ours (radio-terms.md, tenth search)"
+    },
+    {
       "file": "flt_wng_point.ogg",
       "voice": "wingman",
       "say": "point",
@@ -6199,7 +6265,7 @@
       "voice": "awacs",
       "say": "one thousand",
       "mode": "particle",
-      "say_he": "גובה אלף",
+      "say_he": "גֹּבַהּ אלף",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6207,7 +6273,7 @@
       "voice": "awacs",
       "say": "two thousand",
       "mode": "particle",
-      "say_he": "גובה אלפיים",
+      "say_he": "גֹּבַהּ אלפיים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6223,7 +6289,7 @@
       "voice": "awacs",
       "say": "four thousand",
       "mode": "particle",
-      "say_he": "גובה ארבעת אלפים",
+      "say_he": "גֹּבַהּ ארבעת אלפים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6231,7 +6297,7 @@
       "voice": "awacs",
       "say": "five thousand",
       "mode": "particle",
-      "say_he": "גובה חמשת אלפים",
+      "say_he": "גֹּבַהּ חמשת אלפים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6239,7 +6305,7 @@
       "voice": "awacs",
       "say": "six thousand",
       "mode": "particle",
-      "say_he": "גובה ששת אלפים",
+      "say_he": "גֹּבַהּ ששת אלפים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6247,7 +6313,7 @@
       "voice": "awacs",
       "say": "seven thousand",
       "mode": "particle",
-      "say_he": "גובה שבעת אלפים",
+      "say_he": "גֹּבַהּ שבעת אלפים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6255,7 +6321,7 @@
       "voice": "awacs",
       "say": "eight thousand",
       "mode": "particle",
-      "say_he": "גובה שמונת אלפים",
+      "say_he": "גֹּבַהּ שמונת אלפים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6263,7 +6329,7 @@
       "voice": "awacs",
       "say": "nine thousand",
       "mode": "particle",
-      "say_he": "גובה תשעת אלפים",
+      "say_he": "גֹּבַהּ תשעת אלפים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6271,7 +6337,7 @@
       "voice": "awacs",
       "say": "ten thousand",
       "mode": "particle",
-      "say_he": "גובה עשרת אלפים",
+      "say_he": "גֹּבַהּ עשרת אלפים",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6279,7 +6345,7 @@
       "voice": "awacs",
       "say": "fifteen thousand",
       "mode": "particle",
-      "say_he": "גובה חמישה עשר אלף",
+      "say_he": "גֹּבַהּ חמישה עשר אלף",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6287,7 +6353,7 @@
       "voice": "awacs",
       "say": "twenty thousand",
       "mode": "particle",
-      "say_he": "גובה עשרים אלף",
+      "say_he": "גֹּבַהּ עשרים אלף",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6295,7 +6361,7 @@
       "voice": "awacs",
       "say": "twenty-five thousand",
       "mode": "particle",
-      "say_he": "גובה עשרים וחמישה אלף",
+      "say_he": "גֹּבַהּ עשרים וחמישה אלף",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6319,7 +6385,7 @@
       "voice": "awacs",
       "say": "forty thousand",
       "mode": "particle",
-      "say_he": "גובה ארבעים אלף",
+      "say_he": "גֹּבַהּ ארבעים אלף",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6327,7 +6393,7 @@
       "voice": "awacs",
       "say": "forty-five thousand",
       "mode": "particle",
-      "say_he": "גובה ארבעים וחמישה אלף",
+      "say_he": "גֹּבַהּ ארבעים וחמישה אלף",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6335,7 +6401,7 @@
       "voice": "awacs",
       "say": "fifty thousand",
       "mode": "particle",
-      "say_he": "גובה חמישים אלף",
+      "say_he": "גֹּבַהּ חמישים אלף",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6860,7 +6926,7 @@
       "voice": "pilot",
       "say": "Request vector to target.",
       "mode": "helmet",
-      "say_he": "בקשת כיוון למטרה.",
+      "say_he": "בַּקָּשַׁת כיוון למטרה.",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -6890,7 +6956,7 @@
       "voice": "pilot",
       "say": "Request vector to tanker.",
       "mode": "helmet",
-      "say_he": "בקשת כיוון למטוס התדלוק.",
+      "say_he": "בַּקָּשַׁת כיוון למטוס התדלוק.",
       "note": "the AWACS controller (docs/ai.md §24); the Hebrew line as its table"
     },
     {
@@ -7308,7 +7374,7 @@
       "voice": "awacs",
       "say": "eighteen thousand",
       "mode": "particle",
-      "say_he": "גובה שמונה עשר אלף",
+      "say_he": "גֹּבַהּ שמונה עשר אלף",
       "note": "the prologue's AWACS (raid.rs, docs/ai.md §28); the Hebrew line ours after the IAF's radio words (modern-iaf/docs/research/radio-terms.md)"
     },
     {
@@ -10754,6 +10820,21 @@
       "text": "has the lead",
       "text_he": "בהובלה"
     },
+    "WNG_DOWN_2": {
+      "file": "flt_wng_down_2.ogg",
+      "text": "Kidon 1-2, I'm hit!",
+      "text_he": "כידון 1-2, הופלתי!"
+    },
+    "WNG_DOWN_3": {
+      "file": "flt_wng_down_3.ogg",
+      "text": "Kidon 1-3, I'm hit!",
+      "text_he": "כידון 1-3, הופלתי!"
+    },
+    "WNG_DOWN_4": {
+      "file": "flt_wng_down_4.ogg",
+      "text": "Kidon 1-4, I'm hit!",
+      "text_he": "כידון 1-4, הופלתי!"
+    },
     "WNG_POINT": {
       "file": "flt_wng_point.ogg",
       "text": "point",
@@ -12937,6 +13018,7 @@
     "WNG_ACK": "%S1",
     "WNG_CALL": "%S1 , %S2",
     "WNG_LEAD": "%S1 WNG_HAS_LEAD",
+    "WNG_LOSS": "%S1",
     "WNG_FUEL": "%S1 , %S2 WNG_POINT %S3",
     "WNG_FUEL2": "%S1 , %S2 %S3 WNG_POINT %S4",
     "RB_ACFT_TAXI_TO_RUNWAY": "RB_TAXI_RWY %D1 , %S1",
@@ -13044,6 +13126,11 @@
           "jonathan",
           "shira"
         ],
+        "lost": [
+          "david",
+          "jonathan",
+          "david"
+        ],
         "boom": "david",
         "wso": "michael"
       },
@@ -13054,6 +13141,11 @@
         "wingman": [
           "ariel",
           "yael",
+          "david"
+        ],
+        "lost": [
+          "jonathan",
+          "jonathan",
           "david"
         ],
         "boom": "lily",
@@ -13068,6 +13160,11 @@
           "ariel",
           "lily"
         ],
+        "lost": [
+          "david",
+          "david",
+          "david"
+        ],
         "boom": "david",
         "wso": "michael"
       },
@@ -13078,6 +13175,11 @@
         "wingman": [
           "jonathan",
           "shira",
+          "david"
+        ],
+        "lost": [
+          "jonathan",
+          "jonathan",
           "david"
         ],
         "boom": "lily",
@@ -13092,6 +13194,11 @@
           "lily",
           "ariel"
         ],
+        "lost": [
+          "jonathan",
+          "david",
+          "david"
+        ],
         "boom": "david",
         "wso": "michael"
       },
@@ -13103,6 +13210,11 @@
           "shira",
           "david",
           "yael"
+        ],
+        "lost": [
+          "jonathan",
+          "david",
+          "jonathan"
         ],
         "boom": "lily",
         "wso": "noa"
@@ -13116,6 +13228,11 @@
           "yael",
           "lily"
         ],
+        "lost": [
+          "david",
+          "david",
+          "david"
+        ],
         "boom": "david",
         "wso": "michael"
       },
@@ -13126,6 +13243,11 @@
         "wingman": [
           "david",
           "ariel",
+          "jonathan"
+        ],
+        "lost": [
+          "david",
+          "jonathan",
           "jonathan"
         ],
         "boom": "lily",
@@ -13167,6 +13289,14 @@
       "נכבה": "neχabˈe",
       "ונכבה": "veneχabˈe",
       "הופל": "hupˈal",
+      "הופלתי": "hupˈalti",
+      "נאב": "nˈav",
+      "נַפִּיל": "napˈil",
+      "גֹּבַהּ": "ɡˈova",
+      "שֶׁבַע": "ʃˈeva",
+      "בַּקָּשַׁת": "bakaʃˈat",
+      "גבוהה": "ɡvohˈa",
+      "טמפ": "tˈemp",
       "ימינה": "jamˈina",
       "כשהכוונת": "kʃehakavˈenet",
       "נטפס": "netapˈes",
@@ -13231,6 +13361,7 @@
       "תורך": "toʁˈeχ"
     },
     "terms": {
+      "הלילה נפיל": "הלילה נַפִּיל",
       "MASTER ARM": "מאסטר ארם",
       "ARM": "ארם",
       "OFF": "אוף",
@@ -13341,6 +13472,6 @@
       "1,900": "אלף ותשע מאות",
       "8": "שמונה"
     },
-    "note": "The Hebrew voices (modern-iaf/docs/sound.md §3.1): each radio clip with a say_he is said in every voice its role takes in the casts, into he/<voice>/<file>. A mission flies cast (mission id mod the casts' count): the tower, the AWACS, the player's own calls (pilot) and the wingmen Kidon 1-2 to 1-4 (wingman, in order), three men and three women in every cast. ipa: the words the RenikudPlus G2P misreads, read as given (checked by its transcription, 20 November 2026). instructor: the instructor's voice, kept out of every cast; it says the instructor's calls (the lesson files' `he` lines, modern-iaf/docs/training.md §17.3) into he/<voice>/ins_*.ogg and insr_*.ogg. ipa_f: the readings of the instructor's lines to a woman pilot (a line's he_f, clips under he/<voice>/f/), before ipa: the words written alike and said otherwise to a woman (איתך, תורך). terms: the readings of the English terms and the figures in the instructor's Hebrew lines, one per term (whole words, the longest first; `iaf-sim own` refuses a line with a Latin letter or a digit left over: sim.rs instructor_he)."
+    "note": "The Hebrew voices (modern-iaf/docs/sound.md §3.1): each radio clip with a say_he is said in every voice its role takes in the casts, into he/<voice>/<file>. A mission flies cast (mission id mod the casts' count): the tower, the AWACS, the player's own calls (pilot) and the wingmen Kidon 1-2 to 1-4 (wingman, in order; lost: who says the call of each one shot down, sound.md §3.3), three men and three women in every cast. ipa: the words the RenikudPlus G2P misreads, read as given (checked by its transcription, 20 November 2026). instructor: the instructor's voice, kept out of every cast; it says the instructor's calls (the lesson files' `he` lines, modern-iaf/docs/training.md §17.3) into he/<voice>/ins_*.ogg and insr_*.ogg. ipa_f: the readings of the instructor's lines to a woman pilot (a line's he_f, clips under he/<voice>/f/), before ipa: the words written alike and said otherwise to a woman (איתך, תורך). terms: the readings of the English terms and the figures in the instructor's Hebrew lines, one per term (whole words, the longest first; `iaf-sim own` refuses a line with a Latin letter or a digit left over: sim.rs instructor_he)."
   }
 }
