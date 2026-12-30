@@ -11,6 +11,8 @@
 #     -s ../modern-iaf/tests/test_hangar.gd --log-file <temp>
 extends "res://../tests/godot/base.gd"
 
+const TURNTABLE := "res://shared/aircraft/turntable.gd"
+
 
 func run() -> void:
 	var s := settings()
@@ -53,6 +55,7 @@ func run() -> void:
 	tt._update_mode()
 	check(tt.vp.render_target_update_mode == SubViewport.UPDATE_DISABLED, "minimised, the turntable renders nothing")
 	await _comes_in(fe)
+	_stills(fe)
 	tt = fe.find_child("Turntable", true, false)
 	tt.ignore_minimised = true
 	tt.hide()
@@ -331,7 +334,7 @@ func no_data(fe: Control) -> void:
 ## As the player sees it (Turntable.at_once off): on a first start the still picture stands while the shaders compile,
 ## then the jet takes its place; a page left meanwhile brings nothing in.
 func _comes_in(fe: Control) -> void:
-	var Turntable: GDScript = load("res://shared/aircraft/turntable.gd")
+	var Turntable: GDScript = load(TURNTABLE)
 	var warm: GDScript = load("res://shared/util/shader_warmup.gd")
 	var was := [warm._over, warm._asked]
 	warm._over = false
@@ -342,21 +345,65 @@ func _comes_in(fe: Control) -> void:
 	fe.show_page("hangar")
 	var tt: Node = fe.find_child("Turntable", true, false)
 	var still: Control = fe.find_child("Still", true, false)
-	for i in 600:
-		if still.visible:
-			break
-		await process_frame
+	var why: Label = fe.find_child("Slow", true, false)
+	await frames(2)
 	check(not is_instance_valid(left) and not tt.shown and still.visible, "the shaders not made: the still picture")
+	check(why != null and why.text.begins_with("A first start after an update"), "the line says why")
+	check(still.get_rect() == tt.get_rect(), "the still picture in the turntable's place")
 	warm._over = true
 	for i in 600:
 		if tt.shown:
 			break
 		await process_frame
 	check(tt.shown and not still.visible, "the shaders made: the jet in its place")
+	await frames(1)
+	check(fe.find_child("Slow", true, false) == null, "the line gone with the jet in")
 	check(tt._pivot.get_child_count() == 1 and tt._cam.cull_mask != 0, "one jet, in the camera's sight")
 	Turntable.at_once = true
 	warm._over = was[0]
 	warm._asked = was[1]
+
+
+## Every jet's still pictures (data/hangar/) are of its model and paint as they are now, and note its stations where the
+## turntable has them from beneath, whatever hangs there.
+func _stills(fe: Control) -> void:
+	var s := settings()
+	var shot: GDScript = load("res://tests/_hangar_shot.gd")
+	var Turntable: GDScript = load(TURNTABLE)
+	var Loadout: GDScript = load("res://menu/loadout_screen.gd")
+	for j in fe.JETS:
+		s.set_jet(j.airframe)
+		var plane: String = shot.plane_of(j)
+		var stores: Dictionary = fe.jet_stores(j, "")
+		check(
+			(
+				s.load_json(Loadout.STILLS).get(j.unit, {}).get("made_from")
+				== shot.made_from(Turntable.files_of(plane, stores))
+			),
+			"%s: its still pictures are of its paint now (else make them again: _hangar_shot.gd STILLS=1)" % j.unit
+		)
+		for view in ["", "_rtl", "_below", "_below_bare"]:
+			var still: TextureRect = fe.jet_still(j.unit, view)
+			check(still.texture != null, "%s%s: a still picture" % [j.unit, view])
+			still.free()
+		var tt: TextureRect = Turntable.new()
+		tt.below = true
+		tt.size = Vector2(760, 850)
+		root.add_child(tt)
+		for load_now in [stores, {}]:
+			tt.show_jet(plane, load_now)
+			var at: Dictionary = tt.points()
+			var noted: Dictionary = Loadout.still_points(j.unit, tt.size)
+			check(
+				(
+					not at.is_empty()
+					and at.size() == noted.size()
+					and at.keys().all(func(i): return at[i].distance_to(noted.get(i, Vector2.INF)) < 1.0)
+				),
+				"%s with %d stores: its stations where the still picture has them" % [j.unit, load_now.size()]
+			)
+		tt.queue_free()
+	s.set_jet("f16i")
 
 
 ## The texts as read: without the isolates that keep Latin codes left to right in a Hebrew line.

@@ -131,7 +131,7 @@ var _tex := {}
 ## The view's tiles still to decode, coarse first; the decode tasks (task id -> tile); their images (under _mutex).
 var _want: Array[Vector3i] = []
 var _jobs := {}
-var _done := {}
+var _box := {"done": {}, "left": false}
 var _mutex := Mutex.new()
 ## The view's tiles as a set (kept when the decoded ones are trimmed to MAX_TILES).
 var _keep := {}
@@ -165,13 +165,12 @@ func _ready() -> void:
 	resized.connect(_load)
 
 
-## Every decode task waited for and every tile let go (leaving the screen, quitting).
+## Every tile let go (leaving the screen, quitting); the decode tasks not started yet end at once when they do.
 func _exit_tree() -> void:
-	for id in _jobs:
-		WorkerThreadPool.wait_for_task_completion(id)
+	_box.left = true
+	Settings.leave_tasks(_jobs.keys())
 	_jobs.clear()
 	_want.clear()
-	_done.clear()
 	_tex.clear()
 	_keep.clear()
 	_tiles = PackedFloat64Array()
@@ -186,8 +185,8 @@ func _process(_delta: float) -> void:
 			WorkerThreadPool.wait_for_task_completion(id)
 			_jobs.erase(id)
 	_mutex.lock()
-	var done := _done
-	_done = {}
+	var done: Dictionary = _box.done
+	_box.done = {}
 	_mutex.unlock()
 	var now := Time.get_ticks_msec()
 	var first := not _ground_in()
@@ -204,7 +203,7 @@ func _process(_delta: float) -> void:
 	while _jobs.size() < TILE_JOBS and not _want.is_empty():
 		var n: Vector3i = _want.pop_front()
 		if not _tex.has(n) and not n in _jobs.values():
-			_jobs[WorkerThreadPool.add_task(_decode.bind(n, _tile_path(n)), true, "briefing map tile")] = n
+			_jobs[WorkerThreadPool.add_task(_decode.bind(_box, _mutex, n, _tile_path(n)), true, "briefing map tile")] = n
 
 
 ## A tile's JPEG (its BC1 .dds beside it when setup made one), in its tree's folder.
@@ -214,12 +213,15 @@ func _tile_path(n: Vector3i) -> String:
 	return _trees[n.z / TREE_LEVELS].path_join("L%d/c_%d_%d.jpg" % [n.z % TREE_LEVELS, n.x, n.y])
 
 
-## Worker: one tile, decoded as the flight's terrain decodes its colour nodes.
-func _decode(n: Vector3i, path: String) -> void:
+## Worker: one tile into the map's `box`, decoded as the flight's terrain decodes its colour nodes. Static: the map may
+## be gone by then.
+static func _decode(box: Dictionary, mutex: Mutex, n: Vector3i, path: String) -> void:
+	if box.left:
+		return
 	var img := Terrain.load_colour(path)
-	_mutex.lock()
-	_done[n] = img
-	_mutex.unlock()
+	mutex.lock()
+	box.done[n] = img
+	mutex.unlock()
 
 
 ## The view moved: its tiles asked for (the decoded ones kept, the oldest others let go past MAX_TILES), and its

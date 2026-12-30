@@ -96,7 +96,7 @@ var ignore_minimised := false
 var vp: SubViewport
 var _pivot: Node3D
 var _cam: Camera3D
-## The jet's half-diagonal with its stores, metres (the camera's distance unit).
+## The jet's half-diagonal, metres (the camera's distance unit).
 var _radius := 1.0
 ## The model shown, the sun and the stations' attach points (pylon 0..8 → model metres).
 var _model: Node3D
@@ -180,11 +180,7 @@ func _bring_in(plane: String, stores: Dictionary) -> void:
 		_warm_end = Time.get_ticks_msec() + int(WARM_S * 1000.0)
 	while not ShaderWarmup.ready() and Time.get_ticks_msec() < _warm_end:
 		await tree.process_frame
-	var files := [_file(plane)]
-	for i in stores:
-		if i != CFT:
-			var p := str(stores[i].path)
-			files.append(Gltf.detailed(p) if Gltf.detailed(p) != "" else Gltf.objects_path(p))
+	var files := files_of(plane, stores)
 	Gltf.parse_ahead(files)
 	while not files.all(Gltf.parsed_ahead):
 		await tree.process_frame
@@ -213,6 +209,16 @@ func _bring_in(plane: String, stores: Dictionary) -> void:
 	shown = not failed
 	_compiled[files[0]] = true
 	appeared.emit()
+
+
+## The model files of plane folder `plane` with `stores` (show_jet's), the jet's first.
+static func files_of(plane: String, stores: Dictionary) -> Array:
+	var files := [_file(plane)]
+	for i in stores:
+		if i != CFT:
+			var p := str(stores[i].path)
+			files.append(Gltf.detailed(p) if Gltf.detailed(p) != "" else Gltf.objects_path(p))
+	return files
 
 
 static func _file(plane: String) -> String:
@@ -260,6 +266,9 @@ func _build(plane: String, stores: Dictionary) -> bool:
 		# The weapon bays open (their doors' ramp at its end), as the flight opens them to release.
 		m.update({"bay_open": true, "on_ground": true}, 0.0)
 		m.settle()
+	# The camera frames the jet alone, centred on the turn's axis: another load, and the still picture made with the unit
+	# record's, stand in the same place at the same size.
+	var box := Gltf.model_aabb(m)
 	for i in stores:
 		if i == CFT or Stores.LETTERS[i] in internal:
 			continue
@@ -285,8 +294,6 @@ func _build(plane: String, stores: Dictionary) -> bool:
 	# squares on the clear ground: off, as on a parked jet.
 	for n in m._lights:
 		n.visible = false
-	# The camera frames the jet with its stores, centred on the turn's axis.
-	var box := Gltf.model_aabb(m)
 	m.position = -Vector3(box.get_center().x, box.get_center().y, box.get_center().z)
 	_radius = box.size.length() * 0.5
 	if below:

@@ -48,6 +48,8 @@ var pick := ""
 var stage: Control
 var lines: Control
 var tt: TextureRect
+## The jet's still picture until the turntable draws it (or in its place, when the model does not load).
+var still: TextureRect
 var callouts := {}
 
 
@@ -146,6 +148,11 @@ func _stage(j: Dictionary) -> void:
 		if not tt.show_jet(plane, fe.jet_stores(j, _shown())):
 			tt.queue_free()
 			tt = null
+	if tt == null or not tt.shown:
+		# With the unit record's stores where the load shown hangs the same, else the bare jet: the callouts name them.
+		var same: bool = fe.jet_stores(j, _shown()) == fe.jet_stores(j, "")
+		still = fe.jet_still(unit, "_below" if same else "_below_bare")
+		stage.add_child(still)
 	lines = Control.new()
 	lines.name = "Lines"
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -189,9 +196,11 @@ func _layout() -> void:
 		return
 	var w: float = stage.size.x
 	var h: float = stage.size.y
+	for c in [tt, still]:
+		if c != null:
+			c.position = _jet_box().position
+			c.size = _jet_box().size
 	if tt != null:
-		tt.position = Vector2(SIDE - 20.0, 30)
-		tt.size = Vector2(w - 2.0 * SIDE + 40.0, h - 30)
 		tt.fit()
 	lines.position = Vector2.ZERO
 	lines.size = stage.size
@@ -227,25 +236,46 @@ func _right(st: String) -> bool:
 	return int(st) * 2 < (all.max() if not all.is_empty() else 0) + 1
 
 
-## The jet came in after the page (Turntable.appeared), or would not load: the callouts without it.
+## The jet came in after the page (Turntable.appeared) in its still picture's place, or would not load: that stays.
 func _jet_in() -> void:
 	if tt.failed:
 		tt.queue_free()
 		tt = null
-	_layout()  # the callouts by the stations' places on the model, known now
+	else:
+		still.queue_free()
+		still = null
+	_layout()
 
 
-## Each station's place on the stage (station → px) from the model seen from beneath (its pylon's attach point).
+## The jet's place on the stage.
+func _jet_box() -> Rect2:
+	return Rect2(SIDE - 20.0, 30.0, stage.size.x - 2.0 * SIDE + 40.0, stage.size.y - 30.0)
+
+
+## Each station's place on the stage (station → px) from the model seen from beneath (its pylon's attach point), or
+## from its still picture's record.
 func points() -> Dictionary:
 	var out := {}
-	if tt == null:
-		return out
-	var by_pylon: Dictionary = tt.points()
+	var by_pylon: Dictionary = tt.points() if tt != null and tt.shown else still_points(unit, _jet_box().size)
 	var pylons: Dictionary = a.get("pylons", {}) if a.get("pylons") is Dictionary else {}
 	for st in callouts:
 		var i := int(pylons[st]) if pylons.get(st) != null else -1  # the engine's station (loadout.rs letter)
 		if i >= 0 and by_pylon.has(i):
-			out[st] = tt.position + by_pylon[i]
+			out[st] = _jet_box().position + by_pylon[i]
+	return out
+
+
+## What tests/_hangar_shot.gd noted of the still pictures: {unit: {points: {pylon: [x, y]} from the middle of the jet's
+## place seen from beneath, in its heights; made_from: the models' fingerprint}}.
+const STILLS := "res://data/hangar/stills.json"
+
+
+## The turntable's points() for the jet `id` (its unit) in a place of `room`, without its model.
+static func still_points(id: String, room: Vector2) -> Dictionary:
+	var out := {}
+	var at: Dictionary = Settings.load_json(STILLS).get(id, {}).get("points", {})
+	for i in at:
+		out[int(i)] = room / 2.0 + Vector2(at[i][0], at[i][1]) * room.y
 	return out
 
 

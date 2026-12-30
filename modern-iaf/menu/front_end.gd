@@ -339,6 +339,14 @@ func _loading_line() -> void:
 	await get_tree().process_frame  # the next frame draws the splash
 	await get_tree().process_frame  # it has been drawn and presented
 	await get_tree().process_frame  # one more: a margin for a renderer that presents a frame late
+	# The briefing map's roads, towns and tile list, read once a run: beside a first start's shader compiles they held the
+	# first mission page for over a second.
+	var began := Time.get_ticks_msec()
+	var at := PackedFloat64Array([0, 0, 1, 1])
+	var origin := PackedFloat64Array([0, 0])
+	IafBriefing.layers(_map_file({"start": {"unit": JETS[0].unit}}), briefing_theatre(), at, origin, 1.0)
+	IafBriefing.tiles(briefing_theatre(), at, origin, 1.0)
+	Settings.ran("map data", began)
 
 
 ## The splash on `parent` (full rect, the front end's theme), the same in every language: on the navy, the English
@@ -829,9 +837,9 @@ func _hangar_pick(j: Dictionary) -> void:
 
 
 ## The jet turning in the middle (shared/aircraft/turntable.gd) with its stores: the pilot's loadout for it, else its
-## unit record's (the missions' own). A still picture of it (data/hangar/<unit>.webp, else the hangar.png setup made
-## beside a model it made) when the model does not load or
-## its converted descriptor is missing (no model load tried then).
+## unit record's (the missions' own). Its still picture (jet_still) until the turntable draws it, and when the model
+## does not load or its converted descriptor is missing (no model load tried then); on a first start with the line that
+## says why it takes long.
 func _jet_view(j: Dictionary) -> void:
 	Settings.set_jet(j.airframe)  # the F-16 switch picks the Sufa's or the Barak's model
 	var plane := str(
@@ -847,40 +855,46 @@ func _jet_view(j: Dictionary) -> void:
 		if tt.show_jet(plane, jet_stores(j)):
 			if tt.shown:
 				return
-			# Its still picture until the jet is drawn; not for a moment's wait, which would only flicker.
-			var still := _jet_still(j, plane)
-			still.visible = false
-			var wait := still.create_tween()  # ends with the picture
-			wait.tween_callback(still.show).set_delay(STILL_AFTER)
+			var still := _hangar_still(j)
+			var why: Label = null
+			if not Turntable.ShaderWarmup.ready():
+				why = _label(self, s("loading_slow"), "Muted")
+				why.name = "Slow"
+				why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				_place(why, 380, 470, 900, 0)
 			tt.appeared.connect(
 				func():
-					wait.kill()
 					still.visible = tt.failed
+					if why != null:
+						why.queue_free()
 					if tt.failed:
 						tt.queue_free()
 						_hangar_focus()
 			)
 			return
 		tt.queue_free()
-	_jet_still(j, plane)
+	_hangar_still(j)
 
 
-## The still picture shows when the jet takes longer than this to come in, seconds.
-const STILL_AFTER := 0.4
+func _hangar_still(j: Dictionary) -> TextureRect:
+	var still := jet_still(j.unit, "_rtl" if he() else "")
+	add_child(still)
+	_place(still, 380, 470, 250, 800)
+	return still
 
 
-func _jet_still(j: Dictionary, plane: String) -> TextureRect:
+## Jet `unit`'s still picture `view`: "" as the turntable starts in the Hangar, "_rtl" in a right-to-left layout,
+## "_below" on the Loadout screen with the unit record's stores, "_below_bare" there without stores. Each is the
+## turntable's whole view (made by tests/_hangar_shot.gd STILLS=1), so in the turntable's place it lies on the 3D
+## jet's first frame: the height fills, the middle stays in the middle.
+static func jet_still(unit: String, view: String) -> TextureRect:
 	var still := TextureRect.new()
 	still.name = "Still"
-	var picture := Settings.disk_path("res://data/hangar/%s.webp" % j.unit)
-	if not FileAccess.file_exists(picture):  # made by setup with the model (the Ra'am's, crates/iaf-tools/src/raam.rs)
-		picture = Settings.converted(Settings.planes_folder().path_join(plane).path_join("hangar.png"))
-	still.texture = Img.load_texture(picture)
+	still.texture = Img.load_texture(Settings.disk_path("res://data/hangar/%s%s.webp" % [unit, view]), true)
+	still.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	still.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(still)
-	_place(still, 380, 470, 250, 800)
 	return still
 
 
@@ -1686,11 +1700,13 @@ func objectives(m: Dictionary, budget: String) -> Array:
 
 ## IafBriefing's map of mission `m` at `aspect` (width / height): {} when it cannot be made (the error logged).
 func briefing_map(m: Dictionary, aspect: float) -> Dictionary:
+	var began := Time.get_ticks_msec()
 	var d = JSON.parse_string(
 		IafBriefing.map(
 			mission_file(m), Settings.disk_path("res://data/airbases"), _map_file(m), briefing_theatre(), aspect
 		)
 	)
+	Settings.ran("briefing map", began)
 	if not d is Dictionary or d.has("error"):
 		push_warning("briefing map: %s" % (d.error if d is Dictionary else "no answer"))
 		return {}
@@ -1711,7 +1727,9 @@ func runway_heading(m: Dictionary) -> Variant:
 func briefing_layers(
 	m: Dictionary, view: PackedFloat64Array, origin: PackedFloat64Array, m_per_px: float
 ) -> Dictionary:
+	var began := Time.get_ticks_msec()
 	var d = JSON.parse_string(IafBriefing.layers(_map_file(m), briefing_theatre(), view, origin, m_per_px))
+	Settings.ran("briefing layers", began)
 	if not d is Dictionary or d.has("error"):
 		push_warning("briefing map layers: %s" % (d.error if d is Dictionary else "no answer"))
 		return {}

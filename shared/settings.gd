@@ -1958,7 +1958,21 @@ func _notification(what: int) -> void:
 		quit()
 
 
+## Pool tasks a screen left before they ended: behind a first start's shader compiles, waiting for them held the page
+## change for seconds. The ended ones go at the next call, the rest are waited for at exit.
+var _left_tasks: Array = []
+
+
+func leave_tasks(ids: Array) -> void:
+	_left_tasks.append_array(ids)
+	for id in _left_tasks.filter(WorkerThreadPool.is_task_completed):
+		WorkerThreadPool.wait_for_task_completion(id)
+		_left_tasks.erase(id)
+
+
 func _exit_tree() -> void:
+	for id in _left_tasks:
+		WorkerThreadPool.wait_for_task_completion(id)
 	# No pool task left behind at exit (Gltf.finish_ahead says why).
 	for f in [
 		["res://shared/util/gltf.gd", "finish_ahead"],
@@ -1975,6 +1989,9 @@ func _exit_tree() -> void:
 		load(f[0]).call(f[1])
 	for p in _ahead:
 		ResourceLoader.load_threaded_get(p)
+	# Godot's own low-priority tasks too, the pipelines a mesh's first frame queued: they run in order, so when this one
+	# has run none is left waiting (docs/rendering.md §1.5 "Pool tasks at exit").
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func(): pass, false, "none queued"))
 	if timed_log != null:
 		timed_log.stop_watch()  # its thread joined before the quit
 		OS.remove_logger(timed_log)

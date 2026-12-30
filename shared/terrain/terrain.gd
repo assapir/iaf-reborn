@@ -824,6 +824,19 @@ func missing_after_frame() -> bool:
 	return _blocked > 0 or pending or _extras.any(func(e): return e.missing_after_frame())
 
 
+## Stops the loading without a wait: no new decodes; true once none runs, when the node goes without holding the frame
+## (a preload dropped, terrain_preload.gd).
+func let_go() -> bool:
+	process_mode = Node.PROCESS_MODE_DISABLED
+	_results_mutex.lock()
+	_queue.clear()
+	_results_mutex.unlock()
+	var parts := _extras + ([scenery] if scenery != null else [])
+	return (
+		parts.map(func(p): return p.let_go()).all(func(b): return b) and _jobs.all(WorkerThreadPool.is_task_completed)
+	)
+
+
 ## Empties the queue and waits for the running decodes (their images stay in _results).
 func _stop_jobs() -> void:
 	_results_mutex.lock()

@@ -484,7 +484,7 @@ centreline in the roll.
 ## 5. The photos
 
 The screens show the jets as our own renders of their models: the Hangar's and the Loadout screen's turntable (§12,
-§10.1), and where the model does not load the Hangar's stills, `modern-iaf/data/hangar/<unit>.webp`. The front end
+§10.1), and their still pictures, `modern-iaf/data/hangar/` (§12), until the 3D jet is ready. The front end
 ships no third-party photos (the finish list's F8, 2026-11-16), so the Attributions list none.
 
 ## 6. Checks
@@ -543,10 +543,11 @@ ships no third-party photos (the finish list's F8, 2026-11-16), so the Attributi
   when left alone; a drag orbiting it, the camera above and below the jet within the limits; the wheel and − zooming to
   the limits; the arrows orbiting with the focus; a double click and Home resetting it), the turntable rendering
   nothing once hidden; then a fresh install (`IAF_ASSETS_DIR` an empty folder): the note and the command on
-  the Hangar, Fly dim and out of the focus, the still picture with no model load tried.
+  the Hangar, Fly dim and out of the focus, the still picture with no model load tried; and each jet's still pictures:
+  made from its models and paint as they are now, with its stations where the turntable has them.
 - `modern-iaf/tests/_hangar_shot.gd` takes the Hangar's pictures with each jet, the briefing and the Settings at
   1920 × 1080 and 2560 × 1440 in both languages (`PITCH`, `ZOOM`, `YAW` set the jet's view), prints the turntable's
-  measured render time and, with `STILLS=1`, writes the stills of `data/hangar/` (its header).
+  measured render time and, with `STILLS=1`, writes the still pictures of `data/hangar/` (§12).
 - `modern-iaf/tests/_front_end_shot.gd` takes §1's pictures at 1920 × 1080 (`SHOT_SIZE=1280x720` another size; its
   header), the failed debrief and the two screens without data.
 - `modern-iaf/tests/test_flight_ui.gd` checks §8 in both languages.
@@ -1176,7 +1177,8 @@ editing pieces (the callout, the store, the stores' column).
   camera straight under the jet, the nose up the screen, still, lit from below (the aircraft definition's `below_light`:
   weak daylight, energy 0.25, on the F-16s' and the F-15I's pale grey belly; the full sun, 1.6, on the F-35I), the F-35I's bay doors open with the
   bays' stores in view (`below`). The jet never mirrors: seen from beneath, its left wing (station 1) is on the right.
-  Without the converted model (before setup) the callouts stand alone, with no lines.
+  Until the 3D jet is ready, and without the converted model (before setup), its still picture stands there with the
+  callouts and lines in the same places (§12).
 - **The callouts:** one per station that takes a store (the record's `allowed`; the Adir's 2 / 10 take none, so they
   have none; the F-16s' centreline, 5, takes the 300 gal tank and stands under the jet), 170 × 84 px, in a column on each side of the jet, in the order of their
   stations' height on the screen, so the lines do not cross (a station on the middle line would sit under the jet): "6 · INBOARD" (the number and the station's place, the record's `positions`:
@@ -1505,11 +1507,23 @@ moved under it at the aircraft definition's `below_light`). It renders in a SubV
 of its area (the canvas is scaled to the window, so a SubViewportContainer would render at the canvas size and blur),
 with MSAA 4× and one shadowed sun, and only while it is shown: a hidden or freed turntable, or a minimised window,
 renders nothing. When the model's converted descriptor is missing (no `assets/converted/own/planes/f16` before setup)
-no model load is tried, and when the model does not load, a still picture of the jet takes its place, `modern-iaf/data/hangar/<unit>.webp` (rendered by `_hangar_shot.gd` `STILLS=1`).
+no model load is tried, and when the model does not load, a still picture of the jet takes its place.
 The still picture also stands while a jet comes in for the first time in a run (its model read and its shaders compiled
-off the main thread), and on a first start until the shader warm-up ends (rendering.md §1.6 "The Hangar's jet"); the
-Loadout screen shows its callouts without the jet and the lines meanwhile, and puts them in their stations' order when
-the jet comes in.
+off the main thread), and on a first start until the shader warm-up ends (rendering.md §1.6 "The Hangar's jet"). It is
+the turntable's own first frame, so nothing moves when the 3D jet takes its place. On a first start one muted line
+(`loading_slow`) under the jet says why it takes long; it goes when the 3D jet is in.
+
+**The still pictures** (`modern-iaf/data/hangar/`), four for each jet: `<unit>.webp` as the Hangar starts, `_rtl` as it
+starts in Hebrew, `_below` on the Loadout screen with the unit record's stores, `_below_bare` there with none (shown for
+any other loadout; the callouts name the stores). `stills.json` holds where the stations lie in them, and a fingerprint of the models and paint
+they were made from. **After a change of a jet's or a store's model or paint, make them again** (about a minute):
+
+```sh
+tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 STILLS=1 SHOT_DIR=<temp folder> -- --log-file <temp file> --path modern-iaf \
+  --audio-driver Dummy --resolution 1920x1080 -s ../modern-iaf/tests/_hangar_shot.gd
+```
+
+`test_hangar.gd` fails and names this step while a jet's fingerprint does not fit its models.
 
 The jet stands still; the player orbits the camera round it (the user, 15 November 2026: "the planes in the hangar
 should be able to look from all directions, not only move right to left and not move by default"):

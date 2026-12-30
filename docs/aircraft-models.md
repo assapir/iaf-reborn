@@ -233,6 +233,8 @@ The paint (`tools/f16/sufa_paint.py`; docs/f16i.md §8.1): the skin has its own 
 livery. The camouflage and the small details are flat drawings (SVG, in metres) of the left side, right side, top,
 belly and fin. Each texel of the atlas finds its place on the jet and reads the drawing its face looks toward. Panel
 lines and screws also go into the relief and roughness maps. `python3 tools/f16/sufa_paint.py <dir>` writes the drawings alone.
+After a new paint on any Modern IAF jet, make the menus' still pictures again (modern-iaf/docs/front-end.md §12 "The
+still pictures"); `modern-iaf/tests/test_hangar.gd` fails until then.
 The colour texture is stored as BC7, which the graphics card reads as it is, so the lettering stays sharp and the
 larger texture costs no more memory than the smaller uncompressed one.
 

@@ -502,6 +502,11 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   windowed. Measured 2026-10-28: a script that queues 6 low-priority tasks and quits hung 10 of 10 runs, 0 of 10 when
   it waited for them; a test that starts `Img.prefetch` on the F-16, F-15 and F-4 cockpit art and quits hung 16 of 16
   runs before this change, 0 of 36 after.
+  Godot queues low-priority tasks of its own too: the special pipelines a mesh's first frame asks for. A quit in the
+  0.1 s after a jet first drew in the Hangar with nothing in the driver's cache hung (2026-12-31, Godot 4.8: 3 of 12
+  quits as a jet first drew). `Settings._exit_tree` therefore ends with one low-priority task of its own and waits for
+  it: they run in order, so when it has run none is left in the queue. After it: 0 of 20 quits hung, 12 of them as a
+  jet first drew, 8 in a cold warm-up. A quit in the warm-up can still take several seconds: Godot ends its compiles first.
 
   Audit of every pool task and thread in `shared/`, `iaf-reborn/` and `modern-iaf/`, 2026-11-09. Each call site keeps
   its task id, and the waiter on the quit path waits for every id it kept:
@@ -901,14 +906,31 @@ Godot 4.7 has the same frames as 4.8 (14.2 s and 28.2 s for the F-35I in one run
 
 Now a jet the run shows for the first time comes in over frames (`turntable.gd _bring_in`): it waits for the warm-up's
 end, its model is read on worker threads, its shaders compile, then its pipelines for MSAA 4× with the jet in the world
-but out of the camera's sight, and then it shows. Its still picture stands meanwhile. The end of a warm-up is written to
+but out of the camera's sight, and then it shows. Its still picture stands meanwhile (modern-iaf/docs/front-end.md §12
+"The still pictures"). The end of a warm-up is written to
 `user://shader_cache/warm-up.txt` with Godot's version, the GPU's driver, the anti-aliasing and the list's length, so a
 later start does not wait for it. One run waits at most 240 s for the warm-up, whatever jets are picked.
 
 A page's first use of a kind of 2D drawing also waits behind the queue: the briefing map's fills and lines held the first
 mission page opened in the warm-up for 13.4 s in one frame. The warm-up draws those kinds once, clear, before its queue
-(`_draw_strokes`); the same page then draws in 0.04 s, and its longest frame, 3.9 s, is the page's own reading and
-building beside the compiles (one cold run each).
+(`_draw_strokes`); the same page then draws in 0.04 s.
+
+**The mission page in the warm-up** (2026-12-31, Iris Xe laptop, cold, one run each). Two things held its frames, both
+beside the eight threads that compile:
+
+- the briefing map's first read of the theatre's roads, towns and tile list, in Rust on the main thread. It is read
+  behind the start picture now, 0.3 s (`front_end.gd _loading_line`);
+- leaving the page waited for the map's tile decodes and for the ground preload's tasks, which stood behind the whole
+  compile queue. Both are let go without a wait now: a task that has not started ends at once when it does, and its
+  node is freed when its tasks have ended (`Settings.leave_tasks`, `TerrainPreload._free_dropped`).
+
+| the longest frame | before | after |
+|---|---|---|
+| the first mission page | 1.7–2.4 s (3.9 s in an earlier run) | 0.9–1.1 s |
+| leaving it for the Hangar or Arming | 5.5–8.5 s | under 0.45 s |
+
+What is left is the page's own building (0.5–0.6 s), the map (0.2–0.3 s) and the preload's start. Less needs the map
+made on a thread in Rust.
 
 Iris Xe laptop, Godot 4.8, the player's settings, one run each (`modern-iaf/tests/_menu_stall_bench.gd`). The after
 column's mission page is the warm one's with the briefing map's change (below); the before column's is the cold one's:
@@ -932,8 +954,8 @@ times a page), the briefing asks for the runway's heading without making the map
 apart from its roads, which every tile that came in drew again.
 
 Left: the briefing map zoomed out to the whole theatre draws so many roads that Godot runs out of canvas buffers
-("Element limit reached", also before this change); the first page after the launch; the first briefing of a run (0.6–1.2 s: the roads and towns of the theatre read
-in Rust on the main thread, then the page); the warm-up's own frames of 0.3–0.4 s, cold (its view, its end). Not
+("Element limit reached", also before this change); the first page after the launch; the first briefing of a run (above); one frame of
+1.8 s that waited in drawing on the Arming page, cold (one of three runs, its cause not found); the warm-up's own frames of 0.3–0.4 s, cold (its view, its end). Not
 measured: the Mac, where Metal compiles the pipelines.
 
 **The motion-vector shaders and the pipelines in the menus** (2026-12-14; the Mac's telemetry had a 95 s load of

@@ -54,6 +54,30 @@ static func finish_prepare() -> void:
 	if _prepare_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_prepare_task)
 		_prepare_task = -1
+	for e in _dropped:
+		if e[2] >= 0:
+			WorkerThreadPool.wait_for_task_completion(e[2])
+		for n: Node in [e[0], e[1]]:
+			if n.get_parent() == null:  # in the tree it goes with the tree
+				n.free()
+	_dropped.clear()
+
+
+## Terrains dropped while their tasks still ran: [terrain, focus, prepare task (-1: done)]. On a first start those stand
+## behind the shader compiles: leaving a mission page waited 5-8 s for them in one frame (docs/rendering.md §1.6). They
+## go here, called every menu frame, once their tasks have ended.
+static var _dropped: Array = []
+
+
+static func _free_dropped() -> void:
+	for e in _dropped.duplicate():
+		if e[2] >= 0 and WorkerThreadPool.is_task_completed(e[2]):
+			WorkerThreadPool.wait_for_task_completion(e[2])
+			e[2] = -1
+		if e[2] < 0 and e[0].let_go():
+			_dropped.erase(e)
+			e[0].free()
+			e[1].free()
 
 
 ## Waits for the terrain's prepare() and adds it (and its focus) to the tree.
@@ -79,6 +103,7 @@ static var _flight := 0
 ## to pass back as `last`.
 static func follow(tree: SceneTree, last: Vector2i, key: Vector2i, ready := Callable()) -> Vector2i:
 	_script("res://shared/util/shader_warmup.gd").poll(tree)  # the flight's shaders, compiled meanwhile
+	_free_dropped()
 	if key.x < 0:
 		key = Vector2i(-1, -1)
 	if key != last:
@@ -304,12 +329,18 @@ static func hand_over(to: Node3D) -> void:
 ## Ends the preload: its terrain node goes and, with `drop_models` (the player left the mission screens), the models
 ## parsed ahead too.
 static func stop(drop_models := true) -> void:
-	_enter_tree()
-	if drop_models and _prefetched.x != -1:
-		_script("res://shared/util/gltf.gd").drop_ahead()
-	if _alive():
-		_terrain.queue_free()
-		_focus.queue_free()
+	if drop_models:
+		if _prefetched.x != -1:
+			_script("res://shared/util/gltf.gd").drop_ahead()
+		if _alive():
+			_dropped.append([_terrain, _focus, _prepare_task])
+			_prepare_task = -1
+			_free_dropped()
+	else:
+		_enter_tree()
+		if _alive():
+			_terrain.queue_free()
+			_focus.queue_free()
 	_terrain = null
 	_focus = null
 	_target = Vector3(INF, INF, INF)

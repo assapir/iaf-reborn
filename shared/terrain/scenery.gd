@@ -1326,6 +1326,14 @@ func adopt(other: Node) -> void:
 	_last_focus = Vector3(INF, INF, INF)
 
 
+## As the terrain's (terrain.gd let_go).
+func let_go() -> bool:
+	_mutex.lock()
+	_queue.clear()
+	_mutex.unlock()
+	return _jobs.all(WorkerThreadPool.is_task_completed)
+
+
 func _stop_jobs() -> void:
 	_mutex.lock()
 	_queue.clear()

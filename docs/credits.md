@@ -344,9 +344,9 @@ tools folder, under licenses ([release.md](release.md) §1); the original game's
 
 ## Modern IAF's pictures
 
-The Hangar turns the jets' own models (§ Model credits); its stills for a model that does not load
-(`modern-iaf/data/hangar/`) are renders of them, the F-16s' under the FlightGear F-16's GPL 2.0 or later, the F-35I's
-under andertan's CC BY 4.0, credited where their models are. Attributions is one click from the Hangar's foot.
+The Hangar turns the jets' own models (§ Model credits); the still pictures shown until they are ready
+(`modern-iaf/data/hangar/`) are renders of them, the F-16s' under the FlightGear F-16's GPL 2.0 or later, the F-15s'
+under the FlightGear F-15's, the F-35I's under andertan's CC BY 4.0, credited where their models are. Attributions is one click from the Hangar's foot.
 
 The public site's pictures (`site/full`, `site/src/content.py`) are renders from the game. Their models' credits,
 the FlightGear F-15's among them (the Ra'am), are in this file (§ Model credits) and on the sim's Attributions screen,

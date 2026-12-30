@@ -74,8 +74,8 @@ func _open(lo: String) -> void:
 	await frames(6)
 
 
-## The jet coming in after the page (Turntable.at_once off, a first start): the callouts work without it, and end in
-## the places they have when it is there at once.
+## The jet coming in after the page (Turntable.at_once off, a first start): its still picture and the callouts stand
+## from the start where they do when it is there at once.
 func _jet_later() -> void:
 	var places := _places()
 	var Turntable: GDScript = load("res://shared/aircraft/turntable.gd")
@@ -85,13 +85,16 @@ func _jet_later() -> void:
 	warm._asked = true  # no finished warm-up on the disk
 	Turntable.at_once = false
 	await _open("")
-	check(not _live("Jet").shown and _held("2") == "aim-9m", "the shaders not made: the callouts without the jet")
+	check(not _live("Jet").shown and _held("2") == "aim-9m", "the shaders not made: the callouts there")
+	check(_live("Still").texture != null and _places() == places, "the still picture, every callout in its place")
+	check(_live("Loadout").points().size() == _live("Loadout").callouts.size(), "a line to every station")
 	warm._over = true
 	var t0 := Time.get_ticks_msec()
 	while not _live("Jet").shown and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
 	await frames(1)
-	check(_live("Jet").shown and _places() == places, "the jet in: the callouts in their places")
+	check(_live("Jet").shown and _places() == places, "the jet in: nothing moved")
+	check(_live("Still") == null, "the still picture gone")
 	Turntable.at_once = true
 	warm._over = was[0]
 	warm._asked = was[1]
