@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use iaf_ai::strike::{DIVE_IN_AGL, STAGGER_S};
-use iaf_ai::{Bogey, Call, Flight, Skill, apply};
+use iaf_ai::{Bogey, Call, Flight, Skill, Threat, apply};
 use iaf_avionics::bombs::Bomb;
 use iaf_avionics::gps::Kit;
 use iaf_flight::autopilot::{Autopilot, Config, MODE_BFM, MODE_STEER, Steer, Waypoint};
@@ -120,6 +120,7 @@ impl Strike {
                 self.releases[i] = Some((self.t, (hit - aim).length(), s.position[2]));
                 self.flight.released(self.t, i as u8 + 1);
                 self.flight.ground_weapon(i as u8 + 1, None);
+                self.flight.ground_kit(i as u8 + 1, None);
             }
             apply(&order, ap, fm);
         }
@@ -407,4 +408,27 @@ fn an_ai_lead_turns_home_after_its_stand_off_release() {
     assert!(near >= 68_000.0, "nearest {near:.0} m");
     let v = w.jets[0].0.state().velocity;
     assert!(v[1] < 0.0, "flying away");
+}
+
+/// A wingman a long-range site fires at dives low and stays low while its lead is inside the ring; the site out, it
+/// climbs back to its lead.
+#[test]
+fn a_wingman_fired_at_leaves_low_and_waits_for_its_lead() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let mut w = Strike::new(&dir, "F-16I", 4, false, 9_000.0);
+    w.jets[0].1.route = vec![Waypoint { x: 0.0, y: 600_000.0, z: 9_000.0, t: 2_400.0, action: 0 }];
+    w.until(2.0, &|_| false);
+    let site = Vec3::new(0.0, 100_000.0, 0.0);
+    w.flight.rings(vec![(site, 200_000.0)]);
+    let launch = Threat { pos: site, vel: Vec3::ZERO, launch: true, ir: false, ground: false };
+    for _ in 0..(30.0 / DT) as usize {
+        w.flight.threat(2, Some(launch));
+        w.frame();
+    }
+    w.flight.threat(2, None);
+    w.until(150.0, &|_| false);
+    let alt = |w: &Strike, i: usize| w.jets[i].0.state().position[2];
+    assert!(alt(&w, 1) < 1_000.0 && alt(&w, 0) > 8_000.0 && alt(&w, 2) > 8_000.0, "#2 at {:.0} m", alt(&w, 1));
+    w.flight.rings(Vec::new());
+    assert!(w.until(400.0, &|w| alt(w, 1) > 8_000.0).is_some(), "#2 back up: {:.0} m", alt(&w, 1));
 }

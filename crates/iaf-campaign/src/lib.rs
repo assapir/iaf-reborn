@@ -1518,6 +1518,9 @@ impl State {
         let standoff = ru.standoff.get(&f.unit).filter(|_| f.task == "sead");
         let run_alt = standoff.map_or(ru.route_alt_m, |s| s[0]);
         let push_km = decide.unwrap_or(standoff.map_or(ru.push_km, |s| s[1]));
+        // A stand-off flight against a long-range site is called home once its bombs can be away.
+        let long = |id: &String| r.target(id).is_some_and(|(_, t)| ru.decide_km.contains_key(&t.unit));
+        let turn = standoff.filter(|_| f.targets.iter().any(long)).map(|s| s[2]);
         let go = !r
             .groups
             .iter()
@@ -1651,17 +1654,21 @@ impl State {
                 ),
             )
         } else if standoff.is_some() {
+            let call_en = turn.map(|km| format!(": the AWACS calls \"vector, home plate\" at {km} km"));
+            let call_he = turn.map(|km| format!(": הבקר האווירי מודיע \"כיוון, בסיס האם\" ב-{km} ק\"מ"));
+            let (call_en, call_he) = (call_en.unwrap_or_default(), call_he.unwrap_or_default());
             (
-                "Each GPS bomb has its own aim point in the site, the track radar first. On the run-in hold 500 knots \
+                format!(
+                    "Each GPS bomb has its own aim point in the site, the track radar first. On the run-in hold 500 knots \
                  true or more. On WPN-S set QTY to 8, and at IN RNG hold the release until all are away, so the bays \
                  are open only for seconds. Order the flight to attack your target and turn for home at once, before \
-                 70 km: the AWACS calls \"vector, home plate\" at 72 km."
-                    .to_string(),
-                "לכל פצצת GPS נקודת מכוון משלה בסוללה, ומכ\"ם העקיבה ראשון. בגישה יש לשמור על 500 קשר אמיתית ומעלה. \
+                 70 km{call_en}."
+                ),
+                format!(
+                    "לכל פצצת GPS נקודת מכוון משלה בסוללה, ומכ\"ם העקיבה ראשון. בגישה יש לשמור על 500 קשר אמיתית ומעלה. \
                  ב-WPN-S יש לקבוע QTY על 8, וב-IN RNG להחזיק את לחצן ההטלה עד שכולן משתחררות, כדי שתאי החימוש \
-                 ייפתחו לשניות בלבד. יש להורות למבנה לתקוף את המטרה ולפנות מיד הביתה, לפני 70 ק\"מ: הבקר האווירי \
-                 מודיע \"כיוון, בסיס האם\" ב-72 ק\"מ."
-                    .to_string(),
+                 ייפתחו לשניות בלבד. יש להורות למבנה לתקוף את המטרה ולפנות מיד הביתה, לפני 70 ק\"מ{call_he}."
+                ),
             )
         } else {
             (
@@ -1709,10 +1716,8 @@ impl State {
         // The sites the flight is sent against: its GPS bombs' aim points (range.gd), and the AWACS's word (`decision`).
         let mine: Vec<&String> =
             f.targets.iter().filter(|id| r.target(id).is_some_and(|(_, t)| t.kind == "site")).collect();
-        // A stand-off flight against a long-range site is called home once its bombs can be away.
-        let long = |id: &String| r.target(id).is_some_and(|(_, t)| ru.decide_km.contains_key(&t.unit));
-        let turn = standoff.filter(|_| f.targets.iter().any(long)).map(|s| json!({"km": s[2], "go": false}));
-        let decide = decide.map(|km| json!({"km": km, "go": go})).or(turn);
+        let decide =
+            decide.map(|km| (km, go)).or(turn.map(|km| (km, false))).map(|(km, go)| json!({"km": km, "go": go}));
         let src = "campaign";
         Some(json!({
             "id": "campaign_day",

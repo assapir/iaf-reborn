@@ -4,7 +4,7 @@
 
 use crate::bt::Node::{self, *};
 use crate::bt::Status;
-use crate::flight::{Member, RESERVE_KG, Tactic, defend};
+use crate::flight::{Member, RESERVE_KG, Tactic, defend, leave_low};
 use crate::{bfm, fighter, strike};
 use iaf_flight::autopilot::{MODE_GO_HOME, MODE_HOLD, MODE_SLOT, MODE_STEER, MODE_TAKE_OFF};
 
@@ -148,6 +148,8 @@ pub fn wingman() -> Node<Member> {
             Cond(|m| m.enemy.committed),
             Sel(vec![Act(fighter::shoot), Seq(vec![Cond(bfm::fighting), Act(bfm::fight)]), Act(press)]),
         ]),
+        // Low out of a long-range site's ring after its missile.
+        Seq(vec![Cond(|m| m.low_exit), Act(leave_low)]),
         // On the tanker's station (tanker.rs): the slot loop on the tanker.
         Seq(vec![Cond(|m| m.refuelling && m.refuel.is_some() && flying(m)), Act(to_tanker)]),
         // Its air-to-ground attack (strike.rs): the slot until its turn, then the run, the egress and the rejoin.

@@ -141,6 +141,10 @@ const SPREAD_TURN_DEG: f32 = 15.0;
 const PROMOTION: [u8; 4] = [1, 3, 2, 4];
 /// A split's point farther than this from the flight lead is refused: the elements' targets are in one area, m.
 pub const SAME_AREA_M: f64 = 40_000.0;
+/// A site whose radar reaches this far holds a low jet only near by, its horizon (inferred): a wingman fired at inside
+/// its ring leaves it low ([`Flight::rings`]). Shorter-ranged sites wait low.
+const LONG_RING_M: f64 = 100_000.0;
+
 /// Every AI jet's ground collision avoidance floor (m above the terrain; `Autopilot::floor`, docs/ai.md §20; inferred:
 /// 100 ft, under the lowest terrain following height).
 pub const FLOOR_M: f32 = 30.0;
@@ -477,6 +481,11 @@ pub struct Member {
     pub(crate) lead_low: bool,
     /// The flight lead flies its attack's run or egress: no slot to keep on it ([`strike`]).
     pub(crate) lead_striking: bool,
+    /// Fired at by a long-range site (inside its ring): low until its lead is outside every ring, or on a new order.
+    pub(crate) low_exit: bool,
+    /// The long-range ring it is inside (its centre), and whether its lead is inside one.
+    pub(crate) ringed: Option<Vec3>,
+    pub(crate) lead_ringed: bool,
     /// The flight lead's only (None: a wingman): a wingman is still in its run, or waits with its GPS bomb in range
     /// ([`strike`]).
     pub(crate) wing_due: Option<bool>,
@@ -548,6 +557,7 @@ impl Member {
     /// attack (its phase not None) means no tactic. Its weapon stays (the host's).
     pub(crate) fn end_order(&mut self) {
         self.strike.clear();
+        self.low_exit = false;
         (self.tactic, self.assigned, self.holding, self.area, self.bandit) = (Tactic::None, None, false, None, None);
     }
 }
@@ -601,6 +611,8 @@ pub struct Flight {
     /// A tactical turn under way; the slots mirrored (each turn swaps the sides).
     tac: Option<Tac>,
     mirror: bool,
+    /// The long-range rings ([`Flight::rings`]).
+    rings: Vec<(Vec3, f64)>,
 }
 
 impl Default for Flight {
@@ -634,6 +646,7 @@ impl Default for Flight {
             plan: Vec::new(),
             tac: None,
             mirror: false,
+            rings: Vec::new(),
         }
     }
 }
@@ -850,6 +863,9 @@ impl Flight {
             lead_striking: false,
             run_busy: false,
             wing_due: None,
+            low_exit: false,
+            ringed: None,
+            lead_ringed: false,
             threat: None,
             rwr: false,
             launch_decoy: false,
@@ -1280,6 +1296,12 @@ impl Flight {
         self.low
     }
 
+    /// The sites that can fire this frame (the host's): each radar's place and reach, m. Only the long-range ones count
+    /// ([`LONG_RING_M`]); a site put out leaves the list.
+    pub fn rings(&mut self, rings: Vec<(Vec3, f64)>) {
+        self.rings = rings.into_iter().filter(|r| r.1 >= LONG_RING_M).collect();
+    }
+
     /// The attacked ground target this frame (the host's): None, it is gone (destroyed): the attacking jets end their
     /// attack ("done" after their release) and rejoin.
     pub fn ground_target(&mut self, at: Option<Bogey>) {
@@ -1308,6 +1330,7 @@ impl Flight {
             let m = &mut self.members[i];
             if m.strike.phase == Phase::Run && !m.strike.released {
                 (m.strike.released, m.strike.released_at) = (true, now);
+                m.strike.stand_off = m.strike.kit.is_some();
                 self.calls.push((now, Call { from: m.number, id: "release" }));
                 self.hit_by = Some(number);
             }
@@ -1942,8 +1965,11 @@ impl Flight {
                         }
                 })
             });
+            let ring = |p: Vec3| self.rings.iter().find(|r| flat(r.0, p) < r.1).map(|r| r.0);
+            let (ringed, lead_ringed) = (ring(self.members[i].v.pos), ring(self.members[self.lead].v.pos).is_some());
             let m = &mut self.members[i];
             (m.run_busy, m.wing_due) = (busy, wing_due);
+            (m.ringed, m.lead_ringed) = (ringed, lead_ringed);
             let t = table(m.number);
             m.slot = [t[0] - lead_slot[0], t[1] - lead_slot[1], t[2] - lead_slot[2]];
             let mut rejoin = None;
@@ -2534,6 +2560,30 @@ pub(crate) fn defend(m: &mut Member) -> Status {
         m.launch_decoy = true;
         m.order.decoy = Some(if t.ir { Decoy::Flare } else { Decoy::Chaff });
     }
+    // A wingman a long-range site fires at dives under its radar's horizon while it beams.
+    m.low_exit |= t.launch && !t.ir && m.ringed.is_some() && m.wing_due.is_none();
+    if m.low_exit {
+        (m.order.follow, m.order.low) = (Some(LOW_M_RANGE.1), true);
+    }
+    m.order.mode = Some(autopilot::MODE_STEER);
+    Status::Running
+}
+
+/// After that dive (docs/ai.md §15.1): while its lead is inside a ring, out of its own low and then the Hold outside it;
+/// its lead outside, the dive is over (the tree goes on to the rejoin).
+pub(crate) fn leave_low(m: &mut Member) -> Status {
+    if !m.lead_ringed {
+        (m.low_exit, m.transit, m.report) = (false, true, true);
+        return Status::Failure;
+    }
+    (m.order.follow, m.order.low) = (Some(LOW_M_RANGE.1), true);
+    let Some(centre) = m.ringed else {
+        m.order.mode = Some(autopilot::MODE_HOLD);
+        return Status::Running;
+    };
+    let away = Vec3::new(m.v.pos[0] - centre[0], m.v.pos[1] - centre[1], 0.0).try_normalize().unwrap_or(Vec3::NORTH);
+    let to = m.v.pos + away * 50_000.0;
+    m.order.steer = Some(Steer { to, g: REJOIN.2, speed: DEFEND_SPEED, thr_max: MILITARY, fighter: false });
     m.order.mode = Some(autopilot::MODE_STEER);
     Status::Running
 }

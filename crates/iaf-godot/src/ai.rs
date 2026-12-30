@@ -292,6 +292,19 @@ impl IafAi {
         self.flight.ground_kit(number.clamp(0, 255) as u8, kit);
     }
 
+    /// The sites that can fire this frame: each radar's scene position and reach, m (`Flight::rings`).
+    #[func]
+    fn set_rings(&mut self, at: PackedVector3Array, reach: PackedFloat32Array) {
+        let rings = at.as_slice().iter().zip(reach.as_slice()).map(|(&p, &r)| (to_enu(p), f64::from(r))).collect();
+        self.flight.rings(rings);
+    }
+
+    /// Where jet `number`'s ripple of `count` stores starts in `points` aim points (`iaf_ai::strike::aim_start`).
+    #[func]
+    fn aim_start(number: i64, count: i64, points: i64) -> i64 {
+        strike::aim_start(number.clamp(0, 255) as u8, count.clamp(0, 255) as u32, points.max(0) as usize) as i64
+    }
+
     /// The release of an attack from the pylons `pylons` (as `set_ground_pylons`): (the pylon, the stores of one
     /// ripple, their spacing m); the pylon −1: none (`iaf_ai::strike::pylon`, `ripple`).
     #[func]
@@ -836,6 +849,13 @@ impl IafSite {
         let mut site = self.site();
         let done = with_terrain(Some(ground), |ground| site_tick(&mut site, now, &alive, &targets, ground));
         done_dict(&mut site, done, now)
+    }
+
+    /// Its track radar's reach while it can fire (m), 0 out of action.
+    #[func]
+    fn reach(&self, alive: VarArray) -> f64 {
+        let site = self.site();
+        if site.out(&bools(&alive)) { 0.0 } else { site.spec().track_reach }
     }
 
     /// No track radar or no launcher left (`Site::out`).
