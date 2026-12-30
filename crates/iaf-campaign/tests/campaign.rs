@@ -200,7 +200,7 @@ fn the_baz_strikes_on_every_strike_day() {
             let n = ["targets", "sites"].iter().flat_map(|k| m["campaign"][*k].as_array().unwrap());
             let n = n.filter(|u| u["id"] == id.as_str()).count();
             assert!(n > 0, "{id} stands");
-            let units = vec![LiveUnit { id, parts: 1, lost: 1, hit: true }; n];
+            let units = vec![LiveUnit { id, parts: 1, lost: 1, hit: true, ..Default::default() }; n];
             let live = Live { units, jets: vec![Default::default(); 4], cap: None };
             let v = s.resolve(r, Some(&live));
             assert_eq!(debrief(&v, &live)["pass"], true, "seed {seed} day {}: {v}", ato.day);
@@ -243,8 +243,7 @@ fn the_adir_suppresses_ahead_of_the_baz() {
                 let here = area(&ato.packages[pi].group);
                 let of_area = |x: &&iaf_campaign::Group| x.set == "air_defence" && x.area == *here;
                 let sites: Vec<_> = r.groups.iter().filter(of_area).flat_map(|g| &g.targets).collect();
-                let site_up =
-                    |s: &State| sites.iter().filter(|t| t.kind == "site" && s.targets[&t.id].left > 0).count();
+                let site_up = |s: &State| sites.iter().filter(|t| t.kind == "site" && s.fires(t)).count();
                 let first = adirs(&s).into_iter().find(|&i| area(&ato.packages[fl[i].0].group) == here);
                 assert!(first.is_some() || site_up(&s) == 0, "seed {seed} day {}: sites and no Adir", s.day);
                 if let Some(i) = first {
@@ -252,7 +251,7 @@ fn the_adir_suppresses_ahead_of_the_baz() {
                     let (q, a) = fl[i];
                     assert!(ato.packages[q].tot_min < ato.packages[pi].tot_min && a.takeoff_min < f.takeoff_min);
                     let baz = s.mission(r).unwrap();
-                    let up = baz["campaign"]["sites"].as_array().unwrap().len();
+                    let up = baz["campaign"]["sites"].as_array().unwrap().iter().filter(|u| u["out"] != true).count();
                     assert!(up <= site_up(&s));
                     fewer += u32::from(up < site_up(&s));
                     let text =
@@ -306,7 +305,10 @@ fn only_a_suppression_that_hits_covers_the_strike() {
         (war.squadrons[&baz.1.squadron].jets_lost, v["packages"].to_string())
     };
     assert_eq!(fly(serde_json::json!([{"id": site, "parts": 6, "lost": 0, "hit": false}])).0, 4, "no cover");
-    assert_eq!(fly(serde_json::json!([{"id": site, "parts": 6, "lost": 1, "hit": true}])).0, 0, "covered");
+    let launcher = serde_json::json!([{"id": site, "parts": 6, "lost": 1, "hit": true, "gone": [2]}]);
+    assert_eq!(fly(launcher).0, 4, "a launcher lost: the site still fires");
+    let radar_out = serde_json::json!([{"id": site, "parts": 6, "lost": 1, "hit": true, "gone": [1], "out": true}]);
+    assert_eq!(fly(radar_out).0, 0, "covered");
     // The Adirs destroy the Baz's radar too: no row for the Baz.
     let radar = &baz.1.targets[0];
     let name = &r.groups.iter().flat_map(|g| &g.targets).find(|t| t.id == *radar).unwrap().name.en;
@@ -363,7 +365,8 @@ fn the_briefing_sends_the_far_strikes_to_the_tanker_twice() {
                 // The leg by the way home: 40 minutes are left at the tanker on the way out (the take-off rounded down
                 // to 5).
                 let way = t(4) - t(2);
-                let spare = t(1) - t(0) - (way - track - r.rules.push_km / 15.0);
+                // (The push point, or the decision point farther out.)
+                let spare = t(1) - t(0) - (way - track - (t(2) - t(1)));
                 assert!((39.9..45.1).contains(&spare), "{spare}: {}", m["route"]);
             }
             s.resolve(r, None);
@@ -715,7 +718,7 @@ fn the_airbases_shelters_stand_at_their_bases_and_a_day_against_one_writes_and_c
     // Flown: three shelters down, one hit; the day's row counts them and the set's share moves.
     let mut live = Live::default();
     for k in 0..4 {
-        live.units.push(LiveUnit { id: id.clone(), parts: 1, lost: u32::from(k < 3), hit: true });
+        live.units.push(LiveUnit { id: id.clone(), parts: 1, lost: u32::from(k < 3), hit: true, ..Default::default() });
     }
     let v = s.resolve(r, Some(&live));
     let row = v["packages"]
@@ -820,4 +823,147 @@ fn the_picked_flights_lost_jets_leave_its_squadron_whatever_its_task() {
         tasks.push(task.clone());
     }
     assert!(tasks.iter().any(|t| t == "cap") && tasks.iter().any(|t| t != "cap"), "{tasks:?}");
+}
+
+/// The war of a strike flight `task` of `unit` in Tehran's area (its S-300's), found by its seed, the flight picked.
+fn tehran(unit: &str, task: &str) -> State {
+    let r = record("epic_fury").unwrap();
+    for seed in 0..200 {
+        let mut s = State::new(r, seed);
+        (s.prologue_flown, s.day) = (true, 2);
+        s.plan(r, unit);
+        let ato = s.ato.clone().unwrap();
+        let at = |g: &str| r.groups.iter().find(|x| x.id == g).is_some_and(|x| x.area == "tehran");
+        let i = ato.flights().iter().position(|(p, f)| f.unit == unit && f.task == task && at(&ato.packages[*p].group));
+        if let Some(i) = i.filter(|_| !ato.defensive)
+            && s.pick(r, i).is_ok()
+        {
+            return s;
+        }
+    }
+    panic!("no {task} of {unit} over Tehran");
+}
+
+fn site_of<'a>(m: &'a serde_json::Value, id: &str) -> Option<&'a serde_json::Value> {
+    m["campaign"]["sites"].as_array().unwrap().iter().find(|u| u["id"] == id)
+}
+
+/// A battery without its track radar is out for the record's nights: no Adirs, no threat, its lost part a wreck; then it
+/// fires again. A wreck met is no hit, and a second flight's losses add to the first's.
+#[test]
+fn a_battery_without_its_radar_is_out_until_repaired() {
+    let r = record("epic_fury").unwrap();
+    let id = "s300_tehran";
+    let site = r.groups.iter().flat_map(|g| &g.targets).find(|t| t.id == id).unwrap();
+    let mut s = tehran("f35i", "sead");
+    let live = |u: serde_json::Value| -> Live {
+        serde_json::from_value(serde_json::json!({"jets": [{"lost": false}], "units": [u]})).unwrap()
+    };
+    let day = s.day;
+    let hit = live(serde_json::json!({"id": id, "parts": 6, "lost": 1, "hit": true, "gone": [1], "out": true}));
+    let mut again = s.clone();
+    s.resolve(r, Some(&hit));
+    assert!(s.targets[id].left == 1 && !s.fires(site));
+    assert_eq!((s.targets[id].parts_lost.clone(), s.targets[id].hit_day), (vec![1], day));
+    // (A war saved and loaded keeps it.)
+    s = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
+    let mut out_days = 0;
+    while !s.fires(site) && s.targets[id].left > 0 {
+        s.plan(r, "f15c");
+        let ato = s.ato.clone().unwrap();
+        let adirs = ato.flights().iter().any(|(_, f)| f.task == "sead" && f.targets.iter().any(|t| t == id));
+        assert!(!adirs, "no suppression of a battery that is out");
+        let v = s.day_view(r).to_string();
+        assert!(!v.contains("\"site\":\"S-300\""), "no threat ring: {v}");
+        // The day by numbers without the strikes that would finish it off.
+        s.ato.as_mut().unwrap().packages.retain(|p| p.task == "cap");
+        s.resolve(r, None);
+        out_days += 1;
+    }
+    assert_eq!(out_days, r.rules.repair_days - 1, "the night of the hit is the first");
+    assert!(s.fires(site) && s.targets[id].parts_lost.is_empty());
+
+    // The wreck met again: nothing hit, no new repair clock; two launchers more: half its parts, destroyed.
+    let st = again.targets.get_mut(id).unwrap();
+    (st.damaged, st.repair_days, st.parts_lost, st.hit_day) = (true, 1, vec![1], day - 1);
+    let mut met = again.clone();
+    let wreck = serde_json::json!({"id": id, "parts": 6, "lost": 1, "gone": [1], "was": [1], "out": true});
+    let v = met.resolve(r, Some(&live(wreck)));
+    assert!(met.targets[id].hit_day == day - 1 && met.fires(site), "repaired on its own day");
+    let row = |v: &serde_json::Value| {
+        let rows = v["packages"].as_array().unwrap().iter().flat_map(|p| p["rows"].as_array().unwrap());
+        rows.filter(|x| x["picked"] == true && x["name"]["en"] == site.name.en.as_str())
+            .map(|x| x["result"].as_str().unwrap().to_string())
+            .next()
+    };
+    assert_eq!(row(&v).as_deref(), Some("missed"));
+    let more = serde_json::json!({"id": id, "parts": 6, "lost": 3, "gone": [1, 2, 3], "was": [1], "out": true});
+    let v = again.resolve(r, Some(&live(more)));
+    assert_eq!((again.targets[id].left, row(&v).as_deref()), (0, Some("destroyed")));
+}
+
+/// A war saved before the parts were kept: a damaged site is out, its mission is written, and the war goes on.
+#[test]
+fn a_war_saved_with_a_damaged_battery_goes_on() {
+    let r = record("epic_fury").unwrap();
+    let mut v = serde_json::to_value(tehran("f15c", "strike")).unwrap();
+    let t = v["targets"].as_object_mut().unwrap();
+    for x in t.values_mut() {
+        x.as_object_mut().unwrap().remove("parts_lost");
+    }
+    t["s300_tehran"]["damaged"] = true.into();
+    t["s300_tehran"]["repair_days"] = 2.into();
+    t["s300_tehran"]["hit_day"] = 1.into();
+    let mut s: State = serde_json::from_value(v).unwrap();
+    s.fit(r);
+    let m = s.mission(r).unwrap();
+    if let Some(u) = site_of(&m, "s300_tehran") {
+        assert!(u["out"] == true && u["lost"].is_null(), "{u}");
+    }
+    assert!(m["campaign"]["decide"].is_null(), "nothing to wait for");
+    let text = &m["briefing"]["purpose"];
+    assert!(text["en"].as_str().unwrap().contains("S-300 site, Tehran (out of action, its radar destroyed on day 1)"));
+    assert!(text["he"].as_str().unwrap().contains("סוללת S-300, טהרן (מושבתת, המכ\"ם הושמד ביום 1)"), "{text}");
+    while s.status == "in_progress" {
+        s.resolve(r, None);
+        s.plan(r, "f15c");
+    }
+}
+
+/// The two days as the briefing gives them: the Adirs in high from their push point, each site an aim; the strike's
+/// decision point outside the battery's reach, with the AWACS's word by what the suppression did.
+#[test]
+fn the_strike_waits_for_the_word_outside_the_batterys_reach() {
+    let r = record("epic_fury").unwrap();
+    let adir = tehran("f35i", "sead").mission(r).unwrap();
+    assert_eq!(adir["loadout"]["4"]["id"], "gbu-39");
+    let route = adir["route"].as_array().unwrap();
+    let target = route.iter().position(|w| w["target"] == true).unwrap();
+    assert_eq!(
+        (route[target - 1]["alt_m"].as_f64(), route[target]["alt_m"].as_f64()),
+        (Some(10_500.0), Some(10_500.0))
+    );
+    assert_eq!(route[0]["alt_m"], 7600.0, "at the tanker as before");
+    assert!(adir["campaign"]["aim"].as_array().unwrap().iter().any(|a| a == "s300_tehran"));
+    assert!(adir["campaign"]["decide"].is_null(), "the suppression waits for nobody");
+    assert!(adir["briefing"]["how"][0]["en"].as_str().unwrap().contains("push point 100 km short"));
+
+    let s = tehran("f15c", "strike");
+    let baz = s.mission(r).unwrap();
+    let d = &baz["campaign"]["decide"];
+    assert_eq!(d["km"], 220.0);
+    let fires = site_of(&baz, "s300_tehran").is_some_and(|u| u["out"] != true);
+    assert_eq!(d["go"], !fires);
+    let how = &baz["briefing"]["how"][0];
+    assert!(how["en"].as_str().unwrap().contains("decision point 220 km short"), "{how}");
+    assert!(how["he"].as_str().unwrap().contains("נקודת ההחלטה 220 ק\"מ"), "{how}");
+    // This morning's knowledge: the battery can fire, whatever today's Adirs do to it.
+    assert!(baz["briefing"]["purpose"]["en"].as_str().unwrap().contains("S-300 site, Tehran (can fire)"));
+    let at = |go: bool, km: f64| iaf_campaign::decision(&serde_json::json!({"km": 220.0, "go": go}), km);
+    assert_eq!(
+        (at(true, 230.0), at(true, 219.0), at(false, 219.0)),
+        (None, Some("vector_target"), Some("vector_home"))
+    );
+    assert_eq!(iaf_campaign::decision(&serde_json::Value::Null, 1.0), None);
+    println!("{}\n{}\n{}\n{}", baz["briefing"], adir["briefing"], d, route.len());
 }

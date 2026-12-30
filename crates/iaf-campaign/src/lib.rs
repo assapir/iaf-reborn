@@ -170,6 +170,15 @@ pub struct Rules {
     pub route_alt_m: f64,
     #[serde(default)]
     pub push_km: f64,
+    /// By unit, a suppression flight's stand-off run: its height past the tanker (m) and its push point short of the
+    /// target (km), in place of `route_alt_m` and `push_km`.
+    #[serde(default)]
+    pub standoff: HashMap<String, [f64; 2]>,
+    /// By a site's air-defence kind, the decision point of a strike in the area of one that can fire: this far short of
+    /// the target (km), outside the site's reach, in place of the push point. There the AWACS says whether the site is
+    /// out ([`decision`]).
+    #[serde(default)]
+    pub decide_km: HashMap<String, f64>,
     #[serde(default)]
     pub tanker_track_km: f64,
     /// By unit: from this route length (km) its jets refuel again at the tanker on the way home (the briefing says so).
@@ -309,7 +318,11 @@ pub struct TargetState {
     pub left: u32,
     /// The record's count `left` is of (0 in a war saved before it was kept: `fit` takes the count then).
     pub count: u32,
+    /// Hit and not destroyed, until it is repaired. A site: out of action, it cannot fire (`State::fires`).
     pub damaged: bool,
+    /// A site's parts destroyed (indices into its make-up, `iaf_ai::site`), wrecks until it is repaired. Empty for a
+    /// site put out by numbers, and in a war saved before it was kept: its track radar then.
+    pub parts_lost: Vec<u32>,
     pub repair_days: u32,
     pub hit_day: u32,
 }
@@ -415,14 +428,26 @@ impl Ato {
 pub struct LiveUnit {
     pub id: String,
     pub parts: u32,
+    /// The parts destroyed at the flight's end, the wrecks it met among them.
     pub lost: u32,
     pub hit: bool,
+    /// A site: which parts those are, and which of them stood as wrecks when the flight came.
+    pub gone: Vec<u32>,
+    pub was: Vec<u32>,
+    /// A site: it has no track radar or no launcher left (`iaf_ai::site::Site::out`).
+    pub out: bool,
 }
 
 impl LiveUnit {
-    /// Destroyed: half its parts or more (inferred: a site without half its radars and launchers is out of the war).
+    /// The flight hit it: a part destroyed that was no wreck before, or a part damaged.
+    pub fn touched(&self) -> bool {
+        self.hit || self.lost as usize > self.was.len()
+    }
+
+    /// Destroyed by the flight: half its parts or more (inferred: a site without half its radars and launchers is out
+    /// of the war), with the wrecks of the flights before.
     pub fn down(&self) -> bool {
-        self.lost > 0 && self.lost * 2 >= self.parts.max(1)
+        self.touched() && self.lost > 0 && self.lost * 2 >= self.parts.max(1)
     }
 }
 
@@ -672,8 +697,55 @@ impl State {
         self.targets.get(&t.id).is_some_and(|x| x.left > 0)
     }
 
+    /// Site `t` can fire (§7.2): standing and not out of action. The one rule of a damaged site: the numbers' exposure,
+    /// the need for the Adirs, the day's threats, the mission's units and its briefing all ask it.
+    pub fn fires(&self, t: &Target) -> bool {
+        self.standing(t) && !self.targets[&t.id].damaged
+    }
+
     fn group_standing(&self, g: &Group) -> bool {
         g.targets.iter().any(|t| self.standing(t))
+    }
+
+    /// The decision point (km short of the target) of flight `f` in area `area`, for the sites that can fire this
+    /// morning; None: no such site there (the push point), or the flight is the one that strikes it.
+    fn decide_km(&self, r: &Record, f: &Flight, area: &str) -> Option<f64> {
+        let sites = r.groups.iter().filter(|g| g.area == area && g.set == "air_defence").flat_map(|g| &g.targets);
+        let sites: Vec<&Target> = sites.filter(|t| t.kind == "site" && self.fires(t)).collect();
+        if sites.iter().any(|t| f.targets.contains(&t.id)) {
+            return None;
+        }
+        sites.iter().filter_map(|t| r.rules.decide_km.get(&t.unit)).copied().reduce(f64::max)
+    }
+
+    /// The briefing's sentence on the sites of area `area` as this morning found them (English, Hebrew): able to fire,
+    /// out of action, destroyed. (A suppression flown today, ahead of the flight, is the AWACS's to report.) "" for an
+    /// area without sites.
+    fn sites_text(&self, r: &Record, area: &str) -> [String; 2] {
+        let groups = r.groups.iter().filter(|g| g.area == area && g.set == "air_defence");
+        let (mut en, mut he) = (vec![], vec![]);
+        for t in groups.flat_map(|g| &g.targets).filter(|t| t.kind == "site") {
+            let st = &self.targets[&t.id];
+            // The Hebrew adjective by the name's gender: a battery is feminine, a gun masculine.
+            let g = |f: &'static str, m: &'static str| if t.name.he.starts_with("סוללת") { f } else { m };
+            let day = st.hit_day;
+            let (e, h) = if st.left == 0 {
+                (format!("destroyed on day {day}"), format!("{} ביום {day}", g("הושמדה", "הושמד")))
+            } else if st.damaged {
+                (
+                    format!("out of action, its radar destroyed on day {day}"),
+                    format!("{}, המכ\"ם הושמד ביום {day}", g("מושבתת", "מושבת")),
+                )
+            } else {
+                ("can fire".into(), g("כשירה לירי", "כשיר לירי").into())
+            };
+            en.push(format!("{} ({e})", t.name.en));
+            he.push(format!("{} ({h})", t.name.he));
+        }
+        if en.is_empty() {
+            return Default::default();
+        }
+        [format!(" Air defences there: {}.", en.join("; ")), format!(" הנ\"מ באזור: {}.", he.join("; "))]
     }
 
     /// Set `set`'s progress, 0..1: its units destroyed (a damaged one half) of all.
@@ -761,15 +833,19 @@ impl State {
             let turn =
                 turns.get((self.day as usize + turns.len() - 1) % turns.len().max(1)).filter(|_| !hunt && k % 2 == 1);
             // The suppression goes first: the area's air defences, or the sites of an air-defence objective whose rest
-            // is for the squadron whose turn it is.
-            let split = g.set == "air_defence" && turn.is_some() && !sead.is_empty();
+            // is for the squadron whose turn it is. A site out of action needs none; the strikes finish it off.
             let site = |t: &Target| t.kind == "site";
+            let needs = |t: &Target| if site(t) { self.fires(t) } else { self.standing(t) };
+            let split = g.set == "air_defence"
+                && turn.is_some()
+                && !sead.is_empty()
+                && g.targets.iter().any(|t| site(t) && needs(t));
             if (g.set != "air_defence" || split)
                 && let Some(ad) = r.groups.iter().find(|x| x.set == "air_defence" && x.area == g.area)
-                && ad.targets.iter().any(|t| self.standing(t) && (!split || site(t)))
+                && ad.targets.iter().any(|t| needs(t) && (!split || site(t)))
                 && let Some(sq) = sead.first()
             {
-                let tg = ad.targets.iter().filter(|t| self.standing(t) && (!split || site(t)));
+                let tg = ad.targets.iter().filter(|t| needs(t) && (!split || site(t)));
                 let tg = tg.map(|t| t.id.clone()).collect();
                 packages.push(Package {
                     task: "sead".into(),
@@ -920,7 +996,8 @@ impl State {
     }
 
     /// Target `t` of group `g` after what the flight saw of it (`units`: its placed units, §7.4): its units down
-    /// leave the war, a hit one is damaged. Its result row's (result, detail).
+    /// leave the war, a hit one is damaged; a site keeps the parts it lost and is out of action only without its track
+    /// radar or its launchers (`LiveUnit::out`). Its result row's (result, detail).
     fn live_target(&mut self, r: &Record, t: &Target, units: &[&LiveUnit]) -> (&'static str, Value) {
         let st = self.targets.get_mut(&t.id).expect("every target has a state");
         let before = st.left;
@@ -929,7 +1006,7 @@ impl State {
             return ("missed", Value::Null);
         }
         let down = (units.iter().filter(|u| u.down()).count() as u32).min(before);
-        let hit = units.iter().any(|u| u.hit || u.lost > 0);
+        let hit = units.iter().any(|u| u.touched());
         st.left -= down;
         let met = before.min(units.len() as u32);
         let res = if t.count > 1 {
@@ -943,7 +1020,14 @@ impl State {
         } else if down > 0 {
             "destroyed"
         } else if hit {
-            st.damaged = true;
+            if t.kind == "site" {
+                st.damaged |= units.iter().any(|u| u.out);
+                st.parts_lost.extend(units.iter().flat_map(|u| &u.gone));
+                st.parts_lost.sort_unstable();
+                st.parts_lost.dedup();
+            } else {
+                st.damaged = true;
+            }
             st.repair_days = r.rules.repair_days;
             "damaged"
         } else {
@@ -984,13 +1068,13 @@ impl State {
         {
             d.areas.push(json!({"id": area, "name": a.name, "lat": a.lat, "lon": a.lon}));
         }
-        // The exposure: the area's standing sites, less once suppressed today (§7.2).
+        // The exposure: the area's sites that can fire, less once suppressed today (§7.2).
         let sites = r
             .groups
             .iter()
             .filter(|x| x.area == area && x.set == "air_defence")
             .flat_map(|x| &x.targets)
-            .filter(|t| t.kind == "site" && self.standing(t))
+            .filter(|t| t.kind == "site" && self.fires(t))
             .count() as f64;
         // Each target's units as the package comes to it, and the flights that strike it.
         let shares: HashMap<&String, (u32, u32)> = p
@@ -1010,7 +1094,7 @@ impl State {
                 // The flight's own: every unit it met by its campaign id, its targets first.
                 let mut ids: Vec<&str> = f.targets.iter().map(String::as_str).collect();
                 for u in &l.units {
-                    if !ids.contains(&u.id.as_str()) && (u.down() || u.hit) {
+                    if !ids.contains(&u.id.as_str()) && u.touched() {
                         ids.push(&u.id);
                     }
                 }
@@ -1110,12 +1194,12 @@ impl State {
                 rows.push(row(&t.name, result, detail));
             }
         }
-        // Suppressed for the strikes after it: a site hit today, or none left standing.
+        // Suppressed for the strikes after it: a site put out of action today, or none left that can fire.
         let groups = r.groups.iter().filter(|x| x.area == area && x.set == "air_defence");
         let sites: Vec<&Target> = groups.flat_map(|x| &x.targets).filter(|t| t.kind == "site").collect();
         if p.task == "sead"
-            && (sites.iter().any(|t| self.targets[&t.id].hit_day == self.day)
-                || !sites.iter().any(|t| self.standing(t)))
+            && (sites.iter().any(|t| self.targets[&t.id].hit_day == self.day && !self.fires(t))
+                || !sites.iter().any(|t| self.fires(t)))
         {
             d.suppressed.push(area);
         }
@@ -1255,13 +1339,14 @@ impl State {
         for g in &r.groups {
             for t in &g.targets {
                 let st = self.targets.get_mut(&t.id).expect("every target has a state");
-                if st.damaged && st.left > 0 && st.repair_days > 0 {
+                if st.left > 0 && st.repair_days > 0 {
                     st.repair_days -= 1;
                     if st.repair_days == 0 {
-                        st.damaged = false;
-                        if t.kind == "site" {
+                        if t.kind == "site" && st.damaged {
                             repairs.push(json!({"name": t.name, "hit_day": st.hit_day}));
                         }
+                        st.damaged = false;
+                        st.parts_lost.clear();
                     }
                 }
             }
@@ -1388,6 +1473,13 @@ impl State {
                     }
                     if t.kind == "site" {
                         u["kind"] = json!(t.unit);
+                        if !world.fires(t) {
+                            u["out"] = json!(true);
+                        }
+                        let lost = &world.targets[&t.id].parts_lost;
+                        if !lost.is_empty() {
+                            u["lost"] = json!(lost);
+                        }
                         sites.push(u);
                     } else {
                         u["unit"] = json!(t.unit);
@@ -1422,6 +1514,18 @@ impl State {
             .into_iter()
             .collect();
         let dist = km(base, aim);
+        // A stand-off suppression flight runs in higher and from farther out; a strike near a long-range site that can
+        // fire waits for the AWACS's word at a decision point outside the site's reach.
+        let decide = self.decide_km(r, f, &g0.area);
+        let standoff = ru.standoff.get(&f.unit).filter(|_| f.task == "sead");
+        let run_alt = standoff.map_or(ru.route_alt_m, |s| s[0]);
+        let push_km = decide.unwrap_or(standoff.map_or(ru.push_km, |s| s[1]));
+        let go = !r
+            .groups
+            .iter()
+            .filter(|g| g.area == g0.area)
+            .flat_map(|g| &g.targets)
+            .any(|t| t.kind == "site" && ru.decide_km.contains_key(&t.unit) && world.fires(t));
         let lerp = |x: f64| (base.0 + (aim.0 - base.0) * x, base.1 + (aim.1 - base.1) * x);
         let wp = |(lat, lon): (f64, f64), alt: f64| json!({"lat": lat, "lon": lon, "alt_m": alt, "speed_kmh": ru.strike_kmh});
         // The planned times, s of the mission's clock: the tanker by the take-off, the target by the TOT with the
@@ -1441,9 +1545,9 @@ impl State {
             route.push(by(wp(at, ru.route_alt_m), off + leg_s(ru.tanker_track_km)));
             tanker = json!({"kind": "kc46", "lat": at.0, "lon": at.1, "course": bearing(base, aim)});
         }
-        let push = lerp(((dist - ru.push_km) / dist).max(0.0));
-        route.push(by(wp(push, ru.route_alt_m), tot_s - leg_s(ru.push_km.min(dist))));
-        let mut tgt = by(wp(aim, ru.route_alt_m), tot_s);
+        let push = lerp(((dist - push_km) / dist).max(0.0));
+        route.push(by(wp(push, run_alt), tot_s - leg_s(push_km.min(dist))));
+        let mut tgt = by(wp(aim, run_alt), tot_s);
         tgt["target"] = json!(true);
         route.push(tgt);
         // Back at the cruise height to the descent point (a home leg flown at the landing waypoint's height burned the
@@ -1499,6 +1603,9 @@ impl State {
                 "הכול התחיל בליל הכטב\"מים הגדול, 13–14 באפריל 2024. היום מתחילות התקיפות בעומק איראן. ",
             );
         }
+        let [sites_en, sites_he] = self.sites_text(r, &g0.area);
+        purpose_en += &sites_en;
+        purpose_he += &sites_he;
         // Who goes ahead to suppress the air defences, or who comes after the suppression.
         let (nums, starts) = (ato.numbers(), ato.starts());
         let list = |i: usize, name: &str| {
@@ -1516,12 +1623,12 @@ impl State {
             let q = &ato.packages[i];
             let at = hm(q.tot_min.unwrap_or(0));
             purpose_en += &format!(
-                " After you, TOT {at}: {}, against {}. Each site you destroy cannot fire at them.",
+                " After you, TOT {at}: {}, against {}. A site without its radar cannot fire at them.",
                 list(i, &cs.en),
                 q.label.en
             );
             purpose_he += &format!(
-                " אחריכם, זמ\"מ {at}: {}, לתקיפה ב{}. סוללה שתושמד לא תירה עליהם.",
+                " אחריכם, זמ\"מ {at}: {}, לתקיפה ב{}. סוללה ללא מכ\"ם לא תירה עליהם.",
                 list(i, &cs.he),
                 q.label.he
             );
@@ -1545,6 +1652,17 @@ impl State {
                     TEL_OUT_S as u32 / 60
                 ),
             )
+        } else if standoff.is_some() {
+            (
+                "Each GPS bomb has its own aim point in the site, the track radar first. At IN RNG release them all \
+                 together, order the flight to attack your target and turn for home at once: closer in, and with the \
+                 bays open, the site's radar can hold you."
+                    .to_string(),
+                "לכל פצצת GPS נקודת מכוון משלה בסוללה, ומכ\"ם העקיבה ראשון. ב-IN RNG יש להטיל את כולן יחד, להורות \
+                 למבנה לתקוף את המטרה ולפנות מיד הביתה: מקרוב יותר, או כשתאי החימוש פתוחים, מכ\"ם הסוללה מסוגל לעקוב \
+                 אחריכם."
+                    .to_string(),
+            )
         } else {
             (
                 "The GPS bombs aim at the target steerpoint.".to_string(),
@@ -1560,24 +1678,38 @@ impl State {
         } else {
             Default::default()
         };
+        let (point_en, point_he, call_en, call_he) = if decide.is_some() {
+            (
+                "decision point",
+                "נקודת ההחלטה",
+                "At the decision point the AWACS calls: \"vector, target\" means that the S-300 is out of action, go in; \
+                 \"vector, home plate\" means that it can still fire, go home with the bombs. ",
+                "בנקודת ההחלטה מתקבלת קריאה מהבקר האווירי: \"כיוון, מטרה\" - סוללת ה-S-300 מושבתת, יש להמשיך למטרה; \
+                 \"כיוון, בסיס האם\" - הסוללה עדיין כשירה לירי, יש לחזור הביתה עם הפצצות. ",
+            )
+        } else {
+            ("push point", "נקודת היציאה", "", "")
+        };
         let how_en = format!(
-            "Cold at the parking spot: start up, taxi and take off at {}; the wingmen follow. The route: {}the push \
-             point {} km short of the target, the target steerpoint, home. {aim_en} {home_en}\
+            "Cold at the parking spot: start up, taxi and take off at {}; the wingmen follow. The route: {}the \
+             {point_en} {push_km} km short of the target, the target steerpoint, home. {call_en}{aim_en} {home_en}\
              The flight counts once you land and stop, or are lost; leaving it before then, the day stays open.",
             hm(f.takeoff_min),
-            via_en,
-            ru.push_km
+            via_en
         );
         let how_he = format!(
-            "בעמדת החניה, במטוס קר: התנעה, הסעה והמראה ב-{}; המספרים אחרי המוביל. המסלול: {}נקודת היציאה {} ק\"מ לפני המטרה, \
-             נקודת הציון של המטרה, חזרה הביתה. {aim_he} {home_he}הטיסה נספרת בנחיתה ועצירה, \
+            "בעמדת החניה, במטוס קר: התנעה, הסעה והמראה ב-{}; המספרים אחרי המוביל. המסלול: {}{point_he} {push_km} ק\"מ לפני המטרה, \
+             נקודת הציון של המטרה, חזרה הביתה. {call_he}{aim_he} {home_he}הטיסה נספרת בנחיתה ועצירה, \
              או באבדן המטוס; יציאה לפני כן משאירה את היום פתוח.",
             hm(f.takeoff_min),
-            via_he,
-            ru.push_km
+            via_he
         );
         // The mission's start task (data-formats.md §5): a SEAD or hunt flight is a strike flight in the air.
         let task = if matches!(f.task.as_str(), "sead" | "hunt") { "strike" } else { f.task.as_str() };
+        // The sites the flight is sent against: its GPS bombs' aim points (range.gd), and the AWACS's word (`decision`).
+        let mine: Vec<&String> =
+            f.targets.iter().filter(|id| r.target(id).is_some_and(|(_, t)| t.kind == "site")).collect();
+        let decide = decide.map(|km| json!({"km": km, "go": go}));
         let src = "campaign";
         Some(json!({
             "id": "campaign_day",
@@ -1600,7 +1732,7 @@ impl State {
             "sam_sites": [],
             "tanker": tanker,
             "campaign": {"id": r.id, "day": self.day, "task": f.task, "targets": targets, "sites": sites, "nets": nets,
-                         "flights": flights},
+                         "flights": flights, "aim": mine, "decide": decide},
             "sources": {"time": src, "date": src, "weather": src, "wind_kt": "inferred", "wind_from": "inferred",
                         "start.elevation_m": src, "route": src, "loadout": src, "campaign": src},
             "notes": {"": "written by the campaign from the war state for the day's picked flight (crates/iaf-campaign State::mission)"},
@@ -1712,7 +1844,7 @@ impl State {
             let mut flights = vec![];
             for f in &p.flights {
                 let sq = r.squadron(&f.squadron);
-                // The threats on its route: the standing sites in reach of its target area (§11.2).
+                // The threats on its route: the sites that can fire in reach of its target area (§11.2).
                 let from = r.bases.get(&f.base).copied().unwrap_or(r.home());
                 let to = f.targets.first().and_then(|t| r.target(t)).map(|(_, t)| t.at());
                 let (area, target) = match p.task.as_str() {
@@ -1728,7 +1860,7 @@ impl State {
                     .iter()
                     .filter(|g| Some(&g.area) == area.as_ref() && g.set == "air_defence")
                     .flat_map(|g| &g.targets)
-                    .filter(|t| t.kind == "site" && self.standing(t))
+                    .filter(|t| t.kind == "site" && self.fires(t))
                     .map(|t| {
                         let (lat, lon) = t.at();
                         json!({"site": t.site, "last_seen": if t.mobile && self.day > 1 { self.day - 1 } else { 0 },
@@ -1812,6 +1944,14 @@ pub const STOP_KT: f64 = 3.0;
 pub fn sortie_over(facts: &Value) -> bool {
     let stopped = facts["on_ground"] == true && facts["speed_kt"].as_f64().is_some_and(|v| v < STOP_KT);
     facts["lost"] == true || (facts["airborne"] == true && stopped)
+}
+
+/// The AWACS's word at a strike's decision point (`decide`: the mission's `campaign.decide` {km, go}), unasked, once the
+/// jet is `km` km or less from its target: the request the controller answers (docs/ai.md §24.2), "vector_target" (the
+/// long-range site is out: go in) or "vector_home" (it can still fire: go home). None: not there yet, or no such point.
+pub fn decision(decide: &Value, km: f64) -> Option<&'static str> {
+    let at = decide["km"].as_f64()?;
+    (km <= at).then_some(if decide["go"] == true { "vector_target" } else { "vector_home" })
 }
 
 /// The debrief record of the day's flight (the debrief page's checks, reasons and strings, as a raid's): the picked
