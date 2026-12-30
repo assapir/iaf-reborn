@@ -399,8 +399,10 @@ events in and events out (§12 reuses them in real time).
   no suppression flight and covers no route, until repaired (`rules.repair_days` nights, inferred). The war keeps the
   parts destroyed, and they stand as wrecks in the next flight. A site hit but still able to fire stays in the war.
 - **How the two days play** (inferred; the S-300's reach 200 km, [threats.md](threats.md) §7). The Adirs, 8 GBU-39
-  each, run in at 10,500 m from a push point 100 km short (`rules.standoff`), release at IN RNG, about 75 km out, and
-  turn home: the track radar holds a side-on Adir at 63 km. A strike in the area of a long-range site that can fire has
+  each, run in at 10,500 m from a push point 100 km short (`rules.standoff`), release at IN RNG (about 80 km out at
+  270 m/s over the ground, 75 km at 230 m/s) and turn home at once, before 70 km: the track radar holds a side-on Adir
+  at 63 km, and bay doors open for 8 s or more near the release range draw a launch. Against a long-range site the
+  AWACS calls the turn at 72 km (`rules.standoff`'s third figure). A strike in the area of a long-range site that can fire has
   a decision point 220 km short in place of the push point (`rules.decide_km`), where the AWACS says whether the
   Adirs put it out. Going in anyway is allowed. The briefing says what each call means and how the area's sites stood
   in the morning.
