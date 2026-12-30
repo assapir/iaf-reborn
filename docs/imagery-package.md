@@ -2,7 +2,8 @@
 
 The 1998 game's setup downloads its optional satellite and aerial photos ready-made. The original downloads are large
 and slow, and the Survey of Israel's site needs a browser. The scenery's sources come from our own server
-too. When that server does not answer, setup reads the original sources, as it does with `IAF_GROUND_URL=off`.
+too, and so do the ground, model and tree textures. When that server does not answer, setup reads the original sources,
+as it does with `IAF_GROUND_URL=off`.
 
 The packages are made, checked, downloaded and unpacked by the code Modern IAF's ground uses
 ([ground-package.md](../modern-iaf/docs/ground-package.md) §1, §2): the same pins, 64 MB parts, checks and server.
@@ -33,6 +34,7 @@ terrain files. So no layer is shared. What is shared is the step before: the ope
 | `sources/<hash>/ms-*.csv.gz` | Microsoft Global ML Building Footprints, release of 3 February 2026 | CDLA-Permissive-2.0 | unchanged |
 | `sources/<hash>/GHS_*.zip` (4 files) | GHS-BUILT-H R2023A, European Commission, JRC | © European Union, 2023; re-use authorised with the source named (Decision 2011/833/EU) | unchanged |
 | `sources/<hash>/eth-*.tif` (10 files) | Global Canopy Height 2020, ETH Zürich | CC BY 4.0 | unchanged |
+| `sources/<hash>/<id>_2K-JPG.zip` (19 files, 497 MB) | ambientCG's ground, model and tree textures ([credits.md](credits.md)) | CC0 1.0 | unchanged |
 | `sources/LICENCE.txt` | our own text, with the CDLA's | — | — |
 
 The full terms and credits are in `crates/iaf-tools/data/ground/LICENCE_survey.txt`, `LICENCE_sentinel2.txt`,
@@ -45,7 +47,6 @@ The full terms and credits are in `crates/iaf-tools/data/ground/LICENCE_survey.t
 | the built imagery layers, the scenery's cells, the roads, the city lights, the compressed tiles (`.dds`), the airbases, the guides | made with the 1998 game's art, terrain or missions |
 | the Survey's sheets as they come | we share only converted data of the Survey (its [ground-package.md](../modern-iaf/docs/ground-package.md) §4) |
 | the detailed F-15's files (20 MB, GPL-2.0-only) | its own server is fast |
-| the 19 ambientCG textures (497 MB, CC0) | not published yet: setup reads ambientCG. `iaf-ground sources` lists them for the upload as `sources/<hash>/<id>_2K-JPG.zip`; with `TEXTURE_COPIES` (`crates/iaf-setup/src/steps.rs`) on, setup asks our server first and ambientCG for what is missing |
 
 The licences' own texts were read again on 24 December 2026, and each allows the files to be passed on: the data.gov.il terms of
 use, WorldCover's data page and the composites' entry in AWS's registry of open data (CC BY 4.0), OpenStreetMap's
@@ -167,6 +168,8 @@ for no more than is missing:
   server does not give comes from its own.
 - Cloudflare's network keeps copies of the packages' zips. It keeps none of the six `.osm.pbf` files, which it does not
   cache by their extension: each download reads them from the storage.
+- `textures` asks our server for each ambientCG zip that is not on the disk, and ambientCG for what our server does
+  not give. Both are checked against the same SHA-256.
 - With a ready-made photo the layers need no GDAL and no Firefox. The scenery still needs GDAL.
 
 The tiles stay in `assets/source` for a later change of the layers' rules. They can be deleted when the layer is

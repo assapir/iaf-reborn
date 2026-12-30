@@ -431,9 +431,10 @@ give where and how tall; `tree_rows` (crates/iaf-avionics/src/scenery.rs) adds a
 
 **With the foliage textures** (the normal case; setup's `textures` step makes them):
 
-- **Textures:** setup downloads four CC0 ambientCG materials (`TREE_TEXTURES` in crates/iaf-tools/src/thirdparty.rs,
-  docs/credits.md) and composes them (`crates/iaf-tools/src/foliage.rs`) into a texture array of 1024² layers with
-  every mip level, BC3, in `assets/thirdparty/ambientcg/trees/` (5.6 MB of video memory):
+- **Textures:** setup downloads four CC0 ambientCG materials, from our server or else from ambientCG (`TREE_TEXTURES` in
+  crates/iaf-tools/src/thirdparty.rs, docs/credits.md) and composes them (`crates/iaf-tools/src/foliage.rs`) into a
+  texture array of 1024² layers with every mip level, BC3, in `assets/thirdparty/ambientcg/trees/` (5.6 MB of video
+  memory):
 
   | Layer | Made from | What |
   |---|---|---|
@@ -471,7 +472,7 @@ give where and how tall; `tree_rows` (crates/iaf-avionics/src/scenery.rs) adds a
 - **Distance:** the full model fades out over 200–300 m (a screen dither) over the far model, which starts at
   200 m; the far model grows in from nothing over the last 300 m before 2 km, as the plain trees do.
 
-**Without the textures** (setup could not reach ambientCG): the plain models as before, a six-sided trunk and a
+**Without the textures** (setup could not download them): the plain models as before, a six-sided trunk and a
 low-poly canopy in one colour (`scenery_tree.gdshader`, the colour linear as above; the pine a dome): about 80
 triangles to 700 m, a canopy-only model (6–24 triangles) beyond, growing in from nothing over the last 300 m before
 2 km.

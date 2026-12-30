@@ -71,16 +71,18 @@ the optional steps that wait for them. A required step waits for an optional one
 `guide-shots` the same way: `arm` runs after a failed or offline `models` and leaves only the F-15I's art out, and a
 failed picture by day leaves the pictures by night and the PDFs to be made.
 
-`textures` (`iaf_tools::thirdparty`, CLI `iaf-textures`) fetches each material of `thirdparty::LISTS` with curl into
-`assets/source/ambientcg` (kept under the zip's own name), checks the zip against the pinned SHA-256 and packs its maps.
-A material done before is kept, so the step is up to date without the network; new packing code packs again from the
-kept zips. A kept zip damaged since its check is removed and downloaded once more. A try that is cut or stalls keeps
-what it brought and the next goes on from there, for as long as each brings something. A file the server refuses is
-asked for again after the others, after 10, 30 and 90 seconds; when three in a row bring nothing (under 64 kB), the rest
-waits for the next round. If it still does not come the step fails, the other files stay, and the next run downloads
-only what is missing. When ambientcg.com cannot be reached the step is skipped with a note, and Graphics → MORE → Ground
-textures and Model detail stay Original. A checksum mismatch (the file on ambientCG changed) fails the step and leaves
-nothing behind.
+`textures` (`iaf_tools::thirdparty`, CLI `iaf-textures`) fetches each material of `thirdparty::LISTS` with curl, from
+our server ([imagery-package.md](imagery-package.md)) or else from ambientCG, into `assets/source/ambientcg` (kept under
+the zip's own name), checks the zip against the pinned SHA-256 and packs its maps. A material done before is kept, so
+the step is up to date without the network; new packing code packs again from the kept zips. A kept zip damaged since
+its check is removed and downloaded once more. A try that is cut or stalls keeps what it brought and the next goes on
+from there, for as long as each brings something. A file the server refuses is asked for again after the others, after
+10, 30 and 90 seconds; when three in a row bring nothing (under 64 kB), the rest waits for the next round. If it still
+does not come the step fails, the other files stay, and the next run downloads only what is missing. The CLI reads
+ambientCG alone. When a file is
+missing and ambientcg.com cannot be reached the step is skipped with a note, and Graphics → MORE → Ground textures and
+Model detail stay Original. A checksum mismatch (the file on ambientCG changed) fails the step and leaves nothing
+behind.
 
 `models` (`iaf_tools::f15`, CLI `iaf-convert f15-detailed <assets>`) downloads the files of `f15::SOURCE` from
 raw.githubusercontent.com at a pinned fg-aircraft commit, checks each against its SHA-256 (files done before are
@@ -246,7 +248,8 @@ game then quits; `./setup` installs again. The launcher's INSTALL button opens t
 
 ## Outside programs
 
-- curl: `textures` (ambientCG), `models` (GitHub), the ready-made photos, the Survey sheets and `scenery-fetch`.
+- curl: `textures` (our server or ambientCG), `models` (GitHub), the ready-made photos, the Survey sheets and
+  `scenery-fetch`.
 - GDAL (`gdal_translate`, `gdalbuildvrt`, `gdalwarp`, `ogr2ogr` with its OSM driver): the `scenery` step, and the
   imagery when it is not made from the ready-made photos. Without it they are skipped. Windows: the scripts give winget's install (`C:\Program Files\GDAL`) its PATH,
   `GDAL_DATA` and `PROJ_LIB` (`tools/windows/gdal.ps1`, windows.md).
