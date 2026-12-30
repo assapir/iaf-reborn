@@ -2,7 +2,7 @@
 # - The rounds are the unit record's 511 (the bdb's count, no per-type table) and run out: the gun stops at 0.
 # - The flight starts with the master arm safe: the trigger fires nothing (even with the gear-down safety off) until
 #   the Master arm key (Shift+A, command 202) arms it.
-# - The own art: the muzzle flash's gunfire.tga and a tracer streak per round slot (converted/own).
+# - The own art: the muzzle flash (with Detailed effects off its gunfire.tga, converted/own), a tracer per round slot.
 # - The F-35I's own gun: its 25 MM record, 180 rounds at the GAU-22/A's rate and speed;
 #   the bomb fixes and the wind on falling stores on.
 # - The decoys: a flare sinks away beside the jet and burns 4 s; chaff stops in the air behind it.
@@ -58,8 +58,12 @@ func run() -> void:
 	_press(tv, KEY_A, true, true)
 	check(w.master_arm, "Shift+A arms the master arm")
 	check(w._round_nodes.size() > 0 and w._round_nodes[0].has_meta("tracer"), "a tracer per round slot")
-	var flash: Texture2D = w._flash.get_child(0).material_override.albedo_texture if w._flash != null else null
-	check(flash is ImageTexture, "the muzzle flash draws the own gunfire.tga")
+	var flash: Material = w._flash.get_child(0).material_override if w._flash != null else null
+	check(flash is ShaderMaterial, "the muzzle flash is Detailed effects' flame")
+	s.particle_effects = false
+	flash = w.muzzle_flash().get_child(0).material_override
+	check(flash.albedo_texture is ImageTexture, "without them it draws the own gunfire.tga")
+	s.particle_effects = true
 	# The burst 3,000 m up at 230 m/s (test_gun_aim.gd's start): the rounds leave along the gun cross, under the nose
 	# (modern-iaf/docs/weapons.md), so from the runway they meet the ground in about 0.3 s, before the glow ends.
 	tv.addon.rules = {}  # the take-off mission's grading off: a jet put in the air would end it

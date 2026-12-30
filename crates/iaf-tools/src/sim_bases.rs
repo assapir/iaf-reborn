@@ -3318,6 +3318,7 @@ mod tests {
         for (icao, shelters) in [("LLRM", 40), ("LLHB", 12), ("LLNV", 10), ("LLRD", 50), ("LLEK", 10)] {
             let b = bases.iter().find(|b| b.icao == icao).unwrap();
             assert!(b.furniture.iter().filter(|f| f.kind == "shelter").count() >= shelters, "{icao}'s shelters");
+            assert_eq!(b.furniture.iter().filter(|f| f.kind == "tower").count(), 1, "{icao}'s tower");
             let rt = routes(b).unwrap();
             for f in b.furniture.iter().filter(|f| f.line.is_empty()) {
                 let [l, w] = f.size.unwrap_or([0.0, 0.0]);
@@ -3326,7 +3327,7 @@ mod tests {
                 if f.kind == "shelter" {
                     assert!(b.paved(f.at, 0.0), "{icao}: the shelter at {:?} has no pad", f.at);
                 }
-                if ["building", "hangar"].contains(&f.kind.as_str()) {
+                if ["building", "hangar", "tower"].contains(&f.kind.as_str()) {
                     let on = b.taxiways.iter().any(|(line, width)| room(f, line) < width / 2.0);
                     assert!(!on, "{icao}: {} at {:?} is on a taxiway", f.kind, f.at);
                 }

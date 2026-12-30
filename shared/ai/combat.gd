@@ -55,6 +55,11 @@ const GUN_MIN := 328.1
 const GUN_PERIOD := 0.2
 ## The decoy actions' busy time (310 / 320: 4.0 s, 0x600920).
 const DECOY_BUSY := 4.0
+## Modern IAF's muzzle flash of a ground gun: its place on the ZSU-23-4's model (m; the barrels end at z −3.36, and
+## gunfire.tga's flame begins half its length ahead of the node), and its size (four barrels in one flash; an aircraft's
+## gun has one the size of the player's).
+const GROUND_MUZZLE := Vector3(0, 1.9, -2.6)
+const GROUND_FLASH := 1.8
 ## Weapon-change wants (FUN_00452710): 350 radar AAM, 360 IR AAM (580 too, v1.1), 380 bombs.
 const WANTS := {350: [600], 360: [570, 580], 380: [500]}
 ## The AA missile types (330 / 340 cycle the AA (1) or AG (2) stations, FUN_00452690). UNCERTAIN: the AG class.
@@ -142,6 +147,8 @@ class Unit:
 	var ripple_line: Array = []
 	var fire_sound: Node = null  # the looping SFX_ENTITY_FIRED_WEAPON while the unit keeps firing
 	var fire_sound_until := -INF
+	var flash: Node3D = null  # the gun's muzzle flash (Modern IAF, `_muzzle`), shown until flash_until
+	var flash_until := -INF
 
 
 func setup(h: Node, flights: Node, bdb: Dictionary) -> void:
@@ -480,6 +487,10 @@ func update(now: float) -> void:
 		if u.fire_sound != null and (now > u.fire_sound_until or int(u.ent.state) >= 3):
 			host.sounds.stop(u.fire_sound)
 			u.fire_sound = null
+		if is_instance_valid(u.flash):
+			u.flash.visible = now < u.flash_until and int(u.ent.state) < 3
+			if u.flash.visible:
+				PlayerWeapons.flicker(u.flash)
 		if u.rounds != null:
 			u.rounds.update(now)
 			if ai.oracle != null:
@@ -810,9 +821,28 @@ func _gun_round(u: Unit, now: float) -> void:
 	var t: Dictionary = u.brain.target if u.brain != null else u.gun_target
 	u.rounds.fire(now, o.pos, o.pos + o.fwd * 10.0, o.vel, a, String(t.get("key", "")), u.ent.key, Settings.easy_aiming)
 	_spent(u, 9)
+	_muzzle(u, now)
 	var agg = host.get_node_or_null("Aggressor")
 	if agg != null:
 		agg.round_fired(u.ent)  # a training round's "guns" (aggressor.gd)
+
+
+## Modern IAF: the muzzle flash of `u`'s gun for the round fired at `now`, until the next is due: at the jet's gun along
+## its nose, or at a ground gun's barrels as its model holds them.
+func _muzzle(u: Unit, now: float) -> void:
+	var node = u.ent.get("node")
+	if Settings.original_art() or not is_instance_valid(node) or not node is Node3D:
+		return
+	if not is_instance_valid(u.flash):
+		u.flash = PlayerWeapons.muzzle_flash()
+		node.add_child(u.flash)
+		u.flash.position = GROUND_MUZZLE
+		u.flash.scale = Vector3.ONE * GROUND_FLASH
+		if u.air:
+			var g = AircraftModel.load_descriptor(String(u.pilot.plane)).get("gun")
+			u.flash.position = Vector3(g[0], g[1], g[2]) if g is Array else Vector3.ZERO
+			u.flash.scale = Vector3.ONE / node.scale.x
+	u.flash_until = now + GUN_PERIOD
 
 
 ## Condition 10: the target's bearing relative to my heading (degrees, FUN_0044e770).
@@ -1102,6 +1132,8 @@ func _release(u: Unit, t: Dictionary, aim: Vector3, now: float, truce: bool, fla
 		if slot >= 0:
 			u.rounds.pool[slot].flag = flag
 			u.rounds.pool[slot].target = t
+			if int(u.w.type) == 565:
+				_muzzle(u, now)
 		# The row is a loop (cyclic): one per unit, kept while it fires again within two intervals (UNCERTAIN: the
 		# original's stop), else every shot left a loop playing for good.
 		u.fire_sound_until = now + 2.0 * u.interval

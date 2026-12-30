@@ -12,10 +12,12 @@ extends Node3D
 const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
 
 ## Particles emitted, per pool (for tests).
-var emitted := {"smoke": 0, "fire": 0, "sparks": 0, "debris": 0, "embers": 0}
+var emitted := {"smoke": 0, "spray": 0, "fire": 0, "sparks": 0, "debris": 0, "embers": 0}
 
 var _smoke: GPUParticles3D
 var _fire: GPUParticles3D
+## A water hit's thrown water (Modern IAF, `water_hit`), falling at g.
+var _spray: GPUParticles3D
 var _sparks: GPUParticles3D
 var _debris: GPUParticles3D
 ## An intercept's burning pieces (Modern IAF, `embers`): the sparks' streaks, at least EMBER_PX wide, falling at g.
@@ -190,6 +192,35 @@ void fragment() {
 """
 )
 
+## A water hit's spray (`water_hit`): ragged white shreds, evenly lit (the light goes through thrown water).
+const SPRAY_SHADER := (
+	"""
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+uniform vec3 sun_col : source_color = vec3(1.0);
+"""
+	+ VERTEX
+	+ SOFT
+	+ """
+void fragment() {
+	float r = length(v_local);
+	vec2 o = vec2(v_seed * 7.1, v_seed * 3.3);
+	float n = texture(noise, v_local * 0.5 + o).r * 0.55 + texture(noise, v_local * 1.5 + o.yx).g * 0.45;
+	float shape = smoothstep(0.9, 0.15, r + (0.5 - n) * 1.6);
+	if (shape <= 0.0) { discard; }
+	vec3 col = COLOR.r * (vec3(0.42, 0.45, 0.48) + sun_col * 0.42) * (0.8 + 0.4 * n);
+	float a = shape * smoothstep(0.0, 0.05, v_f) * (1.0 - v_f * v_f) * COLOR.a
+		* soft(SCREEN_UV, v_z, v_w * 0.25, INV_PROJECTION_MATRIX, depth_tex);
+	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(v_view), col);
+	ALPHA = clamp(a, 0.0, 1.0);
+}
+"""
+)
+## The spray drawn stretched along its way, widths per m/s (VERTEX).
+const SPRAY_STRETCH := 0.06
+
 const FIRE_SHADER := (
 	"""
 shader_type spatial;
@@ -304,7 +335,7 @@ func _ready() -> void:
 		_make_pool(k)
 
 
-const POOLS: Array[StringName] = [&"_smoke", &"_fire", &"_sparks", &"_debris", &"_embers"]
+const POOLS: Array[StringName] = [&"_smoke", &"_spray", &"_fire", &"_sparks", &"_debris", &"_embers"]
 
 
 ## Makes the pool `k` (a POOLS name) unless it is made.
@@ -315,6 +346,9 @@ func _make_pool(k: StringName) -> void:
 		&"_smoke":  # Modern IAF lays its narrower trail puffs closer (damage_effects.gd SMOKE_M): twice the particles
 			_smoke = _pool(16384 if Settings.original_art() else 32768, SMOKE_SHADER, 0.0, true)
 			_smoke.draw_pass_1.material.set_shader_parameter("modern", not Settings.original_art())
+		&"_spray":
+			if not Settings.original_art():
+				_spray = _pool(2048, SPRAY_SHADER, 9.8, true)
 		&"_fire":
 			_fire = _pool(4096, FIRE_SHADER, -3.0, false)
 		&"_sparks":
@@ -336,7 +370,7 @@ func _make_pool(k: StringName) -> void:
 func move_origin(s: Vector3) -> void:
 	for old in _retired:
 		old.position -= s
-	for k in [&"_smoke", &"_fire", &"_sparks", &"_debris", &"_embers"]:
+	for k in POOLS:
 		var old: GPUParticles3D = get(k)
 		if old == null:
 			continue  # not made yet (_ready)
@@ -418,13 +452,15 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter("now", _now)
 		m.set_shader_parameter("wind", wind)
 	if _sun != null and is_instance_valid(_sun):
-		var m: ShaderMaterial = _smoke.draw_pass_1.material
-		m.set_shader_parameter("sun_dir", _sun.global_basis.z)
 		var light := _sun.light_color * minf(_sun.light_energy, 1.5)
-		m.set_shader_parameter("sun_col", light)
-		if not Settings.original_art():
-			var high := _sun.global_basis.z.y * minf(light.get_luminance(), 1.0)
-			m.set_shader_parameter("low", 1.0 - smoothstep(0.1, LOW_LIGHT, high))
+		var high := _sun.global_basis.z.y * minf(light.get_luminance(), 1.0)
+		for p in [_smoke, _spray]:
+			if p != null:
+				var m: ShaderMaterial = p.draw_pass_1.material
+				m.set_shader_parameter("sun_dir", _sun.global_basis.z)
+				m.set_shader_parameter("sun_col", light)
+				if p == _smoke and not Settings.original_art():
+					m.set_shader_parameter("low", 1.0 - smoothstep(0.1, LOW_LIGHT, high))
 
 
 func _emit(
@@ -646,6 +682,34 @@ func burn(pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: f
 		_emit(_fire, "fire", pos, vel, life, w0, w1, grey, 0.0, 0.0, alpha)
 	else:
 		_emit(_smoke, "smoke", pos, vel, life, w0, w1, grey, 0.0, 0.0, alpha)
+
+
+## The day's light on white water: 1 in the sun, a share of it at night (the puffs' and the foam's shaders are unlit).
+func daylight() -> float:
+	return 0.12 + 0.88 * clampf(_sun.light_energy, 0.0, 1.0) if is_instance_valid(_sun) else 1.0
+
+
+## Modern IAF's hit on water (modern-iaf/docs/weapons.md §2 "Water hits"; inferred from photographs of shell and bomb
+## splashes), its column `h` m high, at `pos` (scene, on the water): a column of white water thrown up and falling back
+## by its own weight, a lower crown leaning out round it, and fine spray about its foot.
+func water_hit(pos: Vector3, h: float) -> void:
+	var v0 := sqrt(2.0 * 9.8 * h)
+	var white := daylight()
+	var big := h > 6.0
+	# [how many, of v0 least and most, rad from the vertical at most, of h: width at birth and at the end, opacity]
+	for part: Array in [
+		[70 if big else 26, 0.25, 1.0, 0.07, 0.05, 0.13, 0.8],
+		[40 if big else 10, 0.3, 0.6, 0.75, 0.04, 0.12, 0.6],
+		[12 if big else 3, 0.3, 0.5, 0.5, 0.2, 0.7, 0.3],
+	]:
+		for i in part[0]:
+			var a := _rng.randf() * TAU
+			var tilt: float = part[3] * sqrt(_rng.randf())
+			var v: float = v0 * _rng.randf_range(part[1], part[2])
+			var d := Vector3(sin(tilt) * cos(a), cos(tilt), sin(tilt) * sin(a))
+			var life := 2.0 * d.y * v / 9.8 + 0.3
+			var w: float = h * _rng.randf_range(0.7, 1.3) * (1.0 if big else 1.4)
+			_emit(_spray, "spray", pos, d * v, life, w * part[4], w * part[5], white, 0.0, 0.0, part[6], SPRAY_STRETCH)
 
 
 ## A missile / rocket trail point (trails.gd MISSILE kind) of owner `key` at `pos`, while its motor burns: the

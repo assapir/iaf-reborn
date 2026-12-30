@@ -246,7 +246,7 @@ static func build(items: Array, o: Vector2, terrain: Node, base := "", root: Nod
 				return null
 			placed[kind] = placed.get(kind, []) + pieces
 			continue
-		if kind in HOUSED:
+		if kind in HOUSED and (kind != "tower" or f.has("tag")):
 			if not placed.has("buildings"):
 				placed["buildings"] = [PackedStringArray(), PackedFloat64Array()]
 			placed["buildings"][0].append((kind + " " + String(f.get("tag", ""))).strip_edges())
@@ -376,15 +376,16 @@ static func _on_ground(xf: Transform3D, size: Array, terrain: Node) -> Variant:
 	return Transform3D(Basis(y.cross(z), y, z), at)
 
 
-## The kinds IafScenery.base_buildings makes: one mesh of them all in the towns' material.
-const HOUSED := ["building", "hangar"]
+## The kinds IafScenery.base_buildings makes (a tower only with its base's `tag`, else _mesh): one mesh of them all in
+## the towns' material.
+const HOUSED := ["building", "hangar", "tower"]
 ## Beyond this distance their parapets' inner faces are left out (scenery.gd parapet_m; the cockpit's at 1,440 lines).
 const PARAPET_FAR := 800.0
 
 
-## The base's buildings and hangars (`rows`: base_buildings' kinds and numbers) as the node "buildings": their mesh in
-## the towns' material, lit per pixel (the aprons' floodlights stand by them), shown to FAR; their shadows from a copy
-## with no material (scenery.gd _upload says why).
+## The base's buildings, hangars and own tower (`rows`: base_buildings' kinds and numbers) as the node "buildings":
+## their mesh in the towns' material, lit per pixel (the aprons' floodlights stand by them), shown to FAR; their shadows
+## from a copy with no material (scenery.gd _upload says why).
 static func _buildings(root: Node3D, rows: Array, o: Vector2) -> void:
 	var arrays: Array = IafScenery.base_buildings(rows[0], rows[1], o.x, o.y, Scenery.detailed())
 	var mesh := ArrayMesh.new()
@@ -580,7 +581,10 @@ static func lights(b: Dictionary) -> Array:
 			"hangar":
 				out.append([at, HANGAR_RIDGE + 0.5, Color(1.0, 0.12, 0.06)])
 			"tower":
-				out.append([at, TOWER_TOP + 0.5, Color(1.0, 0.12, 0.06)])
+				var top := TOWER_TOP
+				if f.has("tag"):
+					top = ClassDB.class_call_static(&"IafScenery", &"tower_top", String(f.tag))
+				out.append([at, top + 0.5, Color(1.0, 0.12, 0.06)])
 	return out
 
 

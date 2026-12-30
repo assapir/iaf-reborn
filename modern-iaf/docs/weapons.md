@@ -51,12 +51,12 @@ sources and tests: [../../docs/real-weapons.md](../../docs/real-weapons.md) §1.
 
 | file | drawn as | look |
 |---|---|---|
-| `gunfire.tga` | the muzzle flash: the original's two crossed quads, 0.6 m wide, 0.85–1.15 m long, while the gun fires | a flame white-hot at the muzzle, tapering forward to an orange tip |
+| `gunfire.tga` | the muzzle flash without Detailed effects: the original's two crossed quads, 0.6 m wide, 0.85–1.15 m long, while the gun fires; also at the AI jets' guns and the anti-aircraft gun's barrels | a flame white-hot at the muzzle, tapering forward to an orange tip |
 | `afterburn.png` | the afterburner: two nested cones from the nozzle, added (`afterburner.gd`) | a blue-white core at the nozzle, then yellow-white and orange fading to the tip, three shock diamonds as brighter bands |
 | `missflr.png` | a flare and a missile's motor glow without Detailed effects (`decoy_fx.gd`, `trails.gd`) | a white-hot point about 1 m across in a tight yellow glow, a faint warm halo, clear well inside the rim: released flares show as separate bright points |
 | `chaff.png` | nothing: the chaff cloud draws its own strips ("Chaff" below) | grey foil with bright glints |
 | `trail.png` | the smoke trails without Detailed effects, the wingtip trails (`trails.gd`) | white smoke, dense when young, wider and thinner with age |
-| `w_splash.png`, `w_circle.png` | a hit's splash and ring on the water (`damage_effects.gd`) | a spray column wide at the water; a foam ring |
+| `w_splash.png`, `w_circle.png` | a hit's splash and ring on the water without Detailed effects (`damage_effects.gd`) | a spray column wide at the water; a foam ring |
 
 `player_weapons.gd` reads the gun's two from `Settings.own_dir()`, the same path that gives the original game its install's
 `gunfire.tga`. The effects read theirs through `Settings.effect_art(rel)`: the converted original sprite in the
@@ -125,7 +125,7 @@ Pictures and clips (`modern-iaf/tests/_weapon_fx_shot.gd`, before and after from
 smoke, the kills and the flares against the sky and the ground, a missile kill and a gun kill.
 
 **Bomb hits** (2026-11-25; `player_weapons.gd` `_explosion_effect`, `damage_effects.gd` `bomb_hit`, `gpu_fx.gd`
-`bomb_hit`): a bomb's hit on land (a burst within 10.5 m of the ground) is the sim's own; an air burst keeps the original's flash and streamers; on water it keeps the splash and ring, and the 1998 game keeps the
+`bomb_hit`): a bomb's hit on land (a burst within 10.5 m of the ground) is the sim's own; an air burst keeps the original's flash and streamers; a hit on water has its own look ("Water hits" below), and the 1998 game keeps the
 original's grey smoke domes. Its size goes with the cube root of the record's explosive (`power` / 50 kg; k = 1 for a
 Mk 82's 89 kg, 1.7 for a Mk 84's 429 kg): a lens flash; a fireball about 20 m · k across, gone in about 1 s; 40
 white-hot fragments; 90 dark clods of earth and stones thrown up to about 60 m · k, falling back over 3 to 6 s; a skirt
@@ -136,6 +136,21 @@ light). The shape was matched to a photograph of three Mk 82s on the
 Grayling range (a narrow dark stem, a wide crown, a low dust skirt)[^grayling]; the sizes are inferred. It draws with
 Graphics → MORE "Particle effects: Detailed" (on by default in the sim); with it off the original's look stands in.
 Pictures: `_effects_shot.gd` `EFX_ONLY=bomb` (`EFX_BOMB=original`: the original's look, `EFX_BOMB_KG`: the charge).
+
+**Muzzle flashes** (`combat.gd` `_muzzle`, ours): each round an AI jet or the ZSU-23-4 fires shows the player's muzzle
+flash for 0.2 s, the time to the next round, so a burst reads as one flickering flame. A jet's stands at its gun, by
+its aircraft definition; the ZSU's, 1.8 times the size for its four barrels, at the ends of its model's barrels and
+along them (the model is one piece: its turret does not turn). With Graphics → MORE "Particle effects: Detailed" the
+flash is a ragged flame about 1 m long that faces the camera, round where the gun points at it, torn anew in every picture
+(`player_weapons.gd` `FLASH_SHADER`; its shape is inferred); with it off it is the sprite, drawn by its alpha.
+
+**Water hits** (`damage_effects.gd` `_water_fx` and `_foam`, `gpu_fx.gd` `water_hit`, ours; inferred from photographs of
+shell and bomb splashes): a hit on water throws up a column of white water that falls back by its own weight, a lower crown
+leaning out round it, fine spray about its foot, and foam that spreads in a ring and breaks up. The column is
+4 m high for a cannon round, 36 m for a large bomb and at most 45 m (inferred: 4 m times the square of the splash's scale in
+the shared damage rules). Its light follows the sun's, dim at night. It draws with Graphics → MORE "Particle effects: Detailed" (on by
+default in the sim); with it off the two sprites stand in. A large hit is 122 particles, a round's 39, from the
+effects' pools. Pictures: `modern-iaf/tests/_gunfire_water_shot.gd`; test: `test_gunfire_water.gd`.
 
 A gun record without a model (the sim's `20mm.json`) draws its rounds as tracers (above); the original's gun
 record has a model and draws it.

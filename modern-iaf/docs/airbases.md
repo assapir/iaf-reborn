@@ -199,7 +199,7 @@ What the pictures show (checked at full size, 2026-11-02):
 | holding positions | OSM, one | — | — | — |
 | aprons, hangars, shelters | OSM; the loop-end shelters seen in the pictures are open | OSM | OSM | OSM |
 | parking spots | placed by eye (§5) | placed by eye | placed by eye | placed by eye |
-| tower | open | open | placed by eye | open |
+| tower (the reference point) | open | open | placed by eye | open |
 | PAPI, approach lights, ILS | open | open | open | open |
 
 The `lights` list is empty at every base; OurAirports' Hatzerim 15/33 is described in §2.
@@ -336,7 +336,8 @@ base move: its bases stand at their real places already (`sim_settings.gd sync_b
 `modern-iaf/tests/test_sim_look.gd` checks it: no look switch of the sim holds the 1998 value, and at Ramon's spot the
 first frames draw Ramon's runways and its paved mask.
 
-Open: the towers of Ramon, Hatzerim and Ramat David (their reference points stand in); the taxiways' names (no
+Open: the real places of the towers of Hatzerim, Ramat David and Tel Nof (the airfields' reference points stand in for
+the flight model; the towers drawn stand at invented places, [base-furniture.md](base-furniture.md) §2.1); the taxiways' names (no
 location signs until a source names them); Hatzerim's 10/28 (no taxiway joins it in OpenStreetMap, so no sign or
 route leads there). What stands on each base: [base-furniture.md](base-furniture.md). Every base of the own `iaf.ibx`
 has a talking tower (`Settings.tower_bases`, [training.md](training.md) §8).

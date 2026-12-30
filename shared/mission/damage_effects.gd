@@ -163,6 +163,33 @@ void fragment() {
 }
 """
 
+## Modern IAF's foam where the water was hit: a ring running out and slowing, broken-up foam left inside it, thinning
+## as it ages (`f` 0..1).
+const FOAM_SHADER := """
+shader_type spatial;
+render_mode blend_mix, unshaded, depth_draw_never, cull_disabled, shadows_disabled;
+#include "res://shared/terrain/clouds_behind.gdshaderinc"
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform float light = 1.0;
+instance uniform float f = 0.0;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float n = texture(noise, UV * 0.9).r * 0.6 + texture(noise, UV * 2.3 + 0.37).g * 0.4;
+	float r = length(p) + (n - 0.5) * 0.12;
+	float front = 0.15 + 0.75 * sqrt(f);
+	float ring = smoothstep(front - 0.16, front - 0.02, r) * (1.0 - smoothstep(front - 0.02, front + 0.03, r));
+	float patch_a = (1.0 - smoothstep(front * 0.45, front * 0.9, r)) * smoothstep(0.3 + 0.4 * f, 0.55 + 0.4 * f, n);
+	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(VERTEX), vec3(0.86, 0.9, 0.92) * light);
+	ALPHA = clamp(ring * 0.6 * (1.0 - f) + patch_a, 0.0, 1.0) * (1.0 - f * f) * 0.7;
+}
+"""
+## Modern IAF's column of water: SPLASH_M · scale² m high (inferred: 4 m for a cannon round, 36 m for a bomb), at most
+## SPLASH_MAX_M; its foam FOAM_R of that in radius, lasting FOAM_TIME s and longer for a larger one.
+const SPLASH_M := 4.0
+const SPLASH_MAX_M := 45.0
+const FOAM_R := 0.55
+const FOAM_TIME := 4.0
+
 const DecoyFx := preload("res://shared/weapons/decoy_fx.gd")
 
 var _rng := RandomNumberGenerator.new()
@@ -188,7 +215,7 @@ var _water: Array = []  # {node, ring, pos, age, life, scale}
 var _bursts: Array = []
 ## Intercepts done (both looks; tests).
 var intercepts := 0
-var _water_mats := {}  # ring? -> material
+var _water_mats := {}  # ring? (or "foam") -> material
 var _mm_smoke: MultiMeshInstance3D
 var _mm_fire: MultiMeshInstance3D
 ## Detailed effects (Preferences > Graphics > MORE, gpu_fx.gd): the puffs drawn as GPU particles; null = the original
@@ -450,7 +477,15 @@ func _laid_puffs(from: Vector3, pos: Vector3) -> void:
 ##   half-width 1.6·S·(t + 0.2), colour 0xFFFAFAFA;
 ## - ring: one level quad of w_circle.TGA 0.1 m above it, half-size 9.6·S·t, colour 0xFAFAFA with alpha
 ##   255·(1 − t).
+## Modern IAF's own with Detailed effects: gpu_fx.gd water_hit, and the foam in the ring's place (`_foam`).
 func _water_fx(pos: Vector3, ring: bool, life: float, scale: float) -> void:
+	if gpu != null and not Settings.original_art():
+		var h := minf(SPLASH_M * scale * scale, SPLASH_MAX_M)
+		if ring:
+			_foam(pos, h)
+		else:
+			gpu.water_hit(pos, h)
+		return
 	if not _water_mats.has(ring):
 		var mat := ShaderMaterial.new()
 		mat.shader = ShaderWarmup.shader(WATER_SHADER)
@@ -479,6 +514,29 @@ func _water_fx(pos: Vector3, ring: bool, life: float, scale: float) -> void:
 	water_transform(w)
 
 
+## The foam of a water hit whose column is `h` m high, level on the water at `pos`.
+func _foam(pos: Vector3, h: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = PlaneMesh.new()
+	mi.mesh.size = Vector2.ONE * 2.0 * h * FOAM_R
+	mi.material_override = _foam_material()
+	mi.material_override.set_shader_parameter("light", gpu.daylight())
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.rotation.y = _rng.randf() * TAU
+	add_child(mi)
+	mi.position = pos + Vector3(0, 0.15, 0)
+	_water.append({"node": mi, "foam": true, "pos": pos, "age": 0.0, "life": FOAM_TIME + h * 0.15})
+
+
+func _foam_material() -> ShaderMaterial:
+	if not _water_mats.has("foam"):
+		var mat := ShaderMaterial.new()
+		mat.shader = ShaderWarmup.shader(FOAM_SHADER)
+		mat.set_shader_parameter("noise", GpuFx.noise_texture())
+		_water_mats["foam"] = mat
+	return _water_mats["foam"]
+
+
 ## A splash / ring at its age (FUN_00418530 / FUN_004188b0); the ring fades by its instance transparency.
 static func water_transform(w: Dictionary) -> void:
 	var t: float = w.age / (RING_TIME if w.ring else SPLASH_TIME)
@@ -503,6 +561,9 @@ func _update_water(delta: float) -> void:
 		if w.age >= w.life:
 			w.node.queue_free()
 			_water.remove_at(i)
+			continue
+		if w.has("foam"):
+			w.node.set_instance_shader_parameter("f", w.age / w.life)
 			continue
 		water_transform(w)
 
@@ -664,12 +725,20 @@ func warm_up(camera: Camera3D) -> Node3D:
 		mi.mesh = m
 		mi.position = Vector3(0.0, 0.0, -0.5)
 		n.add_child(mi)
-	# Modern IAF's tracer streak (player_weapons.gd tracer), loaded here: that script preloads this one.
+	if gpu != null and not Settings.original_art():
+		var foam := MeshInstance3D.new()
+		foam.mesh = QuadMesh.new()
+		foam.mesh.size = Vector2.ONE * 0.001
+		foam.material_override = _foam_material()
+		foam.position = Vector3(0.0, 0.0, -0.5)
+		n.add_child(foam)
+	# Modern IAF's tracer streak and muzzle flash (player_weapons.gd), loaded here: that script preloads this one.
 	if not Settings.original_art():
-		var tr: Node3D = load("res://shared/weapons/player_weapons.gd").tracer()
-		tr.position = Vector3(0.0, 0.0, -0.5)
-		tr.scale = Vector3.ONE * 0.001
-		n.add_child(tr)
+		var pw: Script = load("res://shared/weapons/player_weapons.gd")
+		for tr: Node3D in [pw.tracer(), pw.muzzle_flash()]:
+			tr.position = Vector3(0.0, 0.0, -0.5)
+			tr.scale = Vector3.ONE * 0.001
+			n.add_child(tr)
 	camera.add_child(n)
 	if gpu != null:
 		gpu.warm_up(n)

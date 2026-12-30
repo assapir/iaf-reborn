@@ -276,6 +276,12 @@ impl IafScenery {
         arrays(&base_buildings::mesh(&sites, [ox, oy], detailed, &ground))
     }
 
+    /// The top of the control tower of the furniture row's `tag`, its mast included (m over the ground).
+    #[func]
+    fn tower_top(tag: GString) -> f64 {
+        base_buildings::tower_top(&tag.to_string())
+    }
+
     /// The scenery's height above ground (m) at a world point; 0 where none stands.
     #[func]
     fn top(w: Vector3) -> f64 {

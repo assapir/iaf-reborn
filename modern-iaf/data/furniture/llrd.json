@@ -6470,6 +6470,20 @@
    "note": "at the end of a taxiway stub; a bright roof of 4 Sentinel-2 pixels; door toward the stub's end, 48 m (inferred)"
   },
   {
+   "ref": "T1",
+   "kind": "tower",
+   "tag": "ramat_david",
+   "lat": 32.6694406,
+   "lon": 35.1790057,
+   "heading": 54,
+   "size_m": [
+    20,
+    12
+   ],
+   "source": "inferred",
+   "note": "an invented place, not the real tower's: beside a group of the base's buildings, at least 200 m from a runway's centre line and 60 m from a taxiway's, picked from the game's own layout; its look follows a photo (base-furniture.md §5)"
+  },
+  {
    "ref": "J1",
    "kind": "f16",
    "lat": 32.6714234,

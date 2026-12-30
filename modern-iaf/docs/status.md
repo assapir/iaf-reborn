@@ -27,6 +27,11 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   other jets, a bump and a roll held under 5 m/s and 34° a second. Inferred: the F-35I's figures, the wheel fire's
   energy, the stall's angles and the wake's ageing. The AI's jets and the autopilot's loops feel no wake and have no
   hot brakes. The wheel's fire crew is a radio call: no fire engine is drawn.
+- **Control towers, gun flashes and water hits (2026-12-30, the user: no "leftovers";
+  [base-furniture.md](base-furniture.md) §2.1 and §5, [weapons.md](weapons.md) §2):** Hatzerim, Ramat David and Tel Nof
+  have a control tower, each shaped after photos of its own, at an invented place. The ZSU-23-4 and the AI jets' guns
+  show a muzzle flash. A hit on water throws up a column of water that falls back, with spray and foam. Test:
+  `test_gunfire_water.gd`. Open: the ground crew; the towers of Ramon and Nevatim are plain shapes.
 - **The S-300 and the Tor launch straight up (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §15.1,
   [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.7):** the missile turns over a few hundred metres up and
   reaches a jet over the whole published range, 3–200 km and 1.5–12 km. The crew waits for the salvo's time to the
@@ -2571,8 +2576,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   ([flight-model.md](flight-model.md) §9.6, §9.16).
 - **[E2](plan.md#e2-the-front-end)'s open points** ([front-end.md](front-end.md)): the debrief sheet and the pilot log in the original
   game ([shared.md](shared.md)).
-- **The airbases' open points** ([airbases.md](airbases.md) §9): the towers of Ramon, Hatzerim and Ramat David (their
-  reference points stand in), one taxi hub per base. The temp-root run of item F finds any read of the
+- **The airbases' open points** ([airbases.md](airbases.md) §9): the real places of the towers of Hatzerim, Ramat
+  David and Tel Nof (drawn at invented places), one taxi hub per base. The temp-root run of item F finds any read of the
   original's data still left.
 - **The frame on the Iris Xe** ([rendering.md](../../docs/rendering.md) §1.10): the terrain tiles' texture
   compression in flight and the options that would change the look.

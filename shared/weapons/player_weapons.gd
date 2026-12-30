@@ -117,6 +117,61 @@ void fragment() {
 	ALPHA = clamp(max(core, edge) * k, 0.0, 1.0);
 }
 """
+## Modern IAF's muzzle flash with Detailed effects: a ragged tongue of burning gas facing the camera about the gun's
+## line, round where the gun points at it, white-hot at the muzzle and torn into orange at the edges, new in every
+## picture. The node's origin is the flash's rear, its −Z the gun's line, its scale the flash's size; lengths in m.
+const FLASH_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+#include "res://shared/terrain/clouds_behind.gdshaderinc"
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+instance uniform float seed = 0.0;
+const float START = 0.42;  // the muzzle, ahead of the origin
+const float LEN = 0.95;
+const float HALF = 0.34;  // half the picture's width
+varying vec2 v_p;  // m along the flash and across it, on the screen
+varying float v_l;
+varying float v_dist;
+void vertex() {
+	float k = length(MODEL_MATRIX[2].xyz);
+	vec3 fwd = mat3(VIEW_MATRIX) * (-MODEL_MATRIX[2].xyz / k);
+	vec4 at = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
+	at.xyz += fwd * START * k;
+	vec3 to_eye = normalize(-at.xyz);
+	vec3 flat_way = fwd - to_eye * dot(fwd, to_eye);
+	float l = length(flat_way);
+	vec3 a = l > 1e-3 ? flat_way / l : vec3(0.0, 1.0, 0.0);
+	vec3 n = cross(to_eye, a);
+	v_l = LEN * l;
+	v_p = vec2(mix(-HALF, v_l + HALF, UV.x), (UV.y * 2.0 - 1.0) * HALF);
+	vec3 v = at.xyz + (a * v_p.x + n * v_p.y) * k;
+	v_dist = -v.z;
+	// Drawn a little nearer along its line of sight: a gun port's skin does not cut the flame.
+	POSITION = PROJECTION_MATRIX * vec4(v * (1.0 - min(0.4 * k / length(v), 0.5)), 1.0);
+}
+void fragment() {
+	vec2 o = vec2(seed * 7.13, seed * 3.71);
+	float n1 = texture(noise, v_p * vec2(0.45, 0.8) + o).r;
+	float n2 = texture(noise, v_p * vec2(1.3, 2.1) + o.yx).r;
+	float n = n1 * 0.6 + n2 * 0.4 - 0.5;
+	// How far from the flame's line, which swells ahead of the muzzle and thins to a torn tip.
+	float t = clamp(v_p.x / max(v_l, 1e-3), 0.0, 1.0);
+	float wide = mix(0.2, 0.06 + 0.34 * sqrt(t) * (1.0 - t), smoothstep(0.1, 0.35, v_l));
+	float past = max(max(-v_p.x, v_p.x - v_l), 0.0);
+	float r = length(vec2(v_p.y, past)) / wide;
+	float body = 1.0 - smoothstep(0.25, 1.0, r + n * 2.4 + 0.5 * t * t);
+	float core = 1.0 - smoothstep(0.1, 0.75, r + n * 1.2 + 0.9 * t);
+	// The glow of the gas round it.
+	float glow = exp(-dot(v_p - vec2(0.25 * v_l, 0.0), v_p - vec2(0.25 * v_l, 0.0)) * 38.0);
+	vec2 rim = abs(vec2((v_p.x - 0.5 * v_l) / (0.5 * v_l + HALF), v_p.y / HALF));
+	glow *= 1.0 - smoothstep(0.6, 1.0, max(rim.x, rim.y));
+	vec3 col = vec3(1.0, 0.34, 0.06) * body * 1.3 + vec3(1.0, 0.85, 0.55) * core * 1.6
+		+ vec3(1.0, 0.36, 0.1) * glow * 0.28;
+	float through = clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = col * through;
+	ALPHA = clamp(max(body * 0.55, core), 0.0, 1.0) * through;
+}
+"""
 ## Stores are drawn within 9000 m of the camera (0x638a08).
 const STORES_DRAW_DIST := 9000.0
 ## Weapon bays (ours, the F-35I): a bay station's release waits for its doors to open (0.47 s: iaf-flight
@@ -299,6 +354,7 @@ var easy_aiming := false
 var _round_nodes: Array = []
 ## The tracers' material and quad (tracer()), made once.
 static var _tracer_mat: ShaderMaterial
+static var _flash_mat: ShaderMaterial
 static var _tracer_quad: QuadMesh
 ## The round model's Present-record scale (gunsh: ×2), as every mission model.
 var _round_scale := 1.0
@@ -4646,7 +4702,7 @@ func _build_visuals() -> void:
 		n.visible = false
 		host.add_child(n)
 		_round_nodes.append(n)
-	_flash = _muzzle_flash()
+	_flash = muzzle_flash()
 	if _flash != null and host.aircraft != null:
 		host.aircraft.add_child(_flash)
 		_flash.position = _gun_offset() / host.aircraft.scale.x  # local to the (scaled) model
@@ -4715,11 +4771,43 @@ func _update_store_nodes() -> void:
 ## FUN_00411d90: two crossed quads along the gun line, gunFire.tga, 0.85–1.15 long × 0.6 wide
 ## (s = 1 m: the original's scale UNCERTAIN), redrawn with a new length every frame while firing. The art is the
 ## resource layout's (Settings.own_dir): the install's in the original, our own in Modern IAF (iaf-sim own).
-func _muzzle_flash() -> Node3D:
+## Modern IAF's with Detailed effects is FLASH_SHADER.
+static func muzzle_flash() -> Node3D:
+	if not Settings.original_art() and Settings.particle_effects:
+		var root := Node3D.new()
+		var mi := MeshInstance3D.new()
+		mi.mesh = QuadMesh.new()
+		mi.material_override = _flash_material()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.extra_cull_margin = 2.0  # the shader places the picture ahead of the node
+		root.add_child(mi)
+		return root
 	var root := _crossed_quads(_effect_art("gunfire.tga"), Vector2(0.6, 1.0))
 	if root.get_child(0).material_override.albedo_texture == null and not Settings.original_art():
 		root.get_child(0).material_override.albedo_texture = Img.soft_dot()
+	if not Settings.original_art():  # our gunfire.tga's shape is in its alpha, the 1998 one's in black
+		root.get_child(0).material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return root
+
+
+static func _flash_material() -> ShaderMaterial:
+	if _flash_mat == null:
+		_flash_mat = ShaderMaterial.new()
+		_flash_mat.shader = ShaderWarmup.shader(FLASH_SHADER)
+		_flash_mat.set_shader_parameter("noise", DamageEffects.GpuFx.noise_texture())
+	return _flash_mat
+
+
+## The flash `f` of a gun firing: a new length (FLASH_SHADER: a new shape too) every frame.
+static func flicker(f: Node3D) -> void:
+	var l := 0.85 + 0.01 * (randi() % 31)
+	for mi: MeshInstance3D in f.get_children():
+		if mi.material_override is ShaderMaterial:
+			mi.scale = Vector3.ONE * l
+			mi.set_instance_shader_parameter("seed", randf())
+			continue
+		mi.scale = Vector3(1, l, 1)
+		mi.position = Vector3(0, 0, -l / 2.0)
 
 
 ## Ours: a gun round with no model (Modern IAF's gun records name none: the player's and the AI's) draws as a tracer, a
@@ -4797,10 +4885,7 @@ func _update_visuals() -> void:
 	if _flash != null:
 		_flash.visible = firing
 		if firing:
-			var l := 0.85 + 0.01 * (randi() % 31)
-			for mi in _flash.get_children():
-				mi.scale = Vector3(1, l, 1)
-				mi.position = Vector3(0, 0, -l / 2.0)
+			flicker(_flash)
 	if _gun_sound != null:
 		_place_sound(_gun_sound, body_to_world(_gun_offset()))
 	_update_store_nodes()

@@ -81,14 +81,19 @@ What it found, by base:
 
 | base | shelters | hangars | sunshades | buildings | parked jets | tower |
 |---|---|---|---|---|---|---|
-| Hatzerim | 14 | 4 | 14 (the long roofs between the taxiway stubs north of 10L/28R) | 5 | 4 Sufas, 5 Ra'ams | open |
+| Hatzerim | 14 | 4 | 14 (the long roofs between the taxiway stubs north of 10L/28R) | 5 | 4 Sufas, 5 Ra'ams | an invented place |
 | Nevatim | 10 | 9 | 5 | 95 | 5 F-35I | the airbase file's |
-| Ramat David | 53 (22 of them munitions bunkers) | 4 | 6 | 399 | 4 Baraks | open |
-| Tel Nof | 13 | 7 | 0 | 47 | 7 Bazes | open |
+| Ramat David | 53 (22 of them munitions bunkers) | 4 | 6 | 399 | 4 Baraks | an invented place |
+| Tel Nof | 13 | 7 | 0 | 47 | 7 Bazes | an invented place |
 
 The squadrons are sourced ([airbases.md](airbases.md) §3): 69 flies the Ra'am from Hatzerim, 133 and 106 the Baz from
 Tel Nof. Which shelter holds which jet is inferred. The Bazes wear the two squadrons' own numbers in turn
 (`f15c.tail.json` `bases`). A jet whose shelter is a start spot gives way to it (§3).
+
+**The towers of Hatzerim, Ramat David and Tel Nof stand at invented places** (2026-12-30): rows T1, `source`
+`inferred`, not the real towers' positions. Each was picked from the game's own layout alone: open ground beside a
+group of the base's buildings, at least 200 m from a runway's centre line and 60 m from a taxiway's, 80 m or more from a
+start spot, facing the nearest runway.
 
 ## 3. The data: `modern-iaf/data/furniture/<icao>.json`
 
@@ -101,7 +106,7 @@ One file per base, `{"icao", "survey", "frame", "footnotes", "rows": [...]}`. Ea
 | `lat`, `lon`, `heading` | WGS-84, true heading in degrees: a shelter's door, a hangar's or building's long side, a jet's nose |
 | `size_m` | [along the heading, across] in metres |
 | `along` | `"boundary"` for the fence: it runs along the airbase file's `boundary` |
-| `tag` | a building's OpenStreetMap tag where it says more than `yes`: `house` (65 at Nevatim), `roof`, `garage` (2 each at Ramat David); compiled into `airbases.json` |
+| `tag` | a building's OpenStreetMap tag where it says more than `yes`: `house` (65 at Nevatim), `roof`, `garage` (2 each at Ramat David); a tower's own shape (`hatzerim`, `ramat_david`, `tel_nof`; §5); compiled into `airbases.json` |
 | `source`, `osm`, `id`, `note` | `s2`, `soi` (the 2015 photo), `osm` or `inferred`; the OSM way; the survey's object; why it stands there |
 
 The folder is its own: `data/furniture` is an input of the `sim-terrain` stamp (the shelters' pads are graded flat
@@ -202,7 +207,17 @@ lamps glow):
   Walls are weathered plaster, concrete or sheet metal; sheet metal is lighter than the towns' walls on its side away from
   the sun (`sheet_light`). No open photo shows a base's buildings close by: the colours
   follow distant views of Ramat David and a grey sheet-metal shed at Tel Nof[^rd2019][^tn2019];
-- the tower: a low building, a shaft and a glass cab at about 18 m (inferred);
+- the towers of Hatzerim, Ramat David and Tel Nof: each its own shape by its `tag` (`base_buildings::TOWERS`), built in
+  Rust in the buildings' mesh, with no draw call of its own (§6). Shape and paint follow one or two
+  photos of the real tower; every size is estimated by eye:
+
+  | tower | shaft | cab | roof |
+  |---|---|---|---|
+  | Hatzerim[^twr-hz] | square, beige, a row of windows under the gallery, a low building beside it | glass, corners slightly cut, leaning out | 13.9 m, a mast to 21 m |
+  | Ramat David[^twr-rd] | cut corners, beige, widening to a grey concrete band, in a low building | eight-sided, green glass, leaning out | 21.2 m, a mast to 26 m |
+  | Tel Nof[^twr-tn] | a brown concrete block, three rows of four windows and a ribbon of them above | eight-sided, dark glass, leaning out | 21.2 m, a mast to 30 m |
+
+- the towers of Ramon and Nevatim: a low building, a shaft and a glass cab at about 18 m (inferred);
 - the sunshade: a 5.5 m roof on posts every 15 m; the fence: 2.4 m of grey mesh on posts every 6 m, see-through;
 - the ramp vehicles: a power cart, a fuel truck, a wheeled extinguisher and a tow tractor (§5.1);
 - a parked jet (kind = an aircraft definition's id): the flying jet's model (`jet_model`: the definition's `model`,
@@ -309,9 +324,20 @@ The buildings with walls and roofs (2026-12-28, Ramat David's 399 buildings and 
 
 The same frames with the buildings hidden vary by up to ±0.8 ms, more than the difference.
 
+The towers of Hatzerim, Ramat David and Tel Nof (2026-12-30, a GTX 1070, one frame before and after from the same
+cameras, the shadow passes included): each adds about 1,600 triangles and no draw call.
+
+| base | from the taxiway: triangles | draw calls | from the air: triangles | draw calls |
+|---|---|---|---|---|
+| Hatzerim | 452,700 → 454,200 | 81 → 81 | 461,900 → 463,500 | 123 → 123 |
+| Ramat David | 601,600 → 603,200 | 491 → 491 | 591,300 → 592,900 | 476 → 476 |
+| Tel Nof | 420,200 → 421,800 | 309 → 309 | 433,900 → 435,600 | 578 → 578 |
+
 ## 7. Open
 
-- The tower and the sunshades are plain shapes in vertex colours.
+- The towers of Ramon and Nevatim and the sunshades are plain shapes in vertex colours.
+- The places of the towers of Hatzerim, Ramat David and Tel Nof are invented (§2.1).
+- No ground crew stands at the bases.
 - Nevatim's places come from OSM and the 2015 photo: the newer north-east hangars stand as OSM maps them; Sentinel-2's
   tile `N31E035`, on disk since 2026-11-25, shows them as they are in 2021 (a new survey of Nevatim from it is open).
 
@@ -320,6 +346,9 @@ The same frames with the buildings hidden vary by up to ±0.8 ms, more than the 
 [^osm]: OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
 [^rd2019]: "2019-06-16 Ramat David Airbase" (CC BY-SA 4.0): the base from a distance, https://commons.wikimedia.org/wiki/File:2019-06-16_Ramat_David_Airbase.jpg (reference only)
 [^tn2019]: IDF Spokesperson's Unit, "Tel Nof change of command, September 2019, II" (CC BY-SA 3.0): a grey corrugated shed behind the parade, Wikimedia Commons (reference only)
+[^twr-hz]: IDF Spokesperson's Unit, "ATC tower in Hazerim IAF base", 1 and 2 (2009, 2010; CC BY-SA 3.0), https://commons.wikimedia.org/wiki/File:ATC_tower_in_Hazerim_IAF_base_1.jpg (reference only)
+[^twr-rd]: IDF Spokesperson's Unit, "ATC tower in Ramat David IAF base", 1 and 2 (CC BY-SA 3.0), https://commons.wikimedia.org/wiki/File:ATC_tower_in_Ramat_David_IAF_base_1.jpg (reference only)
+[^twr-tn]: IDF Spokesperson's Unit, "ATC tower in Tel Nof IAF base" (CC BY-SA 3.0), https://commons.wikimedia.org/wiki/File:ATC_tower_in_Tel_Nof_IAF_base.jpg (reference only)
 [^usace]: U.S. Army Corps of Engineers, "Building Air Bases in the Negev: The U.S. Army Corps of Engineers in Israel, 1979–1982" (a U.S. Government work, public domain), pp. 65, 69–70, 145–146: the shelters' design, their walls, arch, liner, earth cover, doors and exhaust flume, https://commons.wikimedia.org/wiki/File:Building_air_bases_in_the_Negev-_The_U.S._Army_Corps_of_Engineers_in_Israel,_1979-1982_-_USACE-p16021coll4-353.pdf (seen 2026-12-03)
 [^bf2019]: U.S. Air Force photos by A1C Kyle Cope, Blue Flag 2019 at Uvda (7 Nov 2019, 191107-F-YU906-0043 and -0091; public domain): the inside of a shelter, its walls, dark arch, hanging lamps, the back wall with an arched opening to one side, the red and white hatched floor, https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191107-F-YU906-0043).jpg and https://commons.wikimedia.org/wiki/File:Blue_Flag_November_2019_(191107-F-YU906-0091).jpg (seen 2026-12-03; reference only)
 [^bf2017]: IDF Spokesperson's Unit, photo by Yuval Shmueli, Blue Flag 2017 at Uvda (7 Nov 2017; CC BY-SA 3.0): the front of two shelters, flat sand-coloured headwalls with rectangular openings, a red shelter number and a low building beside them, https://commons.wikimedia.org/wiki/File:Blue_Flag,_2017_(38300860496).jpg (seen 2026-12-03; reference only)

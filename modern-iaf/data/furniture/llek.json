@@ -875,6 +875,20 @@
    "note": "a bright roof in the technical area east of 15L/33R (placed by eye; kind and size inferred)"
   },
   {
+   "ref": "T1",
+   "kind": "tower",
+   "tag": "tel_nof",
+   "lat": 31.8372754,
+   "lon": 34.8248119,
+   "heading": 61,
+   "size_m": [
+    10,
+    10
+   ],
+   "source": "inferred",
+   "note": "an invented place, not the real tower's: beside a group of the base's buildings, at least 200 m from a runway's centre line and 60 m from a taxiway's, picked from the game's own layout; its look follows a photo (base-furniture.md §5)"
+  },
+  {
    "ref": "J1",
    "kind": "f15c",
    "lat": 31.8466657,

@@ -504,6 +504,20 @@
    "note": "the row's fifth roof (placed by eye; kind and size inferred)"
   },
   {
+   "ref": "T1",
+   "kind": "tower",
+   "tag": "hatzerim",
+   "lat": 31.2437657,
+   "lon": 34.6629462,
+   "heading": 195,
+   "size_m": [
+    15,
+    25
+   ],
+   "source": "inferred",
+   "note": "an invented place, not the real tower's: beside a group of the base's buildings, at least 200 m from a runway's centre line and 60 m from a taxiway's, picked from the game's own layout; its look follows a photo (base-furniture.md §5)"
+  },
+  {
    "ref": "J1",
    "kind": "f16i",
    "lat": 31.2265472,

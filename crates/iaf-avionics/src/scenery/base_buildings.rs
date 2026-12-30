@@ -43,7 +43,7 @@ const PLASTER_RING: Rgb = [112, 105, 95];
 const DARK: Rgb = [70, 72, 74];
 
 /// What a footprint is taken for.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Use {
     /// A guard room, a store, a transformer room.
     Hut,
@@ -63,6 +63,100 @@ pub enum Use {
     Canopy,
     /// An aircraft hangar, its door toward the row's heading.
     Hangar,
+    /// A control tower, of the base's own shape.
+    Tower(&'static Tower),
+}
+
+/// A base's control tower (m; estimated by eye from the photo of the real one, modern-iaf/docs/base-furniture.md §5):
+/// a low building, a shaft with windows or none, a gallery round their top and a glass cab leaning out under
+/// its roof.
+#[derive(Debug, PartialEq)]
+pub struct Tower {
+    /// The furniture row's `tag`.
+    tag: &'static str,
+    /// The low building: its middle and size along and across, and its height.
+    annex: [f64; 5],
+    /// The shaft's half length and width, its cut corners, its height.
+    shaft: [f64; 4],
+    /// The foot of each row of windows in the shaft, their height, and how many on each side.
+    windows: &'static [f64],
+    window: [f64; 2],
+    /// The gallery: half its width, its cut corners, its foot and top; the shaft widens to it over `flare` m below.
+    gallery: [f64; 4],
+    flare: f64,
+    /// The cab: half its width at the foot and under the roof, its cut corners, the height under the roof, the top.
+    cab: [f64; 5],
+    /// The mast on the roof (m).
+    mast: f64,
+    wall: Rgb,
+    band: Rgb,
+    glass: Rgb,
+}
+
+static TOWERS: [Tower; 3] = [
+    Tower {
+        tag: "hatzerim",
+        annex: [-1.0, 5.0, 12.0, 14.0, 3.6],
+        shaft: [3.0, 3.0, 0.0, 8.7],
+        windows: &[1.5, 7.3],
+        window: [1.1, 3.0],
+        gallery: [3.8, 0.0, 8.7, 10.2],
+        flare: 0.0,
+        cab: [3.1, 3.5, 0.5, 13.2, 13.9],
+        mast: 7.0,
+        wall: [204, 184, 150],
+        band: [196, 176, 142],
+        glass: [40, 52, 54],
+    },
+    Tower {
+        tag: "ramat_david",
+        annex: [-1.5, 0.0, 17.0, 12.0, 3.6],
+        shaft: [2.7, 2.7, 1.1, 13.4],
+        windows: &[],
+        window: [0.0, 0.0],
+        gallery: [4.5, 2.4, 13.4, 16.6],
+        flare: 1.6,
+        cab: [3.5, 4.1, 2.0, 19.9, 21.2],
+        mast: 5.0,
+        wall: [190, 168, 134],
+        band: [134, 138, 144],
+        glass: [28, 74, 68],
+    },
+    Tower {
+        tag: "tel_nof",
+        annex: [0.0; 5],
+        shaft: [4.4, 4.4, 0.0, 15.6],
+        windows: &[3.6, 6.6, 9.6, 13.0],
+        window: [1.1, 4.0],
+        gallery: [4.7, 0.0, 15.6, 16.0],
+        flare: 0.0,
+        cab: [3.6, 4.1, 1.4, 19.8, 21.2],
+        mast: 9.0,
+        wall: [150, 134, 106],
+        band: [172, 160, 134],
+        glass: [34, 42, 44],
+    },
+];
+
+/// The tower of the row's `tag`; the first one's shape without a known tag.
+fn tower(tag: &str) -> &'static Tower {
+    TOWERS.iter().find(|t| t.tag == tag).unwrap_or(&TOWERS[0])
+}
+
+/// The height of the top of the tower `tag`, its mast included (m; its obstruction light).
+pub fn tower_top(tag: &str) -> f64 {
+    let t = tower(tag);
+    t.cab[4] + t.mast
+}
+
+/// The rectangle of half length and width `h` round the middle, its corners cut by `cut`.
+fn rect(h: [f64; 2], cut: f64) -> Vec<[f64; 2]> {
+    let [l, w] = h;
+    if cut == 0.0 {
+        return vec![[l, -w], [l, w], [-l, w], [-l, -w]];
+    }
+    let (a, b) = (l - cut, w - cut);
+    vec![[l, -b], [l, b], [a, w], [-a, w], [-l, b], [-l, -b], [-a, -w], [a, -w]]
 }
 
 /// One building: its middle (world X / Y), the ground's height there, and its long side's direction and size.
@@ -94,6 +188,7 @@ fn use_of(kind: &str, size: [f64; 2], seed: u32) -> Use {
     let one_in = |n: u32| (seed >> 8).is_multiple_of(n);
     match kind {
         "hangar" => Use::Hangar,
+        _ if kind.starts_with("tower") => Use::Tower(tower(kind.trim_start_matches("tower").trim())),
         "building house" => Use::House,
         "building garage" => Use::Garage,
         "building roof" => Use::Canopy,
@@ -112,7 +207,7 @@ impl Site {
     pub fn new(kind: &str, at: [f64; 2], ground: f64, heading: f64, size: [f64; 2]) -> Site {
         let (s, c) = heading.to_radians().sin_cos();
         let (mut u, mut v, mut size) = ([s, c], [c, -s], size);
-        if size[1] > size[0] && kind != "hangar" {
+        if size[1] > size[0] && kind != "hangar" && !kind.starts_with("tower") {
             (u, v, size) = (v, [-u[0], -u[1]], [size[1], size[0]]);
         }
         let seed = seed(at);
@@ -438,6 +533,120 @@ impl Draw<'_> {
                 self.door(Side::Back, 0.0, 1.0, 2.1, DARK, ground);
                 self.door(long, l * 0.3, 1.0, 2.1, DARK, ground);
             }
+            Use::Tower(t) => self.tower(t),
+        }
+    }
+
+    /// A smooth face in one paint: no wall texture (one point of it) and no windows.
+    fn plain(&mut self, v: &[[f32; 3]], n: [f32; 3], colour: Rgb) {
+        let (keep, height) = (self.b.wall, self.b.height);
+        (self.b.wall, self.b.height) = (wall(colour, SHEET), NO_LINE);
+        self.b.face_street(v, &[[0.0, 10.0]; 4][..v.len()], n, false, OPEN_STREET);
+        (self.b.wall, self.b.height) = (keep, height);
+    }
+
+    /// The sides between the rings `lo` at `z[0]` and `hi` at `z[1]` (as many corners, counter-clockwise), their middle
+    /// at `at` along and across; `inset`: each side only between these shares of its length and height.
+    fn sides(&mut self, at: [f64; 2], [lo, hi]: [&[[f64; 2]]; 2], z: [f64; 2], inset: [f64; 4], out: f64, colour: Rgb) {
+        for k in 0..lo.len() {
+            let j = (k + 1) % lo.len();
+            let ([a, b], [c, d]) = ([lo[k], lo[j]], [hi[k], hi[j]]);
+            let edge = [b[0] - a[0], b[1] - a[1]];
+            let len = edge[0].hypot(edge[1]);
+            let n = [edge[1] / len, -edge[0] / len];
+            // How far the side leans out over its height.
+            let lean = ((c[0] - a[0]) * n[0] + (c[1] - a[1]) * n[1]) / (z[1] - z[0]);
+            let p = |s: &Self, u: f64, t: f64| {
+                let q = |k: usize| {
+                    let (l, h) = (a[k] + (b[k] - a[k]) * u, c[k] + (d[k] - c[k]) * u);
+                    at[k] + l + (h - l) * t + n[k] * out
+                };
+                s.at(q(0), q(1), z[0] + (z[1] - z[0]) * t)
+            };
+            let [u0, u1, t0, t1] = inset;
+            let v = [p(self, u0, t0), p(self, u1, t0), p(self, u1, t1), p(self, u0, t1)];
+            let n = self.dir(n[0], n[1], -lean);
+            self.plain(&v, n, colour);
+        }
+    }
+
+    /// The flat top (`up` 1) or underside (−1) of a ring at `z`.
+    fn cap(&mut self, at: [f64; 2], ring: &[[f64; 2]], z: f64, up: f32, colour: Rgb) {
+        let v: Vec<[f32; 3]> = ring.iter().map(|p| self.at(at[0] + p[0], at[1] + p[1], z)).collect();
+        for k in 1..v.len() - 1 {
+            self.plain(&[v[0], v[k], v[k + 1]], [0.0, up, 0.0], colour);
+        }
+    }
+
+    /// The control tower `t`, its middle the row's place.
+    fn tower(&mut self, t: &Tower) {
+        const ALL: [f64; 4] = [0.0, 1.0, 0.0, 1.0];
+        const RED: Rgb = [176, 58, 40];
+        const WHITE: Rgb = [222, 220, 212];
+        let [aa, ac, al, aw, ah] = t.annex;
+        if ah > 0.0 {
+            let foot = rect([al / 2.0, aw / 2.0], 0.0);
+            self.sides([aa, ac], [&foot, &foot], [0.0, ah], ALL, 0.0, t.wall);
+            self.cap([aa, ac], &foot, ah, 1.0, TRIM);
+            let brow = rect([al / 2.0 + 0.25, aw / 2.0 + 0.25], 0.0);
+            self.sides([aa, ac], [&brow, &brow], [ah - 0.35, ah], ALL, 0.0, t.band);
+            self.cap([aa, ac], &brow, ah - 0.35, -1.0, t.band);
+            let n = (al / 3.0) as u32;
+            for k in 0..n {
+                let u = (f64::from(k) + 0.5) / f64::from(n);
+                let w = 0.55 / al;
+                self.sides([aa, ac], [&foot, &foot], [0.0, ah], [u - w, u + w, 1.2 / ah, 2.3 / ah], 0.03, t.glass);
+            }
+        }
+        // The shaft, from the ground, to the gallery.
+        let [sl, sw, cut, top] = t.shaft;
+        let foot = rect([sl, sw], cut);
+        self.sides([0.0; 2], [&foot, &foot], [0.0, top - t.flare], ALL, 0.0, t.wall);
+        for &z in t.windows {
+            let [h, n] = t.window;
+            for k in 0..n as u32 {
+                let u = (f64::from(k) + 0.5) / n;
+                // The top row of windows is a ribbon, the others stand apart.
+                let w = if z + 4.0 > top { 0.45 / n } else { 0.25 / n };
+                self.sides([0.0; 2], [&foot, &foot], [z, z + h], [u - w, u + w, 0.0, 1.0], 0.03, t.glass);
+            }
+        }
+        let [gr, gcut, g0, g1] = t.gallery;
+        let gallery = rect([gr, gr], gcut);
+        if t.flare > 0.0 {
+            self.sides([0.0; 2], [&foot, &gallery], [top - t.flare, g0], ALL, 0.0, t.wall);
+        }
+        self.cap([0.0; 2], &gallery, g0, -1.0, t.wall);
+        self.sides([0.0; 2], [&gallery, &gallery], [g0, g1], ALL, 0.0, t.band);
+        self.cap([0.0; 2], &gallery, g1, 1.0, t.band);
+        // The cab: a sill, the glass between its posts, the roof's band over it.
+        let [c0, c1, ccut, c_top, roof] = t.cab;
+        let (lo, hi) = (rect([c0, c0], ccut * c0 / c1), rect([c1, c1], ccut));
+        self.sides([0.0; 2], [&lo, &hi], [g1, c_top], ALL, 0.0, t.wall);
+        for k in 0..2 {
+            let u = f64::from(k) * 0.48;
+            self.sides([0.0; 2], [&lo, &hi], [g1, c_top], [u + 0.04, u + 0.48, 0.2, 0.98], 0.03, t.glass);
+        }
+        let brow = rect([c1 + 0.2, c1 + 0.2], ccut);
+        self.cap([0.0; 2], &brow, c_top, -1.0, t.band);
+        self.sides([0.0; 2], [&brow, &hi], [c_top, roof], ALL, 0.0, t.band);
+        self.cap([0.0; 2], &hi, roof, 1.0, TRIM);
+        // The door, in the front of the low building or the shaft.
+        let front = if ah > 0.0 { aa + al / 2.0 } else { sl };
+        let c = if ah > 0.0 { ac } else { 0.0 };
+        self.block([front, front + 0.06], [c - 0.6, c + 0.6], [0.0, 2.2], DARK);
+        // The mast, red and white, its cross-arms, a whip aerial each side.
+        let m = |z: f64| roof + t.mast * z;
+        for k in 0..5 {
+            let c = if k % 2 == 0 { RED } else { WHITE };
+            self.block([-0.12, 0.12], [-0.12, 0.12], [m(0.2 * f64::from(k)), m(0.2 * f64::from(k + 1))], c);
+        }
+        for z in [0.55, 0.8] {
+            self.block([-0.04, 0.04], [-1.3, 1.3], [m(z), m(z) + 0.08], RED);
+        }
+        for s in [-1.0, 1.0] {
+            let c = s * c0 * 0.6;
+            self.block([-0.04, 0.04], [c - 0.04, c + 0.04], [roof, roof + 2.6], WHITE);
         }
     }
 
@@ -508,6 +717,9 @@ mod tests {
         assert!(matches!(site("building", 45.0, 14.0).of, Use::Block(2 | 3)));
         assert_eq!(site("building house", 20.0, 16.0).of, Use::House);
         assert_eq!(site("hangar", 30.0, 50.0).size, [30.0, 50.0], "a hangar keeps its door's end");
+        assert_eq!(site("tower tel_nof", 10.0, 12.0).of, Use::Tower(tower("tel_nof")));
+        assert_eq!(site("tower", 10.0, 12.0).of, Use::Tower(&TOWERS[0]), "without a known tag");
+        assert!((tower_top("tel_nof") - 30.2).abs() < 1e-9);
     }
 
     /// Every kind: inside its footprint but the eaves, canopies and lintels, on the ground, every face with an area and
@@ -517,6 +729,7 @@ mod tests {
         let sizes = [(6.0, 6.0), (27.0, 7.0), (20.0, 16.0), (30.0, 21.0), (42.0, 25.0), (45.0, 14.0), (138.0, 46.0)];
         let mut sites: Vec<Site> = sizes.iter().map(|&(l, w)| site("building", l, w)).collect();
         sites.extend(["building house", "building garage", "building roof", "hangar"].map(|k| site(k, 24.0, 18.0)));
+        sites.extend(TOWERS.iter().map(|t| site(&format!("tower {}", t.tag), 20.0, 24.0)));
         let ground = |p: Vec3| Some(30.0 + (p.x - 700_000.0) * 0.002);
         for s in &sites {
             for detailed in [false, true] {
@@ -528,7 +741,7 @@ mod tests {
                     let (a, c) = (x * s.u[0] + y * s.u[1], x * s.v[0] + y * s.v[1]);
                     let past = (a.abs() - s.size[0] / 2.0).max(c.abs() - s.size[1] / 2.0);
                     assert!(past < 1.85, "{:?}: {past:.2} m out of its footprint", s.of);
-                    assert!((29.0..45.0).contains(&v[1]), "{:?}: a point at {} m", s.of, v[1]);
+                    assert!((29.0..62.0).contains(&v[1]), "{:?}: a point at {} m", s.of, v[1]);
                 }
                 for t in m.index.as_chunks::<3>().0 {
                     let n = super::super::front(t.map(|k| m.vertex[k as usize]));
