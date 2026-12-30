@@ -780,8 +780,9 @@ screen. Two things move that work out of the way (2026-11-25, gaps row 18):
   1. the list loads on a loader thread, a file per quick menu frame: Godot makes a loaded shader on the main thread,
      in the frame after its load (tried 2026-12-14: the list in one file made one menu frame of 0.7–1.3 s on the Iris
      Xe laptop, cold);
-  2. each material is made (`get_rid`, one per quick menu frame): Godot makes its shader and starts compiling it on
-     its worker threads;
+  2. each material's shader starts compiling on Godot's worker threads, one material per quick menu frame
+     (`compile_ahead`: a copy of the material makes the shader and lets it go, so no frame waits for it); when those
+     compiles are done (`settled`), the materials themselves are made, one a frame;
   3. a 16-pixel view with nothing in it (`ShaderWarmUpView`) starts drawing with the flight's anti-aliasing
      (`RenderOptions.msaa`, TAA when `RenderOptions.motion_vectors`), and Clouds Volumetric's compute shaders and
      pipelines are made on a worker task (`VolumetricClouds.prepare`);
@@ -790,7 +791,9 @@ screen. Two things move that work out of the way (2026-11-25, gaps row 18):
   5. `PIPELINE_MSAA` is the flight's again and every material gets its quad, one at a time, 100 km below the ground;
   6. the quads go; the materials stay until the flight's loading is done.
 
-  Each of steps 3–6 starts when the worker threads have taken the compiles of the step before: a task queued after
+  Step 4 starts when step 3's motion-vector variants are done (`settled`: Godot tells no script when a compile ends, so
+  every worker thread is watched for coming free; after 180 s the warm-up goes on without it and the log says so).
+  Each of steps 5 and 6 starts when the worker threads have taken the compiles of the step before: a task queued after
   them, the frame after the step, has run (`_busy`). Godot compiles shaders and pipelines on its worker threads at
   high priority, in the order asked, and a flight's own compiles wait behind those still queued; paced, the queue
   holds one step's compiles at most. Tried 2026-12-14: every quad put in a few frames apart queued over 35 s of
@@ -881,6 +884,51 @@ Tried 2026-11-25 and dropped: making the built-in materials' shaders on a worker
 thread waited on the renderer's lock instead: 32 menu frames over 50 ms, the worst 2.9 s, and no faster start.
 Warming only the shader materials kept the menus at 1.3 s worst on the Mac but left Fly at 11.8 s. Tried 2026-11-26
 and dropped: loading the list with one loader thread (`use_sub_threads` off): the load's frame stayed at 0.6 s.
+
+**The Hangar's jet** (2026-12-30; a player's Mac stood still for 23 s after a click in the Hangar, then for over 30 s
+on Godot 4.8). The Mac's hang report, read with Godot 4.8's own symbols, has the main thread in the depth pass of a 3D
+view, waiting for a mesh's pipeline that a worker thread still compiles. The turntable is the only 3D view with a mesh in
+the menus; that the click picked a jet is inferred from its place on the screen. Two causes, both reproduced on the Iris
+Xe laptop with the player's settings (temporal anti-aliasing, FSR 2, Clouds Volumetric, Scenery Detailed):
+
+- a jet picked while the warm-up ran waited in one frame for its own shaders behind the warm-up's queue, and its
+  pipelines compiled while drawing, one after the other, as `PIPELINE_MSAA` was the flight's and the turntable draws with
+  MSAA 4×;
+- the jet's model was read on the main thread (the F-35I's 2–2.7 s), on every start.
+
+Godot 4.7 has the same frames as 4.8 (14.2 s and 28.2 s for the F-35I in one run each), so the new version is not the cause.
+
+Now a jet the run shows for the first time comes in over frames (`turntable.gd _bring_in`): it waits for the warm-up's
+end, its model is read on worker threads, its shaders compile, then its pipelines for MSAA 4× with the jet in the world
+but out of the camera's sight, and then it shows. Its still picture stands meanwhile. The end of a warm-up is written to
+`user://shader_cache/warm-up.txt` with Godot's version, the GPU's driver, the anti-aliasing and the list's length, so a
+later start does not wait for it.
+
+Iris Xe laptop, Godot 4.8, the player's settings, one run each (`modern-iaf/tests/_menu_stall_bench.gd`). The after
+column's mission page is the warm one's with the briefing map's change (below); the before column's is the cold one's:
+
+| the longest menu frame | before | after |
+|---|---|---|
+| cold, the Hangar's first jet | 3.9–5.3 s | its still picture until the warm-up's end (88 s after the Hangar opened; 155 s in a run beside a build), then 0.33 s |
+| cold, the warm-up's 16-pixel view | 6.1–7.2 s | 0.33 s |
+| cold, the F-35I picked during the warm-up | 28.2 s | 0.7 s (the page), the still picture until the warm-up's end |
+| cold, the F-35I picked after it | 3.0 s | 0.09 s, the jet 3.1 s after the click |
+| warm, the F-35I picked | 2.3 s | 0.09 s, the jet 2.3 s after the click |
+| the F-35I's mission page: frames over 0.1 s, the longest | 10, 1.1 s | 3, 1.2 s |
+| Fly to flying, cold, after the warm-up's end | 19.4 s | 19.4 s |
+| Fly to flying, cold, 77 s after the launch | 40.8 s | 39.9 s |
+
+Memory, cold: resident 0.7 GB when the Hangar opens, 3.2 GB at the warm-up's end and the same to the
+last reading at 300 s (graphics 0.25 GB); without the warm-up 0.9 GB. On this laptop the driver compiles inside the game's process and keeps what it took.
+
+The rest of the menus' own long frames: the missions' files are read once (`section_missions`: 30–76 ms, two to seven
+times a page), the briefing asks for the runway's heading without making the map, and the briefing map draws its ground
+apart from its roads, which every tile that came in drew again.
+
+Left: the briefing map zoomed out to the whole theatre draws so many roads that Godot runs out of canvas buffers
+("Element limit reached", also before this change); the first page after the launch; the first briefing of a run (0.6–1.2 s: the roads and towns of the theatre read
+in Rust on the main thread, then the page); the warm-up's own frames of 0.3–0.4 s, cold (its view, its end). Not
+measured: the Mac, where Metal compiles the pipelines.
 
 **The motion-vector shaders and the pipelines in the menus** (2026-12-14; the Mac's telemetry had a 95 s load of
 mission 3112 with a 30 s hang in its first TAA frame). Measured on the Iris Xe laptop, Modern IAF's front end for

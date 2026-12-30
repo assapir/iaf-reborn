@@ -150,6 +150,8 @@ func _stage(j: Dictionary) -> void:
 	lines.name = "Lines"
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lines.draw.connect(_draw_lines)
+	if tt != null:
+		tt.appeared.connect(_jet_in)
 	stage.add_child(lines)
 	var slots: Dictionary = a.get("slots", {}) if a.get("slots") is Dictionary else {}
 	var pos: Dictionary = a.get("positions", {}) if a.get("positions") is Dictionary else {}
@@ -223,6 +225,14 @@ func _layout() -> void:
 func _right(st: String) -> bool:
 	var all := callouts.keys().map(func(k): return int(k))
 	return int(st) * 2 < (all.max() if not all.is_empty() else 0) + 1
+
+
+## The jet came in after the page (Turntable.appeared), or would not load: the callouts without it.
+func _jet_in() -> void:
+	if tt.failed:
+		tt.queue_free()
+		tt = null
+	lines.queue_redraw()
 
 
 ## Each station's place on the stage (station → px) from the model seen from beneath (its pylon's attach point).

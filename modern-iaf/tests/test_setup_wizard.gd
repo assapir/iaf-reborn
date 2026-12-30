@@ -41,6 +41,11 @@ func run() -> void:
 	OS.set_environment("IAF_GROUND_URL", "off")
 	# A fresh choice: nothing left out (an earlier run's choice file goes).
 	DirAccess.remove_absolute(assets.path_join("converted/modern-iaf/setup.json"))
+	# The window takes the focus before the wizard's _ready: no page yet, no script error (base.gd counts them).
+	var early: Control = load("res://setup/wizard.tscn").instantiate()
+	early.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(early.at() == "", "the focus before the pages exist does nothing")
+	early.free()
 	change_scene_to_file("res://setup/wizard.tscn")
 	await frames(5)
 	var w: Control = current_scene

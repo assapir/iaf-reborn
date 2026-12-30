@@ -9,7 +9,8 @@
 # sample count (RenderOptions.PIPELINE_MSAA) used so far: a 16-pixel view (_view, nothing in it) draws with the
 # flight's anti-aliasing. With TAA or the temporal upscaler its first frame switches on the motion-vector shaders,
 # which start compiling for every shader made by then; a material made after that, or a quad whose shader is still
-# compiling, makes the menu frame wait. So: every material is made first (one per quick frame, get_rid), then the view,
+# compiling, makes the menu frame wait. So: every material's shader compiles first (one per quick frame,
+# compile_ahead) and the materials are made once those are done (settled), then the view and its variants (settled),
 # then the 3D cockpit's materials at its 4x sample count (_cockpit_samples), then every material's quad at the flight's
 # sample count, one at a time; then the quads go. Each step waits for the worker threads to have taken the compiles of
 # the one before (_busy): those run at high priority, in order, and a flight started meanwhile waits behind all those
@@ -46,6 +47,20 @@ static var _four := 0  # 0 before the 3D cockpit's 4x pass (_cockpit_samples), 1
 static var _drain := -1  # a task queued after the compiles started so far (_busy)
 static var _drain_due := false  # a step done: its compiles are queued by the frame drawn after it
 static var _file := 0  # the list's file loading (LOADING)
+static var _over := false  # done in this run, or cut short by a flight (which made its own shaders)
+static var _made: Array = []  # materials whose shaders compile (_twins), not used yet
+static var _twins: Array = []
+static var _seen := {}  # settled()'s, for the step under way
+static var _settling := true
+static var _asked := false  # ready() read WARM_FILE
+static var _marks: Array[int] = []  # settled()'s tasks under way
+static var _marks_lock := Mutex.new()
+
+## Written when a warm-up is done, in Godot's own shader cache folder (cleared with it): what the compiled shaders fit
+## (_key).
+const WARM_FILE := "user://shader_cache/warm-up.txt"
+
+const SETTLE_MS := 180000
 
 ## Shaders by their code (shader()): the list's own, registered as they load, and every shader made by shader().
 static var _by_code := {}
@@ -106,40 +121,62 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 		_set_aa(_view)  # a change in the Preferences meanwhile
 	if not _unmade.is_empty():
 		if _quick > 0:
-			(_unmade.pop_front() as Material).get_rid()  # its shader, compiled on the worker threads
+			_ran("warm-up material, %d left" % (_unmade.size() - 1))
+			_made.append(_unmade.pop_front())
+			_twins.append_array(compile_ahead(_made[-1]))
+	elif not _made.is_empty():
+		if _twins.is_empty() or settled(_seen):
+			_twins.clear()  # the material takes its shader over below, compiled
+			_ran("warm-up material made")
+			(_made.pop_front() as Material).get_rid()
 	elif _node != null and _view == null:
+		_ran("warm-up view")
 		_view = _make_view()
 		tree.root.add_child(_view)
 		load(CLOUDS).prepare()
-		_drain_due = true
+		_seen = {}
+	elif _node != null and _settling:
+		_settling = not settled(_seen)  # the motion-vector variants of every shader
 	elif _node != null and not _busy():
 		if _four == 0:
+			_ran("warm-up 4x samples")
 			_cockpit_samples()
 		elif not _pending.is_empty():
 			if _quick >= BETWEEN:
 				_quick = 0
+				_ran("warm-up quad, %d left" % (_pending.size() - 1))
 				_add(_node, _pending.pop_front())
 				_drain_due = true
 		elif _four == 1:  # the 3D cockpit's done: every material at the flight's sample count
+			_ran("warm-up flight samples")
 			_clear()
 			_four = 2
 			load(RENDER_OPTIONS).sync_pipeline_samples()
 			_pending = _node.get_meta("materials").duplicate()
 		elif _four == 2:
+			_ran("warm-up end")
 			_clear()
 			_four = -1
+			_over = true
+			DirAccess.make_dir_recursive_absolute(WARM_FILE.get_base_dir())
+			var f := FileAccess.open(WARM_FILE, FileAccess.WRITE)
+			if f != null:
+				f.store_string(_key())
 	if _state == IDLE and _quick >= SETTLED:
 		_state = DONE
 		if DisplayServer.get_name() != "headless" and ResourceLoader.exists(file(0)):
 			ResourceLoader.load_threaded_request(file(0))
 			_file = 0
 			_state = LOADING
+		else:
+			_over = true
 	if (
 		_state != LOADING
 		or _quick == 0
 		or ResourceLoader.load_threaded_get_status(file(_file)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
 	):
 		return
+	_ran("warm-up load %d" % _file)
 	var m = ResourceLoader.load_threaded_get(file(_file))
 	if m is Material:
 		_pending.append(m)
@@ -157,14 +194,25 @@ static func poll(tree: SceneTree, delta := -1.0) -> void:
 	print("shader warm-up: %d materials" % _unmade.size())
 
 
+## The step for this frame's stall line (Settings.ran; the autoload by node, as RENDER_OPTIONS is loaded when used).
+static func _ran(what: String) -> void:
+	Engine.get_main_loop().root.get_node("Settings").ran(what)
+
+
 ## Waits for the list's load still running (at exit: no loader task left behind, Gltf.finish_ahead says why) and ends
 ## the warm-up (a flight started before the menus settled has no warm-up after it).
 static func finish() -> void:
 	if _state == LOADING:
 		ResourceLoader.load_threaded_get(file(_file))
 	_state = DONE
+	_over = true
+	for id in _marks:
+		WorkerThreadPool.wait_for_task_completion(id)
+	_marks.clear()
 	_pending.clear()
 	_unmade.clear()
+	_made.clear()
+	_twins.clear()
 	if _drain >= 0:
 		WorkerThreadPool.wait_for_task_completion(_drain)
 		_drain = -1
@@ -180,6 +228,80 @@ static func stop() -> void:
 	if _view != null:
 		_view.queue_free()
 		_view = null
+
+
+## Whether a 3D view in the menus finds its shaders in Godot's caches: the warm-up is over, or an earlier run finished
+## one for the same Godot, GPU driver, anti-aliasing and list. A jet made before that waits for the warm-up's queue:
+## a pick in the Hangar held one frame for 13-28 s (docs/rendering.md section 1.6 "The Hangar's jet").
+static func ready() -> bool:
+	if not _over and not _asked:
+		_asked = true
+		_over = FileAccess.file_exists(WARM_FILE) and FileAccess.get_file_as_string(WARM_FILE) == _key()
+	return _over
+
+
+static func _key() -> String:
+	var ro: GDScript = load(RENDER_OPTIONS)
+	var n := 0
+	while ResourceLoader.exists(file(n)):
+		n += 1
+	return str(
+		[
+			Engine.get_version_info().hash,
+			RenderingServer.get_video_adapter_name(),
+			OS.get_video_adapter_driver_info(),
+			OS.get_version(),
+			ro.msaa(),
+			ro.motion_vectors(),
+			n
+		]
+	)
+
+
+## Starts compiling `m`'s shader (and its next passes') on the worker threads without a wait: Godot makes the frame that
+## first uses a material wait for its shader, 0.1-0.4 s each, cold. A twin shares the shader, and with no shader set on
+## the twin nothing waits. Keep the twins returned until settled(), then use `m`.
+static func compile_ahead(m: Material) -> Array:
+	var twins := []
+	while m != null:
+		var twin: Material = m.duplicate()
+		twin.next_pass = null
+		RenderingServer.material_set_shader(twin.get_rid(), RID())
+		twins.append(twin)
+		m = m.next_pass
+	return twins
+
+
+## True once every compile Godot had queued when `seen` (the caller's, empty at first) was new is finished: call it
+## every frame. Godot tells no script when a compile ends, so each worker thread is watched for coming free: the queue
+## runs in order, so a thread that runs a mark has ended what it took before it. After SETTLE_MS it gives up waiting (a
+## thread held by a long task, a pool of fewer threads than processors): what comes next may then hold its frame.
+static func settled(seen: Dictionary) -> bool:
+	var now := Time.get_ticks_msec()
+	_marks_lock.lock()
+	var late: bool = now - seen.get_or_add("since", now) > SETTLE_MS
+	var free := seen.size() > OS.get_processor_count()  # "since" and every thread
+	_marks_lock.unlock()
+	if free or late:
+		if late and not free:
+			print("shader compiles: not settled after %d s, going on" % (SETTLE_MS / 1000))
+		return true
+	if _marks.any(func(id): return not WorkerThreadPool.is_task_completed(id)):
+		return false
+	for id in _marks:
+		WorkerThreadPool.wait_for_task_completion(id)
+	_marks.clear()
+	for i in OS.get_processor_count():
+		_marks.append(WorkerThreadPool.add_task(_mark.bind(seen), true, "compiles settled"))
+	return false
+
+
+## A mark: long enough that no one thread runs them all.
+static func _mark(seen: Dictionary) -> void:
+	OS.delay_usec(500)
+	_marks_lock.lock()
+	seen[OS.get_thread_caller_id()] = true
+	_marks_lock.unlock()
 
 
 ## True while the worker threads have not yet taken the compiles of the last step: a task queued after them (the

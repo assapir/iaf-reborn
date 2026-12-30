@@ -142,8 +142,22 @@ var _layers_fine := 0.0
 var _layers_coarse := 0.0
 var _view_dirty := false
 
+## The ground's own canvas item, behind this one: a tile that comes in draws the tiles again, not the roads (a wide
+## mission's took 0.1-0.3 s a tile).
+var _ground := RenderingServer.canvas_item_create()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		RenderingServer.free_rid(_ground)
+
 
 func _ready() -> void:
+	RenderingServer.canvas_item_set_parent(_ground, get_canvas_item())
+	RenderingServer.canvas_item_set_draw_behind_parent(_ground, true)
+	RenderingServer.canvas_item_set_default_texture_filter(
+		_ground, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	)
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
 	# The tiles' mipmaps between their levels.
@@ -176,13 +190,17 @@ func _process(_delta: float) -> void:
 	_done = {}
 	_mutex.unlock()
 	var now := Time.get_ticks_msec()
+	var first := not _ground_in()
 	for n in done:
 		if done[n] == null:
 			push_warning("briefing map: cannot read %s" % _tile_path(n))
 		_tex[n] = {"tex": ImageTexture.create_from_image(done[n]) if done[n] != null else null, "used": now}
 	if not done.is_empty():
 		_trim()
-		queue_redraw()
+		if first:
+			queue_redraw()  # without the map's own colours
+		else:
+			_draw_ground()
 	while _jobs.size() < TILE_JOBS and not _want.is_empty():
 		var n: Vector3i = _want.pop_front()
 		if not _tex.has(n) and not n in _jobs.values():
@@ -481,18 +499,14 @@ static func _points(flat: Array, xf: Transform2D) -> PackedVector2Array:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Look.BG)
+	_draw_ground()
 	if data.is_empty():
 		return
 	var xf := _xf()
 	var k := xf.get_scale().x
 	var font := get_theme_font("font", "Label")
-	if show_photo and not _tiles.is_empty():
-		# The TSD map's colours until the view's first tile is in (the map's first frames).
-		if not _keep.keys().any(func(n): return _tex.has(n)):
-			_draw_fills(xf)
-		_draw_tiles(xf, k)
-	else:
+	# The TSD map's colours with the photo off, and until the view's first tile is in (the map's first frames).
+	if not show_photo or not _ground_in():
 		_draw_fills(xf)
 	_draw_roads(xf)
 	_draw_zones(xf)
@@ -654,17 +668,30 @@ func _plate(font: Font, t: String, at: Vector2, px: int, taken: Array[Rect2]) ->
 	return plate
 
 
-## The ground's decoded tiles, coarse to fine: a finer one over the coarser one it refines.
-func _draw_tiles(xf: Transform2D, k: float) -> void:
+## Whether a tile of the view is in.
+func _ground_in() -> bool:
+	return _keep.keys().any(func(n): return _tex.has(n))
+
+
+## The ground on its own canvas item (_ground): the page's colour and the decoded tiles, coarse to fine: a finer one
+## over the coarser one it refines.
+func _draw_ground() -> void:
+	RenderingServer.canvas_item_clear(_ground)
+	RenderingServer.canvas_item_add_rect(_ground, Rect2(Vector2.ZERO, size), Look.BG)
+	if data.is_empty() or not show_photo:
+		return
+	var xf := _xf()
+	var k := xf.get_scale().x
 	for t in range(0, _tiles.size(), TILE):
 		var e = _tex.get(Vector3i(int(_tiles[t + 1]), int(_tiles[t + 2]), int(_tiles[t])))
 		if e != null and e.tex != null:
 			var at := xf * Vector2(_tiles[t + 3], _tiles[t + 4])
 			var px: Vector2 = e.tex.get_size()
 			var uv := Rect2(_tiles[t + 7], _tiles[t + 8], _tiles[t + 9] - _tiles[t + 7], _tiles[t + 10] - _tiles[t + 8])
-			draw_texture_rect_region(
-				e.tex,
+			RenderingServer.canvas_item_add_texture_rect_region(
+				_ground,
 				Rect2(at, Vector2(_tiles[t + 5] - _tiles[t + 3], _tiles[t + 6] - _tiles[t + 4]) * k),
+				e.tex.get_rid(),
 				Rect2(uv.position * px, uv.size * px)
 			)
 
@@ -745,12 +772,16 @@ func _draw_fills(xf: Transform2D) -> void:
 ## The main roads, the lesser first, each over a dark casing.
 func _draw_roads(xf: Transform2D) -> void:
 	var roads: Array = data.get("roads", [])
+	# Their points packed once: a pan or a zoom draws them all again.
+	for r in roads:
+		if not r.pts is PackedVector2Array:
+			r.pts = _points(r.pts, Transform2D.IDENTITY)
 	for pass_i in 2:
 		for c in [3, 2, 1, 0]:
 			for r in roads:
 				if int(r["class"]) != c:
 					continue
-				var pts := _points(r.pts, xf)
+				var pts: PackedVector2Array = xf * (r.pts as PackedVector2Array)
 				if pts.size() < 2:
 					continue
 				var st: Dictionary = RoadClasses.CLASSES[c]

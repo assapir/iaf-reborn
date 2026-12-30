@@ -12,6 +12,10 @@
 # while this control is visible in the tree and the window is not minimised: hidden, freed or minimised, it draws
 # nothing. `failed` after show_jet() when the model would not load: the caller shows a still picture instead.
 #
+# The jet comes in without holding a menu frame (_bring_in): its models parse on worker threads and its shaders and
+# pipelines compile before it is drawn; `shown` and the signal `appeared` tell when, and the caller shows its still
+# picture until then. On a first start it waits for the shader warm-up (docs/rendering.md §1.6 "The Hangar's jet").
+#
 # `below` (Modern IAF's Loadout screen, front-end.md §10.1): the jet seen straight from beneath, the nose up the
 # screen, fixed (no orbit, no focus), lit from below, its weapon bays open with their stores in view; `points()` gives
 # each station's place on the control.
@@ -21,6 +25,18 @@ const AircraftModel := preload("res://shared/aircraft/aircraft_model.gd")
 const PlayerWeapons := preload("res://shared/weapons/player_weapons.gd")
 const Stores := preload("res://shared/weapons/stores.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
+const TerrainPreload := preload("res://shared/terrain/terrain_preload.gd")
+const ShaderWarmup := preload("res://shared/util/shader_warmup.gd")
+const RenderOptions := preload("res://shared/terrain/render_options.gd")
+
+## The jet is drawn (or `failed`: its model would not load).
+signal appeared
+
+## The longest wait for the shader warm-up, seconds (90-115 s cold on the Iris Xe laptop; a machine too slow for its
+## quick frames never starts it): then the jet comes in beside it.
+const WARM_S := 240.0
+## A menu frame's share for making materials, ms.
+const FRAME_MS := 6
 
 ## The orbit by hand: degrees per pixel dragged, per arrow key press, and a second at the gamepad stick's full push.
 const DRAG := 0.35
@@ -57,7 +73,14 @@ static var zoom := 1.0
 ## The layout `yaw` was set in: a switch of language turns the jet to the new layout's start (its nose toward the list).
 static var _yaw_rtl := false
 
+## Shows the jet in show_jet itself: the tests and pictures, which look at it at once.
+static var at_once: bool = DisplayServer.get_name() == "headless" or Settings.isolated()
+
+## The jets (their model files) this run compiled for the menus' view: they show at once.
+static var _compiled := {}
+
 var failed := false
+var shown := false
 ## Seen from beneath, fixed, the bays open (set before show_jet).
 var below := false
 ## The light's energy from beneath when `below` (the aircraft definition's `below_light`; the sun's without).
@@ -128,11 +151,90 @@ const CFT := -1
 ## Shows plane folder `plane` (AircraftModel.plane_file's) with `stores`: {pylon 0..8 (A..I): {path (the weapon record's
 ## model), count, lugged (a bomb, tank or pod, hung by its top from the station's lugs), bomb (a bomb's rack layout),
 ## racked (on a rack: Stores.place)}}. The stores of the descriptor's `internal_stations` stay out of sight, in the
-## shut bays, as in flight. False (and `failed`) when the model would not load.
+## shut bays, as in flight. False (and `failed`) when the model would not load; known only at `appeared` when the jet
+## comes in over the next frames (not at_once).
 func show_jet(plane: String, stores: Dictionary) -> bool:
 	for c in _pivot.get_children():
 		c.queue_free()
+	shown = false
+	if not at_once and not _compiled.has(_file(plane)):
+		_bring_in(plane, stores)
+		return true
+	_build(plane, stores)
+	shown = not failed
+	return shown
+
+
+## The jet over frames, each step off the main thread but for its own small part: the models parsed; their materials
+## shaders compiled, FRAME_MS a frame; the jet built and in the world but out of the camera's and the sun's sight, so
+## that Godot compiles its pipelines on its worker threads, for this view's sample count (PIPELINE_MSAA is the flight's
+## otherwise: they compiled while drawing, one after the other); then in sight.
+func _bring_in(plane: String, stores: Dictionary) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var end := Time.get_ticks_msec() + int(WARM_S * 1000.0)
+	while not ShaderWarmup.ready() and Time.get_ticks_msec() < end:
+		await tree.process_frame
+	var files := [_file(plane)]
+	for i in stores:
+		if i != CFT:
+			var p := str(stores[i].path)
+			files.append(Gltf.detailed(p) if Gltf.detailed(p) != "" else Gltf.objects_path(p))
+	Gltf.parse_ahead(files)
+	while not files.all(Gltf.parsed_ahead):
+		await tree.process_frame
+	var made := {}
+	var twins := []
+	var began := Time.get_ticks_msec()
+	for f in files:
+		var model = Gltf.model(f)
+		for m: Material in model[1].get_materials() if model != null else []:
+			if m != null and not made.has(m):
+				made[m] = true
+				Settings.ran("jet material")
+				twins.append_array(ShaderWarmup.compile_ahead(m))
+				if Time.get_ticks_msec() - began >= FRAME_MS:
+					await tree.process_frame
+					began = Time.get_ticks_msec()
+	await _settle(tree)
+	ProjectSettings.set_setting(RenderOptions.PIPELINE_MSAA, vp.msaa_3d)
+	_in_sight(false)
+	_build(plane, stores)
+	for i in 2:  # the frame that draws the empty view queues the compiles
+		await tree.process_frame
+	await _settle(tree)
+	RenderOptions.sync_pipeline_samples()
+	_in_sight(true)
+	shown = not failed
+	_compiled[files[0]] = true
+	appeared.emit()
+
+
+static func _file(plane: String) -> String:
+	return TerrainPreload._jet_model(plane, AircraftModel.load_descriptor(plane))
+
+
+func _settle(tree: SceneTree) -> void:
+	var seen := {}
+	while not ShaderWarmup.settled(seen):
+		await tree.process_frame
+
+
+## The jet drawn, or in the world for its compiles only.
+func _in_sight(on: bool) -> void:
+	_cam.cull_mask = 0xFFFFF if on else 0
+	_sun.shadow_caster_mask = 0xFFFFFFFF if on else 0
+
+
+func _exit_tree() -> void:
+	if not shown and not at_once:
+		RenderOptions.sync_pipeline_samples()  # left while coming in
+
+
+## The jet built and framed; false when its model would not load.
+func _build(plane: String, stores: Dictionary) -> bool:
+	var began := Time.get_ticks_msec()
 	var m := AircraftModel.create(plane, -1, true)
+	Settings.ran("jet model " + plane, began)
 	failed = m == null
 	if failed:
 		_update_mode()

@@ -82,6 +82,7 @@ static func follow(tree: SceneTree, last: Vector2i, key: Vector2i, ready := Call
 	if key.x < 0:
 		key = Vector2i(-1, -1)
 	if key != last:
+		var began := Time.get_ticks_msec()
 		if key.x < 0 or (ready.is_valid() and not ready.call(key.x)):
 			stop()
 			return key
@@ -89,6 +90,7 @@ static func follow(tree: SceneTree, last: Vector2i, key: Vector2i, ready := Call
 		if w != null:
 			target(tree, w, key.y)
 		_script("res://shared/util/model_detail.gd").preload_packs()  # Model detail's textures, off the main thread
+		Settings.ran("mission preload", began)
 	if key.x >= 0:
 		poll()  # the flight's first-frame art and models, once its scene has loaded
 	return key
@@ -120,6 +122,7 @@ static func prefetch_flight(id: int, flight := 0) -> void:
 	if _prefetched == key:
 		return
 	_prefetched = key
+	var began := Time.get_ticks_msec()
 	# the flight's pipelines for its anti-aliasing
 	_script("res://shared/terrain/render_options.gd").sync_pipeline_samples()
 	_script("res://shared/terrain/ground_roads.gd").open_ahead()  # Roads Detailed's layer, on a worker thread
@@ -199,6 +202,7 @@ static func prefetch_flight(id: int, flight := 0) -> void:
 	gltf.parse_ahead(models)
 	for b in borrowed:
 		gltf.parse_file_ahead(b)
+	Settings.ran("flight prefetch", began)
 
 
 ## The full paths of the models the flight's spawn draws (terrain_view.gd _spawn_mission_objects, ai_flights.gd):
