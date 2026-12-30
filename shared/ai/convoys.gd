@@ -3,8 +3,8 @@
 ## a blast (runtime `blast`: a bomb, a missile, a rocket or gun round, a hit) falls near it and drives on after the
 ## quiet. A dev / test hook: no mission places one yet. Each vehicle is a mission entity ("convoy:N", class 6, a
 ## vehicle) with its unit record's model, strength and size (modern-iaf/data/db/units), so the player's sensors and
-## weapons and the AI jets' attack take it as any ground unit. Its models have no wheel or track nodes: the hull only
-## moves and pitches with the ground.
+## weapons and the AI jets' attack take it as any ground unit. The hull moves and pitches with the ground; the wheels
+## and tracks its model has as nodes (tools/enemy_models/wheels.py) turn as far as it drove (`roll`).
 extends Node
 
 const MissionRuntime := preload("res://shared/mission/mission_runtime.gd")
@@ -12,6 +12,8 @@ const GroundRoads := preload("res://shared/terrain/ground_roads.gd")
 const Gltf := preload("res://shared/util/gltf.gd")
 ## A vehicle record's class (modern-iaf/data-formats: "vehicle").
 const VEHICLE := 6
+## A track's texture repeats every so many metres (tools/enemy_models/wheels.py TRACK_REPEAT).
+const TRACK_REPEAT := 0.548
 
 var host: Node  # terrain_view.gd
 ## Each convoy: {convoy (IafConvoy), ents [its vehicles' entities, head first]}.
@@ -92,6 +94,29 @@ func _place(e: Dictionary, d: Dictionary) -> void:
 	e.heading = d.heading
 	host.mission_entity_moved(e)
 	e.node.rotation = Vector3(deg_to_rad(d.pitch), -deg_to_rad(d.heading), 0.0)
+	roll(e.wheels, d.roll)
+
+
+## The wheels and tracks of the vehicle model `node`, for roll(): each {node, r (a wheel's radius, m), side (0 left,
+## 1 right)}, a track with a material of its own to move its texture ({mat, side}).
+static func wheels(node: Node3D) -> Array:
+	var out := []
+	for m: MeshInstance3D in node.find_children("wheel_*", "MeshInstance3D", true, false):
+		out.append({"node": m, "r": m.get_aabb().size.y / 2.0, "side": int(String(m.name).begins_with("wheel_r"))})
+	for m: MeshInstance3D in node.find_children("track_*", "MeshInstance3D", true, false):
+		var mat: BaseMaterial3D = m.get_active_material(0).duplicate()
+		m.set_surface_override_material(0, mat)
+		out.append({"mat": mat, "side": int(String(m.name).begins_with("track_r"))})
+	return out
+
+
+## Turns `parts` (wheels()) to where they are after their left and right side have run `run` m.
+static func roll(parts: Array, run: Vector2) -> void:
+	for p in parts:
+		if p.has("mat"):
+			p.mat.uv1_offset.y = fposmod(run[p.side] / TRACK_REPEAT, 1.0)
+		else:
+			p.node.rotation.x = -fposmod(run[p.side] / p.r, TAU)
 
 
 ## A blast at the world point `p`: each convoy near it scatters.
@@ -104,6 +129,7 @@ func _entity(d: Dictionary, side: int) -> Dictionary:
 	_n += 1
 	var ent := vehicle(host, String(d.id), "convoy:%d" % _n, -_n, d.pos, d.heading, side)
 	ent.convoy = true
+	ent.wheels = wheels(ent.node)
 	_place(ent, d)
 	return ent
 

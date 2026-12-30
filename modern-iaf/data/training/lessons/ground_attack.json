@@ -184,19 +184,19 @@
           }
         },
         {
-          "en": "Dive on the truck",
-          "he": "צלילה על המשאית",
+          "en": "Dive on the panel",
+          "he": "צלילה על המטרה",
           "hold": {
-            "en": "the gun's pipper on the truck",
-            "he": "סמן התותח על המשאית"
+            "en": "the gun's pipper on the panel",
+            "he": "סמן התותח על המטרה"
           }
         },
         {
           "en": "Fire",
           "he": "ירי",
           "hold": {
-            "en": "short bursts on the truck",
-            "he": "צרורות קצרים על המשאית"
+            "en": "short bursts on the panel",
+            "he": "צרורות קצרים על המטרה"
           }
         },
         {
@@ -263,8 +263,8 @@
               10,
               60
             ],
-            "en": "the trucks",
-            "he": "המשאיות"
+            "en": "the panels",
+            "he": "המטרות"
           }
         ]
       },
@@ -1021,20 +1021,20 @@
       "briefing": {
         "mission": [
           {
-            "en": "One {jet} from {base}, runway {runway}, by day: gun strafe passes on the row of four trucks at the Ovda range, then home.",
-            "he": "{jet}, {base}, מסלול {runway}, יום. מעברי ירי תותח על שורת ארבע המשאיות במטווח עובדה, וחזרה לבסיס."
+            "en": "One {jet} from {base}, runway {runway}, by day: gun strafe passes on the row of four strafe panels at the Ovda range, then home.",
+            "he": "{jet}, {base}, מסלול {runway}, יום. מעברי ירי תותח על שורת ארבע מטרות הירי במטווח עובדה, וחזרה לבסיס."
           }
         ],
         "target": [
           {
-            "en": "After this lesson you can strafe a truck with the gun: short bursts with the pipper on the target, and a pull-out above 500 ft after every pass.",
-            "he": "בסיום התרגול הזה תדעו לירות בתותח על משאית, בצרורות קצרים כשהסמן על המטרה, ולצאת מכל מעבר מעל 500 רגל."
+            "en": "After this lesson you can strafe a target with the gun: short bursts with the pipper on the target, and a pull-out above 500 ft after every pass.",
+            "he": "בסיום התרגול הזה תדעו לירות בתותח על מטרת קרקע, בצרורות קצרים כשהסמן על המטרה, ולצאת מכל מעבר מעל 500 רגל."
           }
         ],
         "enemy": [
           {
-            "en": "The range's targets: a row of four retired trucks east of the bombing circle. The range's air defence is off.",
-            "he": "מטרות המטווח: שורה של ארבע משאיות מושבתות ממזרח למעגל ההפצצה. ההגנה האווירית של המטווח כבויה."
+            "en": "The range's targets: a row of four strafe panels east of the bombing circle. The range's air defence is off.",
+            "he": "מטרות המטווח: שורה של ארבע מטרות ירי ממזרח למעגל ההפצצה. ההגנה האווירית של המטווח כבויה."
           }
         ],
         "our_forces": [
@@ -1095,15 +1095,15 @@
               "f15i"
             ],
             "diagram": "strafe",
-            "en": "The strafe pass, one truck each: run in from the east towards the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the truck, short bursts ({key:64}), then pull out above 500 ft.",
-            "he": "מעבר ירי תותח, משאית אחת בכל מעבר: יש להיכנס מהמזרח לעבר השורה, להעביר את MASTER ARM ל-ARM ({key:125}), להניח את סמן התותח על המשאית, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל."
+            "en": "The strafe pass, one panel each: run in from the east towards the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the panel, short bursts ({key:64}), then pull out above 500 ft.",
+            "he": "מעבר ירי תותח, מטרה אחת בכל מעבר: יש להיכנס מהמזרח לעבר השורה, להעביר את MASTER ARM ל-ARM ({key:125}), להניח את סמן התותח על המטרה, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "The strafe pass, one truck each: run in from the east towards the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the truck, short bursts ({key:64}), then pull out above 500 ft. The trucks stand about 1,400 ft above sea level: the HUD's altitude scale stays above 1,900 ft.",
-            "he": "מעבר ירי תותח, משאית אחת בכל מעבר: יש להיכנס מהמזרח לעבר השורה, להעביר את MASTER ARM ל-ARM ‏({key:125}), להניח את סמן התותח על המשאית, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל. המשאיות בגובה של כ-1,400 רגל מעל פני הים: אין לרדת מתחת ל-1,900 רגל בסולם הגובה ב-HUD.",
+            "en": "The strafe pass, one panel each: run in from the east towards the row, MASTER ARM to ARM ({key:125}), the gun's pipper on the panel, short bursts ({key:64}), then pull out above 500 ft. The panels stand about 1,400 ft above sea level: the HUD's altitude scale stays above 1,900 ft.",
+            "he": "מעבר ירי תותח, מטרה אחת בכל מעבר: יש להיכנס מהמזרח לעבר השורה, להעביר את MASTER ARM ל-ARM ‏({key:125}), להניח את סמן התותח על המטרה, לירות צרורות קצרים ({key:64}) ולצאת מהצלילה מעל 500 רגל. המטרות בגובה של כ-1,400 רגל מעל פני הים: אין לרדת מתחת ל-1,900 רגל בסולם הגובה ב-HUD.",
             "diagram": "strafe"
           },
           {
@@ -1184,8 +1184,8 @@
             "f15i"
           ],
           "diagram": "strafe",
-          "en": "Strafe passes on the trucks: short bursts, pull out above 500 ft",
-          "he": "יש לבצע מעברי ירי על המשאיות: צרורות קצרים, יציאה מעל 500 רגל",
+          "en": "Strafe passes on the panels: short bursts, pull out above 500 ft",
+          "he": "יש לבצע מעברי ירי על המטרות: צרורות קצרים, יציאה מעל 500 רגל",
           "wait": {
             "en": "the passes flown",
             "he": "המעברים הושלמו"
@@ -1195,8 +1195,8 @@
           "jets": [
             "f15c"
           ],
-          "en": "Strafe passes on the trucks: short bursts, pull out above 1,900 ft on the HUD",
-          "he": "יש לבצע מעברי ירי על המשאיות: צרורות קצרים, יציאה מעל 1,900 רגל ב-HUD",
+          "en": "Strafe passes on the panels: short bursts, pull out above 1,900 ft on the HUD",
+          "he": "יש לבצע מעברי ירי על המטרות: צרורות קצרים, יציאה מעל 1,900 רגל ב-HUD",
           "diagram": "strafe",
           "wait": {
             "en": "the passes flown",
@@ -1237,8 +1237,8 @@
           ],
           "lines": [
             {
-              "en": "Today we'll strafe the row of trucks with the gun.",
-              "he": "היום נתקוף בתותח את שורת המשאיות."
+              "en": "Today we'll strafe the row of panels with the gun.",
+              "he": "היום נתקוף בתותח את שורת מטרות הירי."
             }
           ]
         },
@@ -1287,8 +1287,8 @@
           ],
           "lines": [
             {
-              "en": "We're over the range. Let's arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above five hundred feet.",
-              "he": "הגענו למטווח. נחמש וניכנס על המשאיות מהמזרח. צרורות קצרים כשהכוונת על המשאית, ונצא מוקדם, מעל 500 רגל."
+              "en": "We're over the range. Let's arm, and run in on the panels from the east. Short bursts with the pipper on the panel, and we pull out early, above five hundred feet.",
+              "he": "הגענו למטווח. נחמש וניכנס על המטרות מהמזרח. צרורות קצרים כשהכוונת על המטרה, ונצא מוקדם, מעל 500 רגל."
             }
           ],
           "jets": [
@@ -1304,8 +1304,8 @@
           ],
           "lines": [
             {
-              "en": "We're over the range. Let's go to A-G for the gun, arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above nineteen hundred feet on the HUD.",
-              "he": "הגענו למטווח. נעבור ל-A-G בשביל התותח, נחמש וניכנס על המשאיות מהמזרח. צרורות קצרים כשהכוונת על המשאית, ונצא מוקדם, מעל 1,900 רגל ב-HUD."
+              "en": "We're over the range. Let's go to A-G for the gun, arm, and run in on the panels from the east. Short bursts with the pipper on the panel, and we pull out early, above nineteen hundred feet on the HUD.",
+              "he": "הגענו למטווח. נעבור ל-A-G בשביל התותח, נחמש וניכנס על המטרות מהמזרח. צרורות קצרים כשהכוונת על המטרה, ונצא מוקדם, מעל 1,900 רגל ב-HUD."
             }
           ],
           "jets": [
@@ -1347,8 +1347,8 @@
           ],
           "lines": [
             {
-              "en": "We're over the range. Let's select the gun on the weapon mode switch, arm, and run in on the trucks from the east. Short bursts with the pipper on the truck, and we pull out early, above five hundred feet.",
-              "he": "הגענו למטווח. נבחר תותח בבורר מצב החימוש, נחמש וניכנס על המשאיות מהמזרח. צרורות קצרים כשהכוונת על המשאית, ונצא מוקדם, מעל 500 רגל."
+              "en": "We're over the range. Let's select the gun on the weapon mode switch, arm, and run in on the panels from the east. Short bursts with the pipper on the panel, and we pull out early, above five hundred feet.",
+              "he": "הגענו למטווח. נבחר תותח בבורר מצב החימוש, נחמש וניכנס על המטרות מהמזרח. צרורות קצרים כשהכוונת על המטרה, ונצא מוקדם, מעל 500 רגל."
             }
           ]
         }
@@ -2198,8 +2198,8 @@
         ],
         "enemy": [
           {
-            "en": "The range's targets: six retired airframes (Targets 1 to 6) round the bombing circle's centre, and a row of four retired trucks east of it. The range's air defence is off.",
-            "he": "מטרות המטווח: שישה גופי מטוסים מושבתים (מטרות 1 עד 6) סביב מרכז מעגל ההפצצה, ושורה של ארבע משאיות מושבתות ממזרח לו. ההגנה האווירית של המטווח כבויה."
+            "en": "The range's targets: six retired airframes (Targets 1 to 6) round the bombing circle's centre, and a row of four strafe panels east of it. The range's air defence is off.",
+            "he": "מטרות המטווח: שישה גופי מטוסים מושבתים (מטרות 1 עד 6) סביב מרכז מעגל ההפצצה, ושורה של ארבע מטרות ירי ממזרח לו. ההגנה האווירית של המטווח כבויה."
           }
         ],
         "our_forces": [
@@ -2323,15 +2323,15 @@
               "f15i"
             ],
             "diagram": "strafe",
-            "en": "The strafe passes on the trucks: short bursts, then a pull-out above 500 ft.",
-            "he": "במעברי הירי על המשאיות יש לירות צרורות קצרים ולצאת מעל 500 רגל."
+            "en": "The strafe passes on the panels: short bursts, then a pull-out above 500 ft.",
+            "he": "במעברי הירי על המטרות יש לירות צרורות קצרים ולצאת מעל 500 רגל."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "The strafe passes on the trucks: the gun with {key:65}, short bursts, then a pull-out above 500 ft, 1,900 ft on the HUD.",
-            "he": "במעברי הירי על המשאיות יש לבחור בתותח עם {key:65}, לירות צרורות קצרים ולצאת מעל 500 רגל, 1,900 רגל ב-HUD.",
+            "en": "The strafe passes on the panels: the gun with {key:65}, short bursts, then a pull-out above 500 ft, 1,900 ft on the HUD.",
+            "he": "במעברי הירי על המטרות יש לבחור בתותח עם {key:65}, לירות צרורות קצרים ולצאת מעל 500 רגל, 1,900 רגל ב-HUD.",
             "diagram": "strafe"
           },
           {

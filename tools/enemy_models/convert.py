@@ -23,6 +23,9 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "plane"))
 from glb_ktx2 import read_glb, write_glb  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wheels  # noqa: E402
+
 # id: (zip, the real size (axis, metres), decimate ratio, the turn (degrees about up) that puts the nose on +Y
 # (Blender), the largest texture side, a mesh to cut when its middle lies farther than this from the middle across).
 MODELS = {
@@ -86,6 +89,16 @@ PARTS = {
         ("cover_r", "Hinge R2_321", "turret"),
     ),
 }
+
+# The convoy's vehicles: their wheels as nodes of their own (wheels.py), by axle front to back: (y, height, radius) in
+# the finished model, and how far out a wheel's pieces lie at least; the T-72's tracks (longer than 6 m) run round its
+# idler, six road wheels and sprocket.
+WHEELS = {
+    "ural4320": (((2.41, 0.58, 0.58), (-1.03, 0.58, 0.58), (-2.38, 0.58, 0.58)), 0.9),
+    "t72": (((3.24, 0.89, 0.30), (2.44, 0.48, 0.41), (1.535, 0.48, 0.41), (0.645, 0.48, 0.41), (-0.245, 0.48, 0.41),
+             (-1.135, 0.48, 0.41), (-2.03, 0.48, 0.41), (-2.76, 0.855, 0.33)), 1.2),
+}
+TRACKS = {"t72": 6.0}
 
 
 def strip_jpeg(d):
@@ -558,6 +571,10 @@ def convert(mid, src_dir, out_root):
         o, up = joined[name], joined[parent or mid]
         o.parent = up
         o.matrix_parent_inverse = up.matrix_world.inverted()
+    if mid in WHEELS:
+        whole += wheels.split_wheels(whole[0], *WHEELS[mid])
+    if mid in TRACKS:
+        whole += wheels.split_tracks(whole[0], TRACKS[mid])
     for im in bpy.data.images:
         if im.size[0] > side or im.size[1] > side:
             f = side / max(im.size)

@@ -1,0 +1,8 @@
+Model Information:
+* title:	Strafe panel
+* source:	Modern IAF, tools/enemy_models/range.py (modern-iaf/docs/data-formats.md section 5.2)
+* author:	Modern IAF (our own model)
+* textures:	ambientCG (https://ambientcg.com), CC0 1.0: Rubber004, Plaster003, Concrete034, Metal016
+
+Model License:
+* the repository's licence (LICENSE)

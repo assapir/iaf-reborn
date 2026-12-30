@@ -23,6 +23,7 @@ use iaf_ai::fighter;
 use iaf_ai::free_combat;
 use iaf_ai::launcher;
 use iaf_ai::net::{self, Gci, Member, Net};
+use iaf_ai::range_marks;
 use iaf_ai::site::{self, Emcon, Kind, Site, Target};
 use iaf_ai::strike::{self, Pylon};
 use iaf_ai::target::{Drone, Kind as DroneKind};
@@ -1469,7 +1470,8 @@ impl IafConvoy {
     }
 
     /// Advances `dt` s at `now` on the terrain `ground` (Callable(Vector3) -> float or null): each vehicle head first
-    /// {id, alive, pos, vel (world), heading, pitch (degrees)}.
+    /// {id, alive, pos, vel (world), heading, pitch (degrees), roll (how far its left and right wheels or track have
+    /// run, m)}.
     #[func]
     fn step(&mut self, now: f64, dt: f64, ground: Callable) -> VarArray {
         let ground = terrain(Some(ground));
@@ -1480,7 +1482,7 @@ impl IafConvoy {
             .map(|v| {
                 vdict! {
                     "id" => v.spec.id, "alive" => v.alive, "pos" => vector3(v.pos), "vel" => vector3(v.vel),
-                    "heading" => v.heading, "pitch" => v.pitch,
+                    "heading" => v.heading, "pitch" => v.pitch, "roll" => crate::world::v2(v.roll),
                 }
                 .to_variant()
             })
@@ -1935,5 +1937,67 @@ mod tests {
         let one = launches(true);
         assert!(one[0] > 0, "the first battery engages");
         assert_eq!(one[1], 0, "the second leaves it to the first");
+    }
+}
+
+/// White pixels of these alphas (Image.FORMAT_LA8).
+fn white(alpha: &[u8]) -> PackedByteArray {
+    alpha.iter().flat_map(|&a| [255, a]).collect()
+}
+
+/// `IafRangeMarks`: a weapons range's look on the ground, the bombing circle, the graded bed and the towed target
+/// (`iaf_ai::range_marks`), for `modern-iaf/flight/range_marks.gd`.
+#[derive(GodotClass)]
+#[class(no_init, base = RefCounted)]
+pub struct IafRangeMarks {}
+
+#[godot_api]
+impl IafRangeMarks {
+    /// The rings' tyres round the world point `at` as MultiMesh rows (TRANSFORM_3D, 12 floats each, Godot axes from
+    /// `at` at altitude 0), each on the terrain `ground` (Callable(Vector3) -> float or null), else at `at`'s altitude.
+    #[func]
+    fn tyres(at: Vector3, rings: PackedFloat64Array, ground: Callable) -> PackedFloat32Array {
+        let (ground, at) = (terrain(Some(ground)), vec3(at));
+        let row = |[e, n, turn]: [f64; 3]| {
+            let z = ground(at + Vec3::new(e, n, 0.0)).unwrap_or(at.z);
+            let (s, c) = turn.sin_cos();
+            [c, 0.0, -s, e, 0.0, 1.0, 0.0, z, s, 0.0, c, -n].map(|v| v as f32)
+        };
+        range_marks::tyres(rings.as_slice()).into_iter().flat_map(row).collect()
+    }
+
+    /// The side (m) of the square `circle_ground` covers.
+    #[func]
+    fn circle_side(rings: PackedFloat64Array) -> f64 {
+        range_marks::circle_side(rings.as_slice())
+    }
+
+    /// The graded bands under the rings: a `px` × `px` image, north up (Image.FORMAT_LA8: white, its alpha how bare).
+    #[func]
+    fn circle_ground(rings: PackedFloat64Array, px: i64) -> PackedByteArray {
+        white(&range_marks::circle_ground(rings.as_slice(), px.clamp(1, 4096) as usize))
+    }
+
+    /// A graded bed `size` m (across, along) in the middle of a `side` m square, as `circle_ground`.
+    #[func]
+    fn bed_ground(side: f64, size: Vector2, px: i64) -> PackedByteArray {
+        white(&range_marks::bed_ground(side, size.x.into(), size.y.into(), px.clamp(1, 4096) as usize))
+    }
+
+    /// The vehicle towing the target that stands `s` m along `points` (world): {pos (world), heading, pitch,
+    /// target_heading, target_pitch (degrees), cable (PackedVector3Array, Godot axes from `pos` at altitude 0)}.
+    #[func]
+    fn tow(points: PackedVector2Array, s: f64, ground: Callable) -> VarDictionary {
+        let pts: Vec<[f64; 2]> = points.as_slice().iter().map(|p| [p.x.into(), p.y.into()]).collect();
+        if pts.len() < 2 {
+            return VarDictionary::new();
+        }
+        let t = range_marks::tow(&Route::line(&pts), s, &terrain(Some(ground)));
+        let near = |p: &Vec3| Vector3::new((p.x - t.pos.x) as f32, p.z as f32, (t.pos.y - p.y) as f32);
+        let cable: PackedVector3Array = t.cable.iter().map(near).collect();
+        vdict! {
+            "pos" => vector3(t.pos), "heading" => t.heading, "pitch" => t.pitch,
+            "target_heading" => t.target_heading, "target_pitch" => t.target_pitch, "cable" => &cable,
+        }
     }
 }

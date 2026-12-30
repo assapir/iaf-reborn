@@ -11,9 +11,10 @@
 #   assets/source/campaign_models/, the user's own download of 9 December 2026): its 115,000 triangles baked (colour
 #   from its vertex colours, the red cab repainted, the rims picked out; normals and occlusion) onto a decimated copy.
 # - The missile is the game's Emad model (shared/extra/models/emad, CC BY 4.0), its own material.
-# - The two buildings keep their OpenStreetMap outlines (© OpenStreetMap contributors, ODbL) and have tiling materials
-#   (walls with windows or corrugated sheet, roofs, metal fittings, a chain-link fence); their heights, roofs' shapes,
-#   windows, vents and fences are inferred (satellite imagery looked at only).
+# - The buildings keep their OpenStreetMap outlines (© OpenStreetMap contributors, ODbL; Isfahan's plant has none and is
+#   laid out as the imagery shows its neighbour) and have tiling materials (walls with windows or corrugated sheet,
+#   roofs, metal fittings, a chain-link fence); their heights, roofs' shapes, windows, vents, berms and fences are
+#   inferred (satellite imagery looked at only).
 #
 # Front along -Z (glTF), on the ground at the footprint's middle (the shelter's own, ORIGIN). Blender's frame here:
 # x right, y forward, z up, metres. Run once by hand, then committed (it reads assets/, which the repository does
@@ -1162,6 +1163,26 @@ HQ_H = 13.0
 ATRIUM = ((-2.0, -3.0), 24.0)  # middle, side: the grey roof in the middle
 
 
+def _flat_block(kit, out, h, facade, reach, plaster, roof):
+    """A flat-roofed block on an anticlockwise outline: walls 8 m down for a slope and up to `h` in the decal `facade`
+    (8 m wide, `reach` m high from z -1), a parapet round the roof 1.2 m below its top."""
+    n = len(out)
+    u = 0.0
+    for i in range(n):
+        a, b = out[i], out[(i + 1) % n]
+        _wall(kit, a, b, -8.0, 0.0, facade, u, 8.0, -1.0, 1e6)  # below ground: the plinth's colour, stretched
+        _wall(kit, a, b, 0.0, h, facade, u, 8.0, -1.0, reach)
+        u += math.hypot(b[0] - a[0], b[1] - a[1]) / 8.0
+    # the parapet's inner face and its top; the roof 1.2 m below the top
+    inner = _inset(out, 0.35)
+    for i in range(n):
+        j = (i + 1) % n
+        _wall(kit, inner[j], inner[i], h - 1.4, h, plaster)
+        kit.face([(out[i][0], out[i][1], h), (out[j][0], out[j][1], h), (inner[j][0], inner[j][1], h),
+                  (inner[i][0], inner[i][1], h)], plaster)
+    _fill(kit, inner, h - 1.2, roof)
+
+
 def thar_allah_hq():
     """The IRGC's Thar-Allah headquarters (the IDF struck it on 1 March 2026): cream plaster walls with three rows of
     windows on a concrete plinth, a flat roof behind a parapet with its plant, a glazed atrium roof, a fence round it
@@ -1170,22 +1191,7 @@ def thar_allah_hq():
     building_sources()
     hq_sources()
     kit = Kit()
-    out = _ccw(HQ)
-    n = len(out)
-    u = 0.0
-    for i in range(n):
-        a, b = out[i], out[(i + 1) % n]
-        _wall(kit, a, b, -8.0, 0.0, "facade", u, 8.0, -1.0, 1e6)  # below ground: the plinth's colour, stretched
-        _wall(kit, a, b, 0.0, HQ_H, "facade", u, 8.0, -1.0, 14.5)
-        u += math.hypot(b[0] - a[0], b[1] - a[1]) / 8.0
-    # the parapet's inner face and its top; the roof 1.2 m below the top
-    inner = _inset(out, 0.35)
-    for i in range(n):
-        j = (i + 1) % n
-        _wall(kit, inner[j], inner[i], HQ_H - 1.4, HQ_H, "hq_plaster")
-        kit.face([(out[i][0], out[i][1], HQ_H), (out[j][0], out[j][1], HQ_H), (inner[j][0], inner[j][1], HQ_H),
-                  (inner[i][0], inner[i][1], HQ_H)], "hq_plaster")
-    _fill(kit, inner, HQ_H - 1.2, "hq_roof")
+    _flat_block(kit, _ccw(HQ), HQ_H, "facade", 14.5, "hq_plaster", "hq_roof")
     # the atrium: a raised glazed roof on its upstand
     (cx, cy), s = ATRIUM
     kit.box((cx - s / 2, cy - s / 2, HQ_H - 1.3), (cx + s / 2, cy + s / 2, HQ_H + 0.9), "hq_plaster", 0.1,
@@ -1267,7 +1273,7 @@ def plant_sources():
     source("hall_roof", cv.c, cv.normal(1.5), 6.0, 0.6)
 
 
-def _gable(kit, outline, eave):
+def _gable(kit, outline, eave, wall="hall_wall", roof_src="hall_roof"):
     """A hall on an anticlockwise outline: walls to the eaves, then a two-sided roof pitched ROOF_PITCH over the
     outline, its ridge along the longer side of its bounding box through its middle; gable ends where the ridge
     crosses the walls; a ridge cap and turbine vents along it, an eaves' overhang of 0.3 m."""
@@ -1299,14 +1305,14 @@ def _gable(kit, outline, eave):
     for i in range(m):
         a, b = pts[i], pts[(i + 1) % m]
         L = math.hypot(b[0] - a[0], b[1] - a[1])
-        _wall(kit, a, b, -8.0, 0.0, "hall_wall", 0.0, 32.0, -5e4, 1e6)  # the plinth's colour, stretched
+        _wall(kit, a, b, -8.0, 0.0, wall, 0.0, 32.0, -5e4, 1e6)  # the plinth's colour, stretched
         bays = max(1, round(L / 8.0))
         for j in range(bays):
             pa = (a[0] + (b[0] - a[0]) * j / bays, a[1] + (b[1] - a[1]) * j / bays)
             pb = (a[0] + (b[0] - a[0]) * (j + 1) / bays, a[1] + (b[1] - a[1]) * (j + 1) / bays)
             u0 = 0.5 if (i + j) % 3 == 1 and L > 20 else 0.0
             za, zb = zr(pa), zr(pb)
-            kit.face([(pa[0], pa[1], 0.0), (pb[0], pb[1], 0.0), (pb[0], pb[1], zb), (pa[0], pa[1], za)], "hall_wall",
+            kit.face([(pa[0], pa[1], 0.0), (pb[0], pb[1], 0.0), (pb[0], pb[1], zb), (pa[0], pa[1], za)], wall,
                      [(u0, 0), (u0 + 0.5, 0), (u0 + 0.5, zb / eave), (u0, za / eave)])
     # the roof: the outline (grown 0.3 m for the eaves) triangulated, cut along the ridge, lifted to its two planes
     grown = _inset(pts, -0.3)
@@ -1326,7 +1332,7 @@ def _gable(kit, outline, eave):
         f.normal_update()
         if f.normal.z < 0:
             f.normal_flip()
-        f.material_index = kit.mi("hall_roof")
+        f.material_index = kit.mi(roof_src)
         for lp in f.loops:
             p = lp.vert.co
             lp[kit.uv].uv = ((p.x if along_x else p.y) / 6.0, abs(across(p)) / math.cos(ROOF_PITCH) / 6.0)
@@ -1362,6 +1368,299 @@ def qods_plant():
     fence(kit, [(min(xs) - m, min(ys) - m), (max(xs) + m, min(ys) - m), (max(xs) + m, max(ys) + m),
                 (min(xs) - m, max(ys) + m)], gate=0)
     return [kit.obj("qods_plant")]
+
+
+# The air force's command centre: the three office blocks at the south-western corner of Doshan Tappeh, whose
+# OpenStreetMap area (way 508831405) is named the air force headquarters: ways 1466837080 (the long block on the
+# street), 1466837070 (the block behind it) and 1466837069 (beside it), x east and y north (m); each with its height
+# (inferred: four, five and three storeys of 3.4 m).
+AF_HQ = [
+    (14.6, [(-19.3, -6.1), (-3.7, -4.7), (-3.3, -9.6), (37.0, -5.8), (38.7, -23.8), (23.8, -25.2), (24.8, -35.6),
+            (-16.1, -39.5)]),
+    (18.0, [(-7.8, 35.6), (29.7, 39.5), (32.4, 14.1), (8.6, 11.7), (8.1, 16.3), (-6.4, 14.8), (-7.2, 22.8),
+            (-9.7, 22.5), (-10.4, 28.6), (-7.2, 29.0)]),
+    (11.2, [(-43.8, 32.0), (-26.2, 33.6), (-24.0, 10.3), (-41.7, 8.7)]),
+]
+AF_AIM = (8.0, -21.0)  # the street block's middle: the target's own point
+
+
+def af_command_hq():
+    """The air force command centre: grey stone office blocks with bands of windows, flat roofs with their plant, a
+    lattice mast with the antennas and dishes, a covered way between two of them, a wall and a fence round the yard
+    (heights, windows, roofs, mast and wall inferred)."""
+    common_sources()
+    building_sources()
+    # the façade, 8 x 19 m from z -1: a dark plinth, five storeys of 3.4 m, each a band of windows between grey
+    # stone spandrels, a pier every 4 m
+    ppm = 40
+    cv = Canvas(8.0, 19.0, ppm, (0.70, 0.70, 0.68), "Concrete034", 0.35, 2.0, 0.6)
+    cv.rect(0, 0, 8, 1.6, mul=0.55)
+    for k in range(5):
+        z = 1.7 + k * 3.4
+        cv.rect(0, z + 1.0, 8, z + 2.7, rgb=(0.13, 0.17, 0.20), dh=-2.0)
+        m = (cv.y >= z + 1.0) & (cv.y < z + 2.7)
+        cv.c[m] += (np.clip((cv.y[m] - z - 1.0) / 1.7, 0, 1) * 0.13)[:, None]
+        for x in np.arange(0.0, 8.0, 1.0):
+            cv.rect(x + 0.02, z + 1.0, x + 0.08, z + 2.7, rgb=(0.66, 0.67, 0.67), dh=1.0)
+        cv.rect(0, z + 2.7, 8, z + 2.82, mul=0.75, dh=-0.5)
+        cv.rect(0, z + 0.9, 8, z + 1.0, mul=1.15, dh=1.0)
+    for x in (0.0, 4.0):
+        cv.rect(x, 1.6, x + 0.5, 19, rgb=(0.78, 0.77, 0.74), dh=2.0)
+    decal("stone_bands", cv, 2.0, 0.75)
+    paint("stone", (0.74, 0.74, 0.71), "Concrete034", 0.35, 2.0, 0.6, 0.85)
+    paint("bitumen", (0.42, 0.42, 0.41), "Concrete034", 0.6, 3.0, 0.5, 0.9)
+    paint("yard", (0.47, 0.46, 0.44), "Concrete034", 0.5, 4.0, 0.5, 0.95)
+    kit = Kit()
+    for h, o in AF_HQ:
+        o = _ccw(o)
+        _flat_block(kit, o, h, "stone_bands", 19.0, "stone", "bitumen")
+        cx, cy = sum(p[0] for p in o) / len(o), sum(p[1] for p in o) / len(o)
+        kit.box((cx - 3, cy - 2.5, h - 1.3), (cx + 3, cy + 2.5, h + 2.4), "stone", 0.05, skip=("-z",))
+        for dx, dy in ((-9.0, -1.0), (8.0, 2.0), (6.0, -4.0)):
+            kit.box((cx + dx - 1.6, cy + dy - 1.0, h - 1.3), (cx + dx + 1.6, cy + dy + 1.0, h + 0.4), "roof_metal",
+                    0.05, skip=("-z",))
+            kit.cyl((cx + dx, cy + dy, h + 0.4), (cx + dx, cy + dy, h + 0.5), 0.6, "dark", 10)
+    # the covered way between the street block and the tall one, on the second floor
+    kit.box((10.0, -10.0, 4.6), (14.0, 14.5, 7.8), "stone", 0.05,
+            sides={"-x": "stone_bands", "+x": "stone_bands"})
+    kit.box((10.4, 0.0, -3.0), (13.6, 0.8, 4.6), "stone")
+    # the mast on the tall block's roof: three legs, bracing, whips and dishes
+    bx, by, bz, mh = 22.0, 32.0, 16.8, 22.0
+    legs = [(1.1, 0.0), (-0.55, 0.95), (-0.55, -0.95)]
+    n = 8
+    for i in range(3):
+        (ax, ay), (cx, cy) = legs[i], legs[(i + 1) % 3]
+        kit.rod((bx + ax, by + ay, bz), (bx + ax * 0.25, by + ay * 0.25, bz + mh), 0.12, "steel", 4)
+        for k in range(n):
+            f, g = 1 - 0.75 * k / n, 1 - 0.75 * (k + 1) / n
+            kit.rod((bx + ax * f, by + ay * f, bz + mh * k / n), (bx + cx * g, by + cy * g, bz + mh * (k + 1) / n),
+                    0.05, "red_lamp" if k % 4 == 3 else "steel", 3)
+    kit.rod((bx, by, bz + mh), (bx, by, bz + mh + 5.0), 0.08, "steel", 4)
+    for z, a in ((8.0, 0.4), (13.0, 2.4), (17.0, 4.3)):
+        d = Vector((math.cos(a), math.sin(a), 0))
+        p = Vector((bx, by, bz + z)) + d * 0.9
+        kit.rings(p, d, [(0, 0), (0, 0.45), (0.35, 0.9), (0.36, 0.0)], 12, ["steel"] * 3)
+    for x, y, h in ((-8.0, -25.0, 13.4), (30.0, -14.0, 13.4), (-34.0, 21.0, 10.0)):  # satellite dishes on the roofs
+        kit.cyl((x, y, h), (x, y, h + 1.2), 0.12, "steel", 6)
+        d = Vector((0.3, -0.7, 0.65)).normalized()
+        kit.rings(Vector((x, y, h + 1.5)), d, [(0, 0), (0.12, 0.7), (0.45, 1.35), (0.47, 0.0)], 14,
+                  ["roof_metal"] * 3)
+    # the yard and the wall round it, 2.6 m, the gate on the street
+    x0, x1, y0, y1 = -50.0, 45.0, -46.0, 46.0
+    kit.box((x0, y0, -8.0), (x1, y1, 0.12), "yard", 0.0, skip=("-z",))
+    for a, b in (((x0, y0), (-30.0, y0)), ((-22.0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)),
+                 ((x0, y1), (x0, y0))):
+        lo = (min(a[0], b[0]) - 0.15, min(a[1], b[1]) - 0.15, -8.0)
+        hi = (max(a[0], b[0]) + 0.15, max(a[1], b[1]) + 0.15, 2.6)
+        kit.box(lo, hi, "stone", 0.0, skip=("-z",))
+    kit.box((-21.0, y0 + 0.5, 0.0), (-17.0, y0 + 4.0, 3.2), "stone", 0.05, skip=("-z",))  # the guardhouse
+    return [kit.obj("af_command_hq")]
+
+
+def _sheet(name, wall_rgb, roof_rgb, contrast=0.3):
+    """A hall's wall (as plant_sources' "hall_wall": a plain bay and a door bay) and its roof in other colours."""
+    cv = Canvas(16.0, 8.0, 64, wall_rgb, "CorrugatedSteel005", contrast, 2.0, 0.2)
+    cv.h += np.sin(cv.x * 2 * math.pi / 0.25) * 0.3
+    cv.c[:96] = tile(tint("Concrete034", (0.58, 0.57, 0.54), 0.5), cv.W, 96, 128)
+    cv.h[:96] = 0
+    for x in np.arange(1.0, 16.0, 2.0):  # a window high up in each two metres
+        cv.rect(x - 0.6, 5.6, x + 0.6, 6.6, rgb=(0.20, 0.24, 0.27), dh=-1.0)
+    x0 = 9.5
+    cv.rect(x0 - 0.15, 0.0, x0 + 5.15, 5.2, rgb=(0.42, 0.42, 0.40), dh=1.0)
+    cv.rect(x0, 0.0, x0 + 5.0, 5.0, rgb=(0.46, 0.50, 0.52))
+    cv.seam(x0, 0.0, x0 + 2.5, 5.0, 0.05)
+    cv.seam(x0 + 2.5, 0.0, x0 + 5.0, 5.0, 0.05)
+    cv.rect(0, 7.85, 16, 8.0, mul=0.8, dh=1.0)
+    decal(name + "_wall", cv, 1.5, 0.6)
+    cv = Canvas(6.0, 6.0, 64, roof_rgb, "CorrugatedSteel005", contrast * 1.3, 2.0, 0.2)
+    cv.h += np.sin(cv.x * 2 * math.pi / 0.25) * 0.3
+    cv.rect(0, 2.98, 6, 3.02, mul=0.75, dh=-0.5)
+    source(name + "_roof", cv.c, cv.normal(1.5), 6.0, 0.6)
+
+
+def _berm(kit, pts, h=4.0, top=1.0, foot=6.0, src="berm"):
+    """An earth berm along a line of points: `h` high, `top` across on its crest, `foot` out at the ground each side,
+    its slopes carried 6 m below the ground."""
+    k = (6.0 + h) / h
+    prof = [(-(top / 2 + foot * k), -6.0), (-top / 2, h), (top / 2, h), (top / 2 + foot * k, -6.0)]
+    rows = []
+    n = len(pts)
+    for i in range(n):
+        p = Vector(pts[i])
+        d0 = (p - Vector(pts[i - 1])).normalized() if i else (Vector(pts[1]) - p).normalized()
+        d1 = (Vector(pts[i + 1]) - p).normalized() if i < n - 1 else d0
+        d = (d0 + d1).normalized()
+        w = 1.0 / max(0.5, d.dot(d1))
+        rows.append([(p.x + d.y * o * w, p.y - d.x * o * w, z) for o, z in prof])
+    for a, b in zip(rows, rows[1:]):
+        for j in range(3):
+            kit.face([a[j], a[j + 1], b[j + 1], b[j]], src)
+    for row, last in ((rows[0], False), (rows[-1], True)):
+        kit.face(row if last else row[::-1], src)
+    bmesh.ops.recalc_face_normals(kit.bm, faces=[f for f in kit.bm.faces if f.material_index == kit.mi(src)])
+
+
+# Khojir, the missile motors' complex east of Tehran: the halls about 35.6816, 51.6537 inside OpenStreetMap's military
+# area 638813589, x east and y north (m), each (way, eaves' height, inferred). They stand on a valley's slopes along
+# one road.
+KHOJIR = [
+    (638805646, 9.0, [(-63.4, -21.0), (-48.7, -79.6), (-23.3, -73.2), (-38.0, -14.6)]),
+    (1111032070, 6.0, [(82.3, -65.2), (58.6, -84.4), (68.1, -96.1), (90.7, -75.6)]),
+    (1111032071, 8.0, [(-1.4, -20.2), (-17.8, -27.9), (21.2, -79.9), (35.0, -69.6)]),
+    (1111032073, 9.0, [(16.0, 22.2), (6.4, 9.3), (56.6, -28.1), (66.3, -15.2)]),
+    (1111032074, 6.0, [(69.3, -21.7), (61.4, -32.8), (73.7, -41.6), (81.7, -30.6)]),
+    (1111032075, 6.0, [(-26.0, 27.5), (-27.5, 12.6), (-11.3, 5.0), (-9.2, 25.8)]),
+    (1111032076, 7.0, [(-44.7, 64.1), (-46.5, 47.2), (-9.8, 38.4), (-7.4, 59.9)]),
+    (1111032077, 4.0, [(-73.8, 66.2), (-75.3, 58.9), (-62.0, 56.1), (-60.5, 63.4)]),
+    (1111032078, 7.0, [(-61.4, 99.2), (-63.0, 82.2), (-7.4, 77.1), (-5.8, 94.2)]),
+    (1111032080, 5.0, [(-2.5, 96.6), (-4.6, 78.0), (6.8, 76.7), (8.9, 95.4)]),
+    (1469457494, 7.0, [(-93.5, -85.9), (-63.2, -79.4), (-58.9, -99.5), (-89.2, -106.0)]),
+]
+# The target's own point: the middle of hall 1111032073, the long one by the casting tower in the plant's middle.
+KHOJIR_AIM = (36.3, -3.0)
+# The sim's ground there (m, above the ground at KHOJIR_GRID): rows from 200 m north of that point to 60 m south,
+# columns from 140 m west to 100 m east, 20 m apart (terrain_view.gd's height_at).
+KHOJIR_GRID = (24.5, -70.0)
+KHOJIR_GROUND = [
+    [-6.7, -7.0, -7.1, -7.0, -6.8, -6.7, -6.6, -6.6, -6.6, -5.9, -4.8, -3.8, -2.8],
+    [-6.5, -6.8, -7.1, -7.0, -6.9, -6.7, -6.7, -6.6, -6.6, -6.4, -5.3, -4.2, -3.2],
+    [-6.2, -6.6, -6.9, -6.9, -6.8, -6.7, -6.8, -6.8, -6.7, -6.9, -6.9, -5.8, -4.9],
+    [-5.6, -6.3, -6.6, -6.7, -6.7, -6.6, -6.7, -6.9, -6.9, -7.1, -7.5, -7.4, -6.5],
+    [-5.0, -5.7, -6.3, -6.4, -6.5, -6.6, -6.7, -6.8, -7.0, -7.2, -7.6, -8.0, -7.8],
+    [-4.4, -5.1, -5.8, -6.2, -6.3, -6.4, -6.8, -7.0, -7.1, -7.3, -7.6, -8.0, -7.7],
+    [-4.1, -4.6, -5.3, -5.7, -6.1, -6.2, -6.6, -7.1, -7.3, -7.5, -7.7, -8.1, -7.8],
+    [-3.7, -4.2, -4.7, -5.2, -5.6, -6.1, -6.5, -6.9, -7.3, -7.6, -7.9, -8.1, -7.8],
+    [-1.9, -2.5, -3.0, -3.0, -3.4, -3.9, -4.2, -4.6, -5.1, -4.7, -4.7, -4.9, -4.3],
+    [-0.2, -0.7, -1.2, -1.1, -1.1, -1.6, -1.9, -2.3, -2.7, -2.4, -1.6, -1.5, -0.9],
+    [1.5, 1.1, 0.7, 0.7, 0.7, 0.7, 0.3, 0.0, -0.3, 0.0, 0.8, 1.6, 2.5],
+    [5.0, 4.6, 4.3, 5.9, 5.9, 6.0, 5.5, 5.2, 4.8, 4.6, 5.3, 6.1, 6.7],
+    [8.9, 8.7, 8.4, 10.7, 12.3, 12.3, 11.8, 11.3, 10.9, 10.8, 10.7, 11.4, 11.9],
+    [12.7, 12.6, 12.5, 14.8, 17.0, 18.6, 18.2, 17.6, 17.1, 16.9, 16.8, 16.7, 17.2],
+]
+
+
+def _khojir_ground(x, y):
+    """The ground at a point of the plant (between the grid's points)."""
+    c = min(max((x - KHOJIR_GRID[0] + 140.0) / 20.0, 0.0), 11.999)
+    r = min(max((200.0 - y + KHOJIR_GRID[1]) / 20.0, 0.0), 12.999)
+    i, j = int(r), int(c)
+    a, b = (KHOJIR_GROUND[k][j] * (j + 1 - c) + KHOJIR_GROUND[k][j + 1] * (c - j) for k in (i, i + 1))
+    return a * (i + 1 - r) + b * (r - i)
+
+
+def _every(pts, step=12.0):
+    """A line of points with more between them, at most `step` m apart."""
+    out = [pts[0]]
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, math.ceil(math.dist(a, b) / step))
+        out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
+    return out
+
+
+def khojir_plant():
+    """Khojir's missile plant: long halls of pale, streaked sheet at angles to each other on a slope, the two that
+    handle propellant behind earth berms (Critical Threats: many of its buildings are "surrounded by large dirt
+    berms"), a casting tower and its tanks, a fence (which halls the berms stand round, the tower, the tanks and the
+    heights inferred)."""
+    common_sources()
+    building_sources()
+    _sheet("khojir", (0.72, 0.70, 0.64), (0.80, 0.77, 0.69), 0.55)
+    paint("concrete", (0.66, 0.65, 0.61), "Concrete034", 0.6, 3.0, 0.7, 0.9)
+    paint("berm", (0.57, 0.47, 0.36), "Concrete034", 1.0, 7.0, 1.0, 1.0)
+    kit = Kit()
+    for _, h, o in KHOJIR:
+        # built square to the axes, then turned to its own (_gable's ridge runs along x or y)
+        i = max(range(len(o)), key=lambda k: math.dist(o[k], o[(k + 1) % len(o)]))
+        (ax, ay), (bx, by) = o[i], o[(i + 1) % len(o)]
+        turn = Matrix.Rotation(math.atan2(by - ay, bx - ax), 3, "Z")
+        square = [tuple((Vector((x, y, 0)) @ turn)[:2]) for x, y in o]
+        before = set(kit.bm.verts)
+        _gable(kit, _ccw(square), h, "khojir_wall", "khojir_roof")
+        # on its own terrace of the slope, cut into the hill at its high end, its foot under the ground at the low one
+        ground = [_khojir_ground(*p) for p in o]
+        lift = max(sum(ground) / len(ground), max(ground) - h / 2)
+        for v in set(kit.bm.verts) - before:
+            v.co = turn @ v.co
+            v.co.z = min(v.co.z + lift, min(ground) - 1.0) if v.co.z < -7.0 else v.co.z + lift
+    before = set(kit.bm.verts)
+    _berm(kit, _every([(-106.0, -76.0), (-101.0, -115.0), (-50.0, -107.0)]))
+    _berm(kit, _every([(50.5, -79.5), (79.0, -56.5), (97.0, -70.0)]))
+    outline = [(-112.0, -122.0), (-10.0, -118.0), (74.0, -97.0), (108.0, -70.0), (108.0, 46.0), (24.0, 112.0),
+               (-88.0, 112.0), (-112.0, 60.0)]
+    fence(kit, _every(outline + outline[:1])[:-1], gate=33)  # the gate on the valley's side
+    for v in set(kit.bm.verts) - before:
+        v.co.z += _khojir_ground(v.co.x, v.co.y)
+    # the casting tower and the tanks by the middle hall
+    kit.box((74.0, 4.0, -8.0), (84.0, 14.0, 21.0), "concrete", 0.2, skip=("-z",))
+    kit.box((75.5, 14.0, -8.0), (82.5, 24.0, 8.0), "khojir_wall", 0.1, skip=("-z",))
+    kit.box((73.5, 3.5, 21.0), (84.5, 14.5, 21.6), "roof_metal", 0.1)
+    for x, y in ((60.0, 24.0), (60.0, 33.0), (69.0, 33.0)):
+        kit.cyl((x, y, -8.0), (x, y, 6.0), 3.2, "roof_metal", 18)
+        kit.rings((x, y, 6.0), (0, 0, 1), [(0, 3.2), (0.8, 0)], 18, ["roof_metal"])
+    for a, b in (((60.0, 24.0, 5.0), (74.0, 9.0, 5.0)), ((60.0, 33.0, 5.0), (60.0, 24.0, 5.0)),
+                 ((74.0, 9.0, 5.0), (52.0, -8.0, 5.0))):
+        kit.rod(a, b, 0.35, "steel", 6)
+    aim = _khojir_ground(*KHOJIR_AIM)  # the model stands on the ground at its own point
+    for v in kit.bm.verts:
+        v.co.z -= aim
+    return [kit.obj("khojir_plant")]
+
+
+# Isfahan's missile plant: no outline is published. It is laid out as the military industries at Khomeynishahr beside
+# the city look in satellite imagery (OpenStreetMap's area 864225915, no buildings mapped; looked at only): rows of
+# equal halls square to each other in a flat walled ground, their roofs blue, red and grey (inferred). Each
+# (x0, y0, x1, y1, eaves' height, colour).
+ISFAHAN = [(x, y, x + 27.0, y + 62.0, 8.5, c) for (x, y), c in
+           zip([(-84.0, -30.0), (-50.0, -30.0), (-13.5, -31.0), (23.0, -30.0), (57.0, -30.0)],
+               ["blue", "blue", "red", "grey", "blue"])]
+ISFAHAN += [(-84.0, -84.0, -26.0, -60.0, 7.0, "red"), (-16.0, -84.0, 42.0, -60.0, 7.0, "grey"),
+            (-84.0, 50.0, -40.0, 72.0, 7.0, "grey"), (-30.0, 50.0, 14.0, 72.0, 7.0, "blue")]
+
+
+def isfahan_plant():
+    """Isfahan's missile plant: rows of like halls under blue, red and grey sheet roofs on a paved ground, an office
+    block at the gate, a water tower, a transformer yard, a brick-coloured wall with its corner towers (inferred)."""
+    common_sources()
+    building_sources()
+    hq_sources()
+    _sheet("blue", (0.78, 0.74, 0.64), (0.27, 0.42, 0.56))
+    _sheet("red", (0.78, 0.74, 0.64), (0.56, 0.27, 0.20))
+    _sheet("grey", (0.70, 0.70, 0.67), (0.60, 0.61, 0.60))
+    paint("yard", (0.52, 0.50, 0.46), "Concrete034", 0.5, 5.0, 0.5, 0.95)
+    paint("wall", (0.70, 0.58, 0.44), "Plaster003", 0.5, 2.5, 0.8, 0.9)
+    kit = Kit()
+    for x0, y0, x1, y1, h, c in ISFAHAN:
+        _gable(kit, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], h, c + "_wall", c + "_roof")
+    for x in (-57.0, 14.0):  # covered ways between halls
+        kit.box((x - 0.2, -4.0, -3.0), (x + 9.2 if x > 0 else x + 7.2, 2.0, 4.2), "grey_wall", 0.05, skip=("-z",))
+    # the office block by the gate, its three storeys
+    o = [(28.0, 50.0), (78.0, 50.0), (78.0, 64.0), (28.0, 64.0)]
+    _flat_block(kit, o, HQ_H, "facade", 14.5, "hq_plaster", "hq_roof")
+    kit.box((48.0, 54.0, HQ_H - 1.3), (55.0, 60.0, HQ_H + 2.4), "hq_plaster", 0.05, skip=("-z",))
+    # the water tower: its tank on six legs
+    x, y = 62.0, -72.0
+    for k in range(6):
+        a = k * math.pi / 3
+        kit.rod((x + 4.0 * math.cos(a), y + 4.0 * math.sin(a), -4.0),
+                (x + 2.8 * math.cos(a), y + 2.8 * math.sin(a), 19.0), 0.35, "steel", 5)
+    kit.rings((x, y, 18.0), (0, 0, 1), [(0, 0), (1.5, 3.6), (6.0, 3.6), (7.6, 0)], 18, ["roof_metal"] * 3)
+    kit.cyl((x, y, -4.0), (x, y, 18.5), 0.35, "steel", 6)
+    for i in range(3):  # transformers behind the tower
+        kit.box((76.0 + 0.0, -82.0 + i * 7.0, -3.0), (80.0, -78.0 + i * 7.0, 3.2), "roof_metal", 0.1, skip=("-z",))
+        for d in (0.8, 2.0, 3.2):
+            kit.cyl((78.0, -82.0 + i * 7.0 + d, 3.2), (78.0, -82.0 + i * 7.0 + d, 4.4), 0.15, "dark", 6)
+    # the paved ground and the wall, 3 m, with its towers; the gate beside the offices (the
+    # paving levels the ground there, which rises up to 1 m above the target's point)
+    x0, x1, y0, y1 = -96.0, 96.0, -96.0, 84.0
+    kit.box((x0, y0, -8.0), (x1, y1, 1.1), "yard", 0.0, skip=("-z",))
+    for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (24.0, y1)), ((14.0, y1), (x0, y1)),
+                 ((x0, y1), (x0, y0))):
+        kit.box((min(a[0], b[0]) - 0.2, min(a[1], b[1]) - 0.2, -8.0),
+                (max(a[0], b[0]) + 0.2, max(a[1], b[1]) + 0.2, 3.0), "wall", 0.0, skip=("-z",))
+    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        kit.box((x - 1.6, y - 1.6, -8.0), (x + 1.6, y + 1.6, 6.5), "wall", 0.05, skip=("-z",))
+        kit.box((x - 2.0, y - 2.0, 6.5), (x + 2.0, y + 2.0, 6.8), "roof_metal", 0.05)
+    return [kit.obj("isfahan_plant")]
 
 
 # A hardened aircraft shelter as the 8th Tactical Air Base's at Isfahan (Vantor, 22 February and 9 March 2026, as
@@ -1444,11 +1743,13 @@ def hardened_shelter():
 # ---------------------------------------------------------------------------------------------------------------
 
 MODELS = {"emad_tel": emad_tel, "matla_ul_fajr": matla_ul_fajr, "thar_allah_hq": thar_allah_hq,
-          "qods_plant": qods_plant, "hardened_shelter": hardened_shelter}
+          "qods_plant": qods_plant, "hardened_shelter": hardened_shelter, "af_command_hq": af_command_hq,
+          "khojir_plant": khojir_plant, "isfahan_plant": isfahan_plant}
 
 # A model's own origin (Blender x, y) where its place is: the shelter's middle (OpenStreetMap's outline's centre), not
-# its pad's, which reaches 24 m in front of the doors
-ORIGIN = {"hardened_shelter": (0.0, (1.0 - HAS_VAULT - HAS_DOME) / 2)}
+# its pad's, which reaches 24 m in front of the doors; the middle of a building, not of the ground between some
+ORIGIN = {"hardened_shelter": (0.0, (1.0 - HAS_VAULT - HAS_DOME) / 2), "af_command_hq": AF_AIM,
+          "khojir_plant": KHOJIR_AIM, "isfahan_plant": (0.0, 0.0)}
 
 LICENCE = """Model Information:
 * title:	%s
@@ -1479,6 +1780,16 @@ EXTRA = {
                    "\n* outlines:\tOpenStreetMap ways in way 1416759582, (c) OpenStreetMap contributors",
                    "CorrugatedSteel005, Concrete034, Metal016, Rubber004",
                    "; the outlines' data ODbL 1.0 (https://www.openstreetmap.org/copyright)"),
+    "af_command_hq": ("Air force command centre (Doshan Tappeh)",
+                      "\n* outlines:\tOpenStreetMap ways 1466837069, 1466837070, 1466837080, (c) OpenStreetMap "
+                      "contributors", "Concrete034, Metal016, Rubber004",
+                      "; the outlines' data ODbL 1.0 (https://www.openstreetmap.org/copyright)"),
+    "khojir_plant": ("Khojir missile plant",
+                     "\n* outlines:\tOpenStreetMap ways about 35.6816, 51.6537, (c) OpenStreetMap contributors",
+                     "CorrugatedSteel005, Concrete034, Metal016, Rubber004",
+                     "; the outlines' data ODbL 1.0 (https://www.openstreetmap.org/copyright)"),
+    "isfahan_plant": ("Isfahan missile plant", "",
+                      "CorrugatedSteel005, Concrete034, Plaster003, Metal016, Rubber004", ""),
     "hardened_shelter": ("Hardened aircraft shelter (as Isfahan's)",
                          "\n* outline:\tOpenStreetMap ways 1198397958-61, (c) OpenStreetMap contributors",
                          "Concrete034, Metal016, Rubber004",

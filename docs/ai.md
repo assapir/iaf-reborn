@@ -2442,8 +2442,9 @@ are `crates/iaf-ai/tests/convoy.rs`.
   onto the route, closed up behind the head in their order, and the column drives on.
 - **Destroyed.** A vehicle hit fatally stays where it was; the runtime's destruction takes it (docs/damage.md). The
   column goes on without it.
-- **Models.** The T-72's and the Ural's models are one mesh each, with no wheel or track nodes: the hull moves and
-  pitches; nothing turns.
+- **Models.** The hull moves and pitches. The wheels and tracks are nodes of their own
+  (`tools/enemy_models/wheels.py`) and turn as far as they drove (`Vehicle.roll`): in a turn the T-72's
+  outer track runs further than its inner one. The tracks move by their texture, which repeats every 0.548 m.
 
 ### 19.3 The attack on a moving vehicle
 

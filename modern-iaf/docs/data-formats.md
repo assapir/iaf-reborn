@@ -428,16 +428,25 @@ sim's own (the user's decision of 17 Nov 2026, avionics-plan.md §8, item 1); no
   the sim's aircraft index, `f16/f16_h.gltf`, `f35i/f35i.gltf`), flown by the shared AI (`shared/ai/ai_flights.gd`) on
   the flight model of their type code. Clean: no stores, no gun, and no `airframe`, so the Hangar does not list them.
 - **Ground targets** (`target_f16.json`, `target_mig29.json`): retired airframes parked in the open (class `vehicle`,
-  type −1, no brain, strength 600), drawn with our F-16 model and the detailed MiG-29 already in the repo
-  (`shared/extra/models/mig29`, GPL 3, [../../docs/credits.md](../../docs/credits.md)). Each range's Target 5 is the
-  MiG-29 hulk towed on a ground route (the radar's GMT mover).
+  type −1, no brain, strength 600), drawn as range hulks (`f16_hulk`, `mig29_hulk`): our F-16D's and MiG-29's
+  models stripped of canopy, panels, engine and markings, their paint faded and rusty, on their bellies as the A-4
+  hulk of the Avon Park range lies[^avon-hulk].
+- **The towed target** (`target_sled.json`, strength 600): each range's Target 5, the radar's GMT mover. It is a
+  truck-shaped target of plywood on a skid sled (`target_sled`), pulled 55 m behind a tractor (`tow_truck`) on a
+  cable. Real ranges tow such a target 150 to 200 ft behind the vehicle[^fw301-tow], or pull a sled with a
+  remotely driven truck[^melrose-sled]. The unit is the sled; the tractor is only a look and cannot be hit. A destroyed sled
+  stops, and the tractor with it.
+- **Strafe panels** (`target_strafe.json`, strength 300): a painted cloth panel between two poles that lean back, with
+  guys and an earth berm (`strafe_panel`), after the US Air Force's range standard[^afi13-212-marks].
 - **Enemy ground targets** (`target_t72.json`, `target_ural.json`): a T-72 tank and a Ural-4320 truck (class
   `vehicle`, type −1, no brain), drawn with our models (`"model"`: their `res://shared/extra/models/…` file, which
-  `Gltf.objects_path` takes as it is; [../../docs/credits.md](../../docs/credits.md)). The Ovda range (§5.2) places them: the T-72 as its bull, the Urals as its strafe row.
+  `Gltf.objects_path` takes as it is; [../../docs/credits.md](../../docs/credits.md)). The Ovda range (§5.2) places the T-72 as its bull.
 - **Campaign targets** (`target_tel.json`, `target_radar.json`, `target_building.json`, `target_plant.json`,
-  `target_shelter.json`): the units a campaign day's mission stands for a target's `unit` (a launcher, a radar, a
+  `target_shelter.json`; the air force command centre `target_af_command.json`; the missile plants
+  `target_plant_khojir.json` and `target_plant_isfahan.json`): the units a campaign day's mission stands for a target's `unit` (a launcher, a radar, a
   command post, a production plant, an airbase's hardened aircraft shelter; class `vehicle`, type −1, no brain), drawn
-  with our models ([campaign-plan.md](campaign-plan.md) §16.10) at the record's `scale`.
+  with our models ([campaign-plan.md](campaign-plan.md) §16.10) at the record's `scale`. A building's `clear_m` [width, length] (m) is the ground its
+  model covers: the town's own buildings and trees there are not drawn ([scenery.md](scenery.md) §4).
 - **Sea target** (`target_barge.json`): class `ship` (15, a boat, which the radar's SEA mode lists), the MiG-29 hulk
   on a target barge, towed off the coast as each range's Target 6 (docs/radar.md §9.7). The repo has no ship model,
   so the barge is not drawn.
@@ -548,26 +557,37 @@ every figure of the file is inferred, its sites with the threat emitters of Blue
 |---|---|
 | `id`, `name` | the range's id (a mission's `range`) and its name `{"en", "he"}` ("Ovda range", "מטווח עובדה") |
 | `area` | the range's ground, `[[lat, lon], …]` (at least three corners) |
-| `circle` | the bombing circle: its centre `lat`, `lon`, the score rings `rings_m` (25, 50, 100 m; not drawn, for the lessons' scoring) and the bull, a hulk of `unit` named `name` at the centre |
-| `strafe` | the strafe row: `count` hulks of `unit` `spacing_m` apart, centred on `lat`, `lon`, square to the run-in `heading` (true), named "`name` 1", "`name` 2", … |
+| `circle` | the bombing circle: its centre `lat`, `lon`, the score rings `rings_m` (25, 50, 100 m, for the lessons' scoring and drawn on the ground) and the bull, a hulk of `unit` named `name` at the centre |
+| `strafe` | the strafe row: `count` targets of `unit` `spacing_m` apart, centred on `lat`, `lon`, square to the run-in `heading` (true), named "`name` 1", "`name` 2", … |
 | `sites` | the SAM sites: `kind` (an air-defence site of [../../docs/ai.md](../../docs/ai.md) §15: `s300`, `tor`, `zsu`, `strela`, `igla`), `name`, `lat`, `lon`, `heading` (true) |
 | `control` | range control's radio station: `callsign` `{"en", "he"}` and `uhf_mhz` |
 | `sources`, `notes`, `footnotes` | as every file (§1) |
 
-The Ovda range: a T-72 hulk as the bull at 30.09° N 34.86° E; four Ural-4320 hulks 30 m apart, 2.4 km east of it,
+The Ovda range: a T-72 hulk as the bull at 30.09° N 34.86° E; four strafe panels 30 m apart, 2.4 km east of it,
 across a run-in from the east; an S-300PMU-2 battery (30.16° N 34.84° E), a Tor-M1 (30.14° N 34.91° E) and a
 ZSU-23-4 (30.12° N 34.88° E), each facing south; range control "Range" ("מטווח") on 263.75 MHz, invented as the
 notebook's frequencies are. From Ramon the bull is about 75 km, from Nevatim about 125 km, from Ramat David about
 330 km.
 
 `iaf-sim missions` compiles each file into `ranges.json` beside the missions ({id: range}): the points in the sim's
-frame (UTM 36N, grid headings), the strafe row laid out hulk by hulk into `targets` after the bull, the sites' kinds
+frame (UTM 36N, grid headings), the strafe row laid out one by one into `targets` after the bull, the sites' kinds
 checked. `data/ranges` is an input of the `sim-missions` stamp. In flight `modern-iaf/flight/range.gd` stands the
-hulks on the ground once the ground under the jet has loaded (`convoys.gd` `vehicle`: mission entities of the unit
+targets on the ground once the ground under the jet has loaded (`convoys.gd` `vehicle`: mission entities of the unit
 records, on the side against the player's, so the sensors, the weapons and the scorer take them as any ground unit),
 stands them again on the finer heights every 5 s as they load, and with `range_threats` spawns the sites
-(`air_defence.gd` `spawn`) once the ground under them has loaded. The look is the existing models' on the existing ground. Checked by
+(`air_defence.gd` `spawn`) once the ground under them has loaded. Checked by
 `sim::tests::the_ovda_range_compiles_inside_its_area` and `modern-iaf/tests/test_range.gd`.
+
+**The range's ground marks** (`modern-iaf/flight/range_marks.gd`; the layout is Rust's, `iaf_ai::range_marks`) are
+only a look and change no score:
+
+- **The rings:** white-painted tyres on the ground along each scoring ring, with a line of tyres at 3, 6, 9 and 12
+  o'clock out to 25 ft past the outer ring, on bands of graded ground. The US Air Force's range standard marks its
+  circles so[^afi13-212-marks]; the tyres' spacing and the soil's colour are inferred. The tyres show from 6 km, the
+  graded bands from everywhere.
+- **The strafe panels' beds:** graded ground under each panel. The standard sets the panels 150 ft apart; ours keep the
+  30 m of the scoring.
+- **The tow:** the tractor, its cable and the sled's turn follow the target's own path 55 m ahead.
 
 ## 6. Our damage scale
 The shared damage model compares a warhead's power with a unit's strength (docs/damage.md §2). No public source gives
@@ -962,6 +982,15 @@ it ([front-end.md](front-end.md) §10).
 [^key-aero]: Key.aero, "Knights of the Negev": the Advanced Training Center by Ovda (115 Squadron) with live-fire
     ranges, supersonic high-altitude airspace and low-flying areas, its ranges with SAM threats and ground targets;
     quoted by a search engine, the site refuses automated access (second-hand), https://www.key.aero/article/knights-negev
+[^afi13-212-marks]: US Air Force, AFI 13-212 volume 2, "Range Construction and Maintenance", 7 August 2001, §1.7.1.2
+    (strafe panels, figures 1.8–1.12) and §1.7.2.2 (bombing circles, figure 1.13),
+    http://uxoinfo.com/uxofiles/enclosures/afi13-212v2.pdf
+[^avon-hulk]: US Air Force photograph 150609-F-LM669-391, a strafe run on an A-4 hulk at the Avon Park range, public
+    domain, https://commons.wikimedia.org/wiki/File:Strafe_run_150609-F-LM669-391.jpg
+[^fw301-tow]: 301st Fighter Wing Instruction 13-212 (second-hand, from a search engine's quote): a truck-shaped target
+    towed 150 to 200 ft behind the vehicle.
+[^melrose-sled]: Air & Space Forces Magazine, "Air Commandos Get Moving Training Aid" (a remotely operated F250 pulls a
+    sled target at the Melrose range), https://www.airandspaceforces.com/aircommandosgetmovingtrainingaid/
 [^bf21]: Janes, "Wide range of SAMs simulated during exercise Blue Flag in Israel" (2021): the SA-2, SA-3, SA-6, SA-8
     and the Pantsir-S1 simulated by threat emitters; quoted by a search engine, paywalled (second-hand),
     https://www.janes.com/defence-news/wide-range-of-sams-simulated-during-exercise-blue-flag-in-israel/

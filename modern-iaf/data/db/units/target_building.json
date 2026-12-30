@@ -8,6 +8,7 @@
   "model": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
   "scale": 1.0,
   "radius_m": 37.0,
+  "clear_m": [99, 109],
   "strength": 1200,
   "loadout": {},
   "pylons": {},
@@ -15,7 +16,8 @@
     "type": "inferred",
     "scale": "inferred",
     "radius_m": "osm-tharallah",
-    "strength": "inferred"
+    "strength": "inferred",
+    "clear_m": "inferred"
   },
   "notes": {
     "": "A fixed campaign target: a command post, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`), drawn as the IRGC's Thar-Allah headquarters (campaign-plan.md §16.10). Class \"vehicle\" (6), no brain, no weapon. Hardened targets are open (campaign-plan.md §9.4 item 5).",
@@ -23,7 +25,8 @@
     "model": "our own (tools/enemy_models/targets.py): the headquarters' OpenStreetMap outline extruded",
     "scale": "1",
     "radius_m": "half the building's 69 x 79 m outline (OpenStreetMap)",
-    "strength": "four times a hulk's: one 2,000 lb bomb on it (inferred)"
+    "strength": "four times a hulk's: one 2,000 lb bomb on it (inferred)",
+    "clear_m": "the ground kept free of the town's buildings and trees round the model: width and length (m), its fence"
   },
   "footnotes": {
     "osm-tharallah": "OpenStreetMap way 954882643 (69 x 79 m), © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/way/954882643"

@@ -561,7 +561,8 @@ Game logic is in Rust; Godot wires and draws.
   - `campaign`: every unit still standing in the target's area by its campaign id, each at its target's own
     `places` when the record gives them (an airbase's shelters), else `rules.spread_m` apart: the sites
     by their air-defence kind (the record's `unit`), the rest by their unit record (`target_tel`, `target_radar`,
-    `target_building` for the command posts, `target_plant`, `target_shelter`; their models §16.10); the sites stay
+    `target_building` and `target_af_command` for the command posts, `target_plant` and its Khojir and Isfahan ones,
+    `target_shelter`; their models §16.10); the sites stay
     silent until the jet is within one and a half times their search reach, as the range's (inferred);
   - `tanker`: a KC-46 on the route `rules.tanker_track_km` from the base, its course along the route;
     a jet listed in `rules.tanker_home_km` refuels there again on the way home (§7.1), and its briefing says so;
@@ -1921,8 +1922,11 @@ Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenS
 |---|---|---|---|---|---|
 | `target_tel` (launchers) | `emad_tel` | the Emad's semi-trailer launcher; the IDF named an Emad launcher it struck "loaded and ready" in western Iran on 18 June 2025[^inn-emad]; Ghadr launchers look the same in the parades (inferred) | 10,805: the tractor 4,092, the trailer 3,014, the erector 512, the launch stand 188, the Emad model's 2,999 | 21.7 m long, read off the 2019 parade's side view scaled by the missile's 15.86 m[^csis-emad]; the trailer 2.5 m wide, its housing 1.8 m high (inferred) | the white Trakker, a three-axle semi-trailer: the olive gooseneck with its equipment box and the erector's rams, the tan housing with its lockers, doors, porthole and ladder, the grey-green erector beams with their oval lightening holes, the cradle's clamps, the black launch stand folded up at the tail and reaching 1.35 m past it; the missile in sand paint as at the parades (the game's `emad` model, tinted) |
 | `target_radar` (radars) | `matla_ul_fajr` | the Matla-ul-Fajr VHF early-warning radar; the IDF released footage of striking one on 15 June 2025[^db-matla] | 11,638: the tractor 4,092, the trailer and array 7,546 | 23.8 m from the tractor's bumper to the booms' tail; the two booms 14 m long at 8.5 and 14 m up, each post 3.8 m (inferred from the 2.5 m trailer in the photographs; Wikipedia gives 8 m set up for the first version, with 12 Yagis[^w-matla]) | as at the 2023 Kermanshah and 2020 Tehran exhibitions: an olive cab-over tractor, drawn as the Trakker (its make inferred), an olive semi-trailer with two equipment shelters on its gooseneck, a ribbed shelter body with roof rails, outrigger jacks down, the telescopic mast at its tail, two booms along the trailer (as parked), eight posts on each with a Yagi at either end; the Isfahan exhibition's one-boom set and the travel pack are not drawn |
-| `target_building` (command posts) | `thar_allah_hq` | the IRGC's Thar-Allah headquarters in north Tehran, struck on 1 March 2026 as "the command responsible for defending Tehran"[^iranintl-tharallah] | 843 | the building's outline, 69 × 79 m (OSM way 954882643, `military=office`); 13 m high in three storeys, the atrium 16 m (inferred); the walls reach 8 m below the ground for a slope | cream plaster walls with a row of windows per storey on a concrete plinth, a parapet, a flat concrete roof with stair towers, air-handling units and vents, the glazed atrium in the middle, a fence 14 m out (all inferred; the satellite imagery, looked at only, shows white roofs and the grey atrium); the air force command centre is drawn with the same model |
-| `target_plant` (production) | `qods_plant` | Qods Aviation Industries' plant in Tehransar, west Tehran, a drone plant struck in 2026[^kcl-fasi] | 5,262 | the core block of the site's OSM outlines, 172 × 206 m (ten halls of 700–3,400 m²); halls over 1,500 m² 10 m at the eaves, the rest 7 m (inferred) | steel halls of light corrugated sheet on a concrete plinth with a strip of light panels under the eaves and roller doors, off-white roofs pitched 8° with light strips, a ridge cap and turbine vents, a fence 12 m round the block (all inferred; the satellite imagery, looked at only, shows off-white roofs); the Isfahan missile plant is drawn with the same model (its own site is not located) |
+| `target_building` (command posts) | `thar_allah_hq` | the IRGC's Thar-Allah headquarters in north Tehran, struck on 1 March 2026 as "the command responsible for defending Tehran"[^iranintl-tharallah] | 843 | the building's outline, 69 × 79 m (OSM way 954882643, `military=office`); 13 m high in three storeys, the atrium 16 m (inferred); the walls reach 8 m below the ground for a slope | cream plaster walls with a row of windows per storey on a concrete plinth, a parapet, a flat concrete roof with stair towers, air-handling units and vents, the glazed atrium in the middle, a fence 14 m out (all inferred; the satellite imagery, looked at only, shows white roofs and the grey atrium) |
+| `target_af_command` (the air force command centre) | `af_command_hq` | the headquarters of the air force at Doshan Tappeh, east Tehran ("ستاد فرماندهی نیروی هوایی", OSM way 508831405[^osm-targets]) | 1,794 | three blocks of the site's OSM outlines (ways 1466837069, 1466837070, 1466837080); the storeys and heights inferred | grey stone office blocks with bands of windows, flat roofs with their plant, a lattice mast with antennas and dishes, a covered way between two blocks, a walled yard (all inferred) |
+| `target_plant` (production) | `qods_plant` | Qods Aviation Industries' plant in Tehransar, west Tehran, a drone plant struck in 2026[^kcl-fasi] | 5,262 | the core block of the site's OSM outlines, 172 × 206 m (ten halls of 700–3,400 m²); halls over 1,500 m² 10 m at the eaves, the rest 7 m (inferred) | steel halls of light corrugated sheet on a concrete plinth with a strip of light panels under the eaves and roller doors, off-white roofs pitched 8° with light strips, a ridge cap and turbine vents, a fence 12 m round the block (all inferred; the satellite imagery, looked at only, shows off-white roofs) |
+| `target_plant_khojir` (the Khojir missile plant) | `khojir_plant` | the solid-propellant plant at Khojir, east of Tehran[^wp-khojir] | 4,378 | the halls' OSM outlines about 35.6816° N, 51.6537° E[^osm-targets], set round the campaign's own target point 7 km from there, which is the middle hall's (way 1111032073), each hall on its own terrace of the sim's slope; heights inferred | halls of pale, streaked sheet at angles to each other, two of them behind earth berms: many of the site's buildings are "surrounded by large dirt berms"[^ct-khojir]; a casting tower, its tanks and a fence (which halls have berms, the tower and the tanks inferred) |
+| `target_plant_isfahan` (the Isfahan missile plant) | `isfahan_plant` | the missile plant at Isfahan; no source publishes its outline | 5,492 | laid out as the military industry site of OSM area 864225915 looks in satellite imagery (looked at only; inferred) | rows of like halls under blue, red and grey sheet roofs on a paved ground, an office block at the gate, a water tower, a wall with corner towers (inferred) |
 | `target_shelter` (aircraft shelters; the record comes with the logic that uses it) | `hardened_shelter` | the 8th Tactical Air Base's shelters at Isfahan, a row of four of which three were holed from above by 9 March 2026[^twz-has]; Hamadan's new shelters are also arched, about 25 × 30 m[^dsa-has] | 436 | OpenStreetMap's outlines of that row, 19.5 × 34.6 m each, 21.3 m apart along 123°, the doors to 212° toward the apron (ways 1198397958–61, "Military Hangar"[^osm-has]); 7.5 m high, the doors' opening 16 × 6 m (inferred: a TAB-VEE's height for its width; a swept F-14 fits) | a barrel vault of bare pale concrete with a rounded back, the flat headwall at the other end with two sliding steel door leaves under their guide beam, rails across the front, two vents on the crown (the light spots in the imagery), on the dark concrete strip under the row and 24 m in front of it (the vaults, their rounded backs, flat ends, narrow gaps and dark pad as in the imagery; the doors inferred) |
 
 - **The set-up** (built 13 December 2026): the erector (`emad_erector`), the launch stand (`emad_stand`) and the
@@ -1942,7 +1946,8 @@ Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenS
   - The stand's frame is drawn as a black block: its folded height above the housing and its overhang past the tail
     are read off the 2019 parade's side view[^commons-targets], its table height off the 2015 photographs from behind.
 - **The unit records:** `target_tel` (radius 10.75 m), `target_radar` (39, 11.9 m, a soft trailer's strength),
-  `target_building` (37 m), `target_plant` (40, 85 m); the record's radius and strength decide the damage as for any
+  `target_building` (37 m), `target_plant` (40, 85 m), and `target_af_command` (42), `target_plant_khojir` (43) and
+  `target_plant_isfahan` (44) with the radius and strength of the record they split from; the record's radius and strength decide the damage as for any
   unit, so a hardened post or a plant's single hall is not modelled (§9.4 item 5). `target_shelter` (41) has a radius of
   9.75 m (half its width: the blast rule is per map axis) and draws the shelter model at scale 1 (gltf.gd UNITS name
   `HARDENED SHELTER`).
@@ -1950,7 +1955,7 @@ Wikimedia Commons[^commons-targets], not shipped; for the buildings, their OpenS
   (the façade 320 × 580 px, the rest 512 px or less), the plant five (the hall wall 1,024 × 512 px); all JPEG in the
   .glb, compressed to S3TC with mipmaps at load (`shared/util/gltf.gd`), with LODs (UNITS). The shelter: four
   materials (the concrete and the pad 512 × 256 px, the door 489 × 336 px, the rails' steel 512 px).
-- **Open:** the radar's tractor make; the radar's version and mast height; the two buildings' storeys; the Isfahan
+- **Open:** the radar's tractor make; the radar's version and mast height; the buildings' storeys; the Isfahan
   missile plant's site; the radar's travel pack; the shelter's height and
   doors (no ground photograph found).
 - **The cost:** §16.6.
@@ -2015,6 +2020,8 @@ What the user has not decided, each with the recommendation. His decisions are i
     https://www.globalsecurity.org/military/world/iran/air-defense-sites.htm
 [^wp-khojir]: Wikipedia, "Khojir" (35°39′52″N 51°43′45″E; the Shahid Hemmat Industrial Group's missile plant),
     https://en.wikipedia.org/wiki/Khojir
+[^ct-khojir]: Critical Threats, "Israeli Retaliatory Strikes on Iran",
+    https://criticalthreats.org/analysis/israeli-retaliatory-strikes-on-iran
 [^ourairports]: OurAirports, airports.csv and runways.csv (public domain): Kermanshah OICC, Tabriz OITT, Hamadan
     OIHH, Hamadan Nojeh OIHS, Isfahan OIFM, Mehrabad OIII, https://ourairports.com/data/
 [^walla-sorties]: A. Bohbot, Walla News, "הדרמה באוויר, השמדת המטרות ורגע השיא: טייס הקרב חושף הכול", updated
@@ -2303,7 +2310,9 @@ What the user has not decided, each with the recommendation. His decisions are i
     (10).jpg" by Morteza Salehi, Tasnim News Agency (CC BY 4.0); "Eqtedar 40 defence exhibition (2020) (048).jpg" by
     Mohammadreza Abbasi, Mehr News Agency (CC BY 4.0); https://commons.wikimedia.org/
 [^osm-targets]: OpenStreetMap, ways 954882643 (the headquarters' building) and 1416759582 (Qods Aviation Industries'
-    site) with the buildings inside it, read 8 December 2026, © OpenStreetMap contributors (ODbL 1.0),
+    site) with the buildings inside it, read 8 December 2026; way 508831405 (the air force's headquarters) with the
+    blocks 1466837069, 1466837070 and 1466837080, areas 638813589 (Khojir) and 864225915 (Isfahan), read 29 December
+    2026, © OpenStreetMap contributors (ODbL 1.0),
     https://www.openstreetmap.org/copyright
 [^inn-emad]: Israel National News, 18 June 2025, https://www.israelnationalnews.com/news/410231
 [^commons-emad-test]: Wikimedia Commons, looked at only: "Emad missile by Tasnimnews 01.jpg" and "02.jpg" by Mohammad

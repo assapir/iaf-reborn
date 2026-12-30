@@ -20,15 +20,19 @@ pub struct Spec {
     pub cross_kmh: f64,
     /// Hull length (m): its pitch over the terrain is read at its two ends.
     pub length_m: f64,
+    /// Half the distance between its tracks' middles (m): what each track runs a radian as it turns on the spot; 0 a
+    /// wheeled vehicle, whose wheels then stand still.
+    pub half_track_m: f64,
 }
 
-/// The T-72: 60 km/h on roads (Wikipedia, "T-72"); 35 km/h across country (inferred); hull 6.86 m (Wikipedia).
-pub const T72: Spec = Spec { id: "target_t72", road_kmh: 60.0, cross_kmh: 35.0, length_m: 6.86 };
+/// The T-72: 60 km/h on roads (Wikipedia, "T-72"); 35 km/h across country (inferred); hull 6.86 m (Wikipedia); its
+/// tracks' middles 2.8 m apart (our model's).
+pub const T72: Spec = Spec { id: "target_t72", road_kmh: 60.0, cross_kmh: 35.0, length_m: 6.86, half_track_m: 1.4 };
 /// The Ural-4320: 82 km/h on roads (its V8, Wikipedia, "Ural-4320"); 30 km/h across country (inferred); 7.37 m long.
-pub const URAL: Spec = Spec { id: "target_ural", road_kmh: 82.0, cross_kmh: 30.0, length_m: 7.37 };
+pub const URAL: Spec = Spec { id: "target_ural", road_kmh: 82.0, cross_kmh: 30.0, length_m: 7.37, half_track_m: 0.0 };
 /// The Emad's launcher (`target_tel`, campaign-plan.md §16.10): a tractor and semi-trailer as the Ural on the road;
 /// across country 20 km/h, the long trailer slow off the road (inferred); 21.5 m long (the unit record's).
-pub const TEL: Spec = Spec { id: "target_tel", road_kmh: 80.0, cross_kmh: 20.0, length_m: 21.5 };
+pub const TEL: Spec = Spec { id: "target_tel", road_kmh: 80.0, cross_kmh: 20.0, length_m: 21.5, half_track_m: 0.0 };
 pub const SPECS: [&Spec; 3] = [&T72, &URAL, &TEL];
 
 /// The type of a unit record id.
@@ -74,6 +78,11 @@ impl Route {
             cum.push(cum.last().unwrap() + dist(w[0], w[1]));
         }
         Route { points, road, cum }
+    }
+
+    /// Through `points`, none of it road.
+    pub fn line(points: &[[f64; 2]]) -> Route {
+        Route::new(points.to_vec(), vec![false; points.len().saturating_sub(1)])
     }
 
     /// From `from` to `to`: along `road` (the host's road route between the road points nearest the two, empty for
@@ -164,6 +173,8 @@ pub struct Vehicle {
     pub s: f64,
     /// Where it drives off the route to (Scatter) or back to (Rejoin).
     pub goal: [f64; 2],
+    /// How far its left and its right wheels or track have run (m), for the model's wheels and tracks.
+    pub roll: [f64; 2],
 }
 
 #[derive(Clone, Debug)]
@@ -198,6 +209,7 @@ impl Convoy {
                     alive: true,
                     s,
                     goal: p,
+                    roll: [0.0; 2],
                 }
             })
             .collect();
@@ -289,6 +301,7 @@ impl Convoy {
             let s = (v.s + speed * dt).min(end.max(v.s));
             let ds = s - v.s;
             v.s = s;
+            v.roll = v.roll.map(|r| r + ds);
             let (p, h, _) = self.route.at(s);
             v.pos = Vec3::new(p[0], p[1], v.pos.z);
             v.heading = h;
@@ -326,12 +339,16 @@ fn off_road(v: &mut Vehicle, dt: f64) -> bool {
     }
     let want = dx.atan2(dy).to_degrees();
     let dh = (want - v.heading + 540.0).rem_euclid(360.0) - 180.0;
-    v.heading = (v.heading + dh.clamp(-TURN_DPS * dt, TURN_DPS * dt)).rem_euclid(360.0);
+    let turn = dh.clamp(-TURN_DPS * dt, TURN_DPS * dt);
+    v.heading = (v.heading + turn).rem_euclid(360.0);
+    let arc = turn.to_radians() * v.spec.half_track_m; // to the right: the left track forward, the right one back
+    v.roll = [v.roll[0] + arc, v.roll[1] - arc];
     if dh.abs() > TURNED_DEG {
         v.vel = Vec3::ZERO;
         return false;
     }
     let step = (v.spec.cross_kmh / 3.6 * dt).min(d);
+    v.roll = v.roll.map(|r| r + step);
     v.pos.x += dx / d * step;
     v.pos.y += dy / d * step;
     v.vel = Vec3::new(dx / d, dy / d, 0.0) * (step / dt.max(1e-9));

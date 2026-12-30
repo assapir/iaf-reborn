@@ -1,0 +1,8 @@
+Model Information:
+* title:	MiG-29 range hulk
+* source:	Modern IAF, tools/enemy_models/range.py (modern-iaf/docs/data-formats.md section 5.2)
+* author:	Modern IAF (our own model)
+* made from:	shared/extra/models/mig29/mig29.glb (its licence beside it)
+
+Model License:
+* the repository's licence (LICENSE); it is made from "our MiG-29" (GPL, shared/extra/models/mig29), so this model is under the GPL as well

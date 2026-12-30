@@ -1,0 +1,32 @@
+{
+  "id": "target_af_command",
+  "number": 42,
+  "name": "Air force command centre (campaign target)",
+  "label": "Air force command centre",
+  "class": "vehicle",
+  "type": -1,
+  "model": "res://shared/extra/models/af_command_hq/af_command_hq.glb",
+  "scale": 1.0,
+  "radius_m": 37.0,
+  "clear_m": [120, 136],
+  "strength": 1200,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "inferred",
+    "strength": "inferred",
+    "clear_m": "inferred"
+  },
+  "notes": {
+    "": "A fixed campaign target: the air force command centre in Tehran, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3; the record's `unit`), drawn as the office blocks at Doshan Tappeh (campaign-plan.md §16.10). Class \"vehicle\" (6), no brain, no weapon.",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "our own (tools/enemy_models/targets.py): three OpenStreetMap outlines (ways 1466837069, 1466837070, 1466837080) extruded",
+    "scale": "1",
+    "radius_m": "as the command post's",
+    "strength": "as the command post's",
+    "clear_m": "the ground kept free of the town's buildings and trees round the model: width and length (m), its fence"
+  },
+  "footnotes": {}
+}

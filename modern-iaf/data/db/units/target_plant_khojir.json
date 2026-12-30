@@ -1,0 +1,32 @@
+{
+  "id": "target_plant_khojir",
+  "number": 43,
+  "name": "Khojir missile plant (campaign target)",
+  "label": "Missile plant",
+  "class": "vehicle",
+  "type": -1,
+  "model": "res://shared/extra/models/khojir_plant/khojir_plant.glb",
+  "scale": 1.0,
+  "radius_m": 85.0,
+  "clear_m": [318, 262],
+  "strength": 1200,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "inferred",
+    "strength": "inferred",
+    "clear_m": "inferred"
+  },
+  "notes": {
+    "": "A campaign production plant: Khojir's missile plant east of Tehran, as a campaign day's mission stands it (modern-iaf/docs/campaign-plan.md §9.3, §16.10; the record's `unit`). Class \"vehicle\" (6), no brain, no weapon.",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "our own (tools/enemy_models/targets.py): the halls' OpenStreetMap outlines extruded; its own point, the aim, is the middle hall's (way 1111032073)",
+    "scale": "1",
+    "radius_m": "as the other plants'",
+    "strength": "as the command post: one 2,000 lb bomb (inferred)",
+    "clear_m": "the ground kept free of the town's buildings and trees round the model: width and length (m), its fence"
+  },
+  "footnotes": {}
+}

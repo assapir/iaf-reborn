@@ -51,6 +51,8 @@ fn column_marches_on_the_road_and_stops_at_the_end() {
     run(&mut c, &mut t, 10.0, &hill);
     assert!((c.vehicles[0].pos.y - (2.0 * SPACING_M + 10.0 * v)).abs() < 1e-6, "{:?}", c.vehicles[0].pos);
     assert!((c.vehicles[0].vel.y - v).abs() < 1e-6 && c.vehicles[0].heading.abs() < 1e-9);
+    // Its wheels and tracks have run as far as it drove.
+    assert!(c.vehicles.iter().all(|x| x.roll.iter().all(|r| (r - 10.0 * v).abs() < 1e-6)));
     // On the terrain, nose up on the slope.
     let h = &c.vehicles[1];
     assert!((h.pos.z - h.pos.y * 0.1).abs() < 1e-9 && (h.pitch - 0.1f64.atan().to_degrees()).abs() < 1e-6);
@@ -93,6 +95,9 @@ fn scatters_when_attacked_and_drives_on_after() {
         assert!(v.vel == Vec3::ZERO, "{i} stopped");
         assert!(v.pos.x.abs() > 50.0 && (v.pos.x > 0.0) == (i % 2 == 0), "{i} off the road to its side: {:?}", v.pos);
     }
+    // The tank turned to its right on the spot, its left track ahead of the right one; the trucks' wheels run together.
+    let run_of = |i: usize| c.vehicles[i].roll[0] - c.vehicles[i].roll[1];
+    assert!(run_of(0) > 1.0 && run_of(2) == 0.0, "{} {}", run_of(0), run_of(2));
     // The wreck stays where it was hit.
     assert_eq!(c.vehicles[1].pos.y, on_road[1]);
     // Another blast restarts the quiet; QUIET_S after the last one they rejoin, closed up behind the head.

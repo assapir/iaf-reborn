@@ -183,7 +183,7 @@ not published. The five drones: Drone 1 on a 30 km racetrack at 15,000 ft (co-al
 `drone_radar`: the player's RWR hears their lock). They are red for the exercise and never shoot. Their decisions run
 on Modern IAF's AI (`iaf_ai::target`, [../../docs/ai.md](../../docs/ai.md) §21).
 
-The ground targets are six: the four parked airframes, Target 5 (a hulk towed on a loop beside them, the radar's GMT
+The ground targets are six: the four parked airframes, Target 5 (a target on a sled, towed on a loop beside them, the radar's GMT
 target) and Target 6 (a target barge at sea, the radar's SEA target); any two pass.
 
 **The range's load (2026-11-18; the user: the lesson could not be passed as briefed, its load had no bombs).** A

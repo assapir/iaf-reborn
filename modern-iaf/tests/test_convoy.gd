@@ -99,6 +99,19 @@ func _convoy(tv: Node) -> void:
 	for i in 3:
 		var gap: float = (cv.ents[i].world - cv.ents[i + 1].world).length()
 		check(gap > SPACING_M * 0.5 and gap < SPACING_M * 1.05, "vehicle %d %.0f m behind the one ahead" % [i + 2, gap])
+	var hub: Node3D = cv.ents[1].wheels[0].node
+	var was := hub.rotation.x
+	var at: Vector3 = cv.ents[1].world
+	var track: Dictionary = head.wheels.filter(func(w): return w.has("mat"))[0]
+	var track_was: float = track.mat.uv1_offset.y
+	await frames(2)
+	var turned := wrapf(was - hub.rotation.x, 0.0, TAU) * float(cv.ents[1].wheels[0].r)
+	var drove: float = Vector2(cv.ents[1].world.x - at.x, cv.ents[1].world.y - at.y).length()
+	check(
+		drove > 0.0 and absf(turned - drove) < 0.05,
+		"the wheels roll as far as it drives (%.2f, %.2f)" % [turned, drove]
+	)
+	check(track.mat.uv1_offset.y != track_was, "the tank's tracks run")
 	var g = tv.terrain.height_at(tv.world_to_scene(head.world))
 	check(g != null and absf(float(head.alt) - float(g)) < 0.5, "on the ground (%s, %s)" % [head.alt, g])
 	# The wingmen at its head: the radar's point on it, "engage my target".

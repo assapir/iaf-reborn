@@ -439,6 +439,16 @@ const UNITS := {
 	"THAR-ALLAH HQ": "res://shared/extra/models/thar_allah_hq/thar_allah_hq.glb",
 	"QODS PLANT": "res://shared/extra/models/qods_plant/qods_plant.glb",
 	"HARDENED SHELTER": "res://shared/extra/models/hardened_shelter/hardened_shelter.glb",
+	"AIR FORCE COMMAND": "res://shared/extra/models/af_command_hq/af_command_hq.glb",
+	"KHOJIR PLANT": "res://shared/extra/models/khojir_plant/khojir_plant.glb",
+	"ISFAHAN PLANT": "res://shared/extra/models/isfahan_plant/isfahan_plant.glb",
+	# The weapons range's (tools/enemy_models/range.py; modern-iaf/docs/data-formats.md §4, §5.2).
+	"F-16 HULK": "res://shared/extra/models/f16_hulk/f16_hulk.glb",
+	"MIG-29 HULK": "res://shared/extra/models/mig29_hulk/mig29_hulk.glb",
+	"STRAFE PANEL": "res://shared/extra/models/strafe_panel/strafe_panel.glb",
+	"RANGE TYRE": "res://shared/extra/models/range_tyre/range_tyre.glb",
+	"TARGET SLED": "res://shared/extra/models/target_sled/target_sled.glb",
+	"TOW TRUCK": "res://shared/extra/models/tow_truck/tow_truck.glb",
 }
 
 

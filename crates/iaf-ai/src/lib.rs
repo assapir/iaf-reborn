@@ -26,6 +26,7 @@ pub mod free_combat;
 pub mod launcher;
 pub mod net;
 pub mod raid;
+pub mod range_marks;
 pub mod site;
 pub mod skill;
 pub mod sort;

@@ -107,8 +107,9 @@ How a cell is made is the original's (docs/scenery.md §1.2), with these differe
 The road layer's pieces over the same zones keep the off-ground flag (the map draws them, the ground does not).
 
 The sim's ground units outside the bases (the Ovda range's hulks and sites, [data-formats.md](data-formats.md) §5.2)
-stand in open desert, so there is no unit clearance (the original's `scenery::clears`; `sim_scenery.rs` passes none);
-open: a clearance for units placed among buildings.
+stand in open desert. A campaign's building targets stand in towns: `flight/range.gd clear_ground` gives the ground
+each covers (its record's `clear_m`) to `IafScenery.set_clearings`, and a building or tree that meets it is neither drawn
+nor an obstacle. The compiled scenery stays whole; the clearing is made as each cell loads.
 
 ## 5. The step
 
@@ -486,7 +487,6 @@ What the "before" pictures above show, and the rules that replace it:
 
 ## 9. Open
 
-- **Unit clearances**: for units placed among buildings (§4).
 - **The rest of the theatre in the byte check**: `build_theatre` with `--near` stopped on PROJ's "moll: Invalid
   latitude" on main and on the branch alike (§8).
 - **Pictures in the repo**: Ramon from 500 m, Tel Aviv at night, Tel Aviv with Far towns Full and Light, and the

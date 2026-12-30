@@ -298,6 +298,42 @@ pub struct Scenery {
     by_bucket: FxMap<Key, Vec<(i64, i64)>>,
     /// Damaged buildings by (cell i, cell j, index); kept when their cell unloads.
     damage: HashSet<(i64, i64, u32)>,
+    /// The ground kept clear for a mission's own buildings ([`Scenery::set_clearings`]).
+    clearings: Vec<Clearing>,
+}
+
+/// A rectangle (world X, Y of its middle, degrees from north, half its width and half its length, m) no building or
+/// tree of the scenery stands in.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Clearing {
+    pub at: [f64; 2],
+    pub heading: f64,
+    pub half: [f64; 2],
+}
+
+impl Clearing {
+    /// A point in the rectangle's own axes (right, forward).
+    fn local(&self, p: [f32; 2]) -> [f64; 2] {
+        let (s, c) = self.heading.to_radians().sin_cos();
+        let (x, y) = (f64::from(p[0]) - self.at[0], f64::from(p[1]) - self.at[1]);
+        [x * c - y * s, x * s + y * c]
+    }
+
+    fn holds(&self, p: [f32; 2]) -> bool {
+        let [x, y] = self.local(p);
+        x.abs() <= self.half[0] && y.abs() <= self.half[1]
+    }
+
+    /// Whether the building's outline meets the rectangle: a wall crosses it, or it stands round its middle.
+    fn meets(&self, b: &Building) -> bool {
+        let n = b.points.len();
+        b.contains(self.at[0] as f32, self.at[1] as f32)
+            || (0..n).any(|k| {
+                let (p, q) = (self.local(b.points[k]), self.local(b.points[(k + 1) % n]));
+                let [x, y] = [0, 1].map(|i| span(p[i], q[i] - p[i], -self.half[i], self.half[i]));
+                first((0.0, 1.0), x, y).is_some()
+            })
+    }
 }
 
 /// `"<i>_<j>:<index>"` → (i, j, index).
@@ -339,8 +375,29 @@ fn first(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<f64> {
 }
 
 impl Scenery {
+    /// Keeps `clearings` free of buildings and trees, in the cells loaded and in those still to load, until the next
+    /// call (none: a flight without a mission's own buildings).
+    pub fn set_clearings(&mut self, clearings: Vec<Clearing>) {
+        self.clearings = clearings;
+        let loaded: Vec<_> = self.cells.iter().map(|(&k, ix)| (k, ix.cell.clone())).collect();
+        for ((i, j), cell) in loaded {
+            let kept = cell.buildings.len() + cell.trees.len();
+            let cell = self.cleared(cell);
+            if cell.buildings.len() + cell.trees.len() < kept {
+                self.insert(i, j, cell);
+            }
+        }
+    }
+
+    fn cleared(&self, mut cell: Cell) -> Cell {
+        cell.buildings.retain(|b| !self.clearings.iter().any(|c| c.meets(b)));
+        cell.trees.retain(|t| !self.clearings.iter().any(|c| c.holds([t.x, t.y])));
+        cell
+    }
+
     pub fn insert(&mut self, i: i64, j: i64, cell: Cell) {
         self.remove(i, j);
+        let cell = self.cleared(cell);
         let ix = CellIndex::new(cell);
         for &key in ix.buildings.keys().chain(ix.trees.keys()) {
             let at = self.by_bucket.entry(key).or_default();
@@ -1367,6 +1424,30 @@ mod tests {
     }
 
     const FLAT: &dyn Fn(Vec3) -> Option<f64> = &|_| Some(5.0);
+
+    #[test]
+    fn a_clearing_takes_what_meets_it() {
+        let clearing = |x: f64, y: f64, heading: f64, half: [f64; 2]| Clearing { at: [x, y], heading, half };
+        let left = |c: Clearing| {
+            let mut s = town();
+            s.set_clearings(vec![c]);
+            let cell = s.cell(3, 4).unwrap();
+            (cell.buildings.len(), cell.trees.len())
+        };
+        assert_eq!(left(clearing(30.0, 5.0, 0.0, [8.0, 50.0])), (2, 1), "between the two");
+        assert_eq!(left(clearing(30.0, 5.0, 90.0, [8.0, 50.0])), (0, 1), "turned across both, no corner inside");
+        assert_eq!(left(clearing(10.0, 5.0, 0.0, [1.0, 1.0])), (1, 1), "wholly inside a building");
+        assert_eq!(left(clearing(100.0, 100.0, 45.0, [2.0, 2.0])), (2, 0), "the tree");
+        // A cell loaded later is cleared too; without clearings it is whole again.
+        let mut s = Scenery::default();
+        s.set_clearings(vec![clearing(10.0, 5.0, 0.0, [1.0, 1.0])]);
+        let cell = town().cell(3, 4).unwrap().clone();
+        s.insert(3, 4, cell.clone());
+        assert_eq!((s.cell(3, 4).unwrap().buildings.len(), s.top(10.0, 5.0, FLAT)), (1, 0.0));
+        s.set_clearings(vec![]);
+        s.insert(3, 4, cell);
+        assert_eq!(s.cell(3, 4).unwrap().buildings.len(), 2);
+    }
 
     /// Modern IAF's Ring colours: the roofs the modern slot, the walls the 1998 slot (the ring's median).
     #[test]

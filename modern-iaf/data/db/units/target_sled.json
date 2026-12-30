@@ -1,0 +1,29 @@
+{
+  "id": "target_sled",
+  "number": 45,
+  "name": "Towed target (range target)",
+  "label": "Towed target",
+  "class": "vehicle",
+  "type": -1,
+  "model": "res://shared/extra/models/target_sled/target_sled.glb",
+  "scale": 1.0,
+  "radius_m": 5.68,
+  "strength": 600,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "inferred",
+    "strength": "inferred"
+  },
+  "notes": {
+    "": "The weapons range's moving target: a truck's shape in white and orange sheet on a skid sled, towed on a cable by a tractor (drawn by modern-iaf/flight/range_marks.gd; it is no target). Class \"vehicle\" (6), no brain.",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "our own (tools/enemy_models/range.py): real ranges tow a truck-shaped target painted to contrast on a sled (modern-iaf/docs/data-formats.md §4)",
+    "scale": "1: the model is built true size",
+    "radius_m": "as the MiG-29 hulk's, which it replaces: the hit rules stay",
+    "strength": "as the hulks' (inferred)"
+  },
+  "footnotes": {}
+}

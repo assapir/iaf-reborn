@@ -1,5 +1,5 @@
 # The training range a mission names (`range`, modern-iaf/docs/data-formats.md §5.2; training.md §18.1): a child of
-# sim_flight.gd. Once the ground under the jet has loaded it stands the range's hulks on the ground (the bull at the
+# sim_flight.gd. Once the ground under the jet has loaded it stands the range's targets on the ground (the bull at the
 # circle's centre and the strafe row, convoys.gd `vehicle`) and, when the mission asks for its threats
 # (`range_threats`), its SAM sites (air_defence.gd `spawn`). The positions are the compiled range's (sim.range: UTM
 # 36N, the mission frame). The sites wait for the ground under them to load (_sites_grounded). They stand with their
@@ -48,6 +48,25 @@ func _init(h: Node, range_spec: Dictionary, with_threats: bool) -> void:
 	spec = range_spec
 	threats = with_threats
 	name = "Range"
+
+
+func _ready() -> void:
+	clear_ground(spec.get("targets", []))
+
+
+func _exit_tree() -> void:
+	IafScenery.set_clearings([])
+
+
+## Keeps the town's buildings and trees off the ground of the campaign's own buildings (each target {unit, at,
+## heading}; the record's `clear_m`), before the scenery there loads.
+static func clear_ground(targets: Array) -> void:
+	var rows := PackedFloat64Array()
+	for t in targets:
+		var size: Array = Settings.load_json("res://data/db/units/%s.json" % t.unit).get("clear_m", [])
+		if not size.is_empty():
+			rows.append_array([t.at[0], t.at[1], t.heading, size[0], size[1]])
+	IafScenery.set_clearings(rows)
 
 
 func _process(_delta: float) -> void:

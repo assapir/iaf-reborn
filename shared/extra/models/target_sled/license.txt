@@ -1,0 +1,8 @@
+Model Information:
+* title:	Towed target sled
+* source:	Modern IAF, tools/enemy_models/range.py (modern-iaf/docs/data-formats.md section 5.2)
+* author:	Modern IAF (our own model)
+* textures:	ambientCG (https://ambientcg.com), CC0 1.0: Metal016, CorrugatedSteel005, Rubber004
+
+Model License:
+* the repository's licence (LICENSE)

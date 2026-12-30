@@ -1,0 +1,29 @@
+{
+  "id": "target_strafe",
+  "number": 46,
+  "name": "Strafe panel (range target)",
+  "label": "Strafe panel",
+  "class": "vehicle",
+  "type": -1,
+  "model": "res://shared/extra/models/strafe_panel/strafe_panel.glb",
+  "scale": 1.0,
+  "radius_m": 3.68,
+  "strength": 300,
+  "loadout": {},
+  "pylons": {},
+  "sources": {
+    "type": "inferred",
+    "scale": "inferred",
+    "radius_m": "inferred",
+    "strength": "inferred"
+  },
+  "notes": {
+    "": "A strafe target of the weapons range: a webbing panel with an orange middle between two poles, an earth berm before its foot, facing the jet that flies the run-in. Class \"vehicle\" (6), no brain.",
+    "type": "-1: no type code, as the original's static objects",
+    "model": "our own (tools/enemy_models/range.py), after the U.S. Air Force's range manual (modern-iaf/docs/data-formats.md §5.2)",
+    "scale": "1: the model is built true size",
+    "radius_m": "as the truck's it replaces: the scoring stays",
+    "strength": "as the truck's it replaces"
+  },
+  "footnotes": {}
+}

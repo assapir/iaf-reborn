@@ -3,12 +3,19 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The targets look like themselves (2026-12-30; [data-formats.md](data-formats.md) §4, §5.2,
+  [campaign-plan.md](campaign-plan.md) §16.10):** the F-16 and MiG-29 hulks are derelict; the moving target is a sled
+  on a cable behind a tractor; the Ovda range has its scoring rings on the ground and strafe panels; the convoy's wheels
+  and tracks turn; the air force command centre and the Khojir and Isfahan plants have models of their own, and the
+  town's buildings keep off the ground of every campaign building. The Khojir plant's aim point is its middle hall; the
+  other aim points, the hit rules and the scoring are unchanged. The Khojir and Isfahan plants' own places and every
+  height are inferred. Checked by `modern-iaf/tests/test_range.gd`, `test_convoy.gd` and `test_campaign_buildings.gd`.
 - **Chaff, missile smoke, the Adir's warnings and nozzle, the F-16s' pitch ladder (2026-12-30; [weapons.md](weapons.md)
   §2, [../../docs/real-hud.md](../../docs/real-hud.md), [../../docs/f35i.md](../../docs/f35i.md) §5.1):** chaff is a
   cloud of small glinting strips; the missile smoke is soft up close and where it meets the ground; the helmet's
-  missile warnings never print on each other or on the heading tape; a hung store reads from the seat (`HUNG STA 3` on the SMS); the nozzle
-  is matte brown grey; on the Barak and the Sufa the ladder's bars and numbers stay inside the scales. Tests: `fx.rs`,
-  `real_hud/f16.rs`, `real_hud/f35.rs`.
+  missile warnings never print on each other or on the heading tape; a hung store reads from the seat (`HUNG STA 3` on
+  the SMS); the nozzle is matte brown grey; on the Barak and the Sufa the ladder's bars and numbers stay inside the
+  scales. Tests: `fx.rs`, `real_hud/f16.rs`, `real_hud/f35.rs`.
 - **A lost sound device is a normal event (2026-12-30, the user: "fix the base problem"; [sound.md](sound.md) §1.14,
   [front-end.md](front-end.md) §11):** the flight loads on, the radio and its subtitles keep the flight's time without
   sound, and the engine, the radio and the music are back with the device. Godot's two limits: a game started with no
@@ -747,11 +754,13 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The training range by Ovda (2026-11-28, the user: "The range should be in the same place always";
   [training.md](training.md) §18.1, [data-formats.md](data-formats.md) §5.2):** one range for every course's
   air-to-ground and threat lessons, as world data (`data/ranges/ovda.json`, compiled by `iaf-sim missions`): its area
-  north of Ovda, a bombing circle with a T-72 hulk as the bull, a strafe row of four truck hulks, an S-300, a Tor and a
+  north of Ovda, a bombing circle with a T-72 hulk as the bull, a strafe row of four panels, an S-300, a Tor and a
   ZSU-23-4 site, and range control's station. A mission names it with `range` (and `range_threats` for the sites);
-  in flight the hulks stand as ground units the sensors, weapons and scorer take, and the sites run as the enemy's
+  in flight the targets stand as ground units the sensors, weapons and scorer take, and the sites run as the enemy's
   air defence. The real range's name and layout are not published: all of it is inferred. Phases 5 and 8 fly to it.
-  Checked by `modern-iaf/tests/test_range.gd`.
+  The scoring rings lie on the ground as
+  painted tyres, the hulks look derelict, and the moving target is a sled on a cable behind a tractor. Checked by
+  `modern-iaf/tests/test_range.gd`.
 - **Phase 3's lessons, navigation and instruments (2026-11-28, [training.md](training.md) §18.3 phase 3;
   [training.md](training.md) §16.10):** the six lessons (waypoint navigation at 15,000 ft, low-level navigation at
   500 ft, the instrument approach in cloud by the TACAN fixes and the ILS, the systems failures one after the other,
@@ -1118,8 +1127,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   road or open ground, on the terrain under it (its ground kept far from the player). A blast within 500 m (a bomb, a
   missile, rockets, gun rounds) scatters it off the road; 60 s after the last one the survivors drive back onto the
   route and on. The AI jets' attack leads a moving vehicle. The dev hook `shared/ai/convoys.gd spawn`; tests
-  `crates/iaf-ai/tests/convoy.rs`, `modern-iaf/tests/test_convoy.gd`. No mission places one; the models have no wheel
-  or track nodes, so nothing turns.
+  `crates/iaf-ai/tests/convoy.rs`, `modern-iaf/tests/test_convoy.gd`. No mission places one. The wheels and
+  tracks turn at the speed driven.
 - **The flight's landing and the take-off in pairs (2026-11-22, the user: "Finish landing"; [ai-plan.md](ai-plan.md)
   F3, F7; [../../docs/ai.md](../../docs/ai.md) §8.7):** the wingmen go home one by one after the lead, each on the
   circuit; the tower clears each to land on its turn to final and sends it to parking after its roll ("Kidon 1-2,
@@ -1578,7 +1587,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   bright returns); the ground cursor on the cursor keys or the mouse; FZ, SP, CZ and STP / TGT (Alt + `;`, `'`, `/`,
   `.`); TMS up designates the cursor's point or tracks the return under it (FTT), and the GPS bombs, the SPICE in VIS
   and the HUD's TD box take that point; GMT lists the movers on a dimmed map, SEA the ships; AGR ranges a CCIP
-  delivery for the FCR and the HUD. Each range has a towed hulk (GMT) and a barge at sea (SEA). Checked on the range
+  delivery for the FCR and the HUD. Each range has a towed target (GMT) and a barge at sea (SEA). Checked on the range
   (`modern-iaf/tests/test_sim_fcr_ag.gd`). BCN and TF stay parked (avionics-plan.md G12).
 - **The Sufa's radar, air to air (2026-11-17, avionics-plan.md slice 2, G1 and G5–G8;
   [../../docs/radar.md](../../docs/radar.md) §9):** the real F-16 FCR on the game's modes: STBY at power-on, no

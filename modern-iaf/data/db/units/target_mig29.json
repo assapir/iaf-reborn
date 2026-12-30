@@ -5,7 +5,7 @@
   "label": "MiG-29 hulk",
   "class": "vehicle",
   "type": -1,
-  "model": "mig29/mig29_h.gltf",
+  "model": "res://shared/extra/models/mig29_hulk/mig29_hulk.glb",
   "scale": 1.0,
   "radius_m": 5.68,
   "strength": 600,
@@ -18,9 +18,9 @@
     "strength": "inferred"
   },
   "notes": {
-    "": "A ground target of the weapons range: a retired MiG-29 airframe parked in the open (inferred), drawn with the detailed MiG-29 model already in the repo (shared/extra/models/mig29, GPL 3, docs/credits.md). Class \"vehicle\" (6), no brain.",
+    "": "A ground target of the weapons range: a retired MiG-29 airframe on its belly in the open, stripped and faded, without marks (as the A-4 on Avon Park's range, U.S. Air Force photograph 150609-F-LM669-391). Class \"vehicle\" (6), no brain.",
     "type": "-1: no type code, as the original's static objects",
-    "model": "the original MiG-29's file name, which Models: Detailed (the sim's fixed setting) draws as shared/extra/models/mig29/mig29.glb (gltf.gd DETAILED); nothing of the original's is read",
+    "model": "our own (tools/enemy_models/range.py): the repo's MiG-29 (GPL 3, docs/credits.md) stripped and weathered",
     "scale": "1: our models are built true size",
     "radius_m": "half the span, 11.36 m",
     "strength": "as the F-16 hulk's (inferred)"

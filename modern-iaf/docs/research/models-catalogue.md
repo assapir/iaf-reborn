@@ -38,8 +38,8 @@ out of scope (parked in this project).
 | Eitam (G550 CAEW), KC-46A Gideon, 707 Re'em | `shared/extra/models/eitam/`, `shared/extra/models/tanker/` | our own (`tools/eitam/eitam.py`, `tools/tanker/build.py`) |
 
 **Units** (`modern-iaf/data/db/units/`): the flyable and drone jets (`f15c`, `f15i`, `f16d`, `f16i`, `f35i`,
-`drone_f16`, `drone_f35`), the enemy `mig29a`, and five range targets: `target_f16` and `target_mig29` (hulks drawn
-with our jet models), `target_t72`, `target_ural`, and `target_barge`, whose note says "The repo holds no ship model,
+`drone_f16`, `drone_f35`), the enemy `mig29a`, and five range targets: `target_f16` and `target_mig29` (range hulks
+made from our jet models), `target_t72`, `target_ural`, and `target_barge`, whose note says "The repo holds no ship model,
 so the hulk is drawn on the water and the barge is not drawn". No ship model exists.
 
 **The bases** ([airbases.md](../airbases.md) §2, §9): Ramon, Hatzerim, Nevatim, Ramat David and Tel Nof. The airbases

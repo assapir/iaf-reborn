@@ -2172,7 +2172,7 @@ mod tests {
         });
         let inside = |[x, y]: [f64; 2]| (lo[0]..hi[0]).contains(&x) && (lo[1]..hi[1]).contains(&y);
         let t = r["targets"].as_array().unwrap();
-        assert_eq!(t.len(), 5, "the bull and four strafe hulks");
+        assert_eq!(t.len(), 5, "the bull and four strafe panels");
         let sites = r["sites"].as_array().unwrap();
         assert_eq!(sites.len(), 3);
         for p in t.iter().chain(sites) {

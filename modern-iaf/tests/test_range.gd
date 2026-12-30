@@ -36,7 +36,7 @@ func run() -> void:
 	while rg.placed.is_empty() and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
 	var targets: Array = rg.placed.get("targets", [])
-	check(targets.size() == 5, "the bull and four strafe hulks (%d)" % targets.size())
+	check(targets.size() == 5, "the bull and four strafe panels (%d)" % targets.size())
 	var area: Array = ranges.ovda.area
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
@@ -62,6 +62,10 @@ func run() -> void:
 	for e in targets:
 		var g = tv.mission_ground(e.world)
 		check(g != null and absf(float(g) - e.world.z) < 1.0, "%s on the ground (%s, %.1f)" % [e.name, g, e.world.z])
+	# The rings' tyres and the graded ground (range_marks.gd; their places: iaf_ai::range_marks' own tests).
+	var marks: Node = tv.addon.get_node("RangeMarks")
+	check(marks.beds.size() == 5, "graded ground under the circle and each panel (%d)" % marks.beds.size())
+	check(marks.tyres.multimesh.instance_count > 100, "tyres on the rings (%d)" % marks.tyres.multimesh.instance_count)
 	# The sites stand once the ground under them has loaded (range.gd _sites_grounded), on that ground.
 	var sites: Array = rg.placed.get("sites", [])
 	check(sites.size() == 3, "three SAM sites (%d)" % sites.size())

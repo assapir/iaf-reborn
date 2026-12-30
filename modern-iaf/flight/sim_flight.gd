@@ -17,6 +17,7 @@ const Kneeboard := preload("kneeboard.gd")
 const FreeCombat := preload("free_combat.gd")
 const Raid := preload("raid.gd")
 const TrainingRange := preload("range.gd")
+const RangeMarks := preload("range_marks.gd")
 const CampaignDay := preload("campaign_day.gd")
 const Tanker := preload("res://shared/ai/tanker.gd")
 const LB_KG := 0.45359237
@@ -367,6 +368,7 @@ func _ready() -> void:
 			add_child(Raid.new(host, sim.raid, String(files[0].name), plane))  # a raid's flow (docs/ai.md §28)
 		if sim.get("range") is Dictionary:
 			add_child(TrainingRange.new(host, sim.range, bool(sim.get("range_threats", false))))  # data-formats.md §5.2
+		add_child(RangeMarks.new(host, sim.get("range", {})))
 		if sim.get("campaign") is Dictionary:
 			_campaign = true
 			add_child(CampaignDay.new(host, sim.campaign, plane))  # a campaign day's end (campaign-plan.md §7.4)

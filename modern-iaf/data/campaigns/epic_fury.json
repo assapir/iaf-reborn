@@ -966,7 +966,7 @@
      },
      "kind": "command",
      "count": 1,
-     "unit": "target_building",
+     "unit": "target_af_command",
      "lat": 35.66,
      "lon": 51.37
     }
@@ -990,7 +990,7 @@
      },
      "kind": "production",
      "count": 1,
-     "unit": "target_plant",
+     "unit": "target_plant_isfahan",
      "lat": 32.7,
      "lon": 51.62
     }
@@ -1026,9 +1026,9 @@
      },
      "kind": "production",
      "count": 1,
-     "lat": 35.664,
-     "lon": 51.729,
-     "unit": "target_plant"
+     "lat": 35.66459,
+     "lon": 51.72913,
+     "unit": "target_plant_khojir"
     }
    ]
   },
@@ -1355,9 +1355,9 @@
   "air_defence": "the stock figures of campaign-plan.md §15.2; David's Sling's stock and every resupply inferred, standing also for the US interceptors not in the game; the rates per interceptor fitted to campaign-plan.md §15.3's sources (Arrow two a missile 0.89, Arrow's 'at least 90 %', bi-arrow; David's Sling open, fitted to the 86 % of 2025, mod-rl; Iron Dome about 90 %, csis-dome, with the CAP 99 % of the drones, mod-rl)",
   "enemy": "about 550 missiles fired at Israel in the whole war (campaign-plan.md §14); stocks inferred",
   "mobile": "launchers and Tor-M1 sites move (campaign-plan.md §6.1): struck after they moved, they are missed",
-  "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building as the command posts, target_plant, target_shelter; their models campaign-plan.md §16.10)",
+  "units": "each target's `unit`: a site's air-defence kind (shared/ai/air_defence.gd: tor, s300, zsu), else the unit record a day's mission stands there (target_tel, target_radar, target_building and target_af_command as the command posts, target_plant and its Khojir and Isfahan ones, target_shelter; their models campaign-plan.md §16.10)",
   "loadouts": "the picked flight's mission load, station -> store (data-formats.md §5 `loadout`), the same stores as `loads`, which the day screen lists; a hunt carries laser bombs and the Litening pod (the F-16I) or eight small-diameter bombs on the CFTs' front stations (the F-15I) for launchers in the open (inferred); a strike on the airbases (`<task>.<set>.<unit>`, before `<task>.<unit>`) carries the GBU-31(V)3, the BLU-109 penetrator, as only a penetrator beats a hardened shelter cheaply (data/db/units/target_shelter.json; campaign-plan.md §9.4 item 5); the F-15I's: two Python 5 on each wing pylon's rails, a 610 US gal tank on each wing pylon (the TO's external tanks, docs/f15i.md §3), its bombs on the CFTs' front and rear stations (photos of 2024: two 2,000 lb JDAMs on each CFT; modern-iaf/docs/weapons.md §10), the hunt's AIM-120s on the CFTs' rear stations; a rack or the rails as {id, count}; the F-15I's CAP (69 Squadron on the defensive days, as on the night of 13-14 April 2024 when the IAF's F-15Is came back from the intercepts with AIM-7s, research/f15i.md §5.1): two AIM-7M on the conformal tanks' lower front stations (the right one in the IDF's photo of jet 215), two AIM-120 on the lower rear ones, two Python 5 on each wing pylon's rails and no fuel tank, as the TO forbids the AIM-7's employment with a centreline or wing tank (fig. 5-9 sheet 8, note 6); the F-15C's strikes: the unit record's strike load as on jet 832 (conformal tanks, the EL/L-8222 pod, a GBU-31 on each wing pylon and the centreline, no external tank; research/f15baz.md §2.3), with the GBU-31(V)3 against the airbases (av-0228: one under the wing of 133 Squadron's F-15D 986 on the war's first day)",
-  "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred); the airbases' shelters: notes.airbases",
+  "places": "each target's place by `sources` `places.<id>`: the missile bases from Alma's list of 25 bases (alma), the S-300 near Tehran from GlobalSecurity's SA-10 list (gs-ad, second-hand), the Khojir plant (wp-khojir: the place 68 m north of its point, at the model's middle hall); the sites and radars where no place was found stand at the nearest airbase (ourairports; inferred: an airbase keeps its air defence), the S-300 near Isfahan outside the 8th base (acw names only \"a site outside of Isfahan\"); the command posts and the other plants are open and stand in their city (inferred); the airbases' shelters: notes.airbases",
   "patrol": "an area's enemy patrol: a pair of Yak-130s on a counter-drone patrol over Tehran (twz-yak: unconfirmed reports), on every day whose target is in the area; the pair, its station over the city centre and its height (5,500 m, clear of the Alborz north of the city, Tochal 3,964 m, inside its 15 km orbit) are inferred",
   "cap_stations": "each station's CAP mission (campaign-plan.md §14): East is the prologue's station, border and Iron Dome batteries (great_drone_night.json); North is a Golan station with the Golan's line added to the border, drones from Syria toward Ramat David and an Iron Dome battery beside it (inferred: the 2024 routes and §14's stations); a station's raid `home` is there for the raid's compiler only: the day's mission puts the CAP flight's own base there (State::mission)",
   "airbases": "the airbases set (campaign-plan.md §3): the press names an F-15 strike on Mehrabad on 7 March 2026 (jns-totals) and parked aircraft and shelters struck at Isfahan, Tabriz and Hamadan (threats.md §4; a row of four shelters at Isfahan holed by 9 March, twz-has); Kermanshah's airbase is left out (no source names a strike on its shelters). Each base's hardened aircraft shelters (target_shelter) stand at `places` [lat, lon, the doors' heading true]: Isfahan's row of four at OpenStreetMap's outlines' centres (osm-isfahan: 19.5 × 34.6 m each, 21.3 m apart along 123°; the imagery shows the same narrow gaps, twz-has), the doors toward the taxiways that reach the row from the south-west (osm-isfahan); at Mehrabad four buildings of a shelter's size tagged hangar, two back-to-back pairs (osm-mehrabad; that they are hardened shelters, and which way the doors face, inferred); at Tabriz and Nojeh no outline was found: a row of four 21.3 m apart as Isfahan's, 450 m beside the middle of the main runway (OurAirports runways.csv: Tabriz 12L/30R, Nojeh 13R/31L), the doors toward it (inferred). The target's own lat, lon is its first shelter (the GPS bombs' aim). The set comes in the war after the launchers and command, before production (inferred from §3's list and Mehrabad's date, day 8); it is no goal of the war (not in `goals`)"

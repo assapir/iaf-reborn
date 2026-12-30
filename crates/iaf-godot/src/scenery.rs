@@ -12,7 +12,7 @@ use godot::classes::mesh::ArrayType;
 use godot::prelude::*;
 use iaf_avionics::Vec3;
 use iaf_avionics::scenery::base_buildings::{self, Site};
-use iaf_avionics::scenery::{self, Cell, Colours, Mesh, Model, Scenery};
+use iaf_avionics::scenery::{self, Cell, Clearing, Colours, Mesh, Model, Scenery};
 
 use crate::heights::FIELD;
 use crate::world::vec3;
@@ -163,6 +163,16 @@ impl IafScenery {
         let Some(cell) = std::fs::read(path.to_string()).ok().and_then(|d| Cell::decode(&d)) else { return false };
         SCENERY.write().unwrap().insert(i, j, cell);
         true
+    }
+
+    /// Keeps rectangles of the ground free of the scenery's buildings and trees until the next call (none: `[]`), for a
+    /// mission's own buildings (modern-iaf/flight/range.gd). `rows`: 5 numbers each: world X, Y of the middle, grid
+    /// heading (degrees), width across it and length along it (m). Set before the cells there are drawn.
+    #[func]
+    fn set_clearings(rows: PackedFloat64Array) {
+        let c = rows.as_slice().as_chunks::<5>().0.iter();
+        let c = c.map(|r| Clearing { at: [r[0], r[1]], heading: r[2], half: [r[3] / 2.0, r[4] / 2.0] }).collect();
+        SCENERY.write().unwrap().set_clearings(c);
     }
 
     #[func]

@@ -940,7 +940,7 @@ mod tests {
         ),
         (
             "sim-terrain-iran",
-            0x4247edee40540afe,
+            0x50c46c8c653be457,
             &[
                 "crates/iaf-tools/src/sim_terrain/iran.rs",
                 "crates/iaf-tools/src/sim_terrain.rs",
@@ -961,7 +961,7 @@ mod tests {
         ),
         (
             "sim-airbases",
-            0x614c2b6f2bd72a56,
+            0xc070552ba03d0a3f,
             &[
                 "crates/iaf-tools/src/sim_bases.rs",
                 "crates/iaf-tools/src/sim_coast.rs",
@@ -976,7 +976,7 @@ mod tests {
         ),
         (
             "sim-scenery",
-            0x66543b90f9b2c042,
+            0x608610ecfd1b2dff,
             &[
                 "crates/iaf-tools/src/sim_scenery.rs",
                 "crates/iaf-tools/src/scenery.rs",
