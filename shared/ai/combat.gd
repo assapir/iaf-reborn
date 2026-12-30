@@ -53,6 +53,8 @@ const GUN_MIN := 328.1
 ## quantity W+0xe8 (clamped by FUN_004562f0) of ticks: one round at once, then one per tick (FUN_0045a540 →
 ## FUN_00456d40, W+0xe4 − 1 on every tick, also when no round is free); at 0 it ends (FUN_00457b40, W+0xac = 0).
 const GUN_PERIOD := 0.2
+## Ours: the bay doors of an AI jet stand open this long after a bay release (0.47 s to open, 0.5 s to shut, a ripple).
+const BAY_OPEN_S := 2.0
 ## The decoy actions' busy time (310 / 320: 4.0 s, 0x600920).
 const DECOY_BUSY := 4.0
 ## Modern IAF's muzzle flash of a ground gun: its place on the ZSU-23-4's model (m; the barrels end at z −3.36, and
@@ -145,6 +147,8 @@ class Unit:
 	var ripple_next := INF
 	var ripple_target: Dictionary = {}
 	var ripple_line: Array = []
+	var ripple_points: Array = []  # ours: a GPS salvo's own aim points, one a store in turn (ai_flights.gd)
+	var internal := ""  # ours: the bay stations' letters (descriptor internal_stations)
 	var fire_sound: Node = null  # the looping SFX_ENTITY_FIRED_WEAPON while the unit keeps firing
 	var fire_sound_until := -INF
 	var flash: Node3D = null  # the gun's muzzle flash (Modern IAF, `_muzzle`), shown until flash_until
@@ -266,6 +270,7 @@ func _setup_aircraft(ent: Dictionary, obj: Dictionary, db, now: float, given: Ar
 	var desc: Dictionary = Stores.with_cft(
 		AircraftModel.load_descriptor(String(ent.pilot.plane)), ai.wears_cft(ent.pilot)
 	)
+	u.internal = String(desc.get("internal_stations", ""))
 	u.stores.setup(load, db, desc, PlayerWeapons._pilon_of, int(ent.type_code))
 	_push_stores(u)
 	# Modern IAF: its external tanks are full at the start, as the player's (player_weapons.gd); a jet handed over keeps
@@ -803,6 +808,11 @@ func _ripple_tick(u: Unit) -> void:
 			"IafBomb", "ripple_line", p, qty, float(u.ripple.interval()), hdg, host.mission_ground
 		)
 	var aim: Vector3 = u.ripple_line[u.ripple.index(u.ripple_left)]
+	if not u.ripple_points.is_empty():
+		aim = u.ripple_points[(qty - u.ripple_left) % u.ripple_points.size()]
+	# Ours: a bay release opens the doors to the radars for a moment, as the player's (air_defence.gd jets).
+	if u.cur < Stores.LETTERS.length() and Stores.LETTERS[u.cur] in u.internal:
+		u.ent.bays_until = ai.runtime.now + BAY_OPEN_S
 	_spent(u, u.cur)
 	host.weapons.release_store(u.w, o.pos, o.vel, aim, u.ent)
 	u.ripple_left -= 1

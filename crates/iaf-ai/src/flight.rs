@@ -14,6 +14,7 @@ use crate::sort;
 use crate::strike::{self, Phase, Strike};
 use crate::wingman;
 use iaf_avionics::ecm::{self, Shot};
+use iaf_avionics::gps::Kit;
 use iaf_avionics::radar::{look_down, sigma};
 use iaf_flight::Vec3;
 use iaf_flight::airbase::Airbase;
@@ -1286,6 +1287,13 @@ impl Flight {
     pub fn ground_weapon(&mut self, number: u8, guided: Option<bool>) {
         if let Some(i) = self.index(number) {
             self.members[i].strike.weapon = guided;
+        }
+    }
+
+    /// Jet `number`'s GPS bomb's guidance kit (the host's, with [`Flight::ground_weapon`]); None: no GPS bomb.
+    pub fn ground_kit(&mut self, number: u8, kit: Option<Kit>) {
+        if let Some(i) = self.index(number) {
+            self.members[i].strike.kit = kit;
         }
     }
 

@@ -32,6 +32,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   have a control tower, each shaped after photos of its own, at an invented place. The ZSU-23-4 and the AI jets' guns
   show a muzzle flash. A hit on water throws up a column of water that falls back, with spray and foam. Test:
   `test_gunfire_water.gd`. Open: the ground crew; the towers of Ramon and Nevatim are plain shapes.
+- **Campaign strike days ([campaign-plan.md](campaign-plan.md) §7.1; [../../docs/ai.md](../../docs/ai.md) §8.10, §15.1):**
+  a SAM site without its track radar or launchers is out until repaired and stands with its wrecks; its missiles lose
+  their guidance with the radar. The Adirs release GBU-39s from 10,500 m at their own range, one aim point each; a
+  strike near a battery that can fire hears "vector, target" or "vector, home plate" at a decision point 220 km short.
+  Open: wingmen beaming a missile do not yet leave low and wait for their lead (needs the ground watch of
+  wt/fight-ground).
 - **The S-300 and the Tor launch straight up (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §15.1,
   [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.7):** the missile turns over a few hundred metres up and
   reaches a jet over the whole published range, 3–200 km and 1.5–12 km. The crew waits for the salvo's time to the

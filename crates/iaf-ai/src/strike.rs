@@ -15,6 +15,7 @@
 //! what the AI stores' steered fall corrects.
 
 use iaf_avionics::bombs::fall_time;
+use iaf_avionics::gps::Kit;
 use iaf_avionics::master::{Master, Modes};
 use iaf_avionics::release::release_allowed;
 use iaf_flight::Vec3;
@@ -138,6 +139,8 @@ pub struct Strike {
     /// The host's, each frame: its air-to-ground weapon left, Some(true) a guided bomb, Some(false) a bomb or rockets,
     /// None nothing.
     pub weapon: Option<bool>,
+    /// The host's: that weapon's guidance kit, a GPS bomb's (it leaves at the bomb's own range), None else.
+    pub kit: Option<Kit>,
     /// The flight's ground target this decision (the host's; None: gone).
     pub target: Option<Bogey>,
     /// Its run starts at this time (s).
@@ -161,7 +164,7 @@ pub struct Strike {
 impl Strike {
     /// No attack (its weapon kept: the host's).
     pub fn clear(&mut self) {
-        *self = Strike { weapon: self.weapon, ..Strike::default() };
+        *self = Strike { weapon: self.weapon, kit: self.kit, ..Strike::default() };
     }
 }
 
@@ -266,8 +269,16 @@ pub(crate) fn fly(m: &mut Member) -> Status {
         let call = m.strike.released.then_some("done");
         return end(m, call);
     };
+    // A GPS bomb in range from where the jet is (its slot, the stand-off) leaves at once: no turn to wait for, no
+    // trail; the flight releases together and turns away with its lead.
+    let allowed = release_allowed(load_factor(&m.v), (m.v.att.roll as f64).to_degrees());
+    let in_range = allowed && m.strike.kit.is_some_and(|k| k.lar(m.v.pos, m.v.vel, t.pos).in_range);
     let s = &mut m.strike;
     match s.phase {
+        Phase::Wait if in_range && s.weapon == Some(true) => {
+            (s.phase, s.since, s.diving, s.low, s.profile) = (Phase::Run, now, false, m.low, Profile::Level);
+            m.calls.push("in");
+        }
         // (The flight lead on its own run: the Hold where it is; its slot would take it down the lead's dive.)
         Phase::Wait if now < s.turn && m.lead_striking => {
             m.order.mode = Some(HOLD);
@@ -342,7 +353,12 @@ fn run(m: &mut Member, t: &Bogey, agl: f64) -> Status {
     if s.profile == Profile::Level {
         let track = Vec3::new(v[0], v[1], 0.0).try_normalize().unwrap_or(dir);
         let along = miss.dot(track);
-        m.order.release = allowed && (0.0..PAST_M).contains(&along) && (miss - track * along).length() < ACROSS_M;
+        m.order.release = allowed
+            && match s.kit {
+                // A GPS bomb: at its own range (`Kit::lar`), well before the free fall's point.
+                Some(k) => k.lar(p, v, t.pos).in_range,
+                None => (0.0..PAST_M).contains(&along) && (miss - track * along).length() < ACROSS_M,
+            };
         return level(m, LEVEL_AGL);
     }
     if s.diving && agl < DIVE_FLOOR_AGL {

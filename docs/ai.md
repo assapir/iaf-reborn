@@ -1102,6 +1102,12 @@ The user, 22 Nov 2026: "We don't have bomb release yet? So this is missing in ai
 wingman" (modern-iaf/docs/ai-plan.md F15, K15). Our wingmen and the enemy fighters attack a ground target
 (`crates/iaf-ai/src/strike.rs`); the 1998 game sets none of it. Every figure is inferred unless it says otherwise.
 
+- **GPS bombs** leave at the bomb's own range (`gps::Kit::lar`; the host passes the pylon's kit,
+  `IafAi.set_ground_kit`). A jet in range when ordered releases at once from where it flies, its slot: no turn to wait
+  for and no trail of runs, then "done" and back to the slot, so the flight turns away with its lead. On a site the
+  mission sends the flight against (`sim.range.aim`), each bomb takes its own part in turn: the track radar, the
+  launchers, the search radar (`Site::aim_order`, `range.gd aim_points`); the player's GPS bombs without a briefing
+  pick take the same list. A bay release leaves the jet's doors open to the radars for 2 s (§15.2).
 - **The orders.** The lead's "engage my target" (the radio menu, record 47; record 99, Alt + E, to Kidon 1-2) on a
   ground target: `ai_flights.gd engage_target` engages the radar's locked aircraft, else attacks the player's ground
   target, picked by `strike::pick` (`IafAi.pick_ground`) among the hostile ground units alive the host lists: the
@@ -1682,7 +1688,10 @@ once. A track lost (the target gone, out of reach or masked) frees its channel.
   march order at once (a dev hook). A single site moves whole (inferred from §11-119's one third), its layout kept, each vehicle facing its course;
   a destroyed part stays where it is.
 - **Parts destroyed** (a part hit fatally, state 3 or more): no search radar, no search; no track radar, no
-  engagement; a launcher's rounds go with it. With no rounds left the site drops its tracks once its missiles have
+  engagement, and a radar-guided missile in the air flies on unguided (`Site::guides`; guided from the ground,
+  modern-iaf/docs/threats.md §7; a track merely lost does not end its guidance); a launcher's rounds go with it. A
+  site without its track radar or its launchers is **out** (`Site::out`): a campaign keeps it so until repaired
+  (modern-iaf/docs/campaign-plan.md §7.1). With no rounds left the site drops its tracks once its missiles have
   ended, and moves on after the quiet time.
 - **The Tor's duty limits:** 10 min radiating forces 10 min off; after three engagements (salvos fired, whatever
   became of the target) an hour off, in which a cued target in reach switches it on once for one minute (its salvos
@@ -2823,6 +2832,10 @@ BRAA relative to the specified FRIENDLY aircraft"[^brevity]), since the sim has 
 | Vector to target | VECTOR: "Alter heading to indicated" | "Kidon 1, vector 040, 25 miles, target.": Scramble's task target (its nearest, as the task call), else the nearest hostile group; none: clean |
 | Vector home | HOME PLATE: "Home airfield or ship" | "Kidon 1, vector 220, 60 miles, home plate.": the flight's home base |
 | Vector to tanker | | "Kidon 1, vector 130, 40 miles, tanker.": the nearest friendly tanker (§25: an entity marked `tanker`); with none on the flight the line is off: "No tanker in the air". Also said unasked, once, on a campaign day (`awacs::TankerCue`): the player is on the way home, 100 km short of the tanker or nearer home, and its fuel does not cover the way home at the leg's own fuel per kilometre with 800 kg left; never while the tanker has the jet in its queue |
+
+On a campaign strike near a site that could fire in the morning, the controller also says "vector ..., target" (the
+site is out: go in) or "vector ..., home plate" (it can still fire: go home) unasked, once, at the decision point
+(`iaf_campaign::decision`, modern-iaf/docs/campaign-plan.md §7.1).
 | Check in | a plain-language call: the pilot joins the controller's net | "Kidon 1, radar contact.": the pilot joins the controller's net (a training lesson grades it first of the requests, modern-iaf/docs/training.md §16.9) |
 | Judy | JUDY: "Aircrew has taken control of the intercept and only requires situation awareness information"[^brevity] | "Kidon 1, copy.": the hand-off of the intercept to the pilot; never refused but with the Eitam lost |
 
