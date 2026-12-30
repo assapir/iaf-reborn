@@ -39,6 +39,8 @@ When the game's data is not built, the card says so under its facts, names a set
 
 The view stays as you left it when you pick another jet.
 
+On the first start after an install or an update, a still picture of the jet stands here for a few minutes, with this line under it: #scr-text("loading_slow") You can use every screen meanwhile. When the jet itself takes the picture's place, the line goes and you can turn the view. A slow first flight has the same cause (@loading-slow).
+
 === Moving between screens <main-menu-moving>
 
 #idx("Back")#idx("Breadcrumbs")

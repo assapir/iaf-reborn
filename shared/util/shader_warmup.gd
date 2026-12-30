@@ -271,6 +271,11 @@ static func ready() -> bool:
 	return _over
 
 
+## Whether its compiles are queued or run: a quit then waits for them (Godot ends every compile it queued).
+static func under_way() -> bool:
+	return _node != null and not _over
+
+
 static func _key() -> String:
 	var ro: GDScript = load(RENDER_OPTIONS)
 	var n := 0

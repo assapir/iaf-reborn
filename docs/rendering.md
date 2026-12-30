@@ -506,7 +506,10 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   0.1 s after a jet first drew in the Hangar with nothing in the driver's cache hung (2026-12-31, Godot 4.8: 3 of 12
   quits as a jet first drew). `Settings._exit_tree` therefore ends with one low-priority task of its own and waits for
   it: they run in order, so when it has run none is left in the queue. After it: 0 of 20 quits hung, 12 of them as a
-  jet first drew, 8 in a cold warm-up. A quit in the warm-up can still take several seconds: Godot ends its compiles first.
+  jet first drew, 8 in a cold warm-up. A quit in the warm-up can still take 3–13 s
+  (2026-12-31, Iris Xe laptop, cold): Godot ends every compile it has queued, and a script cannot take one back. The
+  longest is just after the warm-up's 16-pixel view, which queues the motion-vector variants of every shader at once.
+  Modern IAF minimises its window for that time (`sim_settings.gd quit`).
 
   Audit of every pool task and thread in `shared/`, `iaf-reborn/` and `modern-iaf/`, 2026-11-09. Each call site keeps
   its task id, and the waiter on the quit path waits for every id it kept:
@@ -524,7 +527,7 @@ They parse on low-priority pool tasks, which leave the decode tasks and the menu
   | `shared/terrain/base_furniture.gd` | a parked jet, a size of shelter, the fence | `BaseFurniture.finish_jets` from `Settings`' quit path |
   | `shared/terrain/airbases.gd` | the nearest base's mask, one at a time | `Airbases.finish_mask` from `Settings`' quit path |
   | `shared/util/shader_warmup.gd` (two sites) | the marks that show the queued compiles are done, one per processor, and a step's drain | `ShaderWarmup.finish` from `Settings`' quit path |
-  | `modern-iaf/menu/briefing_map.gd` | the briefing map's tile decodes, up to `TILE_JOBS` | its `_exit_tree` |
+  | `modern-iaf/menu/briefing_map.gd` | the briefing map's tile decodes, up to `TILE_JOBS` | its `_exit_tree` → `Settings.leave_tasks`, waited for on `Settings`' quit path |
 
   Two gaps were closed on 2026-11-09. The preload terrain's `prepare()` had no waiter: a quit from the mission
   screens while it ran left it running. A parse ahead dropped twice for the same file while still running
@@ -926,7 +929,7 @@ beside the eight threads that compile:
 
 | the longest frame | before | after |
 |---|---|---|
-| the first mission page | 1.7–2.4 s (3.9 s in an earlier run) | 0.9–1.1 s |
+| the first mission page | 1.7–2.4 s (3.9 s in an earlier run) | 0.8–1.9 s |
 | leaving it for the Hangar or Arming | 5.5–8.5 s | under 0.45 s |
 
 What is left is the page's own building (0.5–0.6 s), the map (0.2–0.3 s) and the preload's start. Less needs the map
@@ -954,8 +957,9 @@ times a page), the briefing asks for the runway's heading without making the map
 apart from its roads, which every tile that came in drew again.
 
 Left: the briefing map zoomed out to the whole theatre draws so many roads that Godot runs out of canvas buffers
-("Element limit reached", also before this change); the first page after the launch; the first briefing of a run (above); one frame of
-1.8 s that waited in drawing on the Arming page, cold (one of three runs, its cause not found); the warm-up's own frames of 0.3–0.4 s, cold (its view, its end). Not
+("Element limit reached", also before this change); the first page after the launch; the first briefing of a run (above); the jet and
+its stores built in one frame as they come in on the Arming page, 0.5–0.6 s; one frame of 1.8 s that waited in drawing
+on that page, cold (one run; not seen again in six more, three opened in the warm-up and three after it, so its cause is open); the warm-up's own frames of 0.3–0.4 s, cold (its view, its end). Not
 measured: the Mac, where Metal compiles the pipelines.
 
 **The motion-vector shaders and the pipelines in the menus** (2026-12-14; the Mac's telemetry had a 95 s load of

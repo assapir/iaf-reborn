@@ -205,6 +205,9 @@ func quit() -> void:
 	var scene := get_tree().current_scene
 	if scene != null and scene.has_method("close_if_lost"):
 		scene.close_if_lost()
+	# Godot first ends the warm-up's queued compiles, 3-13 s on a first start: the window goes at once, not frozen.
+	if load("res://shared/util/shader_warmup.gd").under_way():
+		get_window().mode = Window.MODE_MINIMIZED
 	await super()
 
 

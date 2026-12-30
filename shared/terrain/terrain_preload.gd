@@ -341,6 +341,7 @@ static func stop(drop_models := true) -> void:
 		if _alive():
 			_terrain.queue_free()
 			_focus.queue_free()
+		_free_dropped()  # the flight has no menu frames: one dropped just before Fly would stay in memory
 	_terrain = null
 	_focus = null
 	_target = Vector3(INF, INF, INF)
