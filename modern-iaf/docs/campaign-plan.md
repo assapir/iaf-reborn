@@ -41,7 +41,8 @@ proposal.
   be full blown dynamic" (5 Dec 2026): Epic Fury first, day by day; the near-future campaign second, in real time
   (§12); its story is "not important yet" (§1).
 - Syria and Gaza: "For now, remove Gaza and Syria from public screens, just wrote 'coming soon'" (5 Dec 2026): they
-  stay in the internal plan only; their slots on the screens say "Coming soon" / "בקרוב".
+  stay in the internal plan only, with no card on the screens (29 Dec 2026: no card without a
+  title).
 
 **The role**
 - Flight lead (5 Dec 2026): the campaign plans the ATO; the player picks the four-ship to lead and its loadout.
@@ -320,8 +321,8 @@ content yet shows the existing "Coming soon" / "בקרוב" card.
 |---|---|---|---|
 | Epic Fury (שאגת הארי) | day by day | Iran | designed here |
 | the near-future campaign | real time | open | second, after Epic Fury (§1); direction in §12; story open |
-| Syria 2025 | open ("not important yet", 6 Dec 2026) | Syria, inside today's terrain box | internal only; "Coming soon" on the screens (§1); not started |
-| Gaza | open ("not important yet") | Gaza, inside today's terrain box | "maybe" (the user); internal only; "Coming soon" on the screens (§1); not started |
+| Syria 2025 | open ("not important yet", 6 Dec 2026) | Syria, inside today's terrain box | internal only, no card (§1); not started |
+| Gaza | open ("not important yet") | Gaza, inside today's terrain box | "maybe" (the user); internal only, no card (§1); not started |
 
 **Several campaigns in progress** (the user, 6 December 2026: "yes, but not on the same kind"). The saved war is one
 row per pilot and campaign (§9.2), so a pilot can have Epic Fury on day 12 and Syria 2025 on day 3 at once, and each
@@ -865,10 +866,10 @@ review page. The day's results (§11.4) is mocked the same way and approved: App
   ("Iran · Day by day"), and at the foot the player's state: "Not started", "Day 4 of 40" with the Training card's bar
   (the days gone of the war's length), "Won" or "Lost". A campaign without content is greyed with "Coming
   soon" / "בקרוב" (the existing pattern; the user, 6 Dec 2026: "not יגיע בהמשך but like the other בקרוב, also in
-  english - use the same term"). Every unbuilt slot, the Near future card included, shows this one badge.
+  english - use the same term"). The Near future card shows it.
 - **Syria 2025 and Gaza stay off the screen** (the user, 5 Dec 2026: "For now, remove Gaza and Syria from public
-  screens, just wrote 'coming soon'"). Cards 03 and 04 show only their number and a "Coming soon" / "בקרוב" badge, greyed,
-  with no title and no theatre line. Both campaigns stay in the internal plan (§5) until the user says otherwise.
+  screens"). They have no card: the row keeps the Missions screen's four columns, and the columns after the last
+  campaign are clear. Both campaigns stay in the internal plan (§5) until the user says otherwise.
 - **The campaign panel** under the cards, for the focused card: the day and the date; the goals' progress,
   each a bar; the losses as counts (jets, crews) and the home front's damage. A campaign not started shows its length.
 - **The campaign's description** on the panel, under the day or the length: a general story line of two sentences,
@@ -947,7 +948,7 @@ Approved with the mocks (A165, the user, 6 December 2026: "A165 approved"):
 2. The card's bar shows the days gone of the war's length; the goals are on the panel.
 3. Start over and Continue in the footer.
 4. The near-future card's title "Near future" / "עתיד קרוב" until its story exists.
-5. Syria and Gaza: no name on any screen, an empty "Coming soon" slot each (the user, 5 December 2026).
+5. Syria and Gaza: no name and no card on any screen (the user, 5 and 29 December 2026).
 6. The day's map: a route sketch in the side panel.
 7. TOT on the Hebrew screen is זמ"מ.
 8. The picked flight renumbered Kidon 1 at each pick.

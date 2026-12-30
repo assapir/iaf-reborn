@@ -11,8 +11,8 @@ const Look := preload("res://menu/look.gd")
 const BriefingPage := preload("res://menu/briefing_page.gd")
 const GOALS := ["air_defence", "launchers", "command", "production"]
 const STOCKS := ["arrow", "davids_sling", "iron_dome"]
-## The Campaign screen's card slots (the Missions screen's four columns): the records', then empty "Coming soon" slots.
-const SLOTS := 4
+## The Campaign screen's columns (the Missions screen's four): a card per record from the first, the rest left clear.
+const COLUMNS := 4
 
 ## The campaign open (its record id).
 static var id := "epic_fury"
@@ -177,8 +177,8 @@ static func page(fe: Control) -> void:
 	var cards: Array = campaigns()
 	var focus: Button = null
 	var cur := {}
-	for i in SLOTS:
-		var c: Dictionary = cards[i] if i < cards.size() else {}
+	for i in cards.size():
+		var c: Dictionary = cards[i]
 		var st = c.get("state")
 		var on: bool = bool(c.get("content", false))
 		var foot := ""
@@ -190,7 +190,7 @@ static func page(fe: Control) -> void:
 			else:
 				foot = fe.s("cmp_" + str(st.status))
 		var b: Button = fe._section_card(row, i + 1, fe.tr_label(c.get("title", {})), progress, foot)
-		b.name = "Campaign_" + str(c.get("id", "slot%d" % (i + 1)))
+		b.name = "Campaign_" + str(c.id)
 		b.custom_minimum_size.y = 300
 		var cv: VBoxContainer = b.get_child(0).get_child(0)
 		var kind: String = fe.s("cmp_type_" + str(c.get("type", ""))) if c.has("type") else ""
@@ -218,6 +218,10 @@ static func page(fe: Control) -> void:
 		if c.id == id or focus == null:
 			focus = b
 			cur = c
+	for i in range(cards.size(), COLUMNS):
+		var clear := Control.new()  # keeps the cards at a column's width
+		clear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(clear)
 	if cur.is_empty():
 		var back: Button = fe.back_button()
 		fe._footer("", [], false, [back])

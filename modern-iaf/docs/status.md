@@ -593,7 +593,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   `modern-iaf/tests/_air_defence_bench_shot.gd`.
 - **The campaign screens and the war by numbers (2026-12-07, the user: "3. ok"; [campaign-plan.md](campaign-plan.md)
   §11, §17 phases 1–2; [front-end.md](front-end.md) §2.3):** the Missions screen's Campaign card opens the Campaign
-  screen (Epic Fury, Near future and two slots "Coming soon"; the panel with the day, the goals, the losses and the
+  screen (Epic Fury, and Near future "Coming soon"; the panel with the day, the goals, the losses and the
   home front; Start over, Start or Continue), the day (the ATO's packages, the pick marked by the pilot's initials and
   renumbered Kidon 1, pairs and the tanker dimmed, the side panel with the route sketch, Briefing and Fly) and the day's
   results (each target's result, the enemy's day, our losses, the home front and the intercept stocks). Without the
@@ -1552,8 +1552,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [../../docs/aircraft-models.md](../../docs/aircraft-models.md) §5.1); the Hangar and the Loadout screen hang it by its
   top from the chin station, as the flight does, under the model's right chin pylon (FlightGear's, 0.69 m right).
   Pods part 1, step B (2026-11-17): the chin stations 5R (the Litening) and 5L (the engine's 13th station, pylon J),
-  the LANTIRN navigation pod (AN/AAQ-13) on the Sufa's 5L and the Pathfinder on the Barak's, carried, drawn (their
-  own model, `lantirn.glb`), weighed and kept by the jettisons, on the SMS inventory under 5R (weapons.md §7.3;
+  the LANTIRN navigation pod (AN/AAQ-13) on the Sufa's 5L and the Pathfinder on the Barak's, carried, drawn (`lantirn.glb`
+  and `pathfinder.glb`), weighed and kept by the jettisons, on the SMS inventory under 5R (weapons.md §7.3;
   `modern-iaf/tests/test_sim_chin_pods.gd`); a load with a laser bomb and no pod is not saved as a preset, and the
   Loadout screen's line is one short line, the front end's Hebrew saying פוד. Pods part 2 (2026-11-19, weapons.md
   §7.4): the navigation pod's FLIR picture on the HUD (both F-16s: warm-up, STBY / OPER, WHOT / BHOT, gain, level,
@@ -2504,7 +2504,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [research/f15baz.md](research/f15baz.md) §10 for the flight manual's facts) and its 3D cockpit (§3.3 there), its displays and avionics (§11 there) and its exterior (§6
   there), its course, Scramble start and campaign flights (§8.1 there); an AI-flown Baz flies the F-15I's entry. Its stations,
   loads and ready loads are in ([research/f15baz.md](research/f15baz.md) §2.3; `test_sim_baz_stores.gd`,
-  `loadout::tests::baz_*`). The Python 4 is drawn as the Python 5 and the EL/L-8222 as an ALQ-131. Open: the take-off
+  `loadout::tests::baz_*`). The Python 4 and the EL/L-8222 have their own models
+  ([../../docs/aircraft-models.md](../../docs/aircraft-models.md) §5.6). Open: the take-off
   run with the conformal tanks is 20 % short of the TO's ([flight-model.md](flight-model.md) §9.27);
   whether the IAF's jets have the overload warning system, their chaff and flare counts, and a first-hand source for
   their F100-PW-220 engines. Tel Nof's

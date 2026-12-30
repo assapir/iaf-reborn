@@ -13,7 +13,19 @@ extends SceneTree
 const SIZE := Vector2i(196, 120)
 ## The close-ups' stores (ours and the new FlightGear-derived ones).
 const CLOSEUPS := [
-	"pyth5", "gbu39", "bru61", "gbu32", "gbu31v3", "popeye", "spice1000", "spice2000", "spikenlos", "gbu28"
+	"pyth5",
+	"gbu39",
+	"bru61",
+	"gbu32",
+	"gbu31v3",
+	"popeye",
+	"spice1000",
+	"spice2000",
+	"spikenlos",
+	"gbu28",
+	"pyth4",
+	"ell8222",
+	"pathfinder"
 ]
 ## icon -> [model (res:// detailed store, or a path under converted/objects), length on the icon (share of its width)].
 const ICONS := {

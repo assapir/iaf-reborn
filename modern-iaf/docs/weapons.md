@@ -363,7 +363,7 @@ navigation pod beneath its intake[^iaf-f16i], the F-16's navigation pod hangs on
 | store | record | weight | drag index | station | model |
 |---|---|---|---|---|---|
 | LANTIRN navigation pod, AN/AAQ-13 (SMS name `NVP`, inferred) | `lantirn-nav.json`, kind `pod` | 204.6 kg[^w-lantirn] | 3.9 (0.305 m across[^w-lantirn]; the tanks' rule, inferred) | the Sufa's 10 (5L) | `lantirn.glb`: FlightGear's AN-AAQ-13 at the real 1.99 m[^w-lantirn] |
-| Pathfinder, AN/AAQ-20 (SMS name `PATH`, inferred) | `pathfinder.json`, kind `pod` | 84 kg[^fi-pathfinder] | 3.9 (the AN/AAQ-13's, inferred) | the Barak's 10 (5L) | the same `lantirn.glb` (inferred: no public drawing of its own shape; 198 cm[^fi-pathfinder], 1 cm shorter) |
+| Pathfinder, AN/AAQ-20 (SMS name `PATH`, inferred) | `pathfinder.json`, kind `pod` | 84 kg[^fi-pathfinder] | 3.9 (the AN/AAQ-13's, inferred) | the Barak's 10 (5L) | `pathfinder.glb`, ours (198 cm by 24.8 cm[^fi-pathfinder]) |
 
 - **The station.** The engine's nine pylons A..I were all in use, so the left chin hardpoint is a 13th station:
   index 12, pylon letter J, frame `StationJ`, after the gun (9), chaff (10) and flares (11), so the 1998 game's indexes

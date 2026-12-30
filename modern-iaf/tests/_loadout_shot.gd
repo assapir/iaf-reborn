@@ -10,8 +10,9 @@
 # store drawn: two GBU-38 on a BRU-57/A on the Sufa's 3 / 7 and three Mk 82 on a TER-9/A on 4 / 6, four GBU-39 on a
 # BRU-61 in the Adir's bays 4 / 8, each callout's "×n" badge), at SHOT_SIZE (default 1920x1080; the file names then
 # end _<width>). First f16i_<lang>_need.png and _need_briefing.png (two GBU-12 and no pod: the line saying what to
-# add, Fly off), then <jet>_<lang>_pods.png (the Sufa and the Barak with both chin pods) and _tanks.png (both pods,
-# the 600 US gal tanks on 4 / 6 and the 300 US gal tank on the centreline, shown as 5); SHOT_ONLY=need stops there.
+# add, Fly off), then <jet>_<lang>_pods.png (the Sufa and the Barak with both chin pods, the Baz with
+# the EL/L-8222 and Python 4s) and _tanks.png (both pods, the 600 US gal tanks on 4 / 6 and the 300 US gal tank on the
+# centreline, shown as 5); SHOT_ONLY=need stops there.
 extends "res://../tests/godot/base.gd"
 
 ## jet → [the store dragged, its station, a store its target refuses, that station, the heavy loadout, the lowered
@@ -82,6 +83,13 @@ func run() -> void:
 			await _save("%s_%s_tanks" % [jet[0], lang])
 			IafPilotLog.set_loadout(db, s.pilot(), jet[0], "")
 		IafPilotLog.set_loadout(db, s.pilot(), "f16i", "")
+		# The Baz's own stores: the Python 4 on 1 / 9, the EL/L-8222 on 4 under the conformal tank.
+		var baz := ProjectSettings.globalize_path("res://data/db/units/f15c.json")
+		var own: String = IafBriefing.put(baz, IafBriefing.put(baz, "", 0, "cft", false), 4, "ell-8222", false)
+		IafPilotLog.set_loadout(db, s.pilot(), "f15c", IafBriefing.put(baz, own, 1, "python-4", true))
+		await _open("f15c")
+		await _save("f15c_%s_pods" % lang)
+		IafPilotLog.set_loadout(db, s.pilot(), "f15c", "")
 		if OS.get_environment("SHOT_ONLY") == "need":
 			continue
 		await _cases(db, lang)
@@ -152,8 +160,8 @@ func _cases(db: String, lang: String) -> void:
 func _open(jet: String) -> void:
 	var s := settings()
 	s.sim_jet = jet
-	# The take-off; the Ra'am has none: its Scramble start (the Scramble screen's Loadout).
-	fe.show_page("free" if jet == "f15i" else "mission")
+	# The take-off; the F-15s have none: their Scramble start (the Scramble screen's Loadout).
+	fe.show_page("free" if jet in ["f15i", "f15c"] else "mission")
 	fe.mission_i = fe.missions.map(func(x): return str(x.get("id", "")).ends_with("_takeoff")).find(true)
 	fe.mission_i = maxi(fe.mission_i, 0)
 	await frames(2)  # the briefing's deferred map aim runs before its screen goes

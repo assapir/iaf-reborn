@@ -416,6 +416,7 @@ Model License:
 * the repository's licence (LICENSE)
 """
 
-args = sys.argv[sys.argv.index("--") + 1:]
-for n in args[1:] or MODELS:
-    export(n, args[0])
+if __name__ == "__main__":  # tools/stores/own_stores.py builds with Part
+    args = sys.argv[sys.argv.index("--") + 1:]
+    for n in args[1:] or MODELS:
+        export(n, args[0])

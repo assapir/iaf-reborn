@@ -611,7 +611,7 @@ authors and changes in `SOURCES.md` there). They show on every jet that carries 
 | ECM | AN/ALQ-131 | 1 284 |
 | FLIR | AN/AAQ-13 (LANTIRN) | 938 |
 | Litening (Modern IAF's targeting pod, `weapons/sufa/litening_m.gltf`) | AN/AAQ-28 (Litening AT) at the real 2.20 m by 0.406 m, on the FLIR pod's place | 2 059 |
-| LANTIRN navigation pod and Pathfinder (Modern IAF's, `weapons/sufa/lantirn_m.gltf`, `lantirn.glb`) | AN/AAQ-13 at the real 1.99 m (the Pathfinder's own shape not found: the same, inferred), on the FLIR pod's place | 938 |
+| LANTIRN navigation pod (Modern IAF's, `weapons/sufa/lantirn_m.gltf`, `lantirn.glb`) | AN/AAQ-13 at the real 1.99 m, on the FLIR pod's place | 938 |
 | AIM-9X (the Sufa's, ours) | AIM-9X | 7 766 |
 | GBU-31, BLU109 (the Sufa's) | GBU-31 | 2 944 |
 | GBU-38 (the Sufa's) | GBU-54 (the laser JDAM: a GBU-38 with a laser nose) | 3 208 |
@@ -669,7 +669,7 @@ models keep FlightGear's proportions: their fins differ in span from the origina
   ≈ 3 ms each): ≈ 3 MB of video memory for the first 16, against ≈ 23 MB uncompressed.
 - Cost (estimated, not measured): an F-16 with nine detailed stores draws ≈ 20–35 k more triangles close up, a few
   thousand at a distance (the LODs) and the original's few hundred beyond 800 m; one draw per store and texture as
-  before. Files: 4.9 MB in the repo (41 models; the five Soviet ones 0.65 MB, ours of §5.6 0.44 MB).
+  before. Files: 5.2 MB in the repo (47 models; the five Soviet ones 0.65 MB, ours of §5.6 0.6 MB).
 
 ### 5.3 Rebuilding the stores
 
@@ -723,6 +723,16 @@ its original's length (4.69 m, the real one 4.82 m).
 | `gbu28` | the GBU-28 at its real 5.82 m (the MK-84's scale, on the MK-84L it stands in for): a slim grey Paveway III guidance section with a small dome and four canards (X), a long taper onto the olive BLU-113 body (368 mm) with a yellow band, a grey tail cone with four broad wings (X), two lugs; measured on the USAF photo of an F-15E releasing one | the wings' span is open (by eye); no stencils; wings shown open, as released |
 | `popeye` | glass dome (dark, the real one gold-tinted), small fins (X) behind the nose, long-chord swept tail fins (X), yellow band | no datalink pod or fairings; the original's length |
 | `spice1000`, `spice2000`, `spikenlos` | SPICE kits on the Mk 83 / Mk 84 (canards, mid-body strakes on the 2000, folded wings under the 1000, tail fins); Spike NLOS with its dark dome and long pop-out wings | `spice1000`: the `SPICE1` record's (weapons.md §13), its wings folded also after the release; `spice2000`: the `SPICE2` record's (Modern IAF's F-16s on stations 3 / 7 and 4 / 6, `modern-iaf/data/db/units/f16i.json`); `spikenlos`: no record uses it (real-weapons.md §1.8); lengths inferred from photos (open) |
+
+Modern IAF's Python 4, EL/L-8222 and Pathfinder are Blender models (`tools/stores/own_stores.py`, on the parts of
+`tools/enemy_models/missiles.py`): flat colours in one small palette texture, one material each. The sizes are published
+([SOURCES.md](../shared/extra/models/stores/SOURCES.md)); the rest is read off photographs.
+
+| model | what it shows | open or inferred |
+|---|---|---|
+| `pyth4` (3.00 m, 1 644 triangles) | the milky dome with its grey collar, two close rows of swept canards (X), the pair of upright roll fins, the bolted clamp, the ringed motor, a strake ahead of each swept rear wing. Matched to a photograph of a round on Baz 957 from the same camera, solved from the fins' tips and the body's edges: the second canard row reaches 0.35 m from the axis, so the published 0.50 m span is the X's width across | the rear wings take the same 0.50 m; in the photograph, blurred there, they reach further, 0.43 m from the axis against 0.35 m (open). No stencils |
+| `ell8222` (2.40 m, 896 triangles) | the long white box with a rounded top, two lugs 14 in apart, the connector, the fasteners, the belly's step up near the aft end, the dark forked radome | from one small picture in the maker's data sheet. The radome forward and the 0.24 m side upright are inferred. No lettering |
+| `pathfinder` (1.98 m by 0.248 m, 998 triangles) | the slim grey cylinder, its nose cut flat round a square amber window, the dark ring, the tapering tail, the deep plain pylon up to the intake | from photographs of Taiwan's F-16As; the pylon's depth and the stations along the pod are inferred, and so is the same pod on the Barak |
 
 The GBU-32 and GBU-31(V)3 reuse the FlightGear GBU-31 (`build.gd` `k`, `girth`): the GBU-32 scaled to 3.035 m, so
 its Mk 83 nose is the Mk 84's rounder one; the GBU-31(V)3 at 3.774 m and 0.804 of its girth, so its tail kit is

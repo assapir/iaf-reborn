@@ -273,8 +273,8 @@ Missions screen's cards and the section list's rows and side panel (Approvals A1
 Campaign on the Missions screen opens the campaign screens ([campaign-plan.md](campaign-plan.md) §11, Approvals A165
 and A168; `menu/campaign_page.gd`, the war's rules in `crates/iaf-campaign` through `IafCampaign`):
 
-- **The Campaign screen:** a card per campaign in the Missions screen's look (Epic Fury, then Near future and two
-  empty slots, greyed "Coming soon" / "בקרוב"), its state at its foot ("Day 4 of 40" with the days bar, "Won",
+- **The Campaign screen:** a card per campaign in the Missions screen's look (Epic Fury, then Near
+  future, greyed "Coming soon" / "בקרוב"), its state at its foot ("Day 4 of 40" with the days bar, "Won",
   "Lost"); the panel under the cards on the focused campaign: the day and its date (not started: "40 days") with the
   campaign's description, the goals as bars, the losses as counts and the home front's damage. The footer: Back, Start
   over (it asks first while a war is in progress) and the primary Start (the prologue) or Continue: Day N.

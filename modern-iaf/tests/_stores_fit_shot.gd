@@ -5,11 +5,18 @@
 #     [SHOT_RIGHT=1] -- --log-file <temp> --resolution 800x450 --path modern-iaf \
 #     -s ../modern-iaf/tests/_stores_fit_shot.gd
 # Writes SHOT_DIR/<jet>_<station>_<weapon>_side.png and _front.png (SHOT_M metres tall, default 1, centred on the top
-# of the store), and <jet>_whole_<n>.png (seen from the left, SHOT_RIGHT from the right).
+# of the store) and _near.png (an eye's view from the store's nose quarter),
+# and <jet>_whole_<n>.png (seen from the left, SHOT_RIGHT from the right).
 extends "res://../tests/godot/base.gd"
 
 ## jet (airframe) -> its unit record and the plane folder.
-const JETS := {"f16i": ["f16i", "f16"], "f16": ["f16d", "f16"], "f35i": ["f35i", "f35i"], "f15i": ["f15i", "f15i"]}
+const JETS := {
+	"f16i": ["f16i", "f16"],
+	"f16": ["f16d", "f16"],
+	"f35i": ["f35i", "f35i"],
+	"f15i": ["f15i", "f15i"],
+	"f15c": ["f15c", "f15c"],
+}
 ## The real station number -> the engine's pylon (front_end.gd jet_stores: the F-16's 10 J, 11 K, the F-35I's 5 D).
 const PYLON_F16 := {1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 12, 11: 13}
 const PYLON_F35 := {1: 0, 3: 1, 4: 2, 5: 3, 7: 5, 8: 6, 9: 7, 11: 8}
@@ -64,6 +71,7 @@ const WHOLE := {
 			9: "aim-120"
 		}
 	],
+	"f15c": [{}, {1: "python-4", 2: "tank-610", 4: "ell-8222", 5: "tank-610", 8: "tank-610", 9: "python-4"}],
 }
 
 var dir := ""
@@ -127,6 +135,7 @@ func _store(id: String, e: Dictionary) -> Dictionary:
 		"lugged": k in ["bomb", "laser_bomb", "tank", "pod"],
 		"bomb": k in ["bomb", "laser_bomb"],
 		"racked": int(e.get("count", 1)) > 1,
+		"cft": "cft" in w.get("needs", []),
 	}
 
 
@@ -134,6 +143,8 @@ func _shoot(jet: String, stores: Dictionary, i: int, name: String) -> void:
 	if tt != null:
 		tt.queue_free()
 		await frames(2)
+	if stores.values().any(func(st): return st.cft):
+		stores[turntable_gd.CFT] = {}  # the EL/L-8222 hangs on the Baz's conformal tank
 	tt = turntable_gd.new()
 	tt.ignore_minimised = true
 	tt.size = Vector2(1600, 900)
@@ -188,6 +199,13 @@ func _shoot(jet: String, stores: Dictionary, i: int, name: String) -> void:
 	cam.near = 29.0
 	cam.far = 60.0
 	await _save(name + "_front")
+	# Near: as an eye sees it beside the jet, 3.5 m off its nose quarter, a little below.
+	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	cam.fov = 38.0
+	cam.near = 0.1
+	cam.position = c + Vector3(side * 2.4, -0.7, -2.6)
+	cam.look_at(c, Vector3.UP)
+	await _save(name + "_near")
 
 
 func _save(name: String) -> void:

@@ -48,7 +48,7 @@ Under `Models/` in the FlightGear F-16, unless the row names another aircraft.
 | `ecmpod.glb` | ECM pod | `Armament/External-stores/AN_ALQ-131/AN_ALQ-131.ac`, `AN_ALQ-131.png` |
 | `flrpod.glb` | FLIR pod | `Armament/External-stores/LANTIRN/AN-AAQ-13.ac`, `AN-AAQ-13.png` |
 | `litening.glb` | Modern IAF's Litening targeting pod | `Armament/External-stores/LITENING_AT/AN-AAQ-28.ac`, `AN-AAQ-28.png` (the Litening AT), scaled to the real 2.20 m by 0.406 m |
-| `lantirn.glb` | Modern IAF's LANTIRN navigation pod and Pathfinder | `Armament/External-stores/LANTIRN/AN-AAQ-13.ac`, `AN-AAQ-13.png`, at the real 1.99 m |
+| `lantirn.glb` | Modern IAF's LANTIRN navigation pod | `Armament/External-stores/LANTIRN/AN-AAQ-13.ac`, `AN-AAQ-13.png`, at the real 1.99 m |
 | `aim9x.glb` | AIM-9X (ours, the F-16I Sufa's) | `Armament/Weapons/AIM-9X/AIM-9X.ac`, `AIM-9X.png` |
 | `gbu31.glb` | GBU-31, GBU-31(V)3 (the Sufa's) | `Armament/Weapons/GBU-31/GBU-31.ac`, `GBU-31.png` |
 | `gbu38.glb` | GBU-38 (the Sufa's) | `Armament/Weapons/GBU-54/GBU-54.ac`, `GBU-54.png` (the laser JDAM's look) |
@@ -134,3 +134,21 @@ The photos were looked at only; none is in the repository.
 
 Every FlightGear-derived mesh and texture comes from the FlightGear aircraft above. The placement uses only measurements of the original models
 (their lengths, axes and tops); no original game data is in these files.
+
+### The Python 4, the EL/L-8222 and the Pathfinder
+
+`pyth4.glb`, `ell8222.glb` and `pathfinder.glb` are ours, made by `tools/stores/own_stores.py` (Blender; no third-party
+mesh or texture), under the repository's licence (GPL-3.0-or-later):
+
+- Python 4: 3.00 m, 160 mm, 500 mm span: Wikipedia, "Python (missile)", https://en.wikipedia.org/wiki/Python_(missile);
+  photos on Wikimedia Commons: "Rafael Python 4.jpg" by KGyST (CC BY-SA 3.0),
+  https://commons.wikimedia.org/wiki/File:Rafael_Python_4.jpg, and "Misil Rafael Python 4.jpg" by Carlos E. Perez S.L
+  (CC BY-SA 4.0), https://commons.wikimedia.org/wiki/File:Misil_Rafael_Python_4.jpg; drawing: "Python-4-and-5.png" by
+  Hashekemist (CC BY-SA 3.0), https://commons.wikimedia.org/wiki/File:Python-4-and-5.png
+- EL/L-8222: 2.40 m, 19 by 24 cm, and the picture its shape is read off (not shipped): ELTA Systems, EL/L-8212 / 8222
+  data sheet, a copy at
+  https://www.mycity-military.com/uploads2/18848_169139819_ELL-821222%20-%20Jamming%20Pod.pdf (second-hand)
+- Pathfinder: 198.12 cm, 24.76 cm across: Forecast International, "Pathfinder/Sharpshooter - Archived 02/2004",
+  https://www.forecastinternational.com/archive/disp_pdf.cfm?DACH_RECNO=556; its shape after photographs of Taiwan's
+  F-16As (not openly licensed, not shipped): F-16.net, "ROCAF F-16A block 20",
+  https://www.f-16.net/g3/f-16-photos/album39/album32/aaf

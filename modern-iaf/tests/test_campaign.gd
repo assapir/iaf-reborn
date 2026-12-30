@@ -1,6 +1,6 @@
 # The campaign screens (modern-iaf/docs/campaign-plan.md §11), headless, in English and Hebrew, on a new pilot log: the
-# Missions screen's Campaign card opens the Campaign screen; its four cards (Epic Fury open and focused, Near future and
-# the two empty slots greyed "Coming soon"); without the Epic Fury map the "Map needed" chip, the panel's one line and
+# Missions screen's Campaign card opens the Campaign screen; its two cards, each one column of four (Epic Fury open and
+# focused, Near future greyed "Coming soon"); without the Epic Fury map the "Map needed" chip, the panel's one line and
 # Open Setup, Start opening the prologue's briefing; the prologue's return makes day 1 next; with the map, Continue
 # opens the day: the packages, the picked flight marked by the pilot's initials and numbered Kidon 1, pairs and the
 # tanker dimmed out of the focus, a pick renumbering, the side panel's facts; Briefing writes the picked flight's
@@ -48,20 +48,21 @@ func run() -> void:
 		check(fe.page == "campaign", "%s: the Campaign card opens the Campaign screen" % lang)
 		var ef: Button = fe.find_child("Campaign_epic_fury", true, false)
 		check(ef != null and fe.get_viewport().gui_get_focus_owner() == ef, "%s: Epic Fury focused" % lang)
-		for n in ["Campaign_near_future", "Campaign_slot3", "Campaign_slot4"]:
-			var c: Button = fe.find_child(n, true, false)
-			check(
-				(
-					c != null
-					and c.disabled
-					and c.focus_mode == Control.FOCUS_NONE
-					and _has(c, "בקרוב" if he else "Coming soon")
-				),
-				"%s: %s greyed, Coming soon" % [lang, n]
-			)
+		var nf: Button = fe.find_child("Campaign_near_future", true, false)
 		check(
-			_labels(fe.find_child("Campaign_slot3", true, false)).filter(func(t): return t != "").size() == 2,
-			"%s: slot 3: number and chip" % lang
+			(
+				nf != null
+				and nf.disabled
+				and nf.focus_mode == Control.FOCUS_NONE
+				and _has(nf, "בקרוב" if he else "Coming soon")
+			),
+			"%s: Near future greyed, Coming soon" % lang
+		)
+		var row: Control = fe.find_child("Campaigns", true, false)
+		check(row.find_children("*", "Button", true, false).size() == 2, "%s: a card per campaign, no other" % lang)
+		check(
+			is_equal_approx(ef.size.x, nf.size.x) and ef.size.x < row.size.x * 0.25,
+			"%s: each a column of four wide (%s of %s)" % [lang, ef.size.x, row.size.x]
 		)
 		check(_has(ef, "נדרשת מפה" if he else "Map needed"), "%s: Map needed" % lang)
 		check(fe.find_child("MapNote", true, false) != null, "%s: the map's one line" % lang)
