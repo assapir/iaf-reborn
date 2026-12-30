@@ -74,7 +74,18 @@ impl Pair {
                 }
                 ap.step(fm, &|_, _| g);
                 fm.step(DT);
-                assert!(fm.state().crashed.is_none(), "#{} crashed at {:.1} s", i + 1, self.t);
+                let v = fm.ap_view();
+                let st = fm.state();
+                assert!(
+                    st.crashed.is_none(),
+                    "#{} crashed at {:.1} s: {:?} m, {:?} m/s, {} kg, {}",
+                    i + 1,
+                    self.t,
+                    v.pos,
+                    v.vel,
+                    st.fuel_kg,
+                    ap.stage()
+                );
             }
             self.t += DT;
         }
@@ -378,6 +389,7 @@ fn a_test_pilots_lead_flies_a_strike_days_legs_on_its_fuel() {
         home_tanker: false,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        run: (60.0, 7600.0),
     });
 }
 
@@ -403,6 +415,7 @@ fn the_baz_flies_its_farthest_strikes_legs_on_its_fuel() {
         home_tanker: true,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        run: (60.0, 7600.0),
     });
 }
 
@@ -422,6 +435,7 @@ fn the_sufa_flies_its_farthest_strikes_legs_on_its_fuel() {
         home_tanker: true,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        run: (60.0, 7600.0),
     });
 }
 
@@ -442,6 +456,7 @@ fn the_raam_flies_its_farthest_strikes_legs_on_its_fuel() {
         home_tanker: true,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        run: (60.0, 7600.0),
     });
 }
 
@@ -462,6 +477,29 @@ fn the_adir_flies_its_farthest_strikes_legs_on_one_refuelling() {
         home_tanker: false,
         gap: 0.5,
         kmh: STRIKE_KMH,
+        run: (60.0, 7600.0),
+    });
+}
+
+/// The Adirs' stand-off run on the same route (epic_fury.json `standoff`: 8 GBU-39 inside, the push point 100 km short
+/// and 10,500 m from there to the target): home on the one refuelling.
+#[test]
+#[ignore = "open: at 10,500 m #2 runs dry on the way home (docs/status.md)"]
+fn the_adirs_stand_off_run_flies_home_on_one_refuelling() {
+    let load = Some([(1645.0, 0.0), (323.0, 0.0)]);
+    strike_legs(Legs {
+        base: "Nevatim",
+        ty: ("F-35I", false),
+        jets: 4,
+        far: 1634.0,
+        climb: 1200.0,
+        load,
+        tanks: 0.0,
+        wait: 360.0,
+        home_tanker: false,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+        run: (100.0, 10_500.0),
     });
 }
 
@@ -488,6 +526,7 @@ fn the_wingmen_join_up_from_their_take_offs_on_their_fuel() {
             home_tanker: false,
             gap: 15.0,
             kmh,
+            run: (60.0, 7600.0),
         });
     }
 }
@@ -563,6 +602,8 @@ struct Legs<'a> {
     gap: f64,
     /// The route's planned speed, km/h.
     kmh: f64,
+    /// The push point short of the target (km) and the height from there to the target (m).
+    run: (f64, f64),
 }
 
 /// The planned cruise speed, km/h (epic_fury.json `strike_kmh`). At 550 a loaded four-ship holds formation near its
@@ -574,7 +615,7 @@ const AT_TANKER_KG: f32 = 1300.0;
 
 /// The strike flown out and home: each jet refuels to full at the tanker, 650 km out, and lands with fuel left.
 fn strike_legs(l: Legs) {
-    let Legs { base, ty, far, climb, load, tanks, wait, home_tanker, gap, kmh, .. } = l;
+    let Legs { base, ty, far, climb, load, tanks, wait, home_tanker, gap, kmh, run, .. } = l;
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
     let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
     let field = bases.iter().find(|b| b.name == base).unwrap();
@@ -585,8 +626,8 @@ fn strike_legs(l: Legs) {
     let home = Waypoint { t: far * 2e3 / v, ..at(0.0, r[2] + 1500.0, 7) };
     let route = vec![
         at(650.0, z, 0),
-        at(far - 60.0, z, 0),
-        at(far, z, 5),
+        at(far - run.0, r[2] + run.1, 0),
+        at(far, r[2] + run.1, 5),
         Waypoint { t: (far * 2.0 - 100.0) * 1e3 / v, ..at(100.0, z, 0) },
         home,
     ];
