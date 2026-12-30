@@ -3455,8 +3455,8 @@ drops 1 s after the crew member leaves the seat; the F-16's manual gives 5.5 to 
 
 **The jet.** A missile's hit takes a jet straight to its final state: in 15 of 15 losses of three big fights (§22).
 When its crew gets out, the jet stays drawn after the burst. It falls on, empty, nose down and rolling left or right by
-up to 180 degrees a second (a draw), at 1 g (the 1998 game's falls at 4 g, [damage.md](damage.md) §3.3), and explodes on
-the ground. When nobody gets out it blows up and is gone. The smoke starts at the hit, in the engine (inferred: a heat
+up to 180 degrees a second (a draw), at 1 g, and explodes on the ground. A jet that is hit but not yet destroyed (state 3) keeps the 1998 fall, 4 g
+and rolling left ([damage.md](damage.md) §3.3), so that its end, which the results count, comes at the same time. When nobody gets out it blows up and is gone. The smoke starts at the hit, in the engine (inferred: a heat
 seeker's hit), and its trail is laid every frame up to that place.
 
 **What it does not change.** An AI crew's ejection is a picture: the unit's state, the score, the kill credit, the

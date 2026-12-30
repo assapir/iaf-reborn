@@ -17,7 +17,7 @@ const FALL_OVER_S := 3.0
 const GONE_S := 30.0
 const HIPS_M := 0.9
 const LYING_M := 0.2
-## A lost jet falls at 1 g here (the 1998 game's falls at 4), rolling left or right by up to 180 degrees a second.
+## A jet at its final state falls on at 1 g (the 1998 game's: 4 g), rolling left or right by up to 180 degrees a second.
 const FALL_G := 9.806
 ## The seat's small parachute, drawn as the crew's at this size (57 in of 28 ft; inferred), and a closed one's width.
 const DROGUE_SIZE := 0.17
@@ -65,12 +65,12 @@ func _new_loss(ent: Dictionary) -> void:
 	if own or fall == null:
 		var mv: Array = host.mission_unit_motion(ent)
 		fall = IafDamage.fall_start(ent.klass, w, mv[0], mv[1], ground, func(): return rng.randi() & 0x7fff)
-	var ours: Dictionary = fall.duplicate()
-	ours.merge({"g": FALL_G, "s": rng.randf_range(-1.0, 1.0)}, true)
+	if own:
+		fall.merge({"g": FALL_G, "s": rng.randf_range(-1.0, 1.0)}, true)  # state 3's is the runtime's: its end counts
 	var l := _jet_of(ent, model, int(ent.type_code))
 	var delay: float = l.delay
 	var loss := {
-		"fall": ours,
+		"fall": fall,
 		"keep_heading": DamageModel.fall_keep_heading,
 		"seat": l.seat,
 		"seats": l.seats.size(),
@@ -82,7 +82,8 @@ func _new_loss(ent: Dictionary) -> void:
 	var times := IafDamage.crew_ejects(loss, luck)
 	if times.is_empty():
 		return
-	fall.merge(ours, true)  # state 3's fall is the runtime's
+	if not own:
+		host.mission_entity_smoke(ent, true)  # the runtime's own starts at its first check, 0.5 s later
 	l.merge({"fall": fall, "own": own, "canopy": times[0]}, true)
 	for s in l.seats:
 		s[1] += times[1]
@@ -96,7 +97,7 @@ func player_out(model: Node3D, type: int) -> void:
 	var ent: Dictionary = host.runtime.player_entity()
 	var l := _jet_of({}, model, type)
 	l.canopy = 0.0
-	var first := IafDamage.first_seat(l.seat, host.mission_unit_motion(ent)[1].length(), model.global_position.y)
+	var first := IafDamage.first_seat(l.seat, host.mission_unit_motion(ent)[1].length(), _frame(model).origin.y)
 	if ent.get("fall") != null:
 		l.fall = ent.fall
 		l.t0 = ent.fall.t0

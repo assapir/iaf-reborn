@@ -51,6 +51,8 @@ func run() -> void:
 	# The rear seat first, the front 0.4 s later: the Yak-130, its glass broken, and the Barak, falling on state 3.
 	var yak := await _jet("yak130")
 	_shoot(yak, 3)
+	check(not yak.fall.has("g") and yak.fall.s == -1.0, "a falling jet's end is the runtime's own")
+	check(tv.effects._smokers.has(yak.node), "smoke from its hit on")
 	await fly(tv, PULL_S + 0.45)
 	check(_of(yak).map(func(c): return c.part) == ["pilotB"], "the Yak-130: the rear seat first")
 	check(not yak.node.canopy_gone, "its canopy's frame stays")
