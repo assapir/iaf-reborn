@@ -170,10 +170,11 @@ pub struct Rules {
     pub route_alt_m: f64,
     #[serde(default)]
     pub push_km: f64,
-    /// By unit, a suppression flight's stand-off run: its height past the tanker (m) and its push point short of the
-    /// target (km), in place of `route_alt_m` and `push_km`.
+    /// By unit, a suppression flight's stand-off run: its height past the tanker (m), its push point short of the target
+    /// (km), in place of `route_alt_m` and `push_km`, and where the AWACS calls the turn home (km short of a long-range
+    /// site it strikes, [`decision`]).
     #[serde(default)]
-    pub standoff: HashMap<String, [f64; 2]>,
+    pub standoff: HashMap<String, [f64; 3]>,
     /// By a site's air-defence kind, the decision point of a strike in the area of one that can fire: this far short of
     /// the target (km), outside the site's reach, in place of the push point. There the AWACS says whether the site is
     /// out ([`decision`]).
@@ -732,10 +733,7 @@ impl State {
             let (e, h) = if st.left == 0 {
                 (format!("destroyed on day {day}"), format!("{} ביום {day}", g("הושמדה", "הושמד")))
             } else if st.damaged {
-                (
-                    format!("out of action, its radar destroyed on day {day}"),
-                    format!("{}, המכ\"ם הושמד ביום {day}", g("מושבתת", "מושבת")),
-                )
+                (format!("out of action since day {day}"), format!("{} מיום {day}", g("מושבתת", "מושבת")))
             } else {
                 ("can fire".into(), g("כשירה לירי", "כשיר לירי").into())
             };
@@ -1654,13 +1652,15 @@ impl State {
             )
         } else if standoff.is_some() {
             (
-                "Each GPS bomb has its own aim point in the site, the track radar first. At IN RNG release them all \
-                 together, order the flight to attack your target and turn for home at once: closer in, and with the \
-                 bays open, the site's radar can hold you."
+                "Each GPS bomb has its own aim point in the site, the track radar first. On the run-in hold 500 knots \
+                 true or more. On WPN-S set QTY to 8, and at IN RNG hold the release until all are away, so the bays \
+                 are open only for seconds. Order the flight to attack your target and turn for home at once, before \
+                 70 km: the AWACS calls \"vector, home plate\" at 72 km."
                     .to_string(),
-                "לכל פצצת GPS נקודת מכוון משלה בסוללה, ומכ\"ם העקיבה ראשון. ב-IN RNG יש להטיל את כולן יחד, להורות \
-                 למבנה לתקוף את המטרה ולפנות מיד הביתה: מקרוב יותר, או כשתאי החימוש פתוחים, מכ\"ם הסוללה מסוגל לעקוב \
-                 אחריכם."
+                "לכל פצצת GPS נקודת מכוון משלה בסוללה, ומכ\"ם העקיבה ראשון. בגישה יש לשמור על 500 קשר אמיתית ומעלה. \
+                 ב-WPN-S יש לקבוע QTY על 8, וב-IN RNG להחזיק את לחצן ההטלה עד שכולן משתחררות, כדי שתאי החימוש \
+                 ייפתחו לשניות בלבד. יש להורות למבנה לתקוף את המטרה ולפנות מיד הביתה, לפני 70 ק\"מ: הבקר האווירי \
+                 מודיע \"כיוון, בסיס האם\" ב-72 ק\"מ."
                     .to_string(),
             )
         } else {
@@ -1709,7 +1709,10 @@ impl State {
         // The sites the flight is sent against: its GPS bombs' aim points (range.gd), and the AWACS's word (`decision`).
         let mine: Vec<&String> =
             f.targets.iter().filter(|id| r.target(id).is_some_and(|(_, t)| t.kind == "site")).collect();
-        let decide = decide.map(|km| json!({"km": km, "go": go}));
+        // A stand-off flight against a long-range site is called home once its bombs can be away.
+        let long = |id: &String| r.target(id).is_some_and(|(_, t)| ru.decide_km.contains_key(&t.unit));
+        let turn = standoff.filter(|_| f.targets.iter().any(long)).map(|s| json!({"km": s[2], "go": false}));
+        let decide = decide.map(|km| json!({"km": km, "go": go})).or(turn);
         let src = "campaign";
         Some(json!({
             "id": "campaign_day",
