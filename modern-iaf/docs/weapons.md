@@ -145,6 +145,71 @@ A 1.2 s burst at Ramon, from the cockpit (top) and the chase view (bottom), the 
 
 ![A burst from the Sufa's cockpit and the chase view](pictures/weapons/gun_burst.webp)
 
+### 2.1 Wrecks and craters
+A destroyed ground target stays as a wreck, and a bomb leaves a crater (`shared/mission/wrecks.gd`; the rules in
+`crates/iaf-avionics/src/wreck.rs` and, for a building, `ruin.rs`; `IafWreck`). The 1998 game has neither: its destroyed units vanish
+([../../docs/damage.md](../../docs/damage.md) §2.2).
+
+**What leaves a wreck.** Every ground unit from its fatal hit on (state 3, 4 or 5), and an aircraft hit on the ground.
+A jet shot down in the air leaves none. The wreck is made from the unit's own model by one rule, so a new model needs
+no damaged version of its own:
+
+| unit | wreck |
+|---|---|
+| vehicle, launcher, radar, gun | dented and sagging, down on its rims, some wheels blown off and lying beside it; what stood high (a launcher, an antenna) fallen to one side, a mast laid over. Without wheels of its own in the model the hull lies on the ground |
+| parked aircraft | down on its belly, the back broken and burnt through, one wing on the ground, the fin leaning |
+| building (over 9 m wide both ways at the ground, and no mast) | a ruin on its own outline: see "A ruin" below |
+| a shoulder-fired missile team | only the launcher tube on scorched ground |
+| anything on the water | lists, burns and goes down in 2.5 minutes |
+
+The paint burns to soot, brown oxide and ash (`wreck.gdshader`, one material for all). A wreck has at most 12,000
+triangles near (a building 20,000), 3,500 from about 250 m and 900 from about 900 m.
+
+**A ruin.** The rule reads the walls and the roof of the building's model and builds them again, broken, so it serves any
+building. One bomb's worth of damage falls on every 4,500 m² (at most 6 places); the walls are down to their feet there
+and whole away from it. The fence is gone. The shapes follow photographs of a shelled concrete office
+block[^mykolaiv-block] and a burnt steel warehouse[^kvitneve-hall]; the sizes are inferred.
+
+| the model's roof | the ruin |
+|---|---|
+| flat | a concrete building: walls 0.45 m thick broken in steps, window openings in storeys about 4 m high, floors and columns still up near the standing walls, bare reinforcing bars at the breaks |
+| pitched or arched | a steel hall: torn wall panels, holes in the roof, posts along the walls and girders bent down into the rubble |
+
+Both have fallen slabs, blocks and beams on heaps of rubble, inside and thrown out past the fallen walls.
+
+**The fire.** The wreck's own smoke takes the place of the 1998 explosion's smoke column. Flames for 3.5
+minutes, dying down until 5 minutes; black smoke, thinner and greyer until 10 minutes. In low light the smoke's
+puffs are torn at the edges and dimmer. The infrared pictures (the pod, the DAS, the navigation pod) show the wreck white-hot while it burns; after that its heat
+falls to a third every 4 minutes. In fire tests cars burn for about an hour and a half[^nist-cars]; the game's times
+are shorter so that a flight sees the end (inferred).
+
+**A wreck is no target.** From the fatal hit the unit is off the sensors' lists: no radar, seeker or threat display
+takes it for a live unit, its radar is silent and it fires no more. It counts as one kill, by the unit's key. The
+damage rules, the mission's scoring and the campaign's war state are the same with and without the wreck; a unit the
+war state holds as destroyed on an earlier day stays absent.
+
+**Craters** (`crater.gdshader`): a bomb that bursts on the ground leaves one, and earth thrown round it. A Mk 84's crater
+is 15 m wide[^mk84-crater]; another charge's goes with the cube root of its explosive, so a Mk 82's 89 kg make one 8.9 m wide.
+
+| ground | crater |
+|---|---|
+| earth | the full width; as deep as 0.3 of the width (inferred; the Mk 84's published 11 m is the deepest it reaches) |
+| runway, taxiway | 0.78 of the width, a third as deep, broken slabs round it (inferred) |
+| roof | soot only |
+| water | none |
+
+Guns, rockets, bomblets and bursts in the air leave none. A wreck stands on scorched ground of its own size, along
+the slope; a crater under it is filled, with only its thrown earth left. The marks are drawn on the ground; the jet's wheels and the taxiing vehicles do not feel them.
+
+**The caps.** At most 40 wrecks, 8 of them burning, and 48 craters and scorched patches; the oldest goes first, and a
+fire over the cap dies down in 10 seconds. With all of them in view from 170 m (1600 x 900, 29 Dec 2026)
+a frame takes about 4 ms more of an Iris Xe laptop's graphics, 0.6 ms of a desktop card's, and 0.4 to 0.7 ms of the
+processor's time. With 4 ruined buildings among the 40 it takes 0.7 ms of the desktop card's; the laptop's figure with
+ruins is open. Making one wreck takes 13 to 30 ms on the laptop, once; a ruin takes about as long as a truck.
+
+Tests: `cargo test -p iaf-avionics wreck`, `cargo test -p iaf-avionics ruin`, `modern-iaf/tests/test_wrecks.gd`. Pictures and frame cost:
+`modern-iaf/tests/_wrecks_shot.gd`.
+
 ## 3. Master arm
 Every sim flight starts with the master arm safe (`Settings.starts_safe()`): the gun trigger (Tab) and the weapon
 release (Space) fire nothing. **Master arm** (Shift+A, record 125 of `data/keys.json`, command 202) switches between
@@ -726,6 +791,16 @@ Sufa's ([research/f15i.md](research/f15i.md) §5, phase 5). The TO's station cha
 [^twz-spice]: The War Zone, "Israel is bringing SPICE 1000 standoff weapon to the F-35", 16 September 2026 (quoting The
     Jerusalem Post; no stations named), https://www.twz.com/air/israel-is-bringing-spice-1000-standoff-weapon-to-the-f-35
 
+[^mk84-crater]: Wikipedia, "Mark 84 bomb" (a crater 50 ft wide and 36 ft deep; 945 lb of tritonal):
+    https://en.wikipedia.org/wiki/Mark_84_bomb
+[^nist-cars]: NIST, full-scale fire tests of passenger vehicles (94 to 114 minutes from ignition to burnt out, the
+    most heat after 10 to 18 minutes), second-hand, as a search engine quotes the page: https://www.nist.gov/node/1879381
+[^mykolaiv-block]: State Emergency Service of Ukraine, "Mykolaiv Regional State Administration after Russian shelling",
+    30 and 31 March 2022, Wikimedia Commons (CC BY 4.0), looked at only:
+    https://commons.wikimedia.org/wiki/File:Mykolaiv_Regional_State_Administration_after_Russian_shelling,_31.03.2022_(02).jpg
+[^kvitneve-hall]: Oleksii Samsonov, Kyiv City State Administration, "Warehouse in Kvitneve after Russian shelling",
+    29 March 2022, Wikimedia Commons (CC BY 4.0), looked at only:
+    https://commons.wikimedia.org/wiki/File:Warehouse_in_Kvitneve_after_Russian_shelling,_2022-03-29_(961366).jpg
 [^grayling]: U.S. Air Force photo, "A-10 Thunderbolt II drops live Mk 82, 500lb bombs on the Grayling Aerial Gunnery
     Range during Exercise Northern Strike 2014", Wikimedia Commons (public domain),
     https://commons.wikimedia.org/wiki/File:A-10_Thunderbolt_II_drops_live_Mk_82,_500lb_bombs_on_the_Grayling_Aerial_Gunnery_Range_during_Exercise_Northern_Strike_2014.png

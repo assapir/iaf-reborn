@@ -134,6 +134,9 @@ float soft(vec2 suv, float vz, float d, mat4 inv_proj, sampler2D dt) {
 }
 """
 
+## Modern IAF: the light on level ground (the sun's height × its luminance) under which the smoke is drawn for a low
+## light (`low`): the sun about 20° up.
+const LOW_LIGHT := 0.35
 const SMOKE_SHADER := (
 	"""
 shader_type spatial;
@@ -145,30 +148,44 @@ uniform vec3 sun_col : source_color = vec3(1.0);
 uniform vec3 ambient : source_color = vec3(0.45, 0.5, 0.58);
 // A bomb's dust (`bomb_hit`): grey + 2 in COLOR.r draws the grey in this colour.
 uniform vec3 dust : source_color = vec3(0.62, 0.58, 0.52);
+// Modern IAF: smooth billows. The 1998 game's second noise (G) is ridged: its crests show as pale veins on a puff
+// seen from near.
+uniform bool modern = false;
+// Modern IAF: how far the daylight is gone (0 by day, 1 at night). In a low light even shading shows each puff as a
+// ball: there the puffs' edges tear and their shading breaks up.
+uniform float low = 0.0;
 """
 	+ VERTEX
 	+ SOFT
 	+ """
+#include "res://shared/terrain/heat.gdshaderinc"
 void fragment() {
 	float r = length(v_local);
 	vec2 o = vec2(v_seed * 7.1, v_seed * 3.3);
 	float n1 = texture(noise, v_local * 0.32 + o + vec2(0.0, -v_f * 0.15)).r;
-	float n2 = texture(noise, v_local * 0.8 + o.yx + vec2(v_f * 0.1, 0.0)).g;
+	float n2 = modern
+		? texture(noise, v_local * 1.3 + o.yx + vec2(v_f * 0.1, 0.0)).r
+		: texture(noise, v_local * 0.8 + o.yx + vec2(v_f * 0.1, 0.0)).g;
 	float n = n1 * 0.65 + n2 * 0.35;
-	float shape = smoothstep(1.05, 0.5, r + (0.5 - n) * 0.45);
+	float shape = smoothstep(1.05, 0.5 - 0.4 * low, r + (0.5 - n) * (0.45 + 1.15 * low));
 	if (shape <= 0.0) { discard; }
 	// A sphere's normal from the billboard position, bumped by the noise: sunlit side and self-shadowed core.
 	vec3 nv = normalize(vec3(v_local.x, -v_local.y, sqrt(max(1.0 - r * r, 0.0)) + 0.3)
-		+ vec3(n2 - 0.5, n1 - 0.5, 0.0) * 0.9);
+		+ vec3(n2 - 0.5, n1 - 0.5, 0.0) * (0.9 + 2.1 * low));
 	vec3 nw = (INV_VIEW_MATRIX * vec4(nv, 0.0)).xyz;
 	float lit = clamp(dot(nw, normalize(sun_dir)) * 0.6 + 0.45, 0.0, 1.0);
 	vec3 grey = COLOR.r > 1.5 ? (COLOR.r - 2.0) * dust : vec3(COLOR.r);
-	vec3 col = grey * (ambient + sun_col * lit * 0.85) * (0.75 + 0.5 * n);
+	vec3 col = grey * (ambient * (1.0 - 0.6 * low) + sun_col * lit * 0.85) * (0.75 + 0.5 * n);
 	float fade = smoothstep(0.0, 0.06, v_f) * (1.0 - v_f * v_f);
 	float a = shape * fade * COLOR.a
 		* soft(SCREEN_UV, v_z, v_w * 0.25, INV_PROJECTION_MATRIX, depth_tex);
 	ALBEDO = clouds_mix(SCREEN_UV, VIEWPORT_SIZE, length(v_view), col);
 	ALPHA = clamp(a, 0.0, 1.0);
+	if (ir_camera(CAMERA_VISIBLE_LAYERS)) {
+		// An infrared camera sees through smoke, less through a bomb's thrown earth (docs/rendering.md section 8.4).
+		ALBEDO = vec3(0.5, 0.55, 0.0);
+		ALPHA *= COLOR.r > 1.5 ? 0.3 : 0.08;
+	}
 }
 """
 )
@@ -297,6 +314,7 @@ func _make_pool(k: StringName) -> void:
 	match k:
 		&"_smoke":  # Modern IAF lays its narrower trail puffs closer (damage_effects.gd SMOKE_M): twice the particles
 			_smoke = _pool(16384 if Settings.original_art() else 32768, SMOKE_SHADER, 0.0, true)
+			_smoke.draw_pass_1.material.set_shader_parameter("modern", not Settings.original_art())
 		&"_fire":
 			_fire = _pool(4096, FIRE_SHADER, -3.0, false)
 		&"_sparks":
@@ -402,7 +420,11 @@ func _process(delta: float) -> void:
 	if _sun != null and is_instance_valid(_sun):
 		var m: ShaderMaterial = _smoke.draw_pass_1.material
 		m.set_shader_parameter("sun_dir", _sun.global_basis.z)
-		m.set_shader_parameter("sun_col", _sun.light_color * minf(_sun.light_energy, 1.5))
+		var light := _sun.light_color * minf(_sun.light_energy, 1.5)
+		m.set_shader_parameter("sun_col", light)
+		if not Settings.original_art():
+			var high := _sun.global_basis.z.y * minf(light.get_luminance(), 1.0)
+			m.set_shader_parameter("low", 1.0 - smoothstep(0.1, LOW_LIGHT, high))
 
 
 func _emit(
@@ -616,6 +638,14 @@ func bomb_hit(pos: Vector3, kg: float) -> void:
 		_emit(
 			_smoke, "smoke", pos + d * 4.0 * k, v, _rng.randf_range(22.0, 34.0), 10.0 * k, 38.0 * k, g, 0.05, 0.8, 0.9
 		)
+
+
+## One flame or smoke puff of a burning wreck (damage_effects.gd `burn`).
+func burn(pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: float, alpha: float, fire: bool) -> void:
+	if fire:
+		_emit(_fire, "fire", pos, vel, life, w0, w1, grey, 0.0, 0.0, alpha)
+	else:
+		_emit(_smoke, "smoke", pos, vel, life, w0, w1, grey, 0.0, 0.0, alpha)
 
 
 ## A missile / rocket trail point (trails.gd MISSILE kind) of owner `key` at `pos`, while its motor burns: the

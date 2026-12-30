@@ -53,6 +53,12 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   Baz show a different compass panel and do not show the others legibly.
 - **The GBU-28 and the 610 gal tank have their pictures on the Arming page (2026-12-30; [front-end.md](front-end.md)
   §10):** dragging either shows it on the pointer, as every other store.
+- **Wrecks and craters (2026-12-29; [weapons.md](weapons.md) §2.1):** a destroyed launcher, radar, vehicle, parked jet or
+  building stays as its own model burnt out and broken, on fire for some minutes, hot in the infrared pictures at
+  first. A building falls to a ruin on its own outline: broken walls, hanging floors or bent steel, slabs and rubble. A
+  unit on the water goes down, a missile team leaves its launcher. A bomb leaves a crater sized to its
+  explosive. The scoring and the war state are the same. Setup step: none.
+  Open: the wheels do not feel a crater.
 - **Lessons 1.2 to 1.4 warn before they fail (2026-12-28; [training.md](training.md) §3.3, §7.1, §16.4):** the taxi call
   comes before the brake's release in every text, as the jet rolls at idle; the instructor warns of a start or a roll
   without clearance and the fail waits until 5 s after that warning, a roll has 60 m to stop, a switch that did nothing

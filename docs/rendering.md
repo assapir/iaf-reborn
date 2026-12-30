@@ -2251,7 +2251,7 @@ with GPU particles. It takes effect at the next flight. What spawns, when, where
 
 | Pool | Size | Look |
 |---|---|---|
-| Smoke | 16 384 (Modern IAF: 32 768) | alpha-blended, sorted by depth; the shape and edges come from two noise octaves; lit by the sun with a sphere-like normal (bright sunlit side, darker core); soft where it meets the ground (depth fade) |
+| Smoke | 16 384 (Modern IAF: 32 768) | alpha-blended, sorted by depth; the shape and edges come from two noise octaves; lit by the sun with a sphere-like normal (bright sunlit side, darker core); soft where it meets the ground (depth fade); Modern IAF takes both octaves from the smooth noise, as the ridged one's crests (the 1998 game's Detailed look) show as pale veins on a puff seen from near |
 | Fire | 4 096 | additive; a temperature ramp (white-yellow core, orange, dark red) that cools with age and with the noise; drawn after the smoke, so it glows through it |
 | Sparks | 4 096 | additive streaks stretched along their velocity (0.08 s of travel), falling, white-hot to orange |
 | Embers (Modern IAF) | 2 048 | an intercept's burning pieces (`embers`, [../modern-iaf/docs/campaign-plan.md](../modern-iaf/docs/campaign-plan.md) §16.3): soft streaks one second of their fall long, at least 3 pixels wide, falling at g |
@@ -2800,8 +2800,10 @@ render layer of their own, "visible light" (`night_lights.gd` `LAYER`, bit 19). 
 ones (`terrain_view.gd` `_sensor_look`). The surfaces' shaders see that the camera lacks the layer
 (`shared/terrain/heat.gdshaderinc`) and give their heat before sunrise (red) and at midday (green) in place of their
 colour. The video's pass (`shared/cockpit/ir_heat.gdshaderinc`) blends the two by the hour (`time_of_day.gd`
-`heat_day`). What has no heat of its own (vehicles, aircraft, the air bases' buildings, smoke, flames) keeps its
-colour, and the pass shows it warm, the brighter the hotter. The sky is black overhead and has the air's heat at the
+`heat_day`). What has no heat of its own (vehicles, aircraft, the air bases' buildings, flames) keeps its
+colour, and the pass shows it warm, the brighter the hotter. Smoke is a faint veil and a bomb's thrown earth a thicker
+one (`gpu_fx.gd`; the shares are inferred), so what burns under them shows; a wreck and a crater have their own heat
+([../modern-iaf/docs/weapons.md](../modern-iaf/docs/weapons.md) §2.1). The sky is black overhead and has the air's heat at the
 horizon (`shared/terrain/ir_sky.gdshader`). The ground fades into that same heat from 10 to 90 km. This hides the far
 edge of the terrain's data in most of the theatre; near its rim (south of Eilat) the ground ends nearer, and meets the
 same even heat. In clear air water 70 km away still shows faintly (the Dead Sea from the Negev). FXAA softens the

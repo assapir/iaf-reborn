@@ -72,6 +72,7 @@ mod ufc;
 mod window;
 mod workers;
 mod world;
+mod wreck;
 
 struct IafExtension;
 

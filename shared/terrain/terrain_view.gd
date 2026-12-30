@@ -392,6 +392,7 @@ const Terrain := preload("res://shared/terrain/terrain.gd")
 ## Models flatter than this (m) are ground underlays (not drawn, _spawn_mission_objects).
 const UNDERLAY_MAX_HEIGHT := 0.05
 const DamageModel := preload("res://shared/mission/damage_model.gd")
+const Wrecks := preload("res://shared/mission/wrecks.gd")
 const PlayerAircraft := preload("res://shared/aircraft/player_aircraft.gd")
 const AircraftModel := preload("res://shared/aircraft/aircraft_model.gd")
 const ArDoor := preload("res://shared/aircraft/ar_door.gd")
@@ -423,6 +424,8 @@ var radio: Node
 ## The project's own part of the flight (Settings.flight_addon: Modern IAF's training run, its radio menu); null in the
 ## original game.
 var addon: Node
+## Modern IAF's wrecks and craters (wrecks.gd), null in the 1998 game.
+var wrecks: Node
 var effects: Node3D
 var player_damage: RefCounted
 ## The cloud layer (shared/terrain/cloud_layer.gd); null with Graphics TEXTURED SKY off.
@@ -615,6 +618,11 @@ func _ready() -> void:
 	effects.ground_at = scene_ground
 	add_child(effects)
 	_warm_up.append(effects.warm_up(camera))
+	if not Settings.original_art():
+		wrecks = Wrecks.new()
+		wrecks.host = self
+		add_child(wrecks)
+		_warm_up.append(wrecks.warm_up(camera))
 	_lap("effects")
 	if trails != null:
 		trails.gpu = effects.gpu
@@ -1987,7 +1995,7 @@ func mission_entity_parts(ent: Dictionary) -> void:
 
 func mission_entity_visible(ent: Dictionary) -> void:
 	if ent.node != null:
-		ent.node.visible = ent.visible and ent.get("drawn", true)
+		ent.node.visible = ent.visible and ent.get("drawn", true) and not ent.has("wreck")
 
 
 # --- damage and destruction host (docs/damage.md) -------------------------------------------------
@@ -2261,7 +2269,10 @@ func _entity_fatally_hit(ent: Dictionary) -> void:
 	_intercepted(ent)
 	# Buildings (classes 0xc, 0xd, 0x1d) get a burned copy (FUN_0053e2a0(1, 0.25)); the other
 	# classes' damaged model is their normal one.
-	if ent.node != null and ent.klass in [0xc, 0xd, 0x1d]:
+	if wrecks != null and wrecks.leaves(ent):
+		if not ent.klass in Wrecks.AIR:  # a parked jet's final state comes 0.5 s later (its destruction motion)
+			wrecks.wreck(ent)
+	elif ent.node != null and ent.klass in [0xc, 0xd, 0x1d]:
 		_burned_copy(ent.node, 0.25, ent.get("max_extent", 10.0))
 
 
@@ -2324,7 +2335,9 @@ func _entity_final(ent: Dictionary) -> void:
 	elif ent.node != null:
 		# The destroyed model: buildings of types 400 / 410 stay as a burned copy (FUN_0053e2a0(0,
 		# 0.5)); every other unit's destroyed model is the empty dummy, so it vanishes.
-		if ent.klass in [0xc, 0xd, 0x1d] and ent.type_code in [400, 410]:
+		if wrecks != null and wrecks.leaves(ent):
+			wrecks.wreck(ent)
+		elif ent.klass in [0xc, 0xd, 0x1d] and ent.type_code in [400, 410]:
 			_burned_copy(ent.node, 0.5, ent.get("max_extent", 10.0))
 		else:
 			ent.node.visible = false
@@ -2340,6 +2353,8 @@ func _class_explosion(ent: Dictionary) -> Vector3:
 	var water: bool = (terrain.surface_at(pos) & terrain.SURFACE_WATER) != 0
 	var e: Dictionary = effects.explosion_for(ent.klass, ent.type_code, pos.y < g + 10.5, water)
 	if not e.is_empty():
+		if wrecks != null and wrecks.leaves(ent):  # its wreck stays, with a fire's smoke of its own
+			e.flags &= ~(effects.F_SHATTER | effects.F_COLUMN)
 		effects.explosion(
 			pos, e.flags, e.scale, e.duration, g, maxf(ent.size, 3.0), aircraft if ent.player else ent.node
 		)
@@ -5515,7 +5530,9 @@ func _stand_ground_units() -> void:
 	_stand_next = float(runtime.now) + 5.0
 	for ent in runtime.entities.values():
 		# In the air or moving: their movers place them. A TEL stands on its own ground (range.gd _step_tels).
-		if ent.player or ent.get("node") == null or ent.get("path") != null or int(ent.state) >= DamageModel.EXPLODED:
+		if ent.player or ent.get("node") == null or ent.get("path") != null:
+			continue
+		if int(ent.state) >= DamageModel.EXPLODED and not ent.has("wreck"):
 			continue
 		# A height of its own (not the data's 0, not the last stand's): a jet on a runway, a unit its script placed.
 		if ent.has("tel") or ent.get("field_ground", false) or not ent.world.z in [0.0, ent.get("stood_z", 0.0)]:

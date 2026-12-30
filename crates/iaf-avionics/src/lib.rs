@@ -48,6 +48,7 @@ pub mod radar;
 pub mod real_hud;
 pub mod release;
 pub mod roads;
+pub mod ruin;
 pub mod rwr;
 pub mod scenery;
 pub mod sight;
@@ -57,5 +58,6 @@ pub mod snow;
 pub mod stores;
 pub mod strokes;
 pub mod ufc;
+pub mod wreck;
 
 pub use iaf_flight::vec3::{self, Vec3};

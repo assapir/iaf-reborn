@@ -3447,6 +3447,8 @@ func _explosion_effect(p: Vector3, type: int, power := 0.0) -> void:
 		_:
 			if low and not Settings.original_art() and power > 0.0:
 				host.effects.bomb_hit(sp, power / 50.0, gy)
+				if host.get("wrecks") != null:
+					host.wrecks.crater(sp, power / 50.0)
 				return
 			host.effects.explosion(sp, DamageEffects.F_FLASH | DamageEffects.F_SMOKE_TRAILS, 4.0, 95.0, gy)
 

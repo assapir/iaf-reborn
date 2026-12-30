@@ -150,7 +150,7 @@ static func vehicle(h: Node, id: String, key: String, n: int, pos: Vector3, head
 	MissionRuntime._init_damage(ent, obj)
 	# A record without a model stands undrawn.
 	var path := String(rec.get("model", ""))
-	var model = Gltf.model(Gltf.objects_path(path)) if path != "" else null
+	var model = Gltf.object(path) if path != "" else null  # a jet hulk: its detailed model
 	ent.node = Gltf.instance(model) if model != null else Node3D.new()
 	ent.node.scale = Vector3.ONE * float(rec.get("scale", 1.0))  # the record's size
 	h.add_child(ent.node)

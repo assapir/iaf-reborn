@@ -532,7 +532,7 @@ func _path_from(ent: Dictionary, pts: Array, backward: bool, duration: float) ->
 
 
 func _set_visible(ent: Dictionary, on: bool) -> void:
-	ent.visible = on
+	ent.visible = on and not ent.has("wreck")  # a wreck is no unit to show again (wrecks.gd)
 	unit_serial += 1
 	host.mission_entity_visible(ent)
 

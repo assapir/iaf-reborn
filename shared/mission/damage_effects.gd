@@ -614,6 +614,14 @@ func bomb_hit(pos: Vector3, kg: float, ground_y: float) -> void:
 	gpu.bomb_hit(pos, kg)
 
 
+## One puff of a burning wreck (wrecks.gd; IafWreck.step): `grey` 0..1, a flame's its heat.
+func burn(pos: Vector3, vel: Vector3, life: float, w0: float, w1: float, grey: float, alpha: float, fire: bool) -> void:
+	if gpu != null:
+		gpu.burn(pos, vel, life, w0, w1, grey, alpha, fire)
+	else:
+		_add_puff(pos, vel, life, w0, w1, 250 if fire else int(grey * 255.0), fire, 0.0)
+
+
 ## The pieces' material of a shatter without the unit's model.
 static func _debris_material() -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
