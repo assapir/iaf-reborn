@@ -205,6 +205,7 @@ var _tanker_tried := false
 var _campaign := false  # a campaign day's flight
 ## A campaign strike's decision point (sim.campaign.decide {km, go, at}), {} none or once the AWACS has said it.
 var _decide := {}
+var _decide_next := 0.0
 var _cue_next := 0.0
 ## A lesson's aggressor round (the compiled sim.aggressor, data-formats.md §5; docs/ai.md §26): started once the jet
 ## flies into its area ("fight's on", IafAggressor.fights_on); {} none, or started.
@@ -964,6 +965,9 @@ func _decision_cue() -> void:
 	var r: Node = host.get("radio")
 	if _decide.is_empty() or r == null or r.awacs == null or host.get("flight") == null:
 		return
+	if float(host._sim_time) < _decide_next:
+		return
+	_decide_next = float(host._sim_time) + 1.0
 	var at: Array = _decide.get("at", [0.0, 0.0])
 	var target := Vector3(at[0], at[1], 0.0)
 	if not r.awacs_task.is_valid():
