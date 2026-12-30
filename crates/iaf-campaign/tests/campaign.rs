@@ -827,13 +827,17 @@ fn the_picked_flights_lost_jets_leave_its_squadron_whatever_its_task() {
 
 /// The war of a strike flight `task` of `unit` in Tehran's area (its S-300's), found by its seed, the flight picked.
 fn tehran(unit: &str, task: &str) -> State {
+    planned(unit, task, &["tehran"])
+}
+
+fn planned(unit: &str, task: &str, areas: &[&str]) -> State {
     let r = record("epic_fury").unwrap();
     for seed in 0..200 {
         let mut s = State::new(r, seed);
         (s.prologue_flown, s.day) = (true, 2);
         s.plan(r, unit);
         let ato = s.ato.clone().unwrap();
-        let at = |g: &str| r.groups.iter().find(|x| x.id == g).is_some_and(|x| x.area == "tehran");
+        let at = |g: &str| r.groups.iter().find(|x| x.id == g).is_some_and(|x| areas.contains(&x.area.as_str()));
         let i = ato.flights().iter().position(|(p, f)| f.unit == unit && f.task == task && at(&ato.packages[*p].group));
         if let Some(i) = i.filter(|_| !ato.defensive)
             && s.pick(r, i).is_ok()
@@ -841,7 +845,7 @@ fn tehran(unit: &str, task: &str) -> State {
             return s;
         }
     }
-    panic!("no {task} of {unit} over Tehran");
+    panic!("no {task} of {unit} over {areas:?}");
 }
 
 fn site_of<'a>(m: &'a serde_json::Value, id: &str) -> Option<&'a serde_json::Value> {
@@ -917,13 +921,12 @@ fn a_war_saved_with_a_damaged_battery_goes_on() {
     let mut s: State = serde_json::from_value(v).unwrap();
     s.fit(r);
     let m = s.mission(r).unwrap();
-    if let Some(u) = site_of(&m, "s300_tehran") {
-        assert!(u["out"] == true && u["lost"].is_null(), "{u}");
-    }
+    let u = site_of(&m, "s300_tehran").unwrap();
+    assert!(u["out"] == true && u["lost"].is_null(), "{u}");
     assert!(m["campaign"]["decide"].is_null(), "nothing to wait for");
     let text = &m["briefing"]["purpose"];
-    assert!(text["en"].as_str().unwrap().contains("S-300 site, Tehran (out of action, its radar destroyed on day 1)"));
-    assert!(text["he"].as_str().unwrap().contains("סוללת S-300, טהרן (מושבתת, המכ\"ם הושמד ביום 1)"), "{text}");
+    assert!(text["en"].as_str().unwrap().contains("S-300 site, Tehran (out of action since day 1)"));
+    assert!(text["he"].as_str().unwrap().contains("סוללת S-300, טהרן (מושבתת מיום 1)"), "{text}");
     while s.status == "in_progress" {
         s.resolve(r, None);
         s.plan(r, "f15c");
@@ -945,7 +948,12 @@ fn the_strike_waits_for_the_word_outside_the_batterys_reach() {
     );
     assert_eq!(route[0]["alt_m"], 7600.0, "at the tanker as before");
     assert!(adir["campaign"]["aim"].as_array().unwrap().iter().any(|a| a == "s300_tehran"));
-    assert!(adir["campaign"]["decide"].is_null(), "the suppression waits for nobody");
+    // The suppression is called home once its bombs can be away; a day without a long-range site has no call.
+    let turn = &adir["campaign"]["decide"];
+    assert_eq!((turn["km"].as_f64(), turn["go"].as_bool()), (Some(72.0), Some(false)));
+    assert_eq!(iaf_campaign::decision(turn, 72.0), Some("vector_home"));
+    let tor = planned("f35i", "sead", &["kermanshah", "tabriz", "hamadan"]).mission(r).unwrap();
+    assert!(tor["campaign"]["decide"].is_null(), "{tor}");
     assert!(adir["briefing"]["how"][0]["en"].as_str().unwrap().contains("push point 100 km short"));
 
     let s = tehran("f15c", "strike");
@@ -965,5 +973,4 @@ fn the_strike_waits_for_the_word_outside_the_batterys_reach() {
         (None, Some("vector_target"), Some("vector_home"))
     );
     assert_eq!(iaf_campaign::decision(&serde_json::Value::Null, 1.0), None);
-    println!("{}\n{}\n{}\n{}", baz["briefing"], adir["briefing"], d, route.len());
 }
