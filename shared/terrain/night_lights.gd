@@ -31,8 +31,8 @@ const LAYER := 1 << 18
 ## ground, m; its brightness seen from the ground). For an eye near the ground it is a small lamp at that height, in its
 ## own colour; as the eye climbs from EYE_LOW to EYE_HIGH over it, it becomes the glow above. Its least size in pixels
 ## is the same for both, so a far light is the same point. From LAMP_TO to POINT_FROM away it brightens to a point of
-## light and rises to `lift`, less than its least size on the screen: the coarser far ground hides none. UV.x below 0:
-## the glow from any height (the masts' lamps).
+## light and rises to `lift`, less than its least size on the screen: the coarser far ground hides none. UV.x below 0,
+## or no UV: the glow from any height (the masts' lamps, the light sets).
 const GLOW_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
@@ -69,7 +69,7 @@ varying float mid;
 void vertex() {
 	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec3 above = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-	float low = lamps && UV.x >= 0.0 ? 1.0 - smoothstep(EYE_LOW, EYE_HIGH, -dot(v.xyz, above)) : 0.0;
+	float low = lamps && UV.x >= 0.0 && UV.y > 0.0 ? 1.0 - smoothstep(EYE_LOW, EYE_HIGH, -dot(v.xyz, above)) : 0.0;
 	float far = smoothstep(LAMP_TO, POINT_FROM, length(v.xyz));  // from a lamp to a point of light
 	float size = mix(size_m, LAMP_M, low);
 	mid = mix(white, mix(LAMP_WHITE, POINT_WHITE, far), low);

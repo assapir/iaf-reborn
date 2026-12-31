@@ -5,7 +5,7 @@
 # from a taxiway lamp), runway (the same 25 m before a runway edge lamp), air500 and air3000 (from that height),
 # goggles. "GPU <view>": the frame's GPU ms with and without. SHOT_ROLL=1: also roll_<n>.png, the cockpit rolling 0.2 m
 # a picture. SHOT_ONLY=nav: instead the jet's navigation lights on (nav_<metres>_<front|rear>.png, a camera that far on
-# its left; nav_seat_<left|right>: its own from its seat).
+# its left; nav_seat_<left|right>: its own from its seat). SHOT_ONLY=flare: a descent over the lights from 90 to 5 m.
 #   flock -o ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_OUT=<dir> \
 #     -- --log-file <t> --audio-driver Dummy --resolution 1920x1080 --path modern-iaf \
 #     -s ../modern-iaf/tests/_taxi_lights_shot.gd
@@ -50,6 +50,9 @@ func run() -> void:
 	if nav:
 		await _nav(dir)
 		return
+	if OS.get_environment("SHOT_ONLY") == "flare":
+		await _flare(eye)
+		return
 	await _pair("taxi")
 	if OS.get_environment("SHOT_ROLL") != "":
 		for i in 300:
@@ -89,6 +92,20 @@ func _nav(dir: Vector3) -> void:
 		for v in [["front", 0.75], ["rear", -0.75]]:
 			_look(p + (left * 0.66 + dir * v[1]) * d + Vector3(0, 0.6, 0), p)
 			await _shot("nav_%d_%s" % [d, v[0]], 20)
+	RenderingServer.frame_pre_draw.disconnect(_pre_draw)
+
+
+## Down from 90 m to 5 m over 150 pictures along the lights, 7 m ahead a picture (flare_<n>.png): the glow of the air
+## turning into the lamps of the ground.
+func _flare(eye: Vector3) -> void:
+	tv.in_cockpit = false
+	RenderingServer.frame_pre_draw.connect(_pre_draw)
+	var white := _lamp(func(c: Color): return c.g > 0.9 and c.r > 0.9 and c.a < 0.995, eye)
+	var ahead := (white - eye).normalized() * Vector3(1, 0, 1)
+	for i in 150:
+		var from := white + ahead * (7.0 * i - 1200.0) + Vector3(0, lerpf(90.0, 5.0, i / 149.0), 0)
+		_look(from, from + ahead * 1000.0 + Vector3(0, -60, 0))
+		await _shot("flare_%03d" % i, 0 if i > 0 else 60)
 	RenderingServer.frame_pre_draw.disconnect(_pre_draw)
 
 
