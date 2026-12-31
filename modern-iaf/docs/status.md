@@ -27,6 +27,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   [front-end.md](front-end.md) §11):** the flight loads on, the radio and its subtitles keep the flight's time without
   sound, and the engine, the radio and the music are back with the device. Godot's two limits: a game started with no
   device stays silent until its next start, and so does one whose driver thread ends on another Windows error.
+- **The airfield's lights stand on the ground (2026-12-31, the user: "really annoying that txing light are seems like
+  floating in air"; [../../docs/rendering.md](../../docs/rendering.md) §5 item 6):** near the ground each taxiway and
+  runway light is a small lamp in its own colour at its real height, on a post, with a faint pool on the pavement; from
+  the air the base looks as before. `modern-iaf/tests/test_airfield_lamps.gd`.
+- **The exterior lights on the F-35I's and F-15I's checklists (2026-12-31; [training.md](training.md) §12):** the
+  F-35I's BEFORE TAXI has Lights Master – ON (Alt + F6), the F-15I's BEFORE STARTING ENGINES has ANTI COLLISION – ON,
+  in their lessons too. Lessons 1.3 and 1.4 name the F-35I's in the briefing, the Lesson tab and the instructor's text.
+  Open: the voice clips of that new line.
 - **Smoke, hot brakes, engine stalls and wakes in every jet (2026-12-30; [flight-model.md](flight-model.md) §9.20,
   §9.29, §9.30, [training.md](training.md) §15):** smoke in the cockpit of the F-16s and the F-35I, cleared by each
   jet's own controls; brakes that smoke, let their tyres down and burn after a heavy or fast stop, with the ground

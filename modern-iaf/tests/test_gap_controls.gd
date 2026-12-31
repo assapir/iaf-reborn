@@ -67,10 +67,12 @@ func _f35i() -> void:
 	var nav := tv.aircraft.root_frame.get_node_or_null("NavLights") as Node3D
 	await frames(2)
 	check(c3d.ext_lights().wing == 0.0 and not c3d.ext_lights().strobe, "Lights Master off at the start")
+	check(not tv.addon.card.holds({"lights_master": "on"}, {}), "the card's Lights Master – ON open")
 	check(nav == null or not nav.visible, "the navigation lights off with the Lights Master off")
 	tv._command([302, 4, 0])
 	await frames(2)
 	check(c3d.ext_lights().wing == 1.0 and c3d.ext_lights().strobe, "Lights Master: the lights on")
+	check(tv.addon.card.holds({"lights_master": "on"}, {}), "the card's Lights Master – ON holds")
 	check(nav == null or nav.visible, "the navigation lights on with the Lights Master")
 	tv._command([302, 4, 0])
 	await frames(2)

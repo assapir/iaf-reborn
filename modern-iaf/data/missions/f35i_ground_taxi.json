@@ -81,6 +81,7 @@
       "canopy",
       "seat_arm",
       "taxi_light",
+      "lights_master",
       "park_brake_off",
       "taxi_light_in",
       "arm_safe",

@@ -27,6 +27,12 @@ const LAYER := 1 << 18
 ## point shows by the light the cloud lets through (clouds_behind.gdshaderinc). A vertex colour's alpha below 1 marks a
 ## one-way fixture (airbase_lights.gd): it shines one way only, and a PAPI unit turns white or red by the
 ## viewer's angle above it.
+## `lamps` (Modern IAF, airbase_lights.gd): a light with a UV is a lamp of the airfield, UV = (its height over the
+## ground, m; its brightness seen from the ground). For an eye near the ground it is a small lamp at that height, in its
+## own colour; as the eye climbs from EYE_LOW to EYE_HIGH over it, it becomes the glow above. Its least size in pixels
+## is the same for both, so a far light is the same point. From LAMP_TO to POINT_FROM away it brightens to a point of
+## light and rises to `lift`, less than its least size on the screen: the coarser far ground hides none. UV.x below 0:
+## the glow from any height (the masts' lamps).
 const GLOW_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
@@ -46,16 +52,32 @@ uniform float lamp_cd = 0.0;
 // The white in a point's middle: little keeps a position light's red and green (Modern IAF).
 uniform float white = 1.2;
 const float LAMP_PX = 2.2;
+uniform bool lamps = false;
+const float EYE_LOW = 10.0;
+const float EYE_HIGH = 60.0;
+const float LAMP_M = 0.35;  // a lamp's glow, m wide
+const float LAMP_MAX_PX = 48.0;
+const float LAMP_WHITE = 0.1;
+const float POINT_WHITE = 0.6;
+const float LAMP_TO = 40.0;
+const float POINT_FROM = 400.0;
 #include "res://shared/terrain/clouds_behind.gdshaderinc"
 varying float fade;
 varying vec3 col;
 varying float v_dist;
+varying float mid;
 void vertex() {
-	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0) + VIEW_MATRIX * vec4(0.0, lift, 0.0, 0.0);
+	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec3 above = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	float low = lamps && UV.x >= 0.0 ? 1.0 - smoothstep(EYE_LOW, EYE_HIGH, -dot(v.xyz, above)) : 0.0;
+	float far = smoothstep(LAMP_TO, POINT_FROM, length(v.xyz));  // from a lamp to a point of light
+	float size = mix(size_m, LAMP_M, low);
+	mid = mix(white, mix(LAMP_WHITE, POINT_WHITE, far), low);
+	v.xyz += above * mix(lift, mix(UV.x, lift, far), low);
 	float d = max(-v.z, 1.0);
 	v_dist = length(v.xyz);
 	float rows = vp_h / 1080.0;
-	float px = size_m * abs(PROJECTION_MATRIX[1][1]) * 0.5 * vp_h / d;
+	float px = size * abs(PROJECTION_MATRIX[1][1]) * 0.5 * vp_h / d;
 	// A lamp outshines the haze: half the scene's fog, and a far point keeps 60 % of its light.
 	fade = clamp(px / (min_px * rows), 0.6, 1.0) * exp(-0.5 * fog_k * d) * gain;
 	if (lamp_cd > 0.0) {
@@ -64,7 +86,8 @@ void vertex() {
 		fade = min(sqrt(b), 1.0) * exp(-0.5 * fog_k * d) * gain;
 		px = LAMP_PX * pow(b, 0.2) * rows;
 	}
-	col = COLOR.rgb;
+	fade *= mix(1.0, UV.y, low * (1.0 - far));
+	col = mix(COLOR.rgb, COLOR.rgb * COLOR.rgb, low);  // squared: the lens's own deep colour
 	if (COLOR.a < 0.995) {
 		// A one-way fixture (airbase_lights.gd): COLOR.a = the way it shines (angle from Godot +X toward +Z / 360°).
 		float h = COLOR.a * TAU;
@@ -78,17 +101,55 @@ void vertex() {
 			col = el > COLOR.b * 10.0 ? vec3(1.0, 0.95, 0.85) : vec3(1.0, 0.1, 0.06);
 		}
 	}
-	POINT_SIZE = clamp(px, min_px * rows, max_px * rows);
+	POINT_SIZE = clamp(px, min_px * rows, mix(max_px, LAMP_MAX_PX, low) * rows);
 	// The sprite is flat at the light's depth: drawn size_m nearer, the ground or skin around the light hides none of it
 	// (`pull` nearer when set: the F-16 panel's lights, which the jet's own skin hides from its far side).
-	POSITION = PROJECTION_MATRIX * vec4(v.xyz * max(d - (pull < 0.0 ? size_m : pull), 0.5) / d, 1.0);
+	POSITION = PROJECTION_MATRIX * vec4(v.xyz * max(d - (pull < 0.0 ? size : pull), 0.5) / d, 1.0);
 }
 void fragment() {
 	vec2 c = POINT_COORD * 2.0 - 1.0;
 	float r = length(c);
 	float core = smoothstep(0.6, 0.0, r);
 	float halo = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0) * 1.5;
-	ALBEDO = (col * (core * 3.0 + halo) + vec3(core * white)) * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+	ALBEDO = (col * (core * 3.0 + halo) + vec3(core * mid)) * fade * clouds_through(SCREEN_UV, VIEWPORT_SIZE, v_dist);
+}
+"""
+
+## The lamp's post (lamp_posts): lit, in aviation yellow, dulled (inferred); past FAR, where it is under a pixel wide,
+## nothing is drawn.
+const POST_SHADER := """
+shader_type spatial;
+const float FAR = 140.0;
+void vertex() {
+	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	bool gone = length(MODELVIEW_MATRIX[3].xyz) > FAR;
+	POSITION = gone ? vec4(2.0, 2.0, 2.0, 1.0) : PROJECTION_MATRIX * v;
+}
+void fragment() {
+	ALBEDO = vec3(0.32, 0.17, 0.005);
+}
+"""
+
+## Modern IAF: the pool of a lamp's colour on the pavement under it (airbase_lights.gd): a flat square (lamp_posts),
+## added to the ground, drawn PULL nearer so a slope hides none of it; gone by FAR, where it is under a few pixels.
+const POOL_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float gain = 0.1;
+const float PULL = 0.5;
+const float NEAR = 60.0;
+const float FAR = 140.0;
+varying vec3 col;
+void vertex() {
+	vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float d = length(v);
+	col = COLOR.rgb * gain * COLOR.a * (1.0 - smoothstep(NEAR, FAR, d));
+	// Past FAR all its corners fall on one point: nothing is drawn.
+	POSITION = d > FAR + 2.0 ? vec4(2.0, 2.0, 2.0, 1.0) : PROJECTION_MATRIX * vec4(v * max(d - PULL, 0.1) / d, 1.0);
+}
+void fragment() {
+	float r = length(UV * 2.0 - 1.0);
+	ALBEDO = col * pow(max(1.0 - r, 0.0), 2.0);
 }
 """
 
@@ -184,6 +245,7 @@ static func is_light_set(path: String) -> bool:
 static func glow() -> ShaderMaterial:
 	if _glow == null:
 		_glow = _shader_material(GLOW_SHADER)
+		_glow.set_shader_parameter("lamps", not Engine.get_main_loop().root.get_node("Settings").original_art())
 	return _glow
 
 
@@ -296,14 +358,62 @@ static func to_points(node: Node3D, material: Material) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func point_mesh(verts: PackedVector3Array, cols: PackedColorArray) -> ArrayMesh:
+## `uvs`: the airfield lamps' heights and brightness (GLOW_SHADER `lamps`), or none.
+static func point_mesh(verts: PackedVector3Array, cols: PackedColorArray, uvs := PackedVector2Array()) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_COLOR] = cols
+	if not uvs.is_empty():
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_POINTS, arrays)
 	return mesh
+
+
+## Modern IAF's lamps near the eye (airbase_lights.gd): a small post POST_W wide under each lamp of `uvs` that stands
+## over the pavement, and the pool of its colour on the ground (POOL_SHADER), an instance a lamp at `verts`.
+const POOL_M := 2.4
+const LOW_M := 0.5  # a lamp higher than this (a PAPI, an approach light) has neither
+const POST_W := 0.12
+static var _pool_mat: ShaderMaterial
+static var _post_mat: ShaderMaterial
+
+
+static func lamp_posts(verts: PackedVector3Array, cols: PackedColorArray, uvs: PackedVector2Array) -> Array:
+	if _pool_mat == null:
+		_pool_mat = _shader_material(POOL_SHADER)
+		_post_mat = _shader_material(POST_SHADER)
+	var pool := PlaneMesh.new()
+	pool.size = Vector2.ONE * POOL_M
+	pool.material = _pool_mat
+	var post := BoxMesh.new()
+	post.size = Vector3(POST_W, 1.0, POST_W)
+	post.material = _post_mat
+	var out := []
+	for mesh: Mesh in [pool, post]:
+		var on := range(verts.size()).filter(
+			func(i): return uvs[i].x >= 0.0 and uvs[i].x < LOW_M and (mesh == pool or uvs[i].x > POST_W)
+		)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = mesh == pool
+		mm.mesh = mesh
+		mm.instance_count = on.size()
+		for k in on.size():
+			var i: int = on[k]
+			var h := uvs[i].x if mesh == post else 0.0
+			var up := Basis.from_scale(Vector3(1.0, h, 1.0)) if mesh == post else Basis.IDENTITY
+			mm.set_instance_transform(k, Transform3D(up, verts[i] + Vector3(0.0, h / 2.0, 0.0)))
+			if mesh == pool:
+				mm.set_instance_color(k, Color(cols[i], uvs[i].y))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "pools" if mesh == pool else "posts"
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.layers = LAYER
+		out.append(mmi)
+	return out
 
 
 ## A light set ready to draw: the original's points, or (Detailed) glows.

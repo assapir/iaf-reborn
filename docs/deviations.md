@@ -494,7 +494,8 @@ Each entry names the switch and where it lives, then the difference: "Original: 
   - Original: the original's light points, the `LT_` light sets drawn as one-pixel points (rendering.md §4).
   - Detailed: the light points glow. The home airbases (Ramat David, Ramon, Tel Nof) get their original light set at
     a night start. Every airbase has runway edge, threshold and end, approach, PAPI and blue taxiway lights, and sodium
-    floodlights whose pools light its aprons and the jets on them (rendering.md §5 item 6). The towns have street
+    floodlights whose pools light its aprons and the jets on them (rendering.md §5 item 6; in Modern IAF a light near the
+    eye is a small lamp on the ground). The towns have street
     lamps, lit windows and red obstruction lights on their towers, placed from setup's scenery buildings (rendering.md
     §5.1; the original lights only Damascus, by its `LT_` sets). Every jet carries red / green / white navigation lights and a white strobe (off once it is hit;
     on the cockpit-view model too), each a point as bright as its lamp at the distance (rendering.md §5 item 3). The night sky has

@@ -336,12 +336,17 @@ func _taxi_lights_off() -> void:
 			continue
 		var at := PackedVector3Array()
 		var cols := PackedColorArray()
+		var uvs := PackedVector2Array()
 		for i in a[Mesh.ARRAY_VERTEX].size():
 			var c: Color = a[Mesh.ARRAY_COLOR][i]
 			if c.b <= c.r:
 				at.append(a[Mesh.ARRAY_VERTEX][i])
 				cols.append(c)
-		mi.mesh = load("res://shared/terrain/night_lights.gd").point_mesh(at, cols) if not at.is_empty() else null
+				if a[Mesh.ARRAY_TEX_UV] != null:
+					uvs.append(a[Mesh.ARRAY_TEX_UV][i])
+		mi.mesh = load("res://shared/terrain/night_lights.gd").point_mesh(at, cols, uvs) if not at.is_empty() else null
+	for n: Node3D in tv._airbase_lights.find_children("*", "MultiMeshInstance3D", true, false):
+		n.visible = false  # the lamps' posts and pools
 
 
 ## The view's GPU time over `n` frames (ms), the median.

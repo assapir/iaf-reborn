@@ -178,6 +178,7 @@
     "calls": [],
     "checklist": [
       "sensors_off",
+      "ext_lights",
       "hud_off",
       "cas_on",
       "anti_skid",

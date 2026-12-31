@@ -123,6 +123,7 @@ func _log(id: String, on: bool) -> void:
 ## test switch's moment); "lamp_off": that cockpit lamp dark; "switch": the flight model's
 ## switch at its value (IafFlight.switch: one with no control in the cockpit model); "state": the flight state's
 ## values; "gear": the gear handle "up" or "down"; "throttle_off": the throttle at OFF;
+## "lights_master": the F-35I's Lights Master "on" or "off" (a key: the cockpit model has no control for it);
 ## "speedbrake": the speed brakes "closed", or "cycled": seen open since the flight began and closed now; "ar": the air
 ## refuelling door "open" or "closed", or the boom latched, "contact"; terrain_view.gd refuel_door, tanker); "state"
 ## reads `st`.
@@ -147,6 +148,9 @@ func _cockpit(k: String, v: Variant) -> bool:
 			return h.flight != null and v.keys().all(func(n): return h.flight.switch(n) == int(v[n]))
 		"gear":
 			return h.cockpit != null and h.cockpit.gear_handle_down == (String(v) == "down")
+		"lights_master":
+			var c3d = h.get("cockpit_3d")
+			return is_instance_valid(c3d) and (c3d._knob(c3d.LIGHTS_MASTER) > 0.5) == (String(v) == "on")
 		"ar":
 			match String(v):
 				"open":

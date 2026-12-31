@@ -118,8 +118,8 @@
               "f15i"
             ],
             "at": "start",
-            "en": "BEFORE STARTING ENGINES, from the top of the card: RADAR, TF RADAR, RDR ALT and NAV FLIR at OFF (SENSOR panel, left console), the HUD's BRT knob at OFF (under the UFC), CAS PITCH, ROLL and YAW on, ANTI-SKID at NORM, the LDG/TAXI light OFF, HOOK UP, the gear handle DOWN, PITCH RATIO at AUTO, MASTER ARM at SAFE, OXY SUPPLY on, the engine anti-ice on. TGT FLIR, at OFF, is on the rear cockpit's SENSOR panel: the instructor in the back seat sets it. Each switch answers a click in the 3D cockpit; the notebook ({key:118}) ticks each item as it is set.",
-            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס: להעביר את RADAR, ‏TF RADAR, ‏RDR ALT ו-NAV FLIR ל-OFF (לוח SENSOR, הקונסולה השמאלית), להעביר את בורר BRT של ה-HUD ל-OFF (מתחת ל-UFC), להפעיל את CAS PITCH, ‏ROLL ו-YAW, להעביר את ANTI-SKID ל-NORM, לכבות את LDG/TAXI, להעלות את HOOK, לוודא שידית כן הנסע ב-DOWN, להעביר את PITCH RATIO ל-AUTO ואת MASTER ARM ל-SAFE, להפעיל את OXY SUPPLY ואת מניעת הקרח של המנועים. TGT FLIR, ב-OFF, נמצא בלוח SENSOR של התא האחורי: המדריכה במושב האחורי מכוונת אותו. כל מתג מופעל בלחיצה בתא הטייס התלת-ממדי, והפנקס ({key:118}) מסמן כל סעיף שבוצע."
+            "en": "BEFORE STARTING ENGINES, from the top of the card: RADAR, TF RADAR, RDR ALT and NAV FLIR at OFF (SENSOR panel, left console), ANTI COLLISION on (EXT LT panel, left console), the HUD's BRT knob at OFF (under the UFC), CAS PITCH, ROLL and YAW on, ANTI-SKID at NORM, the LDG/TAXI light OFF, HOOK UP, the gear handle DOWN, PITCH RATIO at AUTO, MASTER ARM at SAFE, OXY SUPPLY on, the engine anti-ice on. TGT FLIR, at OFF, is on the rear cockpit's SENSOR panel: the instructor in the back seat sets it. Each switch answers a click in the 3D cockpit; the notebook ({key:118}) ticks each item as it is set.",
+            "he": "יש לעבור על BEFORE STARTING ENGINES מראש הכרטיס: להעביר את RADAR, ‏TF RADAR, ‏RDR ALT ו-NAV FLIR ל-OFF (לוח SENSOR, הקונסולה השמאלית), להפעיל את ANTI COLLISION (לוח EXT LT, הקונסולה השמאלית), להעביר את בורר BRT של ה-HUD ל-OFF (מתחת ל-UFC), להפעיל את CAS PITCH, ‏ROLL ו-YAW, להעביר את ANTI-SKID ל-NORM, לכבות את LDG/TAXI, להעלות את HOOK, לוודא שידית כן הנסע ב-DOWN, להעביר את PITCH RATIO ל-AUTO ואת MASTER ARM ל-SAFE, להפעיל את OXY SUPPLY ואת מניעת הקרח של המנועים. TGT FLIR, ב-OFF, נמצא בלוח SENSOR של התא האחורי: המדריכה במושב האחורי מכוונת אותו. כל מתג מופעל בלחיצה בתא הטייס התלת-ממדי, והפנקס ({key:118}) מסמן כל סעיף שבוצע."
           },
           {
             "jets": [
@@ -2041,12 +2041,19 @@
           {
             "jets": [
               "f16d",
-              "f16i",
-              "f35i"
+              "f16i"
             ],
             "at": "start",
             "en": "Ready to taxi: the taxi light on, the parking brake still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then the parking brake off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
             "he": "לפני ההסעה יש להדליק את אור ההסעה ולהשאיר את בלם החניה מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את בלם החניה; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
+          },
+          {
+            "jets": [
+              "f35i"
+            ],
+            "at": "start",
+            "en": "Ready to taxi: the taxi light on, the Lights Master on ({key:258}: the red, green and white navigation lights, which the taxi light switch does not work), the parking brake still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then the parking brake off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להדליק את אור ההסעה ואת האורות החיצוניים ({key:258}: אורות הניווט, אדום, ירוק ולבן; מתג אור ההסעה אינו מפעיל אותם) ולהשאיר את בלם החניה מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את בלם החניה; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
             "jets": [
@@ -2148,11 +2155,17 @@
         {
           "jets": [
             "f16d",
-            "f16i",
-            "f35i"
+            "f16i"
           ],
           "en": "Taxi light on; the parking brake stays on",
           "he": "יש להדליק את אור ההסעה; בלם החניה נשאר מופעל"
+        },
+        {
+          "jets": [
+            "f35i"
+          ],
+          "en": "Taxi light on; Lights Master on; the parking brake stays on",
+          "he": "יש להדליק את אור ההסעה ואת האורות החיצוניים; בלם החניה נשאר מופעל"
         },
         {
           "jets": [
@@ -2308,6 +2321,10 @@
             {
               "en": "We're ready to taxi. Taxi light on, and let's ask the tower. The brake stays on until they clear us.",
               "he": "מוכנים להסעה. נדליק את אור ההסעה ונבקש מהמגדל הסעה. בלם החניה נשאר מופעל עד האישור."
+            },
+            {
+              "en": "And the Lights Master on, so everyone sees our red and green.",
+              "he": "ונדליק גם את האורות החיצוניים, שכולם יראו את האדום והירוק שלנו."
             }
           ]
         },
@@ -2556,12 +2573,19 @@
           {
             "jets": [
               "f16d",
-              "f16i",
-              "f35i"
+              "f16i"
             ],
             "at": "start",
             "en": "Ready to taxi: the taxi light on, the parking brake still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then the parking brake off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
             "he": "לפני ההסעה יש להדליק את אור ההסעה ולהשאיר את בלם החניה מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את בלם החניה; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
+          },
+          {
+            "jets": [
+              "f35i"
+            ],
+            "at": "start",
+            "en": "Ready to taxi: the taxi light on, the Lights Master on ({key:258}: the red, green and white navigation lights, which the taxi light switch does not work), the parking brake still on. Call the tower for taxi ({key:47:2}) and wait for \"taxi to runway {runway}\". Only then the parking brake off; at idle the jet rolls by itself. A move off the spot before the clearance ends the lesson.",
+            "he": "לפני ההסעה יש להדליק את אור ההסעה ואת האורות החיצוניים ({key:258}: אורות הניווט, אדום, ירוק ולבן; מתג אור ההסעה אינו מפעיל אותם) ולהשאיר את בלם החניה מופעל, ואז לקרוא למגדל לבקשת הסעה ({key:47:2}) ולהמתין ל\"הסעה למסלול {runway}\". רק אז יש לשחרר את בלם החניה; בסרק המטוס זז מעצמו. תזוזה מהעמדה לפני האישור מסיימת את התרגול."
           },
           {
             "jets": [
@@ -2696,11 +2720,17 @@
         {
           "jets": [
             "f16d",
-            "f16i",
-            "f35i"
+            "f16i"
           ],
           "en": "Taxi light on; the parking brake stays on",
           "he": "יש להדליק את אור ההסעה; בלם החניה נשאר מופעל"
+        },
+        {
+          "jets": [
+            "f35i"
+          ],
+          "en": "Taxi light on; Lights Master on; the parking brake stays on",
+          "he": "יש להדליק את אור ההסעה ואת האורות החיצוניים; בלם החניה נשאר מופעל"
         },
         {
           "jets": [
@@ -2903,6 +2933,10 @@
             {
               "en": "We're ready to taxi. Taxi light on, and let's ask the tower. The brake stays on until they clear us.",
               "he": "מוכנים להסעה. נדליק את אור ההסעה ונבקש מהמגדל הסעה. בלם החניה נשאר מופעל עד האישור."
+            },
+            {
+              "en": "And the Lights Master on, so everyone sees our red and green.",
+              "he": "ונדליק גם את האורות החיצוניים, שכולם יראו את האדום והירוק שלנו."
             }
           ]
         },

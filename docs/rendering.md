@@ -2146,6 +2146,26 @@ a small cost. The parts:
    original light set (item 2), the base keeps it for the runway and taxiway edges and gets the approach lights,
    PAPIs and floodlights. A base is built when the camera comes within 30 km (its mask read on a worker thread);
    each light stands on the ground's height there.
+   **In Modern IAF a light near the eye is a lamp on the ground** (`night_lights.gd` `GLOW_SHADER` `lamps`; the 1998
+   game keeps item 1's glow). Each light has its height over the pavement and its brightness in the mesh's UV
+   (`airbase_lights.gd` `LAMP_*`):
+
+   | Light | Height | Brightness | Post and pool |
+   |---|---|---|---|
+   | taxiway edge | 0.35 m: the top of an elevated fixture is 14 inches over the ground[^faa30] | 0.5 | yes |
+   | runway edge | 0.35 m[^faa30] | 0.8 | yes |
+   | threshold and end bars | 0.03 m, in the pavement (inferred) | 0.8 | pool only |
+   | PAPI | 0.6 m (inferred) | 1 | no |
+   | approach | 1.5 m, on poles (inferred) | 1 | no |
+
+   Seen from less than 10 m above it, a light is a glow 0.35 m wide at that height, in its own deep colour (a taxiway
+   light is blue, and gives as little as 2 cd[^faa46]); what stands in front hides it. A low lamp has a yellow post
+   0.12 m wide and a faint pool of its colour 2.4 m wide on the pavement, both drawn within 140 m. From 40 to 400 m
+   away it turns into a point of light. From 10 to 60 m above it turns into item 1's glow, so from the air the base looks
+   as in the 1998 game's Detailed setting. The masts' lamps and the furniture's lights are item 1's glow at every
+   height. The brightness figures are inferred. The post and pool add two draw calls per base; the GPU time is given
+   under "Cost". Test: `modern-iaf/tests/test_airfield_lamps.gd`; pictures and GPU time:
+   `modern-iaf/tests/_taxi_lights_shot.gd`.
    Tried and dropped (2026-10-26): apron cells as any 40 m cell 85 % paved put masts along the runways and turn pads
    of the coarse-art bases (their masks are grey blocks); the 3 × 3 rule, the 200 m past the runway ends and no masts
    at those bases replaced it. The mask's own concrete channel was not used: it is empty at seven of the ten bases.
@@ -2156,7 +2176,9 @@ a small cost. The parts:
 
 Cost: +3 to +6 draw calls, about 2 per jet in view plus the sky, and ≈ 5 000 points (`tests/godot/_flight_bench.gd`
 with `BENCH_SET=night_lights=detailed`: mission 311 at 22:00 +3, mission 214 +6). The frame time change is below the
-run-to-run noise on the M4 Pro. The airbase lights add one draw call per base built (≈ 600–2 500 points) and at most
+run-to-run noise on the M4 Pro. Modern IAF's lamps, posts and pools cost about 0.1 ms
+of GPU time more than the glows alone (the median of 12 readings near the ground, Ramon by night, 1920 × 1080, an
+Iris Xe, a frame of 17–20 ms; single readings from −0.1 to +1.0 ms). The airbase lights add one draw call per base built (≈ 600–2 500 points) and at most
 24 shadowless spot lights per base, faded out beyond 3 km (not measured). Screenshots: `tests/godot/_night_shot.gd` (cockpit and
 external, Original and Detailed, with the frame rate); `_showcase_shot.gd` scenes `night_apron_pass` and `night_apron`
 (with `-- --hour 22`).
@@ -3443,6 +3465,10 @@ The original game keeps its look and behaviour: only the precision of the drawin
 [^lamp-height]: Matamata-Piako District Council, Development Manual, Part 3 (street lighting: preferred mounting heights 6 m
     residential, 7 m industrial): https://www.mpdc.govt.nz/wmmp/120-district-plan/mpdc-development-manual/1887-part-3-3142
 
+[^faa30]: FAA, Advisory Circular 150/5340-30F, *Design and Installation Details for Airport Visual Aids*, 2011:
+    <https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5340_30F.pdf>
+[^faa46]: FAA, Advisory Circular 150/5345-46, *Specification for Runway and Taxiway Light Fixtures* (L-861T, blue, 2 cd at
+    least from 0 to 6° up): <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC-150-5345-46F-Fixtures.pdf>
 [^cfr1391]: 14 CFR § 25.1391, "Minimum intensities in the horizontal plane of forward and rear position lights" (40 cd
     from 0° to 10°, 30 cd to 20°, 5 cd to 110° for the red and green; 20 cd from 110° to 180° for the white), via
     Cornell LII, https://www.law.cornell.edu/cfr/text/14/25.1391 (checked 2026-11-25). A civil transport rule; the

@@ -815,11 +815,16 @@ describes the jet; what a lesson asks and how it is marked is the lesson's text 
 - The EPU check: the source runs it before take-off with the engine at a raised RPM; the card has the EPU switch to
   OFF and back to NORM after the start (the source's items 31 and 33), as the sim's EPU runs only in flight (§7.2).
 - The landing light: the source's take-off has none; the card turns LANDING on before take-off and off after it.
+- The F-35I's Lights Master goes on in BEFORE TAXI, as the F-16's exterior lights do. The LAND/TAXI switch does not work
+  the navigation lights. The card does not turn them off again: they go out with the generator at the shutdown.
+- The F-15I's exterior lights: the source has the panel "as required"[^raam-to]; the card turns ANTI COLLISION on and
+  FORMATION off at that place, as the F-15C's does. With ANTI COLLISION on the red, green and white position lights
+  are on at full brightness, whatever the POSITION knob.
 - The F-35I's LAND/TAXI positions (OFF, TAXI, LAND) and its PARKING BRAKE are our cockpit's (research/f35-cockpit.md).
 
 **The sections and items.** F-16: BEFORE STARTING ENGINE, STARTING ENGINE, AFTER ENGINE START, BEFORE TAXI, TAXI,
 BEFORE TAKEOFF, AFTER TAKEOFF, BEFORE LANDING, AFTER LANDING, PRIOR TO ENGINE SHUTDOWN, ENGINE SHUTDOWN: 68 items, 53
-checked by the sim and 15 read and acknowledged. F-35I: the same sections less PRIOR TO ENGINE SHUTDOWN: 38 items, 28
+checked by the sim and 15 read and acknowledged. F-35I: the same sections less PRIOR TO ENGINE SHUTDOWN: 39 items, 29
 checked and 10 read and acknowledged (the F-16's two speed brake items and the F-35I's two seat items checked;
 [cockpit.md](cockpit.md) §5.12).
 
@@ -838,6 +843,7 @@ it:
 | `state` | the flight state's values (the generators' power, the engine running, the F-35I's self test) |
 | `gear` | the gear handle up or down |
 | `throttle_off` | the throttle at OFF |
+| `lights_master` | the F-35I's Lights Master `on` or `off` (its key; the cockpit model has no control for it) |
 | `speedbrake` | the speed brakes `closed` (also when never opened), or `cycled`: seen open since the flight began and closed now |
 | `ar` | the air refuelling door `open` or `closed`, or `contact`: the tanker's boom latched (the AIR REFUEL tab, §11) |
 

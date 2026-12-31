@@ -43,6 +43,19 @@ const YELLOW := Color(1.0, 0.75, 0.15)
 const GREEN := Color(0.15, 1.0, 0.4)
 const RED := Color(1.0, 0.12, 0.06)
 const BLUE := Color(0.2, 0.4, 1.0)
+## Modern IAF: a lamp's height over the ground (m) and its brightness seen from the ground (night_lights.gd GLOW_SHADER
+## `lamps`; docs/rendering.md §5 item 6): the taxiway's lamp is far weaker than the runway's; the threshold and end bars
+## lie in the pavement; the approach lights stand on their own poles; a PAPI is a box on short legs.
+const LAMP_TAXI := Vector2(0.35, 0.5)
+const LAMP_EDGE := Vector2(0.35, 0.8)
+const LAMP_BAR := Vector2(0.03, 0.8)
+const LAMP_POLE := Vector2(1.5, 1.0)
+const LAMP_PAPI := Vector2(0.6, 1.0)
+const NO_LAMP := Vector2(-1.0, 1.0)
+## The posts and pools are drawn for an eye this near to the base's lights' middle (m).
+const POSTS_FAR := 4000.0
+## And this low over them (m): past their own reach (night_lights.gd FAR), with half a second of a dive.
+const POSTS_UP := 200.0
 ## The home bases' original light sets (night_lights.gd BASE_LIGHTS) by airbases.json name.
 const ORIGINAL_SETS := ["Ramon", "TelNof", "David"]
 ## A base is built when the camera is this near (its terrain heights are loaded).
@@ -52,6 +65,7 @@ var _tv: Node
 var _bases := []
 var _v := PackedVector3Array()
 var _c := PackedColorArray()
+var _uv := PackedVector2Array()
 var _poll := 0.0
 
 
@@ -94,10 +108,13 @@ func _process(delta: float) -> void:
 	var o: Vector2 = _tv.terrain.world_origin
 	for i in _bases.size():
 		var e: Dictionary = _bases[i]
+		var eye: Vector3 = _tv.to_local(cam.global_position)
 		if e.state != 0:
+			for n in e.mesh.get_children():
+				if n is MultiMeshInstance3D:  # the posts and pools
+					n.visible = eye.y - _tv.to_local(e.mesh.to_global(n.get_aabb().end)).y < POSTS_UP
 			continue
 		var c := _scene(Airbases.centre(e.b), o)
-		var eye: Vector3 = _tv.to_local(cam.global_position)
 		if Vector2(c.x, c.z).distance_to(Vector2(eye.x, eye.z)) > BUILD_RANGE:
 			continue
 		if _tv.terrain.height_at(c) == null:
@@ -198,13 +215,14 @@ func _built(i: int, mast_spots: Array) -> void:
 	var o: Vector2 = _tv.terrain.world_origin
 	_v = PackedVector3Array()
 	_c = PackedColorArray()
+	_uv = PackedVector2Array()
 	for r in b.runways:
 		_runway(r, e.full)
 	if e.full:
 		_taxiways(b)
 	var n_ground := _v.size()
 	for p: Vector2 in mast_spots:
-		_add(p, SODIUM)
+		_add(p, SODIUM, NO_LAMP)
 	var c := _scene(Airbases.centre(b), o)
 	var c_h = _tv.terrain.height_at(c)
 	var base_h: float = c_h if c_h != null else 0.0
@@ -221,10 +239,15 @@ func _built(i: int, mast_spots: Array) -> void:
 		q.y = (float(gh) if gh != null else base_h) + float(l[1])
 		_v.append(q)
 		_c.append(l[2])
+		_uv.append(NO_LAMP)
 	if _v.is_empty():
 		return
-	e.mesh.mesh = NightLights.point_mesh(_v, _c)
+	e.mesh.mesh = NightLights.point_mesh(_v, _c, _uv)
 	e.mesh.visible = true
+	if not Settings.original_art():
+		for mmi: MultiMeshInstance3D in NightLights.lamp_posts(_v, _c, _uv):
+			mmi.visibility_range_end = POSTS_FAR
+			e.mesh.add_child(mmi)
 	for k in range(n_ground, n_masts):
 		var s := SpotLight3D.new()
 		s.layers = NightLights.LAYER
@@ -246,10 +269,11 @@ func _built(i: int, mast_spots: Array) -> void:
 
 
 ## A light at engine point `p`; `face`: the way it shines (engine direction), Vector2.ZERO = every way. A PAPI unit
-## passes its angle as `papi` (deg).
-func _add(p: Vector2, col: Color, face := Vector2.ZERO, papi := 0.0) -> void:
+## passes its angle as `papi` (deg). `lamp`: LAMP_TAXI and the others.
+func _add(p: Vector2, col: Color, lamp: Vector2, face := Vector2.ZERO, papi := 0.0) -> void:
 	var o: Vector2 = _tv.terrain.world_origin
 	_v.append(_scene(p, o))
+	_uv.append(lamp)
 	if face == Vector2.ZERO:
 		col.a = 1.0
 	else:
@@ -277,8 +301,8 @@ func _runway(r: Dictionary, full: bool) -> void:
 			for side in [-1.0, 1.0]:
 				var p: Vector2 = e0 + d * s + n * hw * side
 				# Toward an arrival at e0 (it rolls along +d), and toward one at e1.
-				_add(p, RED if s < t0 else (YELLOW if length - s < CAUTION else WHITE), -d)
-				_add(p, RED if length - s < t1 else (YELLOW if s < CAUTION else WHITE), d)
+				_add(p, RED if s < t0 else (YELLOW if length - s < CAUTION else WHITE), LAMP_EDGE, -d)
+				_add(p, RED if length - s < t1 else (YELLOW if s < CAUTION else WHITE), LAMP_EDGE, d)
 	for end in 2:
 		var at := e0 if end == 0 else e1
 		var inward := d if end == 0 else -d
@@ -288,23 +312,29 @@ func _runway(r: Dictionary, full: bool) -> void:
 		if full:
 			for k in bars + 1:
 				var x := -hw + 2.0 * hw * k / bars
-				_add(thr + n * x, GREEN, -inward)  # the threshold, toward the approach
-				_add(at + n * x, RED, inward)  # the runway's end, toward a jet rolling out to it
+				_add(thr + n * x, GREEN, LAMP_BAR, -inward)  # the threshold, toward the approach
+				_add(at + n * x, RED, LAMP_BAR, inward)  # the runway's end, toward a jet rolling out to it
 		# Approach lights: 5-light barrettes on the extended centreline, a crossbar at 300 m.
 		var k := 1
 		while k * APPROACH_STEP <= APPROACH:
 			var c := thr - inward * k * APPROACH_STEP
 			for x in [-2.0, -1.0, 0.0, 1.0, 2.0]:
-				_add(c + n * x, WHITE, -inward)
+				_add(c + n * x, WHITE, LAMP_POLE, -inward)
 			if k * APPROACH_STEP == 300.0:
 				for x in range(-15, 16, 2):
 					if absf(x) > 2.0:
-						_add(c + n * x, WHITE, -inward)
+						_add(c + n * x, WHITE, LAMP_POLE, -inward)
 			k += 1
 		# PAPI on the left of the approach (n when landing along +d).
 		var left := n if end == 0 else -n
 		for u in PAPI_DEG.size():
-			_add(thr + inward * PAPI_IN + left * (hw + PAPI_OUT + u * PAPI_GAP), Color.WHITE, -inward, PAPI_DEG[u])
+			_add(
+				thr + inward * PAPI_IN + left * (hw + PAPI_OUT + u * PAPI_GAP),
+				Color.WHITE,
+				LAMP_PAPI,
+				-inward,
+				PAPI_DEG[u]
+			)
 
 
 ## Blue edge lights along the taxi paths, off the runways; one light per 6 m spot where paths overlap.
@@ -330,7 +360,7 @@ func _taxiways(b: Dictionary) -> void:
 					if seen.has(key) or _on_runway(p, rws):
 						continue
 					seen[key] = true
-					_add(p, BLUE)
+					_add(p, BLUE, LAMP_TAXI)
 				s += TAXI_STEP
 
 

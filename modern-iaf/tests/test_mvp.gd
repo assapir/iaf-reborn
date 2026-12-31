@@ -608,6 +608,8 @@ func _do_item(tv: Node, it: Dictionary, keys: bool) -> void:
 		await _click_control(tv, String(ctl[0]), false)
 	if c.has("gear") and tv.cockpit.gear_handle_down != (String(c.gear) == "down"):
 		await _click_control(tv, String(ctl[0]))
+	if c.has("lights_master") and not card.holds({"lights_master": c.lights_master}, {}):  # the F-35I's: its key
+		tv._command([302, 4, 0])
 	if c.has("speedbrake"):  # the SPD BRK switch's keys: open (held), then closed
 		if String(c.speedbrake) == "cycled":
 			tv._command([206, 1, 0])

@@ -103,6 +103,7 @@ The integrated power pack (IPP) is a small turbine. It powers the jet on the gro
     canopy: [Canopy down in about 10 seconds],
     seat_arm: [Lever at ARM],
     taxi_light: [Taxi light on at night],
+    lights_master: [Red and green lights on the wingtips (an outside view shows them)],
     park_brake_off: [Wheels free to roll],
   ),
   figs: ("canopy", "seat", "gear_panel"),
