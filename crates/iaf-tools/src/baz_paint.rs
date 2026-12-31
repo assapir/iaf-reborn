@@ -38,7 +38,7 @@ const RED: [u8; 3] = [178, 36, 32];
 /// The formation strips, dull yellow when off.
 const STRIP: [u8; 3] = [186, 164, 104];
 
-static SHEETS: LazyLock<Sheets> = LazyLock::new(|| sheets!("baz"));
+static SHEETS: LazyLock<Sheets> = LazyLock::new(|| sheets!("../data/baz"));
 
 /// The markings every jet wears (the frame of [`f15::Mark`]: x right, y up, z aft; m).
 pub(crate) const MARKS: &[f15::Mark] = &[

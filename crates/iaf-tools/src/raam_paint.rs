@@ -212,15 +212,15 @@ pub(crate) struct Sheets {
     pub(crate) fin: Sheet,
 }
 
-/// The [`Sheets`] in a folder of the crate's data.
+/// The [`Sheets`] in a folder, by its path from this one (iaf-setup's stamp test reads it).
 macro_rules! sheets {
     ($dir:literal) => {{
         macro_rules! sheet {
             ($n:literal, $k:expr, $at:expr) => {
                 $crate::raam_paint::Sheet::new(
-                    include_bytes!(concat!("../data/", $dir, "/sheet_", $n, ".png")),
-                    include_bytes!(concat!("../data/", $dir, "/sheet_", $n, "_relief.png")),
-                    include_bytes!(concat!("../data/", $dir, "/sheet_", $n, "_field.png")),
+                    include_bytes!(concat!($dir, "/sheet_", $n, ".png")),
+                    include_bytes!(concat!($dir, "/sheet_", $n, "_relief.png")),
+                    include_bytes!(concat!($dir, "/sheet_", $n, "_field.png")),
                     $k,
                     $at,
                 )
@@ -237,7 +237,7 @@ macro_rules! sheets {
 }
 pub(crate) use sheets;
 
-static SHEETS: LazyLock<Sheets> = LazyLock::new(|| sheets!("raam"));
+static SHEETS: LazyLock<Sheets> = LazyLock::new(|| sheets!("../data/raam"));
 
 /// The plan view's camouflage, with what the drawing of the top puts right in it.
 fn plan(row: f32, col: f32, camo: &[Rgb; 3]) -> Rgb {

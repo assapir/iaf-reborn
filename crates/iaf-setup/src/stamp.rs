@@ -788,7 +788,7 @@ mod tests {
             out.push("crates/iaf-formats/src/lib.rs".into());
         }
         let dir = Path::new(path).parent().unwrap();
-        for mac in ["include_str!(\"", "include_bytes!(concat!(\"", "include_bytes!(\""] {
+        for mac in ["include_str!(\"", "include_bytes!(concat!(\"", "include_bytes!(\"", "sheets!(\""] {
             for (k, _) in text.match_indices(mac) {
                 let rest = &text[k + mac.len()..];
                 let mut p = dir.to_path_buf();
