@@ -193,7 +193,7 @@ static func _flight_line(fe: Control, m: Dictionary, f: Dictionary) -> String:
 			name = fe.full_name(j)
 	parts.append(_unbroken("%d × %s" % [int(f.count), name]))
 	parts.append(fe.s("task_" + str(f.task)))
-	var stores: Array = fe.arming(m, fe.mission_loadout(m)).get("stores", []) if bool(f.player) else f.stores
+	var stores: Array = fe.arming(m, fe._arm_now(m)).get("stores", []) if bool(f.player) else f.stores
 	parts.append(_stores_text(fe, stores))
 	return " · ".join(parts)
 
@@ -268,7 +268,7 @@ static func _lesson_opening(fe: Control, parent: Control, m: Dictionary, lo: Dic
 ## The Arming summary: the stores on the jet, the take-off weight (red over the maximum) and Edit, which opens the
 ## loadout screen (the page "arming").
 static func _arming(fe: Control, parent: Control, m: Dictionary) -> void:
-	var a: Dictionary = fe.arming(m, fe.mission_loadout(m))
+	var a: Dictionary = fe.arming(m, fe._arm_now(m))
 	var box := PanelContainer.new()
 	box.name = "ArmingSummary"
 	box.add_theme_stylebox_override("panel", Look.box(Color(0, 0, 0, 0), Look.LINE, 1, 5, Vector2(16, 12)))

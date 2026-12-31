@@ -57,7 +57,7 @@ static func _section(key: String) -> String:
 static func refusal(fe: Control) -> String:
 	if fe.missions.is_empty():
 		return fe.s("fc_no_start")
-	var a: Dictionary = fe.arming(fe.missions[0], fe.mission_loadout(fe.missions[0]))
+	var a: Dictionary = fe.arming(fe.missions[0], fe._arm_now(fe.missions[0]))
 	if bool(a.get("blocked", false)):
 		return fe.need_text(a)
 	return ""
