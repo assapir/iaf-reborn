@@ -1,6 +1,7 @@
 """Modern IAF main theme: a seamless menu loop and a short sting.
 
-python3 -I theme.py OUT_DIR [sting] -> OUT_DIR/theme.mp3, theme.ogg, sting.mp3, sting.ogg, theme.mid, sting.mid
+python3 -I theme.py OUT_DIR [sting] -> OUT_DIR/theme.mp3, theme.ogg, sting.mp3, sting.ogg, theme.mid, sting.mid,
+theme.gainstep, sting.gainstep (the limiter's largest one-sample gain step, dB; measure.sh checks it)
 (with "sting": the sting only). Needs fluidsynth, ffmpeg (libvorbis, libmp3lame), numpy, scipy and the FluidR3_GM
 SoundFont at score.SF2. The game plays theme.ogg and sting.ogg (modern-iaf/data/music/, modern-iaf/docs/sound.md §1.12).
 
@@ -396,17 +397,31 @@ def hall(x, wet=0.3):
     return x + wet * y
 
 
+def riser(n_s):
+    """The film score's noise sweep, quieter and with its last 30 ms faded out."""
+    x = 0.35 * score.riser(n_s)
+    k = int(0.03 * SR)
+    x[-k:] *= np.linspace(1, 0, k)
+    return x
+
+
+def boom(*a):
+    return 0.6 * score.boom(*a)
+
+
 def sub_pulse(starts_roots, n):
-    """A sine sub on the chord root in eighths, short decay with a little saturation (heard on small speakers)."""
+    """A clean sine sub on the chord root in eighths, short decay, each note faded to silence."""
     out = np.zeros(n)
     m = int(BEAT / 2 * SR)
     tt = np.arange(m) / SR
     env = (1 - np.exp(-tt / 0.004)) * np.exp(-tt / 0.16)
+    k = int(0.04 * SR)
+    env[-k:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k))
     for t, root, v in starts_roots:
         f = 440 * 2 ** ((root - 69) / 12)
         while f > 60:
             f /= 2
-        tone = np.tanh(1.8 * np.sin(2 * np.pi * f * tt)) * env * v
+        tone = 0.8 * np.sin(2 * np.pi * f * tt) * env * v
         i = int(t * SR)
         out[i:i + m] += tone[: max(0, n - i)]
     return out
@@ -424,11 +439,11 @@ def fx_loop(n_copies):
     pulses = []
     for k in range(n_copies):
         o = k * LOOP
-        put(o + bar_t(6), score.riser(2 * BAR), 0.15)  # into A
-        put(o + bar_t(38), score.riser(2 * BAR), 0.15)  # into A'
-        put(o + bar_t(108), score.riser(4 * BAR), 0.18)  # the long build into the climax
+        put(o + bar_t(6), riser(2 * BAR), 0.15)  # into A
+        put(o + bar_t(38), riser(2 * BAR), 0.15)  # into A'
+        put(o + bar_t(108), riser(4 * BAR), 0.18)  # the long build into the climax
         for b, g in ((8, .5), (24, .35), (40, .55), (56, .3), (80, .2), (112, .6)):
-            put(o + bar_t(b), score.boom(3.0, 60, 26, 2.0), g)
+            put(o + bar_t(b), boom(3.0, 60, 26, 2.0), g)
         for i, name in enumerate(CHORDS):
             if 7 <= i < 56 or 80 <= i < 96 or 104 <= i < 120:
                 e = 1.0 if 40 <= i < 56 or i >= 112 else 0.5 if i < 96 and i >= 80 else 0.75
@@ -447,27 +462,26 @@ def ffmpeg_measure(p):
 
 
 def master(x, d, n0=0, n1=None, target=-14.0):
-    """Static gain to the target loudness (measured on x[n0:n1]), then the limiter; twice, since limiting lowers it."""
+    """Static gain to the target loudness (measured on x[n0:n1]), then the limiter; twice, since limiting lowers it.
+    Also returns the limiter's largest change of gain from one sample to the next in x[n0:n1], in dB."""
+    gain_db = 0.0
     for _ in range(2):
         write_wav(Path(d) / "m.wav", x[n0:n1] / max(1.0, np.abs(x[n0:n1]).max()))
         i, _ = ffmpeg_measure(Path(d) / "m.wav")
-        x = limit(x * 10 ** ((target - i) / 20) / max(1.0, np.abs(x[n0:n1]).max()))
-    return x
+        x, g = limit(x * 10 ** ((target - i) / 20) / max(1.0, np.abs(x[n0:n1]).max()))
+        gain_db = gain_db + 20 * np.log10(g)
+    return x, np.abs(np.diff(gain_db[n0:n1])).max()
 
 
-def limit(x, ceil_db=-2.3, look=0.005, release=0.12):
-    ceil = 10 ** (ceil_db / 20)
-    peak = np.abs(x).max(1)
-    need = np.maximum(1.0, peak / ceil)  # required gain reduction factor
+def limit(x, ceil_db=-2.3, look=0.02):
     la = int(look * SR)
-    # Look-ahead: the reduction starts la samples before the peak (running max over the next la samples).
-    need = maximum_filter1d(need, size=2 * la + 1)
-    g = 1 / need
-    # Smooth release: a one-pole filter on the gain, never above the instant requirement.
-    a = np.exp(-1 / (release * SR))
-    sm = lfilter([1 - a], [1, -a], g - 1) + 1
-    g = np.minimum(g, sm)
-    return x * g[:, None]
+    need = np.maximum(1.0, np.abs(x).max(1) / 10 ** (ceil_db / 20))  # required gain reduction factor
+    # Look-ahead and hold: the lowest gain needed within la samples either side, then smoothed by a window of the
+    # same width, so the gain moves without jumps and never rises above what a sample needs.
+    g = 1 / maximum_filter1d(need, size=2 * la + 1)
+    w = np.hanning(2 * la + 1)
+    g = fftconvolve(np.pad(g, la, mode="edge"), w / w.sum(), "valid")
+    return x * g[:, None], g
 
 
 def encode(wav, out):
@@ -500,7 +514,7 @@ def make_theme(out, d, s):
     x = render(s.tracks(), out / "theme", 3 * LOOP)
     x = hall(x + fx_loop(3))
     n = int(round(LOOP * SR))
-    y = master(x, d, n, 2 * n)  # the whole render, so the limiter runs on through the seam
+    y, step = master(x, d, n, 2 * n)  # the whole render, so the limiter runs on through the seam
     # FluidSynth's chorus and reverb LFOs do not repeat with the loop, so copy 2's head differs slightly from
     # copy 1's: blend copy 1's head into copy 2's over 80 ms, so the file's end flows on into its own start.
     k = int(0.08 * SR)
@@ -510,6 +524,7 @@ def make_theme(out, d, s):
     write_wav(Path(d) / "loop.wav", loop)
     encode(Path(d) / "loop.wav", out / "theme.mp3")
     encode(Path(d) / "loop.wav", out / "theme.ogg")
+    (out / "theme.gainstep").write_text(f"{step:.4f}\n")
 
 
 def make_sting(out, d):
@@ -517,9 +532,9 @@ def make_sting(out, d):
     length = sting(s)
     x = render(s.tracks(), out / "sting", length)
     fx = np.zeros(len(x))
-    r = score.riser(1.0)
+    r = riser(1.0)
     fx[: r.size] += 0.35 * r
-    b = score.boom(5.0, 60, 22, 3.5)
+    b = boom(5.0, 60, 22, 3.5)
     for t, g in ((1.0, .55), (1.0 + 2 * BAR, .6)):
         i0 = int(t * SR)
         fx[i0:i0 + b.size] += g * b[: len(fx) - i0]
@@ -527,9 +542,11 @@ def make_sting(out, d):
     fade = np.ones(len(x))
     fade[-int(1.5 * SR):] = np.linspace(1, 0, int(1.5 * SR))
     x *= fade[:, None]
-    write_wav(Path(d) / "sting.wav", master(x, d))
+    y, step = master(x, d, target=-14.3)  # -14.3 LUFS: the sting's level under the theme
+    write_wav(Path(d) / "sting.wav", y)
     encode(Path(d) / "sting.wav", out / "sting.mp3")
     encode(Path(d) / "sting.wav", out / "sting.ogg")
+    (out / "sting.gainstep").write_text(f"{step:.4f}\n")
 
 
 if __name__ == "__main__":

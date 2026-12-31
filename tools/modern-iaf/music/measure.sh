@@ -1,5 +1,6 @@
 #!/bin/sh
 # Loudness (EBU R128), stats and waveform pictures of theme.mp3 and sting.mp3; the loop seam marked in theme.png.
+# Fails if the limiter's gain moves more than 0.05 dB from one sample to the next (theme.py writes the largest step).
 # sh measure.sh OUT   (OUT: the folder theme.py wrote; the pictures go there too)
 set -e
 cd "${1:?usage: measure.sh OUT}"
@@ -11,6 +12,11 @@ for f in theme sting; do
     grep -E "Peak level dB|RMS level dB|Crest factor|Flat factor|Number of samples" | sed 's/.*\] //'
   ffmpeg -v error -y -i $f.mp3 -filter_complex "showwavespic=s=${W:-1600}x300:split_channels=1:colors=#3a7bd5|#3a7bd5" \
     -frames:v 1 $f.png
+done
+for f in theme sting; do
+  step=$(cat $f.gainstep)
+  echo "$f: limiter's largest one-sample gain step $step dB"
+  awk "BEGIN { exit !($step <= 0.05) }" || { echo "FAIL: the limiter's gain jumps"; exit 1; }
 done
 # Section marks on the theme (135 BPM, bar = 1.7778 s, 126 bars over 2000 px); the seam is both ends.
 magick theme.png -fill none -stroke '#d04020' -strokewidth 3 -draw "line 1,0 1,300" -draw "line 1998,0 1998,300" \

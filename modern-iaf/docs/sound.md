@@ -379,7 +379,7 @@ original exe's clicks.
 `modern-iaf/tests/test_one_click.gd` checks a start-up key (Ctrl + B) and the INS knob sound once.
 
 ### 1.12 The music
-The sim has its own music, approved by the user on 3 December 2026 (Approvals A152): a main theme and a short sting,
+The sim has its own music, approved by the user (Approvals A152 and A299): a main theme and a short sting,
 both in `modern-iaf/data/music/`.
 - **The theme** (`theme.ogg`, 3:44, Ogg Vorbis 48 kHz stereo) loops in the front end on every screen: the Hangar,
   the missions, the briefing, Arming, Preferences, the Debrief, the Pilot log. The file is a seamless loop, its seam
@@ -398,9 +398,20 @@ both in `modern-iaf/data/music/`.
   `shared/audio/menu_music.gd`, which the 1998 game's front end and credits roll use for the same level and fade.
 - **Made by** `tools/modern-iaf/music/theme.py` from our own MIDI (`theme.mid`, `sting.mid` beside it), rendered with
   FluidSynth and the FluidR3_GM SoundFont (Frank Wen, MIT), with synthesised booms, risers and a sub pulse, a
-  convolution hall, mastered to −14 LUFS. Key D minor, 135 BPM, 126 bars; its header gives the form and the
+  convolution hall, mastered to −14 LUFS with a look-ahead limiter. Key D minor, 135 BPM, 126 bars; its header gives the form and the
   setup. The research behind it (other flight games' menu themes, how ours differs): [research/theme-music.md](research/theme-music.md). `python3 -I theme.py OUT [sting]` remakes both (or the sting only, bit for bit); `measure.sh` gives their
-  loudness and waveform pictures.
+  loudness and waveform pictures, and fails if the limiter's gain jumps.
+- **Measured** (the `.ogg` files):
+
+  | | Theme | Sting |
+  |---|---|---|
+  | Loudness | −14.0 LUFS | −14.3 LUFS |
+  | True peak | −2.0 dBFS | −2.2 dBFS |
+  | Samples at full scale | 0 | 0 |
+  | Limiter's largest gain step from one sample to the next | 0.005 dB | 0.002 dB |
+
+  The low pulse is a pure sine, and each note fades to silence. At the loop point the step from the last sample to
+  the first (0.006) is smaller than the largest step within the last half second (0.012).
 - **Licence:** our own work, CC BY-SA 4.0 (`modern-iaf/data/music/LICENCE.txt`). The game ships the rendered audio,
   not the SoundFont.
 
