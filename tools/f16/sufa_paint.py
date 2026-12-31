@@ -2,7 +2,8 @@
 # Every Sufa wears one factory pattern, different on the two sides. It is drawn here as flat drawings of the jet in
 # metres (the left side, the right side and the top), traced from photographs laid flat on our model (SOURCES.md);
 # the small details (stencils, panel lines, screw rows, grilles) are drawn the same way. The skin gets a new UV atlas
-# (`unwrap`), and each of its texels looks its place up in the drawings.
+# (`unwrap`), and each of its texels looks its place up in the drawings. The F-16D Barak's paint (barak.py's `Paint`) is
+# made here too: `paint` takes the jet's own pattern, colours and side details, as in `Paint` below.
 #   python3 tools/f16/sufa_paint.py <dir>   # the drawings alone, as PNGs (needs numpy and rsvg-convert)
 import math
 import os
@@ -101,6 +102,7 @@ class Sheet:
         self.k, self.u0, self.u1, self.v0, self.v1, self.flip = k, u0, u1, v0, v1, flip
         self.w, self.h = int((u1 - u0) * k), int((v1 - v0) * k)
         self.field, self.col, self.hgt, self.gloss = [], [], [], []
+        self.back = SAND  # under the pattern
 
     def uv(self, p):
         u, v = p
@@ -201,7 +203,8 @@ class Sheet:
             return read_png(raw)
 
     def render(self):
-        return {"field": self.raster(self.field, hexa(SAND), 0.011)[..., :3], "col": self.raster(self.col, None),
+        return {"field": self.raster(self.field, hexa(self.back), 0.011)[..., :3],
+                "col": self.raster(self.col, None),
                 "hgt": self.raster(self.hgt, "#808080")[..., 0], "gloss": self.raster(self.gloss, "#808080", 0.004)[..., 0]}
 
 
@@ -246,9 +249,10 @@ def unread(s, u, v, h, widths):
         s.stroke([(u - w / 2, z), (u + w / 2, z)], h * 0.6, FAINT, 0.45, dash="0.012 0.005")
 
 
-def nose_side(s, d):
+def nose_side(s, d, warning=True):
     """The nose and cockpit side; `d` +1 where aft is to the right as seen (the left side), -1 on the right side.
-    Places from 421 (left) and 846 (right), read off the photographs laid flat; wording as they show it."""
+    Places from 421 (left) and 846 (right), read off the photographs laid flat; wording as they show it. The sensor
+    blister on it is `blister`. `warning`: the side has the canopy remover's plate."""
     # The rescue arrow, its handle's door and the two plates.
     tail, tip, zc, rise = 4.10, 3.57, 0.100, 0.070
     w, head, hw = 0.040, 0.15, 0.080
@@ -267,10 +271,11 @@ def nose_side(s, d):
     s.fill(s.rrect(3.14, 0.118, 0.57, 0.118, 0.004), PLATE, 0.94)
     s.text(left(3.14, 0.55), 0.141, 0.022, ["1. PUSH BUTTON TO OPEN DOOR", "2. PULL RING OUT 6 FEET TO",
                                          "   JETTISON CANOPY"], YELLOW, 0.95, squash=0.93)
-    yw = 2.24 if d > 0 else 2.12
-    s.fill(s.rrect(yw, 0.215, 0.64, 0.112, 0.004), PLATE, 0.94)
-    s.text(left(yw, 0.62), 0.236, 0.021, ["WARNING: THIS AIRCRAFT CONTAINS", "A CANOPY REMOVER CONTAINING",
-                                         "AN EXPLOSIVE CHARGE"], YELLOW, 0.95, squash=0.93)
+    if warning:
+        yw = 2.24 if d > 0 else 2.12
+        s.fill(s.rrect(yw, 0.215, 0.64, 0.112, 0.004), PLATE, 0.94)
+        s.text(left(yw, 0.62), 0.236, 0.021, ["WARNING: THIS AIRCRAFT CONTAINS", "A CANOPY REMOVER CONTAINING",
+                                             "AN EXPLOSIVE CHARGE"], YELLOW, 0.95, squash=0.93)
     triangle(s, 2.80, 0.365, 0.21)
     unread(s, 3.10, 0.335, 0.021, (0.12, 0.30))  # the type and the serial number
     s.text(left(3.10, 0.36), 0.268, 0.021, ["SERVICE WITH GRADE JP-8", "FUEL PER MIL-DTL-83133"], FAINT, 0.72, squash=0.9,
@@ -292,19 +297,6 @@ def nose_side(s, d):
     s.text(RADOME_Y + (0.028 if d > 0 else 0.05), 0.075 if d < 0 else -0.19, 0.022, ["DO NOT PAINT"], (0.86,) * 3, 0.9,
            -90 if d > 0 else 90, squash=1.0)
     s.screws([(RADOME_Y - 0.03, z / 10) for z in range(-5, 6)], 0.05, 0.005)
-    # The sensor blister's grey frame and the raised fairing behind it (its glass dome and light: sufa.py).
-    frame = [(4.82, 0.13), (4.80, 0.23), (4.68, 0.285), (4.36, 0.315), (4.295, 0.29), (4.31, 0.10), (4.36, -0.015),
-             (4.56, -0.03), (4.75, 0.02)]
-    s.fill(frame, (0.50, 0.53, 0.55), 1.0, True)
-    s.stroke(frame, 0.012, (0.62, 0.60, 0.55), 0.8, True, True)
-    s.stroke(frame, 0.016, (0.72,) * 3, 1, True, True, s.hgt)
-    s.fill(frame, (0.78,) * 3, 1, True, s.gloss)
-    light = [(4.50, 0.035), (4.375, 0.262), (4.35, 0.255), (4.36, 0.03)]
-    s.fill(light, (0.66, 0.74, 0.77), 1)
-    s.stroke(light, 0.012, (0.30, 0.33, 0.35), 0.9, close=True)
-    s.fill(light, (0.95,) * 3, layer=s.gloss)
-    s.screws([(4.80, 0.05), (4.60, -0.012), (4.38, 0.0), (4.325, 0.12), (4.315, 0.28), (4.66, 0.27)], 0.07, 0.006)
-    s.line([(4.31, 0.30), (4.05, 0.265), (3.93, 0.20), (3.96, 0.155), (4.12, 0.09), (4.32, 0.05)], 0.5, True)
     # The sill under the canopy, the frames of the skin, the screw rows round the front deck.
     s.line([(4.27, 0.50), (4.17, 0.355), (3.0, 0.425), (2.0, 0.475), (1.1, 0.53)], 0.62)
     s.screws([(4.13, 0.385), (3.0, 0.452), (2.0, 0.502), (1.15, 0.55)], 0.06)
@@ -319,8 +311,24 @@ def nose_side(s, d):
         s.fill(s.rrect(y, -0.032, 0.07, 0.014, 0.002), PLATE, 0.8)
 
 
+def blister(s):
+    """The sensor blister's grey frame and the raised fairing behind it (its glass dome and light: sufa.py)."""
+    frame = [(4.82, 0.13), (4.80, 0.23), (4.68, 0.285), (4.36, 0.315), (4.295, 0.29), (4.31, 0.10), (4.36, -0.015),
+             (4.56, -0.03), (4.75, 0.02)]
+    s.fill(frame, (0.50, 0.53, 0.55), 1.0, True)
+    s.stroke(frame, 0.012, (0.62, 0.60, 0.55), 0.8, True, True)
+    s.stroke(frame, 0.016, (0.72,) * 3, 1, True, True, s.hgt)
+    s.fill(frame, (0.78,) * 3, 1, True, s.gloss)
+    light = [(4.50, 0.035), (4.375, 0.262), (4.35, 0.255), (4.36, 0.03)]
+    s.fill(light, (0.66, 0.74, 0.77), 1)
+    s.stroke(light, 0.012, (0.30, 0.33, 0.35), 0.9, close=True)
+    s.fill(light, (0.95,) * 3, layer=s.gloss)
+    s.screws([(4.80, 0.05), (4.60, -0.012), (4.38, 0.0), (4.325, 0.12), (4.315, 0.28), (4.66, 0.27)], 0.07, 0.006)
+    s.line([(4.31, 0.30), (4.05, 0.265), (3.93, 0.20), (3.96, 0.155), (4.12, 0.09), (4.32, 0.05)], 0.5, True)
+
+
 def tank_side(s, d):
-    """The conformal tank's outside and the spine above it."""
+    """The conformal tank's outside."""
     s.line([(1.04, 0.50), (1.035, 0.40), (1.03, 0.10), (1.06, -0.05)], 0.75, True, width=0.008)
     for e in (0.028, -0.028):  # the fairing's riveted joint
         s.screws([(1.04 + e, 0.50), (1.035 + e, 0.40), (1.03 + e, 0.10)], 0.035, 0.005, a=0.5)
@@ -375,7 +383,10 @@ def tank_side(s, d):
     s.ring(-2.16, 0.30, 0.024, 0.024, 0.010, (0.62, 0.22, 0.18), 0.85)
     for y in (-0.93, -1.48, -3.2):
         s.line([(y, 0.72), (y - 0.02, 0.4), (y, 0.05)], 0.32, True)
-    # The spine's frames, louvres and vents' surrounds.
+
+
+def spine_side(s, d):
+    """The spine's side and the rear fuselage: frames, louvres, screwed covers."""
     for y in (0.10, -0.70, -1.45, -2.25, -3.18, -4.05):
         s.line([(y, 1.4), (y, 0.62)], 0.42)
         s.screws([(y - 0.022, 1.1), (y - 0.022, 0.70)], 0.045)
@@ -416,10 +427,9 @@ def belly_side(s, d):
     s.line([(-2.95, -0.1), (-2.95, -1.0)], 0.35)
     s.screws([(0.38, -0.25), (0.38, -1.1)], 0.045)
     s.stroke([(-3.55, 0.0), (-3.55, -0.62)], 0.028, (0.75, 0.33, 0.16), 0.75)  # the engine access stripe
-    for y, z, w, h in ((1.05, -0.35, 0.20, 0.26), (0.0, -0.45, 0.42, 0.20), (-3.9, -0.35, 0.4, 0.22),
+    for y, z, w, h in ((0.0, -0.45, 0.42, 0.20), (-3.9, -0.35, 0.4, 0.22),
                        (-4.55, -0.30, 0.34, 0.26)):
         s.panel(y, z, w, h, 0.03, a=0.32)
-    s.fill(s.rrect(1.05, -0.33, 0.10, 0.17, 0.02), (0.13, 0.13, 0.14))  # the dark scoop behind the intake's lip
 
 
 def fin(s, d):
@@ -483,16 +493,34 @@ def bottom(s):
             roundel(s, x, y)
 
 
-def drawings():
+class Paint:
+    """The Sufa's own part of the paint; another F-16's layer gives the same names (barak.py)."""
+    left, right = LEFT, RIGHT
+    field = FIELD  # the pattern's tan, green and sand; the sand lies under the rest
+    blade = (-3.75, -3.1)  # the blade aerial's place on the spine, y
+    tanks = True  # conformal tanks hide the body behind them
+    half_relief = False  # the normal map at half of SIZE: 19 MB less in memory
+    intake_lines = True  # FlightGear's panel lines on the intake's sides
+
+    @staticmethod
+    def side(s, d):
+        belly_side(s, d)
+        s.panel(1.05, -0.35, 0.20, 0.26, 0.03, a=0.32)
+        s.fill(s.rrect(1.05, -0.33, 0.10, 0.17, 0.02), (0.13, 0.13, 0.14))  # the dark scoop behind the intake's lip
+        nose_side(s, d)
+        blister(s)
+        tank_side(s, d)
+        spine_side(s, d)
+
+
+def drawings(jet=Paint):
     """The five sheets: left, right, top, bottom, fin (the fin's is in the side frame, both sides)."""
     out = {}
-    for name, field, d in (("left", LEFT, 1), ("right", RIGHT, -1)):
+    for name, field, d in (("left", jet.left, 1), ("right", jet.right, -1)):
         s = Sheet(420, Y0, Y1, Z0, 1.6, flip=d > 0)
         for c, pts in field:
-            s.fill(pts, FIELD[c], 1, True, s.field)
-        belly_side(s, d)
-        nose_side(s, d)
-        tank_side(s, d)
+            s.fill(pts, jet.field[c], 1, True, s.field)
+        jet.side(s, d)
         if d > 0:
             gun(s)
         else:
@@ -502,7 +530,7 @@ def drawings():
         out[name] = s
     s = Sheet(260, -X1, X1, Y0, Y1)
     for c, pts in TOP:
-        s.fill(pts, FIELD[c], 1, True, s.field)
+        s.fill(pts, jet.field[c], 1, True, s.field)
     top(s)
     out["top"] = s
     s = Sheet(200, -X1, X1, Y0, Y1)
@@ -511,6 +539,8 @@ def drawings():
     s = Sheet(300, Y0, -3.8, 0.9, Z1)
     fin(s, 1)
     out["fin"] = s
+    for s in out.values():
+        s.back = jet.field["s"]
     return out
 
 
@@ -669,8 +699,8 @@ def spread(img, done, steps):
     return img
 
 
-def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z):
-    """The Sufa's texture set: colour and normal map at SIZE, occlusion / roughness / metal at half of it, as arrays
+def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z, jet=Paint):
+    """An F-16's texture set: colour and normal map at SIZE, occlusion / roughness / metal at half of it, as arrays
     [h, w, 4] with rows from the bottom (Blender's). `livery_px`: FlightGear's livery, for the pictures of the wheels
     and struts and for its panel lines on the wings and the underside; `spine_z`: the
     spine's top before the fin."""
@@ -679,8 +709,8 @@ def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z):
     x, y, z = pos.T
     nx, _, nz = nor.T
     ax = np.abs(x)
-    print("Sufa atlas: %d triangles, %.0f %% of the texels used" % (len(corners), 100 * len(idx) / SIZE ** 2))
-    sheets = {k: (s, s.render()) for k, s in drawings().items()}
+    print("atlas: %d triangles, %.0f %% of the texels used" % (len(corners), 100 * len(idx) / SIZE ** 2))
+    sheets = {k: (s, s.render()) for k, s in drawings(jet).items()}
     get = lambda name, layer, u, v: look(sheets[name][0], sheets[name][1][layer], u, v)
 
     # The pattern: the sides' drawings on the body (joined over the spine's middle), the top's on the wings.
@@ -701,9 +731,9 @@ def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z):
     col = np.array(GREY) * (1 - upper[:, None]) + col * upper[:, None]
     # The fin wears its squadron's art (sufa.fin_art) over tan.
     fyz = pos[fin][:, 1:]
-    fcol = np.tile(np.array(TAN, dtype=np.float32), (len(fyz), 1))
+    fcol = np.tile(np.array(jet.field["t"], dtype=np.float32), (len(fyz), 1))
     for k, (mask, colour) in enumerate(fin_art(fyz)):
-        fcol[mask] = colour if k else SAND
+        fcol[mask] = colour if k else jet.field["s"]
     col[fin] = fcol
     radome = y > RADOME_Y
     col[radome] = RADOME_GREY
@@ -727,6 +757,8 @@ def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z):
     g = step(look(flat, lines, luv[:, 0], luv[:, 1]), 0.18, 0.75)
     keep = ((ax > 1.14) | (upper < 0.5) | (nz > 0.8) & (y < -3.75) & (ax > 0.4)) & ~store & ~fin & ~radome
     keep &= ~((nz > 0) & (np.hypot(x + 3.80, y + 2.23) < 0.36))  # its own roundel stood there
+    if not jet.intake_lines:
+        keep &= ~((y > 0.4) & (y < 3.0) & (z < -0.1) & (np.abs(nx) > 0.5))
     g = g * keep
     col *= (1 - 0.30 * g)[:, None]
     height -= 0.22 * g
@@ -734,7 +766,8 @@ def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z):
 
     # The details: each drawing where the skin faces it.
     side = step(np.abs(nx), 0.42, 0.58) * ((ax < 1.32) & ~((y < -2.6) & (z < -0.62)) & ~store)
-    side *= ~((ax < 0.75) & (y > -3.1) & (y < 1.0) & (z > 0.2) & (z < 0.6))  # the body behind the conformal tank
+    if jet.tanks:
+        side *= ~((ax < 0.75) & (y > -3.1) & (y < 1.0) & (z > 0.2) & (z < 0.6))  # the body behind the conformal tank
     up = (1 - step(np.abs(nx), 0.42, 0.58)) * step(nz, 0.2, 0.4) * ~store
     down = step(-nz, 0.5, 0.7) * ~store
     for name, w, u, v in (("left", side * (x < 0) * ~fin, y, z), ("right", side * (x > 0) * ~fin, y, z),
@@ -747,7 +780,8 @@ def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z):
         rough[at] -= (get(name, "gloss", u[at], v[at]) - 128 / 255) * w[at] * 0.8
     wick = (ax > 1.2) & ((y < -3.27) & (y > -4.0) | (y < -6.52)) | (ax < 0.1) & (z > 1.1) & (y < -6.93)
     col[wick] = (0.16, 0.16, 0.16)
-    col[(ax < 0.06) & (y > -3.75) & (y < -3.1) & (z > spine_z + 0.01)] = (0.52, 0.55, 0.57)  # the blade aerial
+    aerial = (ax < 0.06) & (y > jet.blade[0]) & (y < jet.blade[1]) & (z > spine_z + 0.01)
+    col[aerial] = (0.52, 0.55, 0.57)  # the blade
     metal = np.full(len(idx), 0.03, dtype=np.float32)
     # The nozzle (its faces share one place in the livery, NOZZLE_UV): a bare metal ring in brushed bands, then the
     # petals, near black outside with soot drawn aft, pale and scorched inside.
@@ -782,17 +816,20 @@ def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z):
     gy, gx = np.gradient(hgt)
     k = 1.5  # a joint's cut leans the light by about 25 degrees at its walls
     n = np.dstack([-gx * k, gy * k, np.ones_like(hgt)])  # rows from the top: y up is against them
+    if jet.half_relief:
+        n = n.reshape(SIZE // 2, 2, SIZE // 2, 2, 3).mean(axis=(1, 3))
     n /= np.linalg.norm(n, axis=2, keepdims=True)
+    n = np.dstack([n * 0.5 + 0.5, np.ones(n.shape[:2], dtype=np.float32)])
     one = np.ones_like(hgt)
     half = SIZE // 2
     ao = bake_ao(skin, half)[::-1] if bake_ao else np.ones((half, half), dtype=np.float32)
     small = maps[..., 4:].reshape(half, 2, half, 2, 2).mean(axis=(1, 3))
     orm = np.dstack([0.35 + 0.65 * ao, small, np.ones_like(ao)])
-    return tuple(a[::-1] for a in (np.dstack([maps[..., :3], one]), np.dstack([n * 0.5 + 0.5, one]), orm))
+    return tuple(a[::-1] for a in (np.dstack([maps[..., :3], one]), n, orm))
 
 
 def _grooves(lum):
-    """The thin dark lines of the livery, 0..1 (base.panel_maps' closing)."""
+    """The thin dark lines of the livery, 0..1 (a closing, less the livery)."""
     from base import window
     closed = window(window(lum, 5, np.maximum), 5, np.minimum)
     return np.clip((closed - lum) * 5.0, 0, 1)

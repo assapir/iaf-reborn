@@ -95,7 +95,7 @@ func run() -> void:
 	# (docs/aircraft-models.md §1.6).
 	var tails := {
 		"res://shared/extra/models/f16/f16i.glb": ["846", 4],
-		"res://shared/extra/models/f16/f16d.glb": ["034", 2],
+		"res://shared/extra/models/f16/f16d.glb": ["034", 4],
 		"res://shared/extra/planes/f35i/f35i.gltf": ["937", 4],
 	}
 	for path: String in tails:

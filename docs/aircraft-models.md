@@ -25,9 +25,9 @@ them. Plans for more jets and stores: [graphics-research.md](graphics-research.m
 |---|---|
 | source | FlightGear F-16 (`github.com/NikolaiVChr/f16`), GPL-2.0-or-later; credits and changes in `shared/extra/models/f16/SOURCES.md` |
 | triangles | 60 800 (original: 7 200), the canopy's actuator 120 of them; runtime LODs cut far jets to a fraction |
-| textures | livery, occlusion / roughness / metallic and normal maps at 2048²; the nozzle, cockpit, seat and pilot textures at 512 px or less; KTX2 inside the glb (about 110 MB in video memory as RGBA8) |
-| file size | 4.26 MB |
-| livery | IAF desert camouflage (FlightGear's own livery and pattern; its 101 Squadron art and tail number 547 painted over, the fin and rudder repainted as F-16D 034 of 109 Squadron wears them: tan, grey-green over the top, a sand dome at the root; the game draws each jet's squadron art and number, §1.6) in the Barak's colours measured on photographs: faded tan, sand and grey-green down to the strakes, light grey below, camouflaged stabilator tops; IAF wing roundels: one above each wing, one under each wing |
+| textures | the paint on its own atlas: colour (BC7) 4096 px, relief and occlusion / roughness / metal 2048 px; the nozzle, cockpit, seat and pilot textures 512 px or less |
+| file size | 8.9 MB (KTX2) |
+| paint | F-16D 034's of 109 Squadron: the factory camouflage in faded tan, sand and grey-green down to the strakes, light grey below, dark grey radome, with stencils, panels, screws and vents after photographs (§1.7); the game draws each jet's squadron art and numbers (§1.6) |
 | crew | two pilots on two ACES II seats under a two-seat canopy: two transparencies on one narrow near-black bow just behind the front seat's headrest, both cockpits open under the glass; the canopy's actuator from behind the front seat up to the bow |
 | IAF features | the dorsal spine of Israel's F-16D Block 30 / 40 ("Brakeet"): the avionics hump, level from the canopy's rear edge to a box under the fin that ends round just aft of the nozzle, 0.25 m under the canopy's top, with its three vents; the fin and rudder stand on it |
 
@@ -194,25 +194,6 @@ the canopy, the body stays on its foot, and both turn onto the line between the 
 view's own jet (§1.4). After an ejection the canopy is gone and the actuator stays on the airframe in its last pose. The
 F-35I has no such strut (docs/f35i.md §4.1 "Canopy").
 
-#### The colours against photographs (2026-10-29)
-
-FlightGear's livery has an IAF pattern, but its pale green renders light blue (it is nearly its grey) and its
-brown reads dark. The colours were measured on photographs of IAF F-16Ds (SOURCES.md, change 10): each tone over
-the sand in the same light, on 027 in sun and 601 under cloud. Tan over sand: (0.87, 0.70, 0.50) and (0.76, 0.70,
-0.66). Green over sand: (0.93, 1.00, 0.98) and (0.87, 0.94, 0.92). The green is a warm grey-green barely darker than
-the sand. `BARAK` keeps the sand as bright as FlightGear's and sets the tan and green so that on screen they stand to
-the sand as in the photos' mean.
-
-Tried and dropped:
-
-- **The Sufa's FS colours** (`FS`, set against fresh F-16I paint). Result: the Barak dark and green, unlike the
-  faded, warm jets in the photos.
-- **The photos' ratios as albedo.** Result: on screen the tan stood to the sand at 0.61 where the photos show
-  0.82: the tone curve darkens the middle tones. Dropped for values set against our own renders.
-- **The green only on faces looking up.** Result: the sides under the canopy rail stayed blue-grey; on 601 they
-  are camouflaged down to the strakes. Dropped for the height test (`BARAK_Z_CAMO`), which keeps the intakes' sides
-  grey.
-
 ### 1.3 The F-16I Sufa model
 
 `shared/extra/models/f16/f16i.glb` is the same F-16 base with the Sufa layer (`tools/f16/sufa.py`, §2; docs/f16i.md
@@ -273,8 +254,7 @@ the AI's F-16s in mission 221 use it; the Arming screen shows the Sufa's art, we
   fuselage or wing straight below). Result: the tanks' steep sides took one row of texels each, so they read as one
   long smooth dark-brown band. Dropped for the CFTs' own UVs, painted with our camouflage.
 - **FlightGear's own camouflage pattern, recoloured.** Result: mostly sand with brown and little green, unlike the
-  photos' equal measure. Dropped for our pattern; the colour mapping (`recolour`) stays for the underside's grey and
-  the radome.
+  photos' equal measure. Dropped for our pattern.
 - **Our pattern without balancing.** The three fields' plain maximum gave 12 % brown, 57 % sand and 31 % green over
   the airframe (too few blotches to average out). Dropped for the shifted fields (a third each).
 
@@ -348,20 +328,12 @@ FlightGear maps its wingtip rails onto a tan strip of the livery and its six win
 the livery's margin. On a jet with no stores (a clean jet, or after its missiles are fired) they showed as flat,
 untextured blocks: a beige rail beside the camouflage, plain blue-grey plates under the wing. The pylons' tops were
 open. `store_paint` (tools/f16/base.py, §2 step 4) caps the pylons' tops (one face each; the rails have no
-holes) and lays every face of the rails and pylons out flat at 36 px per m on its own place of the livery
-(`STORE_ISLAND`, a free grey rectangle no other face uses). The build paints that place `STORE_PAINT` after the
-layer's paint, so the rails and pylons take the paint's material and the occlusion bake's shading on both jets.
+holes) and lays every face of the rails and pylons out flat on its own place of the livery's UVs (`STORE_ISLAND`),
+so they take the paint's grey, material and occlusion on both jets.
 Stores still hang where they did; the centreline pylon keeps its own grey.
 
 The colour is FS 36375 light ghost grey, sRGB (166, 173, 180)[^fs36375], as rendered. The pylons of IAF F-16D 039
 in flight are a near-neutral grey, a little bluer than red (in that overcast photo's shade, 66 / 72 / 75)[^f16d039].
-Painted FS 36375 itself, the rails rendered a saturated blue-grey in the look-back (mean 104 / 118 / 142 over the
-rails' pixels): seen from the cockpit they lie mostly in the sky's blue light. `STORE_PAINT` is therefore a warm
-grey, sRGB (215, 210, 195), set from the renders' per-channel gain. A warmer try, (225, 211, 185), rendered
-neutral in the look-back (123 / 123 / 122) but beige in the sun outside (176 / 165 / 154), so it was dropped
-(2026-11-09). With (215, 210, 195) the rails' pixels render a light, near-neutral grey: in the four look-backs
-(both jets, left and right) means 110–127 / 117–131 / 131–141, a little cool in the shade as FS 36375 is; outside
-in the sun on the Sufa's left rail 170–175 / 167–170 / 171.
 
 Before (left) and after (right), with no stores, from the 3D cockpit looking back:
 
@@ -450,10 +422,10 @@ corners of the fin, the photo's perspective taken out; about 0.1 m, inferred) an
 | 109 "The Valley" (034[^c-barak034], 027[^c-barak027]) | thin black digits low on the fin under the eagle: 0.31 m tall, 0.185 m apart, foot 1.04 m up and 4.91 m aft of the model's origin | a pale sand eagle across the fin's middle, its far wing raised and its near wing spread, head and talons forward (1.15 × 1.3 m); near the tip the squadron's badge, a red disc 0.28 m across with a light rim, a white crescent and a dark eagle (`art/f16d_109.svg`) |
 | 105 "Scorpion" (682[^c-barak105], 667[^c-barak667]) | bold black digits low at the leading edge: 0.42 m tall, 0.25 m apart (our default digits; 682's of 2021 show stencil breaks, 667's of 2010 none) | a pale sand scorpion, its claws forward and down, its tail's segments up the trailing edge to the sting under the tip; below the sting the squadron's badge, an upright oval with a white rim (`art/f16d_105.svg`); a red chevron edged white on each side of the tail box under the fin, pointing forward, flatter than the jets' to fit our shorter box (0.39 × 0.15 m; `art/f16d_105_chevron.svg`) |
 
-The model's fin is plain: `tools/f16/barak.py` (`fin`) paints the livery's 101 Squadron art (its skull, badge, red
-disc and stripes) and its 547 over and repaints the fin and rudder as on 034: tan, grey-green over the top from
+The model's fin is plain (`tools/f16/barak.py` `FIN`), as on 034: tan, grey-green over the top from
 about 2.8 m up at the leading edge, dipping under the badge's aft half to 2.45 m at the trailing edge, and a sand
-dome on the root's aft half, over the livery's panel lines. Every Barak shows that fin under its own squadron's art. 612, its squadron open, shows the number alone.
+dome on the root's aft half. Every Barak shows that fin under its own squadron's art. 612, its squadron open, shows the number alone.
+Each side of the intake carries the number again, blue, 0.15 m tall (027's and 656's photographs laid onto our intake).
 The pale sand is the colour of the photos' eagle and scorpion against the fin's sand in the same light (027: the
 same; 034 and 682: a little lighter and greyer), sRGB (0.88, 0.81, 0.72).
 
@@ -483,6 +455,40 @@ none), `modern-iaf/tests/test_sim_look.gd` (Ramon's
 parked Sufas, each its own number) and `modern-iaf/tests/test_hangar.gd` (each unit record's tail the number drawn on
 the player's jet).
 
+### 1.7 The F-16D Barak's paint
+
+`tools/f16/barak.py` holds the Barak's pattern, colours and side details; `sufa_paint.py` makes the textures from them as
+for the Sufa (§1.3). Four photographs were laid flat on our model (a camera fitted by landmarks) and the edges of the
+paint written by hand as curves in metres, good to about 0.1 to 0.2 m. No pixel of a photograph is in the model.
+
+| part | after | what it shows |
+|---|---|---|
+| left side | 034, checked on 656 | tan nose top and cockpit side, sand round the sensor blister, pale green below the cockpit, back and up onto the spine, a tan shoulder rising to the fin's root, a sand tail box |
+| right side | 027, checked on 678 | tan with a pale green patch under the canopy's rear, a sand diagonal behind it, green and sand at the vents, sand at the fin's foot |
+| wings and stabilators | the Sufa's drawing | 678's right wing and stabilator show the same pattern; no photograph found shows a Barak's left wing from above |
+| colours | 034, 027, 656 | tan 0.75 to 0.78 as bright as the sand, paler and pinker than the Sufa's |
+| nose | 034, 684, 027 | the rescue arrow and its handle, the dark instruction plates (two on the left, one on the right), the red ejection-seat triangles, the flat grey blister with its screws |
+| strakes | 034, 656, 678 | left: the gun's opening, soot and small louvres; right: four slits |
+| spine and shoulder | 034, 656 | frames with screw rows, two small round grilles, covers, the joint of the upper skin behind the canopy, the refuelling marks on top |
+| intake and belly | 656, 027 | the red frame on each side, a small letter E by the number on the right, the orange stripe at the engine; the game draws the blue number (§1.6) |
+
+A label reads as words only where a photograph shows the words; other small print is unreadable lines. Known differences:
+the fuselage has the Sufa drawing's places for the arrow and the plates (up to 0.15 m off), and the marks that only 105
+Squadron's jets show (the crossed ring ahead of the intake's number) are left out. The sun's shadow along the
+spine's foot has a toothed edge (the shadow map's, there with any paint), plainer on this paler paint. The photographs are listed in
+[SOURCES.md](../shared/extra/models/f16/SOURCES.md).
+
+Pictures: `modern-iaf/tests/_sufa_paint_shot.gd` with `SHOT_JET=f16d`.
+
+Tried and dropped: **FlightGear's livery recoloured** (its own pattern, 2048 px). Result: the pattern of no real jet,
+smeared paint on the intake and the fuselage's sides (its UVs project from above and below), stencils too coarse to read.
+**The relief map at 4096 px**, as the Sufa's. Result: 41 MB more texture memory than the recoloured livery and the old
+pods, over the budget of 30 MB, with no difference to see up close; at 2048 px it is 22 MB.
+
+Cost on the Iris Xe (1920 × 1080, two pods on the jet, 31 December 2026): 22 MB more texture memory than with the
+recoloured livery, and no more GPU time in three cameras (0.1 to 0.9 ms less, where two runs of the same paint differ by
+0.6 ms).
+
 ## 2. Rebuilding the F-16D
 
 You need Blender 4 or 5, `basisu` (`brew install basis_universal`), a FlightGear F-16 checkout and your converted
@@ -506,18 +512,19 @@ The build is the F-16 base plus one variant layer, in `tools/f16/`:
 | file | what it holds |
 |---|---|
 | `rig.py` | the entry: loads the base and the layer named by the last argument |
-| `base.py` | the F-16 base: every step below, and the paint tools the layers share (`recolour`, `texels`, `camo_weights`, `skin_bvh`, the FS colours) |
-| `barak.py` | the F-16D Barak layer: the GE F110 nozzle, three spine vents, the Barak's colours (`livery`, constants `BARAK`, `BARAK_Z_CAMO`), the fin as 034's (`fin`, `BARAK_FIN`, §1.6), the matte paint (`MATTE`, as the Sufa's) |
+| `base.py` | the F-16 base: every step below |
+| `barak.py` | the F-16D Barak layer: the GE F110 nozzle, three spine vents, and its paint: the pattern, the colours, the side details, the fin (§1.7) |
 | `sufa.py` | the F-16I Sufa layer (§1.3, docs/f16i.md §8.1): FlightGear's CFTs and P&W F100 nozzle, two taller spine vents, the nose and tail-box fairings (`nose_fairings`), 846's fin art (`fin_art`) |
-| `sufa_paint.py` | the Sufa's paint: the camouflage, colours and small details as drawings, the UV atlas and its maps (§1.3) |
+| `sufa_paint.py` | the paint of both: the drawing tools, the UV atlas and its maps, the wings' pattern and the details the two jets share; the Sufa's own pattern and details (§1.3) |
 
 The air intake's duct and the fan (`base.py` `duct`) have their own material on both jets: a warm off-white, as
 on photos of F-16 intakes[^f16duct-denmark][^f16duct-hill], its occlusion the sky's light left at each depth behind
 the lip, pale at the lip and black at the fan (the rule of the F-15's, docs/f15i.md §7.1).
 
-A layer is a module with `SPINE_VENTS` (the spine's vents), `MATTE` (added to the paint's roughness), `nozzle()`,
+A layer is a module with `SPINE_VENTS` (the spine's vents), `nozzle()`,
 `fg_parts(body)` (its FlightGear parts, added before the two-seat stretch so they stretch with the skin),
-`own_parts(body)` (parts made on the finished airframe) and `livery(albedo, skin)`. Another F-16 variant is another
+`own_parts(body)` (parts made on the finished airframe) and `paint(livery, skin)` (its texture set, through
+`sufa_paint.paint`). Another F-16 variant is another
 such module: copy `barak.py` and change what differs. The two-seat stretch is in the base, so a single-seat
 variant needs it made a layer setting first.
 
@@ -544,30 +551,14 @@ The steps:
    FlightGear's fin and rudder are stretched down 0.27 m (`FIN_DROP`, `fin_z`; the rudder's hinge with them), their
    tip kept, and its tail root fairing is squashed to meet them: FlightGear's fin root is level with the canopy's
    top, where on the real jet the canopy stands 0.25 m above the fin's root and the spine; its fin tip is right
-   (4.90 m above the static ground; the F-16's published height is 4.88 m). The spine has its own UV island (`SP_ISLAND`, 78 px per m: a plain grey
-   rectangle of the livery that no other face uses, above the inner canopy frame's UVs). `spine_island` paints it
-   from the livery of the fuselage round it, unfolded at its true size: each section's arc is laid on the fuselage
-   top from foot to foot, going out from each foot and folding back over the top (a mirror fold on each side, at
-   a quarter of the arc's excess over the foot-to-foot width), so the panel lines and rivets keep their size and the
-   paint runs on unbroken at the foot (the fuselage's own UVs, spread over the section's arc, about twice the width
-   under it, would stretch the panel lines and rivets to twice their height). The fuselage faces it covers are removed; FlightGear's aft light inside it is dropped; the blade antenna
+   (4.90 m above the static ground; the F-16's published height is 4.88 m). The spine has its own UV
+   island (`SP_ISLAND`). The fuselage faces it covers are removed; FlightGear's aft light inside it is dropped; the blade antenna
    and the formation light are set onto it;
 7. joins the parts, puts each origin on its hinge, adds the helpers; adds the canopy's actuator as two nodes, the
    body's origin on its foot and the rod's at the bow (`canopy_strut`, §1.2 "The canopy's actuator");
-8. sets the wing roundels (`wing_roundels`, constants `ROUNDEL_ART` and `ROUNDELS`): the livery's roundel above the
-   left wing near the tip is painted over with the colours round it, and its art is drawn as a circle at each IAF
-   position. Above each wing it sits on the fixed panel forward of the flaperon, mid-chord, 43 % of the way from the
-   fuselage side to the tip rail, 0.53 m across. Under the left wing it mirrors the livery's own roundel under the
-   right wing. A ray cast onto the skin finds each position's texels. Photographs: SOURCES.md, change 8;
-9. paints the livery by the layer's `livery`. The Barak's (`barak.py`, constants `BARAK`, `BARAK_Z_CAMO`; the
-   Sufa has its own paint, `sufa_paint.py`, §1.3): FlightGear's brown, sand and pale green become the tan, sand and grey-green measured on
-   photographs of IAF F-16Ds (§1.2, "The colours against photographs"); its pale green is nearly its grey, so above the strakes (0.15 m) and on faces
-   looking up both become the green, and underneath the grey stays FS 36375. The stabilators' tops, grey in the
-   livery, get our camouflage pattern (`camo_weights`) in the same colours;
-   Then the pylons' and rails' place (`STORE_ISLAND`) is painted FS 36375, as the underside;
-10. makes the maps: occlusion baked in Cycles, a normal map from the livery's thin dark lines (panel lines, rivets),
-   roughness from the lines and the occlusion, plus the layer's `MATTE`;
-11. exports the glb and re-encodes its textures as KTX2.
+8. lays the skin out on its own UV atlas and paints it by the layer's `paint` (§1.3, §1.7), with the occlusion baked in
+   Cycles;
+9. exports the glb and re-encodes its textures as KTX2.
 
 ## 3. Checks
 
@@ -585,10 +576,7 @@ The steps:
 ## 4. Open
 
 - The Sufa's other antenna changes and 201 Squadron's real badge (docs/f16i.md §10).
-- The livery's fuselage sides are stretched (FlightGear's UVs project from above and below). The spine's aft sensor
-  is not modelled.
-- Where the livery's old roundel was, near the left wing tip, the paint is a smooth blend of the colours round it:
-  its panel lines and rivets are gone over 0.5 m.
+- The spine's aft sensor is not modelled.
 - The canopy glass is plain tinted glass.
 
 ## 5. Detailed stores

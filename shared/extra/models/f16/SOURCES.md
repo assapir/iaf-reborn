@@ -22,7 +22,7 @@
 | `Models/Cockpit/Main/cockpit.ac` and its textures | the two cockpit tubs |
 | `Models/Cockpit/chair/chair.ac` and its textures | the two ejection seats |
 | `Models/pilot_externalview.ac`, `Models/Pilots/*` | the two pilots |
-| `Models/Liveries/Block40/90-0874.png` | the IAF desert livery (with 101 Squadron's art and tail 547, both painted over) |
+| `Models/Liveries/Block40/90-0874.png` | the pictures of the wheels, the struts and the engine's face; panel lines on the wings and the underside |
 | `Models/central-pylon.ac` | the centreline pylon (station E) |
 | `Models/Armament/External-stores/Pylons/fuselage-pylon-right.ac`, `fuselage-pylon-left.ac` | the chin pylons (`PylonChinR`, `PylonChinL`; Modern IAF's chin pods) |
 | `Models/F-16.xml`, `Models/Armament/loads_models.xml` | hinge lines, the nozzle's and the centreline pylon's placement, gear and door angles |
@@ -38,9 +38,7 @@ Made by `tools/f16/rig.py ... barak`: the F-16 base (`tools/f16/base.py`) with t
    glass's rear edge, at its width and height, and runs level, 0.25 m under the canopy's top, to a box under the fin
    that ends in a round cap just aft of the nozzle. Three vents sit on each side ahead of the fin. FlightGear's fin
    and rudder are stretched 0.27 m down onto it, their tip kept, and their root fairing squashed to meet them:
-   FlightGear has the fin's root level with the canopy's top, its tip at the F-16's published height. FlightGear's blade antenna and formation light are set onto it. Its paint is the
-   livery of the fuselage round it, unfolded at its true size onto its own UV island (a plain part of the livery), so
-   the panel lines keep their size. Shape from:
+   FlightGear has the fin's root level with the canopy's top, its tip at the F-16's published height. FlightGear's blade antenna and formation light are set onto it. Shape from:
    - photographs on Wikimedia Commons, used only as references (no image is in the model): IAF F-16D 027 parked,
      side on, by Oren Rozen (CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:RamatDavid_020517_Barak_02.jpg):
      the spine's top level from the canopy's rear frame to the fin, the canopy's top 0.25 m above it, the vents;
@@ -65,39 +63,29 @@ Made by `tools/f16/rig.py ... barak`: the F-16 base (`tools/f16/base.py`) with t
    back structure and both pilots' helmet and visor kept whole, the rear pilot's helmet subdivided once and smooth;
    the canopy's centre bow rebuilt as a smooth arch (a new box-section sweep made by the script on the hoop's outer
    edge).
-7. New maps made from the livery: a panel-line normal map, an occlusion map baked from the model, roughness and
-   metallic.
-8. The livery's wing roundels set as on IAF F-16s. The livery has one roundel above the left wing near the tip and
-   one under the right wing. The script paints over the upper one and copies its art to three places:
-   - above each wing, on the fixed panel forward of the flaperon, mid-chord, 43 % of the way from the fuselage side
-     to the tip rail, 0.53 m across (0.2 of the local chord);
-   - under the left wing, at the mirror image of the livery's roundel under the right wing, which stays.
-
-   Placement from these photographs, used only as references (no image is in the model):
-   - above the wings: IAF F-16I 407 and F-16D 998, supplied by the user
-     (https://global.discourse-cdn.com/infiniteflight/original/4X/c/f/f/cfff3df65beecdafa031d6c22b4576455e80fc89.jpeg,
-     https://global.discourse-cdn.com/infiniteflight/original/4X/c/1/c/c1c0b748011b6162dd14dbc0e467781b2b57685b.jpeg),
-     and an IAF F-16I from above by the Israel Defense Forces (CC BY 4.0,
-     https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_IAF_Flight_for_Israel%27s_63rd_Independence_Day_(1)a.jpg);
-   - under the wings: IAF F-16D 039 from below, Independence Day 2015, by מינוזיג (CC BY-SA 4.0,
-     https://commons.wikimedia.org/wiki/File:F-16_IAF_Israel_Independence_Day_flyover.jpg). It shows a roundel
-     under the left wing, just inboard of the outer pylon. The same place under the right wing is hidden by a
-     fuel tank.
+7. The skin given its own UV atlas and painted by the script (`tools/f16/sufa_paint.py` with `barak.py`'s pattern):
+   the F-16D's camouflage, its small details and stencils, our own drawings; FlightGear's panel lines kept on the
+   wings, the stabilators and the underside. The fin is plain: the game draws each jet's squadron art and number (`art/`,
+   `../tail_digits*.png`; docs/aircraft-models.md §1.6, §1.7). References, not copied (no pixel is in the model):
+   - 034 of 109 Squadron, the jet painted, by Zachi Evenor and MathKnight (CC BY 2.0,
+     https://commons.wikimedia.org/wiki/File:F-16D--Our-IDF-2018-IZE-239.jpg);
+   - 027 of 109 Squadron, parked, and its nose close up, by Oren Rozen (CC BY-SA 4.0,
+     https://commons.wikimedia.org/wiki/File:RamatDavid_020517_Barak_02.jpg and
+     https://commons.wikimedia.org/wiki/File:RamatDavid_020517_Barak_03.jpg);
+   - 656 and 684 of 105 Squadron by the IDF Spokesperson's Unit (CC BY-SA 3.0,
+     https://commons.wikimedia.org/wiki/File:Operation_Guardian_of_the_Walls_May_2021_(51191995533).jpg,
+     https://commons.wikimedia.org/wiki/File:Operation_Guardian_of_the_Walls_May_2021_(51192554304).jpg) and 684's nose
+     by Amit Agronov (CC BY-SA 3.0,
+     https://commons.wikimedia.org/wiki/File:Operation_Guardian_of_the_Walls_May_2021._XXXII.jpg);
+   - 678 landing by the Israel Defense Forces (CC BY-SA 3.0,
+     https://commons.wikimedia.org/wiki/File:Flickr_-_Israel_Defense_Forces_-_Landing_and_Take-Off_Exercise_(3)_-_cropped.jpg).
+8. Wing roundels as on IAF F-16s: one above each wing, one under the left wing. Photographs, used only as references:
+   IAF F-16D 678 (above) and F-16D 039 from below, Independence Day 2015, by מינוזיג (CC BY-SA 4.0,
+   https://commons.wikimedia.org/wiki/File:F-16_IAF_Israel_Independence_Day_flyover.jpg).
 9. All textures re-encoded as KTX2 (Basis Universal).
-10. The livery recoloured to the colours of IAF F-16Ds in service (`barak.py` `livery`; docs/aircraft-models.md): its own
-    pattern kept, its brown, sand and pale green made the faded tan, sand and grey-green, down to the strakes, its
-    grey kept below; the stabilators' tops camouflaged. Colours measured, each tone against the sand in the same
-    light, on F-16D 027 (Oren Rozen) and 601 (Itayba), the photographs of change 2. Used only as references.
-11. The wing pylons' open tops capped, and the wingtip rails and wing pylons given their own UVs on a free grey
-    part of the livery, painted a warm grey that renders as FS 36375, with the paint's material and occlusion (both
-    models; docs/aircraft-models.md §1.5).
-12. The fin and rudder repainted as F-16D 034 of 109 Squadron wears them (`barak.py` `fin`): tan, grey-green over
-    the top, a sand dome at the root, over the livery's panel lines; the livery's 101 Squadron art (skull, badge, red
-    disc, stripes) and its tail number 547 painted over. The game draws each jet's squadron art and number on it
-    (`art/`, `../tail_digits*.png`; docs/aircraft-models.md §1.6). References, not copied (no pixel is in the model):
-    F-16D 034 by Zachi Evenor and MathKnight (CC BY 2.0,
-    https://commons.wikimedia.org/wiki/File:F-16D--Our-IDF-2018-IZE-239.jpg) and 027 (change 2's photo).
-13. The canopy's actuator added (`base.py` `canopy_strut`, in both models): our own two cylinders on the centre line,
+10. The wing pylons' open tops capped, and the wingtip rails and wing pylons given their own UVs, painted the grey of
+    the underside with the paint's material and occlusion (both models; docs/aircraft-models.md §1.5).
+11. The canopy's actuator added (`base.py` `canopy_strut`, in both models): our own two cylinders on the centre line,
     a near-black body from under the deck behind the front seat and a chromed rod up to the canopy's centre bow; the
     game holds them between the airframe and the canopy as it opens (docs/aircraft-models.md "The canopy's
     actuator"). References, not copied (no pixel is in the model): an F-16I with the canopy up by the IDF
@@ -110,17 +98,15 @@ Made by `tools/f16/rig.py ... barak`: the F-16 base (`tools/f16/base.py`) with t
 
 The model contains about 60 helper positions measured from the original game model (where the game hangs stores,
 draws the afterburner and puts the wheels). They are coordinates only. Every mesh and texture comes from the
-FlightGear F-16, except the dorsal spine's mesh, which the script makes (its paint is FlightGear's livery), the
-canopy's actuator, which the script makes too, and,
-in `f16d.glb`, the fin's camouflage, and in `f16i.glb`, the nose and spine fairings, the camouflage and the
-markings, which the script makes too.
+FlightGear F-16, except the dorsal spine's mesh, which the script makes, the
+canopy's actuator, the paint of both jets, and in `f16i.glb` the nose and spine fairings, which the script makes too.
 
 ## The squadrons' art (`art/`)
 
 Ours: drawings (SVG) made over photos laid onto our fin, rasterised by `art/render.sh`; the game draws them on each
 Barak by its squadron (shared/aircraft/tail_number.gd). No pixel of a photo is in them. References, not copied:
 
-- 109 Squadron's eagle and badge (`f16d_109.svg`): F-16D 034 and 027, the photos of change 12;
+- 109 Squadron's eagle and badge (`f16d_109.svg`): F-16D 034 and 027, the photos of change 7;
 - 105 Squadron's scorpion, badge and chevron (`f16d_105.svg`, `f16d_105_chevron.svg`): F-16D 682 by Yechezkel Hezi
   Shmueli (CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:ברק2020.jpg) and 667 by Efi Elian (GFDL,
   https://commons.wikimedia.org/wiki/File:F16D_IAF_105_efi_elian.jpg).

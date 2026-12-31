@@ -3,6 +3,12 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The Barak's paint and the F-16s' chin pods after photos (2026-12-31;
+  [../../docs/aircraft-models.md](../../docs/aircraft-models.md) §1.7, §5.7):** the F-16D wears 034's camouflage, its
+  faded colours, stencils, screwed panels and vents, and its number on the intake in blue. The Litening, the LANTIRN
+  navigation pod and the Pathfinder have their latches, covers, windows and labels. Tests:
+  `tests/godot/test_detailed_models.gd`, `test_sufa_model.gd`. Open: the Ra'am's pods; the left wing's top is the Sufa's
+  pattern, for no photo shows a Barak's.
 - **The joystick's full precision for roll and pitch (2026-12-30; [../../docs/controls.md](../../docs/controls.md)
   §5.2):** the flight model gets the stick as it is after the dead zone and the curve, not in whole per cents. The 1998
   game keeps its whole numbers. `test_joy_hotplug.gd`, `test_devices.gd`. Open: whether the T.Flight Hotas X reports

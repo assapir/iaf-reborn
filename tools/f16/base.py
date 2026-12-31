@@ -10,16 +10,14 @@
 #   - the fin and rudder reaching FIN_DROP lower, onto the IAF dorsal spine (the avionics hump of the Block 30 / 40
 #     "Brakeet"), lofted over the slim US spine level from the canopy's rear end to a box under the fin that ends
 #     over the nozzle, with the layer's vents;
-#   - closed gear doors (LdgDrUp, shown only with the gear up), FlightGear's IAF desert livery (its wing roundels
-#     moved to the IAF positions) painted by the layer, with our PBR maps (baked occlusion, panel-line normal map,
-#     roughness / metallic);
-#   - written as one glb with KTX2 textures (tools/plane/glb_ktx2.py, needs `basisu`, and `zstd` for the Sufa's).
+#   - closed gear doors (LdgDrUp, shown only with the gear up), our own paint by the layer in place of
+#     FlightGear's livery: colour, normal map, and baked occlusion / roughness / metallic;
+#   - written as one glb with KTX2 textures (tools/plane/glb_ktx2.py, needs `basisu`, and `zstd`).
 #
 # A variant layer is a module with SPINE_VENTS (the spine's vents: [(centre y, width)], below its top, height),
-# MATTE (added to the paint's roughness), nozzle() (its nozzle's objects, FlightGear's frame), fg_parts(body) (its
-# own FlightGear parts, added before the two-seat stretch), own_parts(body) (its parts made on the finished
-# airframe) and livery(albedo, skin) (its paint over FlightGear's livery), or paint(livery, skin) in its place, which
-# makes the whole texture set on its own UV atlas (the Sufa). GLASS, when it has one, is the canopy's (tint, alpha).
+# nozzle() (its nozzle's objects, FlightGear's frame), fg_parts(body) (its own FlightGear parts, added before the
+# two-seat stretch), own_parts(body) (its parts made on the finished airframe) and paint(livery, skin), which makes
+# the whole texture set on its own UV atlas (sufa_paint.py). GLASS, when it has one, is the canopy's (tint, alpha).
 #
 # The original model is read only for its helper positions (where the game hangs stores, sees the wheels, …).
 import json
@@ -40,14 +38,6 @@ FG, ORIG, OUT = ARGS[:3]
 M = os.path.join(FG, "Models")
 FAST = os.environ.get("F16D_FAST") == "1"  # skip the occlusion bake (quick geometry iterations)
 LIVERY = "Liveries/Block40/90-0874.png"  # IAF desert camouflage, 101 Sqn (FlightGear's own art, GPL)
-# The livery's roundel above the left wing, near the tip: centre (x, y pixels from the top-left), white disc radius.
-# Its art is copied to the IAF positions below and the original is painted over.
-ROUNDEL_ART = (539.4, 115.2, 25.0)
-# IAF wing roundels (photos in SOURCES.md): (span, fore-aft, diameter in m, FlightGear's frame; upper surface).
-# Above each wing: on the fixed panel forward of the flaperon, 43 % of the way from the fuselage side to the tip rail,
-# mid-chord, 0.2 x the local chord across. Under the left wing: the mirror of the livery's own one under the right.
-ROUNDELS = [(-2.65, -0.70, 0.53, True), (2.65, -0.70, 0.53, True), (-3.673, -1.184, 0.46, False)]
-
 # FlightGear's model -> the original's frame: the wing (flaperon hinge and trailing edge) on the original's wing.
 SHIFT = Vector((0.0, -1.05, 0.0))
 # Two-seat: everything above the canopy sill between the fin root and the front seat is stretched aft so the canopy
@@ -486,13 +476,9 @@ def fit_pylons(body, helpers, root):
 # The wingtip rails and the six wing pylons (ours, 2026-11-09): FlightGear maps each onto one spot of the livery (the
 # rails a tan strip, the pylons its grey margin), so on a clean jet they showed as flat, untextured blocks, and leaves
 # the pylons' tops open. store_paint caps them and lays every face out flat, at STORE_K px per m, on its own place in
-# STORE_ISLAND (a free grey rectangle of the livery, pixels from the top left), painted STORE_PAINT: the paint's
-# material, with the occlusion bake's shading. STORE_PAINT (sRGB) is a warm grey so that the rails and pylons, mostly
-# in the sky's blue light, render as FS 36375 light ghost grey (166, 173, 180): measured on the 3D cockpit's
-# look-back and outside renders, where FS 36375 itself rendered blue (104, 118, 142) (docs/aircraft-models.md §1.5).
+# STORE_ISLAND (a free grey rectangle of the livery, pixels from the top left), by which the paint knows them (grey).
 STORE_PARTS = ["WingTips"] + [p for p in PYLONS if p != "CLStation"]
 STORE_ISLAND, STORE_K = (1640, 1390, 2030, 1545), 36.0
-STORE_PAINT = (0.843, 0.824, 0.765)
 
 
 def store_paint(body):
@@ -552,12 +538,9 @@ SP_Y_FIN = -3.86
 SP_Y_END, SP_Y_FLOOR, SP_FLOOR, SP_END_R = -6.42, -5.3, 0.62, 0.22
 SP_WIDTH = [(SP_Y0, 0.19), (-0.5, 0.34), (-2.4, 0.34), (-3.86, 0.2), (-6.3, 0.2), (SP_Y_END, 0.17)]
 SP_FILLET = 0.05  # the concave flare where the sides meet the fuselage
-# The spine's own UV island (its paint: a free, plain grey rectangle of the livery, pixels from the top left; FlightGear
-# maps the inner canopy frame below it, from row 1901), at SP_ISLAND_K px per m. It is filled from the livery of the
-# fuselage round it, unfolded at its true size (spine_island): the section's arc is laid on the fuselage top from foot
-# to foot with a mirror fold on each side, so the panel lines keep their size and the paint runs on at the foot.
+# The spine's own UV island (a free, plain grey rectangle of the livery, pixels from the top left; FlightGear maps the
+# inner canopy frame below it, from row 1901), at SP_ISLAND_K px per m.
 SP_ISLAND, SP_ISLAND_K = (1350, 1555, 1910, 1890), 78.0
-SPINE_FILL = []  # per ring: (y, island rows [px from the top], livery uvs [n, 2]), for spine_island
 
 
 def interp(table, y):
@@ -573,30 +556,24 @@ def spine_top(y):
 
 def dorsal_spine(body, vents):
     """The IAF F-16D's dorsal spine: a loft of rounded-box sections over FlightGear's fuselage (`RadarDomeTop`),
-    flared into it at the sides; its livery UVs are its own island (SP_ISLAND), painted by spine_island from the
-    fuselage's livery round it, unfolded at true size (the camouflage runs on unbroken at its foot). The fuselage
+    flared into it at the sides; its livery UVs are its own island (SP_ISLAND). The fuselage
     faces it covers are removed, the blade antenna and the formation light are raised onto it. `vents`: the
     layer's SPINE_VENTS."""
     from mathutils.bvhtree import BVHTree
-    from mathutils.geometry import barycentric_transform
     skin = body["RadarDomeTop"]
     bm = bmesh.new()
     bm.from_mesh(skin.data)
     bm.transform(skin.matrix_world)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bm.faces.ensure_lookup_table()
-    uvl = bm.loops.layers.uv.active
     tree = BVHTree.FromBMesh(bm)
 
     def surface(x, y):
-        """(z, uv, material index) of the fuselage's top at (x, y), or None."""
+        """(z, material index) of the fuselage's top at (x, y), or None."""
         hit, _, i, _ = tree.ray_cast(Vector((x, y, 5.0)), Vector((0, 0, -1)))
         if hit is None:
             return None
-        f = bm.faces[i]
-        a, b, c = (lp.vert.co for lp in f.loops)
-        ua, ub, uc = (lp[uvl].uv.to_3d() for lp in f.loops)
-        return hit.z, barycentric_transform(hit, a, b, c, ua, ub, uc).to_2d(), f.material_index
+        return hit.z, bm.faces[i].material_index
 
     n_top, n_bot = 9, 4  # points on each upper quarter / across the floor
     rings, uvs, mat_idx = [], [], None
@@ -622,30 +599,16 @@ def dorsal_spine(body, vents):
             t = math.pi / 2 * k / 4
             side.append((w + flare * (1 - math.cos(t)), foot + flare * (1 - math.sin(t)) - 0.02 * k / 4))
         pts = [(-x, z) for x, z in reversed(side[1:])] + side
-        # Livery: the island's UVs (along the jet, along the arc); the livery to paint them with, from SPINE_FILL.
+        # Livery: the island's UVs (along the jet, along the arc).
         arc = [0.0]
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
             arc.append(arc[-1] + math.hypot(x1 - x0, z1 - z0))
         xf, total = pts[-1][0], arc[-1]
-        fold = max(0.0, (total - 2 * xf) / 4)  # the arc unfolded 1:1: out `fold` from each foot, back over the top
-        row, src = [], []
         col = SP_ISLAND[0] + (SP_Y0 - y) * SP_ISLAND_K
         mid = (SP_ISLAND[1] + SP_ISLAND[3]) / 2
-        rows_px = [mid + (s - total / 2) * SP_ISLAND_K for s in arc]
-        for s, r in zip(arc, rows_px):
-            if s < fold:  # out from the left foot
-                u = -xf - s
-            elif s > total - fold:  # back in to the right foot
-                u = xf + fold - (s - total + fold)
-            else:  # over the top
-                u = -xf - fold + (s - fold)
-            # The fuselage ends at -5.78 and narrows before: the box's tail takes its last full row.
-            su = next(filter(None, (surface(u * k, yy) for yy in (y, min(y + 0.1, SP_Y0), -5.2) for k in (1, 0.8, 0.6, 0.4))), None)
-            src.append(tuple(su[1]))
-            row.append(Vector(((col + 0.5) / 2048, 1 - (r + 0.5) / 2048)))
-            if mat_idx is None and su:
-                mat_idx = su[2]
-        SPINE_FILL.append((y, np.array(rows_px), np.array(src)))
+        row = [Vector(((col + 0.5) / 2048, 1 - (mid + (s - total / 2) * SP_ISLAND_K + 0.5) / 2048)) for s in arc]
+        if mat_idx is None:
+            mat_idx = surface(-xf, y)[1]
         bottom_z = min(pts[0][1], pts[-1][1])
         floor = [(xf - 2 * xf * k / (n_bot + 1), bottom_z) for k in range(1, n_bot + 1)]
         rings.append([Vector((x, y, z)) for x, z in pts + floor])
@@ -851,47 +814,13 @@ def build(variant):
     bpy.ops.export_scene.gltf(filepath=tmp, export_format='GLB', export_yup=True, use_selection=True,
                               export_apply=True, export_image_format='AUTO')
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in kit.scene().objects if o.type == 'MESH')
-    own = hasattr(variant, "paint")
-    glb_ktx2.convert(tmp, OUT, keep_mats=("f16d_paint", "f16d_paint_2s") if own else ())
-    if own:  # its fine lettering needs BC7's blocks; Godot would load ETC1S uncompressed
-        glb_ktx2.bc7(OUT, "f16d_albedo", pack=not FAST)
-        # Its sheet has its own wear: none of the jets' shared one (docs/rendering.md §1.11).
-        glb_ktx2.extras(OUT, ("f16d_paint", "f16d_paint_2s"), wear=0)
+    glb_ktx2.convert(tmp, OUT, keep_mats=("f16d_paint", "f16d_paint_2s"))
+    glb_ktx2.bc7(OUT, "f16d_albedo", pack=not FAST)  # for its fine lettering; ETC1S would load uncompressed
+    # Its sheet has its own wear: none of the jets' shared one (docs/rendering.md §1.11).
+    glb_ktx2.extras(OUT, ("f16d_paint", "f16d_paint_2s"), wear=0)
     if os.environ.get("F16D_KEEP_PNG") != "1":
         os.remove(tmp)
     print("F16D", OUT, "triangles", tris, "bytes", os.path.getsize(OUT))
-
-
-# The FS 595 colours of the model paint guides (docs/f16i.md §8), sRGB 0..1: FS 30219 tan, 33531 sand, 34424 green
-# over FS 36375 light ghost grey; radome FS 36270. The layers' undersides and radomes use them.
-FS = {"30219": (0.60, 0.47, 0.36), "33531": (0.74, 0.67, 0.52), "34424": (0.53, 0.60, 0.49),
-      "36375": (0.745, 0.761, 0.773), "36270": (0.518, 0.541, 0.557)}
-CAMO = ("30219", "33531", "34424")
-# The livery's colours (measured from 90-0874.png): its brown, sand and pale green camouflage and its light grey
-# underside (bluer than the green: each texel takes the nearest).
-FG_PAINT = [((0.624, 0.553, 0.431), "30219"), ((0.867, 0.820, 0.706), "33531"), ((0.792, 0.827, 0.776), "34424"),
-            ((0.792, 0.824, 0.831), "36375")]
-FG_RADOME = (0.337, 0.337, 0.337)
-# Our camouflage: three noise fields over the airframe (world frame, m), each texel the colour of the strongest, so
-# the three colours come in about equal measure as irregular blotches of about BLOTCH_M that run on across parts
-# and UV seams. Seed: the pattern is the same on every build.
-BLOTCH_M, CAMO_SEED = 1.5, 16
-# Places in the 2048 px livery (pixels from the top left). The radome's top and bottom halves (x0, y0, x1, y1).
-RADOME = [(1340, 420, 1600, 560), (390, 990, 670, 1130)]
-# The livery's tail number "547" on each side of the fin (x0, y0, x1, y1), painted over by both layers: the game draws
-# each jet's own (shared/aircraft/tail_number.gd, docs/aircraft-models.md §1.6).
-DIGITS = [(1640, 245, 1757, 312), (1640, 468, 1759, 537)]
-# The livery's 101 Squadron markings on the fin, painted over by both layers: its badge and the red disc above it
-# (circles x, y, r) and the red and white stripes on the rudder (boxes), on each side.
-BADGES = [(1800, 190, 70), (1820, 115, 26), (1800, 570, 70), (1820, 655, 26)]
-STRIPES = [(1850, 30, 1960, 190), (1850, 585, 1960, 745)]
-
-
-def is_fin(t):
-    """A triangle of the fin or rudder: facing sideways, on the centre line, above the spine aft of the blade
-    antenna."""
-    n, c = (t[1] - t[0]).cross(t[2] - t[0]), (t[0] + t[1] + t[2]) / 3
-    return n.length > 1e-12 and abs(n.x) > 0.8 * n.length and c.z > 1.2 - FIN_DROP and abs(c.x) < 0.1 and c.y < -3.7
 
 
 def inside(pts, poly):
@@ -904,80 +833,6 @@ def inside(pts, poly):
             at = y0 + (pts[:, 1] - z0) * (y1 - y0) / (z1 - z0)
         out ^= cross & (pts[:, 0] < at)
     return out
-
-
-def old_fin_marks(shape):
-    """The texels of the livery's fin markings (BADGES, STRIPES, DIGITS), [h, w] in the livery's pixel order from the
-    top left as the layers index it (Blender's rows bottom to top)."""
-    h, w = shape
-    yy, xx = np.mgrid[h - 1:-1:-1, 0:w]
-    hole = np.zeros((h, w), dtype=bool)
-    for cx, cy, r in BADGES:
-        hole |= np.hypot(xx - cx, yy - cy) <= r
-    for x0, y0, x1, y1 in STRIPES + DIGITS:
-        hole |= (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
-    return hole
-
-
-def recolour(albedo, pairs, reach, where):
-    """The texels in `where` near a source colour (within `reach`) shifted by (target - source), blended between the
-    nearest sources, so the shading and panel lines on the paint keep their contrast."""
-    px = albedo[where][:, :3]
-    d = np.stack([np.linalg.norm(px - np.array(src), axis=1) for src, _ in pairs])
-    k = np.exp(-(d / 0.025) ** 2)
-    steps = np.array([np.array(dst) - np.array(src) for src, dst in pairs])
-    shift = (k.T @ steps) / np.maximum(k.sum(axis=0), 1e-6)[:, None]
-    albedo[where, :3] = np.clip(px + shift * np.clip((reach - d.min(axis=0)) / (reach * 0.4), 0, 1)[:, None], 0, 1)
-
-
-def texels(albedo, tris, uvs):
-    """Every texel of the triangles (world, UVs) -> its world position and the z of its face's normal ([h, w, 3] and
-    [h, w], NaN where no triangle is). Where triangles share texels, the one whose texel size is nearest the
-    livery's usual wins (not a sliver that FlightGear mapped over a large part of the texture)."""
-    h, w = albedo.shape[:2]
-    pos = np.full((h, w, 3), np.nan, dtype=np.float32)
-    nz = np.full((h, w), np.nan, dtype=np.float32)
-
-    def density(k):
-        t, uv = tris[k], uvs[k]
-        a = (uv[1] - uv[0]).cross(uv[2] - uv[0]).length
-        return np.log(max((t[1] - t[0]).cross(t[2] - t[0]).length, 1e-12) / max(a, 1e-12))
-
-    dens = np.array([density(k) for k in range(len(tris))])
-    usual = np.median(dens)
-    for k in np.argsort(-np.abs(dens - usual)):
-        t, uv = tris[k], uvs[k]
-        n = (t[1] - t[0]).cross(t[2] - t[0])
-        p = np.array([[u.x * w - 0.5, u.y * h - 0.5] for u in uv])
-        lo = np.maximum(np.floor(p.min(axis=0)).astype(int), 0)
-        hi = np.minimum(np.ceil(p.max(axis=0)).astype(int) + 1, (w, h))
-        m = np.array([[p[0, 0] - p[2, 0], p[1, 0] - p[2, 0]], [p[0, 1] - p[2, 1], p[1, 1] - p[2, 1]]])
-        if (hi <= lo).any() or abs(np.linalg.det(m)) < 1e-12 or n.length < 1e-12:
-            continue
-        cols, rows = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))
-        l01 = np.einsum("ij,jrc->irc", np.linalg.inv(m), np.stack([cols - p[2, 0], rows - p[2, 1]]))
-        bary = np.stack([l01[0], l01[1], 1 - l01[0] - l01[1]])
-        inside = (bary >= -0.02).all(axis=0)
-        pos[rows[inside], cols[inside]] = np.einsum("krc,kj->rcj", bary, np.array([tuple(v) for v in t]))[inside]
-        nz[rows[inside], cols[inside]] = n.z / n.length
-    return pos, nz
-
-
-def camo_weights(p):
-    """Our three-tone pattern at the world points p [n, 3]: the weight of each colour of CAMO [n, 3], soft over
-    about 2 cm at a blotch's edge. Fields stretched 1.3 x along the jet, their coordinates warped for ragged
-    edges."""
-    q = p / BLOTCH_M * np.array([1.0, 1 / 1.3, 1.0], dtype=np.float32)
-    warp = np.stack([kit.value_noise(q * 2.1 + 7.3 * k, CAMO_SEED + 10 + k) for k in range(3)], axis=1) - 0.5
-    q = q + 0.35 * warp
-    f = np.stack([kit.value_noise(q, CAMO_SEED + k) + 0.45 * kit.value_noise(q * 2.3 + 3.1, CAMO_SEED + 5 + k)
-                  for k in range(3)], axis=1)
-    for _ in range(40):  # about a third each over the airframe's painted surface
-        share = np.bincount(f.argmax(axis=1), minlength=3) / len(f)
-        f -= 0.1 * (share - 1 / 3)
-    e = np.exp((f - f.max(axis=1, keepdims=True)) * 1.4 * BLOTCH_M / 0.02)
-    return e / e.sum(axis=1, keepdims=True)
-
 
 
 # --- materials -------------------------------------------------------------------------------------------------
@@ -1005,27 +860,6 @@ def window(a, k, f):
         for dx in range(k):
             out = f(out, p[dy:dy + a.shape[0], dx:dx + a.shape[1]])
     return out
-
-
-def blur(a, k=3):
-    r = k // 2
-    p = np.pad(a, r, mode="edge")
-    return sum(p[dy:dy + a.shape[0], dx:dx + a.shape[1]] for dy in range(k) for dx in range(k)) / (k * k)
-
-
-def panel_maps(albedo):
-    """From the livery: the thin dark lines (panel lines, rivets) as engraved grooves -> a tangent-space normal map
-    and their roughness; camouflage edges (wide steps) are left alone by the morphological closing."""
-    lum = albedo[..., :3] @ np.array([0.30, 0.59, 0.11], dtype=np.float32)
-    closed = window(window(lum, 5, np.maximum), 5, np.minimum)
-    groove = np.clip((closed - lum) * 5.0, 0, 1)
-    height = 1.0 - groove
-    gy, gx = np.gradient(height)
-    k = 0.35
-    n = np.dstack([-gx * k, -gy * k, np.ones_like(height)])  # rows bottom to top (Blender pixel order)
-    n /= np.linalg.norm(n, axis=2, keepdims=True)
-    normal = np.dstack([n * 0.5 + 0.5, np.ones_like(height)])
-    return normal, groove
 
 
 def bake_ao(objs, size):
@@ -1076,109 +910,11 @@ def skin_bvh(objs):
     return BVHTree.FromPolygons(verts, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(tris))]), tris, uvs
 
 
-def wing_roundels(albedo, skin):
-    """The livery's roundel moved to the IAF positions (ROUNDELS): drawn as a circle on the wing, its texels found by
-    casting onto the skin; the livery's own roundel above the left wing painted over with the colours round it."""
-    from mathutils.geometry import barycentric_transform
-    h, w = albedo.shape[:2]
-    bvh, tris, uvs = skin_bvh(skin)
-
-    def uv_at(x, y, top):
-        # Down from above: the first hit is the wing's upper skin, the next its lower skin (above any pylon).
-        loc, _, i, _ = bvh.ray_cast(Vector((x, y, 5.0)), Vector((0, 0, -1)))
-        if not top:
-            loc, _, i, _ = bvh.ray_cast(loc - Vector((0, 0, 1e-4)), Vector((0, 0, -1)))
-        assert loc is not None and abs(loc.z) < 0.3, (x, y, top, loc)
-        return np.array(barycentric_transform(loc, *tris[i], *uvs[i])[:2])
-
-    src = albedo.copy()
-    sx, sy, sr = ROUNDEL_ART
-    sy = h - 1 - sy  # rows bottom to top
-    # Paint over the livery's roundel: the texels in its disc relaxed to the average of their neighbours.
-    r0 = int(sr + 6)
-    win = albedo[int(sy) - r0:int(sy) + r0 + 1, int(sx) - r0:int(sx) + r0 + 1]
-    yy, xx = np.mgrid[-r0:r0 + 1, -r0:r0 + 1]
-    hole = np.hypot(xx + int(sx) - sx, yy + int(sy) - sy) <= sr + 2.5
-    win[hole] = win[~hole].mean(axis=0)
-    for _ in range(600):
-        p = np.pad(win, ((1, 1), (1, 1), (0, 0)), mode="edge")
-        win[hole] = ((p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 4)[hole]
-    for x, y, d, top in ROUNDELS:
-        y += SHIFT.y
-        c = uv_at(x, y, top)
-        e = 0.02
-        jac = np.column_stack([(uv_at(x + e, y, top) - uv_at(x - e, y, top)) / (2 * e),
-                               (uv_at(x, y + e, top) - uv_at(x, y - e, top)) / (2 * e)])  # d(u, v) / d(x, y)
-        inv = np.linalg.inv(jac)
-        cc, cr = c[0] * w - 0.5, c[1] * h - 0.5
-        half = int(d / 2 * np.abs(jac).max() * max(w, h)) + 3
-        rows, cols = np.mgrid[int(cr) - half:int(cr) + half + 1, int(cc) - half:int(cc) + half + 1]
-        duv = np.stack([(cols - cc) / w, (rows - cr) / h])
-        mx, my = np.einsum("ij,jrc->irc", inv, duv)  # metres on the wing
-        if x > 0:
-            mx = -mx
-        # The art lies on the left wing with u forward and v outboard (-x): the same axes, scaled to the diameter.
-        k = sr / (d / 2)
-        ox, oy = k * my, -k * mx
-        a = np.clip(sr + 0.5 - np.hypot(ox, oy), 0, 1)[..., None]
-        fx, fy = sx + ox, sy + oy
-        x0, y0 = np.floor(fx).astype(int), np.floor(fy).astype(int)
-        tx, ty = (fx - x0)[..., None], (fy - y0)[..., None]
-        art = (src[y0, x0] * (1 - tx) * (1 - ty) + src[y0, x0 + 1] * tx * (1 - ty) +
-               src[y0 + 1, x0] * (1 - tx) * ty + src[y0 + 1, x0 + 1] * tx * ty)
-        albedo[rows, cols] = albedo[rows, cols] * (1 - a) + art * a
-        print("roundel", (round(x, 2), round(y, 2)), "top" if top else "under", "texel", (round(cc), h - 1 - round(cr)))
-    return albedo
-
-
-def spine_island(albedo):
-    """The spine's UV island (SP_ISLAND) painted from the livery at the unfolded places dorsal_spine recorded
-    (SPINE_FILL), each texel between the two rings round it; 4 px of margin past the island's edges."""
-    h, w = albedo.shape[:2]
-    assert (h, w) == (2048, 2048), (h, w)
-    x0, y0, x1, y1 = SP_ISLAND
-    src = albedo.copy()
-    ys = np.array([y for y, _, _ in SPINE_FILL])
-    rows = np.arange(y0, y1)
-    for col in range(x0 - 4, x1):
-        y = SP_Y0 - (col + 0.5 - x0) / SP_ISLAND_K
-        i = int(np.clip(np.searchsorted(-ys, -y) - 1, 0, len(ys) - 2))
-        t = float(np.clip((ys[i] - y) / (ys[i] - ys[i + 1]), 0, 1))
-        if y < ys[-1] - 4 / SP_ISLAND_K:
-            break
-        uv = 0
-        for k, wk in ((i, 1 - t), (i + 1, t)):
-            _, rp, su = SPINE_FILL[k]
-            uv = uv + wk * np.stack([np.interp(rows + 0.5, rp, su[:, c]) for c in (0, 1)], axis=1)
-        near = (rows + 0.5 >= SPINE_FILL[i][1][0] - 4) & (rows + 0.5 <= SPINE_FILL[i][1][-1] + 4)
-        px = np.clip((uv[:, 0] * w).astype(int), 0, w - 1)
-        py = np.clip((uv[:, 1] * h).astype(int), 0, h - 1)  # rows bottom to top, as pixels() gives them
-        albedo[h - 1 - rows[near], col] = src[py[near], px[near]]
-    print("spine island painted, columns", x0, "to", col)
-    return albedo
-
-
-def livery_maps(variant, livery, skin):
-    """The colour, normal and occlusion / roughness / metal maps from FlightGear's livery as the layer repaints it."""
-    albedo = variant.livery(wing_roundels(spine_island(livery), skin), skin)
-    x0, y0, x1, y1 = STORE_ISLAND  # after the layer's paint, which would recolour it
-    albedo[albedo.shape[0] - y1:albedo.shape[0] - y0, x0:x1, :3] = STORE_PAINT
-    size = albedo.shape[0]
-    ao = np.ones(albedo.shape[:2], dtype=np.float32) if FAST else bake_ao(skin, size)
-    normal, groove = panel_maps(albedo)
-    rough = np.clip(0.42 + 0.25 * groove + 0.08 * (1 - ao) + variant.MATTE, 0, 1)
-    metal = np.full_like(rough, 0.05)
-    return albedo, normal, np.dstack([0.35 + 0.65 * ao, rough, metal, np.ones_like(rough)])
-
-
 def materials(variant):
     objs = [o for o in kit.scene().objects if o.type == 'MESH']
     livery = bpy.data.images.load(os.path.join(M, LIVERY))
     skin = [o for o in objs if any(m and m.name.startswith("ac_f16.png") for m in o.data.materials)]
-    if hasattr(variant, "paint"):  # the layer's own texture set in place of the livery
-        albedo, normal, orm = variant.paint(pixels(livery), skin)
-    else:
-        albedo, normal, orm = livery_maps(variant, pixels(livery), skin)
+    albedo, normal, orm = variant.paint(pixels(livery), skin)  # the layer's own texture set in place of the livery
     col_img = new_image("f16d_albedo", albedo)
     orm_img = new_image("f16d_orm", orm, "Non-Color")
     nor_img = new_image("f16d_normal", normal, "Non-Color")

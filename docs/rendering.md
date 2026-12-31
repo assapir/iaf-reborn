@@ -1433,8 +1433,9 @@ photographs):
 | surface | on the jets, a contact shade baked per vertex; on the F-16s and F-15s also Model detail's painted metal (§9) over their own maps: fine relief, uneven sheen, faint stains. A paint sheet that has its own wear says so and takes none (below). The F-35I keeps its own even coat | `dress()`, `model_detail.gd` `dressed()` |
 
 **How much wear a jet takes** is data on its model: `wear` in the paint material's glTF `extras`, 0 (none) to 1 (the
-default), times `JET_WEAR` (0.4) for every jet. The Sufa's sheet has its own stains, joints and relief
-([f16i.md](f16i.md) §8.1), so its `wear` is 0 (`tools/f16/base.py`): it gets the baked shade alone, which also spares the
+default), times `JET_WEAR` (0.4) for every jet. The two F-16s' sheets have their own stains, joints and relief
+([f16i.md](f16i.md) §8.1, [aircraft-models.md](aircraft-models.md) §1.7), so their `wear` is 0 (`tools/f16/base.py`):
+they get the baked shade alone, which also spares the
 detail's texture reads.
 
 A jet without the Model detail materials on disk, and the F-35I, gets the baked shade alone. A burnt jet takes its own
