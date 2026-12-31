@@ -743,7 +743,7 @@ The 1998 game's FLIR and ECM pods keep FlightGear's textures.
 | Litening | dark blue-grey, the turning head a little lighter; two rows of four bare-metal latches a side, the head's round-ended screwed cover, the ring with its catches and green tape, worn yellow support marks, a red mark and two white labels; a pale coated window and a dark blue one in screwed frames | F-16D 678 (its colour, latches and tape), F-16I 421 (its colour) and 027 (its labels); the Gripen's pod and the one on Rafael's stand (covers); US Marine Corps pods (windows, tail grille) |
 | AN/AAQ-13 | medium blue-grey, the radome lighter and smoother; the amber window in its screwed frame, screw rows on the joints, the red, white and black radiation warning, black and yellow caution labels | F-16I 421 (colours, places of the marks); F-15E pods (joints, window, warning) |
 | Pathfinder | light grey, even, without worn spots; joints and screws, the amber window in its frame | none openly licensed; no lettering for that reason |
-| EL/L-8222 | white, dark brown radome; joints, screws and the lugs' plates where the shape has them, dust along the belly | none openly licensed; the maker's small picture (§5.6); no lettering for that reason |
+| EL/L-8222 | white, dark brown radome; joints and screws where the shape has them, a rubbed strip along the belly | none openly licensed; the maker's small picture (§5.6); no lettering for that reason |
 
 The warning's headline is the only wording a photograph shows clearly; other small print is drawn as unreadable lines.
 The greys are set against the jet's own grey in the same photograph. Left out: the Rafael lettering of the maker's

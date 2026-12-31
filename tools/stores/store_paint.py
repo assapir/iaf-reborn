@@ -312,7 +312,7 @@ PATHFINDER_WINDOW = (0.0, 0.0, 0.090, 0.090)
 
 
 def draw_ell8222(p):
-    """The EL/L-8222: its joints, screws and lugs where its shape has them (own_stores.py). No open photo shows its
+    """The EL/L-8222: its joints and screws where its shape has them (own_stores.py). No open photo shows its
     lettering, so it has none."""
     s, at = p.s, p.at
     for u in (0.27, 0.903, 1.653):
@@ -325,11 +325,7 @@ def draw_ell8222(p):
         for u in (1.142, 1.498):  # beside each lug
             s.fill(s.rrect(*at(u, side * 125), 0.11, 0.022, 0.004), (0.55, 0.55, 0.53), 0.9)
     s.fill([at(2.38, -180), at(2.40, -180), at(2.40, 180), at(2.38, 180)], (0.15, 0.15, 0.16))
-    for v in (-math.pi * p.r, math.pi * p.r):  # the bottom, where the sheet's edges meet: rubbed and oiled
-        s.line([(0.30, v), (2.05, v)], 0.18, width=0.05)
-    for u, w in ((1.142, 0.10), (1.498, 0.10), (0.74, 0.09)):  # the lugs' plates and the connector
-        s.fill(s.rrect(u, 0, w, 0.075, 0.006), METAL, 0.95)
-        s.stroke(s.rrect(u, 0, w, 0.075, 0.006), 0.003, INK, 0.5, close=True)
+    s.line([at(0.30, 0), at(2.05, 0)], 0.18, width=0.05)  # the bottom: rubbed and oiled
 
 
 def glass(sheet, shape, colour):
