@@ -115,12 +115,14 @@ def bake(path):
     mean = []
     for pos, nor, idx, seen, corners, sides in prims:
         ao = np.ones(len(pos))
-        cache = {}
+        cache, ids = {}, {}
+        same = np.zeros(len(pos), int)  # one number for a vertex and its twins over a texture seam
         for i in range(len(pos) if seen else 0):
             key = (*np.round(pos[i], 4), *np.round(nor[i], 2))
             if key not in cache:
                 cache[key] = max(open_share(pos[i], nor[i] * side) for side in sides)
             ao[i] = cache[key]
+            same[i] = ids.setdefault(key, len(ids))
         if seen:
             # A vertex buried in another part takes its triangles' open corners' mean, or its dark smears over them.
             buried = ao < 0.12
@@ -128,10 +130,11 @@ def bake(path):
             for a in range(3):
                 for b in range(3):
                     ok = ~buried[idx[:, b]]
-                    np.add.at(total, idx[ok, a], ao[idx[ok, b]])
-                    np.add.at(count, idx[ok, a], 1)
-            fix = buried & (count > 0)
-            ao[fix] = total[fix] / count[fix]
+                    np.add.at(total, same[idx[ok, a]], ao[idx[ok, b]])
+                    np.add.at(count, same[idx[ok, a]], 1)
+            fix = buried & (count[same] > 0)
+            ao[fix] = total[same][fix] / count[same][fix]
+            ao[buried & ~fix] = 0.5  # every corner buried (a pylon from the intake into its pod): half shade
             mean.append(ao.mean())
         if corners:
             ao = ao[idx[:, [0, 2, 1]].reshape(-1)]  # Godot turns each triangle round

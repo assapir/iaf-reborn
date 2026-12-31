@@ -70,6 +70,24 @@ const SCENES := {
 	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-5.4, -1.1, 4.0], "look": [-1.2, -1.05, 1.6], "fov": 34.0},
 	"r_right":
 	{"alt": 3600.0, "heading": 140.0, "hour": 15.0, "eye": [5.4, -1.1, 4.0], "look": [1.2, -1.05, 1.6], "fov": 34.0},
+	# The Ra'am whole, with the sun on the side seen, from above ahead (250 behind a tanker), and as 201 stands in
+	# IZE-162 (left) and IZE-180 (right front); then its details from close by.
+	"i_side":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-60.0, 3.0, 0.4], "look": [0.0, 0.3, 0.4], "fov": 11.3},
+	"i_right":
+	{"alt": 3600.0, "heading": 140.0, "hour": 15.0, "eye": [60.0, 3.0, 0.4], "look": [0.0, 0.3, 0.4], "fov": 11.3},
+	"i_above": {"alt": 4572.0, "heading": 200.0, "eye": [-8.0, 17.0, 17.0], "look": [0.0, 0.0, -0.4], "fov": 42.0},
+	"i_201": {"eye": [-15.45, 0.29, 5.37], "look": [-1.02, 0.72, 1.3], "fov": 30.0},
+	"i_201_right": {"eye": [6.52, -0.56, 13.39], "look": [1.02, 0.0, 5.05], "fov": 42.0},
+	"i_d_left":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-4.6, 0.9, 5.2], "look": [-0.6, 0.38, 4.9], "fov": 28.0},
+	"i_d_right":
+	{"alt": 3600.0, "heading": 140.0, "hour": 15.0, "eye": [4.6, 0.9, 5.9], "look": [0.6, 0.38, 5.6], "fov": 28.0},
+	"i_d_tank":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-6.4, 0.7, 3.4], "look": [-1.6, 0.05, 2.1], "fov": 26.0},
+	"i_d_fin":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-13.0, 3.4, -4.6], "look": [0.0, 1.6, -6.3], "fov": 24.0},
+	"i_d_back": {"alt": 3600.0, "heading": 200.0, "eye": [-2.5, 7.5, 1.0], "look": [0.0, 0.5, -3.4], "fov": 48.0},
 	"b_left":
 	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-6.5, -0.7, 2.4], "look": [-2.0, -0.8, 0.5], "fov": 34.0},
 }

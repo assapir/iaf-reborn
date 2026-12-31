@@ -174,15 +174,16 @@ class Sheet:
         self.stroke([(u + ru * math.cos(2 * math.pi * i / n), v + rv * math.sin(2 * math.pi * i / n))
                      for i in range(n)], width, colour, a, False, True, layer, dash)
 
-    def text(self, u, v, h, lines, colour, a=1.0, turn=0.0, weight="bold", anchor="start", lead=1.45, squash=0.85):
+    def text(self, u, v, h, lines, colour, a=1.0, turn=0.0, weight="bold", anchor="start", lead=1.45, squash=0.85,
+             font="Noto Sans Mono"):
         """Lines of text, the first one's foot at (u, v), capitals `h` m tall."""
         x, y = self.uv((u, v))
         size = h * self.k / 0.714
         for i, t in enumerate(lines):
             self.col.append(
                 '<text transform="translate(%.2f %.2f) rotate(%.1f) translate(0 %.2f) scale(%.2f 1)" font-size="%.2f" '
-                'font-family="Noto Sans Mono" font-weight="%s" text-anchor="%s" fill="%s" fill-opacity="%.2f">%s</text>'
-                % (x, y, turn, i * h * self.k * lead, squash, size, weight, anchor, hexa(colour), a, t))
+                'font-family="%s" font-weight="%s" text-anchor="%s" fill="%s" fill-opacity="%.2f">%s</text>'
+                % (x, y, turn, i * h * self.k * lead, squash, size, font, weight, anchor, hexa(colour), a, t))
 
     def raster(self, items, back, blur=0.0):
         """Items to an array [h, w, 4], 0..1; `blur` in metres."""

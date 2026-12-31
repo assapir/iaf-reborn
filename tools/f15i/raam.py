@@ -1,9 +1,9 @@
 # The Ra'am's own parts for Modern IAF's exterior (docs/f15i.md §7.1; modern-iaf/docs/research/f15i.md §6): the
-# F-15E gear and the intake pods, modelled in Blender from the published dimensions and the reference photos of
+# F-15E gear and the intake pods' pylons, modelled in Blender from the published dimensions and the reference photos of
 # docs/f15i.md §7, and the points the game reads. Setup (iaf-sim models, crates/iaf-tools/src/raam.rs) puts them on the
 # FlightGear F-15 it downloads and paints 69 Squadron's camouflage on it (raam_paint.rs); this script writes
 #
-#   crates/iaf-tools/data/raam/parts.glb      the gear legs (LdgF, LdgL, LdgR on their hinges) and the pods, with the
+#   crates/iaf-tools/data/raam/parts.glb      the gear legs (LdgF, LdgL, LdgR on their hinges) and the pods' pylons, with the
 #                                             stations, eye, gun, wingtips and wheels' height as helpers
 #   crates/iaf-tools/data/raam/aircraft.json  the descriptor's points, the landing light and the cockpit cut
 #
@@ -174,49 +174,18 @@ def rod(name, a, b, r, m, verts=10):
     return revolve(name, m, a, b - a, ((0, r), ((b - a).length, r)), verts)
 
 
-def store_pod(name, at):
-    """The F-16s' pod `name` (its painted glb) with its axis' nose at `at`, in the paint's flat tones: setup reads one
-    colour a surface."""
-    paint = store_paint.PODS[name]
-    doc, blob = store_paint.read_glb(os.path.join(HERE, "..", "..", "shared", "extra", "models", "stores", name + ".glb"))
-    (prim,) = doc["meshes"][0]["primitives"]
-    pos = store_paint.accessor(doc, blob, prim["attributes"]["POSITION"])
-    idx = store_paint.accessor(doc, blob, prim["indices"]).reshape(-1, 3)
-    pos = np.column_stack([pos[:, 0] - paint["axis"][0], pos[:, 2].min() - pos[:, 2], pos[:, 1] - paint["axis"][1]])
-    me = bpy.data.meshes.new(name)
-    me.from_pydata((pos + np.array(at)).tolist(), [], idx.tolist())
-    for part in ("body", "head", "window"):
-        # Seen from the side the Litening's windows are dark; the AN/AAQ-13's is amber (215).
-        rgb = ((0.05, 0.055, 0.065) if name == "litening" else (0.62, 0.36, 0.14)) if part == "window" else paint[part]
-        me.materials.append(mat(f"{name}_{part}", to_linear(np.array(rgb) * 255).tolist(), roughness=0.55))
-    mid = pos[idx].mean(axis=1)
-    if name == "litening":
-        glass = [(-x, y, r) for x, y, r in store_paint.LITENING_WINDOWS]  # seen from ahead: the pod's right on the left
-    else:
-        x, y, w, _ = store_paint.LANTIRN_WINDOW
-        glass = [(-x, y, w * 0.55)]
-    for poly, (x, y, z) in zip(me.polygons, mid):
-        # The AN/AAQ-13's radome is its nose below the FLIR's box.
-        head = -y < paint["u"] and (name == "litening" or z < 0.15)
-        window = poly.normal.y > 0.96 and any(math.hypot(x - gx, z - gz) < r for gx, gz, r in glass)
-        poly.material_index = 2 if window else int(head)
-        poly.use_smooth = True  # the glb's points are apart along its hard edges
-    o = bpy.data.objects.new("pod_" + name, me)
-    kit.scene().collection.objects.link(o)
-    return o
-
-
-def pods(grey):
-    """The Ra'am's pods under the intakes (modern-iaf/docs/research/pods.md §4): the Litening left, the LANTIRN
-    navigation pod (AN/AAQ-13) right, the F-16s' own models. Each hangs on a deep light grey pylon swept at its front,
-    its nose under the intake's lip, as on 217 and 215 (docs/f15i.md §7.1)."""
+def pylons(grey):
+    """The pylons of the pods under the intakes (modern-iaf/docs/research/pods.md §4): the Litening left, the LANTIRN
+    navigation pod (AN/AAQ-13) right, the F-16s' own painted models, which setup hangs under them (raam.rs `PODS`: its
+    places are `axis` here). Each pylon is deep, light grey and swept at its front, its pod's nose under the intake's
+    lip, as on 217 and 215 (docs/f15i.md §7.1)."""
     out = []
     lip, foot = 2.60, -0.72  # the intake's lower lip (y) and its underside there (z); it falls 0.06 m a metre aft
     for x, name, hang in ((-1.22, "litening", 0.34), (1.22, "lantirn", 0.22)):
         r = store_paint.PODS[name]["r"]
         axis = foot - 0.05 - hang - r if name == "litening" else foot - 0.05 - hang - 0.40  # below its mount
         low = axis + r * 0.8 if name == "litening" else axis + 0.38
-        out.append(store_pod(name, (x, lip + 0.05, axis)))
+        print("raam.rs PODS", name, "at", [x, round(axis - store_paint.PODS[name]["axis"][1], 4), -(lip + 0.05)])
         out.append(kit.loft(f"pylon_{name}", grey, [(x, lip - 1.08, low, 0.055, 0.42, 0.55),
                                                     (x, lip - 0.98, foot + 0.04, 0.055, 0.56, 0.62)], n=24, power=2.6))
     return out
@@ -372,7 +341,7 @@ def export_parts():
     hub_m = mat("hub", (0.55, 0.56, 0.56), metallic=0.4, roughness=0.5)
     chrome = mat("chrome", (0.75, 0.76, 0.78), metallic=1.0, roughness=0.2)
     legs = {k: v for k, v in gear(white, tyre_m, hub_m, chrome).items() if k != "LdgDr"}  # FlightGear's doors stay
-    root = kit.join(pods(mat("pod_grey", to_linear((150, 155, 158)).tolist(), roughness=0.6)), "f15i")
+    root = kit.join(pylons(mat("pod_grey", to_linear((150, 155, 158)).tolist(), roughness=0.6)), "f15i")
     kit.bake_transforms([root])
     hud_obj = hud(mat("hud_frame", (0.026, 0.027, 0.030), roughness=0.38),
                   mat("hud_glass", (0.03, 0.04, 0.035), roughness=0.05, alpha=0.3))

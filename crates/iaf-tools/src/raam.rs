@@ -51,6 +51,9 @@ pub const DIR: &str = "converted/own/planes/f15i";
 /// Our parts (tools/f15i/raam.py): the Ra'am's gear and pods, and the HUD both jets wear.
 const PARTS: &[u8] = include_bytes!("../data/raam/parts.glb");
 
+/// The skin's height, roughness and metal at a place and its normal ([`paint_frame`]).
+type Surface = fn(V, V, &raam_paint::Fit) -> [f32; 3];
+
 /// What one jet is made with, its folder [`Jet::dir`]: the Ra'am ([`RAAM`]) and the F-15C Baz ([`BAZ`]) differ in
 /// these alone.
 pub struct Jet {
@@ -73,12 +76,48 @@ pub struct Jet {
     marks: &'static [f15::Mark],
     /// The paint at a place and its normal ([`paint_frame`]).
     colour: fn(V, V, &raam_paint::Fit) -> [f32; 3],
+    /// The skin's height, roughness and metal there (its own normal and ORM maps); else one flat paint.
+    surface: Option<Surface>,
+    /// The fuselage's sides ahead of the wing, whose print is read from close by: their charts this many times denser.
+    side_boost: f32,
+    /// The painted pods of the F-16s it carries built in.
+    pods: &'static [Pod],
     /// Blade antennas FlightGear's model lacks: the root's leading corner, chord, height (down when negative; m).
     blades: &'static [(V, f32, f32)],
     /// The descriptor's `source` and the credit after FlightGear's names.
     source: &'static str,
     credit: &'static str,
 }
+
+/// One of the F-16s' painted pods (tools/stores/store_paint.py), with its own textures.
+struct Pod {
+    /// Its textures' name: [`f15::write_glb`]'s for its surface.
+    name: &'static str,
+    normal: &'static str,
+    orm: &'static str,
+    glb: &'static [u8],
+    /// Where the model's own axis x 0, y 0 lies in the jet's frame (raam.py `pods` sets the pylons by the same), and
+    /// its foremost point (z).
+    at: V,
+}
+
+/// The Litening on the left, the LANTIRN navigation pod on the right, their noses under the intakes' lips (217, 215).
+const PODS: &[Pod] = &[
+    Pod {
+        name: "litening",
+        normal: "litening_normal",
+        orm: "litening_orm",
+        glb: include_bytes!("../../../shared/extra/models/stores/litening.glb"),
+        at: [-1.22, -1.6497, -2.65],
+    },
+    Pod {
+        name: "lantirn",
+        normal: "lantirn_normal",
+        orm: "lantirn_orm",
+        glb: include_bytes!("../../../shared/extra/models/stores/lantirn.glb"),
+        at: [1.22, -1.4965, -2.65],
+    },
+];
 
 impl Jet {
     /// Where it is made, under `assets/`.
@@ -99,6 +138,9 @@ pub const RAAM: Jet = Jet {
     tail: include_str!("../../../shared/extra/planes/f15i/f15i.tail.json"),
     marks: MARKS,
     colour: raam_paint::colour,
+    surface: Some(raam_paint::surface),
+    side_boost: 1.8,
+    pods: PODS,
     blades: &[],
     source: "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint, with our gear and the FlightGear F-16's pods (tools/f15i/raam.py)",
     credit: "the Ra'am's paint and gear: Modern IAF; its pods' shapes: the FlightGear F-16",
@@ -117,6 +159,9 @@ pub const BAZ: Jet = Jet {
     tail: include_str!("../../../shared/extra/planes/f15c/f15c.tail.json"),
     marks: baz_paint::MARKS,
     colour: baz_paint::colour,
+    surface: None,
+    side_boost: 1.0,
+    pods: &[],
     blades: baz_paint::BLADES,
     source: "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint",
     credit: "the Baz's paint: Modern IAF",
@@ -180,7 +225,7 @@ const LENS_QUAD: [V; 4] =
 /// above and below, 5.15 m out, ahead of the aileron, 0.62 m across, the star's points outboard (the 2016 plan view
 /// from above, a 2021 photo from below). Their centres on the skin of setup's model.
 const MARKS: &[f15::Mark] = &[
-    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.60, [-0.632, 0.06, -6.01], f15::LEFT, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.60, [-0.60, 0.37, -5.93], f15::LEFT, true),
     f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.62, [-5.15, 0.32, 3.3], f15::UP, true, true),
     f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.62, [-5.15, 0.20, 3.3], f15::DOWN, true, true),
 ];
@@ -388,7 +433,7 @@ struct GlbNode {
 }
 
 /// The root and its direct children of a flat glb of ours (as describe_glb reads it), with their meshes'
-/// triangles (plain colours: the material's base colour) in the root's frame.
+/// triangles (plain colours: the material's base colour; the texture coordinates kept) in the root's frame.
 fn read_glb(glb: &[u8]) -> Result<Vec<GlbNode>> {
     ensure!(glb.len() > 20 && &glb[0..4] == b"glTF" && &glb[16..20] == b"JSON", "not a glTF binary");
     let n = u32::from_le_bytes(glb[12..16].try_into()?) as usize;
@@ -431,6 +476,10 @@ fn read_glb(glb: &[u8]) -> Result<Vec<GlbNode>> {
         for p in j["meshes"][m]["primitives"].as_array().into_iter().flatten() {
             let (pos, _) = acc(&p["attributes"]["POSITION"])?;
             let (nrm, _) = acc(&p["attributes"]["NORMAL"])?;
+            let uv = match p["attributes"].get("TEXCOORD_0") {
+                Some(i) => acc(i)?.0,
+                None => vec![0.0; pos.len() / 3 * 2],
+            };
             let idx: Vec<usize> = match p.get("indices") {
                 Some(i) => acc(i)?.0.into_iter().map(|x| x as usize).collect(),
                 None => (0..pos.len() / 3).collect(),
@@ -449,7 +498,7 @@ fn read_glb(glb: &[u8]) -> Result<Vec<GlbNode>> {
                     mat.clone(),
                     [0, 1, 2].map(|k| add(v3(&pos, t[k]), at)),
                     [0, 1, 2].map(|k| v3(&nrm, t[k])),
-                    [[0.0; 2]; 3],
+                    [0, 1, 2].map(|k| [uv[2 * t[k]], uv[2 * t[k] + 1]]),
                 ));
             }
         }
@@ -477,6 +526,42 @@ fn read_glb(glb: &[u8]) -> Result<Vec<GlbNode>> {
         out.push(GlbNode { name: nd["name"].as_str().unwrap_or("").into(), at, tris });
     }
     Ok(out)
+}
+
+/// The images a glb holds, in order: their bytes and MIME types.
+fn glb_images(glb: &[u8]) -> Result<Vec<(Vec<u8>, &'static str)>> {
+    let n = u32::from_le_bytes(glb[12..16].try_into()?) as usize;
+    let j: Value = serde_json::from_slice(&glb[20..20 + n])?;
+    let bin = glb.get(20 + n + 8..).context("glb: no BIN chunk")?;
+    j["images"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|im| {
+            let v = &j["bufferViews"][im["bufferView"].as_u64().context("image")? as usize];
+            let off = v["byteOffset"].as_u64().unwrap_or(0) as usize;
+            let len = v["byteLength"].as_u64().context("image length")? as usize;
+            let mime = match im["mimeType"].as_str() {
+                Some("image/ktx2") => f15::KTX2,
+                Some("image/png") => "image/png",
+                t => anyhow::bail!("glb: image type {t:?}"),
+            };
+            Ok((bin.get(off..off + len).context("glb: image")?.to_vec(), mime))
+        })
+        .collect()
+}
+
+impl Pod {
+    /// Its triangles in the jet's frame.
+    fn tris(&self) -> Result<Vec<Tri>> {
+        let mut tris: Vec<Tri> = read_glb(self.glb)?.into_iter().flat_map(|n| n.tris).collect();
+        let nose = tris.iter().flat_map(|t| t.1).map(|v| v[2]).fold(f32::MAX, f32::min);
+        for t in &mut tris {
+            t.0.texture = self.name;
+            t.1 = t.1.map(|v| add(sub(v, [0.0, 0.0, nose]), self.at));
+        }
+        Ok(tris)
+    }
 }
 
 /// Makes `jet` from the downloaded files in `src` into `dir` (the glb, its descriptor, tail numbers and pictures).
@@ -598,6 +683,9 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
     ensure!(ours.iter().any(|n| n.name == HUD && !n.tris.is_empty()), "parts.glb: no {HUD}");
     let [a, b, c, d] = LENS_QUAD.map(|v| add(v, eye));
     front.extend([[a, b, c], [a, c, d]].map(|q| (LENS, q, [[0.0, 1.0, 0.0]; 3], [[0.0; 2]; 3])));
+    for p in jet.pods {
+        body_tris.extend(p.tris()?);
+    }
     body_tris.extend(jet.blades.iter().flat_map(|&(at, chord, height)| blade(at, chord, height)));
     let front_at = centre(&front);
     nodes.push(Node { name: FRONT_COCKPIT.into(), at: front_at, tris: front });
@@ -608,7 +696,7 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
 
     // The paint: every skin triangle (FlightGear's livery texture) into our atlas.
     let mut body = Node { name: jet.name.into(), at: [0.0; 3], tris: body_tris };
-    let (skin_img, texel, shared) = {
+    let Atlas { img: skin_img, maps, texel, shared } = {
         let mut all: Vec<&mut Tri> =
             body.tris.iter_mut().chain(nodes.iter_mut().flat_map(|n| n.tris.iter_mut())).collect();
         atlas(&mut all, jet)?
@@ -624,21 +712,35 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
     let patch = std::fs::read(src.join("patch.IAF.jpg"))?;
     let mut shade = std::io::Cursor::new(Vec::new());
     duct_shade().write_to(&mut shade, image::ImageFormat::Png)?;
-    let images: Vec<(&'static str, Vec<u8>, &'static str)> = vec![
+    let mut images: Vec<(&'static str, Vec<u8>, &'static str)> = vec![
         ("livery", jpg, "image/jpeg"),
         (f15::SHADE, shade.into_inner(), "image/png"),
         ("common.png", common.clone(), "image/png"),
         ("aces2.png", aces.clone(), "image/png"),
         ("patch.IAF.jpg", patch.clone(), "image/jpeg"),
     ];
+    if let Some((normal, orm)) = maps {
+        for (name, map) in [("livery_normal", normal), ("livery_orm", orm)] {
+            let mut png = std::io::Cursor::new(Vec::new());
+            map.write_to(&mut png, image::ImageFormat::Png)?;
+            images.push((name, png.into_inner(), "image/png"));
+        }
+    }
+    for p in jet.pods {
+        let own = glb_images(p.glb)?;
+        ensure!(own.len() == 3, "{}: {} images, not colour, normal and ORM", p.name, own.len());
+        images.extend([p.name, p.normal, p.orm].into_iter().zip(own).map(|(n, (bytes, mime))| (n, bytes, mime)));
+    }
     // Pictures are drawn from the model as made (before write_glb takes the nodes).
-    let decoded: Vec<(&str, RgbaImage)> = vec![
+    let mut decoded: Vec<(&str, RgbaImage)> = vec![
         ("livery", skin_img),
         (f15::SHADE, duct_shade()),
         ("common.png", image::load_from_memory(&common)?.to_rgba8()),
         ("aces2.png", image::load_from_memory(&aces)?.to_rgba8()),
         ("patch.IAF.jpg", image::load_from_memory(&patch)?.to_rgba8()),
     ];
+    // The pods in their paint's grey (their textures are compressed for the game).
+    decoded.extend(jet.pods.iter().map(|p| (p.name, RgbaImage::from_pixel(1, 1, Rgba([82, 90, 99, 255])))));
     std::fs::create_dir_all(dir)?;
     pictures(&body, &nodes, &helpers, &decoded, dir, jet)?;
 
@@ -911,22 +1013,37 @@ fn pack(charts: &mut [Chart], px_m: f32) -> bool {
     true
 }
 
+/// What [`atlas`] paints.
+struct Atlas {
+    img: RgbaImage,
+    /// The normal and ORM maps, half the atlas's size.
+    maps: Option<(image::RgbImage, image::RgbImage)>,
+    texel: f32,
+    shared: f32,
+}
+
+/// The classes of the fuselage's sides ahead of the wing ([`Jet::side_boost`]) are this much higher.
+const NEAR: usize = 6;
+
 /// Paints the skin triangles (texture "livery") into a new atlas: each triangle's charts by its normal's main axis
 /// and its neighbours along edges, each chart projected on that axis's plane and packed ([`pack`]) at one density
 /// (the fins' outer faces [`FIN_BOOST`] times it), then every covered texel coloured by [`Jet::colour`] at its
 /// place on the jet. The triangles' uvs are rewritten. Returns the atlas, the texel's size (m) and the share of
-/// texels two triangles fall on (a chart folding over itself).
-fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
+/// texels two triangles fall on (a chart folding over itself), with the normal and ORM maps of [`Jet::surface`].
+fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<Atlas> {
     let skin: Vec<usize> = (0..tris.len()).filter(|&i| tris[i].0.texture == "livery").collect();
     ensure!(!skin.is_empty(), "no skin triangles");
     let face = |t: &Tri| cross(sub(t.1[1], t.1[0]), sub(t.1[2], t.1[0]));
     let class = |t: &Tri| -> usize {
         let n = face(t);
         let k = (0..3).max_by(|&a, &b| n[a].abs().total_cmp(&n[b].abs())).unwrap_or(0);
-        2 * k + (n[k] < 0.0) as usize
+        let c = 2 * k + (n[k] < 0.0) as usize;
+        let m = scale(add(add(t.1[0], t.1[1]), t.1[2]), 1.0 / 3.0);
+        let near = jet.side_boost > 1.0 && k == 0 && m[2] < -0.8 && m[0].abs() < 2.25 && m[0] * n[0] > 0.0;
+        if near { c + NEAR } else { c }
     };
     let axes_of = |c: usize| -> (V, V) {
-        match c / 2 {
+        match c % NEAR / 2 {
             0 => ([0.0, 0.0, 1.0], [0.0, 1.0, 0.0]),
             1 => ([1.0, 0.0, 0.0], [0.0, 0.0, 1.0]),
             _ => ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0]),
@@ -964,7 +1081,7 @@ fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
             }
             // The fins' outer faces: high, |x| about the fins', facing outboard.
             let m = centre(&ts.iter().map(|&i| tris[i].clone()).collect::<Vec<_>>());
-            let fin = c / 2 == 0
+            let fin = c % NEAR / 2 == 0
                 && m[1] > 0.6
                 && m[2] > 4.0
                 && (m[0].abs() - raam_paint::FIT.fin_x).abs() < 0.3
@@ -977,7 +1094,13 @@ fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
                 lo,
                 size: [hi[0] - lo[0], hi[1] - lo[1]],
                 flat,
-                density: if fin { FIN_BOOST } else { 1.0 },
+                density: if fin {
+                    FIN_BOOST
+                } else if c >= NEAR {
+                    jet.side_boost
+                } else {
+                    1.0
+                },
                 at: [0.0; 2],
             }
         })
@@ -986,7 +1109,9 @@ fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
     // The density (px a metre): the largest at which every chart fits (between a third and all of the atlas filled).
     let area: f32 = charts.iter().map(|c| c.size[0] * c.size[1] * c.density * c.density).sum();
     let full = (ATLAS as f32).powi(2);
-    let (mut lo, mut hi) = ((0.2 * full / area).sqrt(), (full / area).sqrt());
+    // The charts' boxes overlap where their shapes leave room: with some charts denser more than one atlas's area fits.
+    let room = if jet.side_boost > 1.0 { 1.6 } else { 1.0 };
+    let (mut lo, mut hi) = ((0.2 * full / area).sqrt(), (room * full / area).sqrt());
     ensure!(pack(&mut charts, lo), "the atlas does not fit");
     for _ in 0..10 {
         let mid = (lo + hi) / 2.0;
@@ -1027,14 +1152,14 @@ fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
         }
     }
     // Each covered texel's colour at its place (rows in parallel).
-    let rows: Vec<Vec<[u8; 3]>> = (0..n)
+    let rows: Vec<Vec<([u8; 3], [f32; 3])>> = (0..n)
         .into_par_iter()
         .map(|y| {
             (0..n)
                 .map(|x| {
                     let i = owner[y * n + x];
                     if i == u32::MAX {
-                        return [0, 0, 0];
+                        return ([0, 0, 0], PLAIN);
                     }
                     let t = &*tris[i as usize];
                     let px = t.3.map(|q| [q[0] * ATLAS as f32, q[1] * ATLAS as f32]);
@@ -1044,15 +1169,20 @@ fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
                     if dot(nr, nr) < 0.5 {
                         nr = norm(face(t));
                     }
-                    (jet.colour)(paint_frame(p), paint_frame(nr), &raam_paint::FIT).map(raster::srgb)
+                    let (p, nr) = (paint_frame(p), paint_frame(nr));
+                    (
+                        (jet.colour)(p, nr, &raam_paint::FIT).map(raster::srgb),
+                        jet.surface.map_or(PLAIN, |s| s(p, nr, &raam_paint::FIT)),
+                    )
                 })
                 .collect()
         })
         .collect();
+    let maps = jet.surface.map(|_| relief_maps(&rows));
     let mut img = RgbaImage::new(ATLAS, ATLAS);
     let mut known = vec![false; n * n];
     for (y, row) in rows.iter().enumerate() {
-        for (x, c) in row.iter().enumerate() {
+        for (x, (c, _)) in row.iter().enumerate() {
             if owner[y * n + x] != u32::MAX {
                 img.put_pixel(x as u32, y as u32, Rgba([c[0], c[1], c[2], 255]));
                 known[y * n + x] = true;
@@ -1092,7 +1222,35 @@ fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<(RgbaImage, f32, f32)> {
         }
     }
     let covered = inside.iter().filter(|&&b| b).count().max(1);
-    Ok((img, 1.0 / px_m, shared as f32 / covered as f32))
+    Ok(Atlas { img, maps, texel: 1.0 / px_m, shared: shared as f32 / covered as f32 })
+}
+
+/// A plain skin's height, roughness and metal (outside the charts).
+const PLAIN: [f32; 3] = [0.5, 0.58, 0.03];
+
+/// The normal map (OpenGL: green up) and the occlusion / roughness / metal map of the atlas's texels, at half its
+/// size, as the F-16s' paint makes them (tools/f16/sufa_paint.py `paint`: a joint's cut leans the light by about 25
+/// degrees at its walls).
+fn relief_maps(rows: &[Vec<([u8; 3], [f32; 3])>]) -> (image::RgbImage, image::RgbImage) {
+    const LEAN: f32 = 1.5;
+    let n = rows.len();
+    let h = |x: usize, y: usize| rows[y.min(n - 1)][x.min(n - 1)].1[0];
+    let half = (n / 2) as u32;
+    let four = |x: u32, y: u32| [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(i, j)| (2 * x as usize + i, 2 * y as usize + j));
+    let byte = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+    let normal = image::RgbImage::from_fn(half, half, |x, y| {
+        let mut s = [0.0, 0.0, 4.0];
+        for (i, j) in four(x, y) {
+            s[0] -= (h(i + 1, j) - h(i.saturating_sub(1), j)) / 2.0 * LEAN;
+            s[1] += (h(i, j + 1) - h(i, j.saturating_sub(1))) / 2.0 * LEAN;
+        }
+        image::Rgb(norm(s).map(|v| byte(v * 0.5 + 0.5)))
+    });
+    let orm = image::RgbImage::from_fn(half, half, |x, y| {
+        let sum = |k: usize| four(x, y).iter().map(|&(i, j)| rows[j][i].1[k]).sum::<f32>() / 4.0;
+        image::Rgb([255, byte(sum(1)), byte(sum(2))])
+    });
+    (normal, orm)
 }
 
 /// The triangles `ids` joined into charts: those of one class (`class`: the normal's main axis and its sign) that
@@ -1365,7 +1523,10 @@ mod tests {
         for leg in ["LdgF", "LdgL", "LdgR"] {
             assert!(n.iter().any(|x| x.name == leg && x.tris.len() > 500), "{leg}");
         }
-        assert!(n[0].tris.len() > 200, "the pods in the root");
+        assert!(n[0].tris.len() > 100, "the pods' pylons in the root");
+        for p in PODS {
+            assert!(p.tris().unwrap().len() > 500 && glb_images(p.glb).unwrap().len() == 3, "{}", p.name);
+        }
         let hud = n.iter().find(|x| x.name == HUD).expect("the HUD");
         assert!(hud.tris.iter().any(|t| t.0.rgba[3] < 255), "the combiner's glass blended");
         assert!(hud.tris.iter().flat_map(|t| t.1).all(|v| v[0].abs() < 0.2 && v[2] < -0.6 && v[2] > -0.8), "ahead");

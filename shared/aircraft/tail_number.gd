@@ -82,6 +82,8 @@ static func mark(scene: Node3D, model: String, k: int) -> void:
 	for i in marks.size():
 		var m: Dictionary = marks[i]
 		var art := String(m.get("art", ""))
+		if art != "" and not FileAccess.file_exists(SettingsBase.readable(art)):
+			continue  # named by the file of a model that setup has yet to make again
 		var h := float(m.height)
 		var tex: Texture2D
 		if art == "":

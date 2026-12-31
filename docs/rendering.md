@@ -1434,7 +1434,8 @@ photographs):
 
 **How much wear a jet takes** is data on its model: `wear` in the paint material's glTF `extras`, 0 (none) to 1 (the
 default), times `JET_WEAR` (0.4) for every jet. The two F-16s' sheets have their own stains, joints and relief
-([f16i.md](f16i.md) §8.1, [aircraft-models.md](aircraft-models.md) §1.7), so their `wear` is 0 (`tools/f16/base.py`):
+([f16i.md](f16i.md) §8.1, [aircraft-models.md](aircraft-models.md) §1.7), so their `wear` is 0 (`tools/f16/base.py`), and so is the
+Ra'am's ([f15i.md](f15i.md) §7.1; `f15.rs` `write_glb`):
 they get the baked shade alone, which also spares the
 detail's texture reads.
 
@@ -1444,7 +1445,8 @@ paint again, which the burn darkens (`undress()`).
 **The baked shade** is one byte per vertex (or triangle corner) in `shared/extra/models/ao/<model>.ao`: how much of the sky and the ground a
 point sees past the jet's own parts within 2 m. `tools/bake_ao.py` makes it in Blender (its header has the command); a
 jet whose model changes needs a new bake. The game compares the vertex counts and draws a jet that does not fit
-without the shade, with a warning in the log. The five player jets have one. Skin drawn from both sides takes the shade
+without the shade, with a warning in the log. The values are kept just short of 0 and 1
+(`real_look.gd` `shade()`): the ramp that reads them repeats, and at 1.0 fully open skin comes out half dark. The five player jets have one. Skin drawn from both sides takes the shade
 of its more open side: half the F-35I's belly is wound inside out, and its inner side's shade would make it black.
 
 **Cost** on the Iris Xe at 1920 × 1080 with every setting on, each part switched on and off in seven alternating pairs

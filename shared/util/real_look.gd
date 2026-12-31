@@ -79,7 +79,8 @@ static func shade(state: GLTFState, path: String) -> void:
 			var uv2 := PackedVector2Array()
 			uv2.resize(n)
 			for i in baked:
-				uv2[idx[i] if corners else i] = Vector2(data[at + 4 + i] / 255.0, 0.0)
+				# Short of the ends: model_detail.gd's ramp repeats, and fully open skin (1.0) would read half dark.
+				uv2[idx[i] if corners else i] = Vector2(clampf(data[at + 4 + i] / 255.0, 0.002, 0.998), 0.0)
 			at += 4 + baked
 			a[Mesh.ARRAY_TEX_UV2] = uv2
 			surfaces.append([im.get_surface_primitive_type(s), a, im.get_surface_material(s), im.get_surface_name(s)])

@@ -407,15 +407,14 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 - **The F-15I Ra'am's exterior made by setup (2026-12-16, the user on A192: "FlightGear F-15 at setup";
   [../../docs/f15i.md](../../docs/f15i.md) §7.1, [research/f15i.md](research/f15i.md) §6):** `iaf-sim models` makes the
   Ra'am from the FlightGear F-15 that reborn's setup downloads (GPL-2.0-only, never in the repo), with its canopy and
-  HUD housing, in our 69 Squadron paint (`raam_paint.rs`, a 4096 px atlas of its own, about 6.4 mm a texel, 3 mm on the fins), our F-15E
+  HUD housing, in our 69 Squadron paint (`raam_paint.rs`, a 4096 px atlas of its own, about 6.7 mm a texel, 3 mm on the fins, with a relief map and the small details read off photographs, `tools/f15i/raam_sheets.py`), our F-15E
   gear and pods, its descriptor, tail numbers and the pictures made from it (the Arming art, the front drawing, the
   Hangar's still). Our Blender exterior is gone from the game; `tools/f15i/raam.py` makes the gear, pods and points.
   FlightGear's wing is stretched to the real 13.05 m outboard of 2.2 m and its stabilators to 4.30 m; our HUD combiner
   (`tools/f15i/hud.py`, the 3D cockpit's) sits on the glare shield. The roundels are the Sufa's
   (`data/f15-livery/roundel_f16.png`, from FlightGear's F-16 livery, put on by the F-15C's painter), the boom's
   walls under the fins carry the fins' paint down to the stabilators, and the wing pylons are grey (2026-12-17, the
-  user on A192). The stencils are decals at 1 mm a pixel (2026-12-21,
-  `tools/f15i/stencils.py`). Open: the camouflage edges sit a few centimetres off where FlightGear's shape differs
+  user on A192). The pods under the intakes are the F-16s' painted ones. Open: the camouflage edges sit a few centimetres off where FlightGear's shape differs
   from the F-15E's (no measured F-15E shape is public).
 - **The F-15I Ra'am's emergencies in its own terms (2026-12-21, the user: "FINISH THE F15I. there should be NO
   GAPS"; [training.md](training.md) §7.2, §15; [flight-model.md](flight-model.md) §9.25):** the lesson failures on

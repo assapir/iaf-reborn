@@ -1,29 +1,27 @@
 //! 69 Squadron's F-15I paint (docs/f15i.md §7.1): the colour of each point of the airframe from its place and its
 //! normal, so it lands on whatever geometry carries it (setup's FlightGear F-15, [`crate::raam`]). [`colour`] takes a
 //! point in the airframe's frame (x right, y forward, z up, metres; the nose tip at y 10.13, the wheels' foot at
-//! z -2.28) and its unit normal, and returns linear albedo.
+//! z -2.28) and its unit normal, and returns linear albedo; [`surface`] its relief, roughness and metal.
 //!
 //! - The upper surfaces: the fleet's one pattern (IsraDecal IAF-124's "General Scheme Pattern"; 227 and 241 alike), as
 //!   traced from the 2016 plan view into `data/raam/pattern_top.png` (tools/f15i/trace.py), seen straight down onto
-//!   every surface that faces up or sideways above the demarcation. The edges are sprayed: soft over about 6 cm, and
-//!   wavy.
+//!   every surface that faces up. The edges are sprayed: soft over about 6 cm, and wavy.
+//! - The sides above the grey, and the fins' inner faces: the pattern's course read off 201 and 232 laid flat on the
+//!   model (tools/f15i/raam_sheets.py, `data/raam/sheet_*_field.png`).
 //! - The undersides, and the fuselage's sides below the demarcation (the intakes, the CFTs' sides, the booms' sides):
-//!   FS 36375. The nose's grey was sprayed after the camouflage, a straight line at mid-height (IAF-124).
+//!   FS 36375. The nose's grey was sprayed after the camouflage, a straight line at mid-height (201, 217, 232).
 //! - The fins' outer faces: the brown field, the eagle's head (cream, black detail), the green tip band and the badge
-//!   (`data/raam/fin_art.png`, traced from 232's left fin); the inner faces plain camouflage (IAF-124's inner-face
-//!   drawings).
+//!   (`data/raam/fin_art.png`, traced from 232's left fin).
+//! - The small details (joints, screws, latches, stencils, grilles, aerials), colour and relief: the sheets of
+//!   tools/f15i/raam_sheets.py.
 //! - Roundels: the detailed F-15C's, put on by [`crate::raam`] (`MARKS`) after this paint. The numbers are the game's
 //!   decals (f15i.tail.json).
-//! - Wear (232, 259 and 227 are faded and dirty, not new paint): panel lines, the panels' own shades, a mottled fade
-//!   bleached on the upper faces, streaks running aft, soot behind the gun and round the nozzles; and the markings 232
-//!   shows: formation lights, the rescue triangles, the ejection-seat warning, the refuelling door (its stencils are
-//!   decals, f15i.tail.json).
+//! - Weather: a mottled fade bleached on the upper faces, streaks running aft, soot behind the gun and round the
+//!   nozzles, the bare burnt metal round the engines behind y -6.05 (the 2016 plan view, 250).
 //!
-//! The colours are measured on the photos against each photo's own white roundel (its albedo taken as 236, 236, 230):
-//! 232 (low sun, Hatzerim 2013) and 234 (high sun, 2004; docs/f15i.md §7) give sand 193-220, 172-210, 140-181; brown
-//! 110-156, 89-142, 84-124; green 181-189, 180-199, 159-160: the faded paint of jets in service (FS 33531 sand,
-//! FS 30219 tan, FS 34424 green). The sand is the two photos' mean; the green is darkened about 10 % and the tan's blue
-//! lowered, so the three stay apart from above after the sun-bleach (the 2016 plan view; inferred).
+//! The colours are measured on sunlit photos (201, 217, 250; docs/f15i.md §7.1), each against its own white roundel and
+//! its own grey underside: FS 33531 sand, FS 30219 tan, FS 34424 green, FS 36375 grey and the blue-grey radome as they
+//! stand on jets in service.
 
 use std::sync::LazyLock;
 
@@ -31,18 +29,17 @@ type V = [f32; 3];
 type Rgb = [f32; 3];
 
 // sRGB 0-255 albedo.
-const SAND: [u8; 3] = [208, 188, 150];
-const TAN: [u8; 3] = [138, 112, 90];
-const GREEN: [u8; 3] = [168, 178, 138];
-const UNDER: [u8; 3] = [150, 155, 159];
-const RADOME: [u8; 3] = [92, 98, 104];
+const SAND: [u8; 3] = [217, 200, 173];
+const TAN: [u8; 3] = [156, 125, 98];
+const GREEN: [u8; 3] = [163, 170, 135];
+const UNDER: [u8; 3] = [156, 164, 171];
+const RADOME: [u8; 3] = [128, 144, 159];
 const EAGLE: [u8; 3] = [222, 214, 194]; // the eagle's head: lighter than the sand camouflage (232, 227, 259)
 const BLACK: [u8; 3] = [22, 22, 24];
 const BADGE_DARK: [u8; 3] = [40, 42, 60];
 const BADGE_GOLD: [u8; 3] = [210, 165, 50];
-const RED: [u8; 3] = [170, 40, 35];
-const YELLOW: [u8; 3] = [215, 175, 40];
-const SLIME: [u8; 3] = [70, 78, 62]; // the formation lights' strips (dark, greenish when off)
+/// The engines' bare burnt metal.
+const BURNT: [u8; 3] = [92, 88, 84];
 /// The canopy's arches (the windscreen's aft arch and the canopy's middle bow): the sand paint on 232 and 234; 215's
 /// are a paler beige, 227's near white in hard sun.
 const FRAME: [u8; 3] = SAND;
@@ -88,7 +85,7 @@ const ART_FIN: Outline = Outline { le: (-4.441, -0.7136), te: (-7.632, -0.0196) 
 /// The fin art's top-front corner on the photo (y, z) and its cell (m): its cells run aft and down from there.
 const FIN_ART_Y0: f32 = -4.3;
 const FIN_ART_Z0: f32 = 3.45;
-const FIN_STEP: f32 = 0.01;
+const FIN_STEP: f32 = 0.005;
 /// The fin's root on setup's model (z): below it the boom's outer wall, flush with the fin, down to the stabilator.
 const FIN_ROOT_Z: f32 = 0.55;
 
@@ -100,41 +97,6 @@ fn on_art_fin(y: f32, z: f32, fit: &Fit) -> f32 {
     let c = ((le - y) / (le - te)).clamp(0.02, 0.98);
     ART_FIN.le(z) - c * (ART_FIN.le(z) - ART_FIN.te(z))
 }
-
-/// The brown band on a side of the nose (the plan view sees only the nose's top): its top edge through (y, z) points
-/// front to back, its rear end (y), and the sand above it, under the canopy's sill, back to `sand_to` (y); ahead of
-/// its first point the side is sand up to the radome.
-struct NoseBand {
-    top: &'static [(f32, f32)],
-    rear: f32,
-    sand_to: f32,
-}
-
-impl NoseBand {
-    /// The band's top (z) at y: linear between its points; ahead of the first, below the side (no band).
-    fn top(&self, y: f32) -> f32 {
-        let t = self.top;
-        if y > t[0].0 {
-            return -9.0;
-        }
-        for w in t.windows(2) {
-            let ((y0, z0), (y1, z1)) = (w[0], w[1]);
-            if y <= y0 && y >= y1 {
-                return z0 + (z1 - z0) * (y0 - y) / (y0 - y1);
-            }
-        }
-        t[t.len() - 1].1
-    }
-}
-
-/// 232's left side (the 64 px/m strip): brown from the radome's joint, its top 0.46 m up at the front, down over the
-/// roundel's top to its end 0.5 m behind the roundel; sand above it under the front cockpit.
-const NOSE_LEFT: NoseBand =
-    NoseBand { top: &[(8.1, 0.46), (7.4, 0.46), (7.0, 0.40), (6.5, 0.23), (5.7, 0.10)], rear: 5.5, sand_to: 6.9 };
-/// 227's right side (through its fitted camera): sand behind the radome, then brown from 7.2 m up to the windscreen's
-/// sill, down to 0.25 m up behind the roundel, ending 0.7 m behind it; sand above it under the front cockpit.
-const NOSE_RIGHT: NoseBand =
-    NoseBand { top: &[(7.2, 0.62), (6.8, 0.60), (6.3, 0.45), (5.7, 0.35), (5.3, 0.25)], rear: 5.15, sand_to: 6.4 };
 
 /// The plan view's grid (trace.py): 2.5 cm a cell, its first cell's corner at x -6.8, y 10.3.
 const TOP_STEP: f32 = 0.025;
@@ -181,6 +143,171 @@ fn labels(png: &[u8]) -> Labels {
 }
 
 static TOP: LazyLock<Labels> = LazyLock::new(|| labels(include_bytes!("../data/raam/pattern_top.png")));
+/// A drawing of tools/f15i/raam_sheets.py: px a metre, its left edge's and top's place, seen from the left (its columns
+/// run aft) or not; its labels are [`TOP_STEP`] a cell.
+struct Sheet {
+    col: image::RgbaImage,
+    relief: image::RgbImage,
+    field: Labels,
+    k: f32,
+    u0: f32,
+    v1: f32,
+    aft: bool,
+}
+
+impl Sheet {
+    fn new(col: &[u8], relief: &[u8], field: &[u8], k: f32, (u0, v1, aft): (f32, f32, bool)) -> Sheet {
+        let open = |b: &[u8]| image::load_from_memory(b).expect("raam sheet");
+        Sheet { col: open(col).to_rgba8(), relief: open(relief).to_rgb8(), field: labels(field), k, u0, v1, aft }
+    }
+
+    /// The columns and rows of (u, v) at `k` px a metre.
+    fn at(&self, u: f32, v: f32, k: f32) -> (f32, f32) {
+        ((if self.aft { self.u0 - u } else { u - self.u0 }) * k, (self.v1 - v) * k)
+    }
+
+    /// The details' colour (sRGB 0..1, premultiplied) and alpha at (u, v), and the relief's height and shine
+    /// (-0.5..0.5, 0 the plain skin), bilinear.
+    fn detail(&self, u: f32, v: f32) -> ([f32; 4], [f32; 2]) {
+        let (x, y) = self.at(u, v, self.k);
+        let (w, h) = self.col.dimensions();
+        let (x, y) = (x - 0.5, y - 0.5);
+        let mut out = ([0.0; 4], [0.0; 2]);
+        if x < 0.0 || y < 0.0 || x >= (w - 1) as f32 || y >= (h - 1) as f32 {
+            return out;
+        }
+        let (i, j, fx, fy) = (x as u32, y as u32, x.fract(), y.fract());
+        for (di, dj, t) in
+            [(0, 0, (1.0 - fx) * (1.0 - fy)), (1, 0, fx * (1.0 - fy)), (0, 1, (1.0 - fx) * fy), (1, 1, fx * fy)]
+        {
+            let c = self.col.get_pixel(i + di, j + dj).0.map(|c| c as f32 / 255.0);
+            let r = self.relief.get_pixel(i + di, j + dj).0;
+            for m in 0..3 {
+                out.0[m] += c[m] * c[3] * t;
+            }
+            out.0[3] += c[3] * t;
+            for m in 0..2 {
+                out.1[m] += (r[m] as f32 - 128.0) / 255.0 * t;
+            }
+        }
+        out
+    }
+
+    /// The camouflage's shares at (u, v): the plan view's, then sand, tan and green.
+    fn field(&self, u: f32, v: f32) -> [f32; 4] {
+        let (x, y) = self.at(u, v, 1.0 / TOP_STEP);
+        soft(&self.field, y, x, 1.4, 1.6)
+    }
+}
+
+macro_rules! sheet {
+    ($n:literal, $k:expr, $at:expr) => {
+        Sheet::new(
+            include_bytes!(concat!("../data/raam/sheet_", $n, ".png")),
+            include_bytes!(concat!("../data/raam/sheet_", $n, "_relief.png")),
+            include_bytes!(concat!("../data/raam/sheet_", $n, "_field.png")),
+            $k,
+            $at,
+        )
+    };
+}
+
+/// The sheets, with raam_sheets.py's frames: the trunk's sides [left, right], the intakes' and conformal tanks' outer
+/// sides [left, right], the top, a fin's face.
+struct Sheets {
+    trunk: [Sheet; 2],
+    cowl: [Sheet; 2],
+    top: Sheet,
+    fin: Sheet,
+}
+
+static SHEETS: LazyLock<Sheets> = LazyLock::new(|| {
+    let (left, right) = ((8.3, 1.25, true), (-6.5, 1.25, false));
+    Sheets {
+        trunk: [sheet!("left", 320.0, left), sheet!("right", 320.0, right)],
+        cowl: [sheet!("cowl_left", 320.0, left), sheet!("cowl_right", 320.0, right)],
+        top: sheet!("top", 200.0, (TOP_X0, TOP_Y0, false)),
+        fin: sheet!("fin", 200.0, (-4.3, 3.45, true)),
+    }
+});
+
+/// The plan view's camouflage, with what the drawing of the top puts right in it.
+fn plan(row: f32, col: f32, camo: &[Rgb; 3]) -> Rgb {
+    let [sand, tan, green] = *camo;
+    let traced = mix(&soft::<3>(&TOP, row, col, 1.4, 1.6), camo);
+    let field = SHEETS.top.field(TOP_X0 + col * TOP_STEP, TOP_Y0 - row * TOP_STEP);
+    mix(&field, &[traced, sand, tan, green])
+}
+
+/// `t` from 0 at `a` to 1 at `b`, smooth.
+fn step(t: f32, a: f32, b: f32) -> f32 {
+    let t = clamp01((t - a) / (b - a));
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// The fins' faces, inner and outer.
+fn on_fin(p: V, n: V, fit: &Fit) -> bool {
+    (p[0].abs() - fit.fin_x).abs() < 0.2 && p[2] > 0.25 && p[1] < -4.2 && n[0].abs() > 0.5
+}
+
+/// The drawing a point of the side is on (its u the y, its v the z) and how far it faces it, 0..1.
+fn side_sheet(p: V, n: V) -> Option<(&'static Sheet, f32)> {
+    let ax = p[0].abs();
+    let right = (p[0] > 0.0) as usize;
+    let out = n[0] * p[0].signum();
+    if ax > 2.25 || out < 0.35 || p[2] < -0.85 {
+        return None;
+    }
+    // The conformal tank's shoulder slopes: the top's drawing reaches further down it.
+    if ax > 0.72 && p[1] > -2.55 && p[1] < 4.7 {
+        Some((&SHEETS.cowl[right], step(out, 0.55, 0.75)))
+    } else {
+        Some((&SHEETS.trunk[right], step(out, 0.40, 0.60)))
+    }
+}
+
+/// The small details at a point: their colour (as [`Sheet::detail`]) and relief, each drawing as far as the point faces it.
+fn details(p: V, n: V, fit: &Fit) -> ([f32; 4], [f32; 2]) {
+    if on_fin(p, n, fit) {
+        return SHEETS.fin.detail(p[1], p[2]);
+    }
+    let side = side_sheet(p, n).filter(|_| p[1] < fit.radome_y + 0.03);
+    let w = side.map_or(0.0, |s| s.1);
+    let up = step(n[2], 0.2, 0.4) * (1.0 - w);
+    let mut out = ([0.0; 4], [0.0; 2]);
+    let mut put = |(c, r): ([f32; 4], [f32; 2]), w: f32| {
+        out.0 = std::array::from_fn(|k| out.0[k] + c[k] * w);
+        out.1 = std::array::from_fn(|k| out.1[k] + r[k] * w);
+    };
+    if let Some((s, w)) = side {
+        put(s.detail(p[1], p[2]), w);
+    }
+    if up > 0.0 {
+        put(SHEETS.top.detail(p[0], p[1]), up);
+    }
+    out
+}
+
+/// The bare metal round the engines, 0..1: above behind the painted skin's last joint (the 2016 plan view), the grey of
+/// the sides and the belly reaching further aft (201, 232).
+fn burnt(p: V, n: V, fit: &Fit) -> f32 {
+    f(p[1] < if n[2] > -0.2 { -6.05 } else { -6.7 } && p[0].abs() < 1.45 && !on_fin(p, n, fit))
+}
+
+/// The skin's height (0.5 the plain skin), roughness and metal at a point.
+pub fn surface(p: V, n: V, fit: &Fit) -> [f32; 3] {
+    let slow = value_noise(p.map(|c| c / 0.6), 31) - 0.5 + 0.6 * (value_noise(p.map(|c| c / 0.2), 32) - 0.5);
+    let streak = value_noise([p[0] / 0.045, p[1] / 0.7, p[2] / 0.045], 33) - 0.5;
+    let (_, [height, shine]) = details(p, n, fit);
+    let mut rough = 0.58 + 0.10 * slow + 0.06 * streak - 0.8 * shine;
+    if p[1] > fit.radome_y {
+        rough -= 0.10;
+    }
+    let m = burnt(p, n, fit);
+    rough += (0.45 + 0.15 * slow - rough) * m;
+    [0.5 + height, rough.clamp(0.1, 1.0), 0.03 + 0.55 * m]
+}
+
 static FIN_ART: LazyLock<Labels> = LazyLock::new(|| labels(include_bytes!("../data/raam/fin_art.png")));
 
 /// Each class's share at fractional (row, col), bilinear between the four cells round the point.
@@ -239,10 +366,11 @@ fn mix<const K: usize>(w: &[f32; K], c: &[Rgb; K]) -> Rgb {
 }
 
 pub(crate) fn lin(c: [u8; 3]) -> Rgb {
-    c.map(|v| {
-        let v = v as f32 / 255.0;
-        if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
-    })
+    c.map(|v| srgb_lin(v as f32 / 255.0))
+}
+
+fn srgb_lin(v: f32) -> f32 {
+    if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
 }
 
 pub(crate) fn lerp(a: Rgb, b: Rgb, t: f32) -> Rgb {
@@ -278,27 +406,39 @@ pub(crate) fn value_noise(p: V, seed: u64) -> f32 {
     out
 }
 
-/// The grey's top on the fuselage's side (z) at station y: the nose's straight line at mid-height to the windscreen,
-/// then rising to the intake's top; under the wing's glove the camouflage comes down the trunk's side to the CFT's
-/// upper shoulder (227), back to the intake's top behind the wing's root (232, 227); under the fin's leading edge it
-/// drops to the middle of the boom's fairing (its vents half grey on 232, 241) and reaches the stabilator 1.1 m aft
-/// (241), so behind that the fin's paint comes down to the stabilator.
-fn demarcation(y: f32, radome_y: f32) -> f32 {
-    const XS: [f32; 12] = [0.0, -5.0, -3.8, -3.2, -2.6, 1.6, 2.8, 3.6, 4.2, 5.1, 5.3, 6.3];
-    const ZS: [f32; 12] = [-0.18, -0.18, 0.36, 0.36, 0.14, 0.14, 0.36, 0.36, 0.12, 0.12, -0.02, -0.2];
-    let mut xs = XS;
-    xs[0] = -radome_y;
-    let x = -y;
-    if x <= xs[0] {
-        return ZS[0];
+/// The grey's top on the fuselage's side (z) at station y: the nose's straight line at mid-height (201, 217, 232); on the
+/// intake's side (`cowl`) level with the conformal tank's nose, then along the tank's shoulder (201); under the wing up
+/// to the wing's root; under the fin's leading edge it drops to the middle of the boom's fairing (its vents half grey on
+/// 232, 241) and reaches the stabilator 1.1 m aft (241), so behind that the fin's paint comes down to the stabilator.
+fn demarcation(y: f32, cowl: bool) -> f32 {
+    const LINE: [(f32, f32); 12] = [
+        (-2.95, 0.39),
+        (-2.6, 0.29),
+        (-2.1, 0.235),
+        (-1.5, 0.23),
+        (0.0, 0.16),
+        (1.6, 0.14),
+        (2.8, 0.36),
+        (3.6, 0.36),
+        (4.2, 0.12),
+        (5.1, 0.12),
+        (5.3, -0.02),
+        (6.3, -0.2),
+    ];
+    if !cowl && y > 1.0 {
+        return 0.235;
     }
-    for k in 1..XS.len() {
-        if x <= xs[k] {
-            let t = (x - xs[k - 1]) / (xs[k] - xs[k - 1]);
-            return ZS[k - 1] + (ZS[k] - ZS[k - 1]) * t;
+    let x = -y;
+    if x <= LINE[0].0 {
+        return LINE[0].1;
+    }
+    for w in LINE.windows(2) {
+        let ((x0, z0), (x1, z1)) = (w[0], w[1]);
+        if x <= x1 {
+            return z0 + (z1 - z0) * (x - x0) / (x1 - x0);
         }
     }
-    ZS[XS.len() - 1]
+    LINE[LINE.len() - 1].1
 }
 
 /// A line's coverage at distance d (m) from its centre: `half` the half width, antialiased over 4 mm.
@@ -377,10 +517,7 @@ struct Palette {
     art: [Rgb; 6],
     under: Rgb,
     radome: Rgb,
-    black: Rgb,
-    red: Rgb,
-    yellow: Rgb,
-    slime: Rgb,
+    burnt: Rgb,
     frame: Rgb,
 }
 
@@ -389,10 +526,7 @@ static PAL: LazyLock<Palette> = LazyLock::new(|| Palette {
     art: [lin(EAGLE), lin(TAN), lin(GREEN), lin(BLACK), lin(BADGE_DARK), lin(BADGE_GOLD)],
     under: lin(UNDER),
     radome: lin(RADOME),
-    black: lin(BLACK),
-    red: lin(RED),
-    yellow: lin(YELLOW),
-    slime: lin(SLIME),
+    burnt: lin(BURNT),
     frame: lin(FRAME),
 });
 
@@ -409,23 +543,18 @@ pub fn colour(p: V, n: V, fit: &Fit) -> Rgb {
     let xs = if side { x * 0.85 } else { x };
     let rows = (TOP_Y0 - y) / TOP_STEP + warp[0] * 3.2;
     let cols = (xs - TOP_X0) / TOP_STEP + warp[1] * 3.2;
-    let mut out = mix(&soft::<3>(&TOP, rows, cols, 1.4, 1.6), &pal.camo);
-    // The nose's sides, which the plan view does not see: the brown band round the roundel, sand above it.
-    if side && ax < 1.0 && y > 5.0 && y < fit.radome_y {
-        let band = if x < 0.0 { &NOSE_LEFT } else { &NOSE_RIGHT };
-        let top = band.top(y) + warp[0] * 0.04;
-        let brown = clamp01((top - z) / 0.05 + 0.5) * clamp01((y - band.rear) / 0.05 + 0.5);
-        // Sand above the band and under the canopy's sill (the rails keep the camouflage), and ahead of a band that
-        // starts behind the radome.
-        let sill = 0.87 - 0.08 * (y - 4.3) - 0.02;
-        let reach = f(y < band.sand_to || y > band.top[0].0) * clamp01((y - band.rear) / 0.05 + 0.5);
-        let sand = clamp01((z - top) / 0.05 + 0.5) * clamp01((sill - z) / 0.03 + 0.5) * reach;
-        out = lerp(lerp(out, pal.camo[0], sand), pal.camo[1], brown);
+    let mut out = plan(rows, cols, &pal.camo);
+    let sheet = side_sheet(p, n);
+    let cowl = ax > 0.72;
+    let [sand, tan, green] = pal.camo;
+    if let Some((s, w)) = sheet {
+        let drawn = mix(&s.field(y + warp[0] * 0.05, z + warp[1] * 0.05), &[out, sand, tan, green]);
+        out = lerp(out, drawn, w);
     }
     // Below the demarcation on the fuselage's sides, and every face looking down: grey, with the spray's soft edge.
     let fuselage = ax < 2.3 && y > -9.0;
-    let dz = demarcation(y, fit.radome_y) + warp[0] * 0.04 - z;
-    let mut grey = if side && fuselage { clamp01(dz / 0.05 + 0.5) } else { 0.0 };
+    let dz = demarcation(y, cowl) + warp[0] * 0.03 - z;
+    let mut grey = if (side || y > 4.6) && fuselage { clamp01(dz / 0.05 + 0.5) } else { 0.0 };
     grey = grey.max(clamp01((-n[2] - 0.30) / 0.12));
     // The wing pylons, under the wing's lower skin: grey as the wing's underside (241, 227); their sides, and every
     // face of their keel whatever its normal (FlightGear's right pylon has its keel's faces turned inside out).
@@ -434,14 +563,10 @@ pub fn colour(p: V, n: V, fit: &Fit) -> Rgb {
     }
     out = lerp(out, pal.under, grey);
     // The fins.
-    let fin = (ax - fit.fin_x).abs() < 0.2 && z > 0.25 && y < -4.2 && n[0].abs() > 0.5;
+    let fin = on_fin(p, n, fit);
     let outer = fin && n[0] * x.signum() > 0.0;
     if fin && !outer {
-        let blob = [1u64, 2, 3].map(|s| value_noise(p.map(|c| c / 1.2 + 3.3 * s as f32), s));
-        let m = blob.iter().cloned().fold(f32::MIN, f32::max);
-        let e = blob.map(|b| ((b - m) * 30.0).exp());
-        let s: f32 = e.iter().sum();
-        out = mix(&e.map(|v| v / s), &pal.camo);
+        out = mix(&SHEETS.fin.field(y + warp[0] * 0.05, z + warp[1] * 0.05), &[tan, sand, tan, green]);
     }
     // Under the fin, the boom's outer wall down to the stabilator takes the fin's paint (its lowest row), with the
     // grey below the demarcation: a wedge under the fin's leading edge (232, 241).
@@ -453,7 +578,7 @@ pub fn colour(p: V, n: V, fit: &Fit) -> Rgb {
         && fuselage;
     if outer || boom {
         let ya = on_art_fin(y, z, fit);
-        let w = soft::<6>(&FIN_ART, (FIN_ART_Z0 - z) / FIN_STEP, (FIN_ART_Y0 - ya) / FIN_STEP, 0.35, 2.0);
+        let w = soft::<6>(&FIN_ART, (FIN_ART_Z0 - z) / FIN_STEP, (FIN_ART_Y0 - ya) / FIN_STEP, 1.8, 5.0);
         out = mix(&w, &pal.art);
     }
     if boom {
@@ -466,50 +591,25 @@ pub fn colour(p: V, n: V, fit: &Fit) -> Rgb {
     }
     // The radome, with a soft joint.
     out = lerp(out, pal.radome, clamp01((y - fit.radome_y) / 0.02 + 0.5));
-    out = markings(p, n, out, pal, side, fit);
     let wing = ax > 1.9 && n[2].abs() > 0.6 && !fin;
     let stab = y < -5.8 && ax > 1.9 && n[2].abs() > 0.6 && z < 0.2;
     let at = Place { fuselage, side: n[2].abs() < 0.7, fin, wing, stab };
-    wear(p, n, out, &at, fit)
-}
-
-/// The small markings of 232's side and the plan view (places measured on the photos, sizes inferred).
-fn markings(p: V, n: V, mut out: Rgb, pal: &Palette, side: bool, fit: &Fit) -> Rgb {
-    let (x, y, z) = (p[0], p[1], p[2]);
-    let ax = x.abs();
-    let body_side = f(side && ax < 1.1);
-    let near_side = f(side && ax < 1.8);
-    // Formation lights: the strip under the roundel (232: 0.9 m long), one on each intake's side, one on each fin.
-    for (y0, y1, zz) in [(6.55, 5.65, -0.45), (1.6, 0.4, 0.10)] {
-        out = lerp(out, pal.slime, line(z - zz, 0.025) * f(y < y0 && y > y1) * near_side);
+    // The metal round the engines, in bands across it, sooty towards the nozzles.
+    let bands = value_noise([0.0, y / 0.05, 0.0], 42) - 0.5 + 0.6 * (value_noise(p.map(|c| c / 0.25), 41) - 0.5);
+    let bare = pal.burnt.map(|c| c * (1.0 + 0.5 * bands) * (1.0 - 0.45 * clamp01((-6.3 - y) / 0.7)));
+    out = lerp(out, bare, burnt(p, n, fit));
+    let (c, _) = details(p, n, fit);
+    if c[3] > 0.001 {
+        let paint = [0, 1, 2].map(|k| srgb_lin(c[k] / c[3]));
+        out = lerp(out, paint, c[3].min(1.0));
     }
-    let fin_out = (ax - fit.fin_x).abs() < 0.2 && n[0] * x.signum() > 0.5;
-    let ya = on_art_fin(y, z, fit);
-    out = lerp(out, pal.slime, line(ya - (-5.05 - 0.45 * (z - 0.6)), 0.025) * f(z > 0.6 && z < 1.6 && fin_out));
-    // The rescue triangles under each cockpit's sill (red, point down).
-    for ty in [5.03, 3.87] {
-        let (u, v) = (y - ty, z - 0.47);
-        out = lerp(out, pal.red, f(v < 0.05 && v > -0.07 && u.abs() < (v + 0.07) * 0.65) * body_side * f(ax < 0.7));
-    }
-    // The ejection seat's warning on the fuselage's side ahead of the intake (a yellow triangle, a black mark in it).
-    let (u, v) = (y - 5.02, z + 0.30);
-    out = lerp(out, pal.yellow, f(v < 0.06 && v > -0.06 && u.abs() < (0.06 - v) * 0.7) * body_side);
-    out = lerp(out, pal.black, f(u.abs() < 0.012 && v.abs() < 0.03) * body_side);
-    // The stencils are the game's decals, sharper than the atlas's 6.4 mm (`f15i.tail.json`, tools/f15i/stencils.py).
-    // The refuelling receptacle's door on the left intake's top, outlined in black (the 2016 plan view: an H and a
-    // box with a rounded aft end, 1.2 m long).
-    if n[2] > 0.6 && x < 0.0 && y > 0.4 && y < 1.8 {
-        let (a, b) = (y, -x);
-        let bx = if a < 0.70 {
-            line((a - 0.70).hypot(b - 1.78) - 0.16, 0.008)
-        } else {
-            box_outline(a, b, 0.62, 1.40, 1.62, 1.94, 0.008)
-        };
-        let hh = (line(a - 1.72, 0.008).max(line(a - 1.52, 0.008)) * f(b > 1.62 && b < 1.94))
-            .max(line(b - 1.78, 0.008) * f(a > 1.52 && a < 1.72));
-        out = lerp(out, pal.black, bx.max(hh));
-    }
-    out
+    // Underneath no photograph shows the joints: the inferred ones.
+    let lines = if n[2] < -0.5 { panel_lines(p, &at, fit) } else { 0.0 };
+    // The paint's grain: without it the game's BC1 blocks show their colour steps as pink and green patches.
+    let grain = 1.0
+        + 0.05 * (value_noise(p.map(|c| c / 0.035), 76) - 0.5)
+        + 0.06 * (value_noise(p.map(|c| c / 0.012), 77) - 0.5);
+    weather(p, n, out.map(|c| c * grain), lines)
 }
 
 /// How far behind the intake's raked lip (m, square to its plane) a point of this frame lies: the lip runs from y 4.12
@@ -540,10 +640,14 @@ fn intake_light(p: V, n: V) -> f32 {
 /// The paint as 232 shows it after years of desert sun: panels of slightly different shade, a mottled fade, bleached
 /// on the upper faces, grime in streaks running aft, soot behind the gun and on the aft fuselage round the nozzles,
 /// and the panel lines as dark grooves.
-pub(crate) fn wear(p: V, n: V, mut out: Rgb, at: &Place, fit: &Fit) -> Rgb {
+pub(crate) fn wear(p: V, n: V, out: Rgb, at: &Place, fit: &Fit) -> Rgb {
+    weather(p, n, out, panel_lines(p, at, fit))
+}
+
+/// [`wear`] with the panel lines' share given.
+fn weather(p: V, n: V, mut out: Rgb, lines: f32) -> Rgb {
     let (x, y, z) = (p[0], p[1], p[2]);
     let ax = x.abs();
-    let lines = panel_lines(p, at, fit);
     // Each panel its own shade (±3 %): a cell between the frames, the ribs and the side joints.
     let digitize = |v: f32, edges: &[f32]| -> f32 {
         // numpy.digitize on increasing or decreasing edges: the count of edges on v's side.
@@ -609,7 +713,7 @@ mod tests {
         let under = srgb(colour([0.0, 0.0, -0.9], [0.0, 0.0, -1.0], &FIT));
         assert!(is_grey(under), "grey under: {under:?}");
         let radome = srgb(colour([0.0, 9.5, -0.2], [0.0, 0.3, 0.95], &FIT));
-        assert!(radome.iter().all(|&c| c < 120), "dark radome: {radome:?}");
+        assert!(radome[2] > radome[0] + 15 && radome[0] < 150, "the blue-grey radome: {radome:?}");
         // The fin art keeps its place on the model's fin (232: brown between the leading edge and the beak, the
         // eagle's feathers reaching the trailing edge), at 12 % and 85 % of the chord, 1.7 m up.
         let fin = |c: f32| {
@@ -617,19 +721,29 @@ mod tests {
             srgb(colour([-FIT.fin_x, le - c * (le - te), 1.7], left, &FIT))
         };
         let (front, back) = (fin(0.12), fin(0.85));
-        assert!(front[1] < 150, "brown ahead of the beak: {front:?}");
+        assert!(front[1] < 165 && front[0] > front[2] + 30, "brown ahead of the beak: {front:?}");
         assert!(back.iter().all(|&c| c > 170), "the eagle's feathers by the trailing edge: {back:?}");
-        // The nose's sides (232 left, 227 right): brown in the band, sand above it and ahead of the right one.
+        // The sides (232 and 201 left, 201 right): the course of the pattern, grey under the nose's line.
         let camo = |p: V, n: V| {
             let c = colour(p, n, &FIT);
             let d = |q: Rgb| (0..3).map(|t| (c[t] - q[t]).powi(2)).sum::<f32>();
             (0..3).min_by(|&a, &b| d(PAL.camo[a]).total_cmp(&d(PAL.camo[b]))).unwrap()
         };
         let right = [1.0, 0.0, 0.0];
-        assert_eq!(camo([-0.5, 7.5, 0.2], left), 1, "brown on the left behind the radome");
-        assert_eq!(camo([-0.5, 6.3, 0.45], left), 0, "sand on the left above the band");
-        assert_eq!(camo([0.5, 6.5, 0.3], right), 1, "brown on the right round the roundel");
-        assert_eq!(camo([0.5, 7.6, 0.3], right), 0, "sand on the right behind the radome");
+        assert_eq!(camo([-0.6, 7.5, 0.35], left), 1, "tan on the left behind the radome");
+        assert_eq!(camo([-0.6, 5.3, 0.7], left), 0, "sand on the left under the canopy");
+        assert_eq!(camo([-0.6, 4.2, 0.5], left), 2, "green on the left under the rear cockpit");
+        assert_eq!(camo([0.6, 6.7, 0.4], right), 1, "tan on the right round the roundel");
+        assert_eq!(camo([0.6, 7.75, 0.4], right), 0, "sand on the right behind the radome");
+        for x in [-0.6, 0.6] {
+            let low = srgb(colour([x, 5.7, 0.12], [x.signum(), 0.0, 0.0], &FIT));
+            assert!(is_grey(low), "grey under the nose's line: {low:?}");
+        }
+        // The drawings land: the black of STEP's line, a joint cut in the relief, the engines' bare metal.
+        let line = srgb(colour([-0.62, 4.975, 0.68], left, &FIT));
+        assert!(line.iter().all(|&c| c < 90), "the boarding step's line: {line:?}");
+        assert!(surface([-0.62, 8.08, 0.1], left, &FIT)[0] < 0.4, "the radome's joint");
+        assert!(surface([0.7, -6.5, 0.5], [0.0, 0.0, 1.0], &FIT)[2] > 0.4, "metal round the engines");
         // The canopy's arches in the sand paint, its sill in the camouflage.
         let up = [0.0, 0.0, 1.0];
         let arch = srgb(colour([0.0, 4.35, 1.6], up, &FIT));

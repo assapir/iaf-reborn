@@ -1203,9 +1203,14 @@ pub(crate) fn paint(img: &mut RgbaImage, skin: &[Skin], marks: &[Mark]) -> Resul
     Ok(())
 }
 
+/// The MIME type of a KTX2 image: its texture is a KHR_texture_basisu one.
+pub(crate) const KTX2: &str = "image/ktx2";
+
 /// The binary glTF: the body as the root mesh `f15` (at `root`, the original's), the parts and helpers under it
 /// (every position in the root's frame).
-/// `images`: each texture's name (the triangles' `Mat::texture`), its file's bytes and MIME type. `flat`: the livery
+/// `images`: each texture's name (the triangles' `Mat::texture`), its file's bytes and MIME type.
+/// A texture's `<name>_normal` and `<name>_orm`, where given, are its surfaces' normal and occlusion / roughness / metal
+/// maps, and such a surface takes none of the jets' shared wear. `flat`: the livery
 /// texture's surfaces in flat paint ([`FLAT_PAINT`]), else every surface semi-gloss.
 pub(crate) fn write_glb(
     body: Node,
@@ -1340,10 +1345,24 @@ pub(crate) fn write_glb(
             if !m.texture.is_empty() && m.texture != SHADE {
                 pbr["baseColorTexture"] = json!({"index": tex_index[m.texture]});
             }
+            let map = |kind: &str| tex_index.get(format!("{}_{kind}", m.texture).as_str()).map(|i| json!({"index": i}));
+            let (normal, orm) = (map("normal"), map("orm"));
+            if let Some(t) = &orm {
+                pbr["metallicRoughnessTexture"] = t.clone();
+                pbr["metallicFactor"] = json!(1.0);
+                pbr["roughnessFactor"] = json!(1.0);
+            }
             // The canopy's glass by the name the game knows it by (aircraft_model.gd: left out from the seat).
             let name =
                 if m.texture.is_empty() && m.rgba == GLASS.rgba { "canopy_glass".into() } else { format!("m{i}") };
             let mut v = json!({"name": name, "pbrMetallicRoughness": pbr, "doubleSided": m.two_sided});
+            if let Some(t) = normal {
+                v["normalTexture"] = t;
+            }
+            if let Some(t) = orm {
+                v["occlusionTexture"] = t;
+                v["extras"] = json!({"wear": 0});
+            }
             if m.texture == SHADE {
                 v["occlusionTexture"] = json!({"index": tex_index[SHADE]});
             }
@@ -1355,7 +1374,14 @@ pub(crate) fn write_glb(
             v
         })
         .collect();
-    let textures: Vec<Value> = (0..images.len()).map(|i| json!({"source": i})).collect();
+    let textures: Vec<Value> = images_in
+        .iter()
+        .enumerate()
+        .map(|(i, (_, _, mime))| match *mime {
+            KTX2 => json!({"extensions": {"KHR_texture_basisu": {"source": i}}}),
+            _ => json!({"source": i}),
+        })
+        .collect();
     while !bin.len().is_multiple_of(4) {
         bin.push(0);
     }
@@ -1376,8 +1402,15 @@ pub(crate) fn write_glb(
         "bufferViews": views,
         "buffers": [{"byteLength": bin.len()}],
     });
+    let mut used = Vec::new();
     if parts.iter().any(|n| n.name == TANKS_NODE) {
-        doc["extensionsUsed"] = json!(["KHR_node_visibility"]);
+        used.push("KHR_node_visibility");
+    }
+    if images_in.iter().any(|i| i.2 == KTX2) {
+        used.push("KHR_texture_basisu");
+    }
+    if !used.is_empty() {
+        doc["extensionsUsed"] = json!(used);
     }
     let mut js = serde_json::to_vec(&doc)?;
     while !js.len().is_multiple_of(4) {

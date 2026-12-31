@@ -254,9 +254,6 @@ static func _own_coat(bm: BaseMaterial3D) -> BaseMaterial3D:
 	m.ao_enabled = true
 	m.ao_on_uv2 = true
 	m.ao_texture = ramp
-	# From the ramp's first texel's middle to its last's: its ends would mix, the open skin (1.0) read half dark.
-	m.uv2_scale.x = 1.0 - 1.0 / ramp.width
-	m.uv2_offset.x = 0.5 / ramp.width
 	m.ao_light_affect = 0.25
 	m.set_meta("base", bm)
 	return m

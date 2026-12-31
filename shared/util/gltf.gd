@@ -119,6 +119,7 @@ static func _set_materials(state: GLTFState, path: String) -> void:
 static func _own_textures(state: GLTFState, dir: String) -> void:
 	var json_mats: Array = state.json.get("materials", [])
 	var made := {}
+	var embedded := _made_by_setup(dir + "/")  # its maps are in the .glb: the parse has them uncompressed
 	var mats := state.get_materials()
 	for i in mini(mats.size(), json_mats.size()):
 		var bm := mats[i] as BaseMaterial3D
@@ -131,18 +132,20 @@ static func _own_textures(state: GLTFState, dir: String) -> void:
 		if bm.emission_texture != null:  # the Baz's baked fill (modern-iaf/docs/cockpit.md §5.5)
 			var glow = json_mats[i].get("emissiveTexture", {}).get("index")
 			bm.emission_texture = _own_texture(state, glow, dir, made, bm.emission_texture)
-		if bm.normal_texture == null:
+		if bm.normal_texture == null or embedded:
 			t = _own_texture(state, json_mats[i].get("normalTexture", {}).get("index"), dir, made, null, true)
 			if t != null:
 				bm.normal_enabled = true
 				bm.normal_texture = t
-		if bm.roughness_texture == null:
+		if bm.roughness_texture == null or embedded:
 			t = _own_texture(state, pbr.get("metallicRoughnessTexture", {}).get("index"), dir, made, null)
 			if t != null:
 				bm.roughness_texture = t
 				bm.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 				bm.metallic_texture = t
 				bm.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+				if bm.ao_texture != null:  # the same image's red
+					bm.ao_texture = t
 		# A material's own specular level (0.5 default; the F-35I's coating, docs/f35i.md §5.1): glTF has no core field.
 		var extras: Dictionary = json_mats[i].get("extras", {})
 		if extras.has("specular"):

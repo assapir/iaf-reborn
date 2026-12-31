@@ -76,7 +76,7 @@ const F15: &[&str] = &[
     "Cargo.lock:earcut",
 ];
 /// Modern IAF's Ra'am and Baz made from the FlightGear F-15 (iaf_tools::raam): its paint, pictures and descriptor
-/// (aircraft::describe_glb), our parts and points, their tail numbers.
+/// (aircraft::describe_glb), our parts and points, the F-16s' painted pods, their tail numbers.
 const RAAM: &[&str] = &[
     "crates/iaf-tools/src/raam.rs",
     "crates/iaf-tools/src/raam_paint.rs",
@@ -91,6 +91,8 @@ const RAAM: &[&str] = &[
     "crates/iaf-flight/src/params.rs",
     "crates/iaf-tools/data/raam",
     "crates/iaf-tools/data/baz",
+    "shared/extra/models/stores/lantirn.glb",
+    "shared/extra/models/stores/litening.glb",
     "shared/extra/planes/f15i/f15i.tail.json",
     "shared/extra/planes/f15c/f15c.tail.json",
     "Cargo.lock:rayon",

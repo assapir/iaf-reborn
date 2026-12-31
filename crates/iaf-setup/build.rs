@@ -43,6 +43,9 @@ fn main() {
         "crates/iaf-tools/data",
         "crates/iaf-formats/src",
         "crates/iaf-setup/src",
+        // The Ra'am's pods, built into its model (raam.rs `PODS`).
+        "shared/extra/models/stores/lantirn.glb",
+        "shared/extra/models/stores/litening.glb",
         // The Ra'am's and the Baz's tail numbers, copied beside the models setup makes (raam.rs).
         "shared/extra/planes/f15i/f15i.tail.json",
         "shared/extra/planes/f15c/f15c.tail.json",
