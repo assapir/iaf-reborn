@@ -1849,7 +1849,9 @@ fn holds(f: &Flight, i: usize, test: &str, count: usize) -> bool {
     let (name, arg) = test.split_once(':').unwrap_or((test, ""));
     match name {
         "power_off" => x.power == Some(0),
-        "engine_off" => !x.engine && x.rpm.unwrap_or(0.0) < 1.0,
+        // The fuel cut, whatever the RPM still is: the lesson ends with the instructor's closing words, not after the
+        // spool-down (the user, 31 Dec 2026).
+        "engine_off" => !x.engine,
         "idle" => x.engine && x.rpm.unwrap_or(0.0) >= IDLE_RPM,
         "aligned" => {
             let ins = |e: &&Value| e["event"] == "checklist" && e["step"] == "ins" && e["fault"].is_null();
@@ -3369,6 +3371,27 @@ mod tests {
         assert_eq!(measure(&f, "tower_calls", &m, &r, &calls).0, Some(0.0));
         let four = json!({"start": {"count": 4}});
         assert_eq!(measure(&f, "flight_landed", &four, &r, &calls).0, Some(0.0), "two jets still in the air");
+    }
+
+    /// A lesson's shutdown ends with the power off while the engine still spools down (15 % RPM); a running engine or
+    /// one never started does not.
+    #[test]
+    fn a_shutdown_lesson_ends_before_the_engine_has_spooled_down() {
+        let end = ["engine_off".to_string(), "power_off".to_string()];
+        let flight = |x: &[(bool, f64, i64)]| Flight {
+            samples: (x.iter().enumerate())
+                .map(|(t, &(engine, rpm, power))| {
+                    let (rpm, power) = (Some(rpm), Some(power));
+                    Sample { t: t as f64, on_ground: true, engine, rpm, power, ..Default::default() }
+                })
+                .collect(),
+            events: vec![],
+            ..Default::default()
+        };
+        let shut = flight(&[(false, 0.0, 1), (true, 65.0, 1), (false, 40.0, 1), (false, 15.0, 0)]);
+        assert_eq!(end_at(&shut, &end, 1), Some(3.0));
+        assert_eq!(end_at(&flight(&[(true, 65.0, 1), (true, 15.0, 0)]), &end, 1), None, "running");
+        assert_eq!(end_at(&flight(&[(false, 0.0, 1), (false, 0.0, 0)]), &end, 1), None, "never started");
     }
 
     /// Lesson 1.1's end (training.md §16.2): the power off before the radio check ends nothing; back on, the check

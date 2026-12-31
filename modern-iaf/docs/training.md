@@ -1359,7 +1359,7 @@ engine (§17.2, with its figures).
 | `parked` | on the ground, stopped at the spot the flight started from |
 | `rolling` | on the ground, moving (1 kt or more) |
 | `starting` | the card's main power ticked, or the engine turning at 1 % RPM or more (the F-15s' JFS turns it with the generators off) |
-| `engine_off` | the engine stopped (below 1 % RPM) |
+| `engine_off` | the engine shut down (the fuel cut), whatever the RPM still is |
 | `power_off` | no electrical power: the jet dark |
 | `item:<id>` | the checklist card's item `<id>` ticked (§12) |
 | `cleared:<phase>` | the tower's clearance for `startup`, `taxi` or `takeoff` given (§3.3) |
@@ -1956,7 +1956,7 @@ the wind) along its centreline and across it. Every figure is inferred.
 | `climb_out` | in the air past the threshold, above 300 ft, climbing 300 ft/min or more |
 | `slowed` | on the ground on the runway at 40 kt or less |
 | `parked` | on the ground, stopped within 30 m of where the flight started |
-| `engine_off` | the engine not running |
+| `engine_off` | the engine shut down (the fuel cut), the RPM still falling or not: the lesson ends with the instructor's closing words |
 | `power_off` | no electrical power (the flight model's power 0: not even the battery) |
 | `item:<id>` | the card's item `<id>` ticked (`card.gd` `done`, §12) |
 | `cleared:<phase>` | the tower's clearance for `startup`, `taxi` or `takeoff` given (`Cleared::of`, §3.3) |
