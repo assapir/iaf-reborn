@@ -676,8 +676,8 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
   Closed up (the close and tight steps) it stays 4 s times the step's share: no wingman is thrown out there, and with
   3 s the lead's hard breaks brought more pairs within 15 m (17 against 8 of 564 breaks at the close step, 29 Dec 2026).
   **Near its slot** (in the slot loop within 150 m of it, the spring's reach), at the standard spacing, with the lead
-  within the parade's limits for 5 s (35° of bank, 20°/s of roll, 1.5 g) and not on a tanker's stations, a jet does not
-  break away: its slot loop goes on, plus a push away from each jet whose closest approach within the 3 s comes nearer
+  within the parade's limits for 5 s (35° of bank, 20°/s of roll, 1.5 g) and not in its landing pattern, a jet not on a
+  tanker's stations does not break away: its slot loop goes on, plus a push away from each jet whose closest approach within the 3 s comes nearer
   than 70 m, twice the acceleration that brings it out to 70 m in the time left (at least 1 s), at most 3 g in all
   (`Flight::push`, `Autopilot::push`; inferred). A break away it began farther out it finishes first. Near the slot a
   break away is out of proportion: 3 g for a closest approach 1 m short, in place of the slot's pull. It threw #3, whose
