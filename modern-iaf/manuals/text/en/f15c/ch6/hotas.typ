@@ -42,7 +42,7 @@ The switches on the stick and the throttles work the radar, the weapons, the rad
       [Antenna], [#key("Radar antenna up (hold)") and #key("Radar antenna down (hold)").],
       [Multi-function], [Up: #key("Next waypoint"), the next steerpoint. Down: #key("Radar boresight (hold)"). Outboard: #key("AIFF: scan interrogation (TMS left)").],
       [Microphone], [#key("Microphone switch forward: transmit on UHF 1 and call") and #key("Microphone switch aft: transmit on UHF 2 and call").],
-      [Speed brake], [#key("Speedbrakes open (hold)") and #key("Speedbrakes close").],
+      [Speed brake], [#key("Speedbrakes open / close") and #key("Speedbrakes close").],
       [Dispenser], [#key("CMS forward: run the CMDS program") (@ew).],
     )
   - *Auto acquisition.* One key does all its work: in search it steps the search mode, and in close combat the scan (@radar).

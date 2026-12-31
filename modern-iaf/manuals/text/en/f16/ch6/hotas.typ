@@ -23,4 +23,4 @@ The real jet's stick and throttle carry the switches that work the sensors and t
 
 The pointer also works the displays: on the radar's format it places the cursor, and a click on a target presses TMS up there.
 
-#in-sim[#term("Not modelled"): the stick's trim hat as a switch (the trim has its keys). The speedbrake switch has its keys: #key("Speedbrakes open (hold)") and #key("Speedbrakes close") (@flight-controls).]
+#in-sim[#term("Not modelled"): the stick's trim hat as a switch (the trim has its keys). The speedbrake switch has its keys: #key("Speedbrakes open / close") and #key("Speedbrakes close") (@flight-controls).]

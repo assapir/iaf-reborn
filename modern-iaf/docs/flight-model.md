@@ -927,8 +927,20 @@ gear lever moves the gear in 3 s.
 **The SPD BRK switch (2026-11-18; the user: the speedbrakes worked only through the wheel-brake key).** The real
 F-16's switch is on the throttle: aft is sprung and opens the speed brakes while it is held, so they stop where it is
 let go; forward is a detent and closes them[^to-f16a] (page 1-118). The player's jet has it (`SixDof::sb_switch`,
-`IafFlight.set_speed_brake_switch`): Speedbrakes open (hold), B, opens them at the surface's 30 deg/s up to
-the jet's limit (43° with the F-16's gear down); let go, they stay; Speedbrakes close, Shift + B, closes them. A switch
+`IafFlight.set_speed_brake_switch`), on a joystick button bound to Speedbrakes open / close: held it opens them at the
+surface's 30 deg/s up to the jet's limit (43° with the F-16's gear down); let go, they stay. Speedbrakes close,
+Shift + B, closes them.
+
+The keyboard's B has its own rule (the user, 2026-12-31: "why not B just open or close the fully?";
+`SixDof::set_speed_brake_key`, `IafFlight.set_speed_brake_key`):
+
+| where B goes down | what it does |
+|---|---|
+| in the air | at the press: open or opening speed brakes close, closed ones open fully, to the jet's limit |
+| on the ground, held | the wheels brake as with W; the speed brakes stay as they are |
+| on the ground, let go within 0.25 s (`SB_TAP_S`, inferred) | the wheels brake for that moment, and the speed brakes open or close as in the air |
+
+B pressed in the air and held through the touchdown brakes the wheels once they are down. A switch
 key starts by its own key going down: Shift + B with Shift let go first leaves them closed (`terrain_view.gd`
 `_cap_was_down`). They work in the air and on the ground, so a landing roll can brake on the wheels alone or on the
 speed brakes alone. With the switch, the brake key (Wheel brakes (hold), W) is the wheel brakes only, on while
@@ -940,7 +952,8 @@ An autopilot loop that asks for the brakes in the air still opens them. A jet fl
 the 1998 game's 6-DoF option) keeps one control: the wheel brakes on the ground, the speed brakes in the air. The
 F-35I's speedbrake function takes the same keys (inferred: its real control is open). The cockpit models have no
 SPD BRK switch to click (it sits on the throttle's grip, which takes no mouse). Tests:
-`speed_brake_switch_opens_while_held_and_closes` (iaf-flight), `modern-iaf/tests/test_switch_keys.gd`.
+`speed_brake_switch_opens_while_held_and_closes`, `the_speed_brake_key_…` (iaf-flight),
+`modern-iaf/tests/test_switch_keys.gd`, `test_b_key.gd`.
 
 ### 9.12 The flight (stage (c))
 

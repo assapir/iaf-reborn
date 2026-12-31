@@ -70,6 +70,11 @@ const NWS_TAXI_KT: f64 = 30.0;
 /// The toe brakes go from off to full (and back) over this time, s: the brake key is a switch, and a step from no
 /// braking to full pitched the nose down 40 % past its braked attitude (inferred: a pilot's press on the pedals).
 const BRAKE_RAMP_S: f64 = 0.5;
+/// On the ground a press of the speed-brake key let go within this time, s, works the speed brakes; a longer one only
+/// brakes the wheels (inferred: a tap).
+const SB_TAP_S: f64 = 0.25;
+/// The systems damage flag of the brakes (docs/damage.md): the speed brakes stay where they are.
+const BRAKES_DAMAGED: u32 = 1 << 5;
 /// A throttle past this is above IDLE (an axis at rest is not quite 0).
 const ABOVE_IDLE: f32 = 0.02;
 /// The F-15s' steering on the emergency handle without the paddle switch, circuit A of the utility system gone: "sluggish"
@@ -99,6 +104,13 @@ pub fn lever_to_travel(throttle: f32) -> f64 {
     let t = throttle.clamp(0.0, 1.0) as f64;
     let mil = MILITARY as f64;
     if t <= mil { t / mil * 0.77 } else { 0.77 + (t - mil) / (1.0 - mil) * 0.23 }
+}
+
+/// The speed-brake key while it is held: for how long, s, and whether it went down on the ground.
+#[derive(Clone, Copy, Debug)]
+struct SpeedBrakeKey {
+    held_s: f64,
+    on_ground: bool,
 }
 
 pub struct SixDof {
@@ -139,8 +151,12 @@ pub struct SixDof {
     /// 0 centred, −1 forward. None: a jet flown without the switch (the AI, the tests), whose brake control opens
     /// the speed brake in the air.
     pub sb_switch: Option<i8>,
-    /// The opening the SPD BRK switch has asked for, deg.
+    /// The opening the SPD BRK switch or the speed-brake key has asked for, deg.
     sb_cmd: f64,
+    /// The speed-brake key asked for the speed brakes fully open: they open to the jet's limit.
+    sb_full: bool,
+    /// The speed-brake key while it is held ([`SixDof::set_speed_brake_key`]).
+    sb_key: Option<SpeedBrakeKey>,
     /// The pilot's systems damage flags (bit n = flag n) and whether the jet has two engines, as the original's
     /// (`aircraft::damage_bits`, `aircraft::stick_authority`).
     damage: u32,
@@ -427,6 +443,8 @@ impl SixDof {
             cat3: false,
             sb_switch: None,
             sb_cmd: 0.0,
+            sb_full: false,
+            sb_key: None,
             damage: 0,
             failures: Failures::default(),
             alt_gear: false,
@@ -574,6 +592,38 @@ impl SixDof {
 
     pub fn set_controls(&mut self, c: Controls) {
         self.controls = c;
+    }
+
+    /// The keyboard's speed-brake key pressed or let go (ours; docs: modern-iaf/docs/flight-model.md "The SPD BRK
+    /// switch"). In the air each press opens the speed brakes fully or closes them, at the press. On the ground it
+    /// brakes the wheels while it is held and leaves the speed brakes alone; let go within [`SB_TAP_S`] it works them.
+    pub fn set_speed_brake_key(&mut self, down: bool) {
+        match (self.sb_key, down) {
+            (None, true) => {
+                self.sb_key = Some(SpeedBrakeKey { held_s: 0.0, on_ground: self.on_ground });
+                if !self.on_ground {
+                    self.toggle_speed_brake();
+                }
+            }
+            (Some(key), false) => {
+                self.sb_key = None;
+                if key.on_ground && key.held_s <= SB_TAP_S {
+                    self.toggle_speed_brake();
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Closes the speed brakes if they are open or opening, else opens them fully; the switch leaves its forward detent.
+    fn toggle_speed_brake(&mut self) {
+        self.sb_switch = Some(0);
+        if self.damage & BRAKES_DAMAGED == 0 {
+            self.sb_full = !self.sb_full && self.sb_cmd <= 0.0;
+            if !self.sb_full {
+                self.sb_cmd = 0.0;
+            }
+        }
     }
 
     /// The stick as the flight model holds it.
@@ -2102,8 +2152,13 @@ impl SixDof {
     }
 
     fn substep(&mut self, dt: f64, af: &super::body::Airframe) {
-        let c = self.controls;
+        let mut c = self.controls;
         self.t += dt;
+        // The speed-brake key brakes the wheels too, once they are on the ground.
+        if let Some(key) = &mut self.sb_key {
+            key.held_s += dt;
+            c.brakes |= self.on_ground && self.damage & BRAKES_DAMAGED == 0;
+        }
         // The parking brake holds them on as the pedals do (flight manual pages 1-116, 1-117).
         let target = if (c.brakes || self.parking_brake) && self.on_ground { 1.0 } else { 0.0 };
         self.brake += (target - self.brake).clamp(-dt / BRAKE_RAMP_S, dt / BRAKE_RAMP_S);
@@ -2149,12 +2204,15 @@ impl SixDof {
         let (stick_x, stick_y) = (c.stick_x as f64 * stick_k, c.stick_y as f64 * stick_k);
         // The speed brake: the jet's limit with the main gear down and locked (the ramp at 0). With the SPD BRK
         // switch the opening grows at the surface's own rate while the switch is held aft and stays where it is let
-        // go; an autopilot loop keeps the brake control's speed brake in the air.
+        // go; the key's opening runs on to the limit until the switch is moved or the brakes are damaged. An autopilot
+        // loop keeps the brake control's speed brake in the air.
         let sb = self.jet.speed_brake;
         let gear_locked = self.gear <= 0.0;
         let speed_brake = match self.sb_switch {
             Some(sw) if !(self.ap_flying && c.brakes && !self.on_ground) => {
+                self.sb_full &= sw == 0 && self.damage & BRAKES_DAMAGED == 0;
                 self.sb_cmd = match sw {
+                    _ if self.sb_full => self.sb_cmd + super::fcs::SB_RATE * dt,
                     1.. => self.sb_cmd + super::fcs::SB_RATE * dt,
                     0 => self.sb_cmd,
                     _ => 0.0,
@@ -2174,6 +2232,7 @@ impl SixDof {
             // Above 25 units of angle of attack it does not extend, and retracts when extended (p. 1-23).
             jets::Systems::F15 if !hyd[1] || self.power() < 2 || past_units => {
                 self.sb_cmd = 0.0;
+                self.sb_full = false;
                 0.0
             }
             jets::Systems::F15 => speed_brake,
@@ -3687,6 +3746,129 @@ mod tests {
         f.gear = 0.0;
         f.set_controls(crate::aircraft::Controls { gear_down: true, ..f.controls() });
         assert!((run(&mut f, 1, 3.0) - 43.0).abs() < 0.1, "the gear-down limit");
+    }
+
+    /// Steps `f` for `s` seconds; the speed brake's opening then, deg.
+    fn opening_after(f: &mut SixDof, s: f64) -> f64 {
+        for _ in 0..(s * 60.0).round() as usize {
+            f.step(1.0 / 60.0);
+        }
+        f.surfaces().dsb
+    }
+
+    /// The speed-brake key in the air: each press opens fully or closes, from any opening and at the press; the wheels
+    /// are not braked; the gear-down limit, the switch and the damage hold.
+    #[test]
+    fn the_speed_brake_key_toggles_at_the_press_in_the_air() {
+        for jet in jets::all().into_iter().chain([jets::baz()]) {
+            let mut f = airborne(jet);
+            f.sb_switch = Some(0);
+            f.set_speed_brake_key(true);
+            assert!(opening_after(&mut f, 0.1) > 1.0, "{}: at the press", jet.name);
+            assert_eq!(f.brake, 0.0, "{}: no wheel brakes in the air", jet.name);
+            f.set_speed_brake_key(false);
+            assert!((opening_after(&mut f, 3.0) - 60.0).abs() < 0.1, "{}: let go, it opens on", jet.name);
+            f.set_speed_brake_key(true);
+            assert!(opening_after(&mut f, 3.0) < 0.1, "{}: the next press closes, however long", jet.name);
+            f.set_speed_brake_key(false);
+            assert!(opening_after(&mut f, 0.5) < 0.1, "{}: letting go does nothing", jet.name);
+        }
+        let mut f = airborne(jets::all()[0]);
+        let press = |f: &mut SixDof| {
+            f.set_speed_brake_key(true);
+            f.set_speed_brake_key(false);
+        };
+        press(&mut f);
+        opening_after(&mut f, 0.5);
+        press(&mut f);
+        assert!(opening_after(&mut f, 2.0) < 0.1, "pressed while it opens: closed");
+        // Left partly open by a joystick's switch: a press closes it; the switch forward closes the key's opening.
+        f.sb_switch = Some(1);
+        opening_after(&mut f, 1.0);
+        f.sb_switch = Some(0);
+        press(&mut f);
+        assert!(opening_after(&mut f, 2.0) < 0.1, "partly open: closed");
+        press(&mut f);
+        opening_after(&mut f, 1.0);
+        f.sb_switch = Some(-1);
+        opening_after(&mut f, 0.1);
+        f.sb_switch = Some(0);
+        assert!(opening_after(&mut f, 2.0) < 0.1, "the switch forward: closed for good");
+        f.sb_switch = Some(-1);
+        press(&mut f);
+        assert!(opening_after(&mut f, 3.0) > 59.0, "the switch left forward: the key still opens");
+        press(&mut f);
+        opening_after(&mut f, 3.0);
+        // Damaged on the way: it stays where it is, and the key does nothing.
+        press(&mut f);
+        opening_after(&mut f, 1.0);
+        f.set_damage(1 << 5, false);
+        let stays = opening_after(&mut f, 1.0);
+        press(&mut f);
+        assert!(stays > 20.0 && stays < 40.0 && (opening_after(&mut f, 1.0) - stays).abs() < 0.1, "{stays}");
+        f.set_damage(0, false);
+        press(&mut f);
+        opening_after(&mut f, 3.0);
+        f.gear = 0.0;
+        f.set_controls(crate::aircraft::Controls { gear_down: true, ..f.controls() });
+        press(&mut f);
+        assert!((opening_after(&mut f, 3.0) - 43.0).abs() < 0.1, "the gear-down limit");
+    }
+
+    /// The speed-brake key on the ground, on every jet: held it brakes the wheels as the brake control does and leaves
+    /// the speed brake as it is; a short press works the speed brake.
+    #[test]
+    fn the_speed_brake_key_brakes_the_wheels_on_the_ground() {
+        for jet in jets::all().into_iter().chain([jets::baz()]) {
+            let rolls = |key: bool, brakes: bool| {
+                let mut f = on_runway(jet);
+                f.sb_switch = Some(0);
+                f.body.vel.x = 20.0;
+                f.set_controls(crate::aircraft::Controls { brakes, throttle: 0.0, ..f.controls() });
+                f.set_speed_brake_key(key);
+                let open = opening_after(&mut f, 2.0);
+                let speed = f.body.speed();
+                f.set_speed_brake_key(false);
+                assert!(open < 0.1 && opening_after(&mut f, 0.5) < 0.1, "{}: held, the speed brake moved", jet.name);
+                speed
+            };
+            let (key, pedals, free) = (rolls(true, false), rolls(false, true), rolls(false, false));
+            assert!(free - key > 2.0, "{}: {key} m/s braked, {free} free", jet.name);
+            assert!((key - pedals).abs() < 0.05, "{}: {key} m/s by the key, {pedals} by the pedals", jet.name);
+            let mut f = on_runway(jet);
+            let mut press = |s: f64| {
+                f.set_speed_brake_key(true);
+                opening_after(&mut f, s);
+                f.set_speed_brake_key(false);
+                opening_after(&mut f, 3.0)
+            };
+            assert!(press(0.1) > 40.0, "{}: a short press opens", jet.name);
+            assert!(press(1.0) > 40.0, "{}: held, it stays open", jet.name);
+            assert!(press(0.1) < 0.1, "{}: a short press closes", jet.name);
+        }
+    }
+
+    /// The key pressed in the air and held through the touchdown brakes the wheels once they are down, and letting go
+    /// then leaves the speed brake open.
+    #[test]
+    fn the_speed_brake_key_held_through_the_touchdown() {
+        let mut f = on_runway(jets::all()[0]);
+        f.set_controls(crate::aircraft::Controls { brakes: false, throttle: 0.0, ..f.controls() });
+        f.body.pos.z -= 0.6;
+        f.body.vel = super::Vec3::new(60.0, 0.0, 0.0);
+        f.step(1.0 / 60.0);
+        f.step(1.0 / 60.0);
+        assert!(!f.on_ground);
+        opening_after(&mut f, 0.05);
+        let before = f.brake;
+        f.set_speed_brake_key(true);
+        f.step(1.0 / 60.0);
+        assert!(!f.on_ground && f.brake <= before, "in the air: no brakes");
+        let open = opening_after(&mut f, 3.0);
+        assert!(f.on_ground && f.brake > 0.9, "down: the wheels brake ({})", f.brake);
+        f.set_speed_brake_key(false);
+        assert!(open > 40.0 && (opening_after(&mut f, 1.0) - open).abs() < 0.1, "the speed brake stays open");
+        assert_eq!(f.brake, 0.0);
     }
 
     /// The F-16's speed brake opens to 60°, to 43° with the main gear down and locked (T.O. 1F-16A-1 p. 1-118); the

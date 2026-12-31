@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **B opens or closes the speed brakes fully, and brakes the wheels on the ground (2026-12-31, the user: "why not B just
+  open or close the fully?"; [flight-model.md](flight-model.md) §9.11):** in the air each press on B opens the speed
+  brakes fully or closes them. On the ground B held brakes the wheels as W does and leaves the speed brakes as they are;
+  a short press opens or closes them. Shift + B, W and a joystick's speed-brake switch work as before. Tests:
+  `the_speed_brake_key_…` (iaf-flight), `test_b_key.gd`, `test_switch_keys.gd`.
 - **The joystick's full precision for roll and pitch (2026-12-30; [../../docs/controls.md](../../docs/controls.md)
   §5.2):** the flight model gets the stick as it is after the dead zone and the curve, not in whole per cents. The 1998
   game keeps its whole numbers. `test_joy_hotplug.gd`, `test_devices.gd`. Open: whether the T.Flight Hotas X reports
@@ -1497,8 +1502,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   control laws. Keys Shift + 2 / 3 (PITCH), Shift + 4 / 5 (ROLL). The A key's autopilot is unchanged. Tests: the
   autopilot's Rust unit tests, `f16_autopilot_flies_each_mode_through_the_control_laws`, `test_f16_autopilot.gd`.
 - **The key faults the manuals exposed (2026-11-18; the user plays on a Mac laptop's keyboard, no HOTAS;
-  [front-end.md](front-end.md) §9.1):** the speedbrakes have their own switch keys (Speedbrakes open (hold) on
-  B, Speedbrakes close on Shift + B: open while held, they stay when let go; [flight-model.md](flight-model.md)
+  [front-end.md](front-end.md) §9.1):** the speedbrakes have their own switch keys (Speedbrakes open / close on
+  B, Speedbrakes close on Shift + B; [flight-model.md](flight-model.md)
   §9.11) and Wheel brakes (hold), on W, brakes the wheels only while it is held (a ground start is held by the parking brake, Shift + G; 18 Nov),
   with Next waypoint on Shift + W and Previous waypoint on Shift + Q (the user, 2026-11-18); the Drag chute key and row
   are gone (no jet has one);

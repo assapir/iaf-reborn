@@ -15,7 +15,7 @@ The F-35A has an arresting hook for emergencies: it catches a cable across the r
 #in-sim[
   - *Gear.* #key("Landing gear up / down") moves the handle; the gear takes about 3 seconds. ALT GEAR lowers the gear when the handle is up, duplicating the normal handle. #then[Above 300 kt or Mach 0.65 with the gear down, the gear is damaged.] The real jet's limit is open; the sim uses this one.
   - *Touchdown.* A sink rate above 10 ft a second damages the gear; above 13 ft a second, or with the gear moving, the jet is lost.
-  - *Brakes.* #key("Wheel brakes (hold)") brakes both wheels on the ground while it is held. #row("PARK_BRAKE") holds them on with no key held; #key("Parking brake (set / off)") moves it too. The jet starts on the ground with the parking brake set; release it before taxiing. The speedbrakes have their own keys (@flight-controls).
+  - *Brakes.* #key("Wheel brakes (hold)") brakes both wheels on the ground while it is held, and so does #key("Speedbrakes open / close"). #row("PARK_BRAKE") holds them on with no key held; #key("Parking brake (set / off)") moves it too. The jet starts on the ground with the parking brake set; release it before taxiing. The speedbrakes: @flight-controls.
   - *Steering.* The rudder pedals steer the nosewheel on the ground.
   - *#term("Not modelled").* The hook (#row("HOOK") moves and does nothing), and a second extension system behind ALT GEAR. The real F-35A stops with wheel brakes and, in an emergency, its arresting hook.
 ]

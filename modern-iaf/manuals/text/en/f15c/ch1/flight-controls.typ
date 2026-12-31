@@ -52,7 +52,7 @@ The speed brake is a large panel on the top of the fuselage, behind the canopy. 
   - *Trim.* #key("Roll trim left") and #key("Roll trim right") trim the roll, #row("RUD_TRIM") the rudder. The pitch is trimmed by itself; the switch's pitch does nothing. #row("TO_TRIM") held brings the roll and the rudder trim to the take-off position.
   - *Autopilot.* #key("ATT HOLD (F-15C: OFF / ON)") and #key("ALT HOLD (F-15C: OFF / ON)") work as described. The paddle is #key("Paddle switch: autopilot interrupted (hold)"). #key("Autopilot: level / nav / off") is the sim's own autopilot, the same in every jet: it flies level, or along the route. While it flies, attitude hold does not engage.
   - *Flaps.* #key("Flaps up / down"). The flaps go 30° down in about 6 seconds.
-  - *Speed brake.* #key("Speedbrakes open (hold)") opens it, to 60°, and #key("Speedbrakes close") closes it.
+  - *Speed brake.* In the air #key("Speedbrakes open / close") opens it fully, to 60°, or closes it; on the ground a short press does, and the key held brakes the wheels. #key("Speedbrakes close") always closes it.
   - *A hit.* Flaps damaged: #then[the flap switch does nothing.] Speed brake damaged: #then[it closes and stays closed.] All flight controls lost: #then[the surfaces stay where they were.]
   - *Spin recovery.* In a spin the ailerons get their full travel at any fore and aft stick position (@handling-high-aoa).
   - *#term("Not modelled").* The limiter's light. A failure of the flight controls is in @emergency-flight-controls.

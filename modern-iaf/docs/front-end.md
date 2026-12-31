@@ -769,7 +769,7 @@ arrows (records 86–93). The 1998 game keeps all of them. Every head look stops
 ([cockpit.md](cockpit.md) §2); the 1998 game's turns all the way round.
 
 **The switch keys (2026-11-18).** These commands are records of the table, listed and rebound as
-any other: Speedbrakes open (hold) and Speedbrakes close (B, Shift + B: the SPD BRK switch,
+any other: Speedbrakes open / close and Speedbrakes close (B, Shift + B: the SPD BRK switch,
 [flight-model.md](flight-model.md) §9.11; the user, 2026-11-18, "B should be the airbrake"), Wheel brakes (hold) (W: the
 wheels only, braking while the key is held), Parking brake (Shift + G; a ground start begins with it set), MASTER
 FUEL, ENG FEED and FUEL QTY SEL (Ctrl + F, Shift + E, Shift + U; [cockpit.md](cockpit.md) §5.7), DRIFT C/O and WARN
@@ -997,9 +997,10 @@ How the flight reads it:
   out centre the rudder and give its keys back; the stick pulled out centres the stick.
 - `modern-iaf/tests/test_switch_keys.gd` flies the Barak: W (Wheel brakes (hold)) held in the air brakes and opens no
   speedbrake, and lets go with the key; the waypoints' keys are Shift + W and Shift + Q, and after Shift + W with Shift
-  let go first W brakes nothing; B held opens them
-  and they stay when let go, Shift + B closes them (also with Shift let go first); Alt + Right trims (also with Right
-  down before Alt), Alt + M is MPO, Alt + S is STORES CONFIG; MPO rebound to J works on J and no longer on Alt + M; no
+  let go first W brakes nothing; a press on B opens them
+  fully, the next closes them, Shift + B closes them (also with Shift let go first), and a joystick's switch opens them
+  while held; `test_b_key.gd` holds and taps B on the ground in the Barak and the Ra'am;
+  Alt + Right trims (also with Right down before Alt), Alt + M is MPO, Alt + S is STORES CONFIG; MPO rebound to J works on J and no longer on Alt + M; no
   key for a drag chute.
 - `modern-iaf/tests/test_m0_boot.gd` connects a fake joystick: the probe's gate line stays at 0 refused paths.
 - `modern-iaf/tests/_devices_shot.gd` takes §9's pictures (its header).

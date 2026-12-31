@@ -48,7 +48,7 @@ The rear cockpit's stick has a paddle switch, a weapon release button, a trim sw
       [Auto acquisition switch], [#key("Radar submode / ACM pattern"). Forward: #key("Radar: HDR TWS / RAM (TMS forward)") (high data rate in TWS, raid assessment in long-range search, SS and BST in short air combat mode).],
       [Communications switch], [The radio menu's key (#other("game", "tower")).],
     )
-  - #key("Gun trigger"), #key("Release selected weapon"), #key("Speedbrakes open (hold)") and #key("Speedbrakes close") work the trigger, weapon release button and speed brake switch.
+  - #key("Gun trigger"), #key("Release selected weapon"), #key("Speedbrakes open / close") and #key("Speedbrakes close") work the trigger, weapon release button and speed brake switch.
   - The pinky switch down, or the trim switch pressed, runs countermeasure program 1; the pinky switch up runs program 2. The gun trigger's first detent records the HUD while held.
   - #key("Roll trim left"), #key("Roll trim right"), #key("Pitch trim nose up") and #key("Pitch trim nose down") work the trim switch (@flight-controls).
 ]

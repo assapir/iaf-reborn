@@ -704,7 +704,7 @@ keys hold it. Pictures: `modern-iaf/tests/_click_areas_shot.gd`.
 | CHECKLIST | every start-up step of the Sufa, the Barak and the Adir: MAIN PWR, JFS, the four AVIONIC POWER switches, the INS knob; BATT, IPP, ENG / START, CANOPY; the throttle out of OFF by its keys or lever (no mouse); the F-16s' canopy switch and lock lever | yes, except the throttle ([cockpit.md](cockpit.md) §5.2, §5.6; `test_mvp.gd` clicks each, the F-35I's CANOPY included) |
 | LANDING | the landing gear handle (both cockpits) | yes: the G key's command, refused on the ground |
 | LANDING, EMERGENCY | the throttle to OFF over the idle detent | no: the throttle takes no mouse; OFF is Throttle OFF (Shift + 1) |
-| LANDING | the wheel brakes (the rudder pedals) | no: the brakes are the Wheel brakes key (W, held) or the joystick's |
+| LANDING | the wheel brakes (the rudder pedals) | no: the brakes are the Wheel brakes key (W, held), B held on the ground or the joystick's |
 | EMERGENCY | JFS OFF, MAIN PWR OFF, BATT OFF | the F-16s' yes: a click goes round to OFF, a drag down too ([cockpit.md](cockpit.md) §5.2); the F-35I's BATT: a click goes round from ON to RESET, which is OFF to the start model ([cockpit.md](cockpit.md) §5.2) |
 | EMERGENCY | the ejection handle | no: the ejection is the Eject key (E, three times), as the original game's |
 | WEAPONS (ARMING) | FCR, RDR ALT | yes: their own switches on the SNSR PWR panel (cockpit.md §5.2); Ctrl+A turns them on with the avionics |

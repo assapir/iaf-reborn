@@ -154,7 +154,9 @@ Terms used on this page:
   and with them in the table the flight scene reads only the table (`terrain_view.gd` `_own_keys_in_table`; the held
   ones are polled as the stick keys). The same table gives the speed brakes their own switch (records 200 / 201,
   command 206, on B / Shift + B there; modern-iaf/docs/flight-model.md §9.11); in
-  the 1998 game the brake key stays the speed brakes too. Modern IAF's Wheel brakes (hold) is on W and brakes while
+  the 1998 game the brake key stays the speed brakes too. In Modern IAF B opens the speed brakes
+  fully or closes them at each press in the air; on the ground a short press does, and B held brakes the wheels as W
+  does; a joystick button bound to record 200 is the real switch, open while held. Modern IAF's Wheel brakes (hold) is on W and brakes while
   it is held (command 17 with p1 1 on, its release -1 off; the 1998 game's p1 0 flips them); its Next waypoint is on
   Shift + W and its Previous waypoint on Shift + Q (the user, 2026-11-18). The 1998 game's keys stay as the table
   below lists them.

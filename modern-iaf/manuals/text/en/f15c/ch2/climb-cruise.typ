@@ -33,7 +33,7 @@ On the angle of attack gauge, 12 units give about the best cruise and 14.5 units
   - *Power.* #key("Throttle military power") is MIL; #key("Afterburner stage 1") and #key("Afterburner stage 2") the afterburner. Both engines answer the one throttle together.
   - *Climb and cruise* follow the flight model; the climbs and the speeds are in @handling-performance.
   - *Fuel.* The transfer and its switches work as @fuel describes.
-  - *Speed brake.* #key("Speedbrakes open (hold)") held opens it, #key("Speedbrakes close") closes it.
+  - *Speed brake.* #key("Speedbrakes open / close") opens it fully or closes it.
   - *#term("Not modelled").* The gauge's error.
 ]
 

@@ -3,9 +3,10 @@
 # no row on the Keys screen). The Barak's take-off mission, the jet put in the air at 200 m/s:
 # - the wheel-brake key (W, held: the user, 2026-11-18) in the air opens no speedbrake, and lets go with the key;
 #   the waypoints' keys are Shift + W (next) and Shift + Q (previous), and W under a Shift let go first brakes nothing;
-# - B held opens the speedbrakes at their own rate; let go, they stay; Shift + B closes them (the user, 2026-11-18:
-#   "B should be the airbrake"); with a scripted stick held (the start-up film's) the SPD BRK switch still works them;
-#   the jet's model draws them as they are (a ground start's open ones closed in the air);
+# - a press on B opens the speedbrakes fully at their own rate, the next closes them (the user, 2026-12-31), and
+#   Shift + B closes them (the user, 2026-11-18: "B should be the airbrake"); a joystick's SPD BRK switch opens them
+#   while held and leaves them there; on the ground: test_b_key.gd; with a scripted stick held (the start-up film's)
+#   the switch still works them; the jet's model draws them as they are (a ground start's open ones closed in the air);
 # - Alt + Right held moves the roll trim; Alt + M held is MPO; Alt + S flips STORES CONFIG;
 # - a key bound to one of them on the Keys screen works it, and its old key no longer does;
 # - the 1998 game's On-The-Fly menu opens nothing;
@@ -27,6 +28,13 @@ func _press(tv: Node, k: Key, mods := 0) -> void:
 	e.alt_pressed = mods == kt.ALT
 	e.pressed = true
 	tv._unhandled_input(e)
+
+
+func _tap_b(tv: Node) -> void:
+	set_key(KEY_B, true)
+	await fly(tv, 0.1)
+	set_key(KEY_B, false)
+	await frames(2)
 
 
 func _name(tv: Node, record: int) -> String:
@@ -97,13 +105,13 @@ func run() -> void:
 	set_key(KEY_W, false)
 	await frames(2)
 	check(not tv.brakes, "a tap on W lets the brakes go")
-	# B held for a second: 30 deg/s; let go: they stay.
-	set_key(KEY_B, true)
+	# The SPD BRK switch (a joystick's button) held for a second: 30 deg/s; let go: they stay.
+	tv._switch_key([206, 1, 0])
 	await fly(tv, 1.0)
-	set_key(KEY_B, false)
+	tv._release_command([206, 0, 0])
 	await frames(2)
 	var half: float = tv._speed_brake_deg
-	check(half > 20.0 and half < 40.0 and tv.speed_brake_out(), "B held 1 s: half open (%.1f)" % half)
+	check(half > 20.0 and half < 40.0 and tv.speed_brake_out(), "the switch held 1 s: half open (%.1f)" % half)
 	await fly(tv, 1.0)
 	var want: float = tv.aircraft.SPEED_BRAKE_MAX * tv._speed_brake_deg / tv.SPEED_BRAKE_FULL_DEG
 	var got: float = tv.aircraft.ramps.speed_brake
@@ -111,6 +119,13 @@ func run() -> void:
 	await fly(tv, 1.0)
 	var stays: float = tv._speed_brake_deg
 	check(absf(stays - half) < 3.0, "let go: the speedbrakes stay (%.1f)" % stays)
+	# B: a press closes them from half open, the next opens them fully, let go at once or not.
+	await _tap_b(tv)
+	await fly(tv, 2.0)
+	check(tv._speed_brake_deg < 0.1, "B, half open: closed (%.1f)" % tv._speed_brake_deg)
+	await _tap_b(tv)
+	await fly(tv, 3.0)
+	check(tv._speed_brake_deg > 59.0, "B, closed: fully open (%.1f)" % tv._speed_brake_deg)
 	# Shift + B, with Shift let go first (as a hand does): B alone, still down, opens nothing.
 	set_key(KEY_SHIFT, true)
 	set_key(KEY_B, true)
@@ -121,6 +136,12 @@ func run() -> void:
 	set_key(KEY_B, false)
 	await frames(2)
 	check(tv._speed_brake_deg < 0.1 and not tv.speed_brake_out(), "Shift + B: closed (%.1f)" % tv._speed_brake_deg)
+	# The switch rests forward after Shift + B: a press on B still opens them.
+	await _tap_b(tv)
+	await fly(tv, 3.0)
+	check(tv._speed_brake_deg > 59.0, "B after Shift + B: fully open (%.1f)" % tv._speed_brake_deg)
+	await _tap_b(tv)
+	await fly(tv, 3.0)
 	# A scripted stick (the films' directors, the tests) takes the stick only: the SPD BRK switch is still read.
 	tv.scripted_stick = Vector2.ZERO
 	tv._command([206, 1, 0])

@@ -14,7 +14,7 @@
 + On fire, once stopped: throttle to OFF.
 + On fire, once stopped: #row("SW_MASTER_FUEL") to OFF.
 
-#in-sim[#key("Throttle idle"), then hold #key("Wheel brakes (hold)") and #key("Speedbrakes open (hold)") #sym.arrow.r *the wheels brake and the speedbrakes open.* The brakes heat and fade above their energy limit and cool over about 15 minutes (@limits-weight). #term("Not modelled"): the #jet.short's hook, so the runway's cable does not stop it; brake fires. The sim's jets carry no drag chute.]
+#in-sim[#key("Throttle idle"), then a short press on #key("Speedbrakes open / close") and #key("Wheel brakes (hold)") held #sym.arrow.r *the wheels brake and the speedbrakes open.* The brakes heat and fade above their energy limit and cool over about 15 minutes (@limits-weight). #term("Not modelled"): the #jet.short's hook, so the runway's cable does not stop it; brake fires. The sim's jets carry no drag chute.]
 
 === Engine failure on take-off <emergency-takeoff-engine>
 #state("none")

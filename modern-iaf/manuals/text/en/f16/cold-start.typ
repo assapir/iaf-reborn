@@ -105,7 +105,7 @@ With the generator on line, test the warning systems, power the avionics and sta
     master_caution: [MASTER CAUTION light out],
     flcs_bit: [RUN lights at BIT],
     dbu: [DBU ON lights],
-    speedbrakes: [The speedbrakes open while the key is held, and close (an outside view shows them)],
+    speedbrakes: [The speedbrakes open at the first short press and close at the second (an outside view shows them)],
   ),
   figs: ("test", "avionic_power", "snsr_pwr", "sym", "master_caution", "flt_control", "mpo", "elec"),
   notes: (
@@ -116,7 +116,7 @@ With the generator on line, test the warning systems, power the avionics and sta
     flcs_bit: [The self test behind the lamp is not modelled.],
     master_caution: [The step is ticked while the MASTER CAUTION light is out.],
     flight_controls: [Move the stick and the pedals and watch the surfaces from an outside view if you wish. The sim does not check it.],
-    speedbrakes: [Hold #key("Speedbrakes open (hold)"), then press #key("Speedbrakes close"). The sim ticks the step once the speedbrakes have opened and closed again.],
+    speedbrakes: [Give #key("Speedbrakes open / close") a short press, wait for the speedbrakes to open, then press it again. The sim ticks the step once the speedbrakes have opened and closed again.],
   ),
 )
 

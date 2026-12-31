@@ -55,4 +55,4 @@ The F-35 projects its primary flight reference into the helmet visor. In cloud t
 
 No descent checklist of the F-35 is public: open. Inferred from the rules above: check the fuel against the 2,500 lb of the final approach, read the cautions, and set the lights for the landing. The night-vision pictures in the helmet go off 5 minutes before the landing#afi[paragraph 3.19.2]. The card's BEFORE LANDING section is in @landing.
 
-#in-sim[Come down with the throttle at idle; hold #key("Speedbrakes open (hold)") to open the speedbrakes; #key("Speedbrakes close") closes them. #then[The speed falls faster.]]
+#in-sim[Come down with the throttle at idle; #key("Speedbrakes open / close") opens the speedbrakes fully, and a second press closes them. #then[The speed falls faster.]]

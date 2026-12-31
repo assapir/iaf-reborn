@@ -52,7 +52,7 @@ You recognise the angle in three places:
 
 A straight-in approach is the same from step 4 on. On instruments it is flown along the ILS, whose two lines the HUD shows in the navigation mode with the gear handle down (@navigation).
 
-#in-sim[The speedbrakes open while #key("Speedbrakes open (hold)") is held and stay where it is let go; #key("Speedbrakes close") closes them. #sym.arrow.r *The speedbrakes stop at 43° with the gear down*, so that they clear the runway. The radio calls of the pattern are in the #other("game", "tower").]
+#in-sim[#key("Speedbrakes open / close") opens the speedbrakes fully, and a second press closes them. #sym.arrow.r *The speedbrakes stop at 43° with the gear down*, so that they clear the runway. The radio calls of the pattern are in the #other("game", "tower").]
 
 === Touchdown and the landing roll <landing-roll>
 
@@ -70,7 +70,7 @@ A straight-in approach is the same from step 4 on. On instruments it is flown al
 
 The real jet has a drag chute for short or wet runways, opened right after touchdown between 170 kt and 90 kt#fm[section II, "Normal landing", the cautions of page 2-24]. #term("Not modelled"): the sim's jets carry none.
 
-#in-sim[#key("Wheel brakes (hold)"), held, brakes the wheels on the ground; the speedbrakes stay as their keys left them. #sym.arrow.r *The jet slows; the nose drops by itself as the speed falls.* Steer with the rudder.]
+#in-sim[#key("Wheel brakes (hold)") or #key("Speedbrakes open / close"), held, brakes the wheels on the ground; the speedbrakes stay as they are. #sym.arrow.r *The jet slows; the nose drops by itself as the speed falls.* Steer with the rudder.]
 
 === Crosswind <landing-crosswind>
 

@@ -459,6 +459,14 @@ impl IafFlight {
         }
     }
 
+    /// The keyboard's speed-brake key pressed or let go (`SixDof::set_speed_brake_key`); nothing on the original model.
+    #[func]
+    fn set_speed_brake_key(&mut self, down: bool) {
+        if let Some(Fm::SixDof(s)) = self.aircraft.as_mut() {
+            s.set_speed_brake_key(down);
+        }
+    }
+
     /// Stick x/y −1..1 (y: pull positive), rudder −1..1, throttle 0..1 (0.74 military, ≥0.75 AB).
     #[func]
     fn set_controls(&mut self, stick: Vector2, rudder: f64, throttle: f64, flaps: f64, gear_down: bool, brakes: bool) {

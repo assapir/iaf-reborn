@@ -5983,7 +5983,8 @@ var mpo_on := false
 ## brake key is the speed brakes too.
 var _own_keys_in_table := false
 ## The SPD BRK switch (the 6-DoF, IafFlight.set_speed_brake_switch): 1 held aft, the speed brakes open while it is
-## held and stay where it is let go; 0 centred; -1 forward, a detent: closed. And their opening, deg.
+## held and stay where it is let go; 0 centred; -1 forward, a detent: closed (a joystick's button and Shift + B; the
+## B key has its own rule, IafFlight.set_speed_brake_key). And their opening, deg.
 var speed_brake_sw := 0
 var _speed_brake_deg := 0.0
 ## The 6-DoF speedbrakes' full opening, deg (crates/iaf-flight sixdof/fcs.rs: 0 to 60): the drawn model's full opening.
@@ -6296,7 +6297,11 @@ func _apply_held(i: int, cmd: Array) -> void:
 	var kb: Vector2 = autopilot.kb_stick if autopilot != null else stick
 	match int(cmd[0]):
 		206, 230, 231, 293:
-			_switch_key(cmd)  # ours: the SPD BRK switch, the roll trim, MPO, the paddle (Modern IAF's keys.json)
+			if int(cmd[0]) == 206 and flight != null:
+				speed_brake_sw = 0  # off the detent Shift + B left it in
+				flight.set_speed_brake_key(int(cmd[1]) != 0)  # the keyboard's rule is the flight model's
+			else:
+				_switch_key(cmd)  # ours: the roll trim, MPO, the paddle (Modern IAF's keys.json)
 			if int(cmd[1]) != 0 and sounds != null:
 				switch_click(cmd, sounds.played.size())  # on the press: MPO's (switch_sound)
 			return

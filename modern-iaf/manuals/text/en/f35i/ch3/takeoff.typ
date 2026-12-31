@@ -5,7 +5,7 @@
 
 #idx("Abort")An abort is a take-off given up on the runway. The public rules: lower the hook on an abort whenever stopping is in doubt, and call "Cable, cable, cable" (or "Barrier, barrier, barrier") so that the airfield knows the jet will take the cable#afi[paragraphs 7.3.1 and 7.3.3]. After the cable has stopped the jet, keep the engine running, raise the hook on the ground crew's signal, and do not taxi until told#afi[paragraph 7.11]. The abort's speeds and steps are open.
 
-#in-sim[#key("Throttle idle"), then hold #key("Wheel brakes (hold)") and #key("Speedbrakes open (hold)") #then[brakes the wheels and opens the speedbrakes.] #term("Not modelled"): the #jet.short's hook, so a runway's cable does not stop it.]
+#in-sim[#key("Throttle idle"), then a short press on #key("Speedbrakes open / close") and #key("Wheel brakes (hold)") held #then[the speedbrakes open and the wheels brake.] #term("Not modelled"): the #jet.short's hook, so a runway's cable does not stop it.]
 
 === Engine failure, fire or a tyre failure on take-off <emergency-takeoff-engine>
 #state("none")
