@@ -676,23 +676,23 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
   Closed up (the close and tight steps) it stays 4 s times the step's share: no wingman is thrown out there, and with
   3 s the lead's hard breaks brought more pairs within 15 m (17 against 8 of 564 breaks at the close step, 29 Dec 2026).
   **Near its slot** (in the slot loop within 150 m of it, the spring's reach), at the standard spacing, with the lead
-  within the parade's limits for 5 s (35° of bank, 20°/s of roll, 1.5 g) and not in its landing pattern, a jet not on a
-  tanker's stations does not break away: its slot loop goes on, plus a push away from each jet whose closest approach within the 3 s comes nearer
-  than 70 m, twice the acceleration that brings it out to 70 m in the time left (at least 1 s), at most 3 g in all
-  (`Flight::push`, `Autopilot::push`; inferred). A break away it began farther out it finishes first. Near the slot a
-  break away is out of proportion: 3 g for a closest approach 1 m short, in place of the slot's pull. It threw #3, whose
-  slot has a neighbour on each side, 100 m out; its hard pull back foretold collisions with jets 140 m off, and they
-  broke away in turn.
+  within the parade's limits for 5 s (35° of bank, 20°/s of roll, 1.5 g) and not on its way home to land, a jet not on
+  a tanker's stations does not break away: its slot loop goes on, plus a push away from each jet whose closest
+  approach within the 3 s comes nearer than 70 m, twice the acceleration that brings it out to 70 m in the time left
+  (at least 1 s), at most 3 g in all (`Flight::push`, `Autopilot::push`; inferred). A break away it began farther out
+  it finishes first. Near the slot a break away is out of proportion: 3 g for a closest approach 1 m short, in place
+  of the slot's pull. It threw #3, whose slot has a neighbour on each side, 100 m out; its hard pull back foretold
+  collisions with jets 140 m off, and they broke away in turn.
   Rejoins from 1.5–20 km behind in the lead's 30° bank turn (`four_ship.rs rejoins_settle_in_a_turn`; `JOIN_STARTS`
   sweeps), 300 each, a wingman more than 60 m off its slot again within 30 s of "in position", break away | push: F-16I
   54 | 0 (a left turn 26 | 0, 300 other starts 50 | 0), F-15I 93 | 1 (63 m), F-35I 70 | 0; the nearest two jets 46.4 |
   46.4 m, F-15I 39 | 53 m, F-35I 50 | 52 m; the most load factor in the slot 5.0 | 1.7 g, and no afterburner there. A
-  lead banked past 35° still has the break away.
+  lead banked past 35°, or on its way home, still has the break away: there a rejoin can drift off as before.
   Tried and dropped (31 December 2026), of the same 300 starts: the wingmen's own slot law foretold in place of their
   present acceleration, 46 left their slots and two jets passed 5 m apart (the far jets do not follow it that closely);
   the push at any distance from the slot, 0–3 bad, but jets 29–30 m apart as they come off the far leg; within 300 m
   26 m apart, within 200 m 34 m; out to 60 m in place of 70 m, 2 bad; a break away for jets that meet faster than 30 m/s,
-  4 bad; the push behind a lead that breaks or cuts through its flight too, a player's jet 20 m from a wingman (31 m
+  4 bad; the push behind a lead that breaks or cuts through its flight too, a player's jet 21 m from a wingman (31 m
   with the break away).
   Without the avoidance two wingmen in fingertip came within 4.5 m in the lead's 80° bank break.
   A pull that stopped at 60 m (until 2026-11-19) left two AI jets 37 m apart. A pull that went on to 100 m in

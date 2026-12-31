@@ -97,12 +97,13 @@ const ACC_S: f64 = 0.3;
 const AVOID_CLEAR_M: f64 = 100.0;
 const AVOID_SLOT_CLEAR_M: f64 = 70.0;
 /// A jet in the slot loop within its spring's reach of the slot (`SLOT_E_MAX`), at the standard spacing, does not break
-/// away while its lead flies within the parade's limits ([`Flight::settled`]), its landing pattern not begun: it adds to the slot's pull `.0` times the
-/// acceleration that brings each closest approach nearer than [`AVOID_SLOT_CLEAR_M`] out to it in the time left, at
-/// least `.1` s ([`Flight::push`]; inferred). The break away, 3 g however small the shortfall and in place of the slot's
-/// pull, threw a jet 1 m short out of its slot and into its neighbours' way, and they broke away in turn: 54 of 300
-/// rejoins in the lead's turn (four_ship `rejoins_settle_in_a_turn`). A lead that breaks or cuts through its flight
-/// needs the break away (without it, a player flying at its wingmen came within 20 m of one, 31 m with it).
+/// away while its lead flies within the parade's limits ([`Flight::settled`]) and not on its way home to land: it adds
+/// to the slot's pull `.0` times the acceleration that brings each closest approach nearer than [`AVOID_SLOT_CLEAR_M`]
+/// out to it in the time left, at least `.1` s ([`Flight::push`]; inferred). The break away, 3 g however small the
+/// shortfall and in place of the slot's pull, threw a jet 1 m short out of its slot and into its neighbours' way, and
+/// they broke away in turn: 54 of 300 rejoins in the lead's turn (four_ship `rejoins_settle_in_a_turn`). A lead that
+/// breaks or cuts through its flight needs the break away (without it, a player flying at its wingmen came within 21 m
+/// of one, 31 m with it).
 const PUSH: (f64, f64) = (2.0, 1.0);
 /// On a tanker's stations ([`Flight::set_refuel`]): a jet pulls away from another whose closest approach comes nearer
 /// than the first, m, until it is past the second or no longer closing; the wing stations are 29 m apart (tanker.rs
@@ -2454,7 +2455,8 @@ impl Flight {
     fn push(&self, i: usize) -> Option<Vec3> {
         let m = &self.members[i];
         let near = m.mode == MODE_SLOT && m.slot_error < autopilot::SLOT_E_MAX as f32;
-        let calm = self.settled() && !self.lead_in_circuit() && self.guard() == 1.0;
+        let home = self.members[self.lead].mode == MODE_GO_HOME;
+        let calm = self.settled() && !home && self.guard() == 1.0;
         if i == self.lead || !near || !calm || m.avoiding || m.refuelling && m.refuel.is_some() {
             return None;
         }
