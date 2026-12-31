@@ -33,16 +33,38 @@ func run() -> void:
 	await _click(_slot("3"), MOUSE_BUTTON_RIGHT)
 	await _click(_slot("3"), MOUSE_BUTTON_RIGHT)
 	check(_held("3") == "", "and its bombs can be taken off")
-	check(not _live("Fly").disabled, "Fly stays on")
+	check(not _live("Fly").disabled and not _live("SaveLoadout").disabled, "Fly and Save stay on")
+	check(_live("NeedLine") != null and "Mk 82" in _live("NeedLine").text, "one line names the bomb")
+	fe.show_page("mission")
+	await frames(4)
+	check(_live("ArmingNeed") != null and not _live("Fly").disabled, "the briefing says it too, Fly on")
 	check(JSON.parse_string(_stored()) == {"2": "aim-9m"}, "the pilot's load still as it was")
 	await _open(taxi)
 	check(_held("2") == "aim-9m" and _held("3") == "", "the taxi lesson keeps its own pick only")
 	var fly: GDScript = load("res://flight/fly.gd")
-	check(JSON.parse_string(fly.picked_load(taxi, "f16i")).has("2"), "the flight takes the pick")
+	# The flight's own call, with the sim's mission and the readable file as it reads them.
+	fly.arm(_sim(taxi), _readable(taxi))
+	var hung := str(s.arm_loadouts)
+	check(not s.arm_loadouts.is_empty() and s.arm_loadouts.values()[0].any(_stored_on), "the flight hangs the pick")
+	fly.arm(_sim(ccip), _readable(ccip))
+	check(str(s.arm_loadouts) != hung, "another lesson hangs its own load (here with the bombs taken off)")
 	await _open(ccip)
 	_live("ArmReset").pressed.emit()
 	await frames(6)
 	check(_held("3") == "mk-82", "Reset brings the lesson's own load back")
+
+
+func _readable(m: Dictionary) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(fe.mission_file(m)))
+
+
+func _sim(m: Dictionary) -> Dictionary:
+	return settings().load_json(settings().converted(settings().missions_folder().path_join("%s.json" % m.id)))
+
+
+## A station entry of `arm_loadouts` with a store on it.
+func _stored_on(e) -> bool:
+	return int(e[1]) > 0
 
 
 func _open(m: Dictionary) -> void:

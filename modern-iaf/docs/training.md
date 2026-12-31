@@ -1270,8 +1270,9 @@ A lesson's mission is a mission file ([data-formats.md](data-formats.md) §5) wi
   station, whatever load the pilot stored (the user, 3 Dec 2026: "also in basic lesson - no ammo"; `loadout` test
   `the_basic_lessons_fly_a_clean_jet`). The player may arm any lesson's jet ([front-end.md](front-end.md) §10; the
   user, 31 Dec 2026). The grades of a loaded jet: the lift-off speed is read against the jet's mass as flown; the
-  approach speed, the slow-flight speed, the corner speed and the highest load are fixed figures of the jet, and hold as
-  written (a heavier jet flies them at a higher angle of attack; inferred). No lesson of the two phases has a fuel plan
+  approach speed, the slow-flight speed, the corner speed and the highest load are fixed figures
+  of the jet, not re-checked heavy (a heavier jet flies the same speed at a higher angle of attack; inferred). No
+  pattern step or grade reads MASTER ARM, the stores or a jettison. No lesson of the two phases has a fuel plan
   that needs a tank (inferred). The gun's rounds, the chaff and the flares stay the unit record's;
 - `training.kind` `lesson` and its rules: `end` (tests, §16.3: the lesson ends once each has failed at least once
   since the start and all hold at once), `clearances` (§3.3), `calls` (the radio calls it asks for, the
@@ -1359,7 +1360,7 @@ engine (§17.2, with its figures).
 | `parked` | on the ground, stopped at the spot the flight started from |
 | `rolling` | on the ground, moving (1 kt or more) |
 | `starting` | the card's main power ticked, or the engine turning at 1 % RPM or more (the F-15s' JFS turns it with the generators off) |
-| `engine_off` | the engine shut down (the fuel cut), whatever the RPM still is |
+| `engine_off` | the engine not running, whatever the RPM |
 | `power_off` | no electrical power: the jet dark |
 | `item:<id>` | the checklist card's item `<id>` ticked (§12) |
 | `cleared:<phase>` | the tower's clearance for `startup`, `taxi` or `takeoff` given (§3.3) |
@@ -1956,7 +1957,7 @@ the wind) along its centreline and across it. Every figure is inferred.
 | `climb_out` | in the air past the threshold, above 300 ft, climbing 300 ft/min or more |
 | `slowed` | on the ground on the runway at 40 kt or less |
 | `parked` | on the ground, stopped within 30 m of where the flight started |
-| `engine_off` | the engine shut down (the fuel cut), the RPM still falling or not: the lesson ends with the instructor's closing words |
+| `engine_off` | the engine not running, whatever the RPM (as the call test of the same name): a lesson ends with the instructor's closing words |
 | `power_off` | no electrical power (the flight model's power 0: not even the battery) |
 | `item:<id>` | the card's item `<id>` ticked (`card.gd` `done`, §12) |
 | `cleared:<phase>` | the tower's clearance for `startup`, `taxi` or `takeoff` given (`Cleared::of`, §3.3) |
