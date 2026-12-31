@@ -248,7 +248,7 @@ pub const MODE_SLOT: u8 = 0x20;
 /// gains (per m/s, per m/s·s); the load factor it asks at most; the bank it flies at most (deg).
 const SLOT_W: f64 = 0.3;
 const SLOT_ZETA: f64 = 0.8;
-const SLOT_E_MAX: f64 = 150.0;
+pub const SLOT_E_MAX: f64 = 150.0;
 const SLOT_K_ALONG: f64 = 0.08;
 const SLOT_OVERTAKE: (f64, f64) = (-30.0, 60.0);
 const SLOT_THR: (f32, f32) = (0.03, 0.01);
@@ -320,7 +320,7 @@ struct SlotTick {
 }
 /// Ours, the flight's collision avoidance ([`Autopilot::avoid`]): the acceleration it pulls away with, m/s² (3 g;
 /// inferred).
-const AVOID_A: f64 = 3.0 * G as f64;
+pub const AVOID_A: f64 = 3.0 * G as f64;
 /// Below this over the ground the avoidance never pulls down, m.
 const AVOID_LOW_M: f64 = 150.0;
 /// The slot loop's speed leads the slot's acceleration by this, s (the throttle's and the speed brake's lag).
@@ -2350,6 +2350,9 @@ pub struct Autopilot {
     /// Ours (Modern IAF's flights): a jet about to come too near; the unit direction (world, ENU) to pull away in.
     /// While set, any loop's stick in the air gives way to the pull ([`AVOID_A`]) every 0.1 s.
     pub avoid: Option<Vec3>,
+    /// Ours, in its place near the slot: the acceleration the slot loop adds to its own to keep clear of the flight's
+    /// other jets, m/s² (`Flight::push`).
+    pub push: Vec3,
     /// Ours (Modern IAF's flights): the steer loop's order ([`MODE_STEER`]).
     pub steer: Option<Steer>,
     /// Ours (Modern IAF's flights): stop on the brakes at idle on the ground, set every frame: the taxi to park and
@@ -2518,6 +2521,7 @@ impl Autopilot {
             to_tanker: false,
             home_hangar: None,
             avoid: None,
+            push: Vec3::ZERO,
             steer: None,
             hold: false,
             hold_short: false,
@@ -3409,7 +3413,12 @@ impl Autopilot {
             (ec, de)
         };
         let (ech, dvh) = (Vec3::new(ec[0], ec[1], 0.0), Vec3::new(de[0], de[1], 0.0));
-        let lift = across(a_s + ech * (w * w) + dvh * kd + Vec3::UP * (ec[2] * wv * wv + de[2] * kdv + trim + g));
+        // (Near the ground the push away from another jet never goes down, as [`Autopilot::avoid`].)
+        let low = v.pos[2] - (v.ground_height as f64) < AVOID_LOW_M;
+        let p = self.push;
+        let push = if low { Vec3::new(p[0], p[1], p[2].max(0.0)) } else { p };
+        let lift =
+            across(a_s + push + ech * (w * w) + dvh * kd + Vec3::UP * (ec[2] * wv * wv + de[2] * kdv + trim + g));
         let (mut y, mut x) = lift_stick(l, lift, None, self.close.then_some(SLOT_ROLL.0 * slow as f32));
         // Along the path: the slot's speed and the overtake; the PI throttle.
         let (lo, hi) = SLOT_OVERTAKE;

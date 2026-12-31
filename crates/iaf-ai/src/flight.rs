@@ -96,6 +96,14 @@ const ACC_S: f64 = 0.3;
 /// at the join-up, pulled on and scattered the flight 500 m, test_four_ship, 2026-11-22).
 const AVOID_CLEAR_M: f64 = 100.0;
 const AVOID_SLOT_CLEAR_M: f64 = 70.0;
+/// A jet in the slot loop within its spring's reach of the slot (`SLOT_E_MAX`), at the standard spacing, does not break
+/// away while its lead flies within the parade's limits ([`Flight::settled`]): it adds to the slot's pull `.0` times the
+/// acceleration that brings each closest approach nearer than [`AVOID_SLOT_CLEAR_M`] out to it in the time left, at
+/// least `.1` s ([`Flight::push`]; inferred). The break away, 3 g however small the shortfall and in place of the slot's
+/// pull, threw a jet 1 m short out of its slot and into its neighbours' way, and they broke away in turn: 54 of 300
+/// rejoins in the lead's turn (four_ship `rejoins_settle_in_a_turn`). A lead that breaks or cuts through its flight
+/// needs the break away (without it, a player flying at its wingmen came within 20 m of one, 31 m with it).
+const PUSH: (f64, f64) = (2.0, 1.0);
 /// On a tanker's stations ([`Flight::set_refuel`]): a jet pulls away from another whose closest approach comes nearer
 /// than the first, m, until it is past the second or no longer closing; the wing stations are 29 m apart (tanker.rs
 /// `WING_STEP`), so a jet held on its station never pulls (inferred: with none, a four-ship's #3 crossed #2's path to
@@ -374,6 +382,8 @@ pub struct Order {
     pub wp_index: Option<usize>,
     /// The direction to pull away in from a jet about to come too near (world, unit).
     pub avoid: Option<Vec3>,
+    /// Near its slot, in place of it: the acceleration the slot loop adds to its own to keep clear, m/s² ([`Flight::push`]).
+    pub push: Vec3,
     /// The steer loop's order (the split's task, the defensive turn).
     pub steer: Option<Steer>,
     /// A decoy to release now (the host's release path and decoy rule; one each 4 s at most, combat.gd).
@@ -973,8 +983,12 @@ impl Flight {
     /// The close-up step the flight holds now: the ordered one ([`Flight::close_step`]), or [`PARADE_LOOSE`] while
     /// the lead manoeuvres past the parade's limits and [`PARADE_SETTLE_S`] after.
     pub fn held_step(&self) -> usize {
-        let settled = self.parade.is_some_and(|t| self.now - t >= PARADE_SETTLE_S);
-        if settled { self.close } else { self.close.min(PARADE_LOOSE) }
+        if self.settled() { self.close } else { self.close.min(PARADE_LOOSE) }
+    }
+
+    /// The lead has flown within the parade's limits for [`PARADE_SETTLE_S`].
+    fn settled(&self) -> bool {
+        self.parade.is_some_and(|t| self.now - t >= PARADE_SETTLE_S)
     }
 
     /// The lead past the parade's limits ([`PARADE_LIMITS`]) this frame: the flight loosens; within them, the time
@@ -2162,7 +2176,8 @@ impl Flight {
             self.members[i].order.pair_lead = pair_lead;
             self.members[i].order.hold = hold;
             self.members[i].order.lineup_offset = if self.pairs && n.is_multiple_of(2) { side(n) } else { 0.0 };
-            let a = self.avoid(i);
+            let push = self.push(i);
+            let a = self.avoid(i).filter(|_| push.is_none());
             let ld = leader_of(&self.members[self.leader_index(i)]);
             let m = &mut self.members[i];
             let in_slot = m.mode == MODE_SLOT && !m.transit && m.slot_error < IN_POSITION_M * k as f32;
@@ -2178,6 +2193,7 @@ impl Flight {
                 }
             });
             m.order.avoid = a.filter(|_| m.avoiding).map(|(_, away, _)| away);
+            m.order.push = push.unwrap_or(Vec3::ZERO);
             let ahead = (0..i).rev().map(|j| &self.members[j]).find(|a| a.alive).map(leader_of);
             let m = &mut self.members[i];
             let ground = m.v.on_ground && !m.airborne || m.mode == MODE_TAKE_OFF && !m.airborne;
@@ -2425,14 +2441,43 @@ impl Flight {
     }
 
     /// Member `i`, an AI jet in the air: the closest approach within [`AVOID_S`] (closed up [`AVOID_CLOSE_S`]) to the
-    /// jet it comes nearest to, m, and the way away from it (straight at it: the higher number goes down). Both go on as
-    /// they turn and speed up now (their accelerations; in straight lines a jet released on afterburner from behind the
-    /// lead was seen too late, 13–29 m from it), sampled every [`AVOID_STEP_S`] and at the straight lines' closest
-    /// approach; and whether they still close (the closest approach later than now).
+    /// jet it comes nearest to, m, and the way away from it; and whether they still close (the closest approach later
+    /// than now).
     fn avoid(&self, i: usize) -> Option<(f64, Vec3, bool)> {
+        let near = self.approaches(i).into_iter().min_by(|a, b| a.0.total_cmp(&b.0));
+        near.map(|(miss, away, t)| (miss, away, t > 0.0))
+    }
+
+    /// Member `i` in the slot loop near its slot ([`PUSH`]): the acceleration it adds to the loop's to keep clear of the
+    /// flight's other jets, m/s², at most the break away's. None: it breaks away instead ([`Flight::avoid`]), as does a
+    /// jet already breaking away until it is clear (cut short, two jets passed 34 m apart in place of 36).
+    fn push(&self, i: usize) -> Option<Vec3> {
+        let m = &self.members[i];
+        let near = m.mode == MODE_SLOT && m.slot_error < autopilot::SLOT_E_MAX as f32;
+        let calm = self.settled() && self.guard() == 1.0;
+        if i == self.lead || !near || !calm || m.avoiding || m.refuelling && m.refuel.is_some() {
+            return None;
+        }
+        // (A jet past its closest approach: the slot's pull is enough.)
+        let push = (self.approaches(i).into_iter())
+            .filter(|&(miss, _, t)| miss < AVOID_SLOT_CLEAR_M && t > 0.0)
+            .map(|(miss, away, t)| {
+                let a = PUSH.0 * 2.0 * (AVOID_SLOT_CLEAR_M - miss) / t.max(PUSH.1).powi(2);
+                away * a.min(autopilot::AVOID_A)
+            })
+            .fold(Vec3::ZERO, |sum, a| sum + a);
+        Some(push * (autopilot::AVOID_A / push.length().max(autopilot::AVOID_A)))
+    }
+
+    /// Member `i`, an AI jet in the air: its closest approach to each other jet of the flight within [`AVOID_S`] (closed
+    /// up [`AVOID_CLOSE_S`]), m, the way away from that jet (straight at it: the higher number goes down) and in how
+    /// long, s. Both go on as they turn and speed up now (their accelerations; in straight lines a jet released on
+    /// afterburner from behind the lead was seen too late, 13–29 m from it), sampled every [`AVOID_STEP_S`] and at the
+    /// straight lines' closest approach.
+    fn approaches(&self, i: usize) -> Vec<(f64, Vec3, f64)> {
         let me = &self.members[i];
         if !me.flown() || !me.alive || me.v.on_ground {
-            return None;
+            return Vec::new();
         }
         // (The look-ahead shrinks with the spacing: at the tight step, 0.8 s.)
         let guard = self.guard();
@@ -2441,22 +2486,23 @@ impl Flight {
         // (A lead keeps its line and leaves the room to its wingman: an AI lead takes no avoiding action from the
         // player flying on it.)
         let mine = |o: &Member| i == self.lead && !o.ai;
-        let (miss, other, closing) = (self.members.iter())
+        (self.members.iter())
             .filter(|o| o.number != me.number && o.alive && !o.v.on_ground && !pair_free(me, o) && !mine(o))
-            .flat_map(|o| {
-                let (op, ov) = (o.v.pos, o.v.vel);
-                let (dp, dv) = (op - me.v.pos, ov - me.v.vel);
+            .filter_map(|o| {
+                let (dp, dv) = (o.v.pos - me.v.pos, o.v.vel - me.v.vel);
                 // (Side by side on a tanker's stations the turns are small and the look-ahead long: straight lines.)
                 let tanking = me.refuelling && me.refuel.is_some() && o.refuelling;
                 let da = if tanking { Vec3::ZERO } else { o.acc - me.acc };
                 // Also the straight lines' closest approach (head-on, a sample's step is 50 m).
                 let straight = (-dp.dot(dv) / dv.dot(dv).max(1e-6)).clamp(0.0, h);
-                let steps = (0..=(h / dt).round() as usize).map(move |k| k as f64 * dt);
-                steps.chain([straight]).map(move |t| (dp + dv * t + da * (t * t / 2.0), o.number, t > 0.0))
+                let steps = (0..=(h / dt).round() as usize).map(|k| k as f64 * dt).chain([straight]);
+                let (miss, t) = steps
+                    .map(|t| (dp + dv * t + da * (t * t / 2.0), t))
+                    .min_by(|a, b| a.0.length().total_cmp(&b.0.length()))?;
+                let down = if me.number > o.number { -1.0 } else { 1.0 };
+                Some((miss.length(), (-miss).try_normalize().unwrap_or(Vec3::UP * down), t))
             })
-            .min_by(|a, b| a.0.length().total_cmp(&b.0.length()))?;
-        let down = if me.number > other { -1.0 } else { 1.0 };
-        Some((miss.length(), (-miss).try_normalize().unwrap_or(Vec3::UP * down), closing))
+            .collect()
     }
 }
 
@@ -2552,6 +2598,7 @@ pub fn apply(o: &Order, ap: &mut Autopilot, fm: &mut Fm) {
     ap.precise = o.precise;
     ap.to_tanker = o.to_tanker;
     ap.avoid = o.avoid;
+    ap.push = o.push;
     ap.hold = o.hold;
     ap.hold_short = o.hold_short;
     ap.lineup_offset = o.lineup_offset;

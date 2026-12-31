@@ -556,7 +556,7 @@ impl IafAi {
         d.set("turning", self.flight.turning() || self.flight.spread_turn());
         d.set("close", self.flight.close_step() as i64);
         d.set("held", self.flight.held_step() as i64);
-        d.set("avoiding", m.order.avoid.is_some());
+        d.set("avoiding", m.order.avoid.is_some() || m.order.push != Vec3::ZERO);
         d.set("task", m.task.is_some());
         d.set("defending", m.defending);
         let tactic = match m.tactic {

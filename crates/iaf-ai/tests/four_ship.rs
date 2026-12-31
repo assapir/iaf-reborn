@@ -575,14 +575,61 @@ fn join_up_in_a_turn_round_ramon() {
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
     let _turn = HANGARS.lock().unwrap_or_else(|e| e.into_inner());
     for behind in [None, Some(4000.0), Some(17_000.0)] {
-        join_turn(&dir, behind);
+        let (ok, line) = join_turn(&dir, "F-16I", behind, 30.0);
+        println!("{line}");
+        assert!(ok, "{line}");
     }
+}
+
+/// Rejoins from 1.5 to 20 km behind the lead in its 30° bank turn ([`join_turn`]): in position, every wingman stays in
+/// its slot. By default starts whose wingmen left their slots again until 31 December 2026 (54 of the 300 from start
+/// 100 on); `JOIN_STARTS` sweeps that many from `JOIN_FROM`, `JOIN_TYPE` and `JOIN_BUG` (-30: a left turn) as set.
+#[test]
+fn rejoins_settle_in_a_turn() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
+    let _turn = HANGARS.lock().unwrap_or_else(|e| e.into_inner());
+    let env = |k: &str| std::env::var(k).ok();
+    let starts: Vec<u64> = match env("JOIN_STARTS").and_then(|n| n.parse::<u64>().ok()) {
+        Some(n) => {
+            let from = env("JOIN_FROM").and_then(|n| n.parse().ok()).unwrap_or(100);
+            (from..from + n).collect()
+        }
+        None => vec![187, 146, 311, 130, 119, 121, 126, 280],
+    };
+    let ty = env("JOIN_TYPE").unwrap_or("F-16I".into());
+    let bug = env("JOIN_BUG").and_then(|b| b.parse().ok()).unwrap_or(30.0);
+    let (next, bad) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(Vec::new()));
+    std::thread::scope(|s| {
+        for _ in 0..3 {
+            s.spawn(|| {
+                while let Some(&k) = starts.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let (ok, line) = join_turn(&dir, &ty, Some(join_start(k)), bug);
+                    println!("{} {k} {}", if ok { "ok" } else { "BAD" }, line.lines().next().unwrap_or(""));
+                    if !ok {
+                        bad.lock().unwrap().push(line);
+                    }
+                }
+            });
+        }
+    });
+    let bad = bad.into_inner().unwrap();
+    println!("{} of {} rejoins bad", bad.len(), starts.len());
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// Start `k`'s distance behind the lead, m (SplitMix64's first number, spread over 1.5 to 20 km).
+fn join_start(k: u64) -> f64 {
+    let z = (k * 6007 + 11).wrapping_add(0x9e37_79b9_7f4a_7c15);
+    let z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    let z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    1500.0 + 18_500.0 * (((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64)
 }
 
 /// The game's 0.1 s frames under its time compression until all three are in position, then every slot held within
 /// 60 m for 30 s at 60 frames a second; the lead in 4 steps a frame, its wingmen in one (on purpose: the game steps
-/// every jet `time_factor` times, and the flight reads them at one instant either way).
-fn join_turn(dir: &Path, behind: Option<f64>) {
+/// every jet `time_factor` times, and the flight reads them at one instant either way). Whether every slot held, and how;
+/// four jets of type `ty`, the heading bug `bug`° right of the lead's heading.
+fn join_turn(dir: &Path, ty: &str, behind: Option<f64>, bug: f64) -> (bool, String) {
     autopilot::reset_hangars();
     let bases = Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
     let rb = bases.iter().find(|b| b.name == "Ramon").unwrap().clone();
@@ -598,10 +645,11 @@ fn join_turn(dir: &Path, behind: Option<f64>) {
         (Vec3::new(p.x as f64, p.y as f64, r[2]), p.hdg.to_degrees())
     };
     let mut w = match behind {
-        Some(b) => World::new(dir, [air(0, 0.0), air(1, b), air(2, b), air(3, b)], 201.0, true, r[2] as f32),
+        Some(b) => World::of_type(dir, ty, [air(0, 0.0), air(1, b), air(2, b), air(3, b)], 201.0, true, r[2] as f32),
         None => {
-            let mut w = World::new(dir, [shelter(0), shelter(1), shelter(2), shelter(3)], 0.0, false, r[2] as f32);
-            let (p, e) = iaf_flight::load_with(dir, "F-16I", DataSet::Original).unwrap();
+            let mut w =
+                World::of_type(dir, ty, [shelter(0), shelter(1), shelter(2), shelter(3)], 0.0, false, r[2] as f32);
+            let (p, e) = iaf_flight::load_with(dir, ty, DataSet::Original).unwrap();
             let (pos, _) = air(0, 0.0);
             let velocity = Vec3::new(201.0, 0.0, 0.0);
             let st = Start {
@@ -613,7 +661,7 @@ fn join_turn(dir: &Path, behind: Option<f64>) {
                 airborne: true,
                 engine_on: true,
             };
-            w.jets[0].0 = Fm::start("F-16I", p, e, st);
+            w.jets[0].0 = Fm::start(ty, p, e, st);
             w
         }
     };
@@ -630,12 +678,12 @@ fn join_turn(dir: &Path, behind: Option<f64>) {
         None => w.flight.start_up(0.0),
     }
     (w.dt, w.lead_speed, w.lead_steps, w.jitter) = (0.1, Some(201.0), 4, 0.5);
-    // The player's F-16 autopilot: ALT HOLD and HDG SEL, the heading bug 30° right of the heading (a 30° bank).
-    let bug = |w: &mut World| {
+    // The player's F-16 autopilot: ALT HOLD and HDG SEL, the heading bug 30° off the heading (a 30° bank).
+    let turn = |w: &mut World| {
         let Fm::SixDof(s) = &mut w.jets[0].0 else { unreachable!() };
-        s.ap_panel.hdg_bug = Some((s.state().heading.to_degrees() as f64 + 30.0).rem_euclid(360.0));
+        s.ap_panel.hdg_bug = Some((s.state().heading.to_degrees() as f64 + bug).rem_euclid(360.0));
     };
-    bug(&mut w);
+    turn(&mut w);
     if let Fm::SixDof(s) = &mut w.jets[0].0 {
         s.ap_switch(1, HDG_SEL).unwrap();
         s.ap_switch(0, ALT_HOLD).unwrap();
@@ -646,12 +694,12 @@ fn join_turn(dir: &Path, behind: Option<f64>) {
     let second = |w: &mut World, trace: &mut Vec<String>, measure: bool| {
         let mut worst: f32 = 0.0;
         for _ in 0..(1.0 / w.dt).round() as usize {
-            bug(w);
+            turn(w);
             worst = worst.max(w.worst(w.dt, &|_| measure));
         }
         let line: Vec<_> = (w.flight.members[1..].iter())
             .map(|m| {
-                let a = if m.order.avoid.is_some() { "A" } else { "" };
+                let a = if m.order.avoid.is_some() || m.order.push != Vec3::ZERO { "A" } else { "" };
                 let t = if m.order.slot[2] < m.slot[2] { "T" } else { "" };
                 format!("#{} {:.0} m{a}{t}", m.number, m.slot_error)
             })
@@ -663,21 +711,25 @@ fn join_turn(dir: &Path, behind: Option<f64>) {
     while w.t < 900.0 && !joined(&w) {
         second(&mut w, &mut trace, false);
     }
-    assert!(joined(&w), "all three in position by {:.0} s:\n{}", w.t, trace.join("\n"));
+    if !joined(&w) {
+        return (false, format!("not in position by {:.0} s:\n{}", w.t, trace.join("\n")));
+    }
     w.dt = DT;
     let h0 = w.jets[0].0.state().heading;
     let held = (0..30).map(|_| second(&mut w, &mut trace, true)).fold(0f32, f32::max);
-    let turned = ((w.jets[0].0.state().heading - h0).to_degrees() as f64).rem_euclid(360.0);
-    assert!((40.0..180.0).contains(&turned), "the lead turned right {turned:.0}° in the 30 s");
+    let turned = ((w.jets[0].0.state().heading - h0).to_degrees() as f64 * bug.signum()).rem_euclid(360.0);
+    assert!((40.0..180.0).contains(&turned), "the lead turned {turned:.0}° in the 30 s");
     let said: Vec<_> = (2..=4).map(|n| w.said(n, "in_position").unwrap_or(0.0).round()).collect();
-    let tail = trace[trace.len().saturating_sub(60)..].join("\n");
-    println!(
-        "join-up in a 30° turn ({behind:?} m behind, else from the shelters): in position at {said:?} s, then worst slot \
-         error {held:.1} m; separation {:.1} m (t {:.0} s, #{} and #{})",
-        w.sep_air, w.sep_at.0, w.sep_at.1, w.sep_at.2
+    let line = format!(
+        "join-up in a {bug}° turn ({behind:.0?} m behind, else from the shelters): in position at {said:?} s, then worst \
+         slot error {held:.1} m; separation {:.1} m (t {:.0} s, #{} and #{})\n{}",
+        w.sep_air,
+        w.sep_at.0,
+        w.sep_at.1,
+        w.sep_at.2,
+        trace[trace.len().saturating_sub(60)..].join("\n")
     );
-    assert!(held < 60.0, "slots held in the turn: worst {held:.1} m\n{tail}");
-    assert!(w.sep_air > 30.0, "air separation {}", w.sep_air);
+    (held < 60.0 && w.sep_air > 30.0, line)
 }
 
 #[test]

@@ -1162,6 +1162,7 @@ impl IafFlight {
         if let Some(ap) = &mut self.ap {
             ap.leader = None;
             ap.avoid = None;
+            ap.push = Default::default();
             ap.hold = false;
             ap.hold_short = false;
             ap.pace = None;
