@@ -1,8 +1,8 @@
-# Dev helper (not run by tools/test.sh): an F-16's paint, small details and chin pods from fixed cameras (docs/f16i.md
+# Dev helper (not run by tools/test.sh): a jet's paint, small details and chin pods from fixed cameras (docs/f16i.md
 # §8.1, docs/aircraft-models.md §1.7, §5.7), each set as one of its reference photos was taken: in the air from the
 # left (421), from the right (846) and from above in a turn (407), the left and the turn again with the sun on that
 # side, parked, low at sunset, from below, from 300 m, and close-ups.
-#   SHOT_JET: f16i (default) or f16d; SHOT_LOAD: its stores, {"<station>": "<weapon id>"} (default: the flight's own).
+#   SHOT_JET: f16i (default), f16d, f15i or f15c; SHOT_LOAD: its stores, {"<station>": "<weapon id>"} (default: the flight's own).
 #   SHOT_DIR; SHOT_SCENES: some of them, by name (SCENES); SHOT_TAG: the files' suffix.
 #   SHOT_BENCH=n: the GPU time of each scene, n medians of 60 frames, vsync off.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- --log-file <temp> \
@@ -46,6 +46,8 @@ const SCENES := {
 	"d_spine": {"alt": 3600.0, "heading": 75.0, "eye": [-5.5, 4.2, -4.5], "look": [0.0, 0.6, -0.9], "fov": 40.0},
 	"d_tail": {"alt": 3600.0, "heading": 75.0, "eye": [-7.0, 2.6, -8.5], "look": [0.0, 0.8, -5.2], "fov": 38.0},
 	"d_crew": {"alt": 3600.0, "heading": 75.0, "eye": [-5.0, 1.9, 3.4], "look": [0.0, 0.8, 2.0], "fov": 32.0},
+	"d_tip":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-7.6, 1.5, 0.4], "look": [-4.7, 0.0, -2.3], "fov": 40.0},
 	"d_wing": {"alt": 3600.0, "heading": 75.0, "eye": [-7.5, 3.5, 2.5], "look": [-3.0, 0.0, -1.6], "fov": 40.0},
 	"below":
 	{"alt": 3600.0, "heading": 75.0, "roll": 35.0, "eye": [-30.0, -14.0, 6.0], "look": [0.0, 0.0, -0.6], "fov": 22.0},
@@ -62,9 +64,21 @@ const SCENES := {
 	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-5.0, -0.9, 3.1], "look": [-0.66, -0.8, 2.35], "fov": 32.0},
 	"p_left_nose":
 	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-2.2, -1.2, 5.8], "look": [-0.62, -0.85, 2.5], "fov": 32.0},
+	# The Ra'am's pods (Litening left, navigation pod right) and the Baz's EL/L-8222 on its left conformal tank.
+	"r_left":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-5.4, -1.1, 4.0], "look": [-1.2, -1.05, 1.6], "fov": 34.0},
+	"r_right":
+	{"alt": 3600.0, "heading": 140.0, "hour": 15.0, "eye": [5.4, -1.1, 4.0], "look": [1.2, -1.05, 1.6], "fov": 34.0},
+	"b_left":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-6.5, -0.7, 2.4], "look": [-2.0, -0.8, 0.5], "fov": 34.0},
 }
 ## jet -> its free flight and home.
-const FLIGHTS := {"f16i": ["ramon_free", "Ramon"], "f16d": ["ramat_david_free", "David"]}
+const FLIGHTS := {
+	"f16i": ["ramon_free", "Ramon"],
+	"f16d": ["ramat_david_free", "David"],
+	"f15i": ["hatzerim_free", "Hatzerim"],
+	"f15c": ["tel_nof_free", "Nof"],
+}
 
 var tv: Node
 var _sc := {}

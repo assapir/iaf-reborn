@@ -37,9 +37,10 @@ def own_parts(body):
 # The paint (sufa_paint.py; docs/aircraft-models.md §1.7): the factory pattern, traced as smooth curves from
 # photographs laid flat on our model. Left: F-16D 034, checked on 656; right: 027, checked on 678
 # (SOURCES.md). The wings and stabilators wear the Sufa's pattern (sufa_paint.TOP): 678's right wing shows the same.
-# Colours: FS 30219, 33531 and 34424 faded, paler and pinker than the Sufa's: on 034, 027 and 656 the tan is 0.75 to
-# 0.78 as bright as the sand.
-FIELD = {"t": (0.690, 0.535, 0.385), "s": (0.840, 0.760, 0.620), "g": (0.765, 0.785, 0.660)}
+# Colours: FS 30219, 33531 and 34424 faded, a little lighter than the Sufa's. Hue and saturation measured beside each
+# jet's own grey on photographs in full sun (656, 027, 684), and set stronger here by what the sky's shine takes away in
+# the game.
+FIELD = {"t": (0.690, 0.475, 0.265), "s": (0.875, 0.755, 0.555), "g": (0.745, 0.780, 0.605)}
 LEFT = [
     ("t", [(5.4, 0.75), (4.97, 0.27), (4.72, 0.24), (4.30, 0.27), (4.08, 0.07), (3.98, -0.10), (3.90, -0.3),
            (2.5, -0.3), (2.42, -0.07), (2.38, 0.10), (2.24, 0.23), (1.90, 0.30), (1.55, 0.27), (1.33, 0.18),

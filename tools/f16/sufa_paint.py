@@ -779,7 +779,7 @@ def paint(livery_px, skin, noise, bake_ao, fin_art, spine_z, jet=Paint):
         height[at] += (get(name, "hgt", u[at], v[at]) - 128 / 255) * w[at]
         rough[at] -= (get(name, "gloss", u[at], v[at]) - 128 / 255) * w[at] * 0.8
     wick = (ax > 1.2) & ((y < -3.27) & (y > -4.0) | (y < -6.52)) | (ax < 0.1) & (z > 1.1) & (y < -6.93)
-    col[wick] = (0.16, 0.16, 0.16)
+    col[wick & ~store] = (0.16, 0.16, 0.16)
     aerial = (ax < 0.06) & (y > jet.blade[0]) & (y < jet.blade[1]) & (z > spine_z + 0.01)
     col[aerial] = (0.52, 0.55, 0.57)  # the blade
     metal = np.full(len(idx), 0.03, dtype=np.float32)

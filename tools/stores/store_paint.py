@@ -84,13 +84,14 @@ def accessor(doc, blob, i):
 
 # name: the tube's axis in the glb (x, y) and its radius, the paint of the body and of the turning head or radome
 # (from `u` m behind the nose forward). The greys: 678's Litening beside its pylon, 421's AN/AAQ-13 beside its intake
-# (SOURCES.md), as shares of the jet's own grey.
+# (SOURCES.md), as shares of the jet's own grey. `wear`: how much of the worn spots and fine grain it has (default 1).
 PODS = {
-    "litening": {"axis": (0.0, 0.3367), "r": 0.203, "body": (0.315, 0.325, 0.320), "head": (0.360, 0.370, 0.375),
+    "litening": {"axis": (0.0, 0.3367), "r": 0.203, "body": (0.290, 0.315, 0.350), "head": (0.355, 0.385, 0.425),
                  "u": 0.604},
-    "lantirn": {"axis": (0.0, 0.1065), "r": 0.1525, "body": (0.275, 0.300, 0.288), "head": (0.375, 0.408, 0.408),
+    "lantirn": {"axis": (0.0, 0.1065), "r": 0.1525, "body": (0.335, 0.375, 0.410), "head": (0.390, 0.430, 0.465),
                 "u": 0.215},
-    "pathfinder": {"axis": (0.0, 0.0), "r": 0.1238, "body": (0.50, 0.54, 0.57), "head": (0.50, 0.54, 0.57), "u": 0.0},
+    "pathfinder": {"axis": (0.0, 0.0), "r": 0.1238, "body": (0.50, 0.54, 0.57), "head": (0.50, 0.54, 0.57), "u": 0.0,
+                   "wear": 0.0},
 }
 METAL, INK, LABEL = (0.66, 0.65, 0.61), (0.06, 0.06, 0.065), (0.84, 0.66, 0.14)
 UNROLL_W, END_X = 1408, 1416  # px: the unrolled tube, then the ends (x from END_X)
@@ -320,7 +321,7 @@ def disc(x, y, r, n=36):
 
 def pod_maps(name, length):
     """The pod's colour, relief and roughness as one sheet [H, W, 5]."""
-    d = PODS[name]
+    d, wear = PODS[name], PODS[name].get("wear", 1.0)
     p = Pod(length, d["r"])
     {"litening": draw_litening, "lantirn": draw_lantirn, "pathfinder": draw_pathfinder}[name](p)
     if name == "litening":  # the thermal camera's pale coated window, the television's and the laser's dark blue one
@@ -348,8 +349,8 @@ def pod_maps(name, length):
         if head is None:  # drawn aft by the air on the tube; the pylon above it, far from the axis, would stretch it
             deg = np.abs(np.linspace(-180, 180, sheet.h))[:, None]
             streak = streak * np.where(deg < PYLON, 1, 0.15)
-        tone = 1 + 0.10 * noise(9, 5) + 0.07 * streak + 0.05 * noise(150, 90)
-        chips = noise(260, 160) > 0.475  # small worn spots
+        tone = 1 + 0.10 * noise(9, 5) + 0.07 * streak + 0.05 * wear * noise(150, 90)
+        chips = noise(260, 160) > 1 - 0.525 * wear  # small worn spots
         base = base * tone[..., None]
         base[chips] = base[chips] * 1.35 + 0.03
         c = sheet.raster(sheet.col, None)
@@ -358,7 +359,7 @@ def pod_maps(name, length):
         part = out[y0:y1, x0:x1]
         cut = np.s_[:y1 - y0, :x1 - x0]
         part[..., :3] = (base * (1 - a) + c[..., :3] * a)[cut]
-        part[..., 3] = sheet.raster(sheet.hgt, "#808080")[..., 0][cut] + 0.02 * noise(120, 80)[cut]
+        part[..., 3] = sheet.raster(sheet.hgt, "#808080")[..., 0][cut] + 0.02 * wear * noise(120, 80)[cut]
         shine = sheet.raster(sheet.gloss, "#808080")[..., 0]
         part[..., 4] = np.clip(0.52 + 0.14 * streak - (shine - 0.502) * 0.9, 0.06, 1)[cut]
     return out, p

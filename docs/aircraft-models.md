@@ -466,7 +466,7 @@ paint written by hand as curves in metres, good to about 0.1 to 0.2 m. No pixel 
 | left side | 034, checked on 656 | tan nose top and cockpit side, sand round the sensor blister, pale green below the cockpit, back and up onto the spine, a tan shoulder rising to the fin's root, a sand tail box |
 | right side | 027, checked on 678 | tan with a pale green patch under the canopy's rear, a sand diagonal behind it, green and sand at the vents, sand at the fin's foot |
 | wings and stabilators | the Sufa's drawing | 678's right wing and stabilator show the same pattern; no photograph found shows a Barak's left wing from above |
-| colours | 034, 027, 656 | tan 0.75 to 0.78 as bright as the sand, paler and pinker than the Sufa's |
+| colours | 656, 027, 684 | tan, sand and grey-green a little lighter than the Sufa's, their hue and saturation measured beside each jet's own grey in full sun; the paint is stronger than the photographs' colour by what the sky's shine takes away in the game |
 | nose | 034, 684, 027 | the rescue arrow and its handle, the dark instruction plates (two on the left, one on the right), the red ejection-seat triangles, the flat grey blister with its screws |
 | strakes | 034, 656, 678 | left: the gun's opening, soot and small louvres; right: four slits |
 | spine and shoulder | 034, 656 | frames with screw rows, two small round grilles, covers, the joint of the upper skin behind the canopy, the refuelling marks on top |
@@ -740,9 +740,9 @@ The 1998 game's FLIR and ECM pods keep FlightGear's textures.
 
 | pod | paint and details | photographs |
 |---|---|---|
-| Litening | dark neutral grey, the turning head a little lighter; two rows of four bare-metal latches a side, the head's round-ended screwed cover, the ring with its catches and green tape, worn yellow support marks, a red mark and two white labels; a pale coated window and a dark blue one in screwed frames | F-16D 678 (its colour, latches and tape) and 027 (its labels); the Gripen's pod and the one on Rafael's stand (covers); US Marine Corps pods (windows, tail grille) |
-| AN/AAQ-13 | dark grey-green, the radome lighter and smoother; the amber window in its screwed frame, screw rows on the joints, the red, white and black radiation warning, black and yellow caution labels | F-16I 421 (colours, places of the marks); F-15E pods (joints, window, warning) |
-| Pathfinder | light grey; joints and screws, the amber window in its frame | none openly licensed; no lettering for that reason |
+| Litening | dark blue-grey, the turning head a little lighter; two rows of four bare-metal latches a side, the head's round-ended screwed cover, the ring with its catches and green tape, worn yellow support marks, a red mark and two white labels; a pale coated window and a dark blue one in screwed frames | F-16D 678 (its colour, latches and tape), F-16I 421 (its colour) and 027 (its labels); the Gripen's pod and the one on Rafael's stand (covers); US Marine Corps pods (windows, tail grille) |
+| AN/AAQ-13 | medium blue-grey, the radome lighter and smoother; the amber window in its screwed frame, screw rows on the joints, the red, white and black radiation warning, black and yellow caution labels | F-16I 421 (colours, places of the marks); F-15E pods (joints, window, warning) |
+| Pathfinder | light grey, even, without worn spots; joints and screws, the amber window in its frame | none openly licensed; no lettering for that reason |
 
 The warning's headline is the only wording a photograph shows clearly; other small print is drawn as unreadable lines.
 The greys are set against the jet's own grey in the same photograph. Left out: the Rafael lettering of the maker's
