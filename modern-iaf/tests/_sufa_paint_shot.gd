@@ -2,7 +2,8 @@
 # §8.1, docs/aircraft-models.md §1.7, §5.7), each set as one of its reference photos was taken: in the air from the
 # left (421), from the right (846) and from above in a turn (407), the left and the turn again with the sun on that
 # side, parked, low at sunset, from below, from 300 m, and close-ups.
-#   SHOT_JET: f16i (default), f16d, f15i or f15c; SHOT_LOAD: its stores, {"<station>": "<weapon id>"} (default: the flight's own).
+#   SHOT_JET: f16i (default), f16d, f15i or f15c; SHOT_LOAD: its stores, {"<station>": "<weapon id>"}
+#     (default: the flight's own; the Baz's EL/L-8222 with its tanks: {"0": "cft", "4": "ell-8222"}).
 #   SHOT_DIR; SHOT_SCENES: some of them, by name (SCENES); SHOT_TAG: the files' suffix.
 #   SHOT_BENCH=n: the GPU time of each scene, n medians of 60 frames, vsync off.
 #   flock ~/.cache/iaf-gpu-bench.lock tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- --log-file <temp> \

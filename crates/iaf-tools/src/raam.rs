@@ -7,7 +7,7 @@
 //!    fitted to the airframe's true length (19.43 m), its nose tip 10.13 m ahead of the origin and its main wheels on
 //!    the descriptor's `height`;
 //! 2. leaves FlightGear's F-15C gear legs out and puts ours in (`data/raam/parts.glb`, tools/f15i/raam.py: the F-15E
-//!    gear with its larger main wheels, on their hinges), with our Litening and LANTIRN pods under the intakes;
+//!    gear with its larger main wheels, on their hinges), with the Litening and LANTIRN pods under the intakes;
 //! 3. paints the skin with [`raam_paint::colour`] into a new atlas: FlightGear's skin texture shares texels between
 //!    the two sides, the conformal tanks and the fuselage, so every painted triangle gets its own place ([`atlas`]);
 //! 4. writes the glb, its descriptor (our points, `data/raam/aircraft.json`, with the parts, engines and canopy hinge
@@ -100,8 +100,8 @@ pub const RAAM: Jet = Jet {
     marks: MARKS,
     colour: raam_paint::colour,
     blades: &[],
-    source: "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint, with our gear and pods (tools/f15i/raam.py)",
-    credit: "the Ra'am's paint, gear and pods: Modern IAF",
+    source: "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint, with our gear and the FlightGear F-16's pods (tools/f15i/raam.py)",
+    credit: "the Ra'am's paint and gear: Modern IAF; its pods' shapes: the FlightGear F-16",
 };
 
 /// Modern IAF's F-15C Baz (modern-iaf/docs/research/f15baz.md §6): 133 Squadron's single-seat jet as 802 wears it.

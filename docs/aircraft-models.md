@@ -717,7 +717,7 @@ its original's length (4.69 m, the real one 4.82 m).
 | `spice1000`, `spice2000`, `spikenlos` | SPICE kits on the Mk 83 / Mk 84 (canards, mid-body strakes on the 2000, folded wings under the 1000, tail fins); Spike NLOS with its dark dome and long pop-out wings | `spice1000`: the `SPICE1` record's (weapons.md §13), its wings folded also after the release; `spice2000`: the `SPICE2` record's (Modern IAF's F-16s on stations 3 / 7 and 4 / 6, `modern-iaf/data/db/units/f16i.json`); `spikenlos`: no record uses it (real-weapons.md §1.8); lengths inferred from photos (open) |
 
 Modern IAF's Python 4, EL/L-8222 and Pathfinder are Blender models (`tools/stores/own_stores.py`, on the parts of
-`tools/enemy_models/missiles.py`): flat colours in one small palette texture, one material each (the Pathfinder then painted, §5.7). The sizes are published
+`tools/enemy_models/missiles.py`): flat colours in one small palette texture, one material each (the Pathfinder and the EL/L-8222 then painted, §5.7). The sizes are published
 ([SOURCES.md](../shared/extra/models/stores/SOURCES.md)); the rest is read off photographs.
 
 | model | what it shows | open or inferred |
@@ -730,10 +730,10 @@ The GBU-32 and GBU-31(V)3 reuse the FlightGear GBU-31 (`build.gd` `k`, `girth`):
 its Mk 83 nose is the Mk 84's rounder one; the GBU-31(V)3 at 3.774 m and 0.804 of its girth, so its tail kit is
 slimmer too, and it keeps the Mk 84's ogive and band (the real BLU-109 has a narrower nose).
 
-### 5.7 The chin pods' paint
+### 5.7 The pods' paint
 
-`tools/stores/store_paint.py` paints Modern IAF's three F-16 chin pods: `litening.glb`, `lantirn.glb` and
-`pathfinder.glb`. The shapes stay FlightGear's (the Pathfinder's is ours). The tube is drawn unrolled in metres, its two
+`tools/stores/store_paint.py` paints Modern IAF's three F-16 chin pods, `litening.glb`, `lantirn.glb` and
+`pathfinder.glb`, and the Baz's `ell8222.glb`. The shapes stay FlightGear's (the Pathfinder's and the EL/L-8222's are ours). The tube is drawn unrolled in metres, its two
 ends as seen from ahead and from behind, with the drawing tools of the Sufa's paint (`sufa_paint.Sheet`). Each pod has a
 colour sheet (2048 × 1024, BC7), relief and roughness (1024 × 512, BC1), about 4 MB of video memory with the mipmaps.
 The 1998 game's FLIR and ECM pods keep FlightGear's textures.
@@ -743,6 +743,7 @@ The 1998 game's FLIR and ECM pods keep FlightGear's textures.
 | Litening | dark blue-grey, the turning head a little lighter; two rows of four bare-metal latches a side, the head's round-ended screwed cover, the ring with its catches and green tape, worn yellow support marks, a red mark and two white labels; a pale coated window and a dark blue one in screwed frames | F-16D 678 (its colour, latches and tape), F-16I 421 (its colour) and 027 (its labels); the Gripen's pod and the one on Rafael's stand (covers); US Marine Corps pods (windows, tail grille) |
 | AN/AAQ-13 | medium blue-grey, the radome lighter and smoother; the amber window in its screwed frame, screw rows on the joints, the red, white and black radiation warning, black and yellow caution labels | F-16I 421 (colours, places of the marks); F-15E pods (joints, window, warning) |
 | Pathfinder | light grey, even, without worn spots; joints and screws, the amber window in its frame | none openly licensed; no lettering for that reason |
+| EL/L-8222 | white, dark brown radome; joints, screws and the lugs' plates where the shape has them, dust along the belly | none openly licensed; the maker's small picture (§5.6); no lettering for that reason |
 
 The warning's headline is the only wording a photograph shows clearly; other small print is drawn as unreadable lines.
 The greys are set against the jet's own grey in the same photograph. Left out: the Rafael lettering of the maker's
@@ -750,11 +751,11 @@ show pod, since neither jet's pod shows it. The photographs are listed in
 [SOURCES.md](../shared/extra/models/stores/SOURCES.md).
 
 ```sh
-# after build.gd (litening, lantirn) or own_stores.py (pathfinder)
-python3 tools/stores/store_paint.py shared/extra/models/stores/{litening,lantirn,pathfinder}.glb
+# after build.gd (litening, lantirn) or own_stores.py (pathfinder, ell8222)
+python3 tools/stores/store_paint.py shared/extra/models/stores/{litening,lantirn,pathfinder,ell8222}.glb
 ```
 
-`modern-iaf/tests/_sufa_paint_shot.gd` shows them (scenes `p_right`, `p_right_nose`, `p_left`, `p_left_nose`; the load by
+`modern-iaf/tests/_sufa_paint_shot.gd` shows them (scenes `p_right`, `p_right_nose`, `p_left`, `p_left_nose`, on the F-15s `r_left`, `r_right`, `b_left`; the load by
 `SHOT_LOAD`), `modern-iaf/tests/_store_pictures.gd` makes the Loadout screen's pictures again.
 
 ## 6. The detailed F-15C

@@ -161,9 +161,9 @@ mesh or texture), under the repository's licence (GPL-3.0-or-later):
   F-16As (not openly licensed, not shipped): F-16.net, "ROCAF F-16A block 20",
   https://www.f-16.net/g3/f-16-photos/album39/album32/aaf
 
-### The chin pods' paint
+### The pods' paint
 
-The textures of `litening.glb`, `lantirn.glb` and `pathfinder.glb` are ours, drawn by `tools/stores/store_paint.py`
+The textures of `litening.glb`, `lantirn.glb`, `pathfinder.glb` and `ell8222.glb` are ours, drawn by `tools/stores/store_paint.py`
 (docs/aircraft-models.md §5.7): no pixel of FlightGear's textures or of a photograph is in them. Photographs looked at, on
 Wikimedia Commons:
 

@@ -24,8 +24,9 @@ import bpy
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "..", "plane")]
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "plane"), os.path.join(HERE, "..", "stores")]
 import kit  # noqa: E402
+import store_paint  # noqa: E402
 from hud import combiner  # noqa: E402
 
 DATA = os.path.join(HERE, "..", "..", "crates", "iaf-tools", "data", "raam")
@@ -173,45 +174,51 @@ def rod(name, a, b, r, m, verts=10):
     return revolve(name, m, a, b - a, ((0, r), ((b - a).length, r)), verts)
 
 
-def pod_profile(length, r, nose=0.35, tail=0.25, k=9):
-    """A pod's (t, radius) from its tail (t 0) to its nose (t length): ogive nose and tail over those fractions."""
-    out = []
-    for i in range(k + 1):
-        f = i / k
-        out.append((f * tail * length, r * math.sin(math.pi / 2 * (0.25 + 0.75 * f))))
-    for i in range(1, k + 1):
-        f = i / k
-        out.append((length * (1 - nose) + f * nose * length, r * math.cos(math.pi / 2 * f) ** 0.7))
-    return out
+def store_pod(name, at):
+    """The F-16s' pod `name` (its painted glb) with its axis' nose at `at`, in the paint's flat tones: setup reads one
+    colour a surface."""
+    paint = store_paint.PODS[name]
+    doc, blob = store_paint.read_glb(os.path.join(HERE, "..", "..", "shared", "extra", "models", "stores", name + ".glb"))
+    (prim,) = doc["meshes"][0]["primitives"]
+    pos = store_paint.accessor(doc, blob, prim["attributes"]["POSITION"])
+    idx = store_paint.accessor(doc, blob, prim["indices"]).reshape(-1, 3)
+    pos = np.column_stack([pos[:, 0] - paint["axis"][0], pos[:, 2].min() - pos[:, 2], pos[:, 1] - paint["axis"][1]])
+    me = bpy.data.meshes.new(name)
+    me.from_pydata((pos + np.array(at)).tolist(), [], idx.tolist())
+    for part in ("body", "head", "window"):
+        # Seen from the side the Litening's windows are dark; the AN/AAQ-13's is amber (215).
+        rgb = ((0.05, 0.055, 0.065) if name == "litening" else (0.62, 0.36, 0.14)) if part == "window" else paint[part]
+        me.materials.append(mat(f"{name}_{part}", to_linear(np.array(rgb) * 255).tolist(), roughness=0.55))
+    mid = pos[idx].mean(axis=1)
+    if name == "litening":
+        glass = [(-x, y, r) for x, y, r in store_paint.LITENING_WINDOWS]  # seen from ahead: the pod's right on the left
+    else:
+        x, y, w, _ = store_paint.LANTIRN_WINDOW
+        glass = [(-x, y, w * 0.55)]
+    for poly, (x, y, z) in zip(me.polygons, mid):
+        # The AN/AAQ-13's radome is its nose below the FLIR's box.
+        head = -y < paint["u"] and (name == "litening" or z < 0.15)
+        window = poly.normal.y > 0.96 and any(math.hypot(x - gx, z - gz) < r for gx, gz, r in glass)
+        poly.material_index = 2 if window else int(head)
+        poly.use_smooth = True  # the glb's points are apart along its hard edges
+    o = bpy.data.objects.new("pod_" + name, me)
+    kit.scene().collection.objects.link(o)
+    return o
 
 
-def pods(grey, glass):
-    """The Ra'am's night and targeting pods on the intakes' pylons (modern-iaf/docs/research/pods.md §4: a Litening
-    under the left intake, the LANTIRN navigation pod (AN/AAQ-13) under the right; 2021 and 2024 photos): our own
-    shapes at their published sizes, the Litening 2.20 m by 0.406 m with its turning head, the AN/AAQ-13 1.99 m with
-    its FLIR window over the terrain-following radar's nose."""
+def pods(grey):
+    """The Ra'am's pods under the intakes (modern-iaf/docs/research/pods.md §4): the Litening left, the LANTIRN
+    navigation pod (AN/AAQ-13) right, the F-16s' own models. Each hangs on a deep light grey pylon swept at its front,
+    its nose under the intake's lip, as on 217 and 215 (docs/f15i.md §7.1)."""
     out = []
-    y, z = 2.35, -1.22
-    for s, name, length, r in ((-1, "litening", 2.20, 0.203), (1, "lantirn", 1.99, 0.18)):
-        x = s * 1.22
-        out.append(kit.loft(f"pod_pylon_{name}", grey, [(x, y - 0.1, -1.04, 0.05, 0.55, 0.55),
-                                                         (x, y - 0.05, -0.84, 0.05, 0.62, 0.62)], n=16, power=3.0))
-        tail = y - length / 2 - 0.1
-        if name == "litening":  # the body, then the turning ball head with its window
-            out.append(revolve(f"pod_{name}", grey, (x, tail, z), (0, 1, 0),
-                               pod_profile(length - 0.25, r, nose=0.05, tail=0.18), 20))
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=r * 0.95,
-                                                 location=(x, tail + length - 0.22, z))
-            ball = bpy.context.active_object
-            ball.data.materials.append(grey)
-            out += [ball, kit.box("pod_litening_window", (x, tail + length - 0.04, z), (0.16, 0.04, 0.16), glass)]
-        else:  # the radar's rounded nose under the FLIR's square window
-            out.append(revolve(f"pod_{name}", grey, (x, tail, z), (0, 1, 0), pod_profile(length, r, 0.22, 0.15), 20))
-            out.append(kit.box("pod_lantirn_window", (x, tail + length - 0.42, z + r * 0.85), (0.18, 0.2, 0.1),
-                               glass))
-    for o in out:
-        for poly in o.data.polygons:
-            poly.use_smooth = True
+    lip, foot = 2.60, -0.72  # the intake's lower lip (y) and its underside there (z); it falls 0.06 m a metre aft
+    for x, name, hang in ((-1.22, "litening", 0.34), (1.22, "lantirn", 0.22)):
+        r = store_paint.PODS[name]["r"]
+        axis = foot - 0.05 - hang - r if name == "litening" else foot - 0.05 - hang - 0.40  # below its mount
+        low = axis + r * 0.8 if name == "litening" else axis + 0.38
+        out.append(store_pod(name, (x, lip + 0.05, axis)))
+        out.append(kit.loft(f"pylon_{name}", grey, [(x, lip - 1.08, low, 0.055, 0.42, 0.55),
+                                                    (x, lip - 0.98, foot + 0.04, 0.055, 0.56, 0.62)], n=24, power=2.6))
     return out
 
 
@@ -357,7 +364,7 @@ def points():
 
 
 def export_parts():
-    """The gear legs, the pods (pod_grey, pod_window) and the HUD's combiner (`hud`, about the eye) as parts.glb, each
+    """The gear legs, the pods on their pylons and the HUD's combiner (`hud`, about the eye) as parts.glb, each
     leg on its hinge, with the points."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     white = mat("gear_white", (0.78, 0.79, 0.78), roughness=0.5)
@@ -365,9 +372,7 @@ def export_parts():
     hub_m = mat("hub", (0.55, 0.56, 0.56), metallic=0.4, roughness=0.5)
     chrome = mat("chrome", (0.75, 0.76, 0.78), metallic=1.0, roughness=0.2)
     legs = {k: v for k, v in gear(white, tyre_m, hub_m, chrome).items() if k != "LdgDr"}  # FlightGear's doors stay
-    pod_grey = mat("pod_grey", to_linear((150, 155, 158)).tolist(), roughness=0.6)
-    pod_glass = mat("pod_window", (0.02, 0.025, 0.03), metallic=0.3, roughness=0.1)
-    root = kit.join(solid(pods(pod_grey, pod_glass)), "f15i")
+    root = kit.join(pods(mat("pod_grey", to_linear((150, 155, 158)).tolist(), roughness=0.6)), "f15i")
     kit.bake_transforms([root])
     hud_obj = hud(mat("hud_frame", (0.026, 0.027, 0.030), roughness=0.38),
                   mat("hud_glass", (0.03, 0.04, 0.035), roughness=0.05, alpha=0.3))

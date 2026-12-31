@@ -2,7 +2,7 @@
 # unrolled round its length, on it what photographs of the F-16I's tanks show (shared/extra/models/f16/SOURCES.md: 421, 851,
 # 893): the welded joints, the two round covers on each side with their bolts, the red and white filler ring on top,
 # short dark strokes, the mark 1A on the nose, dust drawn aft. Run after tools/stores/build.gd builds a tank.
-# The chin pods too (litening.glb, lantirn.glb; pathfinder.glb after own_stores.py; docs/aircraft-models.md §5.7): the
+# The chin pods too (litening.glb, lantirn.glb; pathfinder.glb, ell8222.glb after own_stores.py; docs/aircraft-models.md §5.7): the
 # tube unrolled the same way, its two ends drawn as seen from ahead and from behind, with relief and roughness.
 #   python3 tools/stores/store_paint.py shared/extra/models/stores/f16ftk600.glb [more.glb]
 # (needs numpy, rsvg-convert, magick; for a pod basisu and zstd)
@@ -92,6 +92,9 @@ PODS = {
                 "u": 0.215},
     "pathfinder": {"axis": (0.0, 0.0), "r": 0.1238, "body": (0.50, 0.54, 0.57), "head": (0.50, 0.54, 0.57), "u": 0.0,
                    "wear": 0.0},
+    # The EL/L-8222, a box: unrolled round its middle all the same.
+    "ell8222": {"axis": (0.0, 0.061), "r": 0.108, "body": (0.78, 0.785, 0.765), "head": (0.20, 0.16, 0.13), "u": 0.27,
+                "wear": 0.0},
 }
 METAL, INK, LABEL = (0.66, 0.65, 0.61), (0.06, 0.06, 0.065), (0.84, 0.66, 0.14)
 UNROLL_W, END_X = 1408, 1416  # px: the unrolled tube, then the ends (x from END_X)
@@ -308,6 +311,27 @@ def draw_pathfinder(p):
 PATHFINDER_WINDOW = (0.0, 0.0, 0.090, 0.090)
 
 
+def draw_ell8222(p):
+    """The EL/L-8222: its joints, screws and lugs where its shape has them (own_stores.py). No open photo shows its
+    lettering, so it has none."""
+    s, at = p.s, p.at
+    for u in (0.27, 0.903, 1.653):
+        p.hoop(u, 0.6, 0.005)
+        for deg in range(-170, 180, 20):
+            p.screw(u + 0.022, deg, 0.0035)
+    for side in (-1, 1):
+        for i in range(18):  # the fasteners along the belly's edge
+            p.screw(0.34 + i * 0.097, side * 47, 0.006)
+        for u in (1.142, 1.498):  # beside each lug
+            s.fill(s.rrect(*at(u, side * 125), 0.11, 0.022, 0.004), (0.55, 0.55, 0.53), 0.9)
+    s.fill([at(2.38, -180), at(2.40, -180), at(2.40, 180), at(2.38, 180)], (0.15, 0.15, 0.16))
+    for v in (-math.pi * p.r, math.pi * p.r):  # the bottom, where the sheet's edges meet: rubbed and oiled
+        s.line([(0.30, v), (2.05, v)], 0.18, width=0.05)
+    for u, w in ((1.142, 0.10), (1.498, 0.10), (0.74, 0.09)):  # the lugs' plates and the connector
+        s.fill(s.rrect(u, 0, w, 0.075, 0.006), METAL, 0.95)
+        s.stroke(s.rrect(u, 0, w, 0.075, 0.006), 0.003, INK, 0.5, close=True)
+
+
 def glass(sheet, shape, colour):
     """A window: its coating's colour with a lighter edge, shining."""
     sheet.fill(shape, colour)
@@ -323,7 +347,8 @@ def pod_maps(name, length):
     """The pod's colour, relief and roughness as one sheet [H, W, 5]."""
     d, wear = PODS[name], PODS[name].get("wear", 1.0)
     p = Pod(length, d["r"])
-    {"litening": draw_litening, "lantirn": draw_lantirn, "pathfinder": draw_pathfinder}[name](p)
+    {"litening": draw_litening, "lantirn": draw_lantirn, "pathfinder": draw_pathfinder,
+     "ell8222": draw_ell8222}[name](p)
     if name == "litening":  # the thermal camera's pale coated window, the television's and the laser's dark blue one
         glass(p.n, disc(*LITENING_WINDOWS[0]), (0.62, 0.59, 0.47))
         glass(p.n, disc(*LITENING_WINDOWS[1]), (0.035, 0.05, 0.16))
@@ -331,7 +356,7 @@ def pod_maps(name, length):
     elif name == "lantirn":
         glass(p.n, p.n.rrect(*LANTIRN_WINDOW, 0.014), (0.62, 0.36, 0.14))
         grille(p.t, 0.0, 0.0, 0.17, 0.12)
-    else:
+    elif name == "pathfinder":
         glass(p.n, p.n.rrect(*PATHFINDER_WINDOW, 0.004), (0.62, 0.36, 0.14))
     out = np.zeros((H, W, 5), dtype=np.float32)
     out[..., :3], out[..., 3], out[..., 4] = d["body"], 0.5, 0.52
