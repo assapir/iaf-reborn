@@ -1171,7 +1171,7 @@ The crumb reads "Hangar · F-16I Sufa · Training · Take-off · Arming"; the mi
 Esc and the footer's Briefing. `modern-iaf/menu/loadout_screen.gd` builds it; `menu/arming_drawing.gd` holds its
 editing pieces (the callout, the store, the stores' column).
 
-- **The jet from beneath**, in the middle under "Seen from below, where the stores hang": the Hangar's live model
+- **The jet from beneath**, in the middle: the Hangar's live model
   (`shared/aircraft/turntable.gd`, the flight's own model with the stores hung as the flight hangs them) with its
   camera straight under the jet, the nose up the screen, still, lit from below (the aircraft definition's `below_light`:
   weak daylight, energy 0.25, on the F-16s' and the F-15I's pale grey belly; the full sun, 1.6, on the F-35I), the F-35I's bay doors open with the

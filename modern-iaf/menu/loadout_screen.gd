@@ -114,7 +114,7 @@ func build() -> void:
 # --- the jet from beneath ---------------------------------------------------------------------------------------------
 
 
-## The stage between the side columns: the caption, the jet from beneath and the callouts, left to right in both
+## The stage between the side columns: the jet from beneath and the callouts, left to right in both
 ## languages (the jet never mirrors: its left wing shows on the right, as seen from under it).
 func _stage(j: Dictionary) -> void:
 	stage = ArmingDrawing.new()
@@ -131,10 +131,6 @@ func _stage(j: Dictionary) -> void:
 	stage.on_drop = func(data: Dictionary, to: String) -> bool: return drop(data, to)
 	stage.on_pick = func(st: String): pick_station(st)
 	stage.on_cycle = func(st: String): cycle(st)
-	var cap: Label = fe._label(stage, s("lo_seen_below"), "Muted")
-	cap.name = "Caption"
-	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cap.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	var plane := String(IafAirframe.family(j.airframe))  # the definition's base (the cockpit tables' family)
 	plane = str(Settings.airframe_def(j.airframe).get("plane", plane))  # its own plane folder (the F-15I's)
 	if not AircraftModel.load_descriptor(plane).is_empty():
@@ -188,8 +184,8 @@ func _layout() -> void:
 	var w: float = stage.size.x
 	var h: float = stage.size.y
 	if tt != null:
-		tt.position = Vector2(SIDE - 20.0, 30)
-		tt.size = Vector2(w - 2.0 * SIDE + 40.0, h - 30)
+		tt.position = Vector2(SIDE - 20.0, 0)
+		tt.size = Vector2(w - 2.0 * SIDE + 40.0, h)
 		tt.fit()
 	lines.position = Vector2.ZERO
 	lines.size = stage.size
@@ -207,7 +203,7 @@ func _layout() -> void:
 		var tall := col.size() * (CALLOUT.y + GAP) - GAP
 		var ys := pts.values().map(func(p): return p.y)
 		var centre: float = (ys.reduce(func(x, y): return x + y, 0.0) / ys.size()) if not ys.is_empty() else h / 2.0
-		var top := clampf(centre - tall / 2.0, 40.0, h - tall)
+		var top := clampf(centre - tall / 2.0, 0.0, h - tall)
 		var x := 0.0 if side < 0 else w - CALLOUT.x
 		for i in col.size():
 			callouts[col[i][1]].position = Vector2(x, top + i * (CALLOUT.y + GAP))

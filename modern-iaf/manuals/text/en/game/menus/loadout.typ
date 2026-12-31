@@ -8,7 +8,7 @@ What each jet may carry on each #term("station"), and what each store is for, is
 
 === The parts of the screen <loadout-parts>
 
-- *The jet,* in the middle, under the line "#scr-text("lo_seen_below")". You look at it from beneath, so its left wing is on the right of the screen. The Adir shows its weapon bays open.
+- *The jet,* in the middle. You look at it from beneath, so its left wing is on the right of the screen. The Adir shows its weapon bays open.
 - *The callouts,* in a column on each side of the jet: one for each station that takes a store. A callout shows the station's number and place (for example #scr("pos_inboard")), the store on it and the weight of that store with its rack. A line joins the callout to the station on the jet. A station with nothing on it has a dashed frame and reads #scr("arm_empty").
 - *#scr("lo_loadouts"),* at one side: the mission's own loadout and the ones you saved (@loadout-saved).
 - *#scr("takeoff_weight"),* at the other side: the weight, the wings' balance and three figures (@loadout-figures).
