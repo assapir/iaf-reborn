@@ -7,7 +7,8 @@
 # (loadout_screen.gd) answers whether the record allows it, and a refused drop shakes the callout. While a store is
 # dragged, the callouts that take it are framed in the accent colour, the others dimmed, and the store's picture
 # (data/stores/<weapon id>.png, tests/_store_pictures.gd) follows the pointer. The keyboard: Enter on a callout picks it
-# (`on_pick`), Enter on a store hangs that store on it.
+# (`on_pick`), Enter on a store hangs that store on it; a click (press and release, no drag)
+# picks and hangs as Enter does.
 extends Control
 
 const Look := preload("look.gd")
@@ -21,8 +22,8 @@ const PIC := Vector2(120, 38)
 class Slot:
 	extends Control
 	var station := ""
-	## Nothing drags or drops (a mission that fixes the loadout).
-	var read_only := false
+	## A left press that is still a click: no drag has started from it.
+	var _clicking := false
 	## While a store is dragged: 1 this station takes it, -1 it does not, 0 no drag.
 	var hint := 0
 	## Picked by the keyboard (Enter): the store chosen next goes here.
@@ -41,24 +42,23 @@ class Slot:
 	var rtl := false
 
 	func _ready() -> void:
-		focus_mode = Control.FOCUS_NONE if read_only else Control.FOCUS_ALL
+		focus_mode = Control.FOCUS_ALL
 		focus_entered.connect(queue_redraw)
 		focus_exited.connect(queue_redraw)
 
 	func _get_drag_data(_at: Vector2) -> Variant:
-		if read_only or store.is_empty():
+		if store.is_empty():
 			return null
+		_clicking = false
 		return {"store": str(store[0]), "from": station}
 
 	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-		return not read_only and data is Dictionary and data.has("store")
+		return data is Dictionary and data.has("store")
 
 	func _drop_data(_at: Vector2, data: Variant) -> void:
 		get_parent().dropped(data, station)
 
 	func _gui_input(e: InputEvent) -> void:
-		if read_only:
-			return
 		if e is InputEventMouseButton and e.pressed and _right_click(e):
 			# The original's right-click (FUN_00506fd0): one store fewer, at none the station empty.
 			accept_event()
@@ -67,6 +67,13 @@ class Slot:
 			if badge_rect.has_area() and badge_rect.grow(4.0).has_point(e.position):
 				accept_event()
 				get_parent().on_cycle.call(station)
+			else:
+				_clicking = true
+		elif e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _clicking:
+			_clicking = false
+			if Rect2(Vector2.ZERO, size).has_point(e.position):
+				accept_event()
+				get_parent().on_pick.call(station)
 		elif e.is_action_pressed("ui_accept"):
 			accept_event()
 			get_parent().on_pick.call(station)
@@ -143,7 +150,6 @@ class Slot:
 var slots := {}
 ## Station number (String) → the store ids it takes (the unit record's `allowed`).
 var allowed := {}
-var read_only := false
 ## (data {store, from}, to: the station, "" the inventory) -> bool: the change made (loadout_screen.gd).
 var on_drop: Callable
 ## (station): Enter on a callout.
@@ -201,7 +207,7 @@ func unload(st: String) -> void:
 ## over the pointer (drawn on a layer over the callouts). A callout's store dropped off every station and the STORES
 ## comes off, as the original's (FUN_00506810: "dropping anywhere else leaves the weapon removed").
 func _notification(what: int) -> void:
-	if what not in [NOTIFICATION_DRAG_BEGIN, NOTIFICATION_DRAG_END] or read_only:
+	if what not in [NOTIFICATION_DRAG_BEGIN, NOTIFICATION_DRAG_END]:
 		return
 	var d = get_viewport().gui_get_drag_data() if what == NOTIFICATION_DRAG_BEGIN else null
 	var id := str(d.store) if d is Dictionary and d.has("store") else ""
@@ -252,7 +258,8 @@ func _draw_dragged() -> void:
 class Item:
 	extends VBoxContainer
 	var id := ""
-	var read_only := false
+	## A left press that is still a click: no drag has started from it.
+	var _clicking := false
 	## False for a store with no model of ours yet: greyed, not dragged or chosen (the user: "disabled for now").
 	var flyable := true
 	var on_choose: Callable
@@ -262,7 +269,7 @@ class Item:
 		name = "Item" + (store_id if store_id != "" else "Empty")
 		tooltip_text = caption
 		add_theme_constant_override("separation", 0)
-		focus_mode = Control.FOCUS_NONE if read_only or not flyable else Control.FOCUS_ALL
+		focus_mode = Control.FOCUS_NONE if not flyable else Control.FOCUS_ALL
 		focus_entered.connect(queue_redraw)
 		focus_exited.connect(queue_redraw)
 		if not flyable:
@@ -283,8 +290,9 @@ class Item:
 			add_child(c)
 
 	func _get_drag_data(_at: Vector2) -> Variant:
-		if read_only or id == "" or not flyable:
+		if id == "" or not flyable:
 			return null
+		_clicking = false
 		return {"store": id, "from": ""}
 
 	## The column (Shelf) the item sits in, through its grid.
@@ -302,7 +310,11 @@ class Item:
 		_shelf()._drop_data(at, data)
 
 	func _gui_input(e: InputEvent) -> void:
-		if not read_only and flyable and e.is_action_pressed("ui_accept"):
+		var clicked := false
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			clicked = not e.pressed and _clicking and Rect2(Vector2.ZERO, size).has_point(e.position)
+			_clicking = e.pressed
+		if flyable and (clicked or e.is_action_pressed("ui_accept")):
 			accept_event()
 			on_choose.call(id)
 
@@ -318,11 +330,10 @@ class Item:
 ## The STORES column: a store dragged from a callout and dropped here goes back (`on_drop`, to "").
 class Shelf:
 	extends VBoxContainer
-	var read_only := false
 	var on_drop: Callable
 
 	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-		return not read_only and data is Dictionary and str(data.get("from", "")) != ""
+		return data is Dictionary and str(data.get("from", "")) != ""
 
 	func _drop_data(_at: Vector2, data: Variant) -> void:
 		on_drop.call(data, "")

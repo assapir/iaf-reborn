@@ -425,6 +425,10 @@ to use without them" ([research/pods.md](research/pods.md) §8, items P12–P14,
   the unmet need `ground` and blocks the load; the line reads "The mission needs bombs: add a Mk 82 bomb" (Hebrew:
   "המשימה דורשת פצצות: יש להוסיף פצצת Mk 82"). A stored load or preset fit for one mission can be unfit for
   another, so the check runs per mission on the Loadout screen, the briefing and Fly (the user, 18 November 2026).
+- **A weapon lesson's own weapons** taken off block nothing: `mission_arming` lists them in `lesson_needs` (the
+  ground stores in the ground-attack and threat lessons, the air-to-air missiles in the air-to-air lessons), and the
+  screen and the briefing show "The lesson needs Mk 82 bomb" (Hebrew: "לשיעור זה נדרש חימוש: …"), with Fly on (the
+  user, 31 December 2026).
 - **Fly.** `front_end.gd` `fly_mission`, which every Fly button calls, refuses a `blocked` load, so no screen flies one.
   A `--mission` run (`modern-iaf/flight/fly.gd` `arm`, a development path past the front end) asks the same rule and
   flies the mission's own load in place of a blocked stored one.

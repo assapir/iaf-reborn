@@ -50,7 +50,6 @@
   },
   "runway": "28L",
   "loadout": {},
-  "fixed_loadout": true,
   "training": {
     "kind": "lesson",
     "end": [

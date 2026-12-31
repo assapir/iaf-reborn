@@ -25,6 +25,8 @@ With the mouse:
 + Let go of the mouse button.
   #then[The store hangs on the jet. The callout shows it, and the take-off weight changes. A store that was on the station goes back to #scr("lo_stores").]
 
+You can also click a callout, and then click a store.
+
 With the keyboard or a gamepad:
 
 + Move the focus to a callout with #keycap("Tab") or the arrow keys.
@@ -94,6 +96,8 @@ Each row lists its stores in short. The row that matches what is on the jet now 
 
 The game keeps your last loadout for each jet with your pilot (@pilots). The jet in the #scr("hangar") carries it too.
 
+A #term("lesson") starts with its own loadout. You can change it: the change holds for that lesson until you close the game.
+
 === The rules of the screen <loadout-rules>
 
 #idx("Loadout, refused")The screen refuses a loadout the jet could not use. It refuses it here, before the flight, and tells you why.
@@ -101,6 +105,7 @@ The game keeps your last loadout for each jet with your pilot (@pilots). The jet
 #grid-table(
   (1fr, 1.2fr, 1.2fr),
   ([What you did], [What the screen does], [What to do]),
+  [You took off a weapon that the lesson uses.], [One line in the warning colour at the bottom names the weapon. #scr("fly") stays on. The briefing shows the same line.], [Hang the weapon again, or fly without it.],
   [You dropped a store on a station that does not take it.], [The callout shakes for a moment with its frame in the warning colour. The loadout stays as it was.], [Drop the store on a callout that gets a bright frame while you drag. The jet's stores section lists what each station takes.],
   [You hung a store that needs a pod, and the pod is not on the jet. A laser-guided bomb needs the Litening targeting pod.], [One line in the warning colour at the bottom names the store and the pod it needs. #scr("fly") and #scr("lo_save") are off. The briefing shows the same line.], [Hang the pod on its station, or take the store off.],
   [You hung a weapon that cannot be fired while a drop tank is aboard (for example, an AIM-7M beside a 610-gallon tank).], [One line in the warning colour at the bottom names the weapon and the drop tank. #scr("fly") and #scr("lo_save") are off. The briefing shows the same line.], [Take the drop tank off, or choose another weapon.],

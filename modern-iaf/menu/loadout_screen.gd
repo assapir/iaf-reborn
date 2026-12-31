@@ -13,8 +13,9 @@
 # edit changes that station only, and its mirror station too while "Mirror to the other wing" is on (off by default);
 # a station that does not take it shakes; a rack's "×n" badge cycles its count. The keyboard: Enter on a callout picks
 # it and moves to the first store it takes ("Empty" takes its store off), Enter there hangs it, Esc leaves the callout
-# as it was. The loadout is the pilot's per jet (IafPilotLog.loadout): the flight and the Hangar's jet carry it. A
-# mission with `fixed_loadout` shows its own, read-only.
+# as it was. A click picks a callout or a store as Enter does. The loadout is the pilot's per jet
+# (IafPilotLog.loadout): the flight and the Hangar's jet carry it. A course lesson starts with its own load and keeps
+# what is picked for itself only (fly.gd picked_load).
 extends Control
 
 const Look := preload("res://menu/look.gd")
@@ -37,10 +38,9 @@ static var mirror := false
 var fe: Control
 var m: Dictionary
 var unit := ""
-## The pilot's loadout now (JSON text, "" the mission's own) and its arming figures.
+## The loadout picked now (JSON text, "" the mission's own) and its arming figures.
 var now := ""
 var a := {}
-var fixed := false
 ## The station picked by the keyboard, "" none.
 var pick := ""
 ## The stage: an arming drawing without a picture (the drag hints, the drop, the dragged store's picture) holding the
@@ -71,8 +71,7 @@ func build() -> void:
 	m = fe.missions[fe.mission_i] if fe.mission_i < fe.missions.size() else {}
 	var j: Dictionary = fe.jet_of(m)
 	unit = str(j.get("unit", ""))
-	fixed = bool(m.get("fixed_loadout", false))
-	now = "" if fixed else fe._arm_now(m)
+	now = fe._arm_now(m)
 	a = fe.arming(m, now)
 	# Scramble's Arming under its own crumb (no mission title: the screen is the start's).
 	var mission_crumb := [] if fe.section == "fly_now" else [[fe.title_of(m), "mission"]]
@@ -80,11 +79,9 @@ func build() -> void:
 	_stage(j)
 	_loadouts()
 	_weight()
-	# Reset: none on a mission that fixes the loadout.
-	var reset: Button = null if fixed else fe._action(s("lo_reset"), "Secondary", func(): set_loadout(""))
-	if reset != null:
-		reset.name = "ArmReset"
-		reset.disabled = now == ""
+	var reset: Button = fe._action(s("lo_reset"), "Secondary", func(): set_loadout(""))
+	reset.name = "ArmReset"
+	reset.disabled = now == ""
 	var to := s("sec_fly_now") if fe.section == "fly_now" else s("lo_briefing")  # back to the screen it came from
 	var brief: Button = fe._action(to, "Secondary", func(): fe.show_page("mission"))
 	brief.name = "ToBriefing"
@@ -92,8 +89,11 @@ func build() -> void:
 	fly.name = "Fly"
 	fly.disabled = bool(a.get("blocked", a.get("over", false)))
 	# A store that cannot be employed (a laser bomb with no pod): Fly off and the line saying what to add.
+	# Else a weapon lesson's line: its weapon is off the jet, Fly stays on.
 	var need: String = fe.need_text(a)
-	var line: Label = fe._footer(need, [brief, fly], false, [] if fixed else [reset])
+	if need == "":
+		need = fe.lesson_text(a)
+	var line: Label = fe._footer(need, [brief, fly], false, [reset])
 	if need != "":
 		# One short line at the screen's notice size (as the balance warning's), not a wrapped paragraph (the user,
 		# 17 Nov: "too long and big").
@@ -101,7 +101,7 @@ func build() -> void:
 		line.add_theme_color_override("font_color", Look.WARN)
 		line.add_theme_font_size_override("font_size", 16)
 		line.autowrap_mode = TextServer.AUTOWRAP_OFF
-	if reset != null and reset.disabled:
+	if reset.disabled:
 		# Its plain box, dimmed (the theme's disabled box reads as another kind of button).
 		reset.add_theme_stylebox_override("disabled", reset.get_theme_stylebox("normal"))
 		reset.modulate = Color(1, 1, 1, 0.45)
@@ -120,7 +120,6 @@ func _stage(j: Dictionary) -> void:
 	stage = ArmingDrawing.new()
 	stage.name = "Stage"
 	stage.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	stage.read_only = fixed
 	add_child(stage)
 	fe._place(stage, 400, 400, 104, 880)
 	var takes := {}
@@ -155,7 +154,6 @@ func _stage(j: Dictionary) -> void:
 		var c := ArmingDrawing.Slot.new()
 		c.name = "Slot" + st
 		c.station = st
-		c.read_only = fixed
 		c.size = CALLOUT
 		var nm: String = fe.station_label(a, st)
 		c.head = ("%s · %s" % [nm, s("pos_" + str(pos.get(st, "")))]).to_upper() if pos.has(st) else nm
@@ -267,49 +265,46 @@ func _loadouts() -> void:
 	var group := ButtonGroup.new()
 	var mine := _slots_of(now)
 	_row(col, group, "Mission", fe.title_of(m), s("lo_mission"), "", mine == _slots_of(""), func(): set_loadout(""))
-	if not fixed:
-		# The record's named loadouts a real jet was seen carrying (`real_loadouts`, data-formats.md), badge Operational.
-		var rec = JSON.parse_string(FileAccess.get_file_as_string(fe._unit_file(m)))
-		for e in rec.get("real_loadouts", []) if rec is Dictionary else []:
-			var lo := JSON.stringify(e.stations)
-			var title := str(e.name.get("he" if fe.he() else "en", e.name.en))
-			var on := mine == _slots_of(lo)
-			_row(col, group, "Real_" + str(e.id), title, s("lo_real"), lo, on, func(): set_loadout(lo))
-		var saved = JSON.parse_string(IafPilotLog.saved_loadouts(Settings.records_db(), Settings.pilot(), unit))
-		for e in saved if saved is Array else []:
-			var lo := JSON.stringify(e.stations)
-			var on := mine == _slots_of(lo)
-			var row := _row(
-				col, group, "Saved%d" % int(e.id), str(e.name), s("lo_saved"), lo, on, func(): set_loadout(lo)
-			)
-			var del: Button = fe._button(row, "×", "CrumbLink", func(): ask_delete(int(e.id), str(e.name)))
-			del.name = "Delete%d" % int(e.id)
-			del.tooltip_text = s("lo_delete")
-			del.add_theme_font_size_override("font_size", 28)
-			del.custom_minimum_size.x = DELETE_W
-			del.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var save: Button = fe._button(col, s("lo_save"), "CrumbLink", open_name)
-		save.name = "SaveLoadout"
-		save.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		save.add_theme_color_override("font_color", Look.ACCENT_TEXT)
-		# A load that cannot be employed (a laser bomb with no pod) is not saved (the user, 17 Nov: "don't allow to
-		# save presetting with laser that doesn't have it"): Save off, the footer's line says what is missing.
-		var need: String = fe.need_text(a)
-		save.disabled = need != ""
-		save.tooltip_text = need
-		var form: HBoxContainer = fe._hbox(col, 8)
-		form.name = "NameForm"
-		form.visible = false
-		var field := LineEdit.new()
-		field.name = "LoadoutName"
-		field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		field.placeholder_text = s("lo_name")
-		field.add_theme_font_size_override("font_size", 20)
-		field.text_submitted.connect(func(_t): save_named())
-		field.gui_input.connect(_field_keys)
-		form.add_child(field)
-		fe._button(form, s("save"), "Secondary", save_named).name = "SaveName"
-		form.get_child(1).custom_minimum_size = Vector2(0, 48)
+	# The record's named loadouts a real jet was seen carrying (`real_loadouts`, data-formats.md), badge Operational.
+	var rec = JSON.parse_string(FileAccess.get_file_as_string(fe._unit_file(m)))
+	for e in rec.get("real_loadouts", []) if rec is Dictionary else []:
+		var lo := JSON.stringify(e.stations)
+		var title := str(e.name.get("he" if fe.he() else "en", e.name.en))
+		var on := mine == _slots_of(lo)
+		_row(col, group, "Real_" + str(e.id), title, s("lo_real"), lo, on, func(): set_loadout(lo))
+	var saved = JSON.parse_string(IafPilotLog.saved_loadouts(Settings.records_db(), Settings.pilot(), unit))
+	for e in saved if saved is Array else []:
+		var lo := JSON.stringify(e.stations)
+		var on := mine == _slots_of(lo)
+		var row := _row(col, group, "Saved%d" % int(e.id), str(e.name), s("lo_saved"), lo, on, func(): set_loadout(lo))
+		var del: Button = fe._button(row, "×", "CrumbLink", func(): ask_delete(int(e.id), str(e.name)))
+		del.name = "Delete%d" % int(e.id)
+		del.tooltip_text = s("lo_delete")
+		del.add_theme_font_size_override("font_size", 28)
+		del.custom_minimum_size.x = DELETE_W
+		del.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var save: Button = fe._button(col, s("lo_save"), "CrumbLink", open_name)
+	save.name = "SaveLoadout"
+	save.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	save.add_theme_color_override("font_color", Look.ACCENT_TEXT)
+	# A load that cannot be employed (a laser bomb with no pod) is not saved (the user, 17 Nov: "don't allow to
+	# save presetting with laser that doesn't have it"): Save off, the footer's line says what is missing.
+	var need: String = fe.need_text(a)
+	save.disabled = need != ""
+	save.tooltip_text = need
+	var form: HBoxContainer = fe._hbox(col, 8)
+	form.name = "NameForm"
+	form.visible = false
+	var field := LineEdit.new()
+	field.name = "LoadoutName"
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.placeholder_text = s("lo_name")
+	field.add_theme_font_size_override("font_size", 20)
+	field.text_submitted.connect(func(_t): save_named())
+	field.gui_input.connect(_field_keys)
+	form.add_child(field)
+	fe._button(form, s("save"), "Secondary", save_named).name = "SaveName"
+	form.get_child(1).custom_minimum_size = Vector2(0, 48)
 
 
 ## One loadout's row: the toggle (its name, the badge, the stores in short) and, for a saved one, Delete beside it.
@@ -331,7 +326,6 @@ func _row(
 		if k == "hover":
 			fill = Color(Look.ACCENT, 0.1)
 		b.add_theme_stylebox_override(k, Look.box(fill, Look.LINE, 1, 6, Vector2.ZERO))
-	b.disabled = fixed and id != "Mission"
 	row.add_child(b)
 	var v: VBoxContainer = fe._vbox(fe._margin(b, 18, 12), 2)
 	v.get_parent().set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -354,7 +348,7 @@ func _row(
 	for c in b.find_children("*", "Control", true, false):
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.pressed.connect(pick_it)
-	if not id.begins_with("Saved") and not fixed:
+	if not id.begins_with("Saved"):
 		fe._spacer_px(row, 0).custom_minimum_size.x = DELETE_W  # the saved rows' Delete column: every row one width
 	return row
 
@@ -539,14 +533,13 @@ func _balance(v: VBoxContainer) -> void:
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if bad:
 		cap.add_theme_color_override("font_color", Look.AMBER)
-	if not fixed:
-		var mir := CheckButton.new()
-		mir.name = "Mirror"
-		mir.text = s("lo_mirror")
-		mir.button_pressed = mirror
-		mir.add_theme_font_size_override("font_size", 18)
-		mir.toggled.connect(_set_mirror)
-		v.add_child(mir)
+	var mir := CheckButton.new()
+	mir.name = "Mirror"
+	mir.text = s("lo_mirror")
+	mir.button_pressed = mirror
+	mir.add_theme_font_size_override("font_size", 18)
+	mir.toggled.connect(_set_mirror)
+	v.add_child(mir)
 
 
 func _set_mirror(on: bool) -> void:
@@ -559,7 +552,6 @@ func _set_mirror(on: bool) -> void:
 func _stores(v: VBoxContainer) -> void:
 	var shelf := ArmingDrawing.Shelf.new()
 	shelf.name = "Inventory"
-	shelf.read_only = fixed
 	shelf.add_theme_constant_override("separation", 10)
 	shelf.on_drop = func(data: Dictionary, to: String) -> bool: return drop(data, to)
 	v.add_child(shelf)
@@ -579,7 +571,6 @@ func _stores(v: VBoxContainer) -> void:
 	grid.add_child(empty)
 	for e in a.get("inventory", []):
 		var it := ArmingDrawing.Item.new()
-		it.read_only = fixed
 		it.flyable = bool(e.get("ready", true))
 		it.on_choose = choose
 		var n := "× %d" % int(e.left) if e.get("left") != null else ""
@@ -619,9 +610,9 @@ func _shown() -> String:
 	return now if now != "" else fe.Fly.own_loadout(m)
 
 
-## Stores the loadout `lo` ("" the mission's) as the pilot's for the jet and makes the screen again with it.
+## Keeps the loadout `lo` ("" the mission's) as the pick (fly.gd keep_load) and makes the screen again with it.
 func set_loadout(lo: String) -> void:
-	IafPilotLog.set_loadout(Settings.records_db(), Settings.pilot(), unit, lo)
+	fe.Fly.keep_load(m, unit, lo)
 	if _refocus == "":
 		var fo := get_viewport().gui_get_focus_owner()
 		_refocus = str(fo.name) if fo != null else ""
@@ -702,14 +693,13 @@ func _focus_order() -> void:
 			order.append(save)
 	var cs := callouts.keys()
 	cs.sort_custom(func(x, y): return int(x) > int(y))  # 9 .. 1: the left column (the right wing) first
-	if not fixed:
-		order.append_array(cs.map(func(k): return callouts[k]))
-		order.append(find_child("Mirror", true, false))
-		order.append_array(
-			find_child("StoreGrid", true, false).get_children().filter(
-				func(c): return c.focus_mode != Control.FOCUS_NONE and c.visible
-			)
+	order.append_array(cs.map(func(k): return callouts[k]))
+	order.append(find_child("Mirror", true, false))
+	order.append_array(
+		find_child("StoreGrid", true, false).get_children().filter(
+			func(c): return c.focus_mode != Control.FOCUS_NONE and c.visible
 		)
+	)
 	for n in ["ArmReset", "ToBriefing", "Fly"]:
 		var b: Control = fe.find_child(n, true, false)
 		if b != null and not (b is Button and b.disabled):

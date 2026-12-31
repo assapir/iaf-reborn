@@ -67,10 +67,40 @@ static func prepare(id: int) -> bool:
 	return true
 
 
-## The pilot's loadout for the mission's jet (IafPilotLog.loadout, the briefing's Arming page) on the player's flight
+## A course lesson's load picked on the screens: "pilot/mission id" -> loadout JSON ("" the lesson's own). Kept for this
+## run of the game only, so it never reaches another mission or the pilot's stored loads (the user, 31 Dec 2026: the
+## jet can always be armed; each lesson starts with its own load).
+static var lesson_loads := {}
+
+
+## The loadout picked for readable mission `m` flown in jet `unit` (JSON text; "": none, the mission's own or the
+## record's flies): a lesson's pick, else the lesson's own, else (no load written, or no lesson) the pilot's stored one.
+static func picked_load(m: Dictionary, unit: String) -> String:
+	if m.has("lesson"):
+		var key := _lesson_key(m)
+		if lesson_loads.has(key):
+			return lesson_loads[key]
+		if m.has("loadout"):
+			return ""
+	return IafPilotLog.loadout(Settings.records_db(), Settings.pilot(), unit)
+
+
+## Keeps `lo` as the pick for mission `m`: a lesson's in `lesson_loads`, else the pilot's stored load for `unit`.
+static func keep_load(m: Dictionary, unit: String, lo: String) -> void:
+	if m.has("lesson"):
+		lesson_loads[_lesson_key(m)] = lo
+	else:
+		IafPilotLog.set_loadout(Settings.records_db(), Settings.pilot(), unit, lo)
+
+
+static func _lesson_key(m: Dictionary) -> String:
+	return "%s/%s" % [Settings.pilot(), m.get("id", "")]
+
+
+## The pilot's pick for the mission's jet (picked_load, the briefing's Arming page) on the player's flight
 ## (`Settings.arm_loadouts`, player_weapons.gd `_armed`: pylons A..I, IafBriefing.sim_load); the gun rounds, chaff and
-## flares stay the record's. None stored, or a mission with `fixed_loadout` (its readable file `readable`): the
-## mission's own load (own_loadout), else the record's own pylons. A stored load the one load rule blocks on this
+## flares stay the record's. None picked: the mission's own load (own_loadout; its readable file `readable`), else the
+## record's own pylons. A stored load the one load rule blocks on this
 ## mission (IafBriefing.arming: a laser bomb with no pod, no bombs for a lesson's ground kills; a `--mission` run, the
 ## front end never flies one) gives way to the mission's own.
 static func arm(m: Dictionary, readable: Dictionary) -> void:
@@ -81,13 +111,13 @@ static func arm(m: Dictionary, readable: Dictionary) -> void:
 	var unit_file := Settings.disk_path("res://data/db/units/%s.json" % unit)
 	var weapons := Settings.disk_path("res://data/db/weapons")
 	var mission: String = Settings.readable_mission(str(readable.get("id", "")))
-	var lo := IafPilotLog.loadout(Settings.records_db(), Settings.pilot(), unit)
+	var lo := picked_load(readable, unit)
 	if lo != "":
 		var a = JSON.parse_string(IafBriefing.arming(unit_file, weapons, lo, mission))
 		if a is Dictionary and bool(a.get("blocked", false)):
 			push_warning("the stored loadout cannot fly this mission (%s): the mission's own flies" % [a.get("unmet")])
 			lo = ""
-	if lo == "" or bool(readable.get("fixed_loadout", false)):
+	if lo == "":
 		lo = own_loadout(readable)
 	if lo == "":
 		return

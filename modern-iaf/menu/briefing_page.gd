@@ -131,7 +131,7 @@ static func _card(fe: Control, m: Dictionary, map: Control, lo: Dictionary) -> C
 	fly.name = "Fly"
 	fly.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fly.custom_minimum_size.y = 76
-	fly.disabled = bool(fe.arming(m, fe.mission_loadout(m)).get("blocked", false))
+	fly.disabled = bool(fe.arming(m, fe._arm_now(m)).get("blocked", false))
 	return card
 
 
@@ -281,6 +281,8 @@ static func _arming(fe: Control, parent: Control, m: Dictionary) -> void:
 	stores.name = "ArmingStores"
 	# A store that cannot be employed (a laser bomb with no pod): the loadout screen's line, Fly off.
 	var need: String = fe.need_text(a)
+	if need == "":
+		need = fe.lesson_text(a)
 	if need != "":
 		var warn: Label = fe._label(left, need, "Small")  # one short line (the user, 17 Nov)
 		warn.name = "ArmingNeed"
@@ -343,9 +345,6 @@ static func _chips(fe: Control, map: Control) -> Control:
 ## The PRE targets chip first among the map's chips, while the jet carries a GPS store (A61, pre_panel.gd): on, its
 ## panel takes the text card's place and the map's clicks pick the targets.
 static func _pre_chip(fe: Control, m: Dictionary, map: Control, chips: Control, text: Control) -> void:
-	# A mission that fixes its loadout flies its own stores: no picks of the pilot's (fly.gd arm).
-	if bool(m.get("fixed_loadout", false)):
-		return
 	var pre := PrePanel.new(fe, m, map)
 	if not pre.has_rows():
 		return

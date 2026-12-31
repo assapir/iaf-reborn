@@ -775,8 +775,30 @@ mod tests {
     }
 
     /// The basic lessons (phases 1 and 2: the start-up, the taxi, the circuit) fly a clean jet, whatever the pilot
-    /// stored (the user, 3 Dec 2026: "also in basic lesson - no ammo"): their missions fix an empty load, which hangs
-    /// nothing on any station and carries no tank's fuel.
+    /// stored (the user, 3 Dec 2026: "also in basic lesson - no ammo"): their missions write an empty load, which hangs
+    /// nothing on any station and carries no tank's fuel; the player may arm the jet from it (31 Dec 2026).
+    #[test]
+    fn a_weapon_lessons_weapon_taken_off_is_said_and_never_blocks() {
+        let missions = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/missions");
+        let read = |id: &str| -> Value {
+            serde_json::from_slice(&std::fs::read(missions.join(format!("{id}.json"))).unwrap()).unwrap()
+        };
+        let needs = |id: &str, lo: Option<Value>| {
+            let m = read(id);
+            let u = unit(m["start"]["unit"].as_str().unwrap());
+            let lo = parse(&u, &lo.unwrap_or_else(|| m["loadout"].clone()));
+            let a = crate::briefing::mission_arming(&u, &weapons(), &lo, &m);
+            assert_eq!((&a["unmet"], &a["blocked"]), (&json!([]), &json!(false)), "{id}");
+            a["lesson_needs"].clone()
+        };
+        assert_eq!(needs("f16i_ground_attack_ccip", None), json!([]));
+        assert_eq!(needs("f16i_ground_attack_ccip", Some(json!({}))), json!(["mk-82"]));
+        assert_eq!(needs("f16i_air_to_air_bvr", Some(json!({"3": "python-5"}))), json!(["aim-120"]));
+        // A self-defence missile is not the lesson's subject; a lesson of another phase needs no weapon.
+        assert_eq!(needs("f16i_threats_rwr", Some(json!({}))), json!([]));
+        assert_eq!(needs("f16i_pattern_overhead", Some(json!({"3": "mk-82"}))), json!([]));
+    }
+
     #[test]
     fn the_basic_lessons_fly_a_clean_jet() {
         let missions = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modern-iaf/data/missions");
@@ -788,7 +810,7 @@ mod tests {
                 continue;
             }
             let id = &m["id"];
-            assert_eq!((&m["loadout"], &m["fixed_loadout"]), (&json!({}), &json!(true)), "{id}: a fixed empty load");
+            assert_eq!(m["loadout"], json!({}), "{id}: an empty load of its own");
             let u = unit(m["start"]["unit"].as_str().unwrap());
             let lo = parse(&u, &m["loadout"]);
             assert!(sim_load(&u, &weapons(), &lo).iter().all(|s| s[1] == 0), "{id}: a store hung");

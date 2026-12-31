@@ -1266,10 +1266,13 @@ A lesson's mission is a mission file ([data-formats.md](data-formats.md) §5) wi
 - `category` `training`, `start` at the jet's home base (§13.1), `time` (a night lesson and the night check rides
   after dark), `wind_kt`, `wind_from`, and whatever the lesson flies with: `flights` (wingmen, aggressors, the
   tanker), `drones`, `targets`, `sam_sites`, `route`, `loadout`. The basic lessons, phases 1 and 2 (the start-up,
-  the taxi and the circuit), fly a clean jet: `loadout` `{}` with `fixed_loadout`, so no stores and no external tanks
-  hang on any station, whatever load the pilot stored (the user, 3 Dec 2026: "also in basic lesson - no ammo";
-  `loadout` test `the_basic_lessons_fly_a_clean_jet`). No lesson of the two phases has a fuel plan that needs a tank
-  (inferred). The gun's rounds, the chaff and the flares stay the unit record's;
+  the taxi and the circuit), start with a clean jet: `loadout` `{}`, so no stores and no external tanks hang on any
+  station, whatever load the pilot stored (the user, 3 Dec 2026: "also in basic lesson - no ammo"; `loadout` test
+  `the_basic_lessons_fly_a_clean_jet`). The player may arm any lesson's jet ([front-end.md](front-end.md) §10; the
+  user, 31 Dec 2026). The grades of a loaded jet: the lift-off speed is read against the jet's mass as flown; the
+  approach speed, the slow-flight speed, the corner speed and the highest load are fixed figures of the jet, and hold as
+  written (a heavier jet flies them at a higher angle of attack; inferred). No lesson of the two phases has a fuel plan
+  that needs a tank (inferred). The gun's rounds, the chaff and the flares stay the unit record's;
 - `training.kind` `lesson` and its rules: `end` (tests, §16.3: the lesson ends once each has failed at least once
   since the start and all hold at once), `clearances` (§3.3), `calls` (the radio calls it asks for, the
   `tower_calls` item's count), `checklist` (the card items it asks for, the `checklist_items` item's count), and
@@ -1752,7 +1755,7 @@ exercise; a lesson's only start-up call is left out once phase 1 is passed.
   both jets are then put at the first set-up in the air ([../../docs/ai.md](../../docs/ai.md) §26). A lesson's round
   flies its set-ups once: after the last "knock it off" the aggressor stays out of the fight and the player flies
   home.
-- **The load:** each jet's air-to-air load, fixed (`fixed_loadout`): the Barak four AIM-120 and two AIM-9M, the
+- **The load:** each jet's own air-to-air load: the Barak four AIM-120 and two AIM-9M, the
   Sufa its real long-range load (two AIM-120, two Python 5, three tanks), the Adir four AIM-120 and two AIM-9X.
 - **The shots.** Drones are shot down for real with MASTER ARM at ARM. In the fight the F-16s use SIMULATE, the
   F-35I ARM; every shot at Red 1 is simulated either way.
@@ -1786,7 +1789,7 @@ spot, the wind calm, the sky clear. Each is a full sortie: start-up, take-off, t
 ([data-formats.md](data-formats.md) §5.2; steerpoint 1 its bull at 3,600 m), the way home, the landing and the
 shutdown; each ends `parked`, `engine_off`. The range's sites stay off.
 
-| Lesson | Time | The load (`fixed_loadout`) | The targets | Graded |
+| Lesson | Time | The load (`loadout`) | The targets | Graded |
 |--------|------|----------------------------|-------------|--------|
 | 5.1 Unguided bombs with CCIP | 09:00 | the F-16s six Mk 82 on two triple racks; the F-35I four GBU-31 with no planned target | Targets 1 to 6, retired airframes 250 m round the bull | `bomb_hits`, `dive_angle_error`, `release_height_error` |
 | 5.2 Gun strafe | 09:00 | the gun (the F-16s two tanks, the F-35I two AIM-120) | the range's strafe row | `strafe_hits`, `recovery_height` |

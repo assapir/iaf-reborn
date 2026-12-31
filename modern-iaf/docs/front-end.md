@@ -1254,6 +1254,7 @@ The Sufa's take-off, its own loadout beside a saved one, the Adir's with its bay
   same store; a move takes the pair along; the badge's count goes to both. Shift changes nothing. The pair rule stays in `loadout.rs` (`pair`), the switch passes
   it. An uneven load shows in the wings' balance ("Left wing heavier by 925 kg", amber past the limit); saved
   loadouts keep each station's store.
+- **A click** (press and release, no drag) on a callout picks it, and on a store hangs it, as Enter does.
 - **The keyboard and the joystick.** Enter on a callout picks it and puts the focus on the first store its station
   takes; the arrows move through the stores, Enter hangs the store (its mirror's too with Mirror on). An
   "Empty" / "ריק" entry heads the stores while a picked callout holds a store: Enter there takes it off. Esc leaves
@@ -1284,8 +1285,12 @@ The Sufa's take-off, its own loadout beside a saved one, the Adir's with its bay
   `Settings.arm_loadouts` for the player's flight, which the stores code loads in place of the record's pylons
   (`player_weapons.gd` `_armed`): their mass and drag through the stores weight path, the tanks' fuel, their models
   on the jet. The gun rounds, chaff and flares stay the record's.
-- **A mission that fixes the loadout** (`fixed_loadout: true` in its readable file, [data-formats.md](data-formats.md)
-  §5) shows the mission's own load (else the record's default) read-only: no drag, no Reset, no saved loadouts, nothing said about it. No training mission fixes it.
+- **Lessons.** The jet can be armed in every mission (the user, 31 December 2026: "just allow to arm the jut always"). A
+  course lesson starts with its own load (its `loadout`; a lesson without one, with the pilot's stored load). What is
+  picked on a lesson's screens is kept for that lesson only, until the game closes, and is never stored as the jet's
+  load (`flight/fly.gd` `picked_load` / `keep_load`; the PRE targets too). "+ Save this loadout" still saves a preset.
+- **A weapon lesson's weapon taken off.** Fly stays on; one warning line on the screen and the briefing names it
+  ("The lesson needs Mk 82 bomb"; [weapons.md](weapons.md) §7.1).
 - **The rules are Rust's:** `iaf_tools::loadout` (`crates/iaf-tools/src/loadout.rs`: `allowed`, `mirror`, `put`,
   `take`, `shift`, `sim_load`) behind `IafBriefing.put / take / shift / sim_load`; the weights `briefing::arming`;
   the store `pilot_log::loadout / set_loadout / saved_loadouts / save_loadout / delete_saved_loadout` behind

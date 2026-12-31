@@ -280,7 +280,7 @@ func set_aim(st: int, b: int, aim: String) -> void:
 		notice.text = fe.s("pre_refused")
 		notice.visible = true
 	else:
-		IafPilotLog.set_loadout(Settings.records_db(), Settings.pilot(), str(fe.jet_of(m).get("unit", "")), lo)
+		fe.Fly.keep_load(m, str(fe.jet_of(m).get("unit", "")), lo)
 		_load()
 	refresh.call_deferred()
 

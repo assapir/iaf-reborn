@@ -50,7 +50,6 @@
   },
   "runway": "25R",
   "loadout": {},
-  "fixed_loadout": true,
   "training": {
     "kind": "lesson",
     "end": [

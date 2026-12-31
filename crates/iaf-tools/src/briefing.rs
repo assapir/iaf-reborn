@@ -798,10 +798,12 @@ pub fn arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout) -> Value {
 /// `ground_kills`) needs that many air-to-ground stores aboard (the inventory's group "ground"), a raid (its `raid`,
 /// docs/ai.md §28) an air-to-air store (group "air"), a campaign day's strike (its `campaign.task`) one air-to-ground
 /// store; fewer adds the unmet need {weapon: null, need: "ground" or "air", store, station} (store: the inventory's
-/// first store of the group that needs nothing else) and blocks the load. Every screen and the flight call ask this one rule (weapons.md §7.1; the user, 2026-11-18: a saved load with
+/// first store of the group that needs nothing else) and blocks the load. A weapon lesson's own stores taken off are
+/// named in `lesson_needs` ([`lesson_needs`]), which blocks nothing. Every screen and the flight call ask this one rule (weapons.md §7.1; the user, 2026-11-18: a saved load with
 /// no bombs flew the range lesson).
 pub fn mission_arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout, mission: &Value) -> Value {
     let mut a = arming(unit, weapons, lo);
+    a["lesson_needs"] = json!(lesson_needs(unit, &a, mission));
     // A campaign day's strike (iaf_campaign State::mission, its `campaign.task`) needs a store for its targets.
     let strike = matches!(mission["campaign"]["task"].as_str(), Some("strike" | "sead"));
     let wants = [
@@ -830,6 +832,27 @@ pub fn mission_arming(unit: &Value, weapons: &Path, lo: &loadout::Loadout, missi
         a["blocked"] = json!(true);
     }
     a
+}
+
+/// The weapons of a weapon lesson's own load (its mission's `loadout`) that arming `a` has none of: the air-to-ground
+/// ones in the ground-attack and threat lessons, the air-to-air ones in the air-to-air lessons; the other lessons need
+/// none (a missile carried for self-defence, the tanks and the pod are not the lesson's subject; inferred). It is said,
+/// never refused: the jet can always be armed (the user, 31 Dec 2026).
+fn lesson_needs(unit: &Value, a: &Value, mission: &Value) -> Vec<Value> {
+    let group = match mission["lesson"].as_str().and_then(|l| l.split('.').next()) {
+        Some("ground_attack" | "threats") => "ground",
+        Some("air_to_air") => "air",
+        _ => return vec![],
+    };
+    let own = loadout::parse(unit, &mission["loadout"]);
+    a["inventory"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|e| e["group"] == group && e["used"].as_u64() == Some(0))
+        .filter(|e| own.values().any(|(id, _)| e["id"] == id.as_str()))
+        .map(|e| e["id"].clone())
+        .collect()
 }
 
 /// The loadout's unmet needs (modern-iaf/docs/weapons.md §7.1, `iaf_avionics::stores::unmet`): for each store on the jet

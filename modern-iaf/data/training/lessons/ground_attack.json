@@ -749,22 +749,22 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: six Mk 82 on two triple racks. Cycle the master mode to A-G ({key:54}), select the bombs ({key:65}) in CCIP ({key:226}), and MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שש פצצות Mk 82 על שני מתלים משולשים. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}) במצב הטלה CCIP ({key:226}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: six Mk 82 on two triple racks. Cycle the master mode to A-G ({key:54}), select the bombs ({key:65}) in CCIP ({key:226}), and MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שש פצצות Mk 82 על שני מתלים משולשים. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}) במצב הטלה CCIP ({key:226}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: four GBU-31. The F-35I carries no unguided bomb: it drops the GBU-31s on the CCIP cue, and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: ארבע פצצות GBU-31. ב-F-35I אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על סמן ה-CCIP; הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: four GBU-31. The F-35I carries no unguided bomb: it drops the GBU-31s on the CCIP cue, and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: ארבע פצצות GBU-31. ב-F-35I אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על סמן ה-CCIP; הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f15i"
             ],
-            "en": "The load is fixed: four GBU-31 on the conformal tanks' stations. The Ra'am carries no unguided bomb: it drops the GBU-31s on the HUD's CDIP reticle (the F-15's name for CCIP; window 20 reads GUIDED), and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), the CDIP reticle on the HUD, and MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: ארבע פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים. ברעם אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על כוונת ה-CDIP שבתע\"ל (שמו של CCIP ב-F-15; בחלון 20 כתוב GUIDED); הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}), לוודא שכוונת ה-CDIP מופיעה בתע\"ל ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: four GBU-31 on the conformal tanks' stations. The Ra'am carries no unguided bomb: it drops the GBU-31s on the HUD's CDIP reticle (the F-15's name for CCIP; window 20 reads GUIDED), and they count for this lesson's dive items. Master mode A-G ({key:54}), the bombs selected ({key:65}), the CDIP reticle on the HUD, and MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: ארבע פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים. ברעם אין פצצות לא מונחות, ולכן יש לשחרר את פצצות ה-GBU-31 על כוונת ה-CDIP שבתע\"ל (שמו של CCIP ב-F-15; בחלון 20 כתוב GUIDED); הן נספרות בסעיפי הצלילה של התרגול. יש להעביר את המצב הראשי ל-A-G ({key:54}), לבחור את הפצצות ({key:65}), לוודא שכוונת ה-CDIP מופיעה בתע\"ל ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "diagram": "dive_bomb",
@@ -1441,29 +1441,29 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
+            "en": "The lesson's load: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: two GBU-31 (planned on Targets 1 and 2) and four GBU-39 (Targets 3 to 6), all GPS: the F-35I carries no laser bomb. Select each bomb ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31 (planned on Targets 1 and 2) and four GBU-39 (Targets 3 to 6), all GPS: the F-35I carries no laser bomb. Select each bomb ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f15i"
             ],
-            "en": "The load is fixed: two GBU-31 on the conformal tanks' rear stations (GPS, planned on Targets 1 and 2) and two GBU-28 on the wing pylons (laser, for Targets 3 and 4). GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). Laser bomb: set AUTO with the auto acquisition switch aft ({key:226}), put the targeting pod's picture ({key:41}) on the target, and keep the laser ({key:44}) on until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31 on the conformal tanks' rear stations (GPS, planned on Targets 1 and 2) and two GBU-28 on the wing pylons (laser, for Targets 3 and 4). GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). Laser bomb: set AUTO with the auto acquisition switch aft ({key:226}), put the targeting pod's picture ({key:41}) on the target, and keep the laser ({key:44}) on until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "The load is fixed: three GBU-31 (GPS), on the wing pylons (planned on Targets 1 and 3) and the centreline (Target 2). The Baz carries no laser bomb. A-G master mode with the bombs: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bombs and their stations. Each bomb starts in PRE on its planned target, and the HUD shows PRE under the g; {key:207} steps to the next PRE target. The centreline's bomb leaves first, then the wings'. MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שלוש פצצות GBU-31 ‏(GPS), על עמודי הכנף (מתוכננות על מטרות 1 ו-3) ובתחנה המרכזית (מטרה 2). לבז אין פצצות לייזר. מצב A-G עם הפצצות: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצות והתחנות שלהן. כל פצצה במצב PRE על המטרה המתוכננת לה, וב-HUD מופיע PRE מתחת לעומס ה-G; {key:207} עובר למטרת ה-PRE הבאה. הפצצה שבתחנה המרכזית יוצאת ראשונה, ואחריה הפצצות שבכנפיים. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
+            "en": "The lesson's load: three GBU-31 (GPS), on the wing pylons (planned on Targets 1 and 3) and the centreline (Target 2). The Baz carries no laser bomb. A-G master mode with the bombs: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bombs and their stations. Each bomb starts in PRE on its planned target, and the HUD shows PRE under the g; {key:207} steps to the next PRE target. The centreline's bomb leaves first, then the wings'. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שלוש פצצות GBU-31 ‏(GPS), על עמודי הכנף (מתוכננות על מטרות 1 ו-3) ובתחנה המרכזית (מטרה 2). לבז אין פצצות לייזר. מצב A-G עם הפצצות: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצות והתחנות שלהן. כל פצצה במצב PRE על המטרה המתוכננת לה, וב-HUD מופיע PRE מתחת לעומס ה-G; {key:207} עובר למטרת ה-PRE הבאה. הפצצה שבתחנה המרכזית יוצאת ראשונה, ואחריה הפצצות שבכנפיים. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
           },
           {
             "diagram": "level_release",
@@ -1799,29 +1799,29 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
+            "en": "The lesson's load: two GBU-31 (GPS, planned on Targets 1 and 2), two GBU-12 (laser, for Targets 3 and 4) and the Litening pod. A GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). A laser bomb: the pod's picture ({key:41}) on the target, LASER ARM ({key:151}), and the laser ({key:44}) on from the release until the bomb hits. MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 (GPS, מתוכננות על מטרות 1 ו-2), שתי פצצות GBU-12 (לייזר, למטרות 3 ו-4) ופוד לייטנינג. פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש לכוון את תמונת הפוד ({key:41}) אל המטרה, להפעיל LASER ARM ({key:151}) ולהאיר בלייזר ({key:44}) מהשחרור עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: two GBU-31 (planned on Targets 1 and 2) and four GBU-39 (Targets 3 to 6), all GPS: the F-35I carries no laser bomb. Select each bomb ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31 (planned on Targets 1 and 2) and four GBU-39 (Targets 3 to 6), all GPS: the F-35I carries no laser bomb. Select each bomb ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 (מתוכננות על מטרות 1 ו-2) וארבע פצצות GBU-39 (מטרות 3 עד 6), כולן GPS: ב-F-35I אין פצצת לייזר. יש לבחור כל פצצה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f15i"
             ],
-            "en": "The load is fixed: two GBU-31 on the conformal tanks' rear stations (GPS, planned on Targets 1 and 2) and two GBU-28 on the wing pylons (laser, for Targets 3 and 4). GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). Laser bomb: set AUTO with the auto acquisition switch aft ({key:226}), put the targeting pod's picture ({key:41}) on the target, and keep the laser ({key:44}) on until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31 on the conformal tanks' rear stations (GPS, planned on Targets 1 and 2) and two GBU-28 on the wing pylons (laser, for Targets 3 and 4). GPS bomb: select it ({key:65}); it starts in PRE on its planned target ({key:207} steps to the next PRE target). Laser bomb: set AUTO with the auto acquisition switch aft ({key:226}), put the targeting pod's picture ({key:41}) on the target, and keep the laser ({key:44}) on until the bomb hits. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 בתחנות האחוריות שעל מכלי הדלק הצמודים (GPS, מתוכננות על מטרות 1 ו-2) ושתי פצצות GBU-28 על עמודי הכנף (לייזר, למטרות 3 ו-4). פצצת GPS: יש לבחור אותה ({key:65}); היא במצב PRE על המטרה המתוכננת לה ({key:207} עובר למטרת ה-PRE הבאה). פצצת לייזר: יש להעביר את מתג הרכישה האוטומטית לאחור ({key:226}) לבחירת AUTO, לכוון את תמונת הפוד ({key:41}) אל המטרה ולהאיר בלייזר ({key:44}) עד הפגיעה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "The load is fixed: three GBU-31 (GPS), on the wing pylons (planned on Targets 1 and 3) and the centreline (Target 2). The Baz carries no laser bomb. A-G master mode with the bombs: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bombs and their stations. Each bomb starts in PRE on its planned target, and the HUD shows PRE under the g; {key:207} steps to the next PRE target. The centreline's bomb leaves first, then the wings'. MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שלוש פצצות GBU-31 ‏(GPS), על עמודי הכנף (מתוכננות על מטרות 1 ו-3) ובתחנה המרכזית (מטרה 2). לבז אין פצצות לייזר. מצב A-G עם הפצצות: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצות והתחנות שלהן. כל פצצה במצב PRE על המטרה המתוכננת לה, וב-HUD מופיע PRE מתחת לעומס ה-G; {key:207} עובר למטרת ה-PRE הבאה. הפצצה שבתחנה המרכזית יוצאת ראשונה, ואחריה הפצצות שבכנפיים. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
+            "en": "The lesson's load: three GBU-31 (GPS), on the wing pylons (planned on Targets 1 and 3) and the centreline (Target 2). The Baz carries no laser bomb. A-G master mode with the bombs: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bombs and their stations. Each bomb starts in PRE on its planned target, and the HUD shows PRE under the g; {key:207} steps to the next PRE target. The centreline's bomb leaves first, then the wings'. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שלוש פצצות GBU-31 ‏(GPS), על עמודי הכנף (מתוכננות על מטרות 1 ו-3) ובתחנה המרכזית (מטרה 2). לבז אין פצצות לייזר. מצב A-G עם הפצצות: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצות והתחנות שלהן. כל פצצה במצב PRE על המטרה המתוכננת לה, וב-HUD מופיע PRE מתחת לעומס ה-G; {key:207} עובר למטרת ה-PRE הבאה. הפצצה שבתחנה המרכזית יוצאת ראשונה, ואחריה הפצצות שבכנפיים. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
           },
           {
             "en": "What changes at night: the goggles down before the take-off ({key:255}) in the F-16s, the helmet's night camera on ({key:254}) in the F-35I. The range is dark: the targets show in the targeting pod's picture in the F-16s and in the EOTS picture in the F-35I ({key:41}).",
@@ -2243,29 +2243,29 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: three Mk 82 for the dive passes, a GBU-31 (planned on Target 1), two GBU-12 and the Litening pod. Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
-            "he": "התצורה קבועה: שלוש פצצות Mk 82 למעברי הצלילה, פצצת GBU-31 (מתוכננת על מטרה 1), שתי פצצות GBU-12 ופוד לייטנינג. יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
+            "en": "The lesson's load: three Mk 82 for the dive passes, a GBU-31 (planned on Target 1), two GBU-12 and the Litening pod. Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range. Before the bombs go, click PAIR (OSB 8) on the SMS format so that it reads SGL: one press then releases one bomb.",
+            "he": "תצורת השיעור: שלוש פצצות Mk 82 למעברי הצלילה, פצצת GBU-31 (מתוכננת על מטרה 1), שתי פצצות GBU-12 ופוד לייטנינג. יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125}). לפני השחרור יש ללחוץ על PAIR ‏(OSB 8) בדף ה-SMS כך שיופיע SGL: כל לחיצה תשחרר פצצה אחת."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: two GBU-31 for the dive passes, on the CCIP cue, and four GBU-39 (planned on Targets 1, 2, 3 and 5). Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 למעברי הצלילה, על סמן ה-CCIP, וארבע פצצות GBU-39 (מתוכננות על מטרות 1, 2, 3 ו-5). יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31 for the dive passes, on the CCIP cue, and four GBU-39 (planned on Targets 1, 2, 3 and 5). Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 למעברי הצלילה, על סמן ה-CCIP, וארבע פצצות GBU-39 (מתוכננות על מטרות 1, 2, 3 ו-5). יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f15i"
             ],
-            "en": "The load is fixed: three GBU-31 on the conformal tanks for the dive passes, on the CDIP reticle, one GBU-31 (GPS, planned on Target 1) and two GBU-28 on the wing pylons (laser). Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: שלוש פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים למעברי הצלילה, על כוונת ה-CDIP, פצצת GBU-31 אחת (GPS, מתוכננת על מטרה 1) ושתי פצצות GBU-28 על עמודי הכנף (לייזר). יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: three GBU-31 on the conformal tanks for the dive passes, on the CDIP reticle, one GBU-31 (GPS, planned on Target 1) and two GBU-28 on the wing pylons (laser). Master mode A-G ({key:54}), MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: שלוש פצצות GBU-31 בתחנות שעל מכלי הדלק הצמודים למעברי הצלילה, על כוונת ה-CDIP, פצצת GBU-31 אחת (GPS, מתוכננת על מטרה 1) ושתי פצצות GBU-28 על עמודי הכנף (לייזר). יש להעביר את המצב הראשי ל-A-G ({key:54}) ומעל המטווח להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f15c"
             ],
-            "en": "The load is fixed: one GBU-31 on the centreline (GPS, planned on Target 1) and the gun. A-G master mode with the bomb: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bomb and its station. MASTER ARM to ARM ({key:125}) over the range.",
-            "he": "התצורה קבועה: פצצת GBU-31 אחת בתחנה המרכזית (GPS, מתוכננת על מטרה 1) והתותח. מצב A-G עם הפצצה: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצה והתחנה שלה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
+            "en": "The lesson's load: one GBU-31 on the centreline (GPS, planned on Target 1) and the gun. A-G master mode with the bomb: one press of {key:65}, or the A/G button right of the attitude indicator (a second press of {key:65} goes on to the gun). The colour display opens its ARMT page, with the bomb and its station. MASTER ARM to ARM ({key:125}) over the range.",
+            "he": "תצורת השיעור: פצצת GBU-31 אחת בתחנה המרכזית (GPS, מתוכננת על מטרה 1) והתותח. מצב A-G עם הפצצה: לחיצה אחת על {key:65}, או לחצן A/G מימין למד האופק (לחיצה נוספת על {key:65} עוברת לתותח). בתצוגה הצבעונית נפתח דף ARMT, ובו הפצצה והתחנה שלה. מעל המטווח יש להעביר את MASTER ARM ל-ARM ‏({key:125})."
           },
           {
             "diagram": "dive_bomb",

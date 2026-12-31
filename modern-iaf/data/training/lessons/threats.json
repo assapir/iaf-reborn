@@ -898,19 +898,19 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 and the tanks. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 ובידונים. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31 and the tanks. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 ובידונים. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: two GBU-31. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "תצורת השיעור: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
-            "en": "The load is fixed: two GBU-31 and four Python 5. Master mode A/G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A/G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125}).",
+            "en": "The lesson's load: two GBU-31 and four Python 5. Master mode A/G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A/G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125}).",
             "jets": [
               "f15i",
               "f15c"
@@ -1616,19 +1616,19 @@
               "f16d",
               "f16i"
             ],
-            "en": "The load is fixed: two GBU-31 and the tanks. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 ובידונים. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31 and the tanks. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 ובידונים. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
             "jets": [
               "f35i"
             ],
-            "en": "The load is fixed: two GBU-31. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
+            "en": "The lesson's load: two GBU-31. Master mode A-G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "תצורת השיעור: שתי פצצות GBU-31. יש להעביר את המצב הראשי ל-A-G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125})."
           },
           {
-            "en": "The load is fixed: two GBU-31 and four Python 5. Master mode A/G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
-            "he": "התצורה קבועה: שתי פצצות GBU-31 וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A/G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125}).",
+            "en": "The lesson's load: two GBU-31 and four Python 5. Master mode A/G ({key:54}) and a GBU-31 selected ({key:65}): it starts in PRE on steerpoint 2, Site 2. MASTER ARM to ARM ({key:125}).",
+            "he": "תצורת השיעור: שתי פצצות GBU-31 וארבעה טילי פיתון 5. יש להעביר את המצב הראשי ל-A/G ({key:54}) ולבחור GBU-31 ({key:65}): היא במצב PRE על נקודת ציון 2, אתר 2. יש להעביר את MASTER ARM ל-ARM ({key:125}).",
             "jets": [
               "f15i",
               "f15c"

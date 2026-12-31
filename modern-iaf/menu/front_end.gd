@@ -1599,20 +1599,22 @@ func station_label(a: Dictionary, st: String) -> String:
 	return s("short_cft") if label == "CFT" else label  # the conformal tanks: the store's own word
 
 
+## A weapon lesson's line when one of its own weapons is off the jet (arming `a`'s `lesson_needs`, briefing::
+## mission_arming), "" none. It never stops Fly or Save: need_text is what does.
+func lesson_text(a: Dictionary) -> String:
+	var ids: Array = a.get("lesson_needs", []) if a.get("lesson_needs") is Array else []
+	return "" if ids.is_empty() else s("need_lesson") % short_store(str(ids[0]))
+
+
 ## The mission's unit record, an absolute path (in `units_dir`).
 func _unit_file(m: Dictionary) -> String:
 	return Settings.disk_path(units_dir.path_join("%s.json" % str(m.get("start", {}).get("unit", ""))))
 
 
-## The loadout mission `m` flies with: the pilot's for its jet, "" (the mission's own, else the record's) where the
-## mission fixes it.
-func mission_loadout(m: Dictionary) -> String:
-	return "" if bool(m.get("fixed_loadout", false)) else _arm_now(m)
-
-
-## The pilot's loadout for the mission's jet now (JSON text; "": none stored, the mission's own or the record's flies).
+## The loadout picked for the mission's jet now (Fly.picked_load; JSON text; "": none, the mission's own or the
+## record's flies).
 func _arm_now(m: Dictionary) -> String:
-	return IafPilotLog.loadout(Settings.records_db(), Settings.pilot(), str(jet_of(m).get("unit", "")))
+	return Fly.picked_load(m, str(jet_of(m).get("unit", "")))
 
 
 ## "16,069": kilograms with a thousands separator.
@@ -1733,7 +1735,7 @@ func fly_mission(m: Dictionary) -> void:
 		return
 	# The one load rule (weapons.md §7.1), whichever button asked: a load that cannot fly (a laser bomb with no pod,
 	# over the maximum weight) is never flown.
-	if bool(arming(m, mission_loadout(m)).get("blocked", false)):
+	if bool(arming(m, _arm_now(m)).get("blocked", false)):
 		return
 	Music.fade()
 	if section == "campaign":
