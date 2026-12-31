@@ -28,10 +28,11 @@ SPECULAR = 0.35  # its reflectance, half a paint's: no white sky glare along the
 SHINE = 0.9  # roughness a sheet's full step of shine takes off
 RELIEF = 0.0012  # m, a sheet's full step of height
 WIDE = ("skin_37", "skin_42")  # their colour is drawn at twice the width: the nose's and the sides' print
-SAME_COAT = ("nose_door", "pylon", "skin_plain")  # parts without a texture, in the coating's own grey
+# Parts without a texture, in the coating's own grey (Material.001: the main gear's doors and the nose door's brace).
+SAME_COAT = ("nose_door", "pylon", "skin_plain", "Material.001")
 # The landing gear as on 901 parked: white legs, black tyres. (part, the material the model gives it) -> ours.
-GEAR = {"gear_white": ((0.62, 0.62, 0.60, 1), 0.5, (("LdgF", "Whitish_grey"), ("LdgF", "skin_45"), ("LdgL", "Whitish_grey"), ("LdgR", "Whitish_grey"),
-                                                    ("WheelsA", "skin_45"), ("LdgDr", "Material.001"))),
+GEAR = {"gear_white": ((0.62, 0.62, 0.60, 1), 0.5, (("LdgF", "Whitish_grey"), ("LdgF", "skin_45"), ("WheelsA", "skin_45"),
+                                                    ("LdgL", "Whitish_grey"), ("LdgR", "Whitish_grey"))),
         "tyre": ((0.012, 0.012, 0.012, 1), 0.9, (("WheelsA", "metal"), ("WheelsB", "Rubber.001"),
                                                  ("WheelsC", "Rubber.001")))}
 NOT_REAL = "Material.021"  # a bar on each side of the nose that no F-35I shows: cut out by its alpha

@@ -136,8 +136,8 @@ def side(left):
     s = Sheet(320, -7.2, 9.0, -1.3, 2.8, left)
     nose(s, left)
     # Behind the intake: the formation lights, the latched service door, the hatches along the weapon bay.
-    for y in (4.05, 3.55):
-        c = s.rrect(y - 0.2, 0.10, 0.4, 0.06, 0.004)
+    for y in (4.05, 3.55):  # airframe.json exterior_lights "formation": the lit strips lie on these
+        c = s.rrect(y, 0.10, 0.4, 0.07, 0.004)
         s.fill(c, STRIP, 0.95)
         s.line(c, 0.5, close=True)
     if left:

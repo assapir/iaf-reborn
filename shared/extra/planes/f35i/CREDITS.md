@@ -12,7 +12,7 @@
 - Skin, roundels and numbers: our own (`tools/f35i/rig.py`, `surface.py`, `skin_sheets.py`), the skin's details drawn
   after photographs on Wikimedia Commons (looked at only): the Red Flag-Nellis 23-2 photos of 901, 905 and 926 by
   William Lewis, US Air Force (public domain); "F-35I-Adir-0296", William Lewis, edited by MathKnight (CC BY-SA 4.0);
-  "IAF-F-35I-2016-12-13" by Major Ofer, Israeli Air Force (CC BY 4.0); "The Southern Lions. Squadron 116. I" and "IDF
-  Squadron 116. II" by Amit Agronov, IDF Spokesperson's Unit (CC BY-SA 3.0).
+  "IAF-F-35I-2016-12-13" by Major Ofer, Israeli Air Force (CC BY 4.0); "The Southern Lions. Squadron 116. I", IDF
+  Spokesperson's Unit, and "IDF Squadron 116. II", Amit Agronov, IDF Spokesperson's Unit (both CC BY-SA 3.0).
 - The cockpit-view model (`f35i_bc.gltf`, `tools/f35i/bc.py`) is cut from the model above (same credit); its canopy
   frame and rails are our own. The cockpit panel, display and lamps are our own (`tools/f35i/cockpit3d.py`).

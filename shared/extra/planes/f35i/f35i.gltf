@@ -767,13 +767,16 @@
 			"name":"Material.001",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.1259640008211136,
-					0.1259640008211136,
-					0.1259640008211136,
+					0.0844,
+					0.0908,
+					0.1022,
 					1
 				],
 				"metallicFactor":0,
-				"roughnessFactor":0.5
+				"roughnessFactor":0.55
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -1480,7 +1483,7 @@
 						"TEXCOORD_0":94
 					},
 					"indices":95,
-					"material":33
+					"material":7
 				},
 				{
 					"attributes":{
