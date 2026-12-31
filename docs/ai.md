@@ -687,7 +687,7 @@ model, where none of the 6-DoF cases applies. Every figure here is inferred, tun
   sweeps), 300 each, a wingman more than 60 m off its slot again within 30 s of "in position", break away | push: F-16I
   54 | 0 (a left turn 26 | 0, 300 other starts 50 | 0), F-15I 93 | 1 (63 m), F-35I 70 | 0; the nearest two jets 46.4 |
   46.4 m, F-15I 39 | 53 m, F-35I 50 | 52 m; the most load factor in the slot 5.0 | 1.7 g, and no afterburner there. A
-  lead banked past 35°, or on its way home, still has the break away: there a rejoin can drift off as before.
+  lead banked past 35°, or on its way home, still has the break away: there a rejoin can drift off.
   Tried and dropped (31 December 2026), of the same 300 starts: the wingmen's own slot law foretold in place of their
   present acceleration, 46 left their slots and two jets passed 5 m apart (the far jets do not follow it that closely);
   the push at any distance from the slot, 0–3 bad, but jets 29–30 m apart as they come off the far leg; within 300 m

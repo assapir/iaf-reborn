@@ -582,8 +582,9 @@ fn join_up_in_a_turn_round_ramon() {
 }
 
 /// Rejoins from 1.5 to 20 km behind the lead in its 30° bank turn ([`join_turn`]): in position, every wingman stays in
-/// its slot. By default starts whose wingmen left their slots again until 31 December 2026 (54 of the 300 from start
-/// 100 on); `JOIN_STARTS` sweeps that many from `JOIN_FROM`, `JOIN_TYPE` and `JOIN_BUG` (-30: a left turn) as set.
+/// its slot. By default starts whose wingmen leave their slots again with the break away in place of the push (54 of
+/// the 300 from start 100 on); `JOIN_STARTS` sweeps that many from `JOIN_FROM`, `JOIN_TYPE` and `JOIN_BUG` (-30: a left
+/// turn) as set.
 #[test]
 fn rejoins_settle_in_a_turn() {
     let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm, airbases)") };
