@@ -29,12 +29,14 @@ var _pics: Array = []  # TextureRect per display shown
 var _shown: Array = []  # this frame's displays (cockpit3d.gd exported_displays)
 var _note: Label  # the one-line notice: the map shown on no display
 var _lang := ""
-## The outside view: its camera, the flight's outside views (sides: [monitor, centre x, aspect, ...]), the game's
-## window's centre x, its clouds' layer bit (0: none, past CLOUD_LAYERS views) and the volumetric clouds node it is
-## attached to.
+## The outside view: its camera, the flight's outside views (sides: [monitor, x, y, w, h, ...]), the main view's
+## rectangle on the desktop, its clouds' layer bit (0: none, past CLOUD_LAYERS views) and the volumetric clouds node it
+## is attached to.
 var cam: Camera3D
-var sides := PackedFloat64Array()
-var main_x := 0.0
+var sides := PackedInt64Array()
+var main_rect := Rect2i()
+## This frame's IafMonitors.outside: [yaw, tilt, level, height, centre offset].
+var turned := PackedFloat64Array()
 var _cloud_bit := 0
 var _vclouds: Node
 ## The cockpit seen by this side view (cockpit_origin.gd's world through this view's eye): its viewport, camera and the
@@ -64,7 +66,13 @@ static func flat(rects: Array) -> PackedInt64Array:
 ## The flight's plan for the game's monitor `main`, read before the window spreads (IafMonitors.plan, the rule in
 ## Rust: {rows, open [[monitor, choice]], span, apart, gone}).
 static func flight_plan(main: int) -> Dictionary:
-	return IafMonitors.plan(Settings.monitor_views, main, DisplayServer.get_screen_count(), flat(screen_rects()))
+	return IafMonitors.plan(
+		Settings.monitor_views,
+		main,
+		DisplayServer.get_screen_count(),
+		flat(screen_rects()),
+		IafMonitors.separate_spaces()
+	)
 
 
 ## The windows a flight with plan `p` (flight_plan) opens: its "open", with native windows only.
@@ -123,21 +131,34 @@ static func restore(saved: Array) -> void:
 	DisplayServer.window_set_mode(saved[0] if Settings.fullscreen == saved[4] else full)
 
 
-## The outside views of `open` (the plan's): [monitor, centre x, aspect, ...] for each "outside" (IafMonitors.outside).
-static func outside_of(open: Array) -> PackedFloat64Array:
-	var out := PackedFloat64Array()
+## The outside views of `open` (the plan's): [monitor, x, y, w, h, ...] for each "outside" (IafMonitors.outside).
+static func outside_of(open: Array) -> PackedInt64Array:
+	var all := screen_rects()
+	var out := PackedInt64Array()
 	for o in open:
 		if o[1] == "outside":
-			var px := DisplayServer.screen_get_size(o[0])
-			out.append_array(
-				[o[0], DisplayServer.screen_get_position(o[0]).x + px.x / 2.0, float(px.x) / maxf(px.y, 1)]
-			)
+			out.append(o[0])
+			out.append_array(flat([all[o[0]]]))
 	return out
+
+
+## The log's line on a flight's monitors, for a report of a wrong one: every rectangle, the game's monitor `main` and
+## its window now, plan `p`, and the angles of the side views among `wins` (degrees right and up of the main view).
+static func log_line(p: Dictionary, main: int, wins: Array) -> String:
+	var angles := []
+	for w in wins:
+		if w.cam != null and w.turned.size() > 1:
+			angles.append("%d: %.0f / %.0f" % [w.monitor, rad_to_deg(w.turned[0]), rad_to_deg(w.turned[1])])
+	var win := Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size())
+	return (
+		"monitors: %s, separate Spaces %s, game on %d, window %s, windows %s, main view over %s, not over %s, side views %s"
+		% [screen_rects(), IafMonitors.separate_spaces(), main, win, p.open, p.span, p.apart, angles]
+	)
 
 
 ## Monitor `m` showing `kind` (IafMonitors.modes()); `outside` the flight's outside views (outside_of), this one's
 ## place among them.
-func _init(h: Node, m: int, kind: String, outside := PackedFloat64Array()) -> void:
+func _init(h: Node, m: int, kind: String, outside := PackedInt64Array()) -> void:
 	host = h
 	monitor = m
 	view = kind
@@ -158,10 +179,14 @@ func _init(h: Node, m: int, kind: String, outside := PackedFloat64Array()) -> vo
 	size = DisplayServer.screen_get_size(m)
 	if view == "outside":
 		sides = outside
-		main_x = DisplayServer.window_get_position().x + DisplayServer.window_get_size().x / 2.0  # after spread
+		# The game's monitor, and the others its window was spread over.
+		var at := DisplayServer.window_get_current_screen()
+		main_rect = Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size()).merge(
+			Rect2i(DisplayServer.screen_get_position(at), DisplayServer.screen_get_size(at))
+		)
 		var k := -1
 		var n := 0
-		for i in range(0, outside.size(), 3):
+		for i in range(0, outside.size(), 5):
 			if int(outside[i]) == m:
 				k = n
 			n += 1
@@ -232,25 +257,28 @@ func _process(_delta: float) -> void:
 
 
 ## The outside view each frame: the flight's current camera (the cockpit's or an outside one) turned by this
-## monitor's yaw about the head's vertical, with the same height of view, vertical offset and look down, the main
+## monitor's angles (IafMonitors.outside), with the same height of view and vertical offset, the main
 ## viewport's drawing options, and the volumetric clouds drawn for this view alone.
 func _outside() -> void:
 	var main := host.get_viewport()
 	var c := main.get_camera_3d()
 	if c == null:
 		return
-	# Turned about the head's own vertical (the camera's parent's up: the jet's, the chase view's world up) by the yaw
-	# IafMonitors.outside finds from the main view's projection and its pitch from the head's level, with the main
-	# view's height and vertical offset.
+	# IafMonitors.outside's turns, from the main view's projection and its pitch from the head's level (the camera's
+	# parent's up: the jet's, the chase view's world up): about an axis `level` from the camera's vertical, then up or
+	# down for a monitor above or below the game's.
 	var p := c.get_camera_projection()
 	var up: Vector3 = (c.get_parent().global_basis.y if c.get_parent() is Node3D else Vector3.UP).normalized()
-	var k := sqrt(maxf(0.0, 1.0 - pow((-c.global_basis.z).normalized().dot(up), 2.0)))
-	var v := IafMonitors.outside(PackedFloat64Array([p.x.x, p.y.y, p.z.x, p.z.y]), k, sides, main_x, monitor)
-	if v.size() < 3:
+	var b := c.global_basis.orthonormalized()
+	var v := IafMonitors.outside(
+		PackedFloat64Array([p.x.x, p.y.y, p.z.x, p.z.y]), (-b.z).dot(up), main_rect, sides, monitor
+	)
+	turned = v
+	if v.size() < 5:
 		return
-	var yaw := v[0]
-	cam.set_frustum(v[1] * c.near, Vector2(0, v[2] * c.near), c.near, c.far)
-	cam.global_transform = Transform3D(Basis(up, -yaw) * c.global_basis, c.global_position)
+	cam.set_frustum(v[3] * c.near, Vector2(0, v[4] * c.near), c.near, c.far)
+	var axis := b.y.rotated(b.x, -v[2])
+	cam.global_transform = Transform3D(Basis(axis, -v[0]) * b * Basis(Vector3.RIGHT, v[1]), c.global_position)
 	cam.environment = c.environment
 	cam.attributes = c.attributes
 	var all := VolumetricClouds.VIEW_LAYERS
@@ -303,7 +331,7 @@ func _cockpit(near: float, far: float, v: PackedFloat64Array) -> void:
 	if not on:
 		return
 	_ck_vp.size = size
-	_ck_cam.set_frustum(v[1] * near, Vector2(0, v[2] * near), near, far)
+	_ck_cam.set_frustum(v[3] * near, Vector2(0, v[4] * near), near, far)
 	_ck_cam.global_transform = co.eye(cam.global_transform)
 	for o in ["msaa_3d", "screen_space_aa", "use_debanding"]:
 		if _ck_vp.get(o) != co.viewport.get(o):

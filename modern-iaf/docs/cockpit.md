@@ -1781,15 +1781,21 @@ What it is (`modern-iaf/flight/monitor_window.gd`, `cockpit3d.gd exported_displa
   MFD's `press`); a click on a page (the radar's cursor) does nothing there.
 - **The side view: one camera per monitor.** Each Side view window has a camera of its own in the flight's
   world. Each frame it takes the main view's current camera (the cockpit's, or the outside view's on F2 / F10), its
-  place, its height of view and its look down at the panel, and turns about the head's own vertical (the jet's up; in
-  an outside view such as F2 the world's) by the monitor's yaw: a monitor right of the game's starts at the main view's right
-  edge, and is turned by half its own width past it; a farther one starts at that one's edge
-  (`iaf_avionics::monitors::outside`, by the monitors' places on the desktop; the widths are taken at the head's level,
-  so a view that looks down
-  still joins). So the views join at each monitor's edge, in a bank too, and each keeps its own undistorted
+  place, its height of view and its look, and turns it by the monitor's yaw
+  (`iaf_avionics::monitors::outside`, from the monitors' places on the desktop): a monitor right of the game's starts
+  at the main view's right edge, and is turned by half its own width past it; a farther one starts at that one's edge.
+  The side views turn with the main one as a fixed set of screens round the head: at every head position (down at the
+  seat, up, round to a side) each monitor keeps its own part of the view. The axis of the turn is the head's own
+  vertical (the jet's up; in an outside view such as F2 the world's) while the view looks up to 12° down or up
+  (`LEVEL_MAX`, the cockpit's look-down with the head straight), so the horizon runs level across the monitors; past
+  12° the axis pitches with the head and eases to the view's own vertical, reached at 36°. The views join at the
+  monitors' edge at that axis' level, past 36° along the whole edge (monitors of one shape), in a bank too, and each
+  keeps its own undistorted
   perspective. The main view's projection
   (`terrain_view.gd`: the cockpit's frustum with its vertical offset) is read from its camera; the outside views
-  take the same height of view and offset. In an outside view (F2, F10) the side views widen that view the same way. They take the main window's antialiasing and 3D scale too.
+  take the same height of view and offset. The nearest monitor above the game's, and the nearest below it, whose
+  centre is within the game's width carries the view on up or down from that edge; any other that shares no height
+  with the game's goes to the left or right past those beside it. In an outside view (F2, F10) the side views widen that view the same way. They take the main window's antialiasing and 3D scale too.
 - **What a side view draws.** The same scene as the main view from the same eye: the world, the jets, the effects, the
   weather and, in the cockpit view, the cockpit. The 3D cockpit is drawn in its own world about the origin and laid
   over the main view as a picture (`cockpit_origin.gd`); each side view draws that cockpit world once more through its
@@ -1809,8 +1815,12 @@ What it is (`modern-iaf/flight/monitor_window.gd`, `cockpit3d.gd exported_displa
   width (`cockpit.gd view_share`), so the cockpit and the HUD keep their size. With two monitors of the same size the
   view's centre, the HUD's with it, falls on the join between them. A monitor set to Main view must sit beside the
   game's monitor, directly or through another one set to Main view; one that does not is not covered, and its row
-  says "Main view needs this monitor beside the game's: move it or choose another." Where the system keeps a window
-  on one display (macOS with a separate Space per display, Wayland, which places windows itself), the flight finds the
+  says "Main view needs this monitor beside the game's: move it or choose another." macOS shows a
+  window on one display only while "Displays have separate Spaces" is on, its default[^mac-spaces]: then the row says
+  "macOS keeps the game on one display: turn off "Displays have separate Spaces" or choose Side view.", and a flight
+  keeps the main view on its monitor and says so (`IafMonitors.separate_spaces`). Displays that mirror each other are
+  one monitor to the game (inferred). Where another system keeps the window on one display (Wayland, which places
+  windows itself), the flight finds the
   window not spread a second after its start, gives it back as it was, and says "This system keeps the game on one
   display: the main view stays on its monitor."
 - **The keyboard stays with the jet.** No window takes the focus. No key of its own: the choice is a setting.
@@ -1821,6 +1831,9 @@ What it is (`modern-iaf/flight/monitor_window.gd`, `cockpit3d.gd exported_displa
   `monitor_window.gd` reads the monitors and makes the windows). The earlier single "Second screen"
   setting carries over: its choice on its monitor, or on the first monitor other than the game's.
 - **Its own swap chain without vsync,** so the flight never waits for another monitor's refresh.
+- **The log's line.** A second after its start a flight with a choice for another monitor writes one line that begins
+  `monitors:` (`monitor_window.gd log_line`): every monitor's rectangle, the game's monitor and window, what each
+  shows and each side view's angles (degrees right and up of the main view).
 - **When:** the flight opens the windows at its start (`sim_flight.gd`), so a change applies at the next flight; they
   close with the flight.
 - **The map is one of the jet's own displays.** In the real F-16 and F-35 the moving map is a format of the MFDs (the
@@ -1881,14 +1894,18 @@ a stronger computer.
 
 Tests: `modern-iaf/tests/test_front_end.gd` (the Monitors section: a box per monitor, a box picked shows its row,
 greyed with its why on one monitor, an unplugged one's notice, the old setting carried over, no window made),
-`modern-iaf/tests/test_monitors.gd` (the rule; the side views' yaws; a click on each jet's displays presses or taps
+`modern-iaf/tests/test_monitors.gd` (the rule; the side view's place with the head down, up and turned; a click on each jet's displays presses or taps
 through the cockpit; a side view joined to the main view's edge). Pictures: `GODOT_WINDOW_SCREENS=3 tools/godot_window.sh … -s ../modern-iaf/tests/_monitors_shot.gd`
 (three monitors: the MFDs and the map on two monitors, the map's notice in both languages, the side view on two
 monitors level and in a bank, the cockpit running on across them; two monitors: the main view across the pair, and
-the side view beside it;
+the side view beside it; `SHOT_HEADS=1`: the side views on two monitors at eleven head positions and from F2;
 `GODOT_WINDOW_SCREENS=N` gives the hidden compositor N monitors).
 
 
+[^mac-spaces]: Apple, "Change Desktop & Dock settings on Mac" (Mission Control: "Displays have separate Spaces"):
+    https://support.apple.com/guide/mac-help/mchlp1119/mac ; MacMost, "Macs With Two+ Displays: Choose
+    Windows Across Displays or Separate Spaces":
+    https://macmost.com/macs-with-two-displays-choose-windows-across-displays-or-separate-spaces.html
 [^uoaf]: UOAF codex, "RWR" (Falcon BMS community reference of the US AN/ALR-56: airborne emitters "displayed with an
     inverted V on top of them", "U" unknown and "S" search radars; "Symbology may differ on foreign F16 (IAF, EAF,
     BAF etc ...)"): https://codex.uoaf.net/oldcodex/pages/main/rwr--p746.html

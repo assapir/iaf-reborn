@@ -10,6 +10,9 @@
 # - span.png (3,840 × 1,080): the main view spread over both (the view centred on the join); its frame time against
 #   the window on one monitor, "COST span";
 # - beside_main.png, beside_m2.png: the main view on the game's monitor, the side view on the other.
+# SHOT_HEADS=1: only the side views on two monitors with the head straight, turned, down and up, zoomed, leaning, and in
+# the F2 view: head_<name>_main.png and _m<n>.png; the game's window on monitor SHOT_GAME (0 without). With one monitor
+# the two are taken as left and right of it (their windows lie over each other; the pictures are the same).
 # SHOT_PRESET=<name> applies that Graphics preset first (front-end.md §14: "everything" for the all-settings-on set).
 #   GODOT_WINDOW_SCREENS=3 tools/godot_window.sh IAF_DEFAULT_SETTINGS=1 SHOT_DIR=<dir> -- --log-file <temp> \
 #     --resolution 1920x1080 --path modern-iaf -s ../modern-iaf/tests/_monitors_shot.gd
@@ -97,11 +100,14 @@ func _start(roll: float) -> Node:
 
 
 func run() -> void:
+	win_gd = load("res://flight/monitor_window.gd")
+	if OS.get_environment("SHOT_HEADS") != "" and DisplayServer.get_name() != "headless":
+		await _heads()
+		return
 	if DisplayServer.get_name() == "headless" or DisplayServer.get_screen_count() < 2:
 		check(false, "needs a window and two or three monitors (GODOT_WINDOW_SCREENS=2 or 3)")
 		return
 	await require_data()
-	win_gd = load("res://flight/monitor_window.gd")
 	dir = OS.get_environment("SHOT_DIR")
 	DirAccess.make_dir_recursive_absolute(dir)
 	if DisplayServer.get_screen_count() == 2:
@@ -157,6 +163,73 @@ func run() -> void:
 	s.monitor_views = {}
 	tv.queue_free()
 	await frames(5)
+
+
+## The side views at the head's positions (SHOT_HEADS).
+func _heads() -> void:
+	await require_data()
+	dir = OS.get_environment("SHOT_DIR")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var tv := await _start(0.0)
+	var wins := []
+	if DisplayServer.get_screen_count() > 2:
+		var game := int(OS.get_environment("SHOT_GAME"))
+		DisplayServer.window_set_position(DisplayServer.screen_get_position(game))
+		await frames(10)
+		var views := {0: "outside", 1: "outside", 2: "outside"}
+		views.erase(DisplayServer.window_get_current_screen())
+		wins = await _open(tv, views)
+	else:
+		var at := Rect2i(DisplayServer.screen_get_position(0), DisplayServer.screen_get_size(0))
+		var sides := PackedInt64Array()
+		for k in [-1, 1]:
+			sides.append_array([k + 2, at.position.x + k * at.size.x, at.position.y, at.size.x, at.size.y])
+		for m in [1, 3]:
+			var w: Window = win_gd.new(tv, m, "outside", sides)
+			w.current_screen = 0
+			tv.addon.add_child(w)
+			w.size = root.size
+			wins.append(w)
+	var v = tv.views
+	v.type = v.FREE_LOOK
+	for h in [
+		["straight", 0, 0, 0.0],
+		["left30", -30, 0, 0.0],
+		["right60", 60, 0, 0.0],
+		["right90", 90, 0, 0.0],
+		["left120", -120, 0, 0.0],
+		["down30", 0, -30, 0.0],
+		["down60", 0, -60, 0.0],
+		["right60_down45", 60, -45, 0.0],
+		["up60", 0, 60, 0.0],
+		["zoom", 0, -30, 0.5],
+		["lean", 0, -30, 0.0],
+	]:
+		v.look_by(Vector2(deg_to_rad(h[1]), deg_to_rad(h[2])) - v.head)
+		tv.cockpit.zoom = h[3] if h[3] > 0.0 else tv.cockpit.ZOOM_MIN
+		v.lean_to = Vector3(0.06, 0.05, -0.1) if h[0] == "lean" else null
+		await _head(tv, wins, h[0])
+	v.lean_to = null
+	v.look_by(-v.head)
+	v.set_orbit(tv.rig, [300.0, 700.0, 300.0, 0.0, 0.0, 0.0], 1.0, v.CHASE, false)
+	v.orbit_pitch = deg_to_rad(50.0)
+	await _head(tv, wins, "outside")
+	for w in wins:
+		w.queue_free()
+	settings().monitor_views = {}
+	tv.queue_free()
+	await frames(5)
+
+
+func _head(tv: Node, wins: Array, name: String) -> void:
+	await fly(tv, 0.3)
+	var c := tv.get_viewport().get_camera_3d()
+	for w in wins:
+		var apart := rad_to_deg(w.cam.global_basis.z.angle_to(c.global_basis.z))
+		print("HEAD %s monitor %d: %.1f degrees from the main view" % [name, w.monitor + 1, apart])
+	await _save_all(
+		[root] + wins, ["head_%s_main" % name] + wins.map(func(w): return "head_%s_m%d" % [name, w.monitor + 1])
+	)
 
 
 ## The two wide views with two monitors: the main view across the pair (the game's window spread over two 1,920 ×

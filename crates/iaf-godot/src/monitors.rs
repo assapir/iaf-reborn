@@ -3,7 +3,7 @@
 //! GDScript reads the monitors from `DisplayServer` and makes the windows; these calls decide.
 
 use godot::prelude::*;
-use iaf_avionics::monitors::{self, Rect, Side};
+use iaf_avionics::monitors::{self, Rect};
 
 /// The views {monitor: choice} as pairs.
 fn pairs(views: &VarDictionary) -> Vec<(i64, String)> {
@@ -39,11 +39,11 @@ impl IafMonitors {
     }
 
     /// The plan (`plan`) for `views` {monitor: choice} with the game on `main` of `count` monitors, `rects` their
-    /// rectangles [x, y, w, h, ...] (empty: no side-by-side check): {rows, span, apart, gone (monitors), open
+    /// rectangles [x, y, w, h, ...] (empty: no side-by-side check), `one_display` from `separate_spaces`: {rows, span, apart, gone (monitors), open
     /// [[monitor, choice]]}.
     #[func]
-    fn plan(views: VarDictionary, main: i64, count: i64, rects: PackedInt64Array) -> VarDictionary {
-        let p = monitors::plan(&refs(&pairs(&views)), main, count, &self::rects(&rects));
+    fn plan(views: VarDictionary, main: i64, count: i64, rects: PackedInt64Array, one_display: bool) -> VarDictionary {
+        let p = monitors::plan(&refs(&pairs(&views)), main, count, &self::rects(&rects), one_display);
         let open: VarArray = p.open.iter().map(|(m, s)| varray![*m, *s].to_variant()).collect();
         vdict! {
             "rows" => &ints(&p.rows), "open" => &open, "span" => &ints(&p.span), "apart" => &ints(&p.apart),
@@ -70,30 +70,43 @@ impl IafMonitors {
         })
     }
 
-    /// Monitor `monitor`'s outside view (`outside`): the main view's projection `proj` [x.x, y.y, z.x, z.y], the
-    /// cosine of its pitch from the head's level, the flight's outside views `sides` [monitor, centre x, aspect, ...]
-    /// and the game's window's centre x. [yaw, height, centre offset] at unit depth; [] when `monitor` is not among
-    /// `sides`.
+    /// Monitor `monitor`'s outside view (`outside`): the main view's projection `proj` [x.x, y.y, z.x, z.y], the sine
+    /// of its pitch from the head's level, its rectangle on the desktop and the flight's outside views' monitors
+    /// `sides` [monitor, x, y, w, h, ...]. [yaw, tilt, level, height, centre offset], the last two at unit depth; []
+    /// when `monitor` is not among `sides`.
     #[func]
     fn outside(
         proj: PackedFloat64Array,
-        cos_pitch: f64,
-        sides: PackedFloat64Array,
-        main_x: f64,
+        sin_pitch: f64,
+        main: Rect2i,
+        sides: PackedInt64Array,
         monitor: i64,
     ) -> PackedFloat64Array {
-        let p = proj.as_slice();
-        if p.len() < 4 {
+        let &[xx, yy, zx, zy] = proj.as_slice() else {
             return PackedFloat64Array::new();
+        };
+        let (p, s) = (main.position, main.size);
+        let main = Rect { x: p.x.into(), y: p.y.into(), w: s.x.into(), h: s.y.into() };
+        let sides: Vec<_> =
+            sides.as_slice().as_chunks::<5>().0.iter().map(|&[m, x, y, w, h]| (m, Rect { x, y, w, h })).collect();
+        monitors::outside([xx, yy, zx, zy], sin_pitch, main, &sides, monitor)
+            .map_or_else(PackedFloat64Array::new, |v| {
+                [v.yaw, v.tilt, v.level, v.height, v.offset_y].into_iter().collect()
+            })
+    }
+
+    /// macOS with "Displays have separate Spaces" on (its default): a window over several displays shows on one of them
+    /// only. False on every other system.
+    #[func]
+    fn separate_spaces() -> bool {
+        #[cfg(target_os = "macos")]
+        {
+            // AppKit is loaded: Godot's own windows are its. A class method without arguments, on the main thread.
+            objc2::runtime::AnyClass::get(c"NSScreen")
+                .filter(|c| c.class_method(objc2::sel!(screensHaveSeparateSpaces)).is_some())
+                .is_some_and(|c| unsafe { objc2::msg_send![c, screensHaveSeparateSpaces] })
         }
-        let s: Vec<Side> = sides
-            .as_slice()
-            .as_chunks::<3>()
-            .0
-            .iter()
-            .map(|&[m, centre_x, aspect]| Side { monitor: m as i64, centre_x, aspect })
-            .collect();
-        monitors::outside([p[0], p[1], p[2], p[3]], cos_pitch, &s, main_x, monitor)
-            .map_or_else(PackedFloat64Array::new, |v| [v.yaw, v.height, v.offset_y].into_iter().collect())
+        #[cfg(not(target_os = "macos"))]
+        false
     }
 }

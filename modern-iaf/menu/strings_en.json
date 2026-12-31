@@ -627,6 +627,7 @@
 	"monitor_no_map": "No display shows the map: select the HSD or the TSD on a display.",
 	"monitor_gone": "Monitor %d is not connected: connect it or set it to Off.",
 	"monitor_apart": "Main view needs this monitor beside the game's: move it or choose another.",
+	"monitor_spaces": "macOS keeps the game on one display: turn off \"Displays have separate Spaces\" or choose Side view.",
 	"hot_brakes": "Ground crew: your brakes are smoking.",
 	"wheel_fire": "Ground crew: a wheel is on fire!",
 	"wheel_fire_out": "Ground crew: the wheel fire is out.",

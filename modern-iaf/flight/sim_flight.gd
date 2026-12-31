@@ -412,11 +412,13 @@ func _ready() -> void:
 	var plan := MonitorWindow.flight_plan(main)
 	var rects := MonitorWindow.span_rects(plan, main)
 	_spread = MonitorWindow.spread(rects)
-	if not rects.is_empty():
-		get_tree().create_timer(1.0).timeout.connect(_check_spread.bind(rects))
 	var open := MonitorWindow.opened(plan)
+	var wins := []
 	for o in open:
-		add_child(MonitorWindow.new(host, o[0], o[1], MonitorWindow.outside_of(open)))
+		wins.append(MonitorWindow.new(host, o[0], o[1], MonitorWindow.outside_of(open)))
+		add_child(wins[-1])
+	if not (open.is_empty() and plan.span.is_empty() and plan.apart.is_empty()):
+		get_tree().create_timer(1.0).timeout.connect(_check_monitors.bind(plan, main, rects, wins))
 
 
 ## Starts the instructor's calls of lesson `key` (a course lesson's key, "pattern.overhead") from the mission's runway;
@@ -1294,13 +1296,16 @@ func _score_failed(d: Dictionary) -> void:
 		)
 
 
-## The main view over several monitors (cockpit.md §9) a second after it spread: where the system kept the window on
-## one display, the window as it was and one line saying so.
-func _check_spread(rects: Array) -> void:
-	if not _spread.is_empty() and MonitorWindow.spread_failed(rects):
+## The other monitors (cockpit.md §9) a second after the flight's start: the log's line; where the system keeps the
+## game's window on one display, the window as it was and one line saying so.
+func _check_monitors(plan: Dictionary, main: int, rects: Array, wins: Array) -> void:
+	print(MonitorWindow.log_line(plan, main, wins))
+	var failed := not _spread.is_empty() and MonitorWindow.spread_failed(rects)
+	if failed:
 		MonitorWindow.restore(_spread)
 		_spread = []
-		push_warning("monitors: the system kept the game's window on one display; the main view stays on it")
+	if failed or (IafMonitors.separate_spaces() and not plan.apart.is_empty()):
+		push_warning("monitors: the system keeps the game's window on one display; the main view stays on it")
 		ui.subtitle(ui.s("monitor_span_failed"))
 
 

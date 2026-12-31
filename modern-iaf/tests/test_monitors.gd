@@ -27,7 +27,7 @@ func run() -> void:
 ## The rules are Rust's (iaf_avionics::monitors, its tests); here the calls through IafMonitors.
 func _rule() -> void:
 	var row := [Rect2i(0, 0, 1920, 1080), Rect2i(1920, 0, 1920, 1080), Rect2i(3840, 0, 1920, 1080)]
-	var p: Dictionary = IafMonitors.plan({0: "span", 2: "mfds", 5: "map"}, 1, 3, screen2.flat(row))
+	var p: Dictionary = IafMonitors.plan({0: "span", 2: "mfds", 5: "map"}, 1, 3, screen2.flat(row), false)
 	check(
 		(
 			Array(p.rows) == [0, 2, 5]
@@ -40,6 +40,18 @@ func _rule() -> void:
 	)
 	check(IafMonitors.spread_rect(screen2.flat([row[0], row[1]])) == Rect2i(0, 0, 3840, 1080), "rule: the spread")
 	check(IafMonitors.migrate({}, "map", -1, 0) == {1: "map"}, "rule: the old Second screen")
+	# macOS asks AppKit, whatever its setting; every other system says no.
+	var one: bool = IafMonitors.separate_spaces()
+	check(OS.get_name() == "macOS" or not one, "rule: separate Spaces on %s: %s" % [OS.get_name(), one])
+	# Two monitors' choices through the settings file.
+	var s := settings()
+	s.monitor_0 = "outside"
+	s.monitor_2 = "span"
+	var cfg: ConfigFile = s.write_config()
+	s.monitor_views = {}
+	s.read_config(cfg)
+	check(s.monitor_views == {0: "outside", 2: "span"}, "rule: the choices saved and read (%s)" % s.monitor_views)
+	s.monitor_views = {}
 
 
 ## Starts `mission` airborne in the cockpit view, with a monitor's window in `mode` added (1920 × 1080).
@@ -106,7 +118,8 @@ func _sufa() -> void:
 	# keeps the main view's look down; its view's left edge meets the main view's right edge at the horizon's height
 	# (each monitor is its own flat view, so above and below it the scale differs at the join, as in DCS's
 	# viewports); without the main view's cockpit layer, but with the cockpit drawn through its own eye.
-	var out: Window = screen2.new(tv, 0, "outside", PackedFloat64Array([0, 3000.0, 16.0 / 9.0]))
+	var out: Window = screen2.new(tv, 0, "outside", PackedInt64Array([0, 1920, 0, 1920, 1080]))
+	out.main_rect = Rect2i(0, 0, 1920, 1080)
 	tv.addon.add_child(out)
 	out.size = Vector2i(1920, 1080)
 	await frames(3)
@@ -128,6 +141,34 @@ func _sufa() -> void:
 		),
 		"sufa: the side view turned about the jet's up, beside the main view's right edge (%.5f)" % seam
 	)
+	# The same monitor above the game's, then below: joined at the main view's top and bottom edge.
+	for k in [-1, 1]:
+		out.sides = PackedInt64Array([0, 0, 1080 * k, 1920, 1080])
+		out._outside()
+		var here: Vector3 = c.project_ray_normal(Vector2(main_px.x / 2.0, main_px.y if k > 0 else 0.0))
+		var there: Vector3 = out.cam.project_ray_normal(Vector2(960.0, 0.0 if k > 0 else 1080.0))
+		check(
+			here.dot(there) > 0.99999,
+			"sufa: the view %s joins (%.5f)" % ["below" if k > 0 else "above", here.dot(there)]
+		)
+	out.sides = PackedInt64Array([0, 1920, 0, 1920, 1080])
+	out._outside()
+	# The head down at the seat, up and turned: the side view keeps its place beside the main one (never the same view).
+	var rest: float = fwd.angle_to(main_fwd)
+	tv.views.type = tv.views.FREE_LOOK
+	for h in [Vector2(0, -60), Vector2(60, -45), Vector2(-120, 0), Vector2(0, 60)]:
+		tv.views.look_by(Vector2(deg_to_rad(h.x), deg_to_rad(h.y)) - tv.views.head)
+		tv._apply_view()
+		out._outside()
+		var a2: float = out.cam.global_basis.z.angle_to(c.global_basis.z)
+		check(
+			a2 > rest - 0.05 and a2 < rest + 0.15,
+			"sufa: the head at %s: the side view %.0f° aside" % [h, rad_to_deg(a2)]
+		)
+	tv.views.look_by(-tv.views.head)
+	await frames(2)
+	var words: Dictionary = settings().telemetry_settings()
+	check(words.monitor_views is Array, "telemetry: the monitors' choices as a list of words")
 	# Behind the F-35I helmet's DAS video the main camera draws only the cockpit: the side view keeps the world.
 	var mask: int = c.cull_mask
 	c.cull_mask = screen2.VolumetricClouds.LAYER

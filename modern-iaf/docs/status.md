@@ -490,6 +490,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   displays from the textures the 3D cockpit already draws (about 0.3 ms of GPU a window on the Iris Xe, the frame 2 to 5 ms longer), worked with
   the mouse there. Side view widens the view: one camera per monitor, turned so it joins the main view's edge, the
   cockpit drawn in it too so the canopy frame runs on across the monitors, the main view unchanged (DCS World's way);
+  the side views turn with the head, so no two monitors show the same at any head position;
   it costs a second draw of the world and the cockpit. Main view spreads the game's window over
   the monitor, the view centred across them (the HUD on the join of two). Checked by
   `modern-iaf/tests/test_front_end.gd` and `modern-iaf/tests/test_monitors.gd`; pictures by

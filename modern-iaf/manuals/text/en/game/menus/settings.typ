@@ -127,7 +127,7 @@ Before the first flight the pane reads: #scr-text("frame_none")
   [#scr("monitor_mfds")], [The jet's displays, as large as the monitor allows. A click on a display works it as in the cockpit.],
   [#scr("monitor_map")], [The display that shows the moving map now. With none, one line says how to show it.],
   [#scr("monitor_outside")], [The main view carried on beyond its edge, from the same seat: the cockpit and the world outside join the main view at the monitor's edge.],
-  [#scr("monitor_span")], [A part of the main view: the game's window covers this monitor too, and the view is centred across the monitors. The monitor must sit beside the game's.],
+  [#scr("monitor_span")], [A part of the main view: the game's window covers this monitor too, and the view is centred across the monitors. The monitor must sit beside the game's. On a Mac it needs "Displays have separate Spaces" turned off in Desktop & Dock, then a new login.],
 )
 
 With one monitor there are no boxes, and a single row is greyed with the reason under its name. A monitor with a choice that is unplugged has no box; its row shows under the others and says so under its name. Set it to #scr("off") and the row goes.

@@ -2386,8 +2386,9 @@ func _pref_row(parent: Control, row: Array) -> void:
 		gone.name = "Gone"
 		gone.custom_minimum_size.x = 230
 	elif key.begins_with("monitor_") and Settings.monitor_of(key) in _monitor_plan().apart:
-		# Main view on a monitor that does not join the game's side by side: not spread over; its row says so.
-		var apart := _text(t, s("monitor_apart"), "Small")
+		# Main view on a monitor that does not join the game's side by side, or on a Mac that shows a window on one
+		# display only: not spread over; its row says so.
+		var apart := _text(t, s("monitor_spaces" if IafMonitors.separate_spaces() else "monitor_apart"), "Small")
 		apart.name = "Apart"
 		apart.custom_minimum_size.x = 230
 	# With no joystick connected the controls are the keyboard's (Joystick reads no axis): the row shows Keyboard, the
