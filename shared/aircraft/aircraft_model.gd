@@ -628,7 +628,8 @@ func _matte_nozzle() -> void:
 		for s in mi.mesh.get_surface_count() if mi.mesh != null else 0:
 			var m := mi.mesh.surface_get_material(s) as BaseMaterial3D
 			if m != null and m.resource_name == "nozzle_metal":
-				m.albedo_color = Color(0.38, 0.33, 0.3)
+				m.albedo_color = Color(0.38, 0.31, 0.27)
+				m.metallic_specular = 0.2
 				m.metallic = 0.1
 				m.roughness = 0.75
 

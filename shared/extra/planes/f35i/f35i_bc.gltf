@@ -79,14 +79,15 @@
 			"name":"Material.021",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.1887589991092682,
-					0.19891700148582458,
-					0.19321200251579285,
-					1
+					0,
+					0,
+					0,
+					0
 				],
 				"metallicFactor":0.8333330154418945,
 				"roughnessFactor":0.6860470175743103
-			}
+			},
+			"alphaMode":"MASK"
 		},
 		{
 			"doubleSided":true,
@@ -101,6 +102,9 @@
 				"metallicRoughnessTexture":{
 					"index":2
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -116,6 +120,9 @@
 				"metallicRoughnessTexture":{
 					"index":5
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -131,6 +138,9 @@
 				"metallicRoughnessTexture":{
 					"index":8
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -146,6 +156,9 @@
 				"metallicRoughnessTexture":{
 					"index":11
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -161,6 +174,9 @@
 				"metallicRoughnessTexture":{
 					"index":14
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -176,6 +192,9 @@
 				"metallicRoughnessTexture":{
 					"index":17
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -191,6 +210,9 @@
 				"metallicRoughnessTexture":{
 					"index":20
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -206,6 +228,9 @@
 				"metallicRoughnessTexture":{
 					"index":23
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -221,6 +246,9 @@
 				"metallicRoughnessTexture":{
 					"index":26
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -236,6 +264,9 @@
 				"metallicRoughnessTexture":{
 					"index":29
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -251,6 +282,9 @@
 				"metallicRoughnessTexture":{
 					"index":32
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -266,6 +300,9 @@
 				"metallicRoughnessTexture":{
 					"index":35
 				}
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -320,6 +357,9 @@
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.6000000238418579
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -332,6 +372,9 @@
 				},
 				"metallicFactor":0,
 				"roughnessFactor":0.6000000238418579
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -458,6 +501,40 @@
 				],
 				"metallicFactor":0,
 				"roughnessFactor":0.5
+			}
+		},
+		{
+			"name":"gear_white",
+			"doubleSided":true,
+			"extras":{
+				"specular":0.2
+			},
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.62,
+					0.62,
+					0.6,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
+		},
+		{
+			"name":"tyre",
+			"doubleSided":true,
+			"extras":{
+				"specular":0.2
+			},
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.012,
+					0.012,
+					0.012,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.9
 			}
 		}
 	],

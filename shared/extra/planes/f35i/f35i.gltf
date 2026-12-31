@@ -644,7 +644,7 @@
 				"index":14
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -664,7 +664,7 @@
 				"index":16
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -684,7 +684,7 @@
 				"index":18
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -704,7 +704,7 @@
 				"index":20
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -724,7 +724,7 @@
 				"index":22
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -759,7 +759,7 @@
 				"index":24
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -793,7 +793,7 @@
 				"index":26
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -813,7 +813,7 @@
 				"index":28
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -833,7 +833,7 @@
 				"index":30
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -841,13 +841,16 @@
 			"name":"nose_door",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.27000001072883606,
-					0.2849999964237213,
-					0.30000001192092896,
+					0.0844,
+					0.0908,
+					0.1022,
 					1
 				],
-				"metallicFactor":0.15000000596046448,
-				"roughnessFactor":0.75
+				"metallicFactor":0,
+				"roughnessFactor":0.55
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -937,13 +940,16 @@
 			"name":"pylon",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.3700000047683716,
-					0.38999998569488525,
-					0.4099999964237213,
+					0.0844,
+					0.0908,
+					0.1022,
 					1
 				],
-				"metallicFactor":0.15000000596046448,
-				"roughnessFactor":0.75
+				"metallicFactor":0,
+				"roughnessFactor":0.55
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -963,7 +969,7 @@
 				"index":32
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -983,7 +989,7 @@
 				"index":34
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -1029,13 +1035,16 @@
 			"name":"skin_plain",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.31450000405311584,
-					0.33149999380111694,
-					0.34850001335144043,
+					0.0844,
+					0.0908,
+					0.1022,
 					1
 				],
-				"metallicFactor":0.15000000596046448,
-				"roughnessFactor":0.550000011920929
+				"metallicFactor":0,
+				"roughnessFactor":0.55
+			},
+			"extras":{
+				"specular":0.35
 			}
 		},
 		{
@@ -1043,14 +1052,15 @@
 			"name":"Material.021",
 			"pbrMetallicRoughness":{
 				"baseColorFactor":[
-					0.1887589991092682,
-					0.19891700148582458,
-					0.19321200251579285,
-					1
+					0,
+					0,
+					0,
+					0
 				],
 				"metallicFactor":0.8333330154418945,
 				"roughnessFactor":0.6860470175743103
-			}
+			},
+			"alphaMode":"MASK"
 		},
 		{
 			"doubleSided":true,
@@ -1073,7 +1083,7 @@
 				"index":36
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -1140,7 +1150,7 @@
 				"roughnessFactor":0.6
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -1155,7 +1165,7 @@
 				"roughnessFactor":0.6
 			},
 			"extras":{
-				"specular":0.25
+				"specular":0.35
 			}
 		},
 		{
@@ -1170,6 +1180,40 @@
 				],
 				"metallicFactor":0,
 				"roughnessFactor":0.800000011920929
+			}
+		},
+		{
+			"name":"gear_white",
+			"doubleSided":true,
+			"extras":{
+				"specular":0.2
+			},
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.62,
+					0.62,
+					0.6,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
+		},
+		{
+			"name":"tyre",
+			"doubleSided":true,
+			"extras":{
+				"specular":0.2
+			},
+			"pbrMetallicRoughness":{
+				"baseColorFactor":[
+					0.012,
+					0.012,
+					0.012,
+					1
+				],
+				"metallicFactor":0,
+				"roughnessFactor":0.9
 			}
 		}
 	],
@@ -1436,7 +1480,7 @@
 						"TEXCOORD_0":94
 					},
 					"indices":95,
-					"material":7
+					"material":33
 				},
 				{
 					"attributes":{
@@ -1499,7 +1543,7 @@
 						"TEXCOORD_0":117
 					},
 					"indices":118,
-					"material":12
+					"material":34
 				},
 				{
 					"attributes":{
@@ -1517,7 +1561,7 @@
 						"TEXCOORD_0":125
 					},
 					"indices":126,
-					"material":10
+					"material":33
 				}
 			]
 		},
@@ -1531,7 +1575,7 @@
 						"TEXCOORD_0":129
 					},
 					"indices":130,
-					"material":14
+					"material":33
 				},
 				{
 					"attributes":{
@@ -1540,7 +1584,7 @@
 						"TEXCOORD_0":133
 					},
 					"indices":134,
-					"material":10
+					"material":33
 				}
 			]
 		},
@@ -1554,7 +1598,7 @@
 						"TEXCOORD_0":137
 					},
 					"indices":138,
-					"material":15
+					"material":34
 				},
 				{
 					"attributes":{
@@ -1586,7 +1630,7 @@
 						"TEXCOORD_0":149
 					},
 					"indices":150,
-					"material":14
+					"material":33
 				}
 			]
 		},
@@ -1600,7 +1644,7 @@
 						"TEXCOORD_0":153
 					},
 					"indices":154,
-					"material":15
+					"material":34
 				},
 				{
 					"attributes":{
@@ -1623,7 +1667,7 @@
 						"TEXCOORD_0":161
 					},
 					"indices":162,
-					"material":14
+					"material":33
 				},
 				{
 					"attributes":{

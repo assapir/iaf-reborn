@@ -3,6 +3,10 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The Adir's paint after photos (2026-12-31; [../../docs/f35i.md](../../docs/f35i.md) §5.1):** one even matte coating
+  from nose to tail, lighter tape along the joints and in zigzags on the back, the ladder's and the latched doors, the
+  rescue and DANGER print, the refuelling marks, white gear legs and black tyres. The number and the badge are as
+  before. Test: `modern-iaf/tests/test_real_look.gd`. Open: the squadron's fin art of today has no free source.
 - **The Baz's paint after photos (2026-12-31; [research/f15baz.md](research/f15baz.md) §6.1):** 802 wears the two greys
   in their real course, its rescue marks, canopy print, screwed panels, vents, the bare band on the intakes and the bare
   metal round the engines, with relief and shine maps. The roundel's blue on both F-15s is measured on seven jets

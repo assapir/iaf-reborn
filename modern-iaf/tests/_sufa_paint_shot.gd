@@ -2,7 +2,7 @@
 # §8.1, docs/aircraft-models.md §1.7, §5.7), each set as one of its reference photos was taken: in the air from the
 # left (421), from the right (846) and from above in a turn (407), the left and the turn again with the sun on that
 # side, parked, low at sunset, from below, from 300 m, and close-ups.
-#   SHOT_JET: f16i (default), f16d, f15i or f15c; SHOT_LOAD: its stores, {"<station>": "<weapon id>"}
+#   SHOT_JET: f16i (default), f16d, f15i, f15c or f35i; SHOT_LOAD: its stores, {"<station>": "<weapon id>"}
 #     (default: the flight's own; the Baz's EL/L-8222 with its tanks: {"0": "cft", "4": "ell-8222"}).
 #   SHOT_DIR; SHOT_SCENES: some of them, by name (SCENES); SHOT_TAG: the files' suffix.
 #   SHOT_BENCH=n: the GPU time of each scene, n medians of 60 frames, vsync off.
@@ -70,8 +70,7 @@ const SCENES := {
 	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-5.4, -1.1, 4.0], "look": [-1.2, -1.05, 1.6], "fov": 34.0},
 	"r_right":
 	{"alt": 3600.0, "heading": 140.0, "hour": 15.0, "eye": [5.4, -1.1, 4.0], "look": [1.2, -1.05, 1.6], "fov": 34.0},
-	# The Ra'am whole, with the sun on the side seen, from above ahead (250 behind a tanker), and as 201 stands in
-	# IZE-162 (left) and IZE-180 (right front); then its details from close by.
+	# The Ra'am whole: the sun on the side seen, from above ahead (250), as 201 stands in IZE-162, IZE-180; its details.
 	"i_side":
 	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-60.0, 3.0, 0.4], "look": [0.0, 0.3, 0.4], "fov": 11.3},
 	"i_right":
@@ -90,6 +89,41 @@ const SCENES := {
 	"i_d_back": {"alt": 3600.0, "heading": 200.0, "eye": [-2.5, 7.5, 1.0], "look": [0.0, 0.5, -3.4], "fov": 48.0},
 	"b_left":
 	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-6.5, -0.7, 2.4], "look": [-2.0, -0.8, 0.5], "fov": 34.0},
+	# The Adir's details, with the sun on the side seen; its back at a low angle, toward the sun and away from it.
+	"a_d_nose":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-6.5, 1.2, 7.4], "look": [-0.5, 0.25, 4.6], "fov": 34.0},
+	"a_d_intake":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-7.0, 0.6, 3.6], "look": [-1.3, 0.0, 1.0], "fov": 34.0},
+	"a_d_tail":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-9.0, 2.2, -8.8], "look": [-1.2, 0.8, -5.2], "fov": 34.0},
+	"a_d_back":
+	{"alt": 3600.0, "heading": 320.0, "hour": 15.0, "eye": [-4.0, 6.5, 5.0], "look": [-0.3, 0.4, 0.6], "fov": 46.0},
+	"a_sheen":
+	{"alt": 3600.0, "heading": 180.0, "hour": 9.0, "eye": [9.0, 3.6, -11.0], "look": [0.0, 0.4, 0.0], "fov": 40.0},
+	# As 930 (from the right), 901 (from above in a turn) and 901 again (taxiing) were photographed.
+	"a_right":
+	{"alt": 3600.0, "heading": 140.0, "hour": 15.0, "eye": [25.1, 2.7, 5.2], "look": [0.0, 0.3, 0.6], "fov": 36.0},
+	"a_turn":
+	{
+		"alt": 3600.0,
+		"heading": 320.0,
+		"roll": -34.0,
+		"hour": 13.0,
+		"eye": [-57.0, 46.0, -60.0],
+		"look": [0.0, 0.3, 0.6],
+		"fov": 9.0
+	},
+	"a_parked": {"heading": 320.0, "eye": [-34.0, -1.1, 32.0], "look": [0.0, 0.3, 0.9], "fov": 15.8},
+	"a_d_below":
+	{
+		"alt": 3600.0,
+		"heading": 320.0,
+		"roll": 60.0,
+		"hour": 15.0,
+		"eye": [-7.0, -9.0, 1.0],
+		"look": [0.0, 0.0, -0.4],
+		"fov": 60.0
+	},
 }
 ## jet -> its free flight and home.
 const FLIGHTS := {
@@ -97,6 +131,7 @@ const FLIGHTS := {
 	"f16d": ["ramat_david_free", "David"],
 	"f15i": ["hatzerim_free", "Hatzerim"],
 	"f15c": ["tel_nof_free", "TelNof"],
+	"f35i": ["nevatim_free", "Nevatim"],
 }
 
 var tv: Node
