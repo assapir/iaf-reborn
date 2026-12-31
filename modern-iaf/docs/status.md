@@ -1605,7 +1605,7 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   top from the chin station, as the flight does, under the model's right chin pylon (FlightGear's, 0.69 m right).
   Pods part 1, step B (2026-11-17): the chin stations 5R (the Litening) and 5L (the engine's 13th station, pylon J),
   the LANTIRN navigation pod (AN/AAQ-13) on the Sufa's 5L and the Pathfinder on the Barak's, carried, drawn (`lantirn.glb`
-  and `pathfinder.glb`), weighed and kept by the jettisons, on the SMS inventory under 5R (weapons.md §7.3;
+  and `pathfinder.glb`; the three pods' paint: [aircraft-models.md](../../docs/aircraft-models.md) §5.7), weighed and kept by the jettisons, on the SMS inventory under 5R (weapons.md §7.3;
   `modern-iaf/tests/test_sim_chin_pods.gd`); a load with a laser bomb and no pod is not saved as a preset, and the
   Loadout screen's line is one short line, the front end's Hebrew saying פוד. Pods part 2 (2026-11-19, weapons.md
   §7.4): the navigation pod's FLIR picture on the HUD (both F-16s: warm-up, STBY / OPER, WHOT / BHOT, gain, level,

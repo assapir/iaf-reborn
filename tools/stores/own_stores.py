@@ -176,6 +176,7 @@ def ell8222():
 # the left chin station: a plain slim cylinder, its rounded nose cut flat round one square amber window, a dark ring
 # two thirds aft and the tail tapering behind it, on a deep plain pylon swept at its front. The pylon's top follows the
 # F-16's intake as the AN/AAQ-13's does (lantirn.glb); the stations and the pylon's depth (0.20 m outboard) are inferred.
+# Then painted by store_paint.py.
 def pathfinder():
     p = Store()
     r, half = 0.1238, 0.9906

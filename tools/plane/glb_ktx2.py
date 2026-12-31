@@ -131,6 +131,8 @@ def bc7(path, name, pack=False):
     for t in doc["textures"]:
         if t.get("source") == i:
             t["extensions"] = {"KHR_texture_basisu": {"source": t.pop("source")}}
+    for key in ("extensionsUsed", "extensionsRequired"):  # Godot reads a KTX2 image only when the file names it
+        doc[key] = sorted(set(doc.get(key, [])) | {"KHR_texture_basisu"})
     write_glb(path, doc, chunks)
 
 

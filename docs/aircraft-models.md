@@ -610,12 +610,12 @@ authors and changes in `SOURCES.md` there). They show on every jet that carries 
 | MK-83L, MK-84L | MK-83 / MK-84 with the GBU-12's Paveway II kits (a GBU-16 / GBU-10 look; inferred) | 6 002, 6 050 |
 | CBU-87, CBU-97 | CBU-87 (simplified from 23 500) | 4 890 |
 | 2700LB, 2100LB (the F-16's tanks) | 370 gal, 300 gal tanks in the IAF livery's paint, greyed to the IAF tanks' grey (`PAINT_TANK`) | 2 102, 2 014 |
-| 4006LB (Modern IAF's 600 US gal tank, `weapons/sufa/f16ftk600_m.gltf`) | 600 gal tank (5.736 m by 0.830 m) at the real 6.058 m by 0.828 m, painted by `tools/stores/tank_paint.py` (as is Modern IAF's 370 gal tank, `f16ftk370.glb`; the 1998 game keeps `f16ftk.glb`) | 2 086 |
+| 4006LB (Modern IAF's 600 US gal tank, `weapons/sufa/f16ftk600_m.gltf`) | 600 gal tank (5.736 m by 0.830 m) at the real 6.058 m by 0.828 m, painted by `tools/stores/store_paint.py` (as is Modern IAF's 370 gal tank, `f16ftk370.glb`; the 1998 game keeps `f16ftk.glb`) | 2 086 |
 | 2002LB (Modern IAF's 300 US gal centreline tank, `weapons/sufa/f16ftk300_m.gltf`) | 300 gal tank at FlightGear's own size (4.515 m by 0.918 m by 0.594 m) and origin, in the tanks' grey | 2 014 |
 | ECM | AN/ALQ-131 | 1 284 |
 | FLIR | AN/AAQ-13 (LANTIRN) | 938 |
-| Litening (Modern IAF's targeting pod, `weapons/sufa/litening_m.gltf`) | AN/AAQ-28 (Litening AT) at the real 2.20 m by 0.406 m, on the FLIR pod's place | 2 059 |
-| LANTIRN navigation pod (Modern IAF's, `weapons/sufa/lantirn_m.gltf`, `lantirn.glb`) | AN/AAQ-13 at the real 1.99 m, on the FLIR pod's place | 938 |
+| Litening (Modern IAF's targeting pod, `weapons/sufa/litening_m.gltf`) | AN/AAQ-28 (Litening AT) at the real 2.20 m by 0.406 m, on the FLIR pod's place, painted by us (§5.7) | 2 059 |
+| LANTIRN navigation pod (Modern IAF's, `weapons/sufa/lantirn_m.gltf`, `lantirn.glb`) | AN/AAQ-13 at the real 1.99 m, on the FLIR pod's place, painted by us (§5.7) | 938 |
 | AIM-9X (the Sufa's, ours) | AIM-9X | 7 766 |
 | GBU-31, BLU109 (the Sufa's) | GBU-31 | 2 944 |
 | GBU-38 (the Sufa's) | GBU-54 (the laser JDAM: a GBU-38 with a laser nose) | 3 208 |
@@ -669,7 +669,7 @@ models keep FlightGear's proportions: their fins differ in span from the origina
 - LODs: Godot's runtime LODs (`ImporterMesh.generate_lods`, 2–7 levels down to a few percent); beyond
   `PlayerWeapons.STORE_LOD_M` (800 m, past the F11 weapon view's 700 m fly-by) the original model draws instead
   (`visibility_range`).
-- Textures: one 512 px JPEG per store in the glb, compressed to BC1 at the parse (`Image.compress`, the CPU encoder,
+- Textures: one 512 px JPEG per store in the glb (the F-16s' chin pods have three larger ones, §5.7), compressed to BC1 at the parse (`Image.compress`, the CPU encoder,
   ≈ 3 ms each): ≈ 3 MB of video memory for the first 16, against ≈ 23 MB uncompressed.
 - Cost (estimated, not measured): an F-16 with nine detailed stores draws ≈ 20–35 k more triangles close up, a few
   thousand at a distance (the LODs) and the original's few hundred beyond 800 m; one draw per store and texture as
@@ -702,7 +702,7 @@ IAF_DEFAULT_SETTINGS=1 godot --headless --path iaf-reborn -s ../tools/stores/bui
 ### 5.5 Open
 
 - The weapon's roll is not tracked: a near-vertical bomb turns 90° in roll (`_orient`'s up vector), as the original.
-- The stores keep FlightGear's single 512 px colour texture (no normal or roughness maps); the AIM-9D and AIM-9L show
+- The stores keep FlightGear's single 512 px colour texture (no normal or roughness maps; the chin pods have both, §5.7); the AIM-9D and AIM-9L show
   as the AIM-9M.
 - A released GBU-39 shrinks to 0.8 of its real size: the record's `scale` (`modern_weapons.gd`, for the MK-82 it
   borrows with Models Original) applies to the weapon in flight, not on the pylon.
@@ -729,7 +729,7 @@ its original's length (4.69 m, the real one 4.82 m).
 | `spice1000`, `spice2000`, `spikenlos` | SPICE kits on the Mk 83 / Mk 84 (canards, mid-body strakes on the 2000, folded wings under the 1000, tail fins); Spike NLOS with its dark dome and long pop-out wings | `spice1000`: the `SPICE1` record's (weapons.md §13), its wings folded also after the release; `spice2000`: the `SPICE2` record's (Modern IAF's F-16s on stations 3 / 7 and 4 / 6, `modern-iaf/data/db/units/f16i.json`); `spikenlos`: no record uses it (real-weapons.md §1.8); lengths inferred from photos (open) |
 
 Modern IAF's Python 4, EL/L-8222 and Pathfinder are Blender models (`tools/stores/own_stores.py`, on the parts of
-`tools/enemy_models/missiles.py`): flat colours in one small palette texture, one material each. The sizes are published
+`tools/enemy_models/missiles.py`): flat colours in one small palette texture, one material each (the Pathfinder then painted, §5.7). The sizes are published
 ([SOURCES.md](../shared/extra/models/stores/SOURCES.md)); the rest is read off photographs.
 
 | model | what it shows | open or inferred |
@@ -741,6 +741,33 @@ Modern IAF's Python 4, EL/L-8222 and Pathfinder are Blender models (`tools/store
 The GBU-32 and GBU-31(V)3 reuse the FlightGear GBU-31 (`build.gd` `k`, `girth`): the GBU-32 scaled to 3.035 m, so
 its Mk 83 nose is the Mk 84's rounder one; the GBU-31(V)3 at 3.774 m and 0.804 of its girth, so its tail kit is
 slimmer too, and it keeps the Mk 84's ogive and band (the real BLU-109 has a narrower nose).
+
+### 5.7 The chin pods' paint
+
+`tools/stores/store_paint.py` paints Modern IAF's three F-16 chin pods: `litening.glb`, `lantirn.glb` and
+`pathfinder.glb`. The shapes stay FlightGear's (the Pathfinder's is ours). The tube is drawn unrolled in metres, its two
+ends as seen from ahead and from behind, with the drawing tools of the Sufa's paint (`sufa_paint.Sheet`). Each pod has a
+colour sheet (2048 × 1024, BC7), relief and roughness (1024 × 512, BC1), about 4 MB of video memory with the mipmaps.
+The 1998 game's FLIR and ECM pods keep FlightGear's textures.
+
+| pod | paint and details | photographs |
+|---|---|---|
+| Litening | dark neutral grey, the turning head a little lighter; two rows of four bare-metal latches a side, the head's round-ended screwed cover, the ring with its catches and green tape, worn yellow support marks, a red mark and two white labels; a pale coated window and a dark blue one in screwed frames | F-16D 678 (its colour, latches and tape) and 027 (its labels); the Gripen's pod and the one on Rafael's stand (covers); US Marine Corps pods (windows, tail grille) |
+| AN/AAQ-13 | dark grey-green, the radome lighter and smoother; the amber window in its screwed frame, screw rows on the joints, the red, white and black radiation warning, black and yellow caution labels | F-16I 421 (colours, places of the marks); F-15E pods (joints, window, warning) |
+| Pathfinder | light grey; joints and screws, the amber window in its frame | none openly licensed; no lettering for that reason |
+
+The warning's headline is the only wording a photograph shows clearly; other small print is drawn as unreadable lines.
+The greys are set against the jet's own grey in the same photograph. Left out: the Rafael lettering of the maker's
+show pod, since neither jet's pod shows it. The photographs are listed in
+[SOURCES.md](../shared/extra/models/stores/SOURCES.md).
+
+```sh
+# after build.gd (litening, lantirn) or own_stores.py (pathfinder)
+python3 tools/stores/store_paint.py shared/extra/models/stores/{litening,lantirn,pathfinder}.glb
+```
+
+`modern-iaf/tests/_sufa_paint_shot.gd` shows them (scenes `p_right`, `p_right_nose`, `p_left`, `p_left_nose`; the load by
+`SHOT_LOAD`), `modern-iaf/tests/_store_pictures.gd` makes the Loadout screen's pictures again.
 
 ## 6. The detailed F-15C
 

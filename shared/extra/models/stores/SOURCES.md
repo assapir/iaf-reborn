@@ -42,14 +42,14 @@ Under `Models/` in the FlightGear F-16, unless the row names another aircraft.
 | `mk83lb.glb`, `mk84lb.glb` | MK-83L, MK-84L | the MK-83 / MK-84 above with the GBU-12's guidance and tail kits |
 | `cbu87.glb` | CBU-87, CBU-97 | `Armament/Weapons/CBU-87/CBU-87.ac`, `CBU-87.png` |
 | `f16ftk.glb` | the F-16's 2700 lb (370 gal) wing tank | `Armament/External-stores/Fueltanks/370G.ac`, `Liveries/Block40/90-0874.png`, in the tanks' grey (Changes 4) |
-| `f16ftk370.glb` | Modern IAF's 370 US gal wing tank (`tank-370`) | `Armament/External-stores/Fueltanks/370G.ac`; painted by `tools/stores/tank_paint.py` (ours, after the photos in `../f16/SOURCES.md`) |
+| `f16ftk370.glb` | Modern IAF's 370 US gal wing tank (`tank-370`) | `Armament/External-stores/Fueltanks/370G.ac`; painted by `tools/stores/store_paint.py` (ours, after the photos in `../f16/SOURCES.md`) |
 | `f16ftk600.glb` | Modern IAF's 600 US gal wing tank (`tank-600`) | `Armament/External-stores/Fueltanks/600G.ac`, `Liveries/Block40/90-0874.png`; FlightGear's 5.736 m by 0.830 m tank scaled to the real 238.5 in (6.058 m) by 32.6 in (0.828 m) of IMI's 600 gal F-16 tank (Solo Aviation, "External Fuel Drop Tanks: IMI - 600 Gallon fuel tanks", https://www.oocities.org/capecanaveral/5415/fuel.html): 5.6 % longer, 5.5 % slimmer than uniform; its fit checked on photos (looked at only): Commons "IAF-F-16I-2016-12-13.jpg" (Maj. Ofer, IAF, CC BY 4.0) and "F-16I-Sufa-803-pic02.jpg" (Zachi Evenor, CC BY 2.0); painted as the 370 gal tank |
 | `f16ftkm.glb` | the F-16's 2100 lb (300 gal) centreline tank | `Armament/External-stores/Fueltanks/300G.ac`, `Liveries/Block40/90-0874.png`, in the tanks' grey (Changes 4) |
 | `f16ftk300.glb` | Modern IAF's 300 US gal centreline tank (`tank-300`) | `Armament/External-stores/Fueltanks/300G.ac`, `Liveries/Block40/90-0874.png`; FlightGear's tank at its own size (4.515 m long, 0.918 m wide, 0.594 m high; no published size found: F-16.net's "about 12 feet long and 2½ feet wide", https://www.f-16.net/f-16-news-article1050.html, would hold about 200 US gal in this shape, so FlightGear's is kept; inferred) and origin (its attach point), unlike `f16ftkm.glb`, which is at the 1998 original's 5.296 m; in the tanks' grey (Changes 4); its fit checked on a photo (looked at only): Commons "Oferet-Yetzuka-F16I.jpg" (Yosi Yaari, CC BY-SA 3.0) |
 | `ecmpod.glb` | ECM pod | `Armament/External-stores/AN_ALQ-131/AN_ALQ-131.ac`, `AN_ALQ-131.png` |
 | `flrpod.glb` | FLIR pod | `Armament/External-stores/LANTIRN/AN-AAQ-13.ac`, `AN-AAQ-13.png` |
-| `litening.glb` | Modern IAF's Litening targeting pod | `Armament/External-stores/LITENING_AT/AN-AAQ-28.ac`, `AN-AAQ-28.png` (the Litening AT), scaled to the real 2.20 m by 0.406 m |
-| `lantirn.glb` | Modern IAF's LANTIRN navigation pod | `Armament/External-stores/LANTIRN/AN-AAQ-13.ac`, `AN-AAQ-13.png`, at the real 1.99 m |
+| `litening.glb` | Modern IAF's Litening targeting pod | `Armament/External-stores/LITENING_AT/AN-AAQ-28.ac`, `AN-AAQ-28.png` (the Litening AT), scaled to the real 2.20 m by 0.406 m; painted by us ("The chin pods' paint" below) |
+| `lantirn.glb` | Modern IAF's LANTIRN navigation pod | `Armament/External-stores/LANTIRN/AN-AAQ-13.ac`, `AN-AAQ-13.png`, at the real 1.99 m; painted by us ("The chin pods' paint" below) |
 | `aim9x.glb` | AIM-9X (ours, the F-16I Sufa's) | `Armament/Weapons/AIM-9X/AIM-9X.ac`, `AIM-9X.png` |
 | `gbu31.glb` | GBU-31, GBU-31(V)3 (the Sufa's) | `Armament/Weapons/GBU-31/GBU-31.ac`, `GBU-31.png` |
 | `gbu38.glb` | GBU-38 (the Sufa's) | `Armament/Weapons/GBU-54/GBU-54.ac`, `GBU-54.png` (the laser JDAM's look) |
@@ -160,3 +160,28 @@ mesh or texture), under the repository's licence (GPL-3.0-or-later):
   https://www.forecastinternational.com/archive/disp_pdf.cfm?DACH_RECNO=556; its shape after photographs of Taiwan's
   F-16As (not openly licensed, not shipped): F-16.net, "ROCAF F-16A block 20",
   https://www.f-16.net/g3/f-16-photos/album39/album32/aaf
+
+### The chin pods' paint
+
+The textures of `litening.glb`, `lantirn.glb` and `pathfinder.glb` are ours, drawn by `tools/stores/store_paint.py`
+(docs/aircraft-models.md §5.7): no pixel of FlightGear's textures or of a photograph is in them. Photographs looked at, on
+Wikimedia Commons:
+
+- "Deborah Lee James visit to Israel May 3 2015 (17177752590).jpg" by U.S. Embassy Tel Aviv (CC BY-SA 2.0),
+  https://commons.wikimedia.org/wiki/File:Deborah_Lee_James_visit_to_Israel_May_3_2015_(17177752590).jpg
+- "Rafael Litening Pod JAS-39C.jpg" by Boevaya mashina (CC BY-SA 4.0),
+  https://commons.wikimedia.org/wiki/File:Rafael_Litening_Pod_JAS-39C.jpg
+- "RamatDavid 020517 Barak 02.jpg" by Oren Rozen (CC BY-SA 4.0; the Barak's own pod, its labels),
+  https://commons.wikimedia.org/wiki/File:RamatDavid_020517_Barak_02.jpg
+- "Spice Bomb and Litening Pod.jpg" by rhk111 (CC BY-SA 4.0),
+  https://commons.wikimedia.org/wiki/File:Spice_Bomb_and_Litening_Pod.jpg
+- "USMC-01387.jpg" by US Marine Corps (public domain),
+  https://commons.wikimedia.org/wiki/File:USMC-01387.jpg
+- "USMC-18304.jpg" by US Marine Corps (public domain),
+  https://commons.wikimedia.org/wiki/File:USMC-18304.jpg
+- "Israeli F-16s at Red Flag.jpg" by MSgt Kevin J. Gruenwald, US Air Force (public domain),
+  https://commons.wikimedia.org/wiki/File:Israeli_F-16s_at_Red_Flag.jpg
+- "F-15E LANTIRN pod.jpg" by US Air Force (public domain),
+  https://commons.wikimedia.org/wiki/File:F-15E_LANTIRN_pod.jpg
+- "Ywsnp 1b (24176532899).jpg" by Greg Goebel (CC BY-SA 2.0),
+  https://commons.wikimedia.org/wiki/File:Ywsnp_1b_(24176532899).jpg

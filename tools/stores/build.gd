@@ -101,7 +101,7 @@ const STORES := {
 		"livery": "Liveries/Block40/90-0874.png",
 		"tint": PAINT_TANK
 	},
-	# Modern IAF's 370 US gal wing tank (tank-370): the same, then painted by tools/stores/tank_paint.py.
+	# Modern IAF's 370 US gal wing tank (tank-370): the same, then painted by tools/stores/store_paint.py.
 	"f16ftk370":
 	{
 		"orig": "f16ftk/f16ftk_m.gltf",
@@ -147,6 +147,7 @@ const STORES := {
 	# Modern IAF's Litening (the F-16s' chin pod): on the FLIR pod's original, at its real size (`len`, `girth`; the
 	# FlightGear pod is 2.241 m by 0.404 m, the Litening 2.20 m by 0.406 m: Wikipedia, "LITENING"); FlightGear's
 	# pod has no mount of its own, so its top goes on the original's top.
+	# This pod and the lantirn below are then painted by tools/stores/store_paint.py.
 	"litening":
 	{
 		"orig": "flrpod/flrpod_m.gltf",

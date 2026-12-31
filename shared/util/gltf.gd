@@ -519,7 +519,7 @@ const STORES := {
 	"r27r_m.gltf": "r27r",
 	"mig29ftk_m.gltf": "mig29ftk",
 }
-## Modern IAF's own in place of STORES': the 370 gal tank painted after photographs (tools/stores/tank_paint.py).
+## Modern IAF's own in place of STORES': the 370 gal tank painted after photographs (tools/stores/store_paint.py).
 const SIM_STORES := {"f16ftk_m.gltf": "f16ftk370"}
 
 ## The racks drawn over a station of four detailed stores (Models: Detailed; PlayerWeapons.attach_stores): the store's
