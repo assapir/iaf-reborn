@@ -218,16 +218,16 @@ const LENS: Mat = Mat { texture: "", rgba: [8, 10, 14, 255], two_sided: true };
 const LENS_QUAD: [V; 4] =
     [[-0.13, -0.183, -0.69], [0.13, -0.183, -0.69], [0.13, -0.167, -0.985], [-0.13, -0.167, -0.985]];
 
-/// The roundels: the Sufa's and the F-16D's IAF roundel (`data/f15-livery/roundel_f16.png`, cut from FlightGear's F-16
-/// livery: a white disc with a navy Star of David, as on 232), put on the skin by the detailed F-15C's painter
+/// The roundels, the Baz's too (`data/f15-livery/roundel_f15.svg`: a white disc with a Star of David in the blue
+/// measured on photos), put on the skin by the detailed F-15C's painter
 /// ([`f15::paint`]), in this frame (x right, y up, z aft; m), each mirrored onto the right half. The fuselage's:
 /// below the front cockpit, 4.12 m behind the nose tip, 2.34 m over the ground, 0.60 m across (232); the wings':
 /// above and below, 5.15 m out, ahead of the aileron, 0.62 m across, the star's points outboard (the 2016 plan view
 /// from above, a 2021 photo from below). Their centres on the skin of setup's model.
 const MARKS: &[f15::Mark] = &[
-    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.60, [-0.60, 0.37, -5.93], f15::LEFT, true),
-    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.62, [-5.15, 0.32, 3.3], f15::UP, true, true),
-    f15::mark!(include_bytes!("../data/f15-livery/roundel_f16.png"), 0.62, [-5.15, 0.20, 3.3], f15::DOWN, true, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f15.png"), 0.60, [-0.60, 0.37, -5.93], f15::LEFT, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f15.png"), 0.62, [-5.15, 0.32, 3.3], f15::UP, true, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f15.png"), 0.62, [-5.15, 0.20, 3.3], f15::DOWN, true, true),
 ];
 
 /// The atlas's size (px a side) and the margin round each chart (px).

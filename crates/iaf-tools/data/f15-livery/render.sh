@@ -4,6 +4,6 @@
 # Needs rsvg-convert (librsvg); setup itself only reads the PNGs.
 set -e
 cd "$(dirname "$0")"
-for spec in roundel:600 kills:820 name_802:470 serial_nose:290 serial_fin:680 emblem_802:130 bird:940 band_133:960; do
+for spec in roundel:600 roundel_f15:600 kills:820 name_802:470 serial_nose:290 serial_fin:680 emblem_802:130 bird:940 band_133:960; do
 	rsvg-convert -w "${spec#*:}" "${spec%%:*}.svg" -o "${spec%%:*}.png"
 done

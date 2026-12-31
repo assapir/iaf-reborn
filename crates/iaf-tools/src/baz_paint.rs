@@ -39,9 +39,9 @@ const STRIP: [u8; 3] = [186, 164, 104];
 
 /// The markings every jet wears (the frame of [`f15::Mark`]: x right, y up, z aft; m).
 pub(crate) const MARKS: &[f15::Mark] = &[
-    f15::mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.57, [-0.62, 0.42, -5.85], f15::LEFT, true),
-    f15::mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.60, [-4.95, 0.34, 3.2], f15::UP, true),
-    f15::mark!(include_bytes!("../data/f15-livery/roundel.png"), 0.60, [-4.95, 0.22, 3.2], f15::DOWN, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f15.png"), 0.57, [-0.62, 0.42, -5.85], f15::LEFT, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f15.png"), 0.60, [-4.95, 0.34, 3.2], f15::UP, true),
+    f15::mark!(include_bytes!("../data/f15-livery/roundel_f15.png"), 0.60, [-4.95, 0.22, 3.2], f15::DOWN, true),
     f15::mark!(include_bytes!("../data/baz/bird.png"), 0.93, [-1.76, 1.85, 6.805], f15::LEFT, false),
 ];
 

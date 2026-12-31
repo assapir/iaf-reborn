@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+<!-- Modern IAF's F-15s' roundel (the Ra'am's and the Baz's): roundel.svg's, its star in the blue measured on photos of
+seven jets against their own white discs (docs/f15i.md 7.1). Ours. -->
+<circle cx="500" cy="500" r="500" fill="#f2f2ee"/>
+<polygon points="500.0,105.0 842.1,697.5 157.9,697.5" fill="#0c4c78"/><polygon points="500.0,895.0 157.9,302.5 842.1,302.5" fill="#0c4c78"/>
+</svg>

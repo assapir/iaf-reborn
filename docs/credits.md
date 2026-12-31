@@ -161,9 +161,8 @@ the scenery trees' foliage from the leaf sets' colour and opacity maps (`crates/
 | Bark012 | Scenery trees: trunks | https://ambientcg.com/a/Bark012 |
 
 The F-35I's skin, roundels, numbers, cockpit panel, 3D cockpit and displays are our own, as is the F-16D's dorsal spine, and the
-detailed F-15's markings (F-15C 802: roundels, name, kill marks, numbers, the Baz bird, 133 Squadron's band; drawn
-from photos, `crates/iaf-tools/data/f15-livery/`). The Ra'am's roundel there, `roundel_f16.png`, is the FlightGear
-F-16's (its IAF livery `Liveries/Block40/90-0874.png`, GPL-2.0-or-later, the Sufa's and the F-16D's roundel).
+detailed F-15's markings (the roundels; F-15C 802's name, kill marks, numbers, the Baz bird, 133 Squadron's band; drawn
+from photos, `crates/iaf-tools/data/f15-livery/`).
 
 ## Tower runway numbers
 

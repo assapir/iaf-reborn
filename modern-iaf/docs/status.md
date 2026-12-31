@@ -411,8 +411,8 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   gear and pods, its descriptor, tail numbers and the pictures made from it (the Arming art, the front drawing, the
   Hangar's still). Our Blender exterior is gone from the game; `tools/f15i/raam.py` makes the gear, pods and points.
   FlightGear's wing is stretched to the real 13.05 m outboard of 2.2 m and its stabilators to 4.30 m; our HUD combiner
-  (`tools/f15i/hud.py`, the 3D cockpit's) sits on the glare shield. The roundels are the Sufa's
-  (`data/f15-livery/roundel_f16.png`, from FlightGear's F-16 livery, put on by the F-15C's painter), the boom's
+  (`tools/f15i/hud.py`, the 3D cockpit's) sits on the glare shield. The roundels are ours, the star in
+  the blue measured on photos (`data/f15-livery/roundel_f15.svg`, the Baz's too), the boom's
   walls under the fins carry the fins' paint down to the stabilators, and the wing pylons are grey (2026-12-17, the
   user on A192). The pods under the intakes are the F-16s' painted ones. Open: the camouflage edges sit a few centimetres off where FlightGear's shape differs
   from the F-15E's (no measured F-15E shape is public).
