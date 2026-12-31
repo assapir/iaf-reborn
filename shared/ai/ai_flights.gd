@@ -1031,10 +1031,6 @@ func _feed_rings(ai) -> void:
 	ai.set_rings(at, reach)
 
 
-## A ground target this close to one of the aim points is on that site (the S-300's parts stand within 350 m).
-const AIM_SITE_M := 1000.0
-
-
 ## Jet `n`'s pylons for its air-to-ground weapon (IafAi.set_ground_pylons).
 func _ground_weapon(ai, n: int, ent: Dictionary) -> void:
 	var u = combat.units.get(ent.key)
@@ -1078,12 +1074,11 @@ func _release(ai, n: int, ent: Dictionary, t: Dictionary) -> void:
 	u.ripple_points = []
 	if u.stations[r.x].w.has("gps"):
 		var range_node: Node = host.get_tree().get_first_node_in_group("aim_points")
-		var points: Array = range_node.aim_points() if range_node != null else []
-		var at_t: Vector3 = runtime._world_of(t)
-		if points.any(func(p): return p.distance_to(at_t) < AIM_SITE_M):
-			# Each jet starts where the one before it ends, so a few bombs a jet still cover the parts.
-			var from: int = ClassDB.class_call_static("IafAi", "aim_start", n, r.y, points.size())
-			u.ripple_points = points.slice(from) + points.slice(0, from)
+		if range_node != null:
+			var points := PackedVector3Array(range_node.aim_points())
+			u.ripple_points = Array(
+				ClassDB.class_call_static("IafAi", "aim_turns", n, r.y, runtime._world_of(t), points)
+			)
 	if combat.release(ent, aim):
 		ai.released(n, runtime.now)
 

@@ -571,6 +571,11 @@ func _fire_gun(s: Dictionary, now: float) -> void:
 		cb.fire_at(u, host.runtime.entities.get(g.key, {}), now, false, g.err)
 
 
+## The bay doors of AI jet `e` open to the radars at `now` (IafAi.bays_open), its last bay release by combat.gd.
+static func _bays(e: Dictionary, now: float) -> bool:
+	return e.has("bay_release") and ClassDB.class_call_static("IafAi", "bays_open", float(e.bay_release), now)
+
+
 ## The jets hostile to `side`, alive: the player and the AI aircraft, each with what a radar sees of it (its own
 ## `rcs` (the Eitam's, the drones'), else its definition's, the bays, the external stores; its jammer's burn-through
 ## share while it jams, docs/ai.md §15.6; its afterburner lit, for an infrared seeker, §15.8): {id, pos, vel, nose, rcs,
@@ -601,7 +606,7 @@ func jets(side: int) -> Array:
 					"vel": vel,
 					"nose": vel.normalized() if vel.length() > 1.0 else Vector3(0, 1, 0),
 					"rcs": e.get("rcs", Settings.airframe(w.jet_type if e.player else int(e.type_code)).get("rcs")),
-					"bays": w.bay_open() if e.player else rt.now < float(e.get("bays_until", 0.0)),
+					"bays": w.bay_open() if e.player else _bays(e, rt.now),
 					"stores": stores.external() if stores != null else 0,
 					"jam": w.jam_share() if e.player else float(e.get("jam", 0.0)),
 					"ab": int(st.get("afterburner", 0)) > 0,

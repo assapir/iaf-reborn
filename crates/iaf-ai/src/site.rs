@@ -18,6 +18,15 @@ use iaf_flight::airframe::Rcs;
 
 /// A jet without an `rcs` (the 1998 types, the drones): an untreated fighter at the reference size (inferred).
 pub const FIGHTER: Rcs = Rcs { front_m2: 5.0, side_m2: 25.0, rear_m2: 12.5, bays_open_m2: 0.0, store_m2: 0.5 };
+/// An AI jet's bay doors stand open to the radars this long (s) after a store has left the bay (0.47 s to open, 0.5 s to
+/// shut, a ripple).
+const BAY_OPEN_S: f64 = 2.0;
+
+/// Whether an AI jet's bay doors stand open at `now`, its last bay release at `released`.
+pub fn bays_open(released: f64, now: f64) -> bool {
+    (0.0..BAY_OPEN_S).contains(&(now - released))
+}
+
 /// The earth's radius (m) and the standard refraction's 4/3 earth radius for the radar horizon (inferred standard).
 const EARTH_R: f64 = 6_371_000.0;
 const REFRACTION: f64 = 4.0 / 3.0;

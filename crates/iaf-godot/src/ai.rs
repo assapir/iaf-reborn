@@ -299,10 +299,22 @@ impl IafAi {
         self.flight.rings(rings);
     }
 
-    /// Where jet `number`'s ripple of `count` stores starts in `points` aim points (`iaf_ai::strike::aim_start`).
+    /// The aim points of jet `number`'s ripple of `count` GPS bombs on `target` among a site's `points`, in turn; none:
+    /// every bomb on the target (`iaf_ai::strike::aim_turns`; world).
     #[func]
-    fn aim_start(number: i64, count: i64, points: i64) -> i64 {
-        strike::aim_start(number.clamp(0, 255) as u8, count.clamp(0, 255) as u32, points.max(0) as usize) as i64
+    fn aim_turns(number: i64, count: i64, target: Vector3, points: PackedVector3Array) -> PackedVector3Array {
+        let points: Vec<Vec3> = points.as_slice().iter().map(|&p| vec3(p)).collect();
+        strike::aim_turns(number.clamp(0, 255) as u8, count.clamp(0, 255) as u32, vec3(target), &points)
+            .into_iter()
+            .map(vector3)
+            .collect()
+    }
+
+    /// Whether an AI jet's bay doors stand open to the radars, its last bay release at `released`
+    /// (`iaf_ai::site::bays_open`).
+    #[func]
+    fn bays_open(released: f64, now: f64) -> bool {
+        site::bays_open(released, now)
     }
 
     /// The release of an attack from the pylons `pylons` (as `set_ground_pylons`): (the pylon, the stores of one

@@ -405,6 +405,8 @@ pub struct Order {
     pub pace: Option<f32>,
     /// The flight's lead with a wingman in its slot (`Autopilot::formation`).
     pub formation: bool,
+    /// Outside every long-range ring ([`Flight::rings`]): the way home at the cruise (`Autopilot::cruise_home`).
+    pub cruise_home: bool,
     /// The flight flies low ([`Flight::low`]): the ground collision avoidance in place of the watch-ground
     /// (`Autopilot::low`).
     pub low: bool,
@@ -444,6 +446,8 @@ pub struct Member {
     /// The current waypoint and its action (7: land).
     pub wp_index: usize,
     pub wp_action: i32,
+    /// Its route has a target (action 5): the flight is a strike.
+    pub(crate) strikes: bool,
     /// The slot (forward, right, up m) relative to the flight lead, and the distance to it, m.
     pub slot: [f32; 3],
     pub slot_error: f32,
@@ -483,7 +487,7 @@ pub struct Member {
     pub(crate) lead_low: bool,
     /// The flight lead flies its attack's run or egress: no slot to keep on it ([`strike`]).
     pub(crate) lead_striking: bool,
-    /// Fired at by a long-range site (inside its ring): low until its lead is outside every ring, or on a new order.
+    /// A strike's wingman fired at by a long-range site (inside its ring): low until its lead is outside every ring, or on a new order.
     pub(crate) low_exit: bool,
     /// The long-range ring it is inside (its centre), and whether its lead is inside one.
     pub(crate) ringed: Option<Vec3>,
@@ -843,6 +847,7 @@ impl Flight {
             home_m: (0.0, 0.0),
             wp_index: ap.wp_index,
             wp_action: 0,
+            strikes: false,
             slot: [0.0; 3],
             slot_error: 0.0,
             radar_fitted: true,
@@ -1479,6 +1484,7 @@ impl Flight {
         m.fuel_kg = s.fuel_kg;
         m.wp_index = ap.wp_index;
         m.wp_action = ap.route.get(ap.wp_index).map_or(0, |w| w.action);
+        m.strikes = ap.route.iter().any(|w| w.action == 5);
     }
 
     /// The tower's start-up clearance: the wingmen start their engines, one after the other.
@@ -1978,6 +1984,7 @@ impl Flight {
             let m = &mut self.members[i];
             (m.run_busy, m.wing_due) = (busy, wing_due);
             (m.ringed, m.lead_ringed) = (ringed, lead_ringed);
+            m.order.cruise_home = ringed.is_none();
             let t = table(m.number);
             m.slot = [t[0] - lead_slot[0], t[1] - lead_slot[1], t[2] - lead_slot[2]];
             let mut rejoin = None;
@@ -2586,9 +2593,11 @@ pub(crate) fn defend(m: &mut Member) -> Status {
         m.launch_decoy = true;
         m.order.decoy = Some(if t.ir { Decoy::Flare } else { Decoy::Chaff });
     }
-    // A wingman a long-range site fires at dives under its radar's horizon while it beams.
-    m.low_exit |= t.launch && !t.ir && m.ringed.is_some() && m.wing_due.is_none();
-    if m.low_exit {
+    // A wingman a long-range site fires at dives under its radar's horizon while it beams. A strike's wingman then leaves
+    // the ring low; a flight with no target is there to fight, so its wingman rejoins its lead once the missile is gone.
+    let dive = t.launch && !t.ir && m.ringed.is_some() && m.wing_due.is_none();
+    m.low_exit |= m.strikes && dive;
+    if m.low_exit || dive {
         (m.order.follow, m.order.low) = (Some(LOW_M_RANGE.1), true);
     }
     m.order.mode = Some(autopilot::MODE_STEER);
@@ -2638,6 +2647,7 @@ pub fn apply(o: &Order, ap: &mut Autopilot, fm: &mut Fm) {
     ap.pace = o.pace;
     ap.low = o.low;
     ap.formation = o.formation;
+    ap.cruise_home = o.cruise_home;
     if o.steer.is_some() {
         ap.steer = o.steer;
     }

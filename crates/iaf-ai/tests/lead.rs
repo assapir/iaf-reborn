@@ -390,6 +390,7 @@ fn a_test_pilots_lead_flies_a_strike_days_legs_on_its_fuel() {
         gap: 0.5,
         kmh: STRIKE_KMH,
         early: 1.0,
+        late: 0.0,
         run: (60.0, 7600.0),
     });
 }
@@ -417,8 +418,32 @@ fn the_baz_flies_its_farthest_strikes_legs_on_its_fuel() {
         gap: 0.5,
         kmh: STRIKE_KMH,
         early: 1.0,
+        late: 0.0,
         run: (60.0, 7600.0),
     });
+}
+
+/// The same with the lead half an hour late on the way home: it flies home at its cruise all the same. At the route's
+/// top speed, 300 m/s, the wingmen landed on their reserve.
+#[test]
+fn the_baz_late_on_its_way_home_saves_its_fuel() {
+    let left = strike_legs(Legs {
+        base: "TelNof",
+        ty: ("F-15C", true),
+        jets: 4,
+        far: 1618.0,
+        climb: 1600.0,
+        load: Some(BAZ_STRIKE),
+        tanks: 0.0,
+        wait: 1310.0,
+        home_tanker: true,
+        gap: 0.5,
+        kmh: STRIKE_KMH,
+        early: 1.0,
+        late: 1800.0,
+        run: (60.0, 7600.0),
+    });
+    assert!(left.iter().all(|&kg| kg > 1300.0), "{left:?}");
 }
 
 /// The Sufa's farthest strike (Ramon to the Khojir plant, 1,675 km), the same: two GBU-31(V)3, two Python 5 and two
@@ -438,6 +463,7 @@ fn the_sufa_flies_its_farthest_strikes_legs_on_its_fuel() {
         gap: 0.5,
         kmh: STRIKE_KMH,
         early: 1.0,
+        late: 0.0,
         run: (60.0, 7600.0),
     });
 }
@@ -460,6 +486,7 @@ fn the_raam_flies_its_farthest_strikes_legs_on_its_fuel() {
         gap: 0.5,
         kmh: STRIKE_KMH,
         early: 1.0,
+        late: 0.0,
         run: (60.0, 7600.0),
     });
 }
@@ -482,6 +509,7 @@ fn the_adir_flies_its_farthest_strikes_legs_on_one_refuelling() {
         gap: 0.5,
         kmh: STRIKE_KMH,
         early: 1.0,
+        late: 0.0,
         run: (60.0, 7600.0),
     });
 }
@@ -504,6 +532,7 @@ fn the_adirs_stand_off_run_flies_home_on_one_refuelling() {
         gap: 0.5,
         kmh: STRIKE_KMH,
         early: 1.0,
+        late: 0.0,
         run: (100.0, 10_500.0),
     });
 }
@@ -526,6 +555,7 @@ fn the_adirs_lead_ahead_of_its_time_keeps_its_cruise() {
         gap: 0.5,
         kmh: STRIKE_KMH,
         early: 1.3,
+        late: 0.0,
         run: (100.0, 10_500.0),
     });
 }
@@ -554,6 +584,7 @@ fn the_wingmen_join_up_from_their_take_offs_on_their_fuel() {
             gap: 15.0,
             kmh,
             early: 1.0,
+            late: 0.0,
             run: (60.0, 7600.0),
         });
     }
@@ -634,6 +665,8 @@ struct Legs<'a> {
     run: (f64, f64),
     /// The route's times past the tanker are this much longer than the planned speed's: the lead is ahead of them.
     early: f64,
+    /// The way home's planned times are this much sooner, s: the lead is late on it, as after a long refuelling.
+    late: f64,
 }
 
 /// The planned cruise speed, km/h (epic_fury.json `strike_kmh`). At 550 a loaded four-ship holds formation near its
@@ -643,10 +676,14 @@ const STRIKE_KMH: f64 = 900.0;
 /// alone at.
 const AT_TANKER_KG: f32 = 1300.0;
 
-/// The strike flown out and home: each jet refuels to full at the tanker, 650 km out, and lands with fuel left.
-fn strike_legs(l: Legs) {
-    let Legs { base, ty, far, climb, load, tanks, wait, home_tanker, gap, kmh, run, early, .. } = l;
-    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+/// The strike flown out and home: each jet refuels to full at the tanker, 650 km out, and lands with fuel left (returned,
+/// kg by jet; empty when skipped).
+fn strike_legs(l: Legs) -> Vec<f32> {
+    let Legs { base, ty, far, climb, load, tanks, wait, home_tanker, gap, kmh, run, early, late, .. } = l;
+    let Some(dir) = own() else {
+        println!("skipped: no assets/converted/own (iaf-sim fm)");
+        return vec![];
+    };
     let bases = iaf_flight::airbase::Airbase::load_all(&std::fs::read(dir.join("iaf.ibx")).unwrap());
     let field = bases.iter().find(|b| b.name == base).unwrap();
     let r = Vec3::new(field.lineup[0] as f64, field.lineup[1] as f64, field.lineup[2] as f64);
@@ -656,12 +693,12 @@ fn strike_legs(l: Legs) {
         Waypoint { x: r[0], y: r[1] + km * 1000.0, z, t, action }
     };
     // (Home over the descent point 100 km short of the base, iaf_campaign `DESCENT_KM`.)
-    let home = Waypoint { t: far * 2e3 / v, ..at(0.0, r[2] + 1500.0, 7) };
+    let home = Waypoint { t: far * 2e3 / v - late, ..at(0.0, r[2] + 1500.0, 7) };
     let route = vec![
         at(650.0, z, 0),
         at(far - run.0, r[2] + run.1, 0),
         at(far, r[2] + run.1, 5),
-        Waypoint { t: (far * 2.0 - 100.0) * 1e3 / v, ..at(100.0, z, 0) },
+        Waypoint { t: (far * 2.0 - 100.0) * 1e3 / v - late, ..at(100.0, z, 0) },
         home,
     ];
     let start = |k: f64| Vec3::new(r[0] + 1500.0 * k, r[1] + 30_000.0 - 1000.0 * gap * k, z);
@@ -697,7 +734,7 @@ fn strike_legs(l: Legs) {
             }
         }
         if done.0 && gap > 1.0 {
-            return;
+            return vec![];
         }
         if !done.1 && p.jets[0].1.wp_index > 2 {
             done.1 = true;
@@ -749,4 +786,5 @@ fn strike_legs(l: Legs) {
         let d = (fm.ap_view().pos - r).length();
         assert!(d < 5000.0, "#{} at {base}: {d:.0} m", i + 1);
     }
+    landed.iter().flatten().map(|l| l.1).collect()
 }

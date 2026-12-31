@@ -44,8 +44,9 @@ What works and what is open, by work item ([plan.md](plan.md)). Newest first.
   their guidance with the radar. The Adirs release GBU-39s from 10,500 m at their own range, one aim point each; a
   strike near a battery that can fire hears "vector, target" or "vector, home plate" at a decision point 220 km short,
   and the Adirs "vector, home plate" at 72 km. An AI flight lead turns home by itself after its release. A wingman
-  fired at inside a long-range site's ring leaves it low. A loaded jet's climb on the autopilot gives way to the speed
-  held. An AI lead ahead of its time flies no slower than its economical cruise and arrives early.
+  fired at inside a long-range site's ring dives under its radar, and on a strike leaves the ring low. A loaded jet's
+  climb on the autopilot gives way to the speed held. An AI lead ahead of its time flies no slower than its economical
+  cruise and arrives early; past its target it flies home at that cruise, late or not.
 - **The S-300 and the Tor launch straight up (2026-12-29; [../../docs/ai.md](../../docs/ai.md) §15.1,
   [../../docs/real-weapons.md](../../docs/real-weapons.md) §2.7):** the missile turns over a few hundred metres up and
   reaches a jet over the whole published range, 3–200 km and 1.5–12 km. The crew waits for the salvo's time to the

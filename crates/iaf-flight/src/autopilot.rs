@@ -719,6 +719,8 @@ struct Laws<'a> {
     real: Option<(f32, f32)>,
     /// An AI jet's route and way home on the 6-DoF ([`Autopilot`]'s en route loops): [`ApView::econ_speed`].
     econ: Option<f32>,
+    /// On its way home past its target ([`Autopilot::cruise_home`]): `econ` is its speed, late or early.
+    homeward: bool,
     /// The circuit's path law's least load factor (0: no push below 0 g; a formation lead's [`FORMATION_G`]).
     n_min: f32,
     /// The speed law's summed error (m/s, [`Landing::thr_i`]); the last speed law's lever and error; this tick's
@@ -1241,6 +1243,9 @@ impl Fly2Wp {
         // the cruise itself, a loaded formation's climb took half as long again.
         let mut climb = v;
         if let (Some(_), Some(econ)) = (l.real, l.econ) {
+            // Past its target no time is worth fuel: a lead late from the tanker flew home at 300 m/s, twice the fuel a
+            // kilometre, and its wingmen landed on their reserve.
+            v = if l.homeward { econ } else { v };
             climb = v.max(econ - CLIMB_SLACK_MS);
             v = v.max(econ);
         }
@@ -2412,6 +2417,9 @@ pub struct Autopilot {
     /// afterburner is the wingman's margin); going home it keeps its speed brake in until its landing pattern: its
     /// idle alone slows it as a wingman in close formation can follow.
     pub formation: bool,
+    /// Ours (set by `iaf_ai::apply`, the 6-DoF only): past its route's target (action 5) the jet flies its economical
+    /// cruise, late or not. Off while a site can still reach it.
+    pub cruise_home: bool,
     /// The fly-up flies, to this climb (deg) at this load factor (g); the next prediction's time.
     fly_up: bool,
     fly_up_to: (f64, f32),
@@ -2556,6 +2564,7 @@ impl Autopilot {
             follow: None,
             pace: None,
             formation: false,
+            cruise_home: false,
             fly_up: false,
             fly_up_to: (FLY_UP_DEG, FLY_UP_G),
             nose_over: false,
@@ -2850,6 +2859,8 @@ impl Autopilot {
         // (Not in its landing pattern, whose legs keep their own laws: a capped lead circled for good on its first.)
         let en_route = matches!(self.lp, Loop::Nav { .. } | Loop::GoHome { land: None, .. });
         let lead = if self.formation && en_route { FORMATION_G } else { (0.0, f32::MAX) };
+        let passed = self.route.get(..self.wp_index).unwrap_or_default();
+        let homeward = self.cruise_home && matches!(self.lp, Loop::Nav { .. }) && passed.iter().any(|w| w.action == 5);
         let mut l = Laws {
             c: &cfg,
             v: &v,
@@ -2868,6 +2879,7 @@ impl Autopilot {
                 .filter(|_| matches!(self.mode, 0 | 7 | 8 | 9 | 10 | MODE_SLOT))
                 .map(|(g, s)| (g.min(lead.1), s)),
             econ: v.econ_speed.filter(|_| en_route),
+            homeward,
             n_min: lead.0,
             thr_i: 0.0,
             thr_last: Default::default(),

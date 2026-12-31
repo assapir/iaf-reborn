@@ -218,6 +218,20 @@ pub fn aim_start(number: u8, count: u32, points: usize) -> usize {
     (number.saturating_sub(1) as usize * count as usize).checked_rem(points).unwrap_or(0)
 }
 
+/// A ground target this close (m) to one of the aim points is on that site (the S-300's parts stand within 350 m).
+const AIM_SITE_M: f64 = 1000.0;
+
+/// The aim points of jet `number`'s ripple of `count` GPS bombs on `target`, one a bomb in turn: `points`, the parts of the
+/// site the flight is sent against, from [`aim_start`]. Empty with the target on no such site: every bomb on the target.
+pub fn aim_turns(number: u8, count: u32, target: Vec3, points: &[Vec3]) -> Vec<Vec3> {
+    if !points.iter().any(|p| p.distance(target) < AIM_SITE_M) {
+        return Vec::new();
+    }
+    let mut turns = points.to_vec();
+    turns.rotate_left(aim_start(number, count, points.len()));
+    turns
+}
+
 /// The stores of one release from pylon `i`: every store of its weapon on all pylons, 1 to [`RIPPLE_MAX`].
 pub fn ripple(pylons: &[Pylon], i: usize) -> u32 {
     let id = pylons.get(i).map(|p| p.id);
@@ -457,5 +471,13 @@ mod tests {
         // Two bombs a jet on six parts: every part once; eight a jet: each jet covers all of them.
         assert_eq!([1, 2, 3, 4].map(|n| aim_start(n, 2, 6)), [0, 2, 4, 0]);
         assert_eq!((aim_start(2, 8, 6), aim_start(1, 8, 0)), (2, 0));
+        // On the site: each jet's turns start where the one before it ends. A target off it has none.
+        let parts = [0.0, 100.0, 200.0].map(|x| Vec3::new(x, 0.0, 0.0));
+        assert_eq!(aim_turns(2, 2, parts[0], &parts), [parts[2], parts[0], parts[1]]);
+        assert!(
+            aim_turns(2, 2, Vec3::new(5_000.0, 0.0, 0.0), &parts).is_empty()
+                && aim_turns(1, 2, parts[0], &[]).is_empty()
+        );
+        assert_eq!([9.0, 10.0, 11.9, 12.0].map(|t| crate::site::bays_open(10.0, t)), [false, true, true, false]);
     }
 }

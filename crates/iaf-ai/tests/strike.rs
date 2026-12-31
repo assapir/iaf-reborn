@@ -410,25 +410,49 @@ fn an_ai_lead_turns_home_after_its_stand_off_release() {
     assert!(v[1] < 0.0, "flying away");
 }
 
-/// A wingman a long-range site fires at dives low and stays low while its lead is inside the ring; the site out, it
-/// climbs back to its lead.
-#[test]
-fn a_wingman_fired_at_leaves_low_and_waits_for_its_lead() {
-    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
-    let mut w = Strike::new(&dir, "F-16I", 4, false, 9_000.0);
-    w.jets[0].1.route = vec![Waypoint { x: 0.0, y: 600_000.0, z: 9_000.0, t: 2_400.0, action: 0 }];
+/// #2 fired at for 60 s by a long-range site ahead, its lead flying on inside the ring on a route whose last waypoint has
+/// `action`; and #2's height (m) as the missile is gone.
+fn fired_at(dir: &Path, action: i32) -> (Strike, f32) {
+    let mut w = Strike::new(dir, "F-16I", 4, false, 9_000.0);
+    for (_, ap) in &mut w.jets {
+        ap.route = vec![Waypoint { x: 0.0, y: 600_000.0, z: 9_000.0, t: 2_400.0, action }];
+    }
     w.until(2.0, &|_| false);
     let site = Vec3::new(0.0, 100_000.0, 0.0);
     w.flight.rings(vec![(site, 200_000.0)]);
     let launch = Threat { pos: site, vel: Vec3::ZERO, launch: true, ir: false, ground: false };
-    for _ in 0..(30.0 / DT) as usize {
+    for _ in 0..(60.0 / DT) as usize {
         w.flight.threat(2, Some(launch));
         w.frame();
     }
     w.flight.threat(2, None);
+    let height = w.jets[1].0.state().position[2];
+    (w, height as f32)
+}
+
+/// A strike's wingman a long-range site fires at dives low and stays low while its lead is inside the ring; the site
+/// out, it climbs back to its lead.
+#[test]
+fn a_strikes_wingman_fired_at_leaves_low_and_waits_for_its_lead() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let (mut w, _) = fired_at(&dir, 5);
     w.until(150.0, &|_| false);
     let alt = |w: &Strike, i: usize| w.jets[i].0.state().position[2];
     assert!(alt(&w, 1) < 1_000.0 && alt(&w, 0) > 8_000.0 && alt(&w, 2) > 8_000.0, "#2 at {:.0} m", alt(&w, 1));
     w.flight.rings(Vec::new());
     assert!(w.until(400.0, &|w| alt(w, 1) > 8_000.0).is_some(), "#2 back up: {:.0} m", alt(&w, 1));
+}
+
+/// A flight with no target (a CAP, a Scramble) is there to fight: its wingman dives under the missile too, and with the
+/// missile gone it climbs back to its lead, still inside the ring.
+#[test]
+fn a_fighting_flights_wingman_fired_at_dives_and_comes_back_to_its_lead() {
+    let Some(dir) = own() else { return println!("skipped: no assets/converted/own (iaf-sim fm)") };
+    let (mut w, height) = fired_at(&dir, 0);
+    assert!(height < 7_000.0, "#2 dives: at {height:.0} m");
+    let back = w.until(400.0, &|w| {
+        let p = |i: usize| w.jets[i].0.state().position;
+        p(1)[2] > 8_000.0 && (p(0)[0] - p(1)[0]).hypot(p(0)[1] - p(1)[1]) < 10_000.0
+    });
+    assert!(back.is_some(), "#2 back with its lead: at {:.0} m", w.jets[1].0.state().position[2]);
 }

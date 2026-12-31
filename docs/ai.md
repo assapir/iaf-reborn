@@ -548,6 +548,9 @@ The children, in order:
    (`sixdof::flight::economy_speed`, from the model's own drag; inferred). The speed law holds a jet about 11 m/s over
    its command, so it flies at about the least. Its climb still gives way to the speed asked, or to 20 m/s under the
    cruise where that is faster. The F-35I at 10,500 m: its drag is least near 265 m/s.
+   Past its route's target (action 5) the jet flies its economical cruise whatever the planned time
+   (`Autopilot::cruise_home`), except inside the ring of a long-range site that can fire (§15.1), which it leaves at
+   the route's speed.
 4. **KeepAttitude2Pt** `5db510` until passed: bank ±45° on the bearing error, pitch = the elevation of the point; ring
    period 0.5 s (near / manoeuvring), 1.5 s (< 3708 m, clear ahead 1.9 s), 3 s (clear ahead 3.4 s).
 5. LevelWingsPitch0 (normally never reached).
@@ -1169,9 +1172,10 @@ wingman" (modern-iaf/docs/ai-plan.md F15, K15). Our wingmen and the enemy fighte
   its slot ("in position"), an enemy pair to its CAP, a based one home. The target destroyed or gone ends every attack.
 - **Leaving a long-range site low** (inferred). A wingman fired at by a radar missile inside the ring of a site whose
   radar reaches 100 km or more (`Flight::rings`; the host's, a site out of action leaves the list) beams it and dives to
-  152 m over the terrain, under the radar's horizon. It stays low while its lead is inside a ring, flying out of its own
-  and then holding (mode 10); with its lead outside, or the site out, or on a new order (rejoin), it climbs back to
-  its slot.
+  152 m over the terrain, under the radar's horizon. On a strike (its route has a target) it then stays low while its
+  lead is inside a ring, flying out of its own and then holding (mode 10); with its lead outside, or the site out, or on
+  a new order (rejoin), it climbs back to its slot. On a CAP or a Scramble it climbs back to its lead as soon as the
+  missile is gone.
 - **The calls** (IAF Hebrew from the radio-terms research; voices.json): "in" / "נכנס" at the run-in, "release" /
   "חימוש שוחרר" ("bombs away" in English) at the release, "alpha" / "אלפא" ("shack", NATO's hit) when the target is
   destroyed, by the live jet that released last on it, also after its "done", once per target (`Flight::ground_hit`,
