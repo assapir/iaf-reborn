@@ -69,11 +69,14 @@ pub struct Fit {
     /// The fins' outline on the model: the fin art and the fin's markings are placed by their share of the chord
     /// between its leading and trailing edges ([`ART_FIN`]), so they keep their place on the fin as 232 wears it.
     pub fin: Outline,
+    /// The point is on conformal tanks of their own node ([`crate::f15::TANKS_NODE`]).
+    pub tank: bool,
 }
 
 /// Measured on 232 (docs/f15i.md §7.1) and checked on the fitted FlightGear F-15. The fin: its edges fitted on setup's
 /// model between the root and the tip cap (z 0.55 to 3.15; leading edge swept 38°, the tip cap from z 3.26).
-pub const FIT: Fit = Fit { radome_y: 8.08, fin_x: 1.72, fin: Outline { le: (-4.672, -0.792), te: (-7.882, -0.042) } };
+pub const FIT: Fit =
+    Fit { radome_y: 8.08, fin_x: 1.72, fin: Outline { le: (-4.672, -0.792), te: (-7.882, -0.042) }, tank: false };
 
 /// The left fin's outline on 232's side (the photo's frame of [`FIN_ART`] and the fin's markings: 64 px/m, the nose
 /// tip at y 10.13): the leading edge through (y -4.85, z 0.58) and (-6.84, 3.36), the trailing edge at y -7.64 at the
@@ -145,7 +148,7 @@ fn labels(png: &[u8]) -> Labels {
 static TOP: LazyLock<Labels> = LazyLock::new(|| labels(include_bytes!("../data/raam/pattern_top.png")));
 /// A drawing of tools/f15i/raam_sheets.py: px a metre, its left edge's and top's place, seen from the left (its columns
 /// run aft) or not; its labels are [`TOP_STEP`] a cell.
-struct Sheet {
+pub(crate) struct Sheet {
     col: image::RgbaImage,
     relief: image::RgbImage,
     field: Labels,
@@ -156,7 +159,7 @@ struct Sheet {
 }
 
 impl Sheet {
-    fn new(col: &[u8], relief: &[u8], field: &[u8], k: f32, (u0, v1, aft): (f32, f32, bool)) -> Sheet {
+    pub(crate) fn new(col: &[u8], relief: &[u8], field: &[u8], k: f32, (u0, v1, aft): (f32, f32, bool)) -> Sheet {
         let open = |b: &[u8]| image::load_from_memory(b).expect("raam sheet");
         Sheet { col: open(col).to_rgba8(), relief: open(relief).to_rgb8(), field: labels(field), k, u0, v1, aft }
     }
@@ -194,42 +197,47 @@ impl Sheet {
     }
 
     /// The camouflage's shares at (u, v): the plan view's, then sand, tan and green.
-    fn field(&self, u: f32, v: f32) -> [f32; 4] {
+    pub(crate) fn field(&self, u: f32, v: f32) -> [f32; 4] {
         let (x, y) = self.at(u, v, 1.0 / TOP_STEP);
         soft(&self.field, y, x, 1.4, 1.6)
     }
 }
 
-macro_rules! sheet {
-    ($n:literal, $k:expr, $at:expr) => {
-        Sheet::new(
-            include_bytes!(concat!("../data/raam/sheet_", $n, ".png")),
-            include_bytes!(concat!("../data/raam/sheet_", $n, "_relief.png")),
-            include_bytes!(concat!("../data/raam/sheet_", $n, "_field.png")),
-            $k,
-            $at,
-        )
-    };
+/// The drawings of one jet, with raam_sheets.py's frames: the trunk's sides [left, right], the intakes' and conformal
+/// tanks' outer sides [left, right], the top, a fin's face.
+pub(crate) struct Sheets {
+    pub(crate) trunk: [Sheet; 2],
+    pub(crate) cowl: [Sheet; 2],
+    pub(crate) top: Sheet,
+    pub(crate) fin: Sheet,
 }
 
-/// The sheets, with raam_sheets.py's frames: the trunk's sides [left, right], the intakes' and conformal tanks' outer
-/// sides [left, right], the top, a fin's face.
-struct Sheets {
-    trunk: [Sheet; 2],
-    cowl: [Sheet; 2],
-    top: Sheet,
-    fin: Sheet,
+/// The [`Sheets`] in a folder of the crate's data.
+macro_rules! sheets {
+    ($dir:literal) => {{
+        macro_rules! sheet {
+            ($n:literal, $k:expr, $at:expr) => {
+                $crate::raam_paint::Sheet::new(
+                    include_bytes!(concat!("../data/", $dir, "/sheet_", $n, ".png")),
+                    include_bytes!(concat!("../data/", $dir, "/sheet_", $n, "_relief.png")),
+                    include_bytes!(concat!("../data/", $dir, "/sheet_", $n, "_field.png")),
+                    $k,
+                    $at,
+                )
+            };
+        }
+        let (left, right) = ((8.3, 1.25, true), (-6.5, 1.25, false));
+        $crate::raam_paint::Sheets {
+            trunk: [sheet!("left", 320.0, left), sheet!("right", 320.0, right)],
+            cowl: [sheet!("cowl_left", 320.0, left), sheet!("cowl_right", 320.0, right)],
+            top: sheet!("top", 200.0, (-6.8, 10.3, false)),
+            fin: sheet!("fin", 200.0, (-4.3, 3.45, true)),
+        }
+    }};
 }
+pub(crate) use sheets;
 
-static SHEETS: LazyLock<Sheets> = LazyLock::new(|| {
-    let (left, right) = ((8.3, 1.25, true), (-6.5, 1.25, false));
-    Sheets {
-        trunk: [sheet!("left", 320.0, left), sheet!("right", 320.0, right)],
-        cowl: [sheet!("cowl_left", 320.0, left), sheet!("cowl_right", 320.0, right)],
-        top: sheet!("top", 200.0, (TOP_X0, TOP_Y0, false)),
-        fin: sheet!("fin", 200.0, (-4.3, 3.45, true)),
-    }
-});
+static SHEETS: LazyLock<Sheets> = LazyLock::new(|| sheets!("raam"));
 
 /// The plan view's camouflage, with what the drawing of the top puts right in it.
 fn plan(row: f32, col: f32, camo: &[Rgb; 3]) -> Rgb {
@@ -240,52 +248,54 @@ fn plan(row: f32, col: f32, camo: &[Rgb; 3]) -> Rgb {
 }
 
 /// `t` from 0 at `a` to 1 at `b`, smooth.
-fn step(t: f32, a: f32, b: f32) -> f32 {
+pub(crate) fn step(t: f32, a: f32, b: f32) -> f32 {
     let t = clamp01((t - a) / (b - a));
     t * t * (3.0 - 2.0 * t)
 }
 
 /// The fins' faces, inner and outer.
-fn on_fin(p: V, n: V, fit: &Fit) -> bool {
+pub(crate) fn on_fin(p: V, n: V, fit: &Fit) -> bool {
     (p[0].abs() - fit.fin_x).abs() < 0.2 && p[2] > 0.25 && p[1] < -4.2 && n[0].abs() > 0.5
 }
 
-/// The drawing a point of the side is on (its u the y, its v the z) and how far it faces it, 0..1.
-fn side_sheet(p: V, n: V) -> Option<(&'static Sheet, f32)> {
-    let ax = p[0].abs();
-    let right = (p[0] > 0.0) as usize;
-    let out = n[0] * p[0].signum();
-    if ax > 2.25 || out < 0.35 || p[2] < -0.85 {
-        return None;
+impl Sheets {
+    /// The drawing a point of the side is on (its u the y, its v the z) and how far it faces it, 0..1.
+    pub(crate) fn side(&self, p: V, n: V) -> Option<(&Sheet, f32)> {
+        let ax = p[0].abs();
+        let right = (p[0] > 0.0) as usize;
+        let out = n[0] * p[0].signum();
+        if ax > 2.25 || out < 0.35 || p[2] < -0.85 {
+            return None;
+        }
+        // The conformal tank's shoulder slopes: the top's drawing reaches further down it.
+        if ax > 0.72 && p[1] > -2.55 && p[1] < 4.7 {
+            Some((&self.cowl[right], step(out, 0.55, 0.75)))
+        } else {
+            Some((&self.trunk[right], step(out, 0.40, 0.60)))
+        }
     }
-    // The conformal tank's shoulder slopes: the top's drawing reaches further down it.
-    if ax > 0.72 && p[1] > -2.55 && p[1] < 4.7 {
-        Some((&SHEETS.cowl[right], step(out, 0.55, 0.75)))
-    } else {
-        Some((&SHEETS.trunk[right], step(out, 0.40, 0.60)))
-    }
-}
 
-/// The small details at a point: their colour (as [`Sheet::detail`]) and relief, each drawing as far as the point faces it.
-fn details(p: V, n: V, fit: &Fit) -> ([f32; 4], [f32; 2]) {
-    if on_fin(p, n, fit) {
-        return SHEETS.fin.detail(p[1], p[2]);
+    /// The small details at a point: their colour (as [`Sheet::detail`]) and relief, each drawing as far as the point faces it.
+    pub(crate) fn details(&self, p: V, n: V, fit: &Fit) -> ([f32; 4], [f32; 2]) {
+        if on_fin(p, n, fit) {
+            return self.fin.detail(p[1], p[2]);
+        }
+        let side = self.side(p, n).filter(|_| p[1] < fit.radome_y + 0.03);
+        let w = side.map_or(0.0, |s| s.1);
+        let up = step(n[2], 0.2, 0.4) * (1.0 - w);
+        let mut out = ([0.0; 4], [0.0; 2]);
+        let mut put = |(c, r): ([f32; 4], [f32; 2]), w: f32| {
+            out.0 = std::array::from_fn(|k| out.0[k] + c[k] * w);
+            out.1 = std::array::from_fn(|k| out.1[k] + r[k] * w);
+        };
+        if let Some((s, w)) = side {
+            put(s.detail(p[1], p[2]), w);
+        }
+        if up > 0.0 {
+            put(self.top.detail(p[0], p[1]), up);
+        }
+        out
     }
-    let side = side_sheet(p, n).filter(|_| p[1] < fit.radome_y + 0.03);
-    let w = side.map_or(0.0, |s| s.1);
-    let up = step(n[2], 0.2, 0.4) * (1.0 - w);
-    let mut out = ([0.0; 4], [0.0; 2]);
-    let mut put = |(c, r): ([f32; 4], [f32; 2]), w: f32| {
-        out.0 = std::array::from_fn(|k| out.0[k] + c[k] * w);
-        out.1 = std::array::from_fn(|k| out.1[k] + r[k] * w);
-    };
-    if let Some((s, w)) = side {
-        put(s.detail(p[1], p[2]), w);
-    }
-    if up > 0.0 {
-        put(SHEETS.top.detail(p[0], p[1]), up);
-    }
-    out
 }
 
 /// The bare metal round the engines, 0..1: above behind the painted skin's last joint (the 2016 plan view), the grey of
@@ -296,14 +306,17 @@ fn burnt(p: V, n: V, fit: &Fit) -> f32 {
 
 /// The skin's height (0.5 the plain skin), roughness and metal at a point.
 pub fn surface(p: V, n: V, fit: &Fit) -> [f32; 3] {
+    finish(p, SHEETS.details(p, n, fit).1, burnt(p, n, fit), fit)
+}
+
+/// [`surface`] from the drawings' relief at the point and its share of bare metal, `m`.
+pub(crate) fn finish(p: V, [height, shine]: [f32; 2], m: f32, fit: &Fit) -> [f32; 3] {
     let slow = value_noise(p.map(|c| c / 0.6), 31) - 0.5 + 0.6 * (value_noise(p.map(|c| c / 0.2), 32) - 0.5);
     let streak = value_noise([p[0] / 0.045, p[1] / 0.7, p[2] / 0.045], 33) - 0.5;
-    let (_, [height, shine]) = details(p, n, fit);
     let mut rough = 0.58 + 0.10 * slow + 0.06 * streak - 0.8 * shine;
     if p[1] > fit.radome_y {
         rough -= 0.10;
     }
-    let m = burnt(p, n, fit);
     rough += (0.45 + 0.15 * slow - rough) * m;
     [0.5 + height, rough.clamp(0.1, 1.0), 0.03 + 0.55 * m]
 }
@@ -447,7 +460,7 @@ pub(crate) fn line(d: f32, half: f32) -> f32 {
 }
 
 /// Coverage of a rectangle's outline (a0..a1, b0..b1) in the (a, b) plane.
-pub(crate) fn box_outline(a: f32, b: f32, a0: f32, a1: f32, b0: f32, b1: f32, half: f32) -> f32 {
+fn box_outline(a: f32, b: f32, a0: f32, a1: f32, b0: f32, b1: f32, half: f32) -> f32 {
     let in_a = (a > a0 - half && a < a1 + half) as u8 as f32;
     let in_b = (b > b0 - half && b < b1 + half) as u8 as f32;
     (line(a - a0, half).max(line(a - a1, half)) * in_b).max(line(b - b0, half).max(line(b - b1, half)) * in_a)
@@ -466,7 +479,7 @@ pub(crate) struct Place {
     pub(crate) stab: bool,
 }
 
-fn panel_lines(p: V, at: &Place, fit: &Fit) -> f32 {
+pub(crate) fn panel_lines(p: V, at: &Place, fit: &Fit) -> f32 {
     let (x, y, z) = (p[0], p[1], p[2]);
     let ax = x.abs();
     let mut out: f32 = 0.0;
@@ -544,7 +557,7 @@ pub fn colour(p: V, n: V, fit: &Fit) -> Rgb {
     let rows = (TOP_Y0 - y) / TOP_STEP + warp[0] * 3.2;
     let cols = (xs - TOP_X0) / TOP_STEP + warp[1] * 3.2;
     let mut out = plan(rows, cols, &pal.camo);
-    let sheet = side_sheet(p, n);
+    let sheet = SHEETS.side(p, n);
     let cowl = ax > 0.72;
     let [sand, tan, green] = pal.camo;
     if let Some((s, w)) = sheet {
@@ -598,18 +611,24 @@ pub fn colour(p: V, n: V, fit: &Fit) -> Rgb {
     let bands = value_noise([0.0, y / 0.05, 0.0], 42) - 0.5 + 0.6 * (value_noise(p.map(|c| c / 0.25), 41) - 0.5);
     let bare = pal.burnt.map(|c| c * (1.0 + 0.5 * bands) * (1.0 - 0.45 * clamp01((-6.3 - y) / 0.7)));
     out = lerp(out, bare, burnt(p, n, fit));
-    let (c, _) = details(p, n, fit);
-    if c[3] > 0.001 {
-        let paint = [0, 1, 2].map(|k| srgb_lin(c[k] / c[3]));
-        out = lerp(out, paint, c[3].min(1.0));
-    }
+    out = over(out, SHEETS.details(p, n, fit).0);
     // Underneath no photograph shows the joints: the inferred ones.
     let lines = if n[2] < -0.5 { panel_lines(p, &at, fit) } else { 0.0 };
-    // The paint's grain: without it the game's BC1 blocks show their colour steps as pink and green patches.
-    let grain = 1.0
-        + 0.05 * (value_noise(p.map(|c| c / 0.035), 76) - 0.5)
-        + 0.06 * (value_noise(p.map(|c| c / 0.012), 77) - 0.5);
+    let grain = grain(p);
     weather(p, n, out.map(|c| c * grain), lines)
+}
+
+/// The drawings' colour `c` ([`Sheets::details`]) over the paint.
+pub(crate) fn over(out: Rgb, c: [f32; 4]) -> Rgb {
+    if c[3] <= 0.001 {
+        return out;
+    }
+    lerp(out, [0, 1, 2].map(|k| srgb_lin(c[k] / c[3])), c[3].min(1.0))
+}
+
+/// The paint's grain: without it the game's BC1 blocks show their colour steps as pink and green patches.
+pub(crate) fn grain(p: V) -> f32 {
+    1.0 + 0.05 * (value_noise(p.map(|c| c / 0.035), 76) - 0.5) + 0.06 * (value_noise(p.map(|c| c / 0.012), 77) - 0.5)
 }
 
 /// How far behind the intake's raked lip (m, square to its plane) a point of this frame lies: the lip runs from y 4.12
@@ -639,13 +658,8 @@ fn intake_light(p: V, n: V) -> f32 {
 
 /// The paint as 232 shows it after years of desert sun: panels of slightly different shade, a mottled fade, bleached
 /// on the upper faces, grime in streaks running aft, soot behind the gun and on the aft fuselage round the nozzles,
-/// and the panel lines as dark grooves.
-pub(crate) fn wear(p: V, n: V, out: Rgb, at: &Place, fit: &Fit) -> Rgb {
-    weather(p, n, out, panel_lines(p, at, fit))
-}
-
-/// [`wear`] with the panel lines' share given.
-fn weather(p: V, n: V, mut out: Rgb, lines: f32) -> Rgb {
+/// and the panel lines (`lines`, their share) as dark grooves.
+pub(crate) fn weather(p: V, n: V, mut out: Rgb, lines: f32) -> Rgb {
     let (x, y, z) = (p[0], p[1], p[2]);
     let ax = x.abs();
     // Each panel its own shade (±3 %): a cell between the frames, the ribs and the side joints.

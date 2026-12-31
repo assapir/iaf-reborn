@@ -3,6 +3,11 @@
 What works and what is open, by work item ([plan.md](plan.md)). Newest first.
 
 ## Works
+- **The Baz's paint after photos (2026-12-31; [research/f15baz.md](research/f15baz.md) §6.1):** 802 wears the two greys
+  in their real course, its rescue marks, canopy print, screwed panels, vents, the bare band on the intakes and the bare
+  metal round the engines, with relief and shine maps. The roundel's blue on both F-15s is measured on seven jets
+  ([../../docs/f15i.md](../../docs/f15i.md) §7.1). Tests: `cargo test -p iaf-tools baz`,
+  `modern-iaf/tests/test_baz_model.gd`. Open: the conformal tanks' print, 802's right side up close.
 - **The Barak's paint and the jets' pods after photos (2026-12-31;
   [../../docs/aircraft-models.md](../../docs/aircraft-models.md) §1.7, §5.7):** the F-16D wears 034's camouflage, its
   faded colours, stencils, screwed panels and vents, and its number on the intake in blue. The Litening, the LANTIRN

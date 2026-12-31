@@ -549,12 +549,12 @@ Ra'am: `iaf-sim models`, `crates/iaf-tools/src/raam.rs`, whose `Jet` records hol
 
 | part | the Baz |
 |---|---|
-| files | `assets/converted/own/planes/f15c/`: `f15c.glb` (45,320 triangles, 5.2 MB), `cockpit_fg.glb`, `aircraft.json`, `f15c.tail.json`, `hangar.png`, `front.png`, `arm_front.png` |
+| files | `assets/converted/own/planes/f15c/`: `f15c.glb` (45,482 triangles, 7.0 MB), `cockpit_fg.glb`, `aircraft.json`, `f15c.tail.json`, `hangar.png`, `front.png`, `arm_front.png` |
 | airframe | one seat and one pilot in FlightGear's tub under the F-15C's canopy, whose black deck behind the seat rises with it; the equipment bay below the deck; FlightGear's own F-15C gear and doors; a blade ahead of the windscreen |
 | conformal tanks | a node of their own, `conformal_tanks`, off as the file loads (802 wears none); `AircraftModel.show_conformal_tanks(true)` puts them on. The load's option `cft` puts them on |
 | stations | each wing pylon with FlightGear's LAU-128 launcher and its adapter on both sides, a Python on each, as on 802[^c-802-side]; the four fuselage missiles along the intake trunks' lower corners, one behind the other as on FlightGear's model, or along the tanks when they are on (`stations_cft`); the pod under the left tank (`lugs_cft`, its place inferred); bombs and tanks by their lugs under the pylons |
 | seen from the seat | the 3D cockpit sits in `cockpit_fg.glb`, FlightGear's tub with its equipment bay under the Baz's own canopy frame and deck; round it the jet's own exterior, cut at the seat (`cockpit_cut`) |
-| paint | `baz_paint.rs`: the greys, the stains, the strips, the roundels and the bird of prey, by place on the airframe |
+| paint | `baz_paint.rs`, a 4096 px atlas of its own (6.7 mm a texel, 3.7 mm on the nose's sides) with relief and shine maps; the small details are drawn by `tools/f15baz/baz_sheets.py` (§6.1) |
 | numbers and art | decals from `shared/extra/planes/f15c/f15c.tail.json`: the player's jet is 802; the others are the 27 jets of §2.6, each with its own name and kill marks on the left side, 133 Squadron's in its art, 106's in its own with the dark radome. `tools/f15baz/trace.py` traced the squadrons' art, `tools/f15baz/names.py` draws the names |
 | moving parts | gear, gear doors, canopy, speed brake, ailerons, flaps, stabilators, rudders, hook; the nozzles hold one opening, as the Ra'am's |
 | lights | the shared `exterior_lights` of the definition |
@@ -565,7 +565,36 @@ jet 10.4–10.8 ms (Ra'am 10.8–10.9), eight jets 12.4–12.8 ms (12.8), 27,000
 240,000), video memory +446 MB for the first jet (+439).
 
 Differences from the photos: the intakes stay up, where 802 on the ground has them turned down[^c-802-side] (the sim
-does not move the ramps); the nozzles' texture is FlightGear's; stencils smaller than the rescue marks are left out.
+does not move the ramps); the nozzles' texture is FlightGear's; the paint's are in §6.1.
+
+### 6.1 The paint
+
+The Baz is painted by the Ra'am's method ([../../../docs/f15i.md](../../../docs/f15i.md) §7.1): the photos are laid flat
+on the model through fitted cameras, the details are drawn over them in metres (`tools/f15baz/baz_sheets.py` writes
+`crates/iaf-tools/data/baz/sheet_*.png`, each with its relief and its map of the two greys), and `baz_paint.rs` puts
+them on the skin. No photo pixel is in them.
+
+| what | how it looks | photos |
+|---|---|---|
+| the greys | light 156, 164, 172 (FS 36375), dark 138, 148, 159, a soft wavy edge; the dark one over the nose's upper half, the spine, the middle of the wings, the stabilators and the fins | 802[^c-802-side][^c-802-nose], 560 for the right side[^c-560], 673 from above[^c-673-above] |
+| left side | the rescue arrow and plate, the canopy handle's marks and the ejection triangle, STEP, the door joints and screws, the panels' numbers. "CONTEROL HAND" is 802's own spelling | 802 |
+| right side | the black and yellow rescue plate and the ejection triangle | 560, 583[^c-583], 818[^c-818] |
+| intakes | the bare pale band behind the lip, the grilles, the missile wells' fittings along the lower corner | 802 |
+| above | the walkway's dotted lines, the dashed "no step" boxes, the vents behind the canopy, dark smudges on the wings | 673 |
+| engines | bare metal ahead of the nozzles above, stained metal on the sides and under them, soot at the nozzles | 802, 673, 280[^c-280] |
+| conformal tanks | plain light grey from end to end | 810[^c-810], 818 |
+
+Print a photo shows clearly is written out; the rest is a row of dashes: the number print under the wing, the fin's
+serial and the right side's small print. The skin has its own stains, so its `wear` is 0
+([../../../docs/rendering.md](../../../docs/rendering.md) §1.11).
+
+Differences from the photos: the conformal tanks' print ("CFT II", "49R") is left out, as the tanks move between jets;
+802's right side follows other jets, for no openly licensed photo shows it up close; the underside's joints are
+inferred.
+
+Cost on the Intel Iris Xe at 1920 × 1080 (31 December 2026), against the flat paint before it: no more
+GPU time (up close 21.8 ms a frame against 22.9 ms, parked 25.1 ms against 25.5 ms; medians of three runs each) and
+9 MB more texture memory.
 
 Tests: `modern-iaf/tests/test_baz_model.gd`; `cargo test -p iaf-tools baz`.
 

@@ -159,8 +159,8 @@ pub const BAZ: Jet = Jet {
     tail: include_str!("../../../shared/extra/planes/f15c/f15c.tail.json"),
     marks: baz_paint::MARKS,
     colour: baz_paint::colour,
-    surface: None,
-    side_boost: 1.0,
+    surface: Some(baz_paint::surface),
+    side_boost: 1.8,
     pods: &[],
     blades: baz_paint::BLADES,
     source: "made by setup (crates/iaf-tools/src/raam.rs): the FlightGear F-15 (Zaretto; GPL-2.0-only) in our paint",
@@ -697,9 +697,18 @@ pub fn build(src: &Path, dir: &Path, jet: &Jet) -> Result<Stats> {
     // The paint: every skin triangle (FlightGear's livery texture) into our atlas.
     let mut body = Node { name: jet.name.into(), at: [0.0; 3], tris: body_tris };
     let Atlas { img: skin_img, maps, texel, shared } = {
+        let mut from = body.tris.len();
+        let mut tanks = 0..0;
+        for n in &nodes {
+            let to = from + n.tris.len();
+            if n.name == f15::TANKS_NODE {
+                tanks = from..to;
+            }
+            from = to;
+        }
         let mut all: Vec<&mut Tri> =
             body.tris.iter_mut().chain(nodes.iter_mut().flat_map(|n| n.tris.iter_mut())).collect();
-        atlas(&mut all, jet)?
+        atlas(&mut all, jet, tanks)?
     };
     let triangles = body.tris.len() + nodes.iter().map(|n| n.tris.len()).sum::<usize>();
 
@@ -1030,7 +1039,8 @@ const NEAR: usize = 6;
 /// (the fins' outer faces [`FIN_BOOST`] times it), then every covered texel coloured by [`Jet::colour`] at its
 /// place on the jet. The triangles' uvs are rewritten. Returns the atlas, the texel's size (m) and the share of
 /// texels two triangles fall on (a chart folding over itself), with the normal and ORM maps of [`Jet::surface`].
-fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<Atlas> {
+/// `tanks`: the triangles of the conformal tanks' own node.
+fn atlas(tris: &mut [&mut Tri], jet: &Jet, tanks: std::ops::Range<usize>) -> Result<Atlas> {
     let skin: Vec<usize> = (0..tris.len()).filter(|&i| tris[i].0.texture == "livery").collect();
     ensure!(!skin.is_empty(), "no skin triangles");
     let face = |t: &Tri| cross(sub(t.1[1], t.1[0]), sub(t.1[2], t.1[0]));
@@ -1170,10 +1180,8 @@ fn atlas(tris: &mut [&mut Tri], jet: &Jet) -> Result<Atlas> {
                         nr = norm(face(t));
                     }
                     let (p, nr) = (paint_frame(p), paint_frame(nr));
-                    (
-                        (jet.colour)(p, nr, &raam_paint::FIT).map(raster::srgb),
-                        jet.surface.map_or(PLAIN, |s| s(p, nr, &raam_paint::FIT)),
-                    )
+                    let fit = raam_paint::Fit { tank: tanks.contains(&(i as usize)), ..raam_paint::FIT };
+                    ((jet.colour)(p, nr, &fit).map(raster::srgb), jet.surface.map_or(PLAIN, |s| s(p, nr, &fit)))
                 })
                 .collect()
         })

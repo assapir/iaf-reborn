@@ -487,20 +487,26 @@ def sheets():
     return out
 
 
-def write(name, a):
+def write(path, a):
     h, w, k = a.shape
     subprocess.run(["magick", "-size", f"{w}x{h}", "-depth", "8", {1: "gray:-", 3: "rgb:-", 4: "rgba:-"}[k], "-strip",
-                    os.path.join(OUT, name)], input=a.tobytes(), check=True)
+                    path], input=a.tobytes(), check=True)
 
 
-if __name__ == "__main__":
+def write_all(drawn, out):
+    """The files of every sheet in `drawn` (name -> (sheet, its labels' outlines)) into the folder `out`."""
     b8 = lambda a: (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
-    for name, (s, field) in sheets().items():
-        write(f"sheet_{name}.png", b8(s.raster(s.col, None)))
+    for name, (s, field) in drawn.items():
+        path = os.path.join(out, f"sheet_{name}")
+        write(path + ".png", b8(s.raster(s.col, None)))
         relief = [s.raster(i, "#808080", b)[..., 0] for i, b in ((s.hgt, 0.0), (s.gloss, 0.004))]
-        write(f"sheet_{name}_relief.png", b8(np.dstack([*relief, np.zeros_like(relief[0])])))
+        write(path + "_relief.png", b8(np.dstack([*relief, np.zeros_like(relief[0])])))
         f = Sheet(FIELD_PX, s.u0, s.u1, s.v0, s.v1, s.flip)
         for c, pts in field:
             f.fill(pts, c, 1, len(pts) > 4)
         m = f.raster(f.col, "#000000")[..., :3]
-        write(f"sheet_{name}_field.png", np.where(m.max(-1) > 0.4, m.argmax(-1) + 1, 0).astype(np.uint8)[..., None])
+        write(path + "_field.png", np.where(m.max(-1) > 0.4, m.argmax(-1) + 1, 0).astype(np.uint8)[..., None])
+
+
+if __name__ == "__main__":
+    write_all(sheets(), OUT)

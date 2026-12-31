@@ -96,7 +96,7 @@ const FLIGHTS := {
 	"f16i": ["ramon_free", "Ramon"],
 	"f16d": ["ramat_david_free", "David"],
 	"f15i": ["hatzerim_free", "Hatzerim"],
-	"f15c": ["tel_nof_free", "Nof"],
+	"f15c": ["tel_nof_free", "TelNof"],
 }
 
 var tv: Node
